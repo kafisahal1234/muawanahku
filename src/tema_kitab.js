@@ -30,8 +30,6 @@ export function useTemaKitab() {
 }
 // tombol di kepala layar: menunjukkan tampilan yang akan dipilih (ikon + tulisan, tidak tersembunyi)
 export function TombolTema({ kelas = "" }) {
-  const [, segar] = useState(0); // ikut berganti walau induknya tidak digambar ulang
-  useEffect(() => { const f = () => segar(n => n + 1); window.addEventListener("mq-kitab-tema", f); f(); return () => window.removeEventListener("mq-kitab-tema", f); }, []);
   const g = efektif() === "gelap";
   return html`<button type="button" class=${"tk-btn " + kelas} aria-label=${g ? "Ganti ke tampilan terang" : "Ganti ke tampilan gelap"} onClick=${() => setTemaKitab(g ? "terang" : "gelap")}>
     <${Icon} n=${g ? "sun" : "moon"} s=${16} w=${2.1} /><span>${g ? "Terang" : "Gelap"}</span></button>`;
