@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'alat_layar.dart';
+import 'bagian.dart' show pesan;
 import 'data.dart';
 import 'karya.dart' show kirimBerkas;
 import 'tema.dart';

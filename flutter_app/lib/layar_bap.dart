@@ -12,6 +12,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'kesantrian.dart';
 import 'pilih_santri.dart';
 import 'riwayat.dart';
@@ -352,8 +353,7 @@ class LayarBap extends StatelessWidget {
             ]),
             if (!wali) ...[
             Kartu(judul: 'Surat otomatis', kanan: Pil('${suratUntukBap(b).length} surat', nada: 'gold'), anak: [
-              for (final (k, n, t) in suratUntukBap(b)) BarisDaftar(judul: n, ket: '$t · No. ${nomorBap(b, k == 'bap' ? 'BAP' : k == 'pemberitahuan' ? 'PP' : k == 'sp' ? 'SP-${tindakanId((b['tindakan'] as Map?)?['jenis']).ke}' : k == 'skorsing' ? 'SKR' : 'PSO')}', ikon: Icons.description_outlined),
-              const Catatan('Lembar surat ukuran A4 untuk dicetak masih dibuka lewat web.'),
+              for (final (k, n, t) in suratUntukBap(b)) BarisDaftar(judul: n, ket: '$t · No. ${nomorBap(b, k == 'bap' ? 'BAP' : k == 'pemberitahuan' ? 'PP' : k == 'sp' ? 'SP-${tindakanId((b['tindakan'] as Map?)?['jenis']).ke}' : k == 'skorsing' ? 'SKR' : 'PSO')}', ikon: Icons.description_outlined, key: Key('surat-$k'), ketuk: () => bukaCetak(context, n, Cetakan.surat(k, id, '${s['id']}'), sub: '${s['nama']}')),
             ]),
             TombolUtama(teks: 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], pesanBap(s, b))),
             const SizedBox(height: 10),

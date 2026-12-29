@@ -19,7 +19,7 @@ abstract final class Berkas {
   static const _asal = 'https://login.muawanahqu.com/';
 
   /// Isi yang disusun khusus untuk aplikasi HP (kitab, pelajaran): satu berkas kecil per kitab, dimampatkan.
-  static const _asalHp = 'https://github.com/kafisahal1234/muawanahku/releases/download/flutter-uji/';
+  static const _asalHp = String.fromEnvironment('ASAL_HP', defaultValue: 'https://github.com/kafisahal1234/muawanahku/releases/download/flutter-uji/');
   static Uri _uri(String alamat) => Uri.parse(alamat.startsWith('hp/') ? '$_asalHp${alamat.substring(3)}.json.gz' : '$_asal$alamat');
   static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Setelah sekali terbuka, isinya bisa dibaca tanpa internet.';
 

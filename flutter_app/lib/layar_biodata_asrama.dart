@@ -8,6 +8,7 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'layar_cetak.dart';
 import 'hp.dart';
 import 'kesantrian.dart' show bukaWa, panggilan, salamWali, waNomor;
 import 'layar_profil.dart' show FotoAkun, KotakCari;
@@ -109,7 +110,7 @@ class _LayarKirimRingkasState extends State<LayarKirimRingkas> {
           if (a == null) return _tanpaAsrama;
           final l = L.santriAsrama(a['id']), n = l.where((s) => terkirim.contains('${s['id']}')).length;
           return [
-            Catatan('Ketuk Kirim untuk membuka WhatsApp wali dengan pesan ringkasan ${rg.label} yang sudah tersusun. Periksa dulu, lalu kirim dari WhatsApp.'),
+            Catatan('Ketuk Kirim untuk membuka WhatsApp wali dengan pesan ringkasan ${rg.label} yang sudah tersusun. Periksa dulu, lalu kirim dari WhatsApp. Ketuk nama santri untuk laporan PDF-nya.'),
             Kartu(anak: [
               Text('$n dari ${l.length} wali sudah dikirimi', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -119,6 +120,14 @@ class _LayarKirimRingkasState extends State<LayarKirimRingkas> {
               if (l.isEmpty) const Keadaan('Belum ada santri di asrama ini.'),
               for (final s in l) _baris(s, rg.label, ringkasWali(s, rg)),
             ]),
+            if ([for (final s in l) if (!ringkasWali(s, rg).kosong) '${s['id']}'] case final isi when isi.isNotEmpty)
+              TombolUtama(
+                key: const Key('ringkas-semua'),
+                teks: 'Unduh laporan satu asrama (PDF)',
+                ikon: Icons.download_rounded,
+                garis: true,
+                ketuk: () async => bukaCetak(context, 'Laporan ananda', Cetakan.ananda(isi, ref, nama: 'Laporan ${rg.label} Asrama ${a['nama']}'), sub: '${isi.length} santri, satu halaman tiap santri'),
+              ),
             const Catatan('Tanda "Terkirim" hanya tersimpan di HP ini dan mulai dari nol tiap bulan.'),
           ];
         },
@@ -131,6 +140,7 @@ class _LayarKirimRingkasState extends State<LayarKirimRingkas> {
       depan: Container(width: 10, height: 10, decoration: BoxDecoration(color: warnaNada(r.nada).$2, shape: BoxShape.circle)),
       judul: '${s['nama']}',
       ket: '${r.kosong ? 'Belum ada catatan bulan ini' : r.baris.first.$3}${wa ? '' : '\nNo. WA wali belum diisi'}',
+      ketuk: r.kosong ? null : () => bukaCetak(context, 'Laporan ananda', Cetakan.ananda(['${s['id']}'], ref), sub: '${s['nama']}, $bulan'),
       kanan: OutlinedButton(
         onPressed: wa ? () => _kirim(s, bulan, r) : null,
         child: Text(sudah ? 'Terkirim' : 'Kirim', semanticsLabel: '${sudah ? 'Terkirim' : 'Kirim'} ${s['nama']}'),

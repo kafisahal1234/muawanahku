@@ -14,5 +14,8 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 
   done ) >/dev/null 2>&1 &
 POTRET=$!
 # adb logcat harus ikut dimatikan, kalau tidak langkah uji tidak pernah selesai.
-trap 'pkill -f "adb logcat" 2>/dev/null || true; kill $POTRET 2>/dev/null || true' EXIT
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/masuk_test.dart --dart-define=EMULATOR=10.0.2.2
+trap 'pkill -f "adb logcat" 2>/dev/null || true; kill $POTRET ${ISI:-} 2>/dev/null || true' EXIT
+# Isi berat dibaca dari hasil bangunan ini (bukan dari prarilis), supaya yang diuji sama dengan yang akan diunggah.
+python3 -m http.server 8099 --bind 0.0.0.0 -d ../isi-hp >/dev/null 2>&1 &
+ISI=$!
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/masuk_test.dart --dart-define=EMULATOR=10.0.2.2 --dart-define=ASAL_HP=http://10.0.2.2:8099/
