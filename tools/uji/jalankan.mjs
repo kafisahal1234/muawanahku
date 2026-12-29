@@ -26,6 +26,8 @@ const UJI = {
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Akun Admin: hanya admin dan administrasi", cmd: ["python3", "test/admin_layar.py"], env: PY, harus: /ADMIN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Silabus: susun, ajukan, revisi, jurnal, rapat", cmd: ["python3", "test/silabus_layar.py"], env: PY, harus: /SILABUS SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Geser untuk membuang, panel bawah Al-Qur'an", cmd: ["python3", "test/efek_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },
+    { nama: "Tarik untuk memperbarui: daftar ya, isian tidak", cmd: ["python3", "test/tarik_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
   ],
 };

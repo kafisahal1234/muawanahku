@@ -4,7 +4,7 @@
 // - Bendera = laporkan salah ketik: ketuk kata yang salah → tulis perbaikan → mk_koreksiKitab (dibaca pengelola).
 // Disimpan di HP lalu ikut akun (coret_akun.js): mq:mk-stb:<k> {"i-j": {w: warna}}, mq:mk-pena:<k> {i: [{c, w, W, p:[[x,y]]}]}, mq:mk-lapor:<k> (riwayat laporan).
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, Sheet, SubHeader, Confirm, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, SubHeader, Confirm, Empty, Kerangka } from "./ui.js";
 import { S, toast } from "./store.js";
 import { dengarTerbaru, tulisDoc, hapusDoc } from "./cloud.js";
 import { me } from "./common.js";
@@ -144,7 +144,7 @@ export function KoreksiKitab() {
   return html`<div class="scr"><${SubHeader} title="Laporan salah ketik" sub=${l ? (urut.length ? `${urut.length} laporan` : "Tidak ada laporan") : "Memuat…"} />
     <div class="wrap mk-ko">
       <p class="mk-atur-ket">Dikirim pembaca dari tombol bendera di halaman kitab. Cek di cetakan asli, perbaiki teksnya, lalu tandai selesai.</p>
-      ${!l ? html`<${Empty} />` : !urut.length ? html`<${Empty} icon="flag" t="Belum ada laporan salah ketik." />`
+      ${!l ? html`<${Kerangka} n=${3} />` : !urut.length ? html`<${Empty} icon="flag" t="Belum ada laporan salah ketik." />`
         : urut.map(d => html`<div class="card mk-ko-k">
           <div class="mk-ko-a"><b>${d.judul}</b><span>hlm ${d.hal} · ${waktu(d.ts)}</span></div>
           ${(d.kata || []).length ? html`<div class="mk-lp-pilih" dir="rtl">${d.kata.join(" ")}</div>` : null}

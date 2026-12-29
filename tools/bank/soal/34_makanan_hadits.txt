@@ -1,0 +1,26 @@
+#makanan|Hewan dan sembelihan menurut hadits
+mh1|Halalkah biawak?|biawak;makan biawak;dhabb;kadal|Yang dimakan pada hidangan Nabi ﷺ adalah dhabb, kadal gurun pemakan tumbuhan. Biawak di Indonesia bertaring dan memangsa, umumnya dihukumi haram.||bm91 "Dhabb (sejenis biawak gurun) dimakan pada hidangan Rasulullah ﷺ."
+mh2|Halalkah katak atau kodok?|katak;kodok;swike;makan kodok|Haram menurut mazhab Syafi'i, karena dilarang dibunuh.||bm91 tentang katak yang ia jadikan obat, lalu beliau melarang membunuhnya
+mh3|Halalkah landak?|landak;sate landak;makan landak|Menurut mazhab Syafi'i halal. Sebagian ulama melarangnya karena hadits ini.||bm91 bahwa ia ditanya tentang landak
+mh4|Bolehkah memelihara anjing di rumah?|pelihara anjing;anjing penjaga;memelihara anjing;anjing penjaga rumah|Tidak, kecuali untuk menjaga ternak, tanaman, rumah, atau berburu.||bm92 «Siapa yang memelihara anjing, kecuali anjing penjaga ternak
+mh5|Menembak burung dengan senapan angin, halalkah bila langsung mati?|menembak burung;senapan angin;berburu senapan;burung mati ditembak|Tidak halal bila mati karena pukulan benda tumpul. Bila masih hidup, segera disembelih.||bm92 Dan apabila engkau mengenainya dengan bagian yang tumpul lalu mati
+mh6|Hewan buruan ditemukan esok harinya, bolehkah dimakan?|buruan hilang;buruan ditemukan besok;hasil buruan membusuk|Boleh bila mati karena senjata kita dan belum busuk.||bm92 makanlah selama belum berbau busuk
+mh7|Bermain ketapel ke arah orang, bolehkah?|main ketapel;melempar batu;melontar kerikil;main lempar|Dilarang, karena bisa mematahkan gigi dan mencederai mata.||bm92 tetapi dapat mematahkan gigi dan mencederai mata
+mh8|Bolehkah menjadikan hewan hidup sebagai sasaran latihan?|latihan menembak hewan;hewan jadi sasaran;panahan hewan|Tidak boleh.||bm92 «Janganlah kalian menjadikan sesuatu yang bernyawa sebagai sasaran.»
+mh9|Mengapa pisau sembelih harus tajam?|pisau tajam;mengasah pisau;menajamkan pisau|Karena berbuat baik diwajibkan, juga ketika menyembelih.||bm92 Hendaklah salah seorang dari kalian menajamkan pisaunya
+mh10|Bagaimana Nabi ﷺ menyembelih kurbannya?|nabi berkurban;cara nabi menyembelih;dua domba nabi|Dengan tangannya sendiri, membaca basmalah dan takbir, dua domba bertanduk.||bm93 bahwa Nabi ﷺ berkurban dengan dua ekor domba putih bercampur hitam
+mh11|Apa saja yang diperiksa sebelum membeli hewan kurban?|memeriksa hewan kurban;memilih hewan kurban;ciri hewan kurban sehat|Mata, telinga, kaki, dan kegemukannya.||bm93 memerintahkan kami memeriksa mata dan telinga (hewan kurban)
+mh12|Kulit kurban dibagikan ke siapa?|kulit kurban;kulit sapi kurban;pembagian kulit kurban|Disedekahkan, bukan dijadikan upah.||bm93 membagikan daging, kulit, dan kain penutupnya kepada orang-orang miskin
+mh13|Apa arti anak tergadai dengan aqiqahnya?|anak tergadai aqiqah;tergadai aqiqah;arti rahinah|Anjuran kuat agar orang tua mengaqiqahi anaknya pada hari ketujuh.||bm94 «Setiap anak tergadai dengan aqiqahnya
+mh14|Kapan rambut bayi dicukur?|mencukur rambut bayi;cukur bayi;potong rambut bayi|Hari ketujuh, bersama aqiqah dan pemberian nama.||bm94 dicukur rambutnya, dan diberi nama
+mh15|Bolehkah aqiqah anak laki-laki hanya satu kambing?|aqiqah laki-laki satu kambing;kurang mampu aqiqah;satu ekor aqiqah|Boleh. Yang lebih utama dua ekor.||bm94 mengaqiqahi Al-Hasan dan Al-Husain masing-masing seekor domba
+#jinayat|Jihad dan perjanjian damai
+jd1|Bolehkah membunuh perempuan dan anak-anak dalam perang?|membunuh anak perang;membunuh perempuan perang;etika perang islam|Tidak boleh.||bm88 beliau mengingkari pembunuhan perempuan dan anak-anak
+jd2|Siapa yang disebut berperang di jalan Allah?|jalan allah;fi sabilillah perang;niat jihad|Yang berperang agar kalimat Allah menjadi yang tertinggi.||bm88 «Siapa yang berperang agar kalimat Allah menjadi yang tertinggi
+jd3|Apakah boleh melanggar perjanjian dengan pihak lain?|melanggar perjanjian;menepati perjanjian;perjanjian dengan nonmuslim|Tidak boleh, Nabi ﷺ sendiri tidak melanggarnya.||bm88 «Sesungguhnya aku tidak melanggar perjanjian
+jd4|Mengambil harta negara atau lembaga sebelum dibagi, apa ancamannya?|menggelapkan harta;ghulul;korupsi uang negara;menggelapkan uang kas|Menjadi api dan aib di dunia dan akhirat.||bm88 sesungguhnya penggelapan itu adalah api dan aib bagi pelakunya
+jd5|Apa ancaman membunuh nonmuslim yang hidup damai?|membunuh nonmuslim;kafir muahad;teror bom|Tidak akan mencium bau surga.||bm89 «Siapa yang membunuh orang kafir yang terikat perjanjian (damai)
+jd6|Berapa lama perdamaian Hudaibiyah?|perjanjian hudaibiyah;sepuluh tahun damai;isi hudaibiyah|Sepuluh tahun tanpa perang.||bm89 menghentikan perang selama sepuluh tahun
+#qadha|Sumpah menurut hadits
+qh1|"Demi ayahku" atau "sumpah demi ibuku", bolehkah?|demi ayahku;demi ibu;sumpah demi orang tua|Dilarang. Bersumpahlah dengan nama Allah atau diam.||bm95 «Ketahuilah, sesungguhnya Allah melarang kalian bersumpah dengan nama ayah-ayah kalian
+qh2|Bersumpah dengan niat lain di hati supaya tidak bohong, bolehkah?|sumpah niat lain;sumpah akal-akalan;tauriyah sumpah|Sumpah dinilai menurut niat orang yang meminta sumpah.||bm95 «Sumpah itu menurut niat orang yang meminta sumpah.»
