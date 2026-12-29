@@ -117,7 +117,7 @@ export function Login() {
     if (!u.trim() || !p) { gagal("Isi username dan kata sandi."); return; }
     if (kunciCek()) return;
     setBusy(true); const r = j === "nis" ? await L.loginNis(u, p) : await L.login(u, p); setBusy(false);
-    if (r.err) return gagal(r.err + (gg.wajib && /kata sandi/.test(r.err) ? " Bila akun ini sudah tertaut Google, ketuk Masuk dengan Google." : "")); selesai(r);
+    if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
   const muka = sd.bisa ? html`<${TombolSidik} sd=${sd} onBelum=${() => setCarasd(true)} />` : null, salah = err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null;
