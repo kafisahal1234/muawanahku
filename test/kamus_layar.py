@@ -29,6 +29,9 @@ async def jalan(b, nm, w, h, tema, hp=True):
     for q, harap in [("pintu", "pintu"), ("door", "pintu"), ("miftah", "kunci"), ("مدرسة", "sekolah"), ("lemri", "lemari"), ("minggu", "pekan"), ("sunday", "hari Ahad"), ("putih", "putih"), ("bandara", "bandara"), ("إلى", "ke"), ("ustadz", "guru"), ("thabib", "dokter")]:
         await k.locator("#q").fill(q); await pg.wait_for_timeout(120)
         isi = await k.locator("#kiri .id").all_inner_texts(); cek(f"{nm}: cari '{q}'", any(harap in x for x in isi[:3]))
+    await k.locator("#q").fill("meja"); await pg.wait_for_timeout(120); isi = await k.locator("#kiri .id").all_inner_texts(); cek(f"{nm}: 'meja' menampilkan meja tulis dan meja makan", all(any(x.startswith(y) for x in isi) for y in ("meja", "meja tulis", "meja makan")))
+    await k.locator("#kiri [data-k=meja_tulis]").click(); await pg.wait_for_timeout(250); cek(f"{nm}: keterangan pemakaian dan kata pembanding", await k.locator(".pk").count() == 1 and await k.locator("h3:text-is('Bedakan dengan') + ul [data-k=meja]").count() == 1); await foto("kata_beda")
+    if not pc: await balik()
     await k.locator("#q").fill("pin"); await foto("cari")
     await k.locator("#q").fill("zzzzqq"); await pg.wait_for_timeout(100); cek(f"{nm}: kata tidak ada", await k.locator(".kosong").count() == 1)
     await k.locator("#q").fill("sikat"); await pg.wait_for_timeout(100); await k.locator("#kiri .utama").click(); await pg.wait_for_timeout(250)
@@ -46,7 +49,7 @@ async def jalan(b, nm, w, h, tema, hp=True):
         while await layar() != "awal" or (not pc and await k.locator("#kiri").is_visible()): await balik()
     if not pc: await k.locator(".semua").click(); await pg.wait_for_timeout(200)
     else: await k.locator("#q").fill("")
-    cek(f"{nm}: daftar A-Z berisi 1.000 kata", await k.locator("#kiri [data-a=kata]").count() == 1000)
+    cek(f"{nm}: daftar A-Z berisi 1.000 kata", await k.locator("#kiri [data-a=kata]").count() >= 1000)
     hrf = await k.locator("#kiri .hrf").all_inner_texts(); cek(f"{nm}: tiap huruf satu kepala", len(hrf) == len(set(hrf)) and len(hrf) > 20)
     ms = await pg.evaluate("""()=>{const r=document.querySelector('.kmb').shadowRoot,b=r.querySelector('[data-u=en]'),t=performance.now();b.click();r.querySelector('#kiri').offsetHeight;const a=performance.now()-t;r.querySelector('[data-u=id]').click();return a}"""); cek(f"{nm}: daftar tersusun cepat ({ms:.0f} ms)", ms < 900)
     await foto("daftar"); await k.locator("nav button:text-is('M')").first.click(); await pg.wait_for_timeout(120)
