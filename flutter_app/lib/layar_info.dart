@@ -19,6 +19,8 @@ import 'layar_tahun.dart' show LayarArsip, LayarArsipRinci, bolehBacaArsip;
 import 'pilih_santri.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'layar_unduh.dart' show lembarAlumni;
+import 'unduh.dart';
 
 bool get _wali => Data.aktif!.wali;
 int _ts(Dok d) => (angka(d['ts']) ?? 0).toInt();
@@ -460,7 +462,7 @@ class _LayarAlumniState extends State<LayarAlumni> {
               const SizedBox(height: 10),
               TombolUtama(teks: 'Ambil dari santri', ikon: Icons.group_outlined, garis: true, ketuk: _dariSantri),
               const SizedBox(height: 10),
-              if (semua.isNotEmpty) ...[TombolUtama(teks: 'Tulis kabar alumni', ikon: Icons.newspaper_outlined, garis: true, ketuk: () => buka<void>(context, const LayarKabarAlumni())), const SizedBox(height: 10)],
+              if (semua.isNotEmpty) ...[TombolUtama(key: const Key('alumni-excel'), garis: true, teks: 'Unduh Excel', ikon: Icons.download_outlined, ketuk: () => unduhExcel(context, 'Data alumni', lembarAlumni)), const SizedBox(height: 10), TombolUtama(teks: 'Tulis kabar alumni', ikon: Icons.newspaper_outlined, garis: true, ketuk: () => buka<void>(context, const LayarKabarAlumni())), const SizedBox(height: 10)],
             ],
             if (bolehBacaArsip) ...[TombolUtama(teks: 'Arsip santri lulus dan pindah', ikon: Icons.description_outlined, garis: true, ketuk: () => buka<void>(context, const LayarArsip())), const SizedBox(height: 12)],
             if (kb.isNotEmpty && k.isEmpty && ang.isEmpty && saring.isEmpty)

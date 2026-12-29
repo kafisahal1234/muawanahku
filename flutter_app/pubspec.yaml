@@ -22,6 +22,7 @@ dependencies:
   local_auth: ^2.3.0
   path_parsing: ^1.0.1
   path_provider: ^2.1.0
+  pdf: ^3.11.0
   record: ^6.0.0
   share_plus: '>=11.0.0 <14.0.0'
   shared_preferences: ^2.5.0
@@ -53,6 +54,7 @@ flutter:
     - assets/psb-kuas.webp
     - assets/poster/
     - assets/santri/
+    - assets/surat/
   fonts:
     - family: Inter
       fonts:

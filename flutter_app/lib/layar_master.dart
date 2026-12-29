@@ -18,6 +18,7 @@ import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
 import 'layar_situs.dart';
 import 'layar_tahun.dart';
+import 'layar_unduh.dart';
 import 'logika.dart' show sidik;
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tahfidz.dart' show idBaru;
@@ -39,6 +40,7 @@ List<(String, List<MenuMaster>)> menuMaster() => [
         (ikon: Icons.image_outlined, judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
         (ikon: Icons.forum_outlined, judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
+        (ikon: Icons.download_outlined, judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
         (ikon: Icons.shield_outlined, judul: 'Pantauan & Riwayat', ket: 'Pengguna, riwayat, laporan', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
       ]),
     ];
@@ -73,7 +75,7 @@ class _LayarMasterState extends State<LayarMaster> {
               Kartu(anak: [if (cocok.isEmpty) const Keadaan('Menu tidak ditemukan.'), for (final c in cocok) BarisDaftar(judul: c.t, ket: 'Di menu ${c.m.judul}', ikon: c.m.ikon, ketuk: () => buka<void>(context, c.f()))])
             else
               for (final (j, l) in menu) Kartu(judul: j, anak: [for (final m in l) BarisDaftar(key: Key('master-${m.judul}'), judul: m.judul, ket: m.ket, ikon: m.ikon, ketuk: () => ke(m))]),
-            const Catatan('Impor dokumen dengan AI dan unduh Excel dipakai lewat web di komputer.'),
+            const Catatan('Impor dokumen dengan AI dipakai lewat web di komputer.'),
           ];
         },
       );

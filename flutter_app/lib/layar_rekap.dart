@@ -11,6 +11,8 @@ import 'layar_laporan.dart' show EvaluasiRekap;
 import 'panel.dart';
 import 'beranda.dart' show pondokSantri;
 import 'rencana.dart' show fmtBaris;
+import 'unduh.dart';
+import 'unduh_ziyadah.dart';
 
 const _induk = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal'];
 
@@ -48,11 +50,12 @@ int _jml<T>(Iterable<T> xs, num Function(T) f) => xs.fold<num>(0, (n, x) => n + 
 
 /// Kerangka layar rekap: pilihan periode di atas, lalu isi yang dihitung ulang saat periode atau data berubah.
 class _Rekap extends StatefulWidget {
-  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi, this.evaluasi});
+  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi, this.evaluasi, required this.unduh});
   final String Function() judul, sub;
   final String bantuan, fokus;
   final List<String> kol;
   final List<Widget> Function(Rentang) isi;
+  final UnduhRekap? Function(Periode) unduh;
   final Ev Function(Rentang)? Function()? evaluasi; // null = belum ada yang bisa dievaluasi
 
   @override
@@ -86,6 +89,7 @@ class _RekapState extends State<_Rekap> {
                 const Padding(padding: EdgeInsets.fromLTRB(4, 4, 4, 10), child: Text('Rincian per aspek', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
               ],
               ...widget.isi(p.rg),
+              if (widget.unduh(p) case final u?) u,
             ];
           },
         ),
@@ -111,6 +115,21 @@ class LayarRekapTahfidz extends StatelessWidget {
         evaluasi: () => _hq.isEmpty ? null : (rg) => evTahfidz([for (final h in _hq) ...L.santriHalaqahId(h['id'])], rg, halaqah: [for (final h in _hq) h['id']]),
         kol: const [..._induk, 'absenHalaqah', 'setoran', 'tahsin', 'tahsinAwal', 'dataAwal', 'target'],
         isi: _isi,
+        unduh: (p) => _hq.isEmpty
+            ? null
+            : UnduhRekap(
+                judul: _hq.length == 1 ? 'Rekap ${_hq.first['nama']}' : 'Rekap Tahfidz',
+                rg: p.rg,
+                ttd: 'tahfidz',
+                tabel: () => tabelTahfidz(_hq, p.rg),
+                ekstra: [
+                  (
+                    judul: 'Laporan Ziyadah ${p.jenis == 'bulanan' ? 'Bulanan' : p.jenis == 'mid' ? 'Tengah Semester' : 'Semester'}',
+                    ket: 'Per halaqah: juz, jumlah, dari dan sampai surah, keterangan${_hq.length > 1 ? ' · ${_hq.length} halaqah' : ''}',
+                    ketuk: (c) => unduhLaporanZiyadah(c, _hq, p.rg, p.jenis),
+                  )
+                ],
+              ),
       );
 
   List<Widget> _isi(Rentang rg) {
@@ -255,6 +274,14 @@ class LayarRekapMapel extends StatelessWidget {
         evaluasi: () => _pasang.isEmpty ? null : (rg) => evMapel(_pasang, rg, nilai: true),
         kol: const [..._induk, 'absenKelas', 'nilaiMapel'],
         isi: _isi,
+        unduh: (p) => _pasang.isEmpty
+            ? null
+            : UnduhRekap(
+                judul: _pasang.length == 1 ? 'Rekap ${_nm(_pasang.first.$1)} Kelas ${_pasang.first.$2}' : (kurikulum ? 'Rekap KBM' : 'Rekap Mapel'),
+                rg: p.rg,
+                ttd: 'mapel',
+                tabel: () => tabelMapel(_pasang, p.rg),
+              ),
       );
 
   List<Widget> _isi(Rentang rg) {
@@ -328,6 +355,9 @@ class LayarRekapAsrama extends StatelessWidget {
         fokus: 'asrama',
         evaluasi: () => _asr.isEmpty ? null : (rg) => evAsrama([for (final a in _asr) ...L.santriAsrama(a['id'])], rg, asrama: _asr),
         kol: const [..._induk, 'mutabaah', 'mutLibur', 'izinGuru', 'izin'],
+        unduh: (p) => _asr.isEmpty
+            ? null
+            : UnduhRekap(judul: _asr.length == 1 ? 'Rekap Asrama ${_asr.first['nama']}' : 'Rekap Asrama', rg: p.rg, ttd: 'asrama', tabel: () => tabelAsrama(_asr, p.rg)),
         isi: (rg) {
           final asr = _asr;
           if (asr.isEmpty) return const [Keadaan('Akun ini belum memegang asrama.')];
@@ -370,6 +400,14 @@ class LayarRekapKesantrian extends StatelessWidget {
         fokus: 'asrama',
         evaluasi: () => _asr.isEmpty ? null : (rg) => evKesantrian([for (final a in _asr) ...L.santriAsrama(a['id'])], rg),
         kol: const [..._induk, 'izin', 'bap', 'kesehatan', 'rekapPimpinan'],
+        unduh: (p) => _asr.isEmpty
+            ? null
+            : UnduhRekap(
+                judul: _asr.length == 1 ? 'Kesantrian · Asrama ${_asr.first['nama']}' : pondok != null ? 'Rekap Kesantrian · Pondok $pondok' : 'Rekap Kesantrian',
+                rg: p.rg,
+                ttd: 'kesantrian',
+                tabel: () => tabelKesantrian(_asr, p.rg),
+              ),
         isi: (rg) {
           final asr = _asr;
           if (asr.isEmpty) return const [Keadaan('Tidak ada data kesantrian untuk akun ini.')];
@@ -407,4 +445,113 @@ class LayarRekapKesantrian extends StatelessWidget {
           ];
         },
       );
+}
+
+// ================= TABEL UNTUK DIUNDUH =================
+String _belum(int isi, int sesi) => L.lengkapAbsen(isi, sesi).kurang ? ' (data belum lengkap)' : '';
+String _halT(num baris) => baris == 0 ? '0' : _hal(baris);
+String _strip(Object? v) => v == null || '$v'.isEmpty ? '—' : '$v';
+
+typedef Tabel = ({String catatan, List<BagianTabel> bagian});
+
+Tabel tabelTahfidz(List<Dok> hqs, Rentang rg) {
+  List<Dok> ang(Dok h) => L.santriHalaqahId(h['id']);
+  return (
+    catatan: 'Ziyadah = hafalan baru yang lulus (15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman). $catatanHadir',
+    bagian: [
+      BagianTabel('Per halaqah', const ['Halaqah', 'Guru', 'Santri', 'Absen guru terisi', 'Kehadiran', 'Ziyadah', 'Murojaah (hal)', 'Manzil', "Tasmi' lulus"], [
+        for (final h in hqs)
+          () {
+            final a = ang(h), k = L.kinerjaHalaqah(h['id'], rg), x = [for (final s in a) L.tahfidzDalam(s['id'], rg)];
+            return <Object?>[
+              h['nama'], _strip(L.staf(h['guru'])?['nama']), a.length, '${teksPersen(k.pct)} (${k.isi}/${k.sesi} sesi)', '${teksPersen(rata([for (final o in x) o.kh.pct]))}${_belum(k.isi, k.sesi)}', //
+              _halT(_jml(x, (o) => o.zBaris)), _jml(x, (o) => o.muroHal), _jml(x, (o) => o.manzil), _jml(x, (o) => o.tasmiLulus.length),
+            ];
+          }()
+      ]),
+      for (final h in hqs)
+        BagianTabel('${h['nama']} · per santri', const ['Santri', 'Kelas', 'Kehadiran', 'Ziyadah', 'Hari setor', 'Murojaah (hal)', 'Manzil', "Tasmi' lulus", 'Tahsin'], [
+          for (final s in ang(h))
+            () {
+              final x = L.tahfidzDalam(s['id'], rg);
+              return <Object?>[
+                s['nama'], s['kelas'], '${teksPersen(x.kh.pct)}${_belum(x.kh.tot, x.kh.sesi)}', _halT(x.zBaris), x.zHari, x.muroHal, x.manzil, //
+                x.tasmiLulus.isEmpty ? '—' : 'Juz ${x.tasmiLulus.join(', ')}', L.iqra(s) ? '${x.tahsin}× (${x.tahsinHal} hal)' : '—',
+              ];
+            }()
+        ]),
+    ],
+  );
+}
+
+Tabel tabelMapel(List<(String, String)> ps, Rentang rg) {
+  String nm(String m) => mapelBawaan[m] ?? m;
+  final semua = [for (final (m, k) in ps) _dataKelas(m, k, rg)];
+  return (
+    catatan: '$catatanHadir Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.kkmNilai}. Hanya nilai yang lengkap (projek, UTS, UAS, dan minimal satu aspek) yang dihitung di bawah KKM.',
+    bagian: [
+      BagianTabel('Per kelas', const ['Mapel', 'Kelas', 'Guru', 'Pertemuan terlaksana', 'Jurnal terisi', 'Kehadiran santri', 'Projek', 'Rata nilai akhir', 'Di bawah KKM'], [
+        for (final x in semua)
+          [
+            nm(x.mp), x.k, _strip(L.staf(x.guru)?['nama']), '${teksPersen(x.kj.pct)} (${x.kj.absen}/${x.kj.sesi})', teksPersen(x.kj.pctJ), '${teksPersen(x.kh)}${_belum(x.kj.absen, x.kj.sesi)}', x.nProjek, _strip(x.naRata), //
+            x.naAda == 0 ? '—' : '${x.naBawah}/${x.naAda}${x.d.length > x.naAda ? ' (${x.d.length - x.naAda} belum lengkap)' : ''}',
+          ]
+      ]),
+      for (final x in semua)
+        BagianTabel('${nm(x.mp)} Kelas ${x.k} · per santri', const ['Santri', 'Kehadiran', 'Rata projek', 'Nilai akhir', 'Predikat'], [
+          for (final o in x.d)
+            [
+              o.s['nama'], '${teksPersen(o.kh.pct)}${_belum(o.kh.tot, o.kh.sesi)}', _strip(o.pj), //
+              o.lengkap ? o.na.akhir : o.na.akhir != null ? '${o.na.akhir} (belum lengkap)' : '—', o.lengkap ? L.predikat(o.na.akhir).h : '—',
+            ]
+        ]),
+    ],
+  );
+}
+
+Tabel tabelAsrama(List<Dok> asr, Rentang rg) => (
+      catatan: "Mutaba'ah dihitung Senin–Jumat. Hari kosong tanpa alasan dihitung 0; hari wali asrama berhalangan atau santri izin tidak dihitung.",
+      bagian: [
+        BagianTabel('Per asrama', const ['Asrama', 'Wali asrama', 'Santri', "Mutaba'ah terisi", 'Menyusul', 'Hari tidak dinilai', 'Ibadah', 'Adab'], [
+          for (final a in asr)
+            () {
+              final l = L.santriAsrama(a['id']), ku = L.kinerjaMut(a['id'], rg);
+              return <Object?>[
+                a['nama'], _strip(L.staf(a['musyrif'])?['nama']), l.length, teksPersen(ku.pct), ku.menyusul, L.hariAktifDalam(rg, 'mutabaah', '${a['pondok']}').where((t) => L.asramaTidakDinilai(a, t)).length, //
+                teksPersen(rata([for (final s in l) L.mutPersen(s, rg).ibadah])), teksPersen(rata([for (final s in l) L.mutPersen(s, rg).adab])),
+              ];
+            }()
+        ]),
+        for (final a in asr)
+          BagianTabel('Asrama ${a['nama']} · per santri', const ['Santri', 'Kelas', 'Ibadah', 'Adab', 'Predikat'], [
+            for (final s in L.santriAsrama(a['id']))
+              () {
+                final m = L.mutPersen(s, rg), v = m.ibadah == null ? null : ((m.ibadah! + (m.adab ?? 0)) / 2).round();
+                return <Object?>[s['nama'], s['kelas'], teksPersen(m.ibadah), teksPersen(m.adab), v == null ? '—' : L.predikatMut(v).h];
+              }()
+          ]),
+      ],
+    );
+
+Tabel tabelKesantrian(List<Dok> asr, Rentang rg) {
+  final d = [for (final a in asr) for (final s in L.santriAsrama(a['id'])) (a: a, s: s, iz: L.izinDalam(s['id'], rg), pl: L.pelanggaranDalam(s['id'], rg))];
+  final catat = [for (final o in d) if (o.pl.poinRingan + o.pl.poinSB > 0 || o.iz.n > 0) o]..sort((x, y) => (y.pl.poinRingan + y.pl.poinSB) - (x.pl.poinRingan + x.pl.poinSB));
+  return (
+    catatan: 'Semua pelanggaran berasal dari BAP Kesantrian.',
+    bagian: [
+      BagianTabel('Per asrama', const ['Asrama', 'Pondok', 'Santri', 'Izin', 'Terlambat', 'Ringan', 'Sedang', 'Berat', 'Total poin'], [
+        for (final a in asr)
+          () {
+            final l = [for (final o in d) if (o.a['id'] == a['id']) o];
+            return <Object?>[
+              a['nama'], a['pondok'], l.length, _jml(l, (o) => o.iz.n), _jml(l, (o) => o.iz.telat), _jml(l, (o) => o.pl.ringan), _jml(l, (o) => o.pl.sedang), _jml(l, (o) => o.pl.berat), _jml(l, (o) => o.pl.poinRingan + o.pl.poinSB), //
+            ];
+          }()
+      ]),
+      BagianTabel('Santri yang tercatat', const ['Santri', 'Kelas', 'Asrama', 'Izin', 'Terlambat', 'Ringan', 'Sedang', 'Berat', 'Poin', 'Pelanggaran BAP'], [
+        for (final o in catat)
+          [o.s['nama'], o.s['kelas'], o.a['nama'], o.iz.n, o.iz.telat, o.pl.ringan, o.pl.sedang, o.pl.berat, o.pl.poinRingan + o.pl.poinSB, _strip([for (final b in o.pl.bap) '${b['pelanggaranNama'] ?? ''}'].join('; '))]
+      ]),
+    ],
+  );
 }

@@ -18,6 +18,7 @@ import 'layar_rapor.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tema.dart';
 import 'waktu.dart';
+import 'unduh.dart';
 
 const _kolArsip = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'target', 'tahsin', 'tahsinAwal', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'bap', 'nilaiMapel', 'nilaiTahfidz', 'raporCatatan', 'prestasi', 'alumni'];
 const namaKeluar = {'lulus': 'Lulus', 'pindah': 'Pindah', 'berhenti': 'Berhenti', 'salah': 'Salah input'};
@@ -402,7 +403,7 @@ class _LayarTutupTahunState extends State<LayarTutupTahun> {
             ]),
             _langkah(2, 'Simpan arsip', ars != null ? '${ars['n']} santri tersimpan ${L.fmtTgl(_hari(ars['ts'] as num), false)}.' : 'Hafalan, nilai, kehadiran, ibadah, izin, dan prestasi tiap santri disimpan apa adanya tahun ini.', ars != null, [
               TombolUtama(teks: ars != null ? 'Perbarui arsip' : 'Simpan arsip', ikon: Icons.inventory_2_outlined, garis: ars != null, ketuk: _simpanArsip),
-              if (ars != null) ...[TextButton(onPressed: () => buka<void>(context, LayarArsip(th: th)), child: const Text('Lihat arsip')), const Text('Nilai berubah setelah arsip disimpan? Tekan Perbarui arsip.', style: TextStyle(fontSize: 12.5, color: Warna.redup))],
+              if (ars != null) ...[TextButton(onPressed: () => buka<void>(context, LayarArsip(th: th)), child: const Text('Lihat arsip dan unduh Excel')), const Text('Nilai berubah setelah arsip disimpan? Tekan Perbarui arsip.', style: TextStyle(fontSize: 12.5, color: Warna.redup))],
             ]),
             _langkah(3, 'Kenaikan kelas', naik > 0 ? '$naik santri sudah dipindah. Yang lulus masuk Data Alumni.' : 'Cetak dulu rapor genap, karena rapor menulis kelas terbaru santri.', naik > 0, [TombolUtama(teks: 'Buka Kenaikan Kelas', ikon: Icons.trending_up, garis: ars == null || naik > 0, ketuk: () => buka<void>(context, const LayarNaikKelas()))]),
             _langkah(4, 'Isi tanggal tahun baru', 'Ubah tanggal semester di Kalender menjadi tahun ${namaTahun('${int.parse(th) + 1}')}. Setelah itu nilai dan rapor mulai dari awal.', false, [TombolUtama(teks: 'Buka Kalender', ikon: Icons.calendar_month_outlined, garis: ars == null || naik == 0, ketuk: () => buka<void>(context, const LayarKalender()))]),
@@ -461,6 +462,7 @@ class _LayarArsipState extends State<LayarArsip> {
                     Kartu(judul: '${l.length} santri', anak: [
                       if (l.isEmpty) const Keadaan('Santri tidak ditemukan.', ikon: Icons.group_outlined),
                       for (final a in l) BarisDaftar(judul: '${a['nama']}', ket: 'Kelas ${a['kelas']}, ${a['hafalan']}${ada(a['hasil']) ? ', ${'${a['hasil']}'.toLowerCase()}' : ''}', ketuk: () => buka<void>(context, LayarArsipRinci(sid: '${a['santri']}', th: t))),
+                      if (l.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: TombolUtama(key: const Key('arsip-excel'), garis: true, teks: 'Unduh Excel', ikon: Icons.download_outlined, ketuk: () => unduhExcel(context, 'Arsip santri ${namaTahun(t)}${kelas.isEmpty ? '' : ' kelas $kelas'}', () => lembarArsip(l)))),
                     ]),
                   ]);
                 },
@@ -479,6 +481,70 @@ class _LayarArsipState extends State<LayarArsip> {
           ];
         },
       );
+}
+
+List<BagianTabel> lembarArsip(List<Dok> l) {
+  const k3 = ['NIS', 'Nama', 'Kelas'];
+  List<Object?> id(Dok a) => [a['nis'], a['nama'], a['kelas']];
+  Map? sem(Dok a, String k) => (a['sem'] as Map?)?[k] as Map?;
+  Object? bulat(Object? v) => angka(v)?.round();
+  final ada2 = [for (final (k, n, _, _) in _sem) if (l.any((a) => sem(a, k) != null)) (k, n)];
+  final mp = {for (final a in l) for (final (k, _) in ada2) for (final m in (sem(a, k)?['mapel'] as List?) ?? const []) '${(m as Map)['m']}'};
+  Object? nilai(Map x, String m) {
+    for (final y in (x['mapel'] as List?) ?? const []) {
+      if ('${(y as Map)['m']}' == m) return y['n'];
+    }
+    return null;
+  }
+
+  return [
+    BagianTabel('Santri', const [...k3, 'Pondok', 'Asrama', 'Wali asrama', 'Halaqah', 'Guru halaqah', 'Total hafalan', 'Jumlah juz', "Tasmi' lulus (juz)", 'Hasil akhir tahun'], [
+      for (final a in l) [...id(a), 'Pondok ${a['pondok']}', a['asrama'], a['waliAsrama'], a['halaqah'], a['guru'], a['hafalan'], a['jumlah'], a['tasmi'], a['hasil']]
+    ]),
+    for (final (k, n) in ada2)
+      BagianTabel('Semester $n', [...k3, 'Hafalan baru (juz)', 'Ujian tahfidz tengah', 'Ujian tahfidz akhir', 'Hadir halaqah (%)', 'Hadir kelas (%)', 'Ibadah (%)', 'Adab (%)', 'Izin', 'Terlambat kembali', 'Pelanggaran', 'Rata-rata mapel', ...mp], [
+        for (final a in l)
+          if (sem(a, k) case final Map x)
+            [...id(a), x['baru'], x['ujMid'], x['ujSmt'], bulat(x['hq']), bulat(x['kls']), bulat(x['ibadah']), bulat(x['adab']), x['izin'], x['telat'], x['bap'], x['rata'], for (final m in mp) nilai(x, m)]
+      ]),
+  ];
+}
+
+Future<void> _unduhRingkasan(BuildContext context, Dok a, String keluar) {
+  final sem = ((a['sem'] as Map?) ?? const {}), ada2 = [for (final (k, n, _, _) in _sem) if (sem[k] case final Map x) (n, x)];
+  String nl(Object? v) => angka(v) == null ? '—' : '${angka(v)} (${L.predikat(angka(v)).h})';
+  String p(Object? v) => angka(v) == null ? '—' : '${angka(v)!.round()}%';
+  List<Object?> b(String t, String Function(Map) f) => [t, for (final (_, x) in ada2) f(x)];
+  final mp = {for (final (_, x) in ada2) for (final m in (x['mapel'] as List?) ?? const []) '${(m as Map)['m']}'}, kol = ['Aspek', for (final (n, _) in ada2) n];
+  final juz = [for (final j in (a['juz'] as List?) ?? const []) j as num]..sort();
+  return unduhPdf(
+    context,
+    'Ringkasan ${a['nama']} ${a['tp']}',
+    () => tabelKePdf(judul: 'Ringkasan santri', sub: 'Tahun pelajaran ${a['tp']}', oleh: [if (keluar.isNotEmpty) keluar else if (ada(a['hasil'])) '${a['hasil']}', tempatTanggal()].join(' · '), bagian: [
+      BagianTabel('Data santri', const ['Keterangan', 'Isi'], [
+        ['Nama', a['nama']], ['NIS', a['nis'] ?? '-'], ['Kelas', '${a['kelas']}, Pondok ${a['pondok']}'], ['Asrama', a['asrama']], ['Wali asrama', a['waliAsrama'] ?? '-'], ['Guru halaqah', a['guru'] ?? '-'],
+      ]),
+      BagianTabel("Hafalan Al-Qur'an", const ['Keterangan', 'Isi'], [
+        ['Total hafalan', a['hafalan']], ['Juz yang sudah selesai', juz.isEmpty ? '—' : juz.join(', ')], ["Lulus tasmi'", '${a['tasmi']} juz'],
+      ]),
+      BagianTabel('Per semester', kol, [
+        b('Hafalan baru', (x) => '${fmtAngka(angka(x['baru']) ?? 0, 2)} dari ${fmtAngka(angka(x['target']) ?? 0)} juz'),
+        b('Ujian tahfidz tengah semester', (x) => nl(x['ujMid'])),
+        b('Ujian tahfidz akhir semester', (x) => nl(x['ujSmt'])),
+        b('Kehadiran halaqah', (x) => p(x['hq'])),
+        b('Kehadiran kelas', (x) => p(x['kls'])),
+        b('Ibadah harian', (x) => p(x['ibadah'])),
+        b('Adab', (x) => p(x['adab'])),
+        b('Izin keluar', (x) => '${x['izin']} kali'),
+        b('Pelanggaran', (x) => angka(x['bap']) == 0 ? 'Tidak ada' : '${x['bap']} catatan'),
+      ]),
+      BagianTabel('Nilai mata pelajaran', kol, [
+        for (final m in mp) b(m, (x) => nl([for (final y in (x['mapel'] as List?) ?? const []) if ('${(y as Map)['m']}' == m) y['n']].firstOrNull)),
+        b('Rata-rata', (x) => nl(x['rata'])),
+      ]),
+      if (((a['prestasi'] as List?) ?? const []).isNotEmpty) BagianTabel('Prestasi', const ['Lomba', 'Capaian', 'Tingkat'], [for (final x in a['prestasi'] as List) [(x as Map)['l'], x['c'], x['k']]]),
+    ]),
+  );
 }
 
 class LayarArsipRinci extends StatefulWidget {
@@ -576,7 +642,8 @@ class _LayarArsipRinciState extends State<LayarArsipRinci> {
                     if (ada(x['catSmt']) || ada(x['catMid'])) ...[const SizedBox(height: 8), const Text('Catatan wali asrama', style: TextStyle(fontWeight: FontWeight.w600)), Text('${ada(x['catSmt']) ? x['catSmt'] : x['catMid']}')],
                   ]),
                 ],
-              const Catatan('Ringkasan PDF dan unduh Excel arsip dipakai lewat web.'),
+              TombolUtama(key: const Key('arsip-pdf'), garis: true, teks: 'Unduh ringkasan (PDF)', ikon: Icons.download_outlined, ketuk: () => _unduhRingkasan(context, a, keluar ? '${_labelKeluar(_jenisKeluar(d))}${_tglKeluar(d).isEmpty ? '' : ' pada ${L.fmtTgl(_tglKeluar(d), false)}'}' : '')),
+              const SizedBox(height: 10),
             ],
           ];
         },
