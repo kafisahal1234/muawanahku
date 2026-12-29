@@ -4,15 +4,16 @@
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet, Field, Kerangka, Logo, inisial } from "./ui.js";
 import { S, all, put, toast, uid, segarkanTampilan } from "./store.js";
-import { waNomor, fmtTgl } from "./logic.js";
+import { waNomor } from "./logic.js";
 import { compressImage } from "./common.js";
 import { tulisDoc, uidSaya, dengarTerbaru } from "./cloud.js";
 import { idGol, sudahPilih } from "./kuis_gol.js";
-import { ymdWib } from "./waktu.js";
+import { ymdWib, fmtMasehi } from "./waktu.js";
 import { dariToko, diIos } from "./dalam_android.js";
 
 export const MIN = 10000, PILIHAN = [20000, 50000, 100000, 150000, 200000, 250000];
 const GAMBAR = "tamu/qris-infaq.png", NAMA = "QRIS Infaq MuawanahQu.png", IOS = /iPhone|iPad/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const tglBulan = ymd => fmtMasehi(ymd).split(", ")[1]; // 29 Desember 2026
 export const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 // kotak rupiah: hanya angka, titik ribuan dipasang sendiri
 export const angkaInput = e => { const v = e.target.value.replace(/\D/g, "").slice(0, 8), t = v ? Number(v).toLocaleString("id-ID") : ""; e.target.value = t; return t; };
@@ -42,7 +43,7 @@ function Pembuka() {
       <${Btn} onClick=${() => nav.go("infaqIsi")}>Infaq sekarang</${Btn}><${Btn} kind="outline" icon="koran" onClick=${() => nav.go("infaqKabar")}>Lihat kabar terbaru</${Btn}></div></${Card}>
     <${Card}><div class="inf-rw-h"><h3>Riwayat Infaq</h3>${l.length ? html`<small>Terbaru</small>` : null}</div>
       ${!S.ready || (S.cloud && !_siap) ? html`<${Kerangka} n=${3} />` : !l.length ? html`<${Empty} t=${LOKAL || S.cloud ? "Belum ada infaq yang tercatat. Infaq Anda bisa menjadi yang pertama." : "Riwayat belum bisa dimuat. Periksa sinyal, lalu coba lagi."} icon="heart" />`
-        : html`<ul class="inf-rw">${l.slice(0, n).map(x => html`<li key=${x.id}><span class="inf-in" aria-hidden="true">${inisial(x.nama)}</span><span><b data-asli>${x.nama}</b><span>Berinfaq sebesar ${rp(x.jml)}</span><small>${fmtTgl(ymdWib(x.ts), false)}</small></span></li>`)}</ul>`}
+        : html`<ul class="inf-rw">${l.slice(0, n).map(x => html`<li key=${x.id}><span class="inf-in" aria-hidden="true">${inisial(x.nama)}</span><span><b data-asli>${x.nama}</b><span>Berinfaq sebesar ${rp(x.jml)}</span><small>${tglBulan(ymdWib(x.ts))}</small></span></li>`)}</ul>`}
       ${l.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 30)}>Tampilkan lagi</${Btn}>` : null}</${Card}></div>`;
 }
 export function InfaqIsi() {

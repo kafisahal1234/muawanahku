@@ -5,11 +5,11 @@
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Kerangka } from "./ui.js";
 import { S, all, put, del, toast, uid, segarkanTampilan } from "./store.js";
-import { fmtTgl, today } from "./logic.js";
+import { today } from "./logic.js";
 import { me } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { cariDoc, dengarTerbaru } from "./cloud.js";
-import { rp, angkaInput, infaqTampil, LOKAL } from "./infaq.js";
+import { rp, tglBulan, angkaInput, infaqTampil, LOKAL } from "./infaq.js";
 
 const NB = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], p2 = n => String(n).padStart(2, "0");
 const namaBulan = b => `${NB[Number(b.slice(5)) - 1]} ${b.slice(0, 4)}`, hariTerakhir = b => new Date(Date.UTC(Number(b.slice(0, 4)), Number(b.slice(5)), 0)).getUTCDate();
@@ -39,12 +39,12 @@ function Laporan() {
   useEffect(() => { if (!awan) return; let hidup = true; setGalat(false); cariDoc("infaqTampil", [["ts", ">=", mulai()]]).then(x => { if (hidup) setD(x); }).catch(() => { if (hidup) setGalat(true); }); return () => { hidup = false; }; }, [awan]);
   if (galat) return html`<${Card}><${Empty} t=${SINYAL} icon="koran" /></${Card}>`; if (awan && !d) return memuat();
   const l = perBulan(awan ? d : all("infaqTampil").filter(x => x.ts >= mulai())), kini = ymdWib(); if (!l.length) return kosong("Belum ada infaq yang tercatat. Laporan tiap bulan muncul di sini.");
-  return html`<${Garis}>${l.map(x => { const jalan = x.b === kini.slice(0, 7); return html`<li key=${x.b}><section class="card"><h3>Laporan Infaq ${namaBulan(x.b)}</h3><small>${jalan ? `Sampai ${fmtTgl(kini, false)}` : `1 sampai ${hariTerakhir(x.b)} ${namaBulan(x.b)}`}</small>
+  return html`<${Garis}>${l.map(x => { const jalan = x.b === kini.slice(0, 7); return html`<li key=${x.b}><section class="card"><h3>Laporan Infaq ${namaBulan(x.b)}</h3><small>${jalan ? `Sampai ${tglBulan(kini)}` : `1 sampai ${hariTerakhir(x.b)} ${namaBulan(x.b)}`}</small>
     <dl><div><dt>Total infaq</dt><dd>${rp(x.jml)}</dd></div><div><dt>Total transaksi</dt><dd>${x.kali.toLocaleString("id-ID")}</dd></div></dl></section></li>`; })}</${Garis}>`;
 }
 function Pemakaian() {
   const { l, siap } = usePakai(); if (!siap) return memuat(); if (!l.length) return kosong("Rincian pemakaian belum ada. Admin akan menuliskannya di sini.");
-  return html`<${Garis}>${l.map(x => html`<li key=${x.id}><section class="card"><h3 data-asli>${x.judul}</h3><small>${fmtTgl(x.tgl, false)}</small>${x.ket ? html`<p data-asli>${x.ket}</p>` : null}
+  return html`<${Garis}>${l.map(x => html`<li key=${x.id}><section class="card"><h3 data-asli>${x.judul}</h3><small>${tglBulan(x.tgl)}</small>${x.ket ? html`<p data-asli>${x.ket}</p>` : null}
     <dl class="ik-rinci">${(x.butir || []).map((y, i) => html`<div key=${i}><dt data-asli>${y.n}</dt><dd>${rp(y.jml)}</dd></div>`)}<div class="ik-total"><dt>Total</dt><dd>${rp(jumlah(x.butir))}</dd></div></dl></section></li>`)}</${Garis}>`;
 }
 export function InfaqKabar() {
@@ -79,6 +79,6 @@ export function InfaqPakai() {
   const { l, siap, galat } = usePakai(), [ed, setEd] = useState(null), kepala = html`<${SubHeader} title="Pemakaian Dana" sub="Tampil di Infaq, Kabar Terbaru" />`;
   if (!admin()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Halaman ini hanya untuk Admin." /></${Card}></div>`;
   if (galat) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." icon="koran" /></${Card}></div>`;
-  return html`${kepala}<div class="wrap ia">${!siap ? memuat() : l.length ? html`<${Card}><div class="ia-daftar">${l.map(x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.judul}</b><small>${fmtTgl(x.tgl, false)}</small></span><span class="ia-r"><b>${rp(jumlah(x.butir))}</b></span></button>`)}</div></${Card}>` : kosong("Belum ada catatan. Tulis untuk apa saja dana infaq dipakai.")}
+  return html`${kepala}<div class="wrap ia">${!siap ? memuat() : l.length ? html`<${Card}><div class="ia-daftar">${l.map(x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.judul}</b><small>${tglBulan(x.tgl)}</small></span><span class="ia-r"><b>${rp(jumlah(x.butir))}</b></span></button>`)}</div></${Card}>` : kosong("Belum ada catatan. Tulis untuk apa saja dana infaq dipakai.")}
     ${siap ? html`<${Btn} icon="plus" onClick=${() => setEd({})}>Catat pemakaian</${Btn}>` : null}${ed ? html`<${LembarPakai} key=${ed.id || "baru"} x=${ed} onClose=${() => setEd(null)} />` : null}</div>`;
 }

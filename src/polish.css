@@ -9509,6 +9509,6 @@ html[data-tema=gelap] .inf-rw b{color:#7FD6A6}html[data-tema=gelap] .inf-in{back
 .ik h3{margin:0;font-size:16px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}.ik section>small{display:block;margin-top:2px;font-size:13px;color:var(--mut)}.ik p{margin:10px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
 .ik dl{margin:12px 0 0;padding-top:4px;border-top:1px solid var(--line)}.ik dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:8px 0;font-size:15px;line-height:1.4;color:var(--ink)}.ik dt{flex:1;min-width:0;overflow-wrap:anywhere}.ik dd{flex:none;margin:0;font-weight:700;font-variant-numeric:tabular-nums}.ik-rinci>div:not(.ik-total) dd{font-weight:500}
 .ik dl>div.ik-total{margin-top:4px;padding:11px 0 0;border-top:1px solid var(--line);font-weight:700}
-html[data-tema=gelap] .ik li:before{background:#4DB783}
+html[data-tema=gelap] .ik li:before{background:#4DB783}html[data-tema=gelap] .ik:before{background:#3A4A41}
 .ik-isi{display:grid;gap:10px;margin:2px 0 10px}.ik-isi>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,128px) auto;gap:8px;align-items:center}.ik-isi button{display:grid;place-items:center;width:40px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer}
 .ik-jml{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px;font-size:16px;color:var(--ink)}
