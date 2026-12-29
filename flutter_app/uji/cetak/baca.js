@@ -15,6 +15,7 @@ window.bacaPdf = async hal => {
     for (let i = 1; i <= doc.numPages; i++) { const d = document.createElement("div"); d.className = "hal"; d.dataset.i = i; d.style.aspectRatio = `${v.width}/${v.height}`; kotak.append(d); dekat.observe(d); tampak.observe(d); }
     if (hal > 1) lompat(hal);
     kirim({ s: "siap", n: doc.numPages });
+    const tx = await (await doc.getPage(1)).getTextContent(); console.info(`PDF ${doc.numPages} halaman, ${tx.items.length} potong tulisan di halaman 1`);
   } catch (e) { console.warn(e); kirim({ s: "galat", t: /password/i.test((e && e.name) || "") ? "PDF ini memakai kata sandi, jadi tidak bisa dibuka di sini." : "PDF belum bisa dibuka." }); }
 };
 window.lompat = i => { const d = document.querySelector(`.hal[data-i="${i}"]`); if (d) d.scrollIntoView(); };

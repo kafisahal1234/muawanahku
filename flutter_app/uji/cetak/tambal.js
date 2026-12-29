@@ -40,3 +40,16 @@ tambah(Uint8Array.prototype, {
 });
 if (globalThis.AbortSignal) tambah(AbortSignal, { any(l) { const c = new AbortController(); for (const s of l) { if (s.aborted) { c.abort(s.reason); break; } s.addEventListener("abort", () => c.abort(s.reason), { once: true }); } return c.signal; } });
 if (globalThis.ReadableStream) tambah(ReadableStream.prototype, { [Symbol.asyncIterator]: async function* () { const r = this.getReader(); try { for (;;) { const { done, value } = await r.read(); if (done) return; yield value; } } finally { r.releaseLock(); } } });
+const pindah = function (n = this.byteLength) { const b = new ArrayBuffer(n); new Uint8Array(b).set(new Uint8Array(this, 0, Math.min(n, this.byteLength))); return b; };
+tambah(ArrayBuffer.prototype, { transfer: pindah, transferToFixedLength: pindah });
+tambah(Array.prototype, {
+  toSpliced(...a) { const l = [...this]; l.splice(...a); return l; },
+  toSorted(f) { return [...this].sort(f); },
+  toReversed() { return [...this].reverse(); },
+});
+tambah(Set.prototype, {
+  intersection(o) { return new Set([...this].filter(x => o.has(x))); },
+  union(o) { return new Set([...this, ...o.keys()]); },
+  difference(o) { return new Set([...this].filter(x => !o.has(x))); },
+});
+for (const K of [globalThis.Response, globalThis.Blob]) if (K) tambah(K.prototype, { async bytes() { return new Uint8Array(await this.arrayBuffer()); } });

@@ -23,7 +23,7 @@ Ditulis 27 Des 2026, diperbarui 29 Des 2026. Berkas ini cukup untuk meneruskan t
 - Link tetap untuk mencoba (prarilis `flutter-uji`) disetujui, isinya hanya diganti bila uji penuh lulus.
 
 ## Keadaan (29 Des 2026, malam)
-Link tetap berisi hasil uji penuh terakhir yang lulus (lihat tanggal di prarilis `flutter-uji`; sebelumnya `3186a350`, 21,8 MB x86_64).
+Link tetap berisi hasil uji penuh terakhir yang lulus (lihat tanggal di prarilis `flutter-uji`; sebelumnya `3186a350`, 21,8 MB x86_64; `a2128f1f` 34,5 MB x86_64 dan 32,9 MB arm64, perkiraan unduhan toko 16 MB).
 Baca kesimpulan jobnya, jangan hanya daftar kegagalan: cek yang terhenti di GitHub bukan hijau.
 
 Semua menu web v23.6 sudah ditulis, termasuk Games Islami lengkap, tab Belajar dan lembar kerja, Rapat Evaluasi, Beranda tamu, Silabus baru, Tanya Kitab dengan suara, Infaq dan Kabar Terbaru, tab bawah mengambang, halaman kitab sesuai cetakan, tarik untuk memuat ulang, dan geser untuk menghapus notifikasi.
@@ -66,6 +66,7 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 
 ## Jebakan yang sudah ditemukan
 - **Semua berkas `lib/` mengimpor `material.dart` milik kita, bukan `package:flutter/material.dart`** (kecuali `bahasa.dart`, `material.dart`, `tema.dart`, `unduh_ziyadah.dart`). `Text` dan `InputDecoration` di sana menerjemahkan sendiri; untuk teks di luar keduanya pakai `tj('...')`. Kamus dibuat `uji/isi_kamus.mjs` dari kamus web ditambah `uji/kamus_hp.json`; kalimat yang belum ada tetap tampil Indonesia (`uji/alat/kamus_kurang.py` mendaftarnya).
+- WebView HP lama belum punya fungsi JavaScript baru: tambalannya di `uji/cetak/tambal.js` (dimuat sebelum pdf.js). Bila `vendor/pdf*.mjs` diganti, cek lagi baris `chromium` di log uji Android.
 - Pembaca PDF (`lib/layar_pdf.dart`) dan lembar cetak memakai halaman kode web yang dipasang `Berkas.pasang([...])`; paketnya dibuat `uji/cetak.mjs`. Memilih berkas dari HP lewat `lib/pilih_berkas.dart`.
 - Ustadz pengganti: `Tugas.tujuan` berawalan `ganti...` membawa id halaqah atau jadwal; `muatHalaqah(..., halaqah:)` memuat halaqah yang digantikan, dan isian tetap dicatat atas nama pengganti seperti di web.
 - Bahasa Dart 3.6: tidak ada elemen `?x` di daftar, dan `(_, _)` harus ditulis `(_, __)`. `final (a, b) = x, c = y;` tidak sah, pisahkan jadi dua baris.
