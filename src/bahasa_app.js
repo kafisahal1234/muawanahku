@@ -13,7 +13,7 @@ const bentuk=s=>s.map(([d,f,w])=>(f?`<path d="${d}" fill="#fff"/><path d="${d}" 
 const gambar=k=>{const [w,h,s]=BENDA[k];return `<svg viewBox="-3 -3 ${w+6} ${h+6}" aria-hidden="true">${bentuk(s)}</svg>`;};
 function tanda(t,q){q=(q||'').trim().toLowerCase();const i=q?t.toLowerCase().indexOf(q):-1;return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));}
 
-const JNS={benda:'benda',kerja:'kata kerja',sifat:'kata sifat',angka:'angka',waktu:'keterangan waktu',tanya:'kata tanya',ungkapan:'ungkapan'};
+const JNS={benda:'benda',kerja:'kata kerja',sifat:'kata sifat',angka:'angka',waktu:'keterangan waktu',tanya:'kata tanya',ungkapan:'ungkapan',ganti:'kata ganti',hubung:'kata penghubung'};
 const urutId=[...KATA].sort((a,b)=>a.id.localeCompare(b.id));
 
 export function pasangKamus(host,{keluar,dalam}){
@@ -37,7 +37,7 @@ const kepalaKolom=(aktif)=>`<div class="kolom${aktif?' abj':''}" role="group" ar
 function gbrKiri(){
   const q=S.q.trim();
   if(q){const h=cari(q);
-    if(!h.isi.length){kiri.innerHTML=`<div class="kosong"><h2>“${esc(q)}” belum ada di kamus</h2><p>Coba kata lain yang artinya dekat. Kamus ini berisi ${KATA.length} kata dan masih ditambah.</p></div>`;return;}
+    if(!h.isi.length){kiri.innerHTML=`<div class="kosong"><h2>“${esc(q)}” belum ada di kamus</h2><p>Coba kata lain yang artinya dekat. Kamus ini berisi ${KATA.length.toLocaleString("id-ID")} kata dan masih ditambah.</p></div>`;return;}
     const [a,...x]=h.isi;const w=a.w;
     const utama=h.mirip?'':`<button class="utama" data-a="kata" data-k="${w.k}">${w.g?`<span class="gbr">${gambar(w.g)}</span>`:''}<span class="tk"><span class="id">${tanda(w.id,q)}</span><span class="en">${tanda(w.en,q)}</span><span class="lat">${tanda(w.lat,q)}</span></span>${ar(w.ar)}${w.ct?`<span class="ct">${ar(w.ct[0])}<span>${w.ct[1]}</span></span>`:''}</button>`;
     const i=urutId.indexOf(w);const dekat=urutId.slice(Math.max(0,i-2),i+4).filter(y=>!h.isi.some(z=>z.w===y));
@@ -45,7 +45,7 @@ function gbrKiri(){
     kiri.scrollTop=0;return;}
   if(S.kiri==='cari'&&!lebar()){kiri.innerHTML=`${dibuka.length?`<p class="jdk">Terakhir dibuka</p><ul class="kms">${dibuka.slice(0,5).map(k=>baris(K[k])).join('')}</ul>`:''}<p class="cara">Tulis dalam bahasa Indonesia, Arab, atau Inggris. Kata Arab boleh ditulis dengan huruf biasa, misalnya <b>miftah</b>.</p>`;return;}
   const kunci=w=>S.urut==='ar'?w._ar:S.urut==='en'?w._en:w.id;const u=[...KATA].sort((a,b)=>kunci(a).localeCompare(kunci(b),S.urut==='ar'?'ar':'id'));
-  let h='',huruf=[];const b=u.map(w=>{const c=kunci(w)[0];let j='';if(c!==h){h=c;huruf.push(c);j=`<li class="hrf" data-h="${c}">${S.urut==='ar'?ar(c):c.toUpperCase()}</li>`;}return j+baris(w);}).join('');
+  let h='',huruf=[];const b=u.map(w=>{const c=kunci(w)[0].toLowerCase();let j='';if(c!==h){h=c;huruf.push(c);j=`<li class="hrf" data-h="${c}">${S.urut==='ar'?ar(c):c.toUpperCase()}</li>`;}return j+baris(w);}).join('');
   kiri.innerHTML=`${kepalaKolom(true)}<div class="abjad"><ul class="kms">${b}</ul><nav aria-label="Lompat ke huruf">${huruf.map(c=>`<button data-a="huruf" data-h="${c}">${S.urut==='ar'?ar(c):c.toUpperCase()}</button>`).join('')}</nav></div>`;
 }
 
