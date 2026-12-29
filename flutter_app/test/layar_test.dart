@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_bap.dart';
 import 'package:muawanahqu/layar_biodata_asrama.dart';
+import 'package:muawanahqu/layar_ceklis.dart' show LayarRiwayatCeklis;
 import 'package:muawanahqu/kinerja.dart';
 import 'package:muawanahqu/laporan.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
@@ -97,6 +98,8 @@ void main() {
         'Rekap Mapel': const LayarRekapMapel(),
         'Rekap Mapel saya': const LayarRekapMapel(milikSaya: true),
         'Rekap Asrama': const LayarRekapAsrama(),
+        'Rekap Ceklis Musyrif': const LayarRekapCeklis(),
+        'Riwayat Ceklis': const LayarRiwayatCeklis(),
         'Biodata Santri': const LayarBiodataAsrama(),
         'Ringkasan ke Wali': const LayarKirimRingkas(),
         'Rekap Kesantrian': const LayarRekapKesantrian(),

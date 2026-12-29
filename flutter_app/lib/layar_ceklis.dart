@@ -2,9 +2,11 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
+import 'alat_layar.dart';
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
+import 'evaluasi.dart' show penghitungCeklis, rekapKhidmah;
 import 'gaya.dart';
 import 'material.dart';
 import 'mutabaah.dart';
@@ -48,7 +50,8 @@ import 'tema.dart';
 }
 
 class LayarCeklis extends StatefulWidget {
-  const LayarCeklis({super.key});
+  const LayarCeklis({super.key, this.tgl});
+  final String? tgl; // hari ini atau hari yang masih boleh diisi menyusul
 
   @override
   State<LayarCeklis> createState() => _LayarCeklisState();
@@ -58,7 +61,7 @@ class _LayarCeklisState extends State<LayarCeklis> {
   Asrama? a;
   bool memuat = true;
   String galat = '', status = '';
-  String tgl = ymd(Data.sekarang());
+  late String tgl = widget.tgl ?? ymd(Data.sekarang());
   Set<String> cek = {};
   Future<void> antre = Future.value();
 
@@ -210,10 +213,66 @@ class _LayarCeklisState extends State<LayarCeklis> {
                           );
                         }(),
                     ],
+                    if (widget.tgl == null) TombolUtama(key: const Key('ceklis-riwayat'), teks: 'Riwayat dan rekap saya', ikon: Icons.insights_outlined, garis: true, ketuk: () => buka<void>(context, const LayarRiwayatCeklis())),
                   ],
                 ]),
         ),
       ]),
     );
   }
+}
+
+/// Riwayat satu musyrif: rekap periode, butir yang paling sering terlewat, dan 14 hari terakhir (KhidmahRiwayat di web).
+class LayarRiwayatCeklis extends StatefulWidget {
+  const LayarRiwayatCeklis({super.key});
+
+  @override
+  State<LayarRiwayatCeklis> createState() => _LayarRiwayatCeklisState();
+}
+
+class _LayarRiwayatCeklisState extends State<LayarRiwayatCeklis> {
+  String per = 'bulanan';
+  static String _nada(int? v) => v == null ? 'muted' : v >= 90 ? 'green' : v >= 75 ? 'blue' : v >= 60 ? 'gold' : 'red';
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Riwayat Ceklis',
+        bantuan: 'khidmahRiwayat',
+        sub: () => L.pendek(Data.aktif!.id),
+        kol: const ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'khidmah', 'setoran', 'absenHalaqah', 'mutabaah', 'mutLibur', 'izinGuru', 'izin', 'sakit'],
+        kunciIsi: const Key('riwayat-ceklis'),
+        isi: (context) {
+          final id = Data.aktif!.id, a = L.asramaDari(id);
+          if (a == null) return const [Keadaan('Akun ini belum memegang asrama.')];
+          final p = '${a['pondok']}', rg = L.periodeRange(per), r = rekapKhidmah(id, rg), hitung = penghitungCeklis(id), kini = L.today();
+          final teks = {for (final (_, l) in susunCeklis('2027-01-11', const ['Shubuh', 'Dhuha', 'Malam'], true)) for (final b in l) b.id: b.teks};
+          final lemah = [for (final e in r.butir.entries) if (e.value.$1 > 0) (teks[e.key] ?? e.key, (e.value.$2 * 100 / e.value.$1).round())]..sort((x, y) => x.$2.compareTo(y.$2));
+          final hari = [for (var i = 0; i < 14; i++) L.addDays(kini, -i)].where((t) => L.hariAktif(t, 'mutabaah', p) && t.compareTo(L.st('mulaiPakai')) >= 0);
+          return [
+            DeretPilih<String>(isi: const [('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('semester', 'Semester')], nilai: per, pilih: (v) => setState(() => per = v)),
+            const SizedBox(height: 12),
+            Kartu(anak: [
+              DeretAngka([
+                ('Terlaksana', r.pct == null ? '—' : '${r.pct}%', rg.label, _nada(r.pct) == 'red' ? 'red' : null),
+                ('Hari diisi', '${r.hariIsi}/${r.hari}', null, null),
+                ('Tidak dinilai', '${r.dikecualikan}', 'izin', null),
+              ]),
+            ]),
+            if (lemah.isNotEmpty) Kartu(judul: 'Perlu ditingkatkan', anak: [for (final (t, v) in lemah.take(4)) BarisDaftar(judul: t, ikon: Icons.trending_up, kanan: Pil('$v%', nada: _nada(v)))]),
+            Kartu(judul: '14 hari terakhir', anak: [
+              for (final t in hari)
+                () {
+                  final h = hitung(t), ok = h.butir.where((x) => x.$2).length, n = h.butir.length, v = n == 0 ? null : (ok * 100 / n).round();
+                  return BarisDaftar(
+                    judul: L.fmtTgl(t),
+                    ket: h.doc != null ? '$ok/$n terlaksana${h.doc!['menyusul'] == true ? ' · menyusul' : ''}' : ok > 0 ? '$ok/$n dari data otomatis' : 'Belum diisi',
+                    ikon: Icons.event_available_outlined,
+                    kanan: Pil(v == null ? '—' : '$v%', nada: _nada(v)),
+                    ketuk: t.compareTo(L.addDays(kini, -3)) < 0 ? null : () => buka<void>(context, LayarCeklis(tgl: t)),
+                  );
+                }(),
+            ]),
+          ];
+        },
+      );
 }

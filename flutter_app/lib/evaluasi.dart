@@ -587,28 +587,46 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
 // ---------------- ceklis musyrif ----------------
 typedef RekapKhidmah = ({int hari, int hariIsi, int dikecualikan, int? pct, Map<String, (int, int)> butir});
 
+/// Ceklis seorang ustadz pada satu hari: dokumennya, lalu tiap butir dan terlaksana atau tidak (hasilKhidmah di web).
+({Dok? doc, List<(String, bool)> butir}) Function(String) penghitungCeklis(Object? gid) {
+  final a = L.asramaDari(gid), p = a?['pondok'] as String?, hq = L.halaqahDari(gid);
+  final anak = {if (hq != null) for (final s in L.santriHalaqahId(hq['id'])) s['id']}, warga = a == null ? const <Dok>[] : L.santriAsrama(a['id']);
+  final setor = hq == null ? const <Object?>{} : {for (final r in L.all('setoran')) if (r['guru'] == gid || anak.contains(r['santri'])) r['tanggal']};
+  return (t) {
+    final doc = L.get('khidmah', '${gid}_$t'), cek = {for (final x in (doc?['cek'] as List?) ?? const []) '$x'};
+    return (
+      doc: doc,
+      butir: [
+        for (final MapEntry(key: id, value: (sumber, wajib)) in butirCeklis(t, L.sesiJalan(t, p), true).entries)
+          (
+            id,
+            (!wajib && cek.contains(id)) ||
+                switch (sumber) {
+                  'halaqah' => hq != null && L.get('absenHalaqah', '${hq['id']}_${t}_${id.split(':').last}') != null,
+                  'setoran' => setor.contains(t),
+                  'mutabaah' => a != null && warga.every((s) => L.get('mutabaah', '${s['id']}_$t') != null || L.alasanTidakDinilai(s, t) != null),
+                  _ => false,
+                }
+          ),
+      ],
+    );
+  };
+}
+
 /// Rekap Ceklis Musyrif seorang ustadz: butir → (berlaku, terlaksana).
 RekapKhidmah rekapKhidmah(Object? gid, Rentang rg) {
-  final a = L.asramaDari(gid), p = a?['pondok'] as String?, hari = L.hariAktifDalam(rg, 'mutabaah', p), hq = L.halaqahDari(gid);
-  final izin = {for (final i in L.all('izinGuru')) if (i['guru'] == gid) i['tanggal']}, anak = {if (hq != null) for (final s in L.santriHalaqahId(hq['id'])) s['id']}, warga = a == null ? const <Dok>[] : L.santriAsrama(a['id']);
-  final setor = hq == null ? const <Object?>{} : {for (final r in L.all('setoran')) if (r['guru'] == gid || anak.contains(r['santri'])) r['tanggal']}, butir = <String, (int, int)>{};
+  final hari = L.hariAktifDalam(rg, 'mutabaah', L.asramaDari(gid)?['pondok'] as String?), hitung = penghitungCeklis(gid);
+  final izin = {for (final i in L.all('izinGuru')) if (i['guru'] == gid) i['tanggal']}, butir = <String, (int, int)>{};
   var total = 0, isi = 0, hariIsi = 0, dik = 0;
   for (final t in hari) {
-    final doc = L.get('khidmah', '${gid}_$t');
-    if (doc == null && izin.contains(t)) {
+    if (izin.contains(t) && L.get('khidmah', '${gid}_$t') == null) {
       dik++;
       continue;
     }
-    if (doc != null) hariIsi++;
-    final cek = {for (final x in (doc?['cek'] as List?) ?? const []) '$x'};
-    for (final MapEntry(key: id, value: (sumber, wajib)) in butirCeklis(t, L.sesiJalan(t, p), true).entries) {
-      final auto = switch (sumber) {
-        'halaqah' => hq != null && L.get('absenHalaqah', '${hq['id']}_${t}_${id.split(':').last}') != null,
-        'setoran' => setor.contains(t),
-        'mutabaah' => a != null && warga.every((s) => L.get('mutabaah', '${s['id']}_$t') != null || L.alasanTidakDinilai(s, t) != null),
-        _ => false,
-      };
-      final ok = auto || (!wajib && cek.contains(id)), k = id.split(':').first;
+    final h = hitung(t);
+    if (h.doc != null) hariIsi++;
+    for (final (id, ok) in h.butir) {
+      final k = id.split(':').first;
       final (n, y) = butir[k] ?? (0, 0);
       total++;
       if (ok) isi++;
