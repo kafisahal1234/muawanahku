@@ -638,7 +638,8 @@ class _LayarPenyimpananState extends State<LayarPenyimpanan> {
 
 // ---------- penilaian ----------
 class LayarUlasan extends StatefulWidget {
-  const LayarUlasan({super.key});
+  const LayarUlasan({super.key, this.bintang = 0});
+  final int bintang; // bintang yang sudah dipilih di Beranda tamu
   @override
   State<LayarUlasan> createState() => _LayarUlasanState();
 }
@@ -647,7 +648,7 @@ class _LayarUlasanState extends State<LayarUlasan> {
   static const _sebut = ['', 'Kurang', 'Cukup', 'Lumayan', 'Bagus', 'Bagus sekali'], _jenis = {'staff': 'Ustadz', 'wali': 'Wali santri', 'tamu': 'Pengunjung'};
   Map<String, Object?> ku = const {};
   bool ubah = false;
-  int v = 0;
+  late int v = widget.bintang;
   String teks = '';
 
   @override

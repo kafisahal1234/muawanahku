@@ -94,7 +94,7 @@ class Wt extends _WarnaGanti {
 /// Warna untuk teks, garis, dan latar terang; berganti pada mode gelap.
 abstract final class Warna {
   static const kartu = Wl(0xFFFFFFFF);
-  static const latar = Wl(0xFFF1F6F3); // pita pemisah, kartu ayat
+  static const latar = Wl(0xFFF1F6F3); // kartu ayat
   static const garisTipis = Wg(0xFFE3EAE5);
   static const tinta = Wt(0xFF16261D);
   static const redup = Wt(0xFF4F6257);
@@ -111,6 +111,43 @@ abstract final class Warna {
   static const aktif = Wl(0xFFD7EBDF);
   static const rel = Wg(0xFFCFDDD4);
   static const selesai = Wt(0xFF0E8F52);
+}
+
+/// Warna Beranda dan tab tamu di web (toska, `--tb-*`): terang dan gelap ditulis berpasangan.
+abstract final class WarnaTamu {
+  static Color _w(int terang, int gelap) => Color(Tema.gelap ? gelap : terang);
+  static Color get dasar => _w(0xFFE6F1ED, 0xFF11181F);
+  static Color get muda => _w(0xFFCFE5DE, 0xFF1B302F); // pita pemisah dan "Hari ini"
+  static Color get kartu => _w(0xFFFFFFFF, 0xFF1A242E);
+  static Color get tinta => _w(0xFF17222D, 0xFFE8EDF2);
+  static Color get redup => _w(0xFF4A6064, 0xFFA9B7C4);
+  static Color get teks => _w(0xFF0C5F53, 0xFF8ADBC8); // tautan dan ikon
+  static Color get tombol => _w(0xFF0E6B5D, 0xFF127866);
+  static Color get u => _w(0xFF0B5F55, 0xFF0A4D45);
+  static Color get u2 => _w(0xFF0F7466, 0xFF0E6055);
+  static Color get garis => _w(0x210B3B3B, 0x1FFFFFFF);
+}
+
+/// Menandai bagian layar yang memakai warna tamu, supaya kartu Beranda yang sama bisa dipakai tamu dan akun pondok.
+class Nuansa extends InheritedWidget {
+  const Nuansa({super.key, required super.child});
+
+  static bool tamu(BuildContext context) => context.getInheritedWidgetOfExactType<Nuansa>() != null;
+
+  @override
+  bool updateShouldNotify(Nuansa lama) => false;
+}
+
+/// Jarak huruf bawaan Material lebih renggang daripada web; semuanya dirapatkan.
+TextTheme _rapat(TextTheme t) {
+  TextStyle? r(TextStyle? s) => s?.copyWith(letterSpacing: -.09);
+  return TextTheme(
+    displayLarge: r(t.displayLarge), displayMedium: r(t.displayMedium), displaySmall: r(t.displaySmall),
+    headlineLarge: r(t.headlineLarge), headlineMedium: r(t.headlineMedium), headlineSmall: r(t.headlineSmall),
+    titleLarge: r(t.titleLarge), titleMedium: r(t.titleMedium), titleSmall: r(t.titleSmall),
+    bodyLarge: r(t.bodyLarge), bodyMedium: r(t.bodyMedium), bodySmall: r(t.bodySmall),
+    labelLarge: r(t.labelLarge), labelMedium: r(t.labelMedium), labelSmall: r(t.labelSmall),
+  );
 }
 
 /// Warna pekat sebagai latar tombol dan lencana (teksnya putih); sama pada kedua mode.
@@ -131,7 +168,7 @@ ThemeData temaAplikasi([bool gelap = false]) {
       ? ColorScheme.fromSeed(seedColor: Warna.kepala, brightness: Brightness.dark, primary: const Color(0xFF7FD3AE), surface: const Color(0xFF17221C), onSurface: const Color(0xFFE3EDE7), onSurfaceVariant: const Color(0xFF9DB3A6))
       : ColorScheme.fromSeed(seedColor: Warna.kepala, primary: Warna.kepala, surface: Colors.white);
   final lembar = gelap ? const Color(0xFF17221C) : Colors.white;
-  return ThemeData(
+  final tema = ThemeData(
     useMaterial3: true,
     fontFamily: 'Inter',
     colorScheme: skema,
@@ -147,6 +184,7 @@ ThemeData temaAplikasi([bool gelap = false]) {
     ),
     snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: gelap ? const Color(0xFF2B3B32) : const Color(0xFF22302A), actionTextColor: Warna.teksEmas, contentTextStyle: gelap ? const TextStyle(color: Color(0xFFE3EDE7), fontFamily: 'Inter') : null),
   );
+  return tema.copyWith(textTheme: _rapat(tema.textTheme), primaryTextTheme: _rapat(tema.primaryTextTheme));
 }
 
 /// Animasi dimatikan bila HP memakai "kurangi gerakan".

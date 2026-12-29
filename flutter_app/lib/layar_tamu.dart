@@ -1,5 +1,6 @@
 // Aplikasi dibuka tanpa akun (src/publik.js): Beranda, Al-Qur'an, Kabar, Pondok, dan Pengaturan. Masuk wali atau ustadz lewat tab Pondok.
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'adegan.dart' show GambarSitus;
@@ -41,11 +42,15 @@ import 'material.dart';
 import 'menu.dart';
 import 'poster.dart';
 import 'poster_tamu.dart';
-import 'quran.dart' show WarnaQuran;
 import 'tamu.dart';
 import 'tema.dart';
+import 'waktu.dart' show lokasiSholat;
 
 const _akunPondok = 'muawanah.official', _merahHati = Color(0xFFE0245E);
+
+// Lambang merek yang sama dengan web (src/ikon_sosmed.js).
+const _ikonInstagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>';
+const _ikonTiktok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>';
 
 /// Games Islami menanyakan nama lebih dulu, sekali per HP, hanya bila belum masuk akun.
 Future<void> bukaGames(BuildContext context, Widget layar) async {
@@ -166,7 +171,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
   }
 
   void _pilih(String t) {
-    if (t == "Al-Qur'an") return _buka(t);
     setState(() {
       tab = t;
       ringkas = false;
@@ -182,74 +186,101 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
     if (mounted) setState(() => urutan = h);
   }
 
+  TextStyle get _judulTamu => gayaJudulBagian.copyWith(color: WarnaTamu.tinta);
+
   Widget _judul(String t, [String? aksi, VoidCallback? ketuk]) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
         child: Row(children: [
-          Expanded(child: Text(t, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-          if (aksi != null) TextButton(onPressed: ketuk, child: Text(aksi)) else const SizedBox(height: 48),
+          Expanded(child: Text(t, style: _judulTamu.copyWith(letterSpacing: -.25))),
+          if (aksi != null)
+            TextButton(
+              onPressed: ketuk,
+              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(48, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(aksi, style: TextStyle(fontSize: 14, letterSpacing: 0, fontWeight: FontWeight.w700, color: WarnaTamu.teks)),
+                const SizedBox(width: 2),
+                ikonGarisSvg('right', 15, WarnaTamu.teks),
+              ]),
+            )
+          else
+            const SizedBox(height: 44),
         ]),
       );
 
   List<Widget> _beranda() {
     final utama = _utama, lain = [for (final m in menuTamu) if (!utama.contains(m)) m], ringkasMenu = lain.isNotEmpty && !semua;
-    final hari = Fiqih.siap ? Fiqih.harian(Data.sekarang(), n: 4) : const <SoalFiqih>[], w = Tema.gelap ? WarnaQuran.malam : WarnaQuran.terang;
+    final hari = Fiqih.siap ? Fiqih.harian(Data.sekarang(), n: 4) : const <SoalFiqih>[];
     final kabar = [for (final k in KabarTamu.i.semua) if (k.x.ingat == null) k].take(8).toList();
     return [
-      Stack(children: [
-        PosterGeser(admin: slide, keProfil: () => _pilih('Pondok')),
-        Positioned(
-          right: 4,
-          top: MediaQuery.paddingOf(context).top + 2,
-          child: IconButton(
-            key: const Key('tema-tamu'),
-            tooltip: Tema.gelap ? 'Tampilan terang' : 'Tampilan gelap',
-            style: IconButton.styleFrom(backgroundColor: const Color(0x8006281F), fixedSize: const Size(38, 38), minimumSize: const Size(38, 38), tapTargetSize: MaterialTapTargetSize.padded),
-            onPressed: () => Tema.atur(Tema.gelap ? 'terang' : 'gelap'),
-            icon: Icon(Tema.gelap ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 20, color: Colors.white),
-          ),
-        ),
-      ]),
+      PosterGeser(admin: slide, keProfil: () => _pilih('Pondok')),
       Transform.translate(
         offset: const Offset(0, -20),
         child: Container(
-          decoration: const BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-          padding: const EdgeInsets.fromLTRB(12, 13, 12, 0),
+          decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
+          padding: const EdgeInsets.fromLTRB(16, 13, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Padding(padding: EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text("Kampung Qur'an Al Muawanah", key: Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w700))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al Muawanah", key: const Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
             KartuSholat(buka: () => _buka('Jadwal Sholat')),
           ]),
         ),
       ),
-      BagianMenu(
-        tampil: ringkasMenu ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain],
-        angka: (_) => 0,
-        ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
-        atur: _atur,
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-        child: Material(
-          color: const Wl(0xFFF2F6F3),
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            key: const Key('cari-tamu'),
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => buka<void>(context, LayarCari(bukaMenu: _buka)),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(children: [Icon(Icons.search, size: 21, color: Warna.redup), SizedBox(width: 10), Expanded(child: Text('Cari surah, doa, kitab, atau pertanyaan', style: TextStyle(fontSize: 14.5, color: Warna.redup)))]),
+      Transform.translate(
+        offset: const Offset(0, -20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          BagianMenu(
+            tampil: ringkasMenu ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain],
+            angka: (_) => 0,
+            ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
+            atur: _atur,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Material(
+              color: WarnaTamu.kartu,
+              borderRadius: BorderRadius.circular(25),
+              child: InkWell(
+                key: const Key('cari-tamu'),
+                borderRadius: BorderRadius.circular(25),
+                onTap: () => buka<void>(context, LayarCari(bukaMenu: _buka)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    child: Row(children: [
+                      ikonGarisSvg('search', 20, WarnaTamu.teks),
+                      const SizedBox(width: 11),
+                      Expanded(child: Text('Cari surah, doa, kitab, atau pertanyaan', style: TextStyle(fontSize: 14.5, height: 1.3, letterSpacing: 0, color: WarnaTamu.redup))),
+                    ]),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-      pemisahBagian,
-      SpandukInfaq(buka: () => _buka('Infaq')),
-      pemisahBagian,
-      KartuHariIni(buka: _buka),
+          pemisahBagian,
+          SpandukInfaq(buka: () => _buka('Infaq')),
+          ColoredBox(color: WarnaTamu.muda, child: KartuHariIni(buka: _buka)),
       if (hari.isNotEmpty) ...[
-        pemisahBagian,
         _judul('Sering ditanyakan', 'Tanya sendiri', () => _buka('Tanya Kitab')),
-        Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 14), child: wadahFiqih(w, [for (final s in hari) BarisSoal(s, w: w, ketuk: () => buka<void>(context, LayarSoalFiqih(id: s.id)))])),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: _kotak([
+            for (final s in hari)
+              InkWell(
+                key: Key('soal-${s.id}'),
+                onTap: () => buka<void>(context, LayarSoalFiqih(id: s.id)),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(11, 13, 12, 13),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const ExcludeSemantics(child: SizedBox(width: 24, child: Text('س', textAlign: TextAlign.center, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Amiri', fontSize: 25, height: 1, color: Wt(0xFFA3262A))))),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(s.tanya, style: TextStyle(fontSize: 15, height: 1.45, letterSpacing: 0, fontWeight: FontWeight.w600, color: WarnaTamu.tinta))),
+                    const SizedBox(width: 10),
+                    Padding(padding: const EdgeInsets.only(top: 3), child: ikonGarisSvg('right', 16, WarnaTamu.redup)),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
       ],
       if (kabar.isNotEmpty) ...[
         pemisahBagian,
@@ -270,8 +301,9 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   ClipRRect(borderRadius: BorderRadius.circular(16), child: SizedBox(width: 148, height: 185, child: SampulKabar(x: kabar[i].x))),
                   const SizedBox(height: 6),
-                  Flexible(child: Text(kabar[i].x.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w600))),
-                  Text(waktuRelatif(kabar[i].x.waktu), style: const TextStyle(fontSize: 12, color: Warna.redup)),
+                  Flexible(child: Text(kabar[i].x.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
+                  const SizedBox(height: 2),
+                  Text(waktuRelatif(kabar[i].x.waktu), style: TextStyle(fontSize: 12.5, color: WarnaTamu.redup)),
                 ]),
               ),
             ),
@@ -279,106 +311,167 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
         ),
       ],
       if (kajian != null && (kajian!.video.isNotEmpty || kajian!.artikel.isNotEmpty)) ...[pemisahBagian, KartuKajian(video: kajian!.video, artikel: kajian!.artikel, buka: _buka)],
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(14, 17, 14, 12),
+            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(22)),
+            child: Column(children: [
+              Text('Bagaimana aplikasi ini menurut Anda?', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w800, color: WarnaTamu.tinta)),
+              const SizedBox(height: 6),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var b = 1; b <= 5; b++) IconButton(tooltip: '$b bintang', onPressed: () => buka<void>(context, LayarUlasan(bintang: b)), icon: ikonGarisSvg('star', 34, const Color(0xFFE6A11E))),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
     ];
   }
 
-  Widget _kepala(String t, [String ket = '']) => Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(color: WarnaDasar.kepala, borderRadius: BorderRadius.vertical(bottom: Radius.circular(26))),
-        padding: EdgeInsets.fromLTRB(18, MediaQuery.paddingOf(context).top + 16, 18, 20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: Colors.white)),
-          if (ket.isNotEmpty) Text(ket, style: const TextStyle(fontSize: 14, color: Colors.white)),
-        ]),
+  /// Kotak putih bersudut 20 dengan garis tipis antarbaris.
+  Widget _kotak(List<Widget> anak, {EdgeInsets isi = EdgeInsets.zero}) => Material(
+        color: WarnaTamu.kartu,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: isi,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, thickness: 1, color: WarnaTamu.garis), x]]),
+        ),
       );
 
   // ---------- Pondok ----------
   List<Widget> _pondok() {
-    final s = Psb.status();
-    Widget baris(String a, String b) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(a, style: const TextStyle(fontSize: 14.5, color: Warna.redup))), const SizedBox(width: 10), Flexible(child: Text(b, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)))]),
+    final s = Psb.status(), redup = TextStyle(fontSize: 14.5, height: 1.5, color: WarnaTamu.redup), isi = TextStyle(fontSize: 14.5, height: 1.55, color: WarnaTamu.tinta);
+    Widget kolom(String a, String b) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a, style: TextStyle(fontSize: 13, height: 1.4, color: WarnaTamu.redup)),
+            const SizedBox(height: 2),
+            Text(b, style: TextStyle(fontSize: 14.5, height: 1.35, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+          ]),
+        );
+    Widget tautan(String merek, List<Color> warna, String nama, String akun, String alamat) => InkWell(
+          onTap: () => bukaTautan(context, alamat),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Row(children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: warna)),
+                child: SvgPicture.string(merek, width: 19, height: 19),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(nama, style: TextStyle(fontSize: 14.5, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+                  Text(akun, style: TextStyle(fontSize: 12.5, height: 1.4, color: WarnaTamu.redup)),
+                ]),
+              ),
+              ikonGarisSvg('right', 18, WarnaTamu.redup),
+            ]),
+          ),
         );
     return [
-      ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-        child: SizedBox(
-          height: 250,
-          child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/gedung.webp', fit: BoxFit.cover, alignment: const Alignment(0, -.2), semanticLabel: 'Gedung pondok'),
-            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.center, end: Alignment.bottomCenter, colors: [Color(0x00053020), Color(0xEB053020)]))),
-            const Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text("Kampung Qur'an Al Muawanah", style: TextStyle(fontSize: 23, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
-                SizedBox(height: 4),
-                Text('Pondok tahfidz modern di Metro, Lampung', style: TextStyle(fontSize: 14.5, color: Colors.white)),
+      SizedBox(
+        height: 230 + MediaQuery.paddingOf(context).top,
+        child: Image.asset('assets/gedung.webp', fit: BoxFit.cover, semanticLabel: 'Gedung pondok'),
+      ),
+      Transform.translate(
+        offset: const Offset(0, -20),
+        child: Container(
+          decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text("Kampung Qur'an Al Muawanah", style: TextStyle(fontSize: 20, height: 1.2, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+            const SizedBox(height: 4),
+            Text('Pondok tahfidz modern di Metro, Lampung', style: redup.copyWith(height: 1.4)),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+              decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('Wali santri atau ustadz?', style: TextStyle(fontSize: 18, height: 1.3, letterSpacing: -.27, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+                const SizedBox(height: 5),
+                Text('Masuk dengan username dan kata sandi dari pondok. Wali bisa melihat hafalan, kehadiran, dan rekap ananda.', style: redup),
+                const SizedBox(height: 14),
+                TombolUtama(key: const Key('tamu-masuk'), teks: 'Masuk Wali / Ustadz', ikon: null, ketuk: () async => widget.masuk()),
               ]),
             ),
-          ]),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Kartu(judul: 'Wali santri atau ustadz?', anak: [
-            const Text('Masuk dengan username dan kata sandi dari pondok. Wali bisa melihat hafalan, kehadiran, dan rekap ananda.', style: TextStyle(fontSize: 14.5, height: 1.5)),
+            const SizedBox(height: 22),
+            Text("Pondok tahfidz khusus putra tingkat SMP dan SMA yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.", style: isi.copyWith(fontSize: 15.5, height: 1.6)),
             const SizedBox(height: 12),
-            TombolUtama(key: const Key('tamu-masuk'), teks: 'Masuk Wali / Ustadz', ikon: Icons.login, ketuk: () async => widget.masuk()),
-          ]),
-          Kartu(anak: [
-            const Text("Pondok tahfidz khusus putra tingkat SMP dan SMA yang memadukan hafalan Al-Qur'an, pembinaan adab di asrama, dan pelajaran sekolah.", style: TextStyle(fontSize: 14.5, height: 1.5)),
-            const SizedBox(height: 8),
-            baris('Pondok 29', 'Kelas 7 dan 8'),
-            baris('Pondok 21', 'Kelas 9'),
-            baris('Target hafalan', '2 juz tiap semester'),
-          ]),
-          Kartu(judul: 'Penerimaan santri baru${Psb.tayang() ? ' ${Psb.tahun}' : ''}', anak: [
-            if (Psb.tayang()) ...[
-              for (final g in Psb.gelombang)
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Gelombang ${g.n}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                        Text('${g.t.$1} ${g.t.$2}${g.ket.isEmpty ? '' : ', ${g.ket}'}', style: const TextStyle(fontSize: 14, color: Warna.redup)),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: WarnaTamu.garis))),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                kolom('Pondok 29', 'Kelas 7 dan 8'),
+                const SizedBox(width: 10),
+                kolom('Pondok 21', 'Kelas 9'),
+                const SizedBox(width: 10),
+                kolom('Target hafalan', '2 juz tiap semester'),
+              ]),
+            ),
+            const SizedBox(height: 23),
+            Text('Penerimaan santri baru${Psb.tayang() ? ' ${Psb.tahun}' : ''}', style: _judulTamu.copyWith(letterSpacing: -.25)),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (Psb.tayang()) ...[
+                  for (final g in Psb.gelombang)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: WarnaTamu.garis))),
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Gelombang ${g.n}', style: TextStyle(fontSize: 15, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+                            Text('${g.t.$1} ${g.t.$2}${g.ket.isEmpty ? '' : ', ${g.ket}'}', style: TextStyle(fontSize: 14, height: 1.4, color: WarnaTamu.redup)),
+                          ]),
+                        ),
+                        if (g.n == s.kini)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                            decoration: BoxDecoration(color: WarnaTamu.tombol, borderRadius: BorderRadius.circular(99)),
+                            child: const Text('Sedang dibuka', style: TextStyle(fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w700, color: Colors.white)),
+                          ),
                       ]),
                     ),
-                    if (g.n == s.kini) const Pil('Sedang dibuka', nada: 'green'),
-                  ]),
-                ),
-              const SizedBox(height: 12),
-              Row(children: [
-                for (final (i, (f, t)) in const [('psb1', 'Poster penerimaan santri baru'), ('psb2', 'Poster jadwal dan informasi PSB')].indexed) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: '$t, ketuk untuk memperbesar',
-                      excludeSemantics: true,
-                      child: InkWell(
-                        onTap: () => buka<void>(context, _LihatPoster('tamu/$f.webp', t)),
-                        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: AspectRatio(aspectRatio: .72, child: GambarSitus('tamu/$f.webp', fit: BoxFit.cover, ganti: const ColoredBox(color: Warna.hijauMuda, child: SizedBox.expand())))),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    for (final (i, (f, t)) in const [('psb1', 'Poster penerimaan santri baru'), ('psb2', 'Poster jadwal dan informasi PSB')].indexed) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          label: '$t, ketuk untuk memperbesar',
+                          excludeSemantics: true,
+                          child: InkWell(
+                            onTap: () => buka<void>(context, _LihatPoster('tamu/$f.webp', t)),
+                            child: ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: .75, child: GambarSitus('tamu/$f.webp', fit: BoxFit.cover, ganti: ColoredBox(color: WarnaTamu.muda, child: const SizedBox.expand())))),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    ],
+                  ]),
+                  const SizedBox(height: 12),
                 ],
+                Text('Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: isi),
+                const SizedBox(height: 12),
+                TombolUtama(teks: 'Buka website pendaftaran', ikon: null, ketuk: () => bukaTautan(context, Psb.web)),
               ]),
-              const SizedBox(height: 12),
-            ],
-            const Text('Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: TextStyle(fontSize: 14.5, height: 1.5)),
-            const SizedBox(height: 12),
-            TombolUtama(teks: 'Buka website pendaftaran', ikon: Icons.open_in_new, garis: true, ketuk: () => bukaTautan(context, Psb.web)),
+            ),
+            const SizedBox(height: 32),
+            Text('Ikuti pondok', style: _judulTamu.copyWith(letterSpacing: -.25)),
+            const SizedBox(height: 10),
+            _kotak(isi: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), [
+              tautan(_ikonInstagram, const [Color(0xFFF58529), Color(0xFFDD2A7B), Color(0xFF8134AF)], 'Instagram', '@muawanah.official', 'https://www.instagram.com/muawanah.official'),
+              tautan(_ikonTiktok, const [Color(0xFF111111), Color(0xFF111111)], 'TikTok', '@muawanah.id', 'https://www.tiktok.com/@muawanah.id'),
+            ]),
           ]),
-          Kartu(judul: 'Ikuti pondok', anak: [
-            BarisDaftar(judul: 'Instagram', ket: '@muawanah.official', ikon: Icons.photo_camera_outlined, ketuk: () => bukaTautan(context, 'https://www.instagram.com/muawanah.official')),
-            BarisDaftar(judul: 'TikTok', ket: '@muawanah.id', ikon: Icons.music_note_outlined, ketuk: () => bukaTautan(context, 'https://www.tiktok.com/@muawanah.id')),
-          ]),
-        ]),
+        ),
       ),
     ];
   }
@@ -409,39 +502,128 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
       ]);
 
   List<Widget> _pengaturan() {
-    Widget b(IconData i, String t, VoidCallback ketuk, [String? nilai]) => BarisDaftar(ikon: i, judul: t, ket: nilai, ketuk: ketuk);
+    final teks = TextStyle(fontSize: 15.5, height: 1.35, letterSpacing: 0, color: WarnaTamu.tinta), kecil = TextStyle(fontSize: 14, height: 1.4, letterSpacing: 0, color: WarnaTamu.redup);
+    Widget b(String i, String t, VoidCallback ketuk, [String? nilai]) => InkWell(
+          onTap: ketuk,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Row(children: [
+              ikonGarisSvg(i, 22, WarnaTamu.teks),
+              const SizedBox(width: 14),
+              Expanded(child: Text(t, style: teks)),
+              if (nilai != null) ...[const SizedBox(width: 12), ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36), child: Text(nilai, textAlign: TextAlign.right, style: kecil))],
+              const SizedBox(width: 14),
+              ikonGarisSvg('right', 18, WarnaTamu.redup),
+            ]),
+          ),
+        );
+    Widget bagian(String judul, List<Widget> baris, {String? kanan}) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Container(
+            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
+                child: Row(children: [Expanded(child: Text(judul, style: _judulTamu.copyWith(height: 1.3, letterSpacing: -.25))), if (kanan != null) Text(kanan, style: kecil.copyWith(fontSize: 13.5))]),
+              ),
+              _kotak(isi: const EdgeInsets.fromLTRB(16, 0, 16, 6), baris),
+            ]),
+          ),
+        );
+    final nama = NamaTamu.nama;
     return [
-      _kepala('Pengaturan'),
+      Container(
+        width: double.infinity,
+        decoration: BoxDecoration(gradient: LinearGradient(begin: const Alignment(-.5, -1), end: const Alignment(.5, 1), colors: [WarnaTamu.u2, WarnaTamu.u]), borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26))),
+        padding: EdgeInsets.fromLTRB(18, MediaQuery.paddingOf(context).top + 22, 18, 18),
+        child: const Text('Pengaturan', style: TextStyle(fontSize: 27, height: 1.2, letterSpacing: -.67, fontWeight: FontWeight.w700, color: Colors.white)),
+      ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (NamaTamu.nama.isNotEmpty)
-            Kartu(anak: [b(Icons.person_outline, NamaTamu.nama, () async {
-              if (await _lembarNama(context, ubah: true) == true && mounted) setState(() {});
-            }, 'Nama untuk Games Islami')]),
-          Kartu(judul: 'Umum', anak: [
-            b(Icons.dark_mode_outlined, 'Tampilan', _tema, pilihanTema.firstWhere((x) => x.$1 == Tema.pilihan.value, orElse: () => pilihanTema.first).$3),
-            ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b(Icons.format_size, 'Ukuran huruf', _huruf, ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2)),
-            b(Icons.language, 'Bahasa', () => lembarBahasa(context, 'Pengaturan'), namaBahasa()),
-            b(Icons.grid_view_outlined, 'Susunan menu Beranda', _atur),
-            b(Icons.bookmark_outline, 'Ayat yang disimpan', () => buka<void>(context, const LayarAyatTersimpan())),
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 58,
+                height: 58,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: WarnaTamu.u, shape: BoxShape.circle),
+                child: Text((nama.isEmpty ? 'T' : nama.characters.first).toUpperCase(), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const SizedBox(height: 2),
+                  Text(nama.isEmpty ? 'Tamu' : nama, style: _judulTamu.copyWith(height: 1.3, letterSpacing: -.25)),
+                  const SizedBox(height: 2),
+                  Text(nama.isEmpty ? 'Nama belum diisi' : 'Data tersimpan di HP ini saja', style: kecil.copyWith(height: 1.45)),
+                  const SizedBox(height: 11),
+                  OutlinedButton(
+                    key: const Key('ubah-nama'),
+                    onPressed: () async {
+                      if (await _lembarNama(context, ubah: true) == true && mounted) setState(() {});
+                    },
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(48, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 15), foregroundColor: WarnaTamu.tinta, side: BorderSide(color: WarnaTamu.garis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
+                    child: Text(nama.isEmpty ? 'Isi nama' : 'Ubah data', style: const TextStyle(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w600)),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+          bagian('Umum', [
+            b('moon', 'Tampilan', _tema, const {'gelap': 'Gelap', 'sistem': 'Ikuti HP'}[Tema.pilihan.value] ?? 'Terang'),
+            ValueListenableBuilder(valueListenable: AturHuruf.nilai, builder: (_, v, __) => b('alignL', 'Ukuran huruf', _huruf, ukuranHuruf.firstWhere((u) => u.$1 == v, orElse: () => ukuranHuruf.first).$2)),
+            b('globe', 'Bahasa', () => lembarBahasa(context, 'Pengaturan'), namaBahasa()),
+            b('grid', 'Susunan menu Beranda', _atur),
+            b('bookmark', 'Ayat yang disimpan', () => buka<void>(context, const LayarAyatTersimpan())),
           ]),
-          Kartu(judul: 'Ibadah', anak: [
-            b(Icons.menu_book_outlined, "Al-Qur'an", () => buka<void>(context, const LayarAturQuran())),
-            b(Icons.location_on_outlined, 'Lokasi dan pengingat waktu sholat', () => _buka('Jadwal Sholat')),
+          bagian('Ibadah', [
+            b('bookopen', "Al-Qur'an", () => buka<void>(context, const LayarAturQuran())),
+            b('pin', 'Lokasi waktu sholat', () async {
+              await buka<void>(context, const LayarSholat());
+              if (mounted) setState(() {});
+            }, lokasiSholat.pendek.split(',').first),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 55),
+              child: MergeSemantics(
+                child: Row(children: [
+                  ikonGarisSvg('bell', 22, WarnaTamu.teks),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Pengingat waktu sholat', style: teks), Text('Berbunyi saat aplikasi terbuka', style: kecil.copyWith(fontSize: 13, height: 1.35))]),
+                    ),
+                  ),
+                  Switch(
+                    key: const Key('pengingat-tamu'),
+                    value: pengingatSholat,
+                    activeTrackColor: WarnaTamu.tombol,
+                    activeThumbColor: Colors.white,
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: const Color(0xFF8A9A9C),
+                    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                    onChanged: (v) => aturPengingatSholat(v).then((_) => mounted ? setState(() {}) : null),
+                  ),
+                ]),
+              ),
+            ),
           ]),
-          Kartu(judul: 'Tentang aplikasi', anak: [
-            b(Icons.share_outlined, 'Bagikan aplikasi',
+          bagian('Tentang aplikasi', kanan: 'Versi $versiHp', [
+            b('share', 'Bagikan aplikasi',
                 () => SharePlus.instance.share(ShareParams(text: "MuawanahQu: Al-Qur'an, dzikir, jadwal sholat, kitab, dan Games Islami dalam satu aplikasi.\nhttps://login.muawanahqu.com"))),
-            b(Icons.star_outline, 'Beri penilaian dan masukan', () => buka<void>(context, const LayarUlasan())),
-            b(Icons.public, 'Ikuti media sosial pondok', () {
+            b('star', 'Beri penilaian dan masukan', () => buka<void>(context, const LayarUlasan())),
+            b('globe', 'Ikuti media sosial pondok', () {
               _pilih('Pondok');
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (gulir.hasClients) gulir.animateTo(gulir.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
               });
             }),
-            b(Icons.shield_outlined, 'Kebijakan Privasi', () => buka<void>(context, const LayarPrivasi())),
-            b(Icons.info_outline, 'Tentang MuawanahQu', () => buka<void>(context, const LayarTentang()), 'Versi $versiHp'),
+            b('shield', 'Kebijakan Privasi', () => buka<void>(context, const LayarPrivasi())),
+            b('info', 'Tentang MuawanahQu', () => buka<void>(context, const LayarTentang())),
           ]),
         ]),
       ),
@@ -452,8 +634,10 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
   List<Widget> _kabar() {
     final k = KabarTamu.i, l = k.semua;
     return [
-      _kepala('Kabar Pondok'),
-      const SizedBox(height: 6),
+      Padding(
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 8, 8, 6),
+        child: const Text('Kabar Pondok', style: TextStyle(fontFamily: 'Georgia', fontFamilyFallback: ['Noto Serif', 'serif'], fontSize: 24, height: 1.4, letterSpacing: -.48, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700, color: Warna.tinta)),
+      ),
       if (!k.siap)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (k.galat)
@@ -470,41 +654,52 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: KabarTamu.i,
-        builder: (context, _) => AnnotatedRegion(
-          value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: Warna.kartu,
-            body: Stack(children: [
-              NotificationListener<ScrollUpdateNotification>(
-                onNotification: (n) {
-                  if (n.metrics.axis != Axis.vertical) return false;
-                  final r = tab == 'Beranda' && n.metrics.pixels > 330;
-                  if (r != ringkas) setState(() => ringkas = r);
-                  if (tab == 'Kabar' && n.metrics.extentAfter < 700 && KabarTamu.i.lagi && KabarTamu.i.siap) KabarTamu.i.ikuti(KabarTamu.i.batas + 6);
-                  return false;
-                },
-                child: RefreshIndicator(
-                  onRefresh: _muat,
-                  child: ListView(
-                    key: Key('tamu-$tab'),
-                    controller: gulir,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 16),
-                    children: switch (tab) { 'Kabar' => _kabar(), 'Pondok' => _pondok(), 'Pengaturan' => _pengaturan(), _ => _beranda() },
-                  ),
-                ),
-              ),
-              Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(tampil: tab == 'Beranda' && ringkas, buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
-            ]),
-            bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const MurottalKecil(),
-              TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih),
-            ]),
+  Widget build(BuildContext context) {
+    final dasar = tab == 'Kabar' ? Warna.kartu : WarnaTamu.dasar, tema = Theme.of(context);
+    return Nuansa(
+      child: Theme(
+        data: tema.copyWith(filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: WarnaTamu.tombol, foregroundColor: Colors.white))),
+        child: ListenableBuilder(
+          listenable: KabarTamu.i,
+          builder: (context, _) => AnnotatedRegion(
+            value: (tab == 'Kabar' && !Tema.gelap ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(statusBarColor: Colors.transparent),
+            child: Scaffold(
+              backgroundColor: dasar,
+              extendBody: true, // isi lewat di belakang tab bawah yang mengambang
+              body: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi),
+              bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const MurottalKecil(),
+                TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih),
+              ]),
+            ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _isi(BuildContext context) => Stack(children: [
+        NotificationListener<ScrollUpdateNotification>(
+          onNotification: (n) {
+            if (n.metrics.axis != Axis.vertical) return false;
+            final r = tab == 'Beranda' && n.metrics.pixels > 330;
+            if (r != ringkas) setState(() => ringkas = r);
+            if (tab == 'Kabar' && n.metrics.extentAfter < 700 && KabarTamu.i.lagi && KabarTamu.i.siap) KabarTamu.i.ikuti(KabarTamu.i.batas + 6);
+            return false;
+          },
+          child: RefreshIndicator(
+            onRefresh: _muat,
+            child: ListView(
+              key: Key('tamu-$tab'),
+              controller: gulir,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12),
+              children: switch (tab) { 'Kabar' => _kabar(), 'Pondok' => _pondok(), 'Pengaturan' => _pengaturan(), _ => _beranda() },
+            ),
+          ),
+        ),
+        Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(tampil: tab == 'Beranda' && ringkas, buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
+      ]);
 }
 
 class _LihatPoster extends StatelessWidget {
@@ -664,16 +859,24 @@ class _KartuKabarTamuState extends State<KartuKabarTamu> with SingleTickerProvid
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Row(children: [
-            CircleAvatar(radius: 19, backgroundColor: Warna.hijauMuda, child: ClipOval(child: Image.asset('assets/logo.png', width: 34, height: 34))),
+            Container(
+              width: 34,
+              height: 34,
+              padding: const EdgeInsets.all(2),
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: SweepGradient(colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFFFEDA75)])),
+              child: Container(decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), padding: const EdgeInsets.all(2), child: ClipOval(child: Image.asset('assets/logo.png'))),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text(_akunPondok, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                Text([x.rubrik, waktuRelatif(x.waktu)].where((s) => s.isNotEmpty).join(', '), style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                const Text(_akunPondok, style: TextStyle(fontSize: 14, height: 1.2, letterSpacing: 0, fontWeight: FontWeight.w700)),
+                if (x.rubrik.isNotEmpty) Text(x.rubrik, style: const TextStyle(fontSize: 12, height: 1.2, color: Warna.redup)),
               ]),
             ),
+            const SizedBox(width: 10),
+            Text(waktuRelatif(x.waktu), style: const TextStyle(fontSize: 12, color: Warna.redup)),
           ]),
         ),
         GestureDetector(
@@ -725,7 +928,7 @@ class _KartuKabarTamuState extends State<KartuKabarTamu> with SingleTickerProvid
             ]),
           ),
         Padding(
-          padding: EdgeInsets.fromLTRB(14, ingat ? 10 : 0, 14, 0),
+          padding: EdgeInsets.fromLTRB(14, ingat ? 5 : 0, 14, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (!ingat && n > 0)
               Padding(

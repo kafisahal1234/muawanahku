@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'data.dart';
@@ -74,16 +75,16 @@ class _KartuHariIniState extends State<KartuHariIni> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Data.sekarang();
+    final t = Data.sekarang(), tamu = Nuansa.tamu(context);
     return Padding(
       key: const Key('hari-ini'),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-          const Text('Hari ini', style: gayaJudulBagian),
-          Text('${_hari[t.weekday - 1]}, ${t.day} ${_bulan[t.month - 1]}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+          Text('Hari ini', style: judulBagian(context)),
+          Text('${_hari[t.weekday - 1]}, ${t.day} ${_bulan[t.month - 1]}', style: TextStyle(fontSize: 12.5, height: 1.4, color: tamu ? WarnaTamu.redup : const Wt(0xFF3E4C44))),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         _DeretTab(tab: _tab, aktif: tab, pilih: _pilih),
         const SizedBox(height: 12),
         if (h != null)
@@ -114,8 +115,8 @@ class _KartuHariIniState extends State<KartuHariIni> {
                         child: Container(
                           key: _kunci[i],
                           width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                          decoration: BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
+                          padding: tamu ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                          decoration: tamu ? null : BoxDecoration(color: Warna.latar, borderRadius: BorderRadius.circular(20), border: Border.all(color: Warna.garisTipis)),
                           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(i, h!, t)),
                         ),
                       ),
@@ -135,34 +136,35 @@ class _KartuHariIniState extends State<KartuHariIni> {
       return l[pilihHarian(t, l.length, garam)] as List;
     }
 
+    final tamu = Nuansa.tamu(context), tinta = tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13), aksen = tamu ? WarnaTamu.tinta : Warna.hijau, dasarTombol = tamu ? WarnaTamu.kartu : Warna.hijauMuda;
     // Teks Arab diambil utuh dari data. Ayat memakai huruf LPMQ (Kemenag).
     Widget arab(String s, String huruf) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(s, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontFamily: huruf, fontSize: 23, height: 2, color: Warna.tinta)),
+          child: Text(s, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontFamily: huruf, fontSize: 23, height: 2, color: tinta)),
         );
-    Widget isi(String s) => Text(s, style: const TextStyle(fontSize: 14, height: 1.55, color: Warna.tinta));
-    Widget sumber(String s) => Padding(padding: const EdgeInsets.only(top: 8), child: Text(s, style: const TextStyle(fontSize: 12.5, color: Warna.redup)));
+    Widget isi(String s) => Text(s, style: TextStyle(fontSize: tamu ? 14.5 : 14, height: tamu ? 1.6 : 1.55, color: tinta));
+    Widget sumber(String s) => Padding(padding: const EdgeInsets.only(top: 8), child: Text(s, style: TextStyle(fontSize: 12.5, height: 1.4, color: tamu ? WarnaTamu.redup : const Wt(0xFF3E4C44))));
     Widget tombol(String teks, String layar, String judulBagi, String teksBagi) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: EdgeInsets.only(top: tamu ? 12 : 14),
           child: Row(children: [
             Expanded(
               child: FilledButton.icon(
                 onPressed: () => widget.buka(layar),
-                style: FilledButton.styleFrom(backgroundColor: Warna.hijauMuda, foregroundColor: Warna.hijau, minimumSize: const Size.fromHeight(48)),
-                icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+                style: FilledButton.styleFrom(backgroundColor: dasarTombol, foregroundColor: aksen, minimumSize: const Size.fromHeight(42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                icon: ikonGarisSvg('buka', 17, aksen),
+                label: Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, letterSpacing: 0, fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(width: 8),
             Builder(
               builder: (tombolContext) => IconButton(
                 tooltip: judulBagi,
-                style: IconButton.styleFrom(backgroundColor: Warna.hijauMuda, fixedSize: const Size(48, 48)),
+                style: IconButton.styleFrom(backgroundColor: dasarTombol, fixedSize: const Size(47, 42), minimumSize: const Size(47, 42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: () {
                   final kotak = tombolContext.findRenderObject() as RenderBox?;
                   SharePlus.instance.share(ShareParams(text: teksBagi, sharePositionOrigin: kotak == null ? null : kotak.localToGlobal(Offset.zero) & kotak.size));
                 },
-                icon: const Icon(Icons.ios_share, size: 19, color: Warna.hijau),
+                icon: Icon(Icons.ios_share, size: 18, color: aksen),
               ),
             ),
           ]),
@@ -216,7 +218,7 @@ class KartuKuis extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: _kotak(),
         child: Row(children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Wl(0xFFFFF5DC), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.star, color: Wt(0xFFE6A91F), size: 30)),
+          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Wl(0xFFFFF5DC), borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: SvgPicture.string(ikonSvg['bintang:gold']!, width: 30, height: 30)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -237,13 +239,17 @@ class KartuKuis extends StatelessWidget {
 }
 
 class _DeretTab extends StatelessWidget {
-  const _DeretTab({required this.tab, required this.aktif, required this.pilih});
+  const _DeretTab({required this.tab, required this.aktif, required this.pilih, this.besar = false});
+  final bool besar; // Kajian Islami: garis bawah lebih tebal
   final List<String> tab;
   final int aktif;
   final void Function(int) pilih;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
+  Widget build(BuildContext context) {
+    final tamu = Nuansa.tamu(context);
+    final aksen = tamu ? WarnaTamu.teks : Warna.hijau, garis = tamu ? WarnaTamu.garis : (besar ? Warna.garisTipis : const Wg(0xFFD6E1DA)), redup = tamu ? WarnaTamu.redup : Warna.redup, tinta = tamu ? WarnaTamu.tinta : Warna.tinta;
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         for (var i = 0; i < tab.length; i++)
           Expanded(
             child: Semantics(
@@ -252,17 +258,18 @@ class _DeretTab extends StatelessWidget {
               child: InkWell(
                 onTap: () => pilih(i),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: BoxConstraints(minHeight: besar ? 46 : 44),
+                  margin: EdgeInsets.only(left: besar || i == 0 ? 0 : 4),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: aktif == i ? Warna.hijau : Warna.garisTipis))),
-                  child: Text(tab[i], style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: aktif == i ? Warna.tinta : Warna.redup)),
+                  decoration: BoxDecoration(border: Border(bottom: aktif == i ? BorderSide(width: besar ? 3 : 2, color: aksen) : BorderSide(width: besar ? 3 : 1, color: garis))),
+                  child: Text(tab[i], style: TextStyle(fontSize: besar ? 15.5 : tamu ? 13.5 : 14, letterSpacing: 0, fontWeight: besar && aktif != i ? FontWeight.w600 : FontWeight.w700, color: aktif != i ? redup : besar ? tinta : aksen)),
                 ),
               ),
             ),
           ),
       ]);
+  }
 }
-
 
 /// Video dan artikel terbaru (mk_video, mk_artikel), tersusun ke bawah dengan dua tab seperti web.
 class KartuKajian extends StatefulWidget {
@@ -334,9 +341,9 @@ class _KartuKajianState extends State<KartuKajian> {
       key: const Key('kajian'),
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Kajian Islami', style: gayaJudulBagian),
+        Text('Kajian Islami', style: judulBagian(context)),
         const SizedBox(height: 6),
-        _DeretTab(tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() {
+        _DeretTab(besar: true, tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() {
           tab = i;
           banyak = 6;
         })),

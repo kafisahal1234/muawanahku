@@ -558,9 +558,12 @@ class Data {
       ..kini = sekarang();
     final tgl = ymd(b.kini);
     // Koleksi yang tidak boleh dibaca peran ini dianggap kosong; kegagalan lain (tanpa sinyal) diteruskan.
-    Future<Map<String, Dok>> baca(Query<Map<String, dynamic>> q) async {
+    final contoh = Toko.i._uji; // gambar layar tanpa server: isi dari Toko
+    Future<Map<String, Dok>> baca(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring]) async {
+      if (contoh) return {for (final d in L.all(kol)) '${d['id']}': d};
       try {
-        return await _koleksi(q);
+        final q = _db.collection('mk_$kol');
+        return await _koleksi(saring == null ? q : saring(q));
       } on FirebaseException catch (e) {
         if (e.code != 'permission-denied') rethrow;
         debugPrint('beranda: ${e.message}');
@@ -568,20 +571,20 @@ class Data {
       }
     }
 
-    Future<Dok?> satu(String koleksi, String id) async => (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
+    Future<Dok?> satu(String koleksi, String id) async => contoh ? L.get(koleksi.substring(3), id) : (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
     final dasar = await Future.wait([
-      baca(_db.collection('mk_halaqahEdit')),
-      baca(_db.collection('mk_asramaEdit')),
-      baca(_db.collection('mk_santriEdit')),
-      baca(_db.collection('mk_kalender')),
-      baca(_db.collection('mk_izin').where('status', isEqualTo: 'aktif')),
-      baca(_db.collection('mk_izinGuru')),
-      baca(_db.collection('mk_jadwal')),
-      baca(_db.collection('mk_absenHalaqah').where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
-      baca(_db.collection('mk_absenKelas').where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
-      baca(_db.collection('mk_staffEdit')),
-      baca(_db.collection('mk_sakit')),
-      baca(_db.collection('mk_mutLibur')),
+      baca('halaqahEdit'),
+      baca('asramaEdit'),
+      baca('santriEdit'),
+      baca('kalender'),
+      baca('izin', (q) => q.where('status', isEqualTo: 'aktif')),
+      baca('izinGuru'),
+      baca('jadwal'),
+      baca('absenHalaqah', (q) => q.where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
+      baca('absenKelas', (q) => q.where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),
+      baca('staffEdit'),
+      baca('sakit'),
+      baca('mutLibur'),
     ]);
     pasangKoreksiHijri(dasar[3]['setelan']?['hijriAwal']);
     b
@@ -606,8 +609,8 @@ class Data {
     ];
     if (ids.isNotEmpty) {
       b
-        ..setoran = await _milikSantri('mk_setoran', ids)
-        ..dataAwal = await baca(_db.collection('mk_dataAwal'));
+        ..setoran = contoh ? {for (final d in L.all('setoran')) if (ids.contains(d['santri'])) '${d['id']}': d} : await _milikSantri('mk_setoran', ids)
+        ..dataAwal = await baca('dataAwal');
     }
     final asrama = b.asrama.where((a) => a['musyrif'] == p.id).firstOrNull;
     if (asrama != null) {
@@ -618,7 +621,7 @@ class Data {
         ..khidmah = await satu('mk_khidmah', '${p.id}_$tgl');
     }
     if (p.peran.any(const ['wadir_kesantrian', 'musyrif', 'petugas_kesehatan'].contains)) {
-      b.cekSehat = await baca(_db.collection('mk_cekSehat').where('bulan', isEqualTo: tgl.substring(0, 7)));
+      b.cekSehat = await baca('cekSehat', (q) => q.where('bulan', isEqualTo: tgl.substring(0, 7)));
     }
     return susunBeranda(b);
   }
@@ -626,6 +629,7 @@ class Data {
   /// Isi kartu Kuis dan Kajian Islami. Gagal dibaca = kartunya kosong, Beranda tetap jalan.
   static Future<({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})> muatKartu(String id) async {
     Future<Dok?> satu(String koleksi, String dok) async {
+      if (Toko.i._uji) return L.get(koleksi.substring(3), dok);
       try {
         return (await _tunggu(_db.collection(koleksi).doc(dok).get())).data();
       } catch (e) {

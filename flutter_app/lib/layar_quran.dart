@@ -1,5 +1,6 @@
 // Layar Al-Qur'an: daftar surah, juz, riwayat, ayat tersimpan, pencarian, dan pengaturan (isi sama dengan src/quran.js).
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -9,13 +10,15 @@ import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
 import 'material.dart';
+import 'tema.dart' show WarnaTamu, Wg, gerak;
 import 'murottal.dart';
 import 'quran.dart';
 import 'quran_meta.dart';
 
 /// Kerangka semua layar Al-Qur'an: memuat data yang dibutuhkan, tema terang/gelap sendiri, dan menghitung layar terbuka.
 class KerangkaQuran extends StatefulWidget {
-  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true, this.pemuat, this.sudah, this.tema, this.dengar});
+  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true, this.pemuat, this.sudah, this.tema, this.dengar, this.diTab = false});
+  final bool diTab;
   final String? judul;
   final Widget Function(BuildContext, WarnaQuran)? kepala;
   final List<Widget> aksi;
@@ -68,11 +71,13 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
         builder: (context, _) {
           final w = WarnaQuran.dari(context, (widget.tema ?? () => AturQuran.tema)()), gelap = w.gelap;
           final tema = Theme.of(context);
+          // daftar dan pengaturan Al-Qur'an berlatar putih; hanya halaman baca yang berlatar kertas (sama dengan web)
+          final polos = widget.kepala == null && widget.pemuat == null;
           return Theme(
             data: tema.copyWith(
               brightness: gelap ? Brightness.dark : Brightness.light,
               colorScheme: ColorScheme.fromSeed(seedColor: WarnaQuran.tombol, brightness: gelap ? Brightness.dark : Brightness.light, primary: gelap ? const Color(0xFF5CC79F) : WarnaQuran.tombol, surface: gelap ? const Color(0xFF1E1E1E) : Colors.white),
-              scaffoldBackgroundColor: w.kertas,
+              scaffoldBackgroundColor: polos ? (gelap ? const Color(0xFF1E1E1E) : Colors.white) : w.kertas,
               dividerColor: w.garis,
               dividerTheme: DividerThemeData(color: w.garis, space: 1, thickness: 1),
               iconTheme: IconThemeData(color: w.tinta),
@@ -94,15 +99,15 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                       bottom: false,
                       child: Column(children: [
                         ColoredBox(
-                          color: w.kepala,
+                          color: polos && !gelap ? Colors.white : w.kepala,
                           child: widget.kepala?.call(context, w) ??
                               SizedBox(
-                                height: 56,
+                                height: 60,
                                 child: Row(children: [
-                                  const TombolKembali(),
-                                  Expanded(child: Text(widget.judul ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: w.tinta))),
+                                  if (widget.diTab) const SizedBox(width: 20) else const TombolKembali(),
+                                  Expanded(child: Text(widget.judul ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 22, letterSpacing: 0, fontWeight: FontWeight.w800, color: w.tinta))),
                                   ...widget.aksi,
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 10),
                                 ]),
                               ),
                         ),
@@ -193,10 +198,11 @@ class NomorBintang extends StatelessWidget {
         width: besar,
         height: besar,
         child: Stack(alignment: Alignment.center, children: [
-          for (final putar in const [0.0, 0.785398])
-            Transform.rotate(angle: putar, child: Container(width: besar * .68, height: besar * .68, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), border: Border.all(color: WarnaQuran.emas, width: 1.2)))),
-          Container(width: besar * .62, height: besar * .62, decoration: BoxDecoration(shape: BoxShape.circle, color: w.kertas)),
-          Text('$n', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: besar * .3, fontWeight: FontWeight.w700, color: w.tinta)),
+          SvgPicture.string(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#000" stroke-width="1.4"><path d="M20 2l4.6 4.4 6.3-.6.9 6.3 5.2 3.7-2.8 5.7 2.8 5.7-5.2 3.7-.9 6.3-6.3-.6L20 38l-4.6-4.4-6.3.6-.9-6.3L3 24.2l2.8-5.7L3 12.8l5.2-3.7.9-6.3 6.3.6z"/><circle cx="20" cy="20" r="11.5"/></svg>',
+            colorFilter: ColorFilter.mode(w.gelap ? const Color(0xFF9A9A9A) : const Color(0xFF6B7A72), BlendMode.srcIn),
+          ),
+          Text('$n', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: besar * .32, letterSpacing: 0, fontWeight: FontWeight.w700, color: w.tinta)),
         ]),
       );
 }
@@ -210,7 +216,8 @@ class _Kosong extends StatelessWidget {
 }
 
 class LayarQuran extends StatefulWidget {
-  const LayarQuran({super.key});
+  const LayarQuran({super.key, this.diTab = false});
+  final bool diTab; // tab tamu: tanpa tombol kembali, tab bawah tetap terlihat
   @override
   State<LayarQuran> createState() => _LayarQuranState();
 }
@@ -240,21 +247,22 @@ class _LayarQuranState extends State<LayarQuran> {
         key: kunci,
         onTap: ketuk,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 70),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.garis))),
+          constraints: const BoxConstraints(minHeight: 75),
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.gelap ? const Color(0xFF333333) : const Color(0xFFEDF0EE)))),
           child: Row(children: [
             NomorBintang(n, w: w),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(judul, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: w.tinta)),
-                const SizedBox(height: 2),
-                Text(sub, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: WarnaQuran.emas)),
+                Text(judul, style: TextStyle(fontSize: 17, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w700, color: w.tinta)),
+                const SizedBox(height: 3),
+                Text(sub, style: TextStyle(fontSize: 14, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w600, color: w.gelap ? WarnaQuran.emas : const Color(0xFF8A5E22))),
               ]),
             ),
             const SizedBox(width: 8),
-            Text(arab, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Naskh'], fontSize: ukuran, height: 1.5, color: w.redup)),
+            Text(arab, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Naskh'], fontSize: ukuran, height: 1.5, color: w.gelap ? const Color(0xFFBDBDBD) : const Color(0xFF2F4A3E))),
           ]),
         ),
       );
@@ -280,13 +288,50 @@ class _LayarQuranState extends State<LayarQuran> {
   @override
   Widget build(BuildContext context) => KerangkaQuran(
         perluData: false,
+        diTab: widget.diTab,
         judul: "Al-Qur'an",
         aksi: [
-          IconButton(key: const Key('cari-quran'), tooltip: 'Cari ayat, terjemah, dan tafsir', onPressed: _bukaCari, icon: const Icon(Icons.search)),
           IconButton(key: const Key('ayat-tersimpan'), tooltip: 'Ayat tersimpan', onPressed: () => buka(context, const LayarAyatTersimpan()), icon: const Icon(Icons.bookmark_outline)),
           IconButton(key: const Key('atur-quran'), tooltip: "Pengaturan Al-Qur'an", onPressed: () => buka(context, const LayarAturQuran()), icon: const Icon(Icons.settings_outlined)),
+          const SizedBox(width: 4),
+          Builder(
+            builder: (context) => OutlinedButton.icon(
+              key: const Key('cari-quran'),
+              onPressed: _bukaCari,
+              style: OutlinedButton.styleFrom(foregroundColor: DefaultTextStyle.of(context).style.color, minimumSize: const Size(48, 42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 14), side: const BorderSide(color: Wg(0xFFCDD6D1), width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              icon: const Icon(Icons.search, size: 19),
+              label: const Text('Cari', semanticsLabel: 'Cari ayat, terjemah, dan tafsir', style: TextStyle(fontSize: 15, letterSpacing: 0, fontWeight: FontWeight.w700)),
+            ),
+          ),
         ],
         bawah: (context, w) {
+          if (widget.diTab) return null; // di tab tamu tampil mengambang di atas tab bawah
+          return _lanjut(context, w);
+        },
+        isi: (context, w) {
+          if (!widget.diTab) return _daftar(context, w);
+          final x = _lanjut(context, w);
+          return Stack(children: [
+            _daftar(context, w),
+            if (x != null)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: MediaQuery.paddingOf(context).bottom + 2,
+                child: Center(
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 456),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: WarnaTamu.garis), boxShadow: const [BoxShadow(color: Color(0x66062E28), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -12)]),
+                    child: MediaQuery.removePadding(context: context, removeBottom: true, child: x),
+                  ),
+                ),
+              ),
+          ]);
+        },
+      );
+
+  Widget? _lanjut(BuildContext context, WarnaQuran w) {
           final x = AturQuran.akhir;
           return x == null
               ? null
@@ -304,7 +349,7 @@ class _LayarQuranState extends State<LayarQuran> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Lanjutkan membaca', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: w.tinta)),
+                              Text('Lanjutkan Membaca', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: w.tinta)),
                               Text(labelAyat(x), style: TextStyle(fontSize: 13.5, color: w.redup)),
                             ]),
                           ),
@@ -314,24 +359,48 @@ class _LayarQuranState extends State<LayarQuran> {
                     ),
                   ),
                 );
-        },
-        isi: (context, w) {
-          final kata = _rapat(q);
+  }
+
+  Widget _daftar(BuildContext context, WarnaQuran w) {
+          final kata = _rapat(q), bawah = widget.diTab ? MediaQuery.paddingOf(context).bottom + (AturQuran.akhir == null ? 8 : 76) : 0.0;
           final surah = [for (var s = 1; s <= 114; s++) if (q.isEmpty || '$s' == q.trim() || (kata.isNotEmpty && _rapat(daftarSurah[s - 1].nama + daftarSurah[s - 1].arti).contains(kata))) s];
           final juz = [for (var j = 1; j <= 30; j++) if (q.isEmpty || '$j' == q.trim() || (kata.isNotEmpty && 'juz$j'.contains(kata))) j];
           return Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
-              child: SegmentedButton<String>(
-                showSelectedIcon: false,
-                expandedInsets: EdgeInsets.zero,
-                segments: const [ButtonSegment(value: 'surah', label: Text('Surah')), ButtonSegment(value: 'juz', label: Text('Juz')), ButtonSegment(value: 'riwayat', label: Text('Riwayat'))],
-                selected: {tab},
-                onSelectionChanged: (v) => setState(() {
-                  tab = _tabAkhir = v.first;
-                  q = '';
-                  _cari.clear();
-                }),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: w.gelap ? const Color(0xFF2A2A2A) : const Color(0xFFEEF2F0), borderRadius: BorderRadius.circular(14)),
+                child: Row(children: [
+                  for (final (i, (k, t)) in const [('surah', 'Surah'), ('juz', 'Juz'), ('riwayat', 'Riwayat')].indexed) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: tab == k,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() {
+                            tab = _tabAkhir = k;
+                            q = '';
+                            _cari.clear();
+                          }),
+                          child: AnimatedContainer(
+                            duration: gerak(context, 160),
+                            constraints: const BoxConstraints(minHeight: 42),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tab != k ? Colors.transparent : w.gelap ? const Color(0xFF5F5F5F) : Colors.white,
+                              borderRadius: BorderRadius.circular(11),
+                              boxShadow: [if (tab == k) const BoxShadow(color: Color(0x1F000000), blurRadius: 4, offset: Offset(0, 1))],
+                            ),
+                            child: Text(t, style: TextStyle(fontSize: 15.5, letterSpacing: 0, fontWeight: FontWeight.w700, color: w.gelap ? (tab == k ? Colors.white : const Color(0xFFEDEDED)) : (tab == k ? const Color(0xFF0B5D3B) : const Color(0xFF3B4A42)))),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ]),
               ),
             ),
             if (tab != 'riwayat')
@@ -343,7 +412,7 @@ class _LayarQuranState extends State<LayarQuran> {
                   onChanged: (v) => setState(() => q = v),
                   style: TextStyle(color: w.tinta),
                   decoration: InputDecoration(
-                    hintText: tab == 'surah' ? 'Cari nama surah' : 'Cari juz',
+                    hintText: tab == 'surah' ? 'Cari Nama Surah' : 'Cari Juz',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     filled: true,
                     fillColor: w.isi,
@@ -358,16 +427,18 @@ class _LayarQuranState extends State<LayarQuran> {
                     ? _Kosong('Tidak ditemukan.', w)
                     : ListView.builder(
                         key: const PageStorageKey('daftar-surah'),
+                        padding: EdgeInsets.only(bottom: bawah),
                         itemCount: surah.length,
                         itemBuilder: (context, i) {
                           final s = surah[i], x = daftarSurah[s - 1];
-                          return _baris(w, kunci: Key('surah-$s'), n: s, judul: x.nama, sub: '${x.arti} (${x.ayat} ayat)', arab: x.harakat, ketuk: () => bukaBacaan(context, s));
+                          return _baris(w, kunci: Key('surah-$s'), n: s, judul: x.nama, sub: '${x.arti} (${x.ayat} Ayat)', arab: x.harakat, ketuk: () => bukaBacaan(context, s));
                         },
                       ),
                 'juz' => juz.isEmpty
                     ? _Kosong('Tidak ditemukan.', w)
                     : ListView.builder(
                         key: const PageStorageKey('daftar-juz'),
+                        padding: EdgeInsets.only(bottom: bawah),
                         itemCount: juz.length,
                         itemBuilder: (context, i) {
                           final j = juz[i];
@@ -376,7 +447,7 @@ class _LayarQuranState extends State<LayarQuran> {
                           return _baris(w, n: j, judul: 'Juz $j', sub: '${namaSurah(s)} $a - ${namaSurah(s2)} $a2', ukuran: 19, arab: Quran.siap ? Quran.teks(s, a).split(' ').take(2).join(' ') : '', ketuk: () => bukaBacaan(context, s, a));
                         },
                       ),
-                _ => ListView(children: [
+                _ => ListView(padding: EdgeInsets.only(bottom: bawah), children: [
                     _judul('Penanda terakhir dibaca', w),
                     if (AturQuran.akhir case final x?) _riwayat(const Icon(Icons.bookmark, color: WarnaQuran.emas), x, w) else _Kosong('Belum ada bacaan.', w),
                     _judul('Riwayat membaca', w),
@@ -388,8 +459,7 @@ class _LayarQuranState extends State<LayarQuran> {
               },
             ),
           ]);
-        },
-      );
+  }
 
   Widget _judul(String t, WarnaQuran w) => Container(margin: const EdgeInsets.fromLTRB(14, 14, 14, 4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: w.isi, borderRadius: BorderRadius.circular(10)), child: Text(t, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: w.tinta)));
   Widget _riwayat(Widget depan, Ayat x, WarnaQuran w) => ListTile(leading: SizedBox(width: 28, child: Center(child: depan)), title: Text(labelAyat(x), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: w.tinta)), trailing: Icon(Icons.chevron_right, color: w.redup), onTap: () => bukaBacaan(context, x.$1, x.$2));

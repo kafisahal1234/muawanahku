@@ -254,7 +254,7 @@ class _Kenali extends StatelessWidget {
         AnimatedBuilder(
           animation: t,
           builder: (_, a) => Transform.scale(scale: 1.06 - .06 * Curves.easeOut.transform(t.value), child: a),
-          child: Image.asset('assets/gedung-tinggi.webp', fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+          child: Image.asset('assets/gedung.webp', fit: BoxFit.cover),
         ),
         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [Color(0x8C0C2C5C), Color(0x000C2C5C)]))),
         Positioned(

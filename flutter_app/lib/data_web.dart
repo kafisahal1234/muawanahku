@@ -1123,6 +1123,7 @@ const bantuanLayar = <String, (String, List<String>)>{
   "dzikir": ("Dzikir & Doa", ["Kotak cari mengerti kalimat biasa, misalnya doa mau tidur atau doa orang tua.", "Tab Wirid, Doa, dan Hadits ada di bawahnya.", "Ketuk tombol hitung setiap selesai satu bacaan."]),
   "sholat": ("Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]),
   "ebook": ("Buku bacaan", ["Ketuk judul halaman untuk membaca. Halaman yang sudah dibaca diberi tanda centang.", "Huruf Arab bisa dibesarkan dengan A+ atau dengan mencubit layar."]),
+  "kamusBahasa": ("Kamus Bahasa", ["Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil. Kata Arab boleh ditulis dengan huruf biasa, misalnya miftah.", "Pilih Pondok, Rumah, Sekolah, atau Kantor untuk mencari kata lewat gambar.", "Kata yang pernah dibuka bisa dilatih."]),
   "tajwid": ("Tajwid & Iqra", ["Ketuk Mulai belajar atau Lanjutkan di kartu paling atas, atau cari topik lewat kotak cari.", "Peta hukum menggambarkan tiap hukum bacaan dengan huruf dan contohnya.", "Latihan tersedia setelah tiap bab."]),
   "tajwidPeta": ("Peta Hukum Tajwid", ["Pilih kelompok hukum di atas, lalu ketuk Pelajari pada hukum yang ingin dipelajari.", "Warna sama dengan warna tajwid di mushaf aplikasi."]),
   "fiqih": ("Fiqih & Kitab", ["Ketik pertanyaan sehari-hari, jawabannya disertai rujukan kitab.", "Kitab di Maktabah bisa dibaca dengan terjemah."]),
@@ -1209,7 +1210,7 @@ const panduanMenu = <(String, String, List<String>)>[
   ("Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "laporanGalat", "arsipSantri"]),
   ("Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]),
   ("Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]),
-  ("Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "belajarKitab", "artikel", "video", "kuis"]),
+  ("Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "kamusBahasa", "belajarKitab", "artikel", "video", "kuis"]),
   ("Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari"]),
 ];
 
@@ -1233,6 +1234,14 @@ const ikonGaris = <String, String>{
   "globe": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.6 9h16.8M3.6 15h16.8M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z",
   "settings": "M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   "buka": "M12 6.5C10 4.8 7 4.5 3 4.8v14c4-.3 7 0 9 1.7 2-1.7 5-2 9-1.7v-14c-4-.3-7 0-9 1.7zM12 6.5v14",
+  "moon": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  "alignL": "M4 6h16M4 10h10M4 14h16M4 18h10",
+  "bookmark": "M6 3h12v18l-6-4-6 4z",
+  "pin": "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  "share": "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13",
+  "shield": "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4",
+  "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5v.5",
+  "right": "M9 6l6 6-6 6",
 };
 
 const setelanBawaan = <String, String>{'ganjilMulai': '2026-07-13', 'ganjilMid': '2026-09-26', 'ganjilSelesai': '2026-12-19', 'genapMulai': '2027-01-04', 'genapMid': '2027-03-27', 'genapSelesai': '2027-06-19', 'mulaiPakai': '2026-11-16', 'Shubuh': '05.15', 'Dhuha': '08.45', 'Malam': '20.15', 'jamMutabaah': '20.30'};

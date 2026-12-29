@@ -39,11 +39,11 @@ class SpandukInfaq extends StatelessWidget {
   Widget build(BuildContext context) => !infaqDiAplikasi
       ? const SizedBox.shrink()
       : Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+          padding: EdgeInsets.symmetric(horizontal: Nuansa.tamu(context) ? 16 : 12, vertical: 14),
           child: Semantics(
             button: true,
             child: DecoratedBox(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: LinearGradient(colors: Tema.gelap ? const [Color(0xFF0E6055), Color(0xFF083A33)] : const [Color(0xFF0F7466), Color(0xFF08483F)])),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: LinearGradient(begin: const Alignment(-1, -.35), end: const Alignment(1, .35), colors: Tema.gelap ? const [Color(0xFF0E6055), Color(0xFF083A33)] : const [Color(0xFF0F7466), Color(0xFF08483F)])),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -51,20 +51,20 @@ class SpandukInfaq extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   onTap: buka,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 104),
-                    child: Row(children: [
+                    constraints: const BoxConstraints(minHeight: 112.8),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 11, 8, 11),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Text('Milik kita bersama, mari jaga bersama', style: TextStyle(fontSize: 16, height: 1.22, fontWeight: FontWeight.w700, color: Colors.white)),
+                            const Text('Milik kita bersama,\nmari jaga bersama', style: TextStyle(fontSize: 16, height: 1.22, letterSpacing: -.32, fontWeight: FontWeight.w700, color: Colors.white)),
                             const SizedBox(height: 3),
                             const Text('Yuk, infaq untuk MuawanahQu', style: TextStyle(fontSize: 13, height: 1.3, color: Color(0xFFE3F1EC))),
                             const SizedBox(height: 7),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                               decoration: BoxDecoration(color: const Color(0xFFF2BE55), borderRadius: BorderRadius.circular(8)),
-                              child: Text('Mulai ${rupiah(_min)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF2B2205))),
+                              child: Text('Mulai ${rupiah(_min)}', style: const TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.w700, color: Color(0xFF2B2205))),
                             ),
                           ]),
                         ),
