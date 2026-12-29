@@ -46,6 +46,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
+| Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `quran_layar` |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>123`, admin `admin123` / `contoh123`.
@@ -127,6 +128,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/maktabah*.js`, `src/kitab_*.js`, `src/fiqih*.js`, `src/bank/` | kitab, fiqih, bank tanya jawab |
 | `src/tanya_kitab.js`, `src/paham.js`, `src/ai.js`, `src/ai_alat.js` | Tanya Kitab dan Asisten AI |
 | `src/tajwid_*.js`, `src/ebook*.js`, `src/quran.js`, `src/dzikir.js` | tajwid, ebook, mushaf, dzikir |
+| `src/kamus_bahasa.js`, `src/bahasa_*.js` | menu Kamus Bahasa (paket `bahasa`, digambar di shadow root); kata di `bahasa_kata.js` |
 | `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
@@ -177,6 +179,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
+- Kamus Bahasa: pencarian kata yang utama, gambar hanya membantu. **Tanpa suara mesin**; tombol Dengar hanya untuk rekaman orang yang disetujui guru. Kata baru ditandai belum diperiksa sampai guru bahasa memeriksanya.
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
