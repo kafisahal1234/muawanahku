@@ -3,7 +3,7 @@
 // Kunci Web Push (VAPID, publik) diisi Admin di layar Notifikasi → disimpan di Kalender/setelan.
 import { diAndroid, diIos } from "./dalam_android.js";
 import { useState, useEffect } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Btn, Card, Field } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Btn, Card, Field, GeserBuang } from "./ui.js";
 import { S, put, tulisLangsung, hapusLangsung, toast, sebelumKeluar } from "./store.js";
 import { firebaseApp, V, imp } from "./cloud.js";
 import * as L from "./logic.js";
@@ -228,7 +228,13 @@ export function mulaiKotak() {
 }
 // v6.11 hemat kuota: kotak hanya 7 hari terakhir; waktu sholat & story baru tidak disimpan di kotak (hanya muncul di HP)
 const KOTAK_HARI = 7, diKotak = x => x && x.c !== "sholat" && !String(x.k || "").startsWith("kabar-story:") && (x.t || 0) > Date.now() - KOTAK_HARI * 864e5;
-export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []).filter(diKotak); // __KOTAK_UJI: hanya uji lokal
+// notifikasi yang digeser hilang dari HP ini saja; daftar aslinya di server tidak diubah dan habis sendiri setelah 7 hari
+const LS_BUANG = () => "mk_kotak_buang_" + kunciKotak(), idNotif = x => `${x.t}|${x.k || x.j || ""}`;
+let _buang = { k: null, l: [] };
+function disembunyikan() { const k = LS_BUANG(); if (_buang.k !== k) { let l = []; try { l = JSON.parse(localStorage.getItem(k)) || []; } catch (e) { } _buang = { k, l }; } return _buang.l; }
+function aturBuang(l) { _buang = { k: LS_BUANG(), l: l.slice(-300) }; try { localStorage.setItem(_buang.k, JSON.stringify(_buang.l)); } catch (e) { } segarkanLencana(); window.dispatchEvent(new Event("mk-kotak")); }
+function buangNotif(x) { const id = idNotif(x); aturBuang([...disembunyikan(), id]); toast("Notifikasi dihapus dari HP ini", "ok", () => aturBuang(disembunyikan().filter(y => y !== id))); }
+export const kotakItem = () => (!firebaseApp() && typeof window !== "undefined" && window.__KOTAK_UJI ? window.__KOTAK_UJI : _kotak.uid === kunciKotak() ? _kotak.item : []).filter(x => diKotak(x) && !disembunyikan().includes(idNotif(x))); // __KOTAK_UJI: hanya uji lokal
 const terakhirBaca = () => { try { return Number(localStorage.getItem(LS_BACA()) || 0); } catch (e) { return 0; } };
 export const kotakBelum = () => kotakItem().filter(x => x.t > terakhirBaca()).length;
 export function tandaiKotakDibaca() { try { localStorage.setItem(LS_BACA(), String(Date.now())); } catch (e) { } segarkanLencana(); }
@@ -255,8 +261,8 @@ export function KotakNotif() {
       ${_kotak.galat ? html`<div class="kt-galat"><${Icon} n="alert" s=${18} /><span>Riwayat notifikasi belum bisa dimuat. ${nav.user && nav.user.kind !== "wali" ? "Admin perlu menekan Publish aturan database terbaru di Firebase Console." : "Coba buka lagi nanti."}</span></div>` : null}
       ${!item.length ? html`<div class="kt-kosong"><span><${Icon} n="bell" s=${30} /></span><b>Belum ada notifikasi</b><p>Pengingat input, pengumuman, izin, milad, dan laporan akan muncul di sini.</p></div>` : null}
       ${grup.map(o => html`<section class="kt-grp"><h3>${o.g}</h3><div class="kt-list">${o.l.map(x => { const [ic, w] = /^m[lg]5?:/.test(x.k || "") ? ["heart", "emas"] : IKON_KAT[x.c] || ["bell", "hijau"], baru = x.t > batas;
-        return html`<button type="button" class=${"kt-row" + (baru ? " baru" : "")} onClick=${() => bukaRinci(x)}>
+        return html`<${GeserBuang} key=${idNotif(x)} onBuang=${() => buangNotif(x)}><button type="button" class=${"kt-row" + (baru ? " baru" : "")} onClick=${() => bukaRinci(x)}>
           <span class=${"kt-ic " + w}><${Icon} n=${ic} s=${19} /></span>
-          <span class="kt-t"><b>${x.j}</b>${x.i ? html`<small>${x.i}</small>` : null}<em>${lalu(x.t)}</em></span>${baru ? html`<i class="kt-dot"></i>` : null}</button>`; })}</div></section>`)}
+          <span class="kt-t"><b>${x.j}</b>${x.i ? html`<small>${x.i}</small>` : null}<em>${lalu(x.t)}</em></span>${baru ? html`<i class="kt-dot"></i>` : null}</button></${GeserBuang}>`; })}</div></section>`)}
     </div>`;
 }

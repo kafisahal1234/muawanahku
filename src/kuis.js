@@ -154,7 +154,7 @@ function Bahas({ q, pilih }) {
 function Papan({ pk }) {
   useApp(); const l = papan(pk), saya = pelaku(), iSaya = l.findIndex(x => x.oleh === saya), atas = l.slice(0, 10);
   if (!saya) return html`<p class="kz-kosong">Masuk dengan akun pondok agar skor Anda tampil di papan juara.</p>`;
-  if (!l.length) return html`<p class="kz-kosong">${S.mode === "db" && !S.data.kuis ? "Memuat papan juara…" : "Belum ada yang main pekan ini. Jadilah yang pertama."}</p>`;
+  if (!l.length) return S.mode === "db" && !S.data.kuis ? html`<${Kerangka} n=${4} />` : html`<p class="kz-kosong">Belum ada yang main pekan ini. Jadilah yang pertama.</p>`;
   const Baris = ({ x }) => { const p = infoPelaku(x.oleh); return html`<li class=${"kz-pp" + (x.oleh === saya ? " saya" : "") + (x.rk <= 3 ? " r" + x.rk : "")}>
     <span class="kz-pp-rk">${x.rk}</span><span class="kz-pp-n"><b>${x.oleh === saya ? "Anda" : p.nama}</b><small>${p.peran}</small></span>
     <span class="kz-pp-s"><b>${x.skor}/${MAKS_PEKAN}</b><small>${x.n} putaran · ${fmtDurasi(x.ms)}</small></span></li>`; };
