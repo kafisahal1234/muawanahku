@@ -13,6 +13,7 @@ import 'layar_baca_kitab.dart';
 import 'layar_belajar_kitab.dart';
 import 'layar_fiqih.dart';
 import 'layar_kitab.dart';
+import 'layar_pdf.dart' show RakBukuPdf;
 import 'layar_tajwid_buku.dart';
 import 'layar_tajwid_latih.dart';
 import 'layar_tajwid_panduan.dart';
@@ -369,6 +370,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
             ] else if (seg == 'buku') ...[
               RakBacaan(menu: 'tajwid', w: w),
               for (final k in const ['tuhfah', 'jazariyah']) if (Maktabah.cari(k) case final m?) Padding(padding: const EdgeInsets.only(top: 10), child: wadahFiqih(w, [BarisKitab(m, w: w)])),
+              RakBukuPdf(menu: 'tajwid', w: w),
               Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 0), child: Text('Bacaan disusun dengan bantuan AI dari buku yang dipakai pondok, tersimpan di HP dan bisa dibaca tanpa internet.', style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup))),
             ] else ...[
               _hitung(w, seg, seg == 'makhraj' ? 'makhraj' : 'topik'),
@@ -394,6 +396,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
       DaftarTema(grup('iqra'), w: w),
       labelFiqih('Buku panduan mengajar', w),
       RakBacaan(menu: 'iqra', w: w, lanjut: false),
+      RakBukuPdf(menu: 'iqra', w: w),
       labelFiqih("Hukum tajwid yang dikenalkan di Iqro'", w),
       DaftarTema([for (final x in Tajwid.kaitIqra) Tajwid.temaDari(x)!], w: w),
       Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 0), child: Text("Bacaan disusun dengan bantuan AI dari buku panduan yang dipakai pondok. Halaman latihan Iqro' tetap memakai buku cetaknya.", style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup))),

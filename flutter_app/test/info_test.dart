@@ -7,9 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_info.dart';
+import 'package:muawanahqu/layar_pdf.dart';
 import 'package:muawanahqu/layar_saran.dart';
 import 'package:muawanahqu/layar_situs.dart' show LayarPosterTamu;
 import 'package:muawanahqu/pilih_berkas.dart';
+import 'package:muawanahqu/quran.dart' show WarnaQuran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quran_test.dart' show jalan, tampil;
@@ -103,6 +105,27 @@ void main() {
       await tampil(t, w, ukuran: tinggi);
       expect(find.byKey(Key(kunci)), findsNothing, reason: kunci);
     }
+  });
+
+  testWidgets('kitab berupa foto: hanya yang belum menjadi bacaan dan beralamat aman', (t) async {
+    masuk('khanza', peran: ['admin']);
+    const u = 'https://firebasestorage.googleapis.com/v0/b/contoh/o/a.pdf?alt=media';
+    Toko.i.isiUji({
+      'kalender': {
+        'setelan': {
+          'bukuPdf': [
+            {'id': 'b1', 'menu': 'fiqih', 'judul': 'Kitab contoh', 'url': u, 'hal': 12, 'b': 2097152},
+            {'id': 'b2', 'menu': 'fiqih', 'judul': 'Alamat lain', 'url': 'https://contoh.id/a.pdf'},
+            {'id': 'b3', 'menu': 'iqra', 'judul': "Iqro Jilid 1", 'url': u},
+            {'id': 'b4', 'menu': 'iqra', 'judul': "Tahapan Pembelajaran Metode Iqro'", 'url': u},
+          ],
+        },
+      },
+    });
+    expect([for (final b in daftarBukuPdf('fiqih')) b.judul], ['Kitab contoh']);
+    expect([for (final b in daftarBukuPdf('iqra')) b.id], ['b3']);
+    await tampil(t, Scaffold(body: ListView(children: [RakBukuPdf(menu: 'fiqih', w: WarnaQuran.terang)])), ukuran: const Size(360, 640));
+    expect(find.text('12 halaman, 2,0 MB'), findsOneWidget);
   });
 
   testWidgets('dokumen PDF dan poster tamu ditambahkan dari HP', (t) async {

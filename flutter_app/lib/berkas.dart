@@ -71,6 +71,21 @@ abstract final class Berkas {
 
   static final _gbr = <String, Future<File>>{};
 
+  /// Halaman kode web (lembar cetak, pembaca PDF): diunduh sekali, dibuka ke folder yang sama, lalu dipakai dari HP. Hasilnya nama folder itu.
+  static Future<String> pasang(List<String> paket) async {
+    final d = await folder('cetak');
+    for (final nama in paket) {
+      final x = await json<Map<String, dynamic>>('hp/$nama'), tanda = File('${d.path}/$nama.versi');
+      lupakan('hp/$nama');
+      if (tanda.existsSync() && tanda.readAsStringSync() == x['v']) continue;
+      for (final MapEntry(:key, :value) in (x['berkas'] as Map).entries) {
+        await File('${d.path}/$key').writeAsString('$value');
+      }
+      await tanda.writeAsString('${x['v']}');
+    }
+    return d.path;
+  }
+
   /// Isi yang sudah ada di memori, untuk dipakai langsung saat menggambar layar.
   static T? siap<T>(String alamat) => _json[alamat] as T?;
 

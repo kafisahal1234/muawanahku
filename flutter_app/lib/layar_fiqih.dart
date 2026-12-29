@@ -11,6 +11,7 @@ import 'fiqih.dart';
 import 'layar_baca_kitab.dart';
 import 'layar_cetak.dart';
 import 'layar_kitab.dart';
+import 'layar_pdf.dart' show RakBukuPdf;
 import 'maktabah.dart';
 import 'material.dart';
 import 'quran.dart' show WarnaQuran;
@@ -353,6 +354,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
 
   Widget _kitab(WarnaQuran w) => ListView(key: const PageStorageKey('fq-kitab'), padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
         IsiMaktabah(w: w),
+        RakBukuPdf(menu: 'fiqih', w: w, judul: 'Kitab berupa foto'),
         labelFiqih('Peran tiap kitab', w),
         for (final (j, t, c) in Fiqih.peran)
           Padding(

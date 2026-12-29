@@ -32,7 +32,7 @@ Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu);
 
 **Lembar cetak A4 memakai kode web apa adanya.** `uji/cetak.mjs` menyatukan `src/surat.js`, `s_rapor.js`, `laporan_ananda.js`, `piagam.js`, `pdf.js`, dan `word.js` menjadi `isi-hp/cetak*.json.gz` (juga `lk_cetak.js` untuk lembar kerja dan `pdf_jawab.js` untuk jawaban Tanya Kitab; diunduh HP saat lembar pertama dibuka). `lib/layar_cetak.dart` membukanya di WebView tertutup, mengirim data santri yang dicetak saja, lalu menerima PDF/Word-nya. Bila fungsi web itu berubah nama, `cetak.mjs` berhenti dengan pesan "kode web berubah". Uji emulator membaca isi berat dari hasil bangunan sendiri (`ASAL_HP`), bukan dari prarilis.
 
-**Belum ada**, sebutkan jujur bila ditanya: fitur AI, notifikasi saat aplikasi tertutup, PDF buku unggahan, video di story, impor jadwal atau rekap hafalan dari berkas, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
+**Belum ada**, sebutkan jujur bila ditanya: fitur AI, notifikasi saat aplikasi tertutup, menambah PDF buku oleh pengelola (membacanya sudah bisa), video di story, impor jadwal atau rekap hafalan dari berkas, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
 
 Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
 
@@ -66,6 +66,7 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 
 ## Jebakan yang sudah ditemukan
 - **Semua berkas `lib/` mengimpor `material.dart` milik kita, bukan `package:flutter/material.dart`** (kecuali `bahasa.dart`, `material.dart`, `tema.dart`, `unduh_ziyadah.dart`). `Text` dan `InputDecoration` di sana menerjemahkan sendiri; untuk teks di luar keduanya pakai `tj('...')`. Kamus dibuat `uji/isi_kamus.mjs` dari kamus web ditambah `uji/kamus_hp.json`; kalimat yang belum ada tetap tampil Indonesia (`uji/alat/kamus_kurang.py` mendaftarnya).
+- Pembaca PDF (`lib/layar_pdf.dart`) dan lembar cetak memakai halaman kode web yang dipasang `Berkas.pasang([...])`; paketnya dibuat `uji/cetak.mjs`. Memilih berkas dari HP lewat `lib/pilih_berkas.dart`.
 - Ustadz pengganti: `Tugas.tujuan` berawalan `ganti...` membawa id halaqah atau jadwal; `muatHalaqah(..., halaqah:)` memuat halaqah yang digantikan, dan isian tetap dicatat atas nama pengganti seperti di web.
 - Bahasa Dart 3.6: tidak ada elemen `?x` di daftar, dan `(_, _)` harus ditulis `(_, __)`. `final (a, b) = x, c = y;` tidak sah, pisahkan jadi dua baris.
 - `syarat ? a?['x'] == b : c` salah dibaca kompiler. Tulis `a != null && a['x'] == b`.
