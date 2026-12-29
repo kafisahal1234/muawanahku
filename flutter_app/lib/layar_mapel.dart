@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
-import 'alat_layar.dart' show DenganToko;
+import 'alat_layar.dart' show Catatan, DenganToko;
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';

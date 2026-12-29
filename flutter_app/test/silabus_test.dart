@@ -96,7 +96,8 @@ void main() {
   testWidgets('guru menyusun dan mengajukan, Wadir minta revisi lalu menyetujui', (t) async {
     final guru = staf.entries.firstWhere((e) => L.ajar(e.value).isNotEmpty && !L.peran(e.value).contains('wadir_kurikulum') && L.mudirPondok(L.peran(e.value), null) == null);
     final wadir = staf.entries.firstWhere((e) => L.peran(e.value).contains('wadir_kurikulum') && !L.ajar(e.value).contains(L.ajar(guru.value).first)).key;
-    final (mapel, kelas) = L.ajar(guru.value).first, id = silabusId(mapel, kelas);
+    final (mapel, kelas) = L.ajar(guru.value).first;
+    final id = silabusId(mapel, kelas);
     Future<void> jalan([int n = 8]) async {
       for (var i = 0; i < n; i++) {
         await t.pump(const Duration(milliseconds: 80));

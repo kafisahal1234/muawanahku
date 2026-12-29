@@ -49,7 +49,7 @@ o += "const namaSurah = <String>[" + D.surah.map(q).join(", ") + "];\n";
 o += "const jumlahAyat = <int>[" + D.ayah.join(", ") + "];\n";
 o += "const halamanMushaf = <List<int>>[\n" + D.pages.map(p => `[${p.join(",")}]`).join(",\n") + ",\n];\n";
 // menu yang dilepas di aplikasi HP (keputusan pemilik 28 Des 2026)
-const LEPAS = new Set(["prestasi", "pantauHafalan"]);
+const LEPAS = new Set(["prestasi", "pantauHafalan", "akunGoogle"]); // akunGoogle: belum ada di aplikasi HP
 const BL = new Function(bersih(baca("src/bantuan_layar.js")) + "\nreturn BANTUAN_LAYAR")();
 o += "\n/// isi tombol \"?\" tiap layar (src/bantuan_layar.js)\nconst bantuanLayar = <String, (String, List<String>)>{\n" + Object.keys(BL).filter(k => BL[k] && !LEPAS.has(k)).map(k => `  ${q(k)}: (${q(BL[k][0])}, [${BL[k][1].map(x => q(x.replace("Mudir/Admin", "Mudir"))).join(", ")}]),\n`).join("") + "};\n";
 const sy = baca("src/s_system.js"), iF = sy.indexOf("const FAQ = ["), FAQ = new Function("L", sy.slice(iF, sy.indexOf("\n];", iF) + 3) + "\nreturn FAQ")({ KKM: 65 });
