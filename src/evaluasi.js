@@ -5,6 +5,7 @@
 // Hanya membaca data (tidak menulis). Angka dihitung langsung dari data sehingga koreksi susulan ikut masuk.
 import { all, get } from "./store.js";
 import { DATA } from "./data.js";
+import { ringkasSilabus } from "./silabus_hitung.js";
 import * as L from "./logic.js";
 import { rekapKhidmah } from "./s_khidmah.js";
 import { AMBANG, tindakanById } from "./surat.js";
@@ -290,11 +291,13 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const sesi = jml(per, p => p.kj.sesi), absen = jml(per, p => p.kj.absen), jur = jml(per, p => p.kj.jurnal);
   const khAll = rata([...santri.values()].map(o => rata(o.kh))), alpa = jml([...santri.values()], o => jml(o.alpa, a => a[1]));
   const bawahN = jml([...santri.values()], o => o.bawah.length), belumN = jml([...santri.values()], o => o.belum.length), lkKh = L.lengkapAbsen(per.map(p => p.kj), "pertemuan");
-  const ev = { kunci: "mapel", judul, ikon: "clipboard", kosong: !absen,
+  const tglSil = [rg.sampai, L.today()].sort()[0], sl = ringkasSilabus(pairs, tglSil), slDari = new Map(sl.rows.map(r => [r.mapel + "|" + r.kelas, r.p])); // kemajuan silabus sampai akhir periode
+  const ev = { kunci: "mapel", judul, ikon: "clipboard", kosong: !absen, silabus: { pairs, tgl: tglSil },
     ringkas: [
       { k: "kh", label: "Kehadiran kelas", v: khAll, teks: P(khAll), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(khAll) },
       { k: "tl", label: "Pertemuan terlaksana", v: pct(absen, sesi), teks: P(pct(absen, sesi)), sat: "%", ket: `${absen} dari ${sesi}`, nada: nadaPct(pct(absen, sesi)) },
       { k: "ju", label: "Jurnal terisi", v: pct(jur, sesi), teks: P(pct(jur, sesi)), sat: "%", nada: nadaPct(pct(jur, sesi)) },
+      sl.pct != null ? { k: "sl", label: "Materi sesuai silabus", v: sl.pct, teks: P(sl.pct), sat: "%", ket: sl.telat ? `${sl.telat} materi tertinggal` : `${sl.rencana} materi tepat waktu`, nada: nadaPct(sl.pct) } : null,
       nilai ? { k: "kk", label: "Nilai di bawah KKM", v: bawahN, teks: String(bawahN), satLalu: "", naikBaik: false, ket: belumN ? `${belumN} nilai belum lengkap` : undefined, nada: bawahN ? "merah" : "hijau" } : null,
     ].filter(Boolean), kesimpulan: [], perhatian: [], baik: [] };
   santri.forEach(o => {
@@ -308,7 +311,8 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
     if (kurang > 0) isu.push(`${kurang} pertemuan belum diabsen`); if (jk > 0) isu.push(`${jk} jurnal kosong`);
     if (bw) isu.push(`${bw} dari ${p.ss.length} santri nilai akhir di bawah KKM ${L.KKM}`);
     if (bl) isu.push(`${bl} santri nilainya belum lengkap`);
-    if (isu.length && (kurang >= 2 || jk >= 2 || bw >= 3)) ev.perhatian.push({ id: p.g, jenis: "kelas", subjek: `${p.mp}-${p.k}`, nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "Belum ada pengampu", isu, skor: kurang * 2 + jk + bw * 3, pj: p.g || null, pondok: L.pondokKelas(p.k) }); });
+    const sp = slDari.get(p.mp + "|" + p.k), ts = sp && sp.status === "disetujui" ? sp.tertinggal : 0; if (ts) isu.push(`${ts} materi silabus tertinggal dari rencana`);
+    if (isu.length && (kurang >= 2 || jk >= 2 || bw >= 3 || ts >= 2)) ev.perhatian.push({ id: p.g, jenis: "kelas", subjek: `${p.mp}-${p.k}`, nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "Belum ada pengampu", isu, skor: kurang * 2 + jk + bw * 3 + ts, pj: p.g || null, pondok: L.pondokKelas(p.k) }); });
   ev.perhatian.sort((a, b) => b.skor - a.skor);
   per.filter(p => p.kj.sesi >= 2 && p.kj.absen === p.kj.sesi && p.kj.jurnal === p.kj.sesi).forEach(p => ev.baik.push({ id: p.g, jenis: "kelas", nama: `${namaMp(p.mp)} · Kelas ${p.k}`, sub: (L.staffById(p.g) || {}).nama || "", t: "Semua pertemuan terlaksana dan jurnal lengkap" }));
   const K = ev.kesimpulan;
@@ -318,6 +322,7 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
     K.push(`Kehadiran santri di kelas ${P(khAll)}${alpa ? `, dengan ${alpa} kali alpa` : ", tanpa alpa"}${lkKh.sesi ? ` (${lkKh.teks})` : ""}.`);
     const sering = [...santri.values()].map(o => ({ nama: o.s.nama, n: jml(o.alpa, a => a[1]) })).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).map(x => ({ nama: x.nama, v: x.n + "×" }));
     if (sering.length) K.push(`Santri yang alpa 2 kali atau lebih: ${daftarNama(sering)}.`);
+    if (sl.rows.some(r => r.p.total)) K.push(`Silabus: ${sl.setuju} dari ${sl.total} sudah disetujui${sl.belum ? `, ${sl.belum} belum disusun` : ""}${sl.telat ? `; ${sl.telat} materi tertinggal dari rencana` : ""}.`);
     if (nilai) { if (bawahN) { const top = [...bawahPair.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, n]) => { const [mp, k] = key.split("|"); return `${namaMp(mp)} Kelas ${k} (${n})`; });
         K.push(`${bawahN} nilai akhir yang sudah lengkap masih di bawah KKM ${L.KKM}, terbanyak di ${top.join(", ")}.`); } else K.push(`Semua nilai akhir yang sudah lengkap mencapai KKM ${L.KKM}.`);
       if (belumN) K.push(`${belumN} nilai belum lengkap (projek, UTS, UAS, atau aspek belum diisi), jadi belum dihitung di bawah KKM atau tidak.`); }

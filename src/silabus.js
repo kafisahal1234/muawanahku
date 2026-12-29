@@ -1,19 +1,18 @@
-// Tahap 5: Silabus per mapel × kelas × semester, progres silabus dari jurnal, dan Papan Kelengkapan (Wadir Kurikulum / Mudir / Admin).
-// Data: mk_silabus/<tp>_<smt>_<mapel>_<kelas> = { mapel, kelas, tp, smt, butir: [{id, bab, materi, tujuan, jp, pekan}], status: "draf"|"disetujui", oleh, ts, setuju?: {oleh, ts} }
-// Jurnal (absenKelas) menyimpan butir yang diajarkan: silabus: [butirId], capai: "tuntas"|"sebagian"|"ulang", metode, catatanKelas, materiLain.
-import { useState, useMemo } from "preact/hooks";
-import { html, nav, useApp, Icon, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Sheet, Bar } from "./ui.js";
+// Silabus per mapel × kelas × semester, progres silabus dari jurnal, dan Papan Kelengkapan (Wadir Kurikulum / Mudir).
+// Alur: guru menyusun (draf) → Ajukan → Wadir Kurikulum/Mudir menyetujui atau minta revisi (dengan catatan) → jurnal menandai kemajuannya.
+// Bentuk data dan semua hitungan (semester, pekan menurut Kalender, rencana, kemajuan, salin) ada di silabus_hitung.js.
+// Jurnal (absenKelas) menyimpan butir yang diajarkan: silabus: [butirId], capaiPer: { butirId: "tuntas"|"sebagian"|"ulang" }, capai (ringkasan), metode, catatanKelas, materiLain.
+import { useState } from "preact/hooks";
+import { html, nav, useApp, Icon, Card, SubHeader, Stat, Pill, Btn, Empty, Field, Seg, Sheet, Bar } from "./ui.js";
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { bukaWaWali } from "./s_wa.js";
+import { tpKode, smtKode, smtKerja, semesterInfo, silabusId, silabusDari, statusSilabus, pasangan, pekanSilabus, progresSilabus, kataProgres, ringkasSilabus, uraiTempel, gantiButir, salinButir, sumberSalin, statusUbah } from "./silabus_hitung.js";
+export { silabusId, silabusDari, progresSilabus, pasangan };
 
-// ---------- kunci & hak ----------
-export const tpKode = () => String(L.setelan().tp || "").replace("/", "-");
-export const smtKode = tgl => L.semesterKini(tgl || L.today()).nama.toLowerCase();
-export const silabusId = (mapel, kelas, tgl) => `${tpKode()}_${smtKode(tgl)}_${mapel}_${kelas}`;
-export const silabusDari = (mapel, kelas, tgl) => get("silabus", silabusId(mapel, kelas, tgl));
+// ---------- hak ----------
 export const CAPAI = [["tuntas", "Tuntas"], ["sebagian", "Sebagian"], ["ulang", "Diulang"]];
 export const labelCapai = c => (CAPAI.find(x => x[0] === c) || [, ""])[1];
 // pondok yang boleh dipantau/disetujui: Wadir Kurikulum semua pondok; Mudir menurut pondoknya (Mudir Pondok 21 → 9A, 9B)
@@ -21,171 +20,203 @@ export const lingkupPondok = st => { const r = (st && st.roles) || []; if (r.inc
 export const bolehSetujui = (st, kelas) => lingkupPondok(st).includes(L.pondokKelas(kelas));
 export const mengampu = (st, mapel, kelas) => !!st && (st.ajar || []).some(([m, k]) => m === mapel && k === kelas);
 export const bolehUbahSilabus = (st, mapel, kelas) => mengampu(st, mapel, kelas) || bolehSetujui(st, kelas);
-
-// pasangan mapel × kelas yang berjalan (jadwal + pengampu), urut kelas lalu mapel
-export function pasangan() {
-  const m = new Map(), tambah = (mapel, kelas, guru) => { const k = mapel + "|" + kelas; if (!m.has(k) && L.mapelById(mapel)) m.set(k, { mapel, kelas, guru }); };
-  L.jadwalAll().forEach(j => tambah(j.mapel, j.kelas, j.guru)); L.STAFF.forEach(s => (s.ajar || []).forEach(([mp, k]) => tambah(mp, k, s.id)));
-  const ik = k => { const i = DATA.kelas.findIndex(x => x.id === k); return i < 0 ? 99 : i; }, im = x => L.MAPEL.findIndex(y => y.id === x);
-  return [...m.values()].sort((a, b) => ik(a.kelas) - ik(b.kelas) || String(a.kelas).localeCompare(b.kelas) || im(a.mapel) - im(b.mapel));
-}
 export const guruPasangan = p => L.pengampu(p.mapel, p.kelas) || (p.guru && L.staffById(p.guru)) || null;
+const namaMapel = id => (L.mapelById(id) || { nama: id }).nama;
+// angka kecil di menu: silabus yang menunggu diperiksa (penyetuju) atau perlu diperbaiki (guru)
+export const jumlahPeriksa = st => { const smt = smtKerja(); return pasangan().filter(p => bolehSetujui(st, p.kelas) && statusSilabus(get("silabus", silabusId(p.mapel, p.kelas, smt))) === "diajukan").length; };
+export const jumlahRevisi = (st, mapel) => { const smt = smtKerja(); return ((st && st.ajar) || []).filter(([m, k]) => (!mapel || m === mapel) && statusSilabus(get("silabus", silabusId(m, k, smt))) === "revisi").length; };
 
-// ---------- pekan semester & progres ----------
-const hariAntara = (a, b) => Math.round((L.parseYmd(b) - L.parseYmd(a)) / 864e5);
-export function pekanSemester(tgl = L.today()) {
-  const sm = L.semesterKini(tgl); if (!sm.mulai || !sm.selesai) return { kini: 0, total: 1, sm };
-  const total = Math.max(1, Math.floor(hariAntara(sm.mulai, sm.selesai) / 7) + 1), kini = tgl < sm.mulai ? 0 : Math.min(total, Math.floor(hariAntara(sm.mulai, tgl) / 7) + 1);
-  return { kini, total, sm };
+const tglRentang = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? `${Number(a.slice(8))}–${L.fmtShort(b)}` : `${L.fmtShort(a)} – ${L.fmtShort(b)}`);
+const PilihSemester = ({ value, onChange }) => html`<${Seg} small items=${["ganjil", "genap"].map(k => [k, `Semester ${semesterInfo(k).nama}`])} value=${value} onChange=${onChange} />`;
+
+// ---------- Pita semester: satu kotak = satu pekan ----------
+function keadaanPekan(p) {
+  const isi = new Map(); p.jadwal.forEach((j, i) => { p.pekan.forEach(w => { if (j.sampai && j.dari <= w.sampai && j.sampai >= w.dari) isi.set(w.n, [...(isi.get(w.n) || []), p.sil.butir[i].id]); }); });
+  return p.pekan.map(w => { const ids = isi.get(w.n) || []; return !w.temu.length ? "libur" : ids.some(id => p.telat.has(id)) ? "telat" : ids.length && ids.every(id => p.tuntas.has(id)) ? "tuntas" : ids.length ? "isi" : "kosong"; });
 }
-// rencana pekan butir: diisi guru, atau dibagi rata menurut urutan bila kosong
-export const rencanaPekan = (b, i, n, total) => Number(b.pekan) || Math.max(1, Math.ceil(((i + 1) * total) / Math.max(1, n)));
-let _pg = { a: null, s: null, t: "", m: new Map() };
-export function progresSilabus(mapel, kelas, rg) {
-  const a = S.data.absenKelas, s = S.data.silabus, t = L.today(), k = `${mapel}|${kelas}|${rg ? rg.dari + rg.sampai : ""}`;
-  if (_pg.a !== a || _pg.s !== s || _pg.t !== t) _pg = { a, s, t, m: new Map() };
-  let r = _pg.m.get(k); if (!r) { r = hitungProgres(mapel, kelas, rg); _pg.m.set(k, r); } return r;
-}
-function hitungProgres(mapel, kelas, rg) {
-  const sil = silabusDari(mapel, kelas), butir = (sil && sil.butir) || [], pk = pekanSemester(), n = butir.length;
-  const dasar = { ada: !!sil, status: sil ? sil.status || "draf" : "", total: n, selesai: 0, sebagian: 0, pct: null, rencana: 0, rencanaPct: null, tertinggal: 0, pekan: pk.kini, totalPekan: pk.total, tuntas: new Set(), pernah: new Set(), sil };
-  if (!n) return dasar;
-  const r = rg || { dari: pk.sm.mulai || "", sampai: pk.sm.selesai || "9999" }, ids = new Set(butir.map(b => b.id)), tuntas = new Set(), pernah = new Set();
-  all("absenKelas").forEach(d => { if (d.mapel !== mapel || d.kelas !== kelas || !Array.isArray(d.silabus) || !d.silabus.length || d.tanggal < r.dari || d.tanggal > r.sampai) return;
-    d.silabus.forEach(id => { if (!ids.has(id)) return; pernah.add(id); if (!d.capai || d.capai === "tuntas") tuntas.add(id); }); });
-  const jadwal = butir.map((b, i) => rencanaPekan(b, i, n, pk.total)), rencana = jadwal.filter(p => p <= pk.kini).length;
-  const tertinggal = butir.filter((b, i) => jadwal[i] <= pk.kini && !tuntas.has(b.id)).length;
-  return { ...dasar, selesai: tuntas.size, sebagian: [...pernah].filter(id => !tuntas.has(id)).length, pct: Math.round((tuntas.size / n) * 100), rencana, rencanaPct: Math.round((rencana / n) * 100), tertinggal, tuntas, pernah };
-}
-// ringkasan kata untuk satu kelas
-export function nadaProgres(p) {
-  if (!p.ada) return ["Belum ada silabus", "muted"];
-  if (!p.total) return ["Silabus kosong", "muted"];
-  if (p.tertinggal >= 2 && p.pct < p.rencanaPct - 10) return [`Tertinggal ${p.tertinggal} materi`, "red"];
-  if (p.status !== "disetujui") return ["Menunggu persetujuan", "gold"];
-  return [p.pct >= 100 ? "Selesai" : "Sesuai rencana", "green"];
-}
-export function ProgresMini({ mapel, kelas, judul, onClick }) {
-  const p = progresSilabus(mapel, kelas), [t, tone] = nadaProgres(p);
-  const isi = html`<span class="sil-pm-t"><b>${judul || "Kelas " + kelas}</b><${Pill} t=${t} tone=${tone} /></span>
-    ${p.total ? html`<span class="sil-pm-bar"><${Bar} v=${p.pct} tone=${tone === "red" ? "red" : tone === "gold" ? "gold" : "green"} />${p.rencanaPct != null ? html`<i class="sil-pm-target" style=${`left:${Math.min(100, p.rencanaPct)}%`} title="Rencana sampai pekan ini"></i>` : null}</span>
-      <small>${p.selesai}/${p.total} materi tuntas${p.sebagian ? ` · ${p.sebagian} sebagian` : ""} · rencana ${p.rencana} (pekan ${p.pekan}/${p.totalPekan})</small>`
-    : html`<small>${p.ada ? "Belum ada materi di silabus." : "Silabus semester ini belum dibuat."}</small>`}`;
-  return onClick ? html`<button type="button" class="sil-pm" onClick=${onClick}>${isi}</button>` : html`<div class="sil-pm">${isi}</div>`;
+function PitaSemester({ p }) {
+  const st = keadaanPekan(p), sm = semesterInfo(p.smt), w = p.pekan[p.kini - 1], [kata] = kataProgres(p); let bln = "";
+  return html`<section class="slb-pita" aria-label="Kemajuan semester">
+    <p class="slb-pita-w">${!p.kini ? `Mulai ${L.fmtTgl(sm.mulai)}` : w ? `Pekan ${p.kini} dari ${p.pekan.length}, ${tglRentang(w.dari, w.sampai)}` : `Semester ${sm.nama} sudah selesai`}</p>
+    <h2>${p.status === "disetujui" ? kata : `${p.total} materi untuk ${p.temu} pertemuan`}</h2>
+    <div class="slb-bar" aria-hidden="true">${p.pekan.map((x, i) => { const b = L.fmtShort(x.dari).split(" ")[1], baru = b !== bln; bln = b; return html`<i class=${st[i] + (x.n === p.kini ? " kini" : "")}>${baru ? html`<small>${b}</small>` : null}</i>`; })}</div>
+    <ul class="slb-ket"><li class="tuntas">Tuntas ${p.selesai} dari ${p.total}</li>${p.tertinggal ? html`<li class="telat">Terlewat ${p.tertinggal}</li>` : null}${st.includes("libur") ? html`<li class="libur">Pekan libur</li>` : null}</ul>
+  </section>`;
 }
 
-// ---------- tempel daftar materi ----------
-// satu baris = satu materi; boleh "Bab | Materi | Tujuan | JP | Pekan" (pemisah | atau Tab dari Excel)
-export function uraiTempel(teks) {
-  const out = [];
-  String(teks || "").split(/\r?\n/).forEach(baris => {
-    const b = baris.trim().replace(/^(\d{1,3}[.)]\s+|[-•*]\s+)/, ""); if (!b) return;
-    const p = (b.includes("|") ? b.split("|") : b.split("\t")).map(x => x.trim());
-    if (/^bab$/i.test(p[0]) && /^materi/i.test(p[1] || "")) return; // baris judul tabel
-    const [bab, materi, tujuan, jp, pekan] = p.length === 1 ? ["", p[0]] : p;
-    if (!materi) return;
-    out.push({ id: uid("b"), bab: bab || "", materi, tujuan: tujuan || "", jp: Math.max(1, Math.min(20, parseInt(jp, 10) || 1)), pekan: parseInt(pekan, 10) || "" });
-  });
-  return out;
+// baris ringkas satu kelas: dipakai di Mapel, Jurnal, dan daftar silabus
+export function ProgresMini({ mapel, kelas, judul, sub, smt, onClick }) {
+  const p = progresSilabus(mapel, kelas, smt ? { smt } : {}), [kata, nada] = kataProgres(p);
+  const isi = html`<span class="slb-mini-t"><b>${judul || "Kelas " + kelas}</b>${sub ? html`<small>${sub}</small>` : null}</span><small class="slb-mini-k"><span class=${"slb-kata " + nada}>${kata}</span>${p.status === "disetujui" ? html`<span>${p.selesai} dari ${p.total} tuntas</span>` : p.total && p.status !== "draf" ? html`<span>${p.total} materi</span>` : null}</small>
+    ${p.status === "disetujui" ? html`<span class="slb-mini-b"><${Bar} v=${p.pct} tone=${nada === "merah" ? "red" : "green"} /></span>` : null}`;
+  return onClick ? html`<button type="button" class="slb-mini" onClick=${onClick}>${isi}<${Icon} n="right" s=${18} /></button>` : html`<div class="slb-mini">${isi}</div>`;
 }
-const namaButir = b => (b.bab ? b.bab + " · " : "") + b.materi;
-export const susunMateri = (butir, pilih, lain) => [...butir.filter(b => pilih.includes(b.id)).map(b => b.materi), ...(lain && lain.trim() ? [lain.trim()] : [])].join("; ");
 
 // ---------- Daftar silabus ----------
+const SEL = { belum: ["Belum", ""], draf: ["Draf", ""], diajukan: ["Periksa", "emas"], revisi: ["Revisi", "merah"] };
+function PetaKelas({ info, smt }) {
+  const kelas = [...new Set(info.map(x => x.kelas))], mapel = L.MAPEL.filter(m => info.some(x => x.mapel === m.id));
+  return html`<div class="slb-peta" style=${`--n:${kelas.length}`} role="table" aria-label="Silabus semua kelas">
+    <div class="slb-pr kepala" role="row"><span role="columnheader">Mapel</span>${kelas.map(k => html`<b role="columnheader">${k}</b>`)}</div>
+    ${mapel.map(m => html`<div class="slb-pr" role="row"><span role="rowheader">${m.nama}</span>${kelas.map(k => { const x = info.find(i => i.mapel === m.id && i.kelas === k); if (!x) return html`<i role="cell"></i>`;
+      const p = x.p, s = SEL[p.status], [t, nada] = s || [p.pct + "%", p.tertinggal ? "merah" : "hijau"], ket = p.status === "disetujui" ? (p.tertinggal ? `telat ${p.tertinggal}` : "disetujui") : p.total ? `${p.total} materi` : "";
+      return html`<button type="button" role="cell" class=${"slb-sel " + (p.status === "belum" ? "belum" : nada)} aria-label=${`${m.nama} kelas ${k}: ${kataProgres(p)[0]}`} onClick=${() => nav.go("silabusEdit", { mapel: m.id, kelas: k, smt })}><b>${t}</b>${ket ? html`<small>${ket}</small>` : null}</button>`; })}</div>`)}</div>`;
+}
 export function SilabusDaftar({ mapel }) {
   useApp();
-  const st = me(), lp = lingkupPondok(st), [saring, setSaring] = useState("semua");
-  const daftar = pasangan().filter(p => (!mapel || p.mapel === mapel) && (mengampu(st, p.mapel, p.kelas) || lp.includes(L.pondokKelas(p.kelas))));
-  const info = daftar.map(p => ({ ...p, pg: progresSilabus(p.mapel, p.kelas) }));
-  const tunggu = info.filter(x => x.pg.ada && x.pg.total && x.pg.status !== "disetujui"), belum = info.filter(x => !x.pg.ada || !x.pg.total);
-  const tampil = saring === "tunggu" ? tunggu : saring === "belum" ? belum : info;
-  return html`<${SubHeader} title="Silabus" sub=${`${mapel ? L.mapelById(mapel).nama + " · " : ""}Semester ${L.labelSemester(L.today())}`}>${lp.length ? html`<${Seg} small items=${[["semua", "Semua"], ["tunggu", `Perlu disetujui${tunggu.length ? " (" + tunggu.length + ")" : ""}`], ["belum", `Belum dibuat${belum.length ? " (" + belum.length + ")" : ""}`]]} value=${saring} onChange=${setSaring} />` : null}</${SubHeader}>
-    <div class="wrap"><p class="sil-ket">Silabus = daftar materi satu semester. Jurnal mengajar memilih materi dari sini, sehingga kemajuan tiap kelas terlihat otomatis.</p>
-    ${tampil.length ? html`<${Card}><div class="sil-daftar">${tampil.map(x => { const g = guruPasangan(x);
-      return html`<${ProgresMini} mapel=${x.mapel} kelas=${x.kelas} judul=${`${L.mapelById(x.mapel).nama} · Kelas ${x.kelas}${g && !mengampu(st, x.mapel, x.kelas) ? " — " + g.pendek : ""}`} onClick=${() => nav.go("silabusEdit", { mapel: x.mapel, kelas: x.kelas })} />`; })}</div></${Card}>`
-    : html`<${Card}><${Empty} t=${saring === "semua" ? "Belum ada mapel yang Anda ampu atau pantau." : saring === "tunggu" ? "Tidak ada silabus yang menunggu persetujuan." : "Semua kelas sudah punya silabus."} icon="file" /></${Card}>`}</div>`;
+  const st = me(), lp = lingkupPondok(st), [smt, setSmt] = useState(smtKerja());
+  const semua = pasangan().filter(p => !mapel || p.mapel === mapel).map(p => ({ ...p, p: progresSilabus(p.mapel, p.kelas, { smt }) }));
+  const saya = semua.filter(x => mengampu(st, x.mapel, x.kelas)), pantau = mapel ? [] : semua.filter(x => lp.includes(L.pondokKelas(x.kelas)));
+  const periksa = pantau.filter(x => x.p.status === "diajukan"), setuju = pantau.filter(x => x.p.status === "disetujui").length, buka = x => nav.go("silabusEdit", { mapel: x.mapel, kelas: x.kelas, smt });
+  return html`<${SubHeader} title="Silabus" sub=${`${mapel ? namaMapel(mapel) + ", tahun " : "Tahun "}ajaran ${L.setelan().tp}`}><${PilihSemester} value=${smt} onChange=${setSmt} /></${SubHeader}>
+    <div class=${"wrap slb-daftar" + (pantau.length && (saya.length || periksa.length) ? " dua" : "")}>
+      ${periksa.length || saya.length ? html`<div class="slb-kol">
+        ${periksa.length ? html`<${Card} title="Perlu Anda periksa" right=${html`<${Pill} t=${periksa.length} tone="gold" />`}><div class="slb-list">${periksa.map(x => { const g = guruPasangan(x);
+          return html`<${ProgresMini} smt=${smt} mapel=${x.mapel} kelas=${x.kelas} judul=${`${namaMapel(x.mapel)} kelas ${x.kelas}`} sub=${g ? g.pendek : ""} onClick=${() => buka(x)} />`; })}</div></${Card}>` : null}
+        ${saya.length ? html`<${Card} title="Kelas yang Anda ajar"><div class="slb-list">${saya.map(x => html`<${ProgresMini} smt=${smt} mapel=${x.mapel} kelas=${x.kelas} judul=${`${mapel ? "Kelas" : namaMapel(x.mapel) + " kelas"} ${x.kelas}`} onClick=${() => buka(x)} />`)}</div></${Card}>` : null}</div>` : null}
+      ${pantau.length ? html`<${Card} title="Semua kelas" right=${html`<small>${setuju} dari ${pantau.length} disetujui</small>`}><${PetaKelas} info=${pantau} smt=${smt} /><p class="slb-kaki">Angka persen = materi yang sudah tuntas menurut jurnal. Ketuk kotak untuk membuka silabusnya.</p></${Card}>` : null}
+      ${!saya.length && !pantau.length ? html`<${Card}><${Empty} t="Belum ada mapel yang Anda ampu atau pantau." icon="file" /></${Card}>` : null}
+    </div>`;
 }
 
-// ---------- Ubah / lihat silabus satu mapel × kelas ----------
-export function SilabusEdit({ mapel, kelas }) {
+// ---------- Susun / lihat silabus satu mapel × kelas ----------
+const LANGKAH = ["Disusun guru", "Diperiksa", "Disetujui"];
+function Alur({ status }) {
+  const ke = { belum: 0, draf: 0, revisi: 0, diajukan: 1, disetujui: 3 }[status];
+  return html`<ol class="slb-alur">${LANGKAH.map((t, i) => html`<li class=${i < ke ? "ok" : i === ke ? "kini" : ""} aria-current=${i === ke ? "step" : null}><i>${i < ke ? html`<${Icon} n="check" s=${14} w=${3} />` : i + 1}</i><span>${t}</span></li>`)}</ol>`;
+}
+const MulaiDari = ({ ic, t, d, onClick }) => html`<button type="button" class="slb-mulai" onClick=${onClick}><span><${Icon} n=${ic} s=${20} /></span><span><b>${t}</b><small>${d}</small></span><${Icon} n="right" s=${18} /></button>`;
+
+// garis waktu: pekan (tanggal asli) → materi yang mulai pada pekan itu; pekan libur ditulis namanya
+function susunPekan(p) {
+  const mulai = new Map(); p.sil.butir.forEach((b, i) => { const n = p.jadwal[i].pekan; mulai.set(n, [...(mulai.get(n) || []), { b, i, j: p.jadwal[i] }]); });
+  const out = []; p.pekan.forEach(w => { const isi = mulai.get(w.n);
+    if (isi) out.push({ w, isi }); else if (w.n === p.kini && w.temu.length) out.push({ w, lanjut: p.sil.butir.filter((b, i) => p.jadwal[i].dari <= w.sampai && p.jadwal[i].sampai >= w.dari).map(b => b.materi) }); else if (!w.temu.length) { const a = out[out.length - 1], nm = w.libur.join(", ") || "Tidak ada pertemuan"; if (a && a.libur && a.akhir.n === w.n - 1) { a.akhir = w; w.libur.forEach(x => a.nama.add(x)); } else out.push({ w, akhir: w, libur: true, nama: new Set(w.libur.length ? w.libur : [nm]) }); } });
+  return out;
+}
+function GarisWaktu({ p, boleh, onPilih }) {
+  const [semua, setSemua] = useState(false), baris = susunPekan(p), beres = x => x.w.n < p.kini && (!x.isi || x.isi.every(o => p.tuntas.has(o.b.id)));
+  let n = 0; while (n < baris.length && beres(baris[n])) n++; const lipat = !semua && n > 2 ? n : 0;
+  return html`${lipat ? html`<button type="button" class="slb-lipat" onClick=${() => setSemua(true)}><${Icon} n="check" s=${16} /> Tampilkan ${baris.slice(0, lipat).filter(x => x.isi).length} pekan yang sudah tuntas</button>` : null}
+    <ol class="slb-waktu">${baris.slice(lipat).map(x => x.libur
+      ? html`<li class="libur" key=${"l" + x.w.n}><div class="slb-pk"><b>Libur</b><small>${tglRentang(x.w.dari, x.akhir.sampai)}</small></div><p>${[...x.nama].join(", ")}</p></li>`
+      : html`<li key=${x.w.n} class=${x.w.n === p.kini ? "kini" : ""}><div class="slb-pk"><b>Pekan ${x.w.n}</b><small>${tglRentang(x.w.dari, x.w.sampai)}</small>${x.w.n === p.kini ? html`<em>Pekan ini</em>` : null}</div>
+        ${!x.isi ? html`<p>${x.lanjut.length ? "Melanjutkan " + x.lanjut.join(", ") : "Tidak ada materi baru. Bisa dipakai mengulang."}</p>` : html`<div class="slb-isi">${x.isi.map(({ b, i, j }) => { const ok = p.tuntas.has(b.id), telat = p.telat.has(b.id), skt = !ok && p.pernah.has(b.id), T = boleh ? "button" : "div";
+          return html`<${T} class=${"slb-m " + (ok ? "ok" : telat ? "telat" : skt ? "sebagian" : "")} onClick=${boleh ? () => onPilih(b, i) : null}>
+            <i>${ok ? html`<${Icon} n="check" s=${15} w=${3} />` : i + 1}</i><span>${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b>${b.tujuan ? html`<em>${b.tujuan}</em>` : null}
+              <small class="slb-jp">${b.jp || 1} pertemuan${ok ? "" : telat ? ", terlewat dari rencana" : skt ? ", baru sebagian" : ""}</small></span>${boleh ? html`<${Icon} n="edit" s=${17} />` : null}</${T}>`; })}</div>`}</li>`)}</ol>`;
+}
+
+export function SilabusEdit({ mapel, kelas, smt: s0 }) {
   useApp();
-  const st = me(), m = L.mapelById(mapel) || { nama: mapel }, id = silabusId(mapel, kelas), ex = get("silabus", id);
-  const boleh = bolehUbahSilabus(st, mapel, kelas), setuju = bolehSetujui(st, kelas), pk = pekanSemester(), p = progresSilabus(mapel, kelas);
-  // lokal = salinan yang sedang diubah (null = mengikuti data server, ikut menyegar bila diubah orang lain)
-  const [lokal, setBt] = useState(null), bt = lokal || (ex && ex.butir) || [];
-  const [ed, setEd] = useState(null), [tempel, setTempel] = useState(null), [sibuk, setSibuk] = useState(false);
-  const ubah = !!lokal && JSON.stringify(lokal) !== JSON.stringify((ex && ex.butir) || []);
-  const perPekan = Math.max(1, L.jadwalAll().filter(j => j.mapel === mapel && j.kelas === kelas).length);
-  const simpan = async (statusBaru) => {
-    if (!bt.length) { toast("Tambahkan minimal satu materi", "err"); return false; }
-    setSibuk(true);
-    const cur = get("silabus", id), sm = smtKode(), beda = JSON.stringify(bt) !== JSON.stringify((cur && cur.butir) || []);
-    let status = statusBaru || (cur && cur.status) || "draf", acc = cur && cur.setuju;
-    if (!statusBaru && status === "disetujui" && beda && !setuju) { status = "draf"; acc = null; } // diubah guru setelah disetujui → perlu disetujui lagi
-    if (statusBaru === "disetujui") acc = { oleh: st.id, ts: Date.now() }; if (statusBaru === "draf") acc = null;
-    const doc = { mapel, kelas, tp: tpKode(), smt: sm, butir: bt, status, oleh: st.id, ts: Date.now(), dibuat: (cur && (cur.dibuat || cur.oleh)) || st.id, ...(acc ? { setuju: acc } : {}) };
-    const ok = await put("silabus", id, doc); setSibuk(false); if (ok) setBt(null);
-    if (ok) toast(statusBaru === "disetujui" ? "Silabus disetujui" : statusBaru === "draf" ? "Persetujuan dibatalkan. Silabus kembali menjadi draf." : cur && cur.status === "disetujui" && status === "draf" ? "Silabus tersimpan. Perlu disetujui lagi oleh Wadir Kurikulum." : "Silabus tersimpan");
+  const st = me(), [smt, setSmt] = useState(s0 || smtKerja()), id = silabusId(mapel, kelas, smt), p = progresSilabus(mapel, kelas, { smt }), ex = p.sil, bt = (ex && ex.butir) || [], status = p.status;
+  const g = guruPasangan({ mapel, kelas }), setuju = bolehSetujui(st, kelas), boleh = bolehUbahSilabus(st, mapel, kelas), sendiri = mengampu(st, mapel, kelas);
+  const [ed, setEd] = useState(null), [tempel, setTempel] = useState(null), [salin, setSalin] = useState(false), [tambah, setTambah] = useState(false), [rev, setRev] = useState(null), [sibuk, setSibuk] = useState(false);
+  // setiap perubahan langsung tersimpan; isi dibaca ulang tepat sebelum simpan supaya perubahan orang lain tidak tertimpa
+  const simpan = async (fn, pesan, statusBaru, tambahan) => {
+    if (sibuk) return false; setSibuk(true);
+    const cur = get("silabus", id), butir = fn ? fn((cur && cur.butir) || []) : (cur && cur.butir) || [], sb = statusBaru || (tambahan && tambahan.tetap ? statusSilabus(cur) : statusUbah(cur, setuju));
+    const doc = { mapel, kelas, tp: tpKode(), smt, v: 2, butir, status: butir.length ? sb : "draf", oleh: st.id, ts: Date.now(), dibuat: (cur && (cur.dibuat || cur.oleh)) || st.id };
+    if (doc.status === "disetujui") doc.setuju = statusBaru ? { oleh: st.id, ts: Date.now() } : (cur && cur.setuju) || { oleh: st.id, ts: Date.now() };
+    if (doc.status === "revisi" || doc.status === "diajukan") { const c = (tambahan && tambahan.catatan) || (cur && cur.catatan); if (c) doc.catatan = c; }
+    const ok = await put("silabus", id, doc); setSibuk(false);
+    if (ok) toast(cur && statusSilabus(cur) === "disetujui" && doc.status === "diajukan" ? "Tersimpan dan diajukan lagi untuk disetujui" : pesan);
     return ok;
   };
-  const simpanButir = () => { const x = { ...ed, materi: ed.materi.trim(), bab: (ed.bab || "").trim(), tujuan: (ed.tujuan || "").trim(), jp: Math.max(1, Math.min(20, parseInt(ed.jp, 10) || 1)), pekan: parseInt(ed.pekan, 10) || "" }; delete x.baru; delete x.i;
-    if (!x.materi) return; setBt(ed.baru ? [...bt, x] : bt.map(b => (b.id === x.id ? x : b))); setEd(null); };
-  const geser = (i, d) => { const j = i + d; if (j < 0 || j >= bt.length) return; const n = [...bt]; [n[i], n[j]] = [n[j], n[i]]; setBt(n); setEd(null); };
-  const hapus = () => { setBt(bt.filter(b => b.id !== ed.id)); setEd(null); };
-  const aturPekan = () => { let jp = 0; setBt(bt.map(b => { const pk2 = Math.min(pk.total, Math.floor(jp / perPekan) + 1); jp += Number(b.jp) || 1; return { ...b, pekan: pk2 }; })); toast(`Pekan diatur dari jumlah pertemuan (${perPekan}× sepekan). Periksa lalu Simpan.`); };
-  const hasilTempel = tempel ? uraiTempel(tempel.teks) : [];
-  const pakaiTempel = () => { if (!hasilTempel.length) return; setBt(tempel.mode === "ganti" ? hasilTempel : [...bt, ...hasilTempel]); setTempel(null); toast(`${hasilTempel.length} materi dimasukkan. Periksa lalu Simpan silabus.`); };
-  const g = guruPasangan({ mapel, kelas }), oleh = ex && L.staffById(ex.oleh), acc = ex && ex.setuju && L.staffById(ex.setuju.oleh);
-  const [nadaT, nada] = nadaProgres(p), totJp = bt.reduce((a, b) => a + (Number(b.jp) || 1), 0);
-  return html`<${SubHeader} title=${`Silabus ${m.nama} · ${kelas}`} sub=${`Semester ${L.labelSemester(L.today())}${g ? " · " + g.pendek : ""}`} />
-    <div class="wrap sil">
-      <${Card} cls="sil-status"><div class="sil-st-h">${ex ? html`<${Pill} t=${ex.status === "disetujui" ? "Disetujui" : "Draf"} tone=${ex.status === "disetujui" ? "green" : "gold"} />` : html`<${Pill} t="Belum dibuat" tone="muted" />`}
-          ${ex && p.total ? html`<${Pill} t=${nadaT} tone=${nada} />` : null}</div>
-        ${ex ? html`<p class="small">Terakhir diubah ${oleh ? oleh.pendek : "—"} · ${L.fmtTgl(L.ymd(new Date(ex.ts)), false)}${acc ? html`<br />Disetujui ${acc.pendek} · ${L.fmtTgl(L.ymd(new Date(ex.setuju.ts)), false)}` : ""}</p>` : html`<p class="small">${boleh ? "Isi daftar materi semester ini: ketuk + Materi atau tempel dari dokumen." : "Guru pengampu belum membuat silabus semester ini."}</p>`}
-        ${p.total ? html`<div class="stats sil-stats"><${Stat} label="Tuntas" value=${`${p.selesai}/${p.total}`} sub=${p.pct + "%"} /><${Stat} label="Rencana s.d. pekan ini" value=${p.rencana} sub=${`pekan ${p.pekan}/${p.totalPekan}`} /><${Stat} label="Tertinggal" value=${p.tertinggal} tone=${p.tertinggal ? "red" : ""} /></div>` : null}
-        ${setuju && ex && !ubah ? html`<div class="mt8">${ex.status === "disetujui" ? html`<${Btn} kind="ghost" icon="left" disabled=${sibuk} onClick=${() => simpan("draf")}>Batalkan persetujuan</${Btn}>` : html`<${Btn} icon="check" disabled=${sibuk || !bt.length} onClick=${() => simpan("disetujui")}>Setujui silabus</${Btn}>`}</div>` : null}
-      </${Card}>
-      ${boleh ? html`<div class="sil-alat"><button type="button" onClick=${() => setEd({ id: uid("b"), bab: bt.length ? bt[bt.length - 1].bab || "" : "", materi: "", tujuan: "", jp: 1, pekan: "", baru: true })}><${Icon} n="plus" s=${17} /> Materi</button>
-        <button type="button" onClick=${() => setTempel({ teks: "", mode: bt.length ? "tambah" : "ganti" })}><${Icon} n="upload" s=${17} /> Tempel daftar</button>
-        ${bt.length ? html`<button type="button" onClick=${aturPekan}><${Icon} n="calendar" s=${17} /> Atur pekan</button>` : null}</div>` : null}
-      ${bt.length ? html`<${Card} title=${`${bt.length} materi · ${totJp} pertemuan`} right=${html`<small>${perPekan}× sepekan</small>`}><ol class="sil-list">${bt.map((b, i) => { const sdh = p.tuntas.has(b.id), skt = !sdh && p.pernah.has(b.id), rp = rencanaPekan(b, i, bt.length, pk.total);
-        return html`<li class=${(sdh ? "ok " : skt ? "sebagian " : rp <= pk.kini ? "telat " : "")}><button type="button" disabled=${!boleh} onClick=${() => setEd({ ...b, i })}>
-          <span class="sil-no">${sdh ? html`<${Icon} n="check" s=${15} />` : i + 1}</span>
-          <span class="sil-t">${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b>${b.tujuan ? html`<em>${b.tujuan}</em>` : null}</span>
-          <span class="sil-m"><small>${b.jp || 1} JP</small><small>${b.pekan ? "Pekan " + b.pekan : "± pekan " + rp}</small></span></button></li>`; })}</ol></${Card}>`
-      : html`<${Card}><${Empty} t=${boleh ? "Belum ada materi. Ketuk + Materi atau Tempel daftar." : "Belum ada materi."} icon="file" /></${Card}>`}
-      ${boleh ? html`<p class="fab-note">Ceklis hijau = sudah tuntas menurut jurnal. Kuning = baru sebagian. Merah = sudah lewat rencana pekannya tetapi belum tuntas.</p>
-        <div class="sticky-act"><${Btn} icon="check" disabled=${sibuk || !ubah} onClick=${() => simpan()}>${ubah || !ex ? "Simpan silabus" : "Tersimpan"}</${Btn}></div>` : null}
+  const butirBaru = () => ({ id: uid("b"), bab: bt.length ? bt[bt.length - 1].bab || "" : "", materi: "", tujuan: "", jp: 1, pekan: "", baru: true });
+  const simpanButir = async lagi => { const { baru, hps, ...x } = ed, y = { ...x, materi: ed.materi.trim(), bab: (ed.bab || "").trim(), tujuan: (ed.tujuan || "").trim(), jp: Math.max(1, Math.min(20, parseInt(ed.jp, 10) || 1)), pekan: Number(ed.pekan) || "" };
+    if (!y.materi) return; if (!y.selesai) delete y.selesai;
+    const lama = bt.find(b => b.id === y.id), hanyaTanda = !baru && lama && JSON.stringify({ ...lama, selesai: 0 }) === JSON.stringify({ ...lama, ...y, selesai: 0 });
+    if (await simpan(l => (baru ? [...l, y] : l.map(b => (b.id === y.id ? y : b))), baru ? "Materi ditambahkan" : "Materi disimpan", null, { tetap: hanyaTanda })) setEd(lagi ? { ...butirBaru(), bab: y.bab } : null); };
+  const geser = d => simpan(l => { const i = l.findIndex(b => b.id === ed.id), j = i + d; if (i < 0 || j < 0 || j >= l.length) return l; const n = [...l]; [n[i], n[j]] = [n[j], n[i]]; return n; }, d < 0 ? "Materi dinaikkan" : "Materi diturunkan");
+  const hasil = tempel ? uraiTempel(tempel.teks) : [], sumber = salin ? sumberSalin(mapel, kelas, smt) : [];
+  const pakaiTempel = async () => { if (hasil.length && await simpan(l => (tempel.mode === "ganti" ? gantiButir(l, hasil) : [...l, ...hasil]), `${hasil.length} materi dimasukkan`)) setTempel(null); };
+  const pakaiSalin = async s => { if (await simpan(l => [...l, ...salinButir(s.butir, s.smt === smt)], `${s.butir.length} materi disalin dari kelas ${s.kelas}`)) setSalin(false); };
+  const minta = async () => { if (await simpan(null, "Catatan revisi terkirim ke guru", "revisi", { catatan: { teks: rev.trim().slice(0, 500), oleh: st.id, ts: Date.now() } })) setRev(null); };
+  const cat = ex && ex.catatan, pencatat = cat && L.staffById(cat.oleh), acc = ex && ex.setuju && L.staffById(ex.setuju.oleh), wadir = L.staffAktif().find(x => (x.roles || []).includes("wadir_kurikulum") && x.id !== st.id);
+  const nm = `${namaMapel(mapel)} kelas ${kelas}`, kiriman = isi => `Assalamu'alaikum warahmatullahi wabarakatuh.\n${isi}\nJazakallahu khairan.`;
+  const wa = status === "revisi" && setuju && !sendiri && g && L.waNomor(g.hp) ? () => bukaWaWali(g.hp, kiriman(`Afwan ${g.pendek}, silabus *${nm}* semester ${semesterInfo(smt).nama} perlu sedikit perbaikan:\n\n${cat ? cat.teks : ""}\n\nSilakan dibuka di aplikasi MuawanahQu, menu Silabus.`))
+    : status === "diajukan" && sendiri && !setuju && wadir && L.waNomor(wadir.hp) ? () => bukaWaWali(wadir.hp, kiriman(`Afwan ${wadir.pendek}, silabus *${nm}* semester ${semesterInfo(smt).nama} sudah saya ajukan di aplikasi MuawanahQu. Mohon diperiksa.`)) : null;
+  const ket = { belum: boleh ? "" : "Guru pengampu belum menyusun silabus semester ini.",
+    draf: boleh ? "Tersimpan otomatis setiap kali diubah. Ajukan bila materinya sudah lengkap." : "Guru masih menyusun silabus ini.",
+    revisi: sendiri ? "Perbaiki sesuai catatan di bawah, lalu ajukan lagi." : "Menunggu perbaikan dari guru.",
+    diajukan: setuju ? `Periksa urutan materi dan jumlah pertemuannya, lalu setujui atau minta revisi.` : "Sudah diajukan. Menunggu diperiksa Wadir Kurikulum.",
+    disetujui: `${acc ? `Disetujui ${acc.pendek}, ${L.fmtTgl(L.ymd(new Date(ex.setuju.ts)), false)}. ` : ""}Pilih materinya saat mengisi jurnal, kemajuannya terhitung sendiri.` }[status];
+  const ajukan = () => simpan(null, "Silabus diajukan", "diajukan"), setujui = () => simpan(null, "Silabus disetujui", "disetujui");
+  const aksi = !bt.length ? null
+    : setuju && (status === "diajukan" || ((status === "draf" || status === "revisi") && sendiri)) ? html`${sendiri ? null : html`<${Btn} kind="outline" icon="edit" disabled=${sibuk} onClick=${() => setRev("")}>Minta revisi</${Btn}>`}<${Btn} icon="check" disabled=${sibuk} onClick=${setujui}>Setujui silabus</${Btn}>`
+    : sendiri && (status === "draf" || status === "revisi") ? html`<${Btn} icon="send" disabled=${sibuk} onClick=${ajukan}>${status === "revisi" ? "Ajukan lagi" : "Ajukan untuk disetujui"}</${Btn}>` : null;
+  const cara = tutup => html`<${MulaiDari} ic="edit" t="Ketik satu per satu" d="Tulis materi, jumlah pertemuan, dan tujuannya" onClick=${() => { tutup(); setEd(butirBaru()); }} />
+    <${MulaiDari} ic="clipboard" t="Tempel dari Excel atau Word" d="Satu baris menjadi satu materi" onClick=${() => { tutup(); setTempel({ teks: "", mode: "tambah" }); }} />
+    <${MulaiDari} ic="layers" t="Salin dari kelas lain" d=${`Silabus ${namaMapel(mapel)} yang sudah ada`} onClick=${() => { tutup(); setSalin(true); }} />`;
+  const tetapkan = bt.some(b => b.pekan);
+  return html`<${SubHeader} title=${nm} sub=${g ? g.pendek : "Belum ada pengampu"}><${PilihSemester} value=${smt} onChange=${setSmt} /></${SubHeader}>
+    <div class=${"wrap slb" + (bt.length ? "" : " kosong")}>
+      <div class="slb-kiri">
+        ${bt.length ? html`<${PitaSemester} p=${p} />` : null}
+        <section class="slb-status"><${Alur} status=${status} />${ket ? html`<p>${ket}</p>` : null}
+          ${cat && (status === "revisi" || status === "diajukan") ? html`<blockquote class="slb-cat"><b>Catatan ${pencatat ? pencatat.pendek : "revisi"}</b><p>${cat.teks}</p></blockquote>` : null}
+          ${wa ? html`<${Btn} kind="ghost" icon="chat" onClick=${wa}>Kabari lewat WhatsApp</${Btn}>` : null}
+          ${setuju && !sendiri && status === "disetujui" ? html`<button type="button" class="link" onClick=${() => setRev("")}>Minta revisi</button>` : null}</section>
+      </div>
+      <div class="slb-kanan">
+        ${!bt.length ? (boleh ? html`<section class="slb-awal"><h2>Mulai menyusun materi</h2><p>Ada ${p.temu} pertemuan di semester ${semesterInfo(smt).nama}, libur Kalender sudah dikurangi. Materi dibagi ke pekannya otomatis.</p>${cara(() => {})}</section>` : html`<${Card}><${Empty} t="Belum ada materi." icon="file" /></${Card}>`)
+        : html`<div class="slb-judul"><div><h2>Rencana materi</h2><small>${bt.length} materi, butuh ${p.jp} dari ${p.temu} pertemuan</small></div>${boleh ? html`<button type="button" onClick=${() => setTambah(true)}><${Icon} n="plus" s=${18} w=${2.4} /> Tambah</button>` : null}</div>
+          ${p.jp > p.temu ? html`<p class="slb-awas"><${Icon} n="alert" s=${17} /><span>Materi membutuhkan ${p.jp} pertemuan, padahal hanya ada ${p.temu}. Gabungkan atau kurangi sebagian.</span></p>` : null}
+          ${p.luar >= 2 ? html`<p class="slb-awas"><${Icon} n="info" s=${17} /><span>${p.luar} jurnal berisi materi yang tidak ada di silabus, jadi belum ikut dihitung.</span></p>` : null}
+          <${GarisWaktu} key=${id} p=${p} boleh=${boleh} onPilih=${b => setEd({ ...b })} />
+          ${boleh && tetapkan ? html`<button type="button" class="link slb-ulang" onClick=${() => simpan(l => l.map(b => ({ ...b, pekan: "" })), "Pekan dibagi ulang menurut Kalender")}>Bagi ulang semua pekan otomatis</button>` : null}`}
+      </div>
+      ${aksi ? html`<div class="sticky-act slb-aksi"><div class="btn-row">${aksi}</div></div>` : null}
     </div>
-    <${Sheet} open=${!!ed} title=${ed && ed.baru ? "Tambah materi" : "Ubah materi"} onClose=${() => setEd(null)}>${ed ? html`
-      <${Field} label="Bab / tema" hint="Boleh kosong"><input class="in" value=${ed.bab} placeholder="Misal: Bab 2 Thaharah" onInput=${e => setEd({ ...ed, bab: e.target.value })} /></${Field}>
+    <${Sheet} open=${tambah} title="Tambah materi" onClose=${() => setTambah(false)}>${cara(() => setTambah(false))}</${Sheet}>
+    <${Sheet} open=${!!ed} title=${ed && ed.baru ? "Materi baru" : "Ubah materi"} onClose=${() => setEd(null)}>${ed ? html`
       <${Field} label="Materi"><input class="in" value=${ed.materi} placeholder="Misal: Tata cara wudhu" onInput=${e => setEd({ ...ed, materi: e.target.value })} /></${Field}>
-      <${Field} label="Tujuan pembelajaran" hint="Boleh kosong"><textarea class="in" rows="2" value=${ed.tujuan} placeholder="Misal: santri mampu mempraktikkan wudhu dengan benar" onInput=${e => setEd({ ...ed, tujuan: e.target.value })}></textarea></${Field}>
-      <div class="sil-dua"><${Field} label="Jumlah pertemuan (JP)"><input class="in" type="number" min="1" max="20" inputmode="numeric" value=${ed.jp} onInput=${e => setEd({ ...ed, jp: e.target.value })} /></${Field}>
-        <${Field} label="Rencana pekan ke-" hint=${`1–${pk.total} · sekarang ${pk.kini}`}><input class="in" type="number" min="1" max=${pk.total} inputmode="numeric" value=${ed.pekan} placeholder="otomatis" onInput=${e => setEd({ ...ed, pekan: e.target.value })} /></${Field}></div>
-      ${!ed.baru ? html`<div class="sil-geser"><button type="button" disabled=${!ed.i} onClick=${() => geser(ed.i, -1)}><${Icon} n="up" s=${16} /> Naik</button><button type="button" disabled=${ed.i >= bt.length - 1} onClick=${() => geser(ed.i, 1)}><${Icon} n="down" s=${16} /> Turun</button></div>` : null}
-      <div class="btn-row">${!ed.baru ? html`<${Btn} kind="outline" icon="trash" onClick=${hapus}>Hapus</${Btn}>` : null}<${Btn} disabled=${!(ed.materi || "").trim()} onClick=${simpanButir}>${ed.baru ? "Tambah" : "Simpan"}</${Btn}></div>
-      <p class="small mt8">Perubahan tersimpan setelah menekan Simpan silabus.</p>` : null}</${Sheet}>
-    <${Sheet} open=${!!tempel} title="Tempel daftar materi" onClose=${() => setTempel(null)}>${tempel ? html`
-      <p class="small" style="margin:0 0 8px">Satu baris = satu materi. Bisa juga <b>Bab | Materi | Tujuan | JP | Pekan</b>, atau salin langsung kolom dari Excel.</p>
-      <textarea class="in sil-tempel" rows="8" value=${tempel.teks} placeholder=${"Bab 1 Thaharah | Macam-macam air | Santri mengenal air suci menyucikan | 1\nBab 1 Thaharah | Tata cara wudhu | | 2\nTayammum"} onInput=${e => setTempel({ ...tempel, teks: e.target.value })}></textarea>
-      ${bt.length ? html`<div class="mt8"><${Seg} small items=${[["tambah", "Tambahkan di bawah"], ["ganti", "Ganti semua"]]} value=${tempel.mode} onChange=${v => setTempel({ ...tempel, mode: v })} /></div>` : null}
-      ${hasilTempel.length ? html`<ul class="sil-pratinjau">${hasilTempel.slice(0, 5).map(b => html`<li><b>${b.materi}</b>${b.bab ? html`<small>${b.bab}</small>` : null}<small>${b.jp} JP${b.pekan ? " · pekan " + b.pekan : ""}</small></li>`)}${hasilTempel.length > 5 ? html`<li><small>… dan ${hasilTempel.length - 5} materi lagi</small></li>` : null}</ul>` : null}
-      <div class="mt8"><${Btn} icon="check" disabled=${!hasilTempel.length} onClick=${pakaiTempel}>${hasilTempel.length ? `Masukkan ${hasilTempel.length} materi` : "Masukkan"}</${Btn}></div>` : null}</${Sheet}>`;
+      <${Field} label="Bab (boleh kosong)"><input class="in" value=${ed.bab} placeholder="Misal: Bab 2 Thaharah" onInput=${e => setEd({ ...ed, bab: e.target.value })} /></${Field}>
+      <div class="slb-dua"><${Field} label="Butuh berapa pertemuan"><input class="in" type="number" min="1" max="20" inputmode="numeric" value=${ed.jp} onInput=${e => setEd({ ...ed, jp: e.target.value })} /></${Field}>
+        <${Field} label="Mulai pekan"><select class="in" value=${ed.pekan || ""} onChange=${e => setEd({ ...ed, pekan: e.target.value })}><option value="">Otomatis</option>${p.pekan.map(w => html`<option value=${w.n} selected=${Number(ed.pekan) === w.n} disabled=${!w.temu.length}>${w.n}: ${tglRentang(w.dari, w.sampai)}${w.temu.length ? "" : " (libur)"}</option>`)}</select></${Field}></div>
+      <${Field} label="Tujuan pembelajaran (boleh kosong)"><textarea class="in" rows="2" value=${ed.tujuan} placeholder="Misal: santri mampu mempraktikkan wudhu dengan benar" onInput=${e => setEd({ ...ed, tujuan: e.target.value })}></textarea></${Field}>
+      ${!ed.baru && p.kini ? html`<label class="slb-tanda"><input type="checkbox" checked=${!!ed.selesai} onChange=${e => setEd({ ...ed, selesai: e.target.checked ? L.today() : "" })} /><span><b>Sudah diajarkan</b><small>Centang bila materinya selesai tetapi tidak tercatat di jurnal.</small></span></label>` : null}
+      ${status === "disetujui" && !setuju ? html`<p class="slb-awas"><${Icon} n="info" s=${17} /><span>Silabus ini sudah disetujui. Bila materinya diubah, silabus diajukan lagi untuk diperiksa.</span></p>` : null}
+      ${ed.baru ? html`<div class="btn-row"><${Btn} kind="outline" disabled=${sibuk || !ed.materi.trim()} onClick=${() => simpanButir(true)}>Simpan, tambah lagi</${Btn}><${Btn} icon="check" disabled=${sibuk || !ed.materi.trim()} onClick=${() => simpanButir()}>Simpan</${Btn}></div>`
+      : html`<${Btn} icon="check" disabled=${sibuk || !(ed.materi || "").trim()} onClick=${() => simpanButir()}>Simpan</${Btn}>
+        <div class="slb-geser"><button type="button" disabled=${sibuk || !bt.length || bt[0].id === ed.id} onClick=${() => geser(-1)}><${Icon} n="up" s=${16} /> Naikkan</button><button type="button" disabled=${sibuk || !bt.length || bt[bt.length - 1].id === ed.id} onClick=${() => geser(1)}><${Icon} n="down" s=${16} /> Turunkan</button>
+          <button type="button" class="hapus" disabled=${sibuk} onClick=${async () => { if (!ed.hps) { setEd({ ...ed, hps: true }); return; } if (await simpan(l => l.filter(b => b.id !== ed.id), "Materi dihapus")) setEd(null); }}><${Icon} n="trash" s=${16} /> ${ed.hps ? "Yakin hapus?" : "Hapus"}</button></div>`}` : null}</${Sheet}>
+    <${Sheet} open=${!!tempel} title="Tempel dari Excel atau Word" onClose=${() => setTempel(null)}>${tempel ? html`
+      <p class="slb-kaki atas">Satu baris menjadi satu materi. Dari Excel, urutan kolomnya: Bab, Materi, Tujuan, Jumlah pertemuan, Pekan. Kolom yang tidak ada boleh dikosongkan.</p>
+      <textarea class="in slb-tempel" rows="8" aria-label="Daftar materi" value=${tempel.teks} placeholder=${"Macam-macam air\nTata cara wudhu\nTayammum"} onInput=${e => setTempel({ ...tempel, teks: e.target.value })}></textarea>
+      ${bt.length ? html`<${Seg} small items=${[["tambah", "Tambahkan di bawah"], ["ganti", "Ganti semua"]]} value=${tempel.mode} onChange=${v => setTempel({ ...tempel, mode: v })} />` : null}
+      ${hasil.length ? html`<ul class="slb-lihat">${hasil.slice(0, 5).map(b => html`<li><b>${b.materi}</b><small>${b.bab ? b.bab + ", " : ""}${b.jp} pertemuan</small></li>`)}${hasil.length > 5 ? html`<li><small>dan ${hasil.length - 5} materi lagi</small></li>` : null}</ul>` : null}
+      <${Btn} icon="check" disabled=${sibuk || !hasil.length} onClick=${pakaiTempel}>${hasil.length ? `Masukkan ${hasil.length} materi` : "Masukkan"}</${Btn}>` : null}</${Sheet}>
+    <${Sheet} open=${salin} title="Salin dari kelas lain" onClose=${() => setSalin(false)}>${sumber.length ? html`<p class="slb-kaki atas">Materinya disalin ke ${nm}. Setelah itu bisa diubah tanpa memengaruhi kelas asalnya.</p>${sumber.map(s => html`<${MulaiDari} ic="file" t=${`Kelas ${s.kelas}, semester ${semesterInfo(s.smt).nama}`} d=${`${s.butir.length} materi, tahun ajaran ${String(s.tp || "").replace("-", "/")}`} onClick=${() => pakaiSalin(s)} />`)}`
+      : html`<${Empty} t=${`Belum ada silabus ${namaMapel(mapel)} di kelas lain.`} icon="file" />`}</${Sheet}>
+    <${Sheet} open=${rev != null} title="Minta revisi" onClose=${() => setRev(null)}>${rev != null ? html`<${Field} label="Apa yang perlu diperbaiki?"><textarea class="in" rows="4" maxlength="500" value=${rev} placeholder="Misal: praktik wudhu cukup 2 pertemuan, tambahkan materi tayammum" onInput=${e => setRev(e.target.value)}></textarea></${Field}>
+      <${Btn} icon="send" disabled=${sibuk || !rev.trim()} onClick=${minta}>Kirim catatan</${Btn}>` : null}</${Sheet}>`;
 }
 
 // ---------- Pilih materi di Jurnal ----------
-// pilih: [butirId]; capai: tuntas/sebagian/ulang. Dipakai JurnalKelas (s_mapel.js).
-export function PilihButir({ sil, mapel, kelas, pilih, onPilih }) {
-  const p = progresSilabus(mapel, kelas), [semua, setSemua] = useState(false), butir = sil.butir || [];
-  const sdh = butir.filter(b => p.tuntas.has(b.id) && !pilih.includes(b.id)), tampil = semua ? butir : butir.filter(b => !sdh.includes(b));
-  const tog = id => onPilih(pilih.includes(id) ? pilih.filter(x => x !== id) : [...pilih, id]);
-  return html`<div class="sil-pilih">${tampil.map(b => { const on = pilih.includes(b.id), t = p.tuntas.has(b.id), s = !t && p.pernah.has(b.id);
-      return html`<button type="button" class=${"sil-pb" + (on ? " on" : "") + (t ? " tuntas" : "")} aria-pressed=${on} onClick=${() => tog(b.id)}>
-        <span class="sil-cek">${on ? html`<${Icon} n="check" s=${15} />` : null}</span><span class="sil-t">${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b></span>
-        ${t ? html`<small class="sil-lbl ok">sudah tuntas</small>` : s ? html`<small class="sil-lbl">sebagian</small>` : null}</button>`; })}
-    ${sdh.length ? html`<button type="button" class="link sil-lagi" onClick=${() => setSemua(!semua)}>${semua ? "Sembunyikan materi yang sudah tuntas" : `Tampilkan materi yang sudah tuntas (${sdh.length})`}</button>` : null}</div>`;
+// pilih: { butirId: "tuntas"|"sebagian"|"ulang" }. Materi rencana sekarang tampil dulu; sisanya dibuka bila perlu.
+export function PilihButir({ sil, mapel, kelas, tgl, pilih, onPilih }) {
+  const p = progresSilabus(mapel, kelas, { smt: smtKode(tgl) }), [semua, setSemua] = useState(false), butir = sil.butir || [];
+  const belum = butir.filter(b => !p.tuntas.has(b.id)), dekat = belum.filter(b => { const j = p.jadwal[butir.indexOf(b)]; return p.pernah.has(b.id) || (j && j.dari <= L.addDays(tgl, 6)); }).slice(0, 5), awal = dekat.length >= 3 ? dekat : belum.slice(0, 3);
+  const [tetap] = useState(() => new Set([...awal.map(b => b.id), ...Object.keys(pilih)])), tampil = semua ? butir : butir.filter(b => tetap.has(b.id) || pilih[b.id]), sisa = butir.length - tampil.length;
+  // materi yang butuh beberapa pertemuan: pertemuan awalnya ditawarkan "Sebagian"
+  const tog = b => { const o = { ...pilih }; if (o[b.id]) delete o[b.id]; else o[b.id] = (p.kali.get(b.id) || 0) + 1 < (Number(b.jp) || 1) ? "sebagian" : "tuntas"; onPilih(o); };
+  return html`<div class="slb-pilih">${tampil.map(b => { const on = pilih[b.id], t = p.tuntas.has(b.id), n = p.kali.get(b.id) || 0;
+      return html`<div class=${"slb-pb" + (on ? " on" : "")}><button type="button" aria-pressed=${!!on} onClick=${() => tog(b)}><i>${on ? html`<${Icon} n="check" s=${15} w=${3} />` : null}</i><span>${b.bab ? html`<small>${b.bab}</small>` : null}<b>${b.materi}</b>${t && !on ? html`<small>Sudah tuntas</small>` : n && !on ? html`<small>Sudah ${n} dari ${b.jp || 1} pertemuan</small>` : null}</span></button>
+        ${on ? html`<${Seg} small items=${CAPAI} value=${on} onChange=${v => onPilih({ ...pilih, [b.id]: v })} />` : null}</div>`; })}
+    ${sisa > 0 || semua ? html`<button type="button" class="link slb-ulang" onClick=${() => setSemua(!semua)}>${semua ? "Tampilkan yang dekat saja" : `Pilih materi lain (${sisa})`}</button>` : null}</div>`;
 }
+export const susunMateri = (butir, pilih, lain) => [...butir.filter(b => pilih.includes(b.id)).map(b => b.materi), ...(lain && lain.trim() ? [lain.trim()] : [])].join("; ");
+export const ringkasCapai = per => { const v = Object.values(per); return !v.length ? "" : v.every(x => x === v[0]) ? v[0] : "sebagian"; };
+
+// ---------- Rapat Evaluasi: kemajuan silabus per kelas ----------
+export function SilabusRapat({ pairs, tgl }) {
+  const r = ringkasSilabus(pairs, tgl); if (!r.total) return null;
+  return html`<div class="slb-rapat"><p class="evx-lb">Kemajuan silabus</p><p>${r.setuju} dari ${r.total} silabus sudah disetujui${r.tunggu ? `, ${r.tunggu} menunggu diperiksa` : ""}${r.belum ? `, ${r.belum} belum disusun` : ""}.</p>
+    <ul>${r.rows.filter(x => x.p.total).map(x => { const [kata, nada] = kataProgres(x.p); return html`<li><span>${namaMapel(x.mapel)} ${x.kelas}</span><${Bar} v=${x.p.pct || 0} tone=${nada === "merah" ? "red" : "green"} /><b>${x.p.pct}%</b><small class=${"slb-kata " + nada}>${kata}</small></li>`; })}</ul></div>`;
+}
+export const barisSilabus = (pairs, tgl) => ringkasSilabus(pairs, tgl).rows.map((x, i) => [i + 1, namaMapel(x.mapel), x.kelas, x.p.total ? `${x.p.selesai} dari ${x.p.total}` : "–", x.p.total ? x.p.pct + "%" : "–", kataProgres(x.p)[0]]);
 
 // ---------- Papan Kelengkapan (Wadir Kurikulum, Mudir, Admin) ----------
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
@@ -203,12 +234,12 @@ export function hitungPapan(pairs, rg) {
     const ss = L.santriKelas(x.kelas), n = {}; KOMP_NILAI.forEach(([k]) => (n[k] = 0));
     ss.forEach(s => { const y = L.nilaiMentah(s.id, x.mapel); if (!y) return; if (adaN(y.pj)) n.pj++; if (adaN(y.pts)) n.uts++; if (adaN(y.uas)) n.uas++; if (y.m.aspek.length && y.m.aspek.every((_, i) => adaN(y.asp[i]))) n.aspek++; });
     const nw = wajib.length && ss.length ? Math.round(wajib.reduce((a, k) => a + n[k], 0) / (wajib.length * ss.length) * 100) : null;
-    const pg = progresSilabus(x.mapel, x.kelas), g = guruPasangan(x);
+    const pg = progresSilabus(x.mapel, x.kelas, { smt: smtKode() }), g = guruPasangan(x);
     const masalah = [];
     if (x.sesi && x.absen < x.sesi) masalah.push(`Absen kelas: ${x.sesi - x.absen} pertemuan belum diisi`);
     if (x.absen > x.jurnal) masalah.push(`Jurnal mengajar: ${x.absen - x.jurnal} pertemuan belum diisi`);
     wajib.forEach(k => { const kurang = ss.length - n[k]; if (kurang > 0) masalah.push(`Nilai ${KOMP_NILAI.find(z => z[0] === k)[1]}: ${kurang} santri belum dinilai`); });
-    if (!pg.ada || !pg.total) masalah.push("Silabus semester ini belum dibuat"); else if (pg.status !== "disetujui") masalah.push("Silabus belum disetujui"); else if (pg.tertinggal >= 2 && pg.pct < pg.rencanaPct - 10) masalah.push(`Silabus: tertinggal ${pg.tertinggal} materi dari rencana`);
+    if (pg.status === "belum") masalah.push("Silabus semester ini belum disusun"); else if (pg.status === "revisi") masalah.push("Silabus perlu diperbaiki sesuai catatan"); else if (pg.status === "draf") masalah.push("Silabus belum diajukan"); else if (pg.tertinggal) masalah.push(`Silabus: tertinggal ${pg.tertinggal} materi dari rencana`);
     return { ...x, g, ss: ss.length, n, wajib, pA: pct(x.absen, x.sesi), pJ: pct(x.jurnal, x.absen), pN: nw, pg, masalah };
   });
   _pp = { k: kunci, v }; return v;
@@ -263,6 +294,6 @@ export function PapanRinci({ mapel, kelas, jenis = "semester" }) {
       <${Card} title="Nilai" right=${html`<small>${ss.length} santri</small>`}>${KOMP_NILAI.map(([k, t]) => { const b = belumNilai(k), w = x.wajib.includes(k);
         return html`<div class="pk-baris"><span>${t}${w ? null : html` <small>(belum waktunya)</small>`}</span><b>${x.n[k]}/${ss.length}</b>${bar(pct(x.n[k], ss.length))}</div>${w && b.length && b.length <= 6 ? html`<p class="small pk-nama">${b.map(s => s.nama).join(", ")}</p>` : null}`; })}
         ${st && (mengampu(st, mapel, kelas)) ? html`<div class="mt8"><${Btn} kind="ghost" icon="edit" onClick=${() => nav.go("nilaiMapel", { mapel, kelas })}>Buka input nilai</${Btn}></div>` : null}</${Card}>
-      <${Card} title="Silabus"><${ProgresMini} mapel=${mapel} kelas=${kelas} judul=${x.pg.ada ? (x.pg.status === "disetujui" ? "Disetujui" : "Draf") : "Belum dibuat"} onClick=${() => nav.go("silabusEdit", { mapel, kelas })} /></${Card}>
+      <${Card} title="Silabus"><${ProgresMini} mapel=${mapel} kelas=${kelas} smt=${x.pg.smt} judul="Materi semester ini" onClick=${() => nav.go("silabusEdit", { mapel, kelas, smt: x.pg.smt })} /></${Card}>
     </div>`;
 }
