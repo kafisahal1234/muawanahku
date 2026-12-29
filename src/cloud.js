@@ -234,7 +234,7 @@ export function akunTamu() {
     const ref = () => fs.doc(d, "mk_tamuSimpan", a.currentUser.uid);
     return {
       get saya() { return a.currentUser; },
-      google: () => { const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return au.signInWithPopup(a, p); },
+      google: () => { if (EMU) return au.signInWithCredential(a, au.GoogleAuthProvider.credential(self.__MQ_GOOGLE)); const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return au.signInWithPopup(a, p); }, googleDari: k => au.signInWithCredential(a, au.GoogleAuthProvider.credential(k.i, k.a)),
       daftar: (e, s) => au.createUserWithEmailAndPassword(a, e, s), masuk: (e, s) => au.signInWithEmailAndPassword(a, e, s), lupa: e => au.sendPasswordResetEmail(a, e), keluar: () => au.signOut(a),
       baca: async () => { const x = await batasWaktu(fs.getDocFromServer(ref()), 15000, "timeout"); return x.exists() ? x.data() : null; },
       tulis: o => batasWaktu(fs.setDoc(ref(), o), 20000, "timeout"), hapus: async () => { await batasWaktu(fs.deleteDoc(ref()), 15000, "timeout"); await batasWaktu(au.deleteUser(a.currentUser), 15000, "timeout"); }, // simpanan + akunnya; perlu baru saja masuk
@@ -242,11 +242,33 @@ export function akunTamu() {
   })().catch(e => { TM = null; throw e; });
   return TM;
 }
-// cara masuk yang sudah dinyalakan pondok di Firebase Console (Authentication); yang belum menyala tidak ditawarkan kepada tamu
+// Akun Google untuk ustadz & wali (dan tamu dari layar masuk): hanya mengambil bukti (token) dari Google, tidak menyimpan sesi apa pun di HP
+let GG = null;
+export function akunGoogle() {
+  if (!APP) return Promise.reject(Object.assign(new Error("Belum tersambung."), { code: "offline" }));
+  if (!GG) GG = (async () => {
+    const [{ initializeApp }, au] = await Promise.all(["app", "auth"].map(m => imp(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
+    const app = initializeApp(APP.options, "google"), EMU = typeof self !== "undefined" && self.__MQ_EMU;
+    if (RECAPTCHA_SITE_KEY && !EMU) try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`); ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: false }); } catch (e) { }
+    const a = au.initializeAuth(app, { persistence: au.inMemoryPersistence, popupRedirectResolver: au.browserPopupRedirectResolver }); a.languageCode = "id";
+    if (EMU) au.connectAuthEmulator(a, "http://" + EMU.auth, { disableWarnings: true });
+    return async () => { // jendela Google harus terbuka langsung dari ketukan: jangan menunggu apa pun sebelum signInWithPopup
+      const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+      const r = await (EMU ? au.signInWithCredential(a, au.GoogleAuthProvider.credential(self.__MQ_GOOGLE)) : au.signInWithPopup(a, p)), k = au.GoogleAuthProvider.credentialFromResult(r);
+      const o = { token: await r.user.getIdToken(), email: r.user.email || "", kredensial: EMU ? { i: self.__MQ_GOOGLE } : { i: (k && k.idToken) || null, a: (k && k.accessToken) || null } }; await au.signOut(a).catch(() => { }); return o;
+    };
+  })().catch(e => { GG = null; throw e; });
+  return GG;
+}
+// cara masuk yang sudah dinyalakan pondok di Firebase Console (Authentication); yang belum menyala tidak ditawarkan.
+// Setelan umum Firebase tidak menyebut cara masuk yang menyala, jadi Google ditanyakan langsung (tidak membuat akun). Email untuk tamu sengaja belum dibuka.
 export async function caraMasukTamu() {
-  if (typeof self !== "undefined" && self.__MQ_EMU) return { google: false, email: true };
-  const r = await batasWaktu(fetch(`https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=${FIREBASE_CONFIG.apiKey}`), 10000, "timeout"), d = await r.json(); if (!r.ok) throw new Error("setelan");
-  return { google: !/MuawanahQuiOS/.test(navigator.userAgent) /* Google menolak masuk dari dalam aplikasi iPhone */ && (d.idpConfig || []).some(x => /google/i.test(x.provider || "") && x.enabled !== false) && (d.authorizedDomains || []).includes(location.hostname), email: !!d.allowPasswordUser };
+  if (typeof self !== "undefined" && self.__MQ_EMU) return { google: !!self.__MQ_GOOGLE, email: true };
+  if (/MuawanahQuiOS/.test(navigator.userAgent)) return { google: false, email: false }; // Google menolak masuk dari dalam aplikasi iPhone
+  const tanya = async (url, isi) => { const r = await batasWaktu(fetch(url + "?key=" + FIREBASE_CONFIG.apiKey, isi ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(isi) } : {}), 10000, "timeout"), d = await r.json();
+    if (!r.ok && !/OPERATION_NOT_ALLOWED/.test((d.error && d.error.message) || "")) throw new Error("setelan"); return d; };
+  const [s, g] = await Promise.all([tanya("https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig"), tanya("https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri", { providerId: "google.com", continueUri: location.origin + "/" })]);
+  return { google: !!g.authUri && (s.authorizedDomains || []).includes(location.hostname), email: false };
 }
 // salinan kabar disusun ulang oleh akun staf: jumlah suka tamu yang sudah ada tidak boleh hilang
 export async function tulisPublik(id, obj) {

@@ -42,6 +42,20 @@ service cloud.firestore {
     // Kode lama (panggilan + tanggal lahir saja) terlalu mudah ditebak: tidak bisa dipakai masuk lagi. Sesi yang sudah ada tetap berlaku.
     function kodeWaliSah(k) { return k.matches('[0-9]+[a-z]+[0-9]{6}') || k.matches('[a-z]+[0-9]{9}'); }
 
+    // Wajib masuk dengan Google (keputusan pengguna 29 Des 2026: langsung wajib; Admin bisa menggeser tanggalnya atau menghentikannya): akun yang sudah tertaut Google tidak bisa lagi membuat sesi dengan
+    // kata sandi saja; sesinya ditulis server setelah akun Google-nya diperiksa. Yang belum tertaut masih bisa, lalu aplikasi memintanya menautkan.
+    function wajibGoogle() {
+      return !exists(/databases/$(database)/documents/mk_setelanMasuk/google)
+        || (get(/databases/$(database)/documents/mk_setelanMasuk/google).data.wajib == true
+          && get(/databases/$(database)/documents/mk_setelanMasuk/google).data.mulai <= request.time.toMillis());
+    }
+    function tertautGoogle(d) {
+      return (d.jenis == 'staff' && exists(/databases/$(database)/documents/mk_googleAkun/$(d.u))
+          && exists(/databases/$(database)/documents/mk_google/$(get(/databases/$(database)/documents/mk_googleAkun/$(d.u)).data.p)))
+        || (d.jenis == 'wali' && exists(/databases/$(database)/documents/mk_google/$('w_' + get(/databases/$(database)/documents/mk_kodeWali/$(d.kode)).data.santri)));
+    }
+    function sesiLama(d) { return resource != null && resource.data.jenis == d.jenis && resource.data.get('u', '') == d.get('u', '') && resource.data.get('kode', '') == d.get('kode', ''); }
+
     // Sesi milik perangkat ini sendiri
     match /mk_sesi/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
@@ -49,7 +63,7 @@ service cloud.firestore {
       allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
       // staf: `sid` (identitas pelaku di Kabar/Pesan/Story) harus akun staf milik username ini — tanpa ini staf bisa mengaku
       // sebagai ustadz lain atau "w_<santri>" dan membaca pesan pribadi orang lain.
-      allow create, update: if request.auth != null && request.auth.uid == uid && (
+      allow create, update: if request.auth != null && request.auth.uid == uid && (sesiLama(request.resource.data) || !wajibGoogle() || !tertautGoogle(request.resource.data)) && (
         (request.resource.data.jenis == 'staff' && request.resource.data.u is string && akunSah(request.resource.data.u, request.resource.data.h)
           && (!('sid' in request.resource.data) || get(/databases/$(database)/documents/mk_staffEdit/$(request.resource.data.sid)).data.username == request.resource.data.u))
         || (request.resource.data.jenis == 'wali' && request.resource.data.kode is string && kodeWaliSah(request.resource.data.kode)
@@ -554,6 +568,30 @@ service cloud.firestore {
     match /mk_sidik/{p}/kunci/{id} {
       allow read, delete: if admin() || (masuk() && p == pelaku());
     }
+    // masuk dengan akun Google: HP mengirim token Google miliknya, diperiksa & dijawab server (functions/src/google.mjs)
+    match /mk_googleMinta/{uid}/m/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['aksi', 'ts', 'token', 'pemilik'])
+        && request.resource.data.aksi in ['panas', 'masuk', 'tautkan', 'ikat'] && request.resource.data.ts is int
+        && request.resource.data.get('token', '') is string && request.resource.data.get('token', '').size() <= 4096
+        && request.resource.data.get('pemilik', '') is string && request.resource.data.get('pemilik', '').size() <= 64;
+    }
+    // username → akun yang tertaut (dibaca aturan sesi di atas), hanya server
+    match /mk_googleAkun/{u} {
+      allow read, write: if false;
+    }
+    // wajib masuk dengan Google atau tidak, dan mulai kapan: diatur Admin, dibaca layar masuk
+    match /mk_setelanMasuk/{id} {
+      allow get: if request.auth != null;
+      allow write: if admin() && id == 'google' && request.resource.data.keys().hasOnly(['wajib', 'mulai', 'ts', 'oleh'])
+        && request.resource.data.wajib is bool && request.resource.data.mulai is int && request.resource.data.ts is number;
+    }
+    // akun Google yang tertaut ke akun pondok: hanya server yang menulis; pemilik & Admin boleh melihat dan melepas
+    match /mk_google/{p} {
+      allow get, delete: if admin() || (masuk() && p == pelaku());
+      allow list: if admin();
+    }
     // v6.18 laporan galat aplikasi: dikirim otomatis oleh HP mana pun yang membuka aplikasi (juga tamu), dibaca & dihapus Admin
     match /mk_galat/{id} {
       allow read, delete: if admin();
@@ -670,12 +708,12 @@ service cloud.firestore {
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // v9.30: selain itu hanya koleksi umum yang disebut di sini. Koleksi baru otomatis TERTUTUP untuk wali sampai ditambahkan.
-      allow read: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && (
+      allow read: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && (
         staf()
         || (wali() && col in ['mk_setoran', 'mk_jadwal', 'mk_izinGuru', 'mk_pengumuman', 'mk_dataAwal', 'mk_target', 'mk_kalender', 'mk_asramaEdit', 'mk_halaqahEdit', 'mk_tahsinAwal', 'mk_mutLibur'])
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_prestasi'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya']) && staf();
+      allow write: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && staf();
     }
   }
 }

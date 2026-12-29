@@ -7,12 +7,13 @@
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, pasangPenjaga, Icon, Sheet, Btn, Confirm, useApp } from "./ui.js";
 import { S, toast, segarkanTampilan } from "./store.js";
-import { tulisDoc, hapusDoc, uidSaya, akunTamu, caraMasukTamu } from "./cloud.js";
+import { tulisDoc, hapusDoc, uidSaya, akunTamu } from "./cloud.js";
 import { gabungTamu } from "./tamu_gabung.js";
+import { caraMasuk, caraKini, googleAda, LogoGoogle, LembarPenuhGoogle, useSetelan, berlaku, batal } from "./google_akun.js";
 
 // id sama dengan golongan kuis
 export const GOL = [["anak", "Anak-anak"], ["remaja", "Remaja"], ["dewasa", "Dewasa"]];
-const KI = "mq:tamu-id", KA = "mq:tamu-akun", KC = "mq:tamu-cara", KT = "mq:tamu-tutup", HARI = 864e5;
+const KI = "mq:tamu-id", KA = "mq:tamu-akun", KT = "mq:tamu-tutup", HARI = 864e5;
 const baca = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, tulis = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 const tamuKah = () => !!nav.user && nav.user.kind === "tamu";
 let _id; // disimpan juga di memori: bila penyimpanan HP ditolak (mode samaran), formulir tidak muncul berulang
@@ -54,6 +55,7 @@ async function sinkron(T) {
     const a = baca(KA) || {}, hp = uidSaya() || "hp", d = await T.baca(); let n = 0;
     if (d && (d.hp !== hp || !a.t) && d.ts > (a.t || 0)) n = pasangIsi(d.isi);
     if (d && !isi()) { _id = { nama: d.nama, gol: d.gol, ts: Date.now() }; tulis(KI, _id); }
+    if (!isi() && T.saya) { const nm = String(T.saya.displayName || (T.saya.email || "").split("@")[0]).replace(/\s+/g, " ").trim().slice(0, 40); if (nm.length > 1) { _id = { nama: nm, gol: "dewasa", ts: Date.now() }; tulis(KI, _id); } } // nama diambil dari akun Google
     const k = isi(), teks = JSON.stringify(kumpul()); let ts = d ? d.ts : 0;
     if (k && (!d || d.isi !== teks || d.nama !== k.nama || d.gol !== k.gol)) { ts = Date.now(); await T.tulis({ nama: k.nama, gol: k.gol, isi: teks, hp, ts }); }
     tulis(KA, { email: (T.saya && T.saya.email) || a.email || "", t: ts }); return n > 0;
@@ -65,21 +67,40 @@ let _mulai = false;
 export function mulaiTamu() { // dipanggil saat tamu tersambung ke database
   if (!S.cloud || !tamuKah()) return; kirimId(); if (_mulai) return; _mulai = true;
   setTimeout(latar, 4000); setInterval(() => { if (!document.hidden) latar(); }, 5 * 6e4); document.addEventListener("visibilitychange", () => { if (document.hidden) latar(); });
-  cara();
+  caraMasuk();
 }
-let _cara; const cara = async () => { // cara masuk yang menyala, diperiksa paling sering sehari sekali
-  if (_cara === undefined) { const c = baca(KC); _cara = c && c.t > Date.now() - HARI && (c.google || c.email) ? c : null; }
-  if (!_cara) try { const c = { ...(await caraMasukTamu()), t: Date.now() }; tulis(KC, c); _cara = c; segarkanTampilan(); } catch (e) { }
-  return _cara; };
-const bisaSimpan = () => !!_cara && (_cara.google || _cara.email);
+const cara = () => caraKini() || {}, bisaSimpan = () => !!(cara().google || cara().email);
+const JUDUL_SIMPAN = () => (cara().google ? "Masuk dengan Google" : "Simpan permanen");
 export const tersimpan = () => { const a = baca(KA); return a ? a.email || "akun Anda" : ""; };
 
+// layar masuk: akun Google yang dipilih belum tertaut ke akun pondok, dan orangnya memilih lanjut sebagai tamu
+let _proses = false;
+export async function tamuDariGoogle(kred) {
+  _proses = true; try { const T = await akunTamu(); await T.googleDari(kred); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); toast("Masuk sebagai tamu"); if (baru) setTimeout(() => location.reload(), 1200); }
+  catch (e) { toast("Akun Google belum tersimpan. Coba lagi.", "err"); }
+  _proses = false; segarkanTampilan();
+}
+// ---------- tamu wajib masuk dengan Google (keputusan pengguna 29 Des 2026) ----------
+// Yang tetap terbuka: layar masuk akun pondok dan kebijakan privasi. Di aplikasi iPhone (Google menolak) dan sebelum aturan database dipasang: tidak ditahan.
+const TERBUKA = new Set(["masuk", "privasi"]);
+export function WajibTamu() {
+  useApp(); const s = useSetelan();
+  return tamuKah() && !_proses && berlaku(s) && googleAda() && !baca(KA) && !(nav.top && TERBUKA.has(nav.top.screen)) ? html`<${LayarTamu} />` : null;
+}
+function LayarTamu() {
+  const [T, setT] = useState(null), [sibuk, setSibuk] = useState(false), [err, setErr] = useState(""); useEffect(() => { akunTamu().then(setT).catch(e => setErr(pesan(e))); }, []);
+  const pilih = async () => { if (!T || sibuk) return; setErr(""); setSibuk(true);
+    try { await T.google(); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); if (baru) setTimeout(() => location.reload(), 600); } catch (e) { if (!batal(e)) setErr(pesan(e)); setSibuk(false); } };
+  return html`<${LembarPenuhGoogle} judul="Masuk dengan Google" teks="Pilih akun Google Anda untuk membuka MuawanahQu. Cukup sekali di perangkat ini. Untuk anak, minta bantuan orang tua." kecil="Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok." err=${err} sibuk=${sibuk} siap=${!!T} onPilih=${pilih}>
+    <button type="button" class="sd-keluar" onClick=${() => nav.go("masuk")}>Punya akun pondok? Masuk</button>
+    <button type="button" class="sd-keluar" onClick=${() => nav.go("privasi")}>Kebijakan Privasi</button></${LembarPenuhGoogle}>`;
+}
 // ---------- tampilan ----------
 export function LembarTamu() {
   useApp(); if (!lembar || !tamuKah()) return null; const o = lembar, tutup = () => { if (lembar === o) buka(null); };
   // satu lembar untuk semua isi: mengganti lembar dengan lembar lain merusak riwayat tombol kembali HP
   const id = o.jenis === "isi" || o.jenis === "ubah";
-  return html`<${Sheet} open=${true} title=${{ isi: "Kenalan dulu", ubah: "Data Anda", ambil: "Ambil data saya", simpan: "Simpan permanen", hapus: "Hapus akun dan data" }[o.jenis]} onClose=${tutup}>${id ? html`<${FormId} key=${o.jenis} o=${o} />` : html`<${FormSimpan} key="simpan" o=${o} />`}</${Sheet}>`;
+  return html`<${Sheet} open=${true} title=${{ isi: "Kenalan dulu", ubah: "Data Anda", ambil: "Ambil data saya", simpan: JUDUL_SIMPAN(), hapus: "Hapus akun dan data" }[o.jenis]} onClose=${tutup}>${id ? html`<${FormId} key=${o.jenis} o=${o} />` : html`<${FormSimpan} key="simpan" o=${o} />`}</${Sheet}>`;
 }
 function FormId({ o }) {
   const d = isi() || {}, ubah = o.jenis === "ubah", [nama, setNama] = useState(d.nama || ""), [coba, setCoba] = useState(false), [hapus, setHapus] = useState(false);
@@ -95,8 +116,8 @@ function FormId({ o }) {
     <${Btn} type="submit">${ubah ? "Simpan" : "Lanjut"}</${Btn}>
     <p class="ti-k">Nama depan dan poinmu tampil di papan juara Kuis, bisa disembunyikan. Selain itu, namamu hanya dilihat Admin pondok.</p>
     ${ubah ? html`<button type="button" class="ti-t merah" onClick=${() => setHapus(true)}>Hapus data saya</button>`
-      : html`<div class="ti-b">${bisaSimpan() ? html`<button type="button" class="ti-t" onClick=${() => buka({ jenis: "ambil", lanjut: o.lanjut })}>Pernah menyimpan data? Ambil kembali</button>` : null}<button type="button" class="ti-t" onClick=${() => { buka(null); setTimeout(() => nav.go("masuk"), 60); }}>Punya akun pondok? Masuk</button></div>`}
-  </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun Simpan permanen beserta nama dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
+      : html`<div class="ti-b">${bisaSimpan() ? html`<button type="button" class="ti-t" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil", lanjut: o.lanjut })}>${cara().google ? "Masuk dengan Google" : "Pernah menyimpan data? Ambil kembali"}</button>` : null}<button type="button" class="ti-t" onClick=${() => { buka(null); setTimeout(() => nav.go("masuk"), 60); }}>Punya akun pondok? Masuk</button></div>`}
+  </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun tamu Anda beserta nama dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
 }
 let _saatHapus = null; export const padaHapusTamu = f => { _saatHapus = f; };
 async function hapusSemua(T) {
@@ -108,7 +129,7 @@ const PESAN = [[/wrong-password|invalid-credential|invalid-login/, "Email atau k
   [/popup-blocked/, "Jendela Google tertahan browser. Izinkan jendela baru, atau pakai email."], [/operation-not-allowed|unauthorized-domain/, "Cara ini belum dibuka pondok. Coba cara lain."], [/too-many/, "Terlalu banyak percobaan. Tunggu beberapa menit."], [/network|offline|timeout/, "Internet terputus. Periksa lalu coba lagi."]];
 const pesan = e => { const c = String((e && (e.code || e.message)) || ""); return (PESAN.find(x => x[0].test(c)) || [, "Belum berhasil. Coba lagi sebentar."])[1]; };
 function FormSimpan({ o }) {
-  const hps = o.jenis === "hapus", ambil = o.jenis === "ambil" || hps, [T, setT] = useState(null), [email, setEmail] = useState(""), [sandi, setSandi] = useState(""), [sibuk, setSibuk] = useState(false), [err, setErr] = useState(""), c = _cara || {};
+  const hps = o.jenis === "hapus", ambil = o.jenis === "ambil" || hps, [T, setT] = useState(null), [email, setEmail] = useState(""), [sandi, setSandi] = useState(""), [sibuk, setSibuk] = useState(false), [err, setErr] = useState(""), c = cara();
   useEffect(() => { akunTamu().then(setT).catch(e => setErr(pesan(e))); }, []); // disiapkan dulu supaya jendela Google langsung terbuka saat diketuk (iPhone menahan yang terlambat)
   const jalan = async f => { if (!T || sibuk) return; setErr(""); setSibuk(true);
     try { await f();
@@ -123,7 +144,8 @@ function FormSimpan({ o }) {
   const lupa = async () => { if (!email.trim()) { setErr("Tulis emailnya dulu."); return; } try { await T.lupa(email.trim()); setErr(""); toast("Tautan ganti kata sandi dikirim ke email"); } catch (e) { setErr(pesan(e)); } };
   return html`<form class="ti" onSubmit=${lewatEmail} novalidate>
     <p class="ti-p">${hps ? `Untuk memastikan, masuk sekali lagi dengan ${tersimpan()}.` : ambil ? "Masuk dengan akun yang dulu dipakai menyimpan. Penanda, catatan, dan kemajuan belajar Anda kembali ke perangkat ini." : "Penanda, catatan, dan kemajuan belajar Anda tetap ada saat ganti HP. Untuk anak, minta bantuan orang tua."}</p>
-    ${c.google ? html`<button type="button" class="ti-g" disabled=${!T || sibuk} onClick=${() => jalan(T.google)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.500-2-6.400-4.700H1.800v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7.1 9 5.1 12 5.1z"/></svg>Pakai akun Google</button>` : null}
+    ${o.jenis === "simpan" ? html`<p class="ti-p">Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok.</p>` : null}
+    ${c.google ? html`<button type="button" class="ti-g" disabled=${!T || sibuk} onClick=${() => jalan(T.google)}><${LogoGoogle} />Pakai akun Google</button>` : null}
     ${c.google && c.email ? html`<p class="ti-atau">atau dengan email</p>` : null}
     ${c.email ? html`<label class="ti-l" for="ti-em">Email</label><input id="ti-em" class="in" type="email" inputmode="email" autocomplete="email" value=${email} onInput=${e => setEmail(e.target.value)} />
       <label class="ti-l" for="ti-sd">${ambil ? "Kata sandi" : "Buat kata sandi"}</label><input id="ti-sd" class="in" type="password" autocomplete=${ambil ? "current-password" : "new-password"} value=${sandi} onInput=${e => setSandi(e.target.value)} />
@@ -132,13 +154,13 @@ function FormSimpan({ o }) {
 }
 // ajakan di Beranda tamu: setelah namanya ada, bisa ditutup 30 hari
 export function AjakSimpan() {
-  useApp(); if (!isi() || !bisaSimpan() || baca(KA) || (baca(KT) || 0) > Date.now() - 30 * HARI) return null;
-  return html`<section class="ps-ajak"><span class="ti-ic"><${Icon} n="shield" s=${26} w=${2} /></span><div><b>Simpan permanen</b><small>Kemajuan Anda tetap ada saat ganti HP</small></div>
-    <button type="button" class="ps-b" onClick=${() => buka({ jenis: "simpan" })}>Simpan</button><button type="button" class="ps-x" aria-label="Tutup" onClick=${() => { tulis(KT, Date.now()); segarkanTampilan(); }}><${Icon} n="x" s=${18} /></button></section>`;
+  useApp(); if ((!isi() && !cara().google) || !bisaSimpan() || baca(KA) || (baca(KT) || 0) > Date.now() - 30 * HARI) return null;
+  return html`<section class="ps-ajak"><span class="ti-ic">${cara().google ? html`<${LogoGoogle} />` : html`<${Icon} n="shield" s=${26} w=${2} />`}</span><div><b>${JUDUL_SIMPAN()}</b><small>Kemajuan Anda tetap ada saat ganti HP</small></div>
+    <button type="button" class="ps-b" onClick=${() => buka({ jenis: "simpan" })}>${cara().google ? "Masuk" : "Simpan"}</button><button type="button" class="ps-x" aria-label="Tutup" onClick=${() => { tulis(KT, Date.now()); segarkanTampilan(); }}><${Icon} n="x" s=${18} /></button></section>`;
 }
 // bagian "Data Anda" di tab Pondok
 export function DataTamu() {
-  useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: "ambil" })}><${Icon} n="download" s=${18} /><span>Ambil data yang pernah disimpan</span><${Icon} n="right" s=${16} /></button></div>` : null;
+  useApp(); const d = isi(), a = tersimpan(); if (!d) return bisaSimpan() && !a ? html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil" })}><${Icon} n=${cara().google ? "user" : "download"} s=${18} /><span>${cara().google ? "Masuk dengan Google" : "Ambil data yang pernah disimpan"}</span><${Icon} n="right" s=${16} /></button></div>` : null;
   return html`<div class="tmp-l"><button type="button" class="tm-baris" onClick=${ubahIdentitas}><${Icon} n="user" s=${18} /><span>${d.nama}</span><${Icon} n="edit" s=${16} /></button>
-    ${a ? html`<p class="ti-sudah"><${Icon} n="check" s=${18} w=${2.4} /><span>Tersimpan permanen di ${a}</span></p>` : bisaSimpan() ? html`<button type="button" class="tm-baris" onClick=${() => buka({ jenis: "simpan" })}><${Icon} n="shield" s=${18} /><span>Simpan permanen</span><${Icon} n="right" s=${16} /></button>` : null}</div>`;
+    ${a ? html`<p class="ti-sudah"><${Icon} n="check" s=${18} w=${2.4} /><span>Tersimpan permanen di ${a}</span></p>` : bisaSimpan() ? html`<button type="button" class="tm-baris" onClick=${() => buka({ jenis: "simpan" })}><${Icon} n="shield" s=${18} /><span>${JUDUL_SIMPAN()}</span><${Icon} n="right" s=${16} /></button>` : null}</div>`;
 }
