@@ -1,0 +1,35 @@
+#hati|Mutiara hikmah An-Nawabigh
+nwb1|Apa beda kasih sayang ayah dan ibu?|ayah dan ibu;kasih ibu;peran ayah|Ayah lebih mengetahui, ibu lebih penyayang dan lembut.||nw1 Ayah lebih tahu dan lebih mulia, sedangkan ibu lebih penyayang
+nwb2|Menjual agama demi uang, bagaimana nasibnya?|jual agama;ustadz bayaran;agama demi uang|Orang yang paling rugi.||nw1 Orang yang paling rela merugi adalah penjual agama
+nwb3|Apa akibat menyimpan dendam?|dendam;sakit hati lama;ingin balas dendam|Memanen kesengsaraan sendiri.||nw1 Siapa menanam dendam, ia memanen kesengsaraan
+nwb4|Bagaimana ukuran kemajuan diri setiap hari?|hari ini lebih baik;evaluasi diri;progress diri|Hari ini lebih baik daripada kemarin.||nw1 hari ini lebih baik daripada kemarinku
+nwb5|Harta seperti apa yang keberkahannya mengalir?|harta berkah;zakat membawa berkah|Harta yang ditunaikan zakatnya.||nw1 Harta apa pun yang ditunaikan zakatnya, keberkahannya akan mengalir
+nwb6|Apa nasihat tentang menjaga mulut dalam An-Nawabigh?|mulutmu harimaumu;hati hati bicara|Jaga mulut dari ucapan yang mencelakakan diri sendiri.||nw1 jagalah mulutmu dari ucapan
+nwb7|Mengungkit pemberian, sama dengan apa?|mengungkit kebaikan;mengungkit bantuan;pamrih|Sama buruknya dengan tidak memberi karena kikir.||nw2 yang memberi peminta lalu mengungkitnya
+nwb8|Bagaimana agar jarang salah bicara?|jujur bicara;jarang keseleo lidah|Jujur.||nw2 Siapa yang ucapannya jujur, sedikit ketergelincirannya
+nwb9|Bolehkah langsung memakai ide pertama yang muncul?|mengambil keputusan;ide pertama;keputusan cepat|Jangan tergesa. Tunggu pendapat yang matang.||nw2 Jangan tergesa mengikuti pendapat pertama
+nwb10|Bagaimana adab mendengarkan teman berbicara?|mendengarkan teman;main hp saat diajak bicara;menyimak|Muliakan dengan menyimaknya.||nw2 Muliakan pembicaraan saudaramu dengan menyimaknya
+nwb11|Dinasihati orang malah tidak suka, bagaimana seharusnya?|tidak suka dinasihati;baper dinasihati;tersinggung nasihat|Terimalah. Penasihat adalah orang yang menjahit sobekan kita.||nw3 padahal dialah yang menjahit sobekan-sobekanmu
+nwb12|Ingin menegur teman, lebih baik langsung atau lewat tulisan?|menegur teman;menegur lewat wa;teguran tulisan|Lewat tulisan bila khawatir saling mencaci. Pilih kata yang lembut.||nw3 Bila ingin menegur, tulislah, tulislah
+nwb13|Ilmu dan kebodohan diumpamakan dengan apa?|perumpamaan ilmu;ilmu seperti gunung|Ilmu seperti gunung: sulit didaki, mudah dituruni. Kebodohan mudah didatangi, sulit ditinggalkan.||nw3 Ilmu adalah gunung yang sulit didaki tetapi mudah dituruni
+nwb14|Bagaimana memutus kebiasaan maksiat dan melanjutkan ketaatan?|menghentikan maksiat;istiqamah taat|Maksiat dipotong dengan penyesalan, ketaatan disambung dengan terus melakukannya.||nw3 Cakar maksiat dipotong dengan penyesalan
+nwb15|Pembohong bersumpah, dipercaya atau tidak?|bersumpah agar dipercaya;pembohong sumpah|Orang malah makin yakin ia berdusta.||nw3 Ketika si pendusta bersumpah
+nwb16|Kekurangan fisik, apakah menghalangi kemuliaan?|difabel;cacat fisik;keterbatasan|Tidak. Banyak orang pincang mencapai kemuliaan, dan banyak yang sehat tidak berbuat kebaikan.||nw3 Betapa sering kulihat orang pincang menaiki tangga kemuliaan
+nwb17|Di mana cinta dan persahabatan terbukti?|sahabat sejati;teman saat susah;teman sejati|Saat susah, bukan saat senang.||nw4 Tempat terbukti cinta dan persaudaraan adalah saat susah
+nwb18|Melihat kekurangan teman, apa sikap yang baik?|menutupi aib teman;aib saudara|Tutupi aibnya dan maklumi kekurangannya.||nw4 Termasuk baiknya perangai seseorang adalah menutupi aib saudaranya
+nwb19|Memilih yang mudah atau yang lebih menjaga agama?|memilih yang ringan;kerja mudah tapi haram|Yang lebih menjaga agama dan kehormatan.||nw4 Ambillah yang lebih menjaga agama dan kehormatanmu
+nwb20|Keturunan mulia tetapi tidak punya akhlak, bergunakah?|anak kiai;keturunan mulia;nasab|Tidak berguna tanpa keutamaan diri.||nw4 nasab mulia tidak berguna baginya
+nwb21|Sehat itu nikmat, tetapi apa bahayanya?|bahaya sehat;nikmat sehat maksiat|Sering menjadi sebab maksiat bila tidak disyukuri.||nw4 di antara nikmat terbesar adalah badan yang sehat
+nwb22|Apa hukum moral suap menurut An-Nawabigh?|suap;sogok;nyogok;lobi hakim|Aib yang sangat buruk, karena menolong kebatilan.||nw5 Dua aib yang sangat buruk dalam Islam;nw6 suap menolong kebatilan
+nwb23|Bagaimana menghadapi orang bodoh yang suka memancing emosi?|haters;komentar jahat;orang nyebelin;netizen|Berpaling. Meladeninya membuatnya makin menjadi.||nw5 Orang bodoh tidak bisa dikekang sebaik dengan berpaling darinya
+nwb24|Boros itu apa, menurut hikmah ini?|pemborosan;hambur uang;belanja berlebihan|Kemewahan yang melenakan dan merusak harta.||nw5 Pemborosan adalah kemewahan yang melenakan
+nwb25|Apa nasihat tentang memberi utang dan berutang?|susah karena utang;pinjam uang teman|Hindari bila bisa, karena keduanya sering sama-sama susah. Bila mampu, memberi lebih melegakan.||nw5 Pemberi utang dan pengutang sama-sama akan merana;nw9 Gantilah meminjamkan dengan memberi
+nwb26|Baik kepada orang jauh tetapi buruk kepada keluarga, bagaimana?|baik ke orang lain;kasar ke keluarga|Tercela, seperti burung yang mengerami telur burung lain dan meninggalkan telurnya.||nw6 Ada orang yang tidak berbakti kepada kerabat dekatnya
+nwb27|Cukupkah belajar agama dari buku saja?|otodidak;belajar sendiri dari buku;belajar tanpa guru|Tidak. Ilmu diterima langsung dari guru, bukan sekadar kertas.||nw6 Ilmu itu dipelajari dan diterima langsung
+nwb28|Apa tanda masa depan seseorang?|masa depan pemuda;masa muda|Masa mudanya.||nw6 Tanda masa depan seseorang adalah masa mudanya
+nwb29|Siapa yang layak menyimpan rahasia kita?|curhat kepada siapa;menitip rahasia|Orang yang jujur dan berjiwa bebas dari kepentingan.||nw8 Jangan jadikan peti rahasiamu selain dada orang jujur
+nwb30|Mengapa orang mulia justru diuji berat?|orang baik diuji berat;kenapa saya diuji|Karena makin mulia makin berat ujiannya.||nw8 Orang yang paling mulia diuji dengan musibah yang paling berat
+nwb31|Puasa tetapi menggunjing, seperti apa?|puasa ghibah;puasa gosip|Seperti memakan daging saudaranya sendiri.||nw9 padahal engkau sedang merumput pada daging saudaramu
+nwb32|Apa akibat mencemarkan nama baik orang?|mencemarkan nama;membuka aib di medsos;fitnah|Dibayar dengan kehormatan sendiri.||nw9 Mencabik kehormatan orang lain adalah utang
+nwb33|Bisakah sifat buruk teman menular?|teman menular;terpengaruh teman;pergaulan buruk|Bisa. Jaga jarak agar tidak tertular.||nw9 Bila engkau berteman dengan orang buruk, ia akan menulari penyakitnya
+nwb34|Teman yang selalu membenarkan kita, baikkah?|teman yes man;teman yang memaklumi|Waspadalah. Teman yang mengingatkan lebih baik.||nw8 Waspadai teman seiman yang selalu memaklumimu

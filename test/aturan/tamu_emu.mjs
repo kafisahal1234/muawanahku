@@ -47,7 +47,7 @@ const buka = async pg => { await pg.goto(URL_APP); await pg.waitForSelector(".tm
 const LS = (pg, k) => pg.evaluate(k => localStorage.getItem(k), k);
 
 const A = await konteks();
-await buka(A.pg); await A.pg.locator(".tm-ubin .tile").first().click(); await A.pg.waitForSelector("#ti-nama");
+await buka(A.pg); await A.pg.locator(".tm-ubin .tile", { hasText: "Games Islami" }).click(); await A.pg.waitForSelector("#ti-nama");
 await A.pg.fill("#ti-nama", "Fulan Contoh"); await A.pg.click(".ti button[type=submit]");
 let t = await sampai(async () => { const x = await isiServer("mk_tamu"); return x.length && x; });
 cek("HP A: nama & umur tercatat di server", !!t && t.length === 1 && t[0].nama === "Fulan Contoh" && t[0].gol === "remaja" && !t[0].email, JSON.stringify(t));
@@ -62,14 +62,14 @@ cek("Simpan permanen: catatan akun pondok tidak ikut", !isi["mq:mk-tanda:safinah
 cek("email tercatat di daftar tamu", await sampai(async () => (await isiServer("mk_tamu")).some(x => x.email === "tamu@contoh.id")));
 
 const B = await konteks(() => { if (!localStorage.getItem("uji")) { localStorage.setItem("uji", "1"); localStorage.setItem("mq:kuis-main", JSON.stringify({ poin: 10, b: { fiqih: { 2: 2 } } })); } });
-await buka(B.pg); await B.pg.locator(".tm-ubin .tile").first().click(); await B.pg.locator(".ti-t", { hasText: "Ambil kembali" }).click(); await B.pg.waitForSelector("#ti-em");
+await buka(B.pg); await B.pg.locator(".tm-ubin .tile", { hasText: "Games Islami" }).click(); await B.pg.locator(".ti-t", { hasText: "Ambil kembali" }).click(); await B.pg.waitForSelector("#ti-em");
 await B.pg.waitForFunction(() => !document.querySelector(".ti button[type=submit]").disabled); await B.pg.fill("#ti-em", "tamu@contoh.id"); await B.pg.fill("#ti-sd", "salah999"); await B.pg.click(".ti button[type=submit]");
 cek("kata sandi salah: pesan jelas", (await B.pg.locator(".ti-e").innerText({ timeout: 8000 })).includes("salah"));
 await B.pg.fill("#ti-sd", "rahasia123"); await B.pg.click(".ti button[type=submit]");
 await sampai(async () => { try { return await LS(B.pg, "mq:mk-tanda:safinah"); } catch (e) { return null; } }); await B.pg.waitForTimeout(3500); await B.pg.screenshot({ path: "/tmp/hpb.png" }); await B.pg.waitForSelector(".tmh", { timeout: 20000 });
 const k = JSON.parse(await LS(B.pg, "mq:kuis-main") || "{}"), id = JSON.parse(await LS(B.pg, "mq:tamu-id") || "{}");
 cek("HP B: kemajuan kembali dan digabung", k.poin === 50 && k.b.fiqih[1] === 3 && k.b.fiqih[2] === 2, JSON.stringify(k)); cek("HP B: nama & umur kembali", id.nama === "Fulan Contoh" && id.gol === "remaja", JSON.stringify(id));
-await B.pg.waitForTimeout(3800); await B.pg.evaluate(() => self.__nav.setTab("info")); await B.pg.locator(".tm-baris", { hasText: "Fulan Contoh" }).click(); await B.pg.locator(".ti-t.merah").click(); await B.pg.getByRole("button", { name: "Hapus", exact: true }).click(); await B.pg.waitForSelector("#ti-em"); await B.pg.waitForFunction(() => !document.querySelector(".ti button[type=submit]").disabled); await B.pg.fill("#ti-em", "tamu@contoh.id"); await B.pg.fill("#ti-sd", "rahasia123"); await B.pg.screenshot({ path: "/tmp/hpb.png" }); await B.pg.click(".ti button[type=submit]");
+await B.pg.waitForTimeout(3800); await B.pg.evaluate(() => self.__nav.setTab("akun")); await B.pg.locator(".tmu-pf-b button", { hasText: "Ubah data" }).click(); await B.pg.locator(".ti-t.merah").click(); await B.pg.getByRole("button", { name: "Hapus", exact: true }).click(); await B.pg.waitForSelector("#ti-em"); await B.pg.waitForFunction(() => !document.querySelector(".ti button[type=submit]").disabled); await B.pg.fill("#ti-em", "tamu@contoh.id"); await B.pg.fill("#ti-sd", "rahasia123"); await B.pg.screenshot({ path: "/tmp/hpb.png" }); await B.pg.click(".ti button[type=submit]");
 cek("Hapus data: simpanan di server hilang", await sampai(async () => !(await isiServer("mk_tamuSimpan")).length)); cek("Hapus data: HP B hilang dari daftar tamu", await sampai(async () => (await isiServer("mk_tamu")).length === 1), JSON.stringify(await isiServer("mk_tamu")));
 await B.pg.waitForTimeout(1500); const rs = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=x", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "tamu@contoh.id", password: "rahasia123" }) });
 cek("Hapus data: akunnya ikut terhapus", rs.status === 400, String(rs.status)); cek("Hapus data: lembar tertutup, data di HP bersih", (await B.pg.locator(".ti").count()) === 0 && !(await LS(B.pg, "mq:tamu-id")) && !(await LS(B.pg, "mq:tamu-akun")));

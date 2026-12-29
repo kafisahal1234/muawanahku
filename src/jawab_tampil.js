@@ -33,12 +33,17 @@ function Kesimpulan({ inti, tulis, sumber, label, onSumber }) {
   </section>`;
 }
 // rujuk(no) → tombol rujukan. tanpa = jenis bagian yang ditampilkan di tempat lain. sisip = isi tepat di bawah inti (teks Arab doa)
-export function SusunJawab({ t, rujuk, tanpa, tautan, kutipan, alir, sisip, sumber, onSumber }) {
+// dalil = daftar dalilnya: jawaban tunggal yang punya penjelasan → dua tab (Penjelasan · Dalil), selain itu dalil di bawahnya
+export function SusunJawab({ t, rujuk, tanpa, tautan, kutipan, alir, sisip, sumber, onSumber, dalil }) {
   const l = useMemo(() => pecahJawab(titik(t)).map(p => ({ ...p, s: susunJawab(p.t, { kutipan, alir }) })), [t, kutipan, alir]), tulis = s => inlineAI(s, rujuk);
+  const [tab, setTab] = useState("isi"), ada = p => p.s.bagian.filter(b => !(tanpa || []).includes(b.jenis)), dua = !!dalil && !alir && !kutipan && !sisip && l.length === 1 && !!l[0].s.inti && ada(l[0]).length > 0;
+  const nDalil = (sumber || []).length;
   return html`<div class=${"sj" + (kutipan ? " kutip" : "")}>${l.map((p, i) => html`<div class="sj-1" key=${i}>
     ${p.tanya ? html`<h3 class="sj-tanya">${p.tanya}</h3>` : null}
     ${p.s.inti || (kutipan && !i) ? html`<${Kesimpulan} inti=${p.s.inti} tulis=${tulis} sumber=${l.length > 1 || alir ? null : sumber} onSumber=${onSumber} label=${p.s.bagian.some(b => b.jenis === "simpul") ? "Jawaban singkat" : "Kesimpulan"} />` : null}${i ? null : sisip}
-    ${p.s.bagian.filter(b => !(tanpa || []).includes(b.jenis)).map((b, j) => html`<section class=${"sj-b j-" + b.jenis} key=${j}>${b.j ? html`<h4><i aria-hidden="true"><${Icon} n=${IKON_B[b.jenis] || (b.isi.some(x => x.no) ? "list" : "bookopen")} s=${13} w=${2.6} /></i>${b.j}</h4>` : null}<${Isi} b=${b} tulis=${tulis} tautan=${b.jenis === "indo" ? tautan : null} /></section>`)}</div>`)}</div>`;
+    ${dua ? html`<div class="sj-tab" role="tablist" aria-label="Isi jawaban">${[["isi", "Penjelasan"], ["dalil", "Dalil"]].map(([id, nama]) => html`<button type="button" role="tab" key=${id} aria-selected=${tab === id} onClick=${() => setTab(id)}>${nama}${id === "dalil" ? html`<em>${nDalil}</em>` : null}</button>`)}</div>` : null}
+    ${ada(p).length ? html`<div class="sj-lembar" hidden=${dua && tab !== "isi"}>${ada(p).map((b, j) => html`<section class=${"sj-b j-" + b.jenis} key=${j}>${b.j ? html`<h4><i aria-hidden="true"><${Icon} n=${IKON_B[b.jenis] || (b.isi.some(x => x.no) ? "list" : "bookopen")} s=${13} w=${2.6} /></i>${b.j}</h4>` : null}<${Isi} b=${b} tulis=${tulis} tautan=${b.jenis === "indo" ? tautan : null} /></section>`)}</div>` : null}</div>`)}
+    ${dalil && !alir ? html`<div class="sj-dalil" hidden=${dua && tab !== "dalil"}>${dalil}</div>` : null}</div>`;
 }
 
 // ---------- salin · WhatsApp · PDF ----------
@@ -79,7 +84,7 @@ export function Pengingat({ data }) {
   return html`<aside class="sj-ingat" role="note"><i aria-hidden="true"><${Icon} n="info" s=${17} w=${2.4} /></i><div><b>${PENGINGAT.judul}</b><p>${isiPengingat(data && (data.sumber || []))}</p>${data ? html`<button type="button" onClick=${cek}>Kirim untuk dicek</button>` : null}</div></aside>`;
 }
 // strip pendek di atas jawaban, supaya terbaca sebelum isinya
-export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><span><b>${PENGINGAT.judul}:</b> bukan fatwa. Catatannya ada di bawah jawaban.</span></p>`;
+export const PengingatAtas = () => html`<p class="sj-ingat-atas"><${Icon} n="info" s=${15} w=${2.6} /><span><b>${PENGINGAT.judul}:</b> bukan fatwa, catatannya di bawah.</span></p>`;
 // wajib dibaca sekali per akun di HP ini, sebelum membaca jawaban agama
 const kunciPaham = () => "mq:paham-bukan-fatwa:" + (nav.user ? nav.user.kind + ":" + (nav.user.id || "") : "tamu");
 const sudahPaham = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };

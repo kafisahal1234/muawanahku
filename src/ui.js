@@ -175,6 +175,7 @@ const P = {
   right: "M9 6l6 6-6 6",
   chev: "M9 6l6 6-6 6",
   gift: "M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14 7 12 7z",
+  koran: "M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h6",
   bookmark: "M6 3h12v18l-6-4-6 4z",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   dots: "M5 12h.01M12 12h.01M19 12h.01",
@@ -192,6 +193,7 @@ const P = {
   up: "M6 15l6-6 6 6",
   quran: "M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5zM12 6v13.5M15.5 9.5l1 1 1-1",
   list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
+  buka: "M12 6.5C10 4.8 7 4.5 3 4.8v14c4-.3 7 0 9 1.7 2-1.7 5-2 9-1.7v-14c-4-.3-7 0-9 1.7zM12 6.5v14",
   kabar: "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17.2 6.8h.01",
   send: "M21 3 3 10.5l7 2.5 2.5 7zM10 13l11-10",
   bookmark2: "M6 3h12v18l-6-5-6 5z",
@@ -249,7 +251,7 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
 export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
 export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
-const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
+export const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
   const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
   const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];
@@ -266,6 +268,20 @@ export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"]
       <button type="button" class="ab9-nm" aria-label=${`${s.nama}, ${st[0]}. Ketuk untuk ${value === hadir ? STATUS[tidak][0] : STATUS[hadir][0]}`} onClick=${() => { if (Math.abs(geser) > 4) return; pilih(value === hadir ? tidak : hadir); }}>
         <span class="ab9-av" aria-hidden="true">${inisial(s.nama)}</span><span class="nm"><b>${s.nama}</b><small><em>${st[0]}</em>${sub ? " · " + sub : ""}</small></span></button>
       <${StatusPick} name=${s.nama} opts=${opts} value=${value} onChange=${pilih} /></div></div>`;
+}
+// Geser baris ke kiri untuk membuangnya. Hanya untuk hal yang tersimpan di HP ini (notifikasi, jawaban tersimpan),
+// JANGAN dipakai untuk data santri. Ketukan biasa tetap membuka barisnya.
+export function GeserBuang({ onBuang, t = "Hapus", children }) {
+  const isi = useRef(null), g = useRef(null), baru = useRef(false);
+  const letak = (x, halus) => { const el = isi.current; if (el) { el.style.transition = halus ? "transform .2s ease-out" : "none"; el.style.transform = x ? `translateX(${x}px)` : ""; } };
+  const turun = e => { if (e.button > 0) return; baru.current = false; g.current = { x: e.clientX, y: e.clientY, dx: 0, id: e.pointerId }; };
+  const gerak = e => { const d = g.current; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.aktif) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g.current = null; return; } if (dx > -12 || Math.abs(dx) < Math.abs(dy) * 1.3) return; d.aktif = true; baru.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } }
+    d.dx = Math.min(0, dx); letak(d.dx); };
+  const naik = e => { const d = g.current; g.current = null; if (!d || !d.aktif) return; const lebar = isi.current ? isi.current.offsetWidth : 300;
+    if (e.type === "pointerup" && d.dx < -Math.min(130, lebar * .35)) { letak(-lebar, true); setTimeout(onBuang, KURANGI ? 0 : 190); } else letak(0, true); };
+  return html`<div class="gbg" onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik} onClickCapture=${e => { if (baru.current) { baru.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+    <span class="gbg-l" aria-hidden="true"><${Icon} n="trash" s=${19} />${t}</span><div class="gbg-i" ref=${isi}>${children}</div></div>`;
 }
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
   const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
@@ -381,9 +397,9 @@ function Dialog({ title, text, yes, onYes, onNo, danger }) {
 }
 export function ToastHost() {
   const [t, setT] = useState(null); const tm = useRef(0);
-  useEffect(() => onToast((msg, kind) => { const u = kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
+  useEffect(() => onToast((msg, kind, batal) => { const u = batal ? { batal } : kind === "ok" ? ambilUrung() : null; setT({ msg, kind, u, id: Date.now() }); clearTimeout(tm.current); tm.current = setTimeout(() => setT(null), u ? 6500 : 2600); }), []);
   return t ? html`${t.kind === "ok" ? html`<div class="ok-burst" key=${t.id} aria-hidden="true"><span><${Icon} n="check" s=${40} w=${3} c="#fff" /></span></div>` : null}
-    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
+    <div class=${"toast " + t.kind} key=${"t" + t.id} role="status"><span class="t-ic"><${Icon} n=${t.kind === "err" ? "alert" : t.kind === "info" ? (/sinyal|internet/i.test(t.msg) ? "wifioff" : "info") : "check"} s=${16} w=${2.6} /></span>${t.u ? html`<span class="t-msg">${t.msg}</span><button type="button" class="t-urung" onClick=${() => { clearTimeout(tm.current); setT(null); if (t.u.batal) t.u.batal(); else urungkan(t.u); }}>Urungkan</button>` : t.msg}</div>` : null;
 }
 export function SearchBox({ value, onInput, ph = "Cari nama santri" }) {
   return html`<div class="search"><${Icon} n="search" s=${18} c="#7A8F85" /><input value=${value} placeholder=${ph} onInput=${e => onInput(e.target.value)} /></div>`;

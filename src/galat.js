@@ -3,7 +3,7 @@
 // — satu dokumen per jenis galat per HP (dihitung n kali), dibaca & dihapus hanya oleh Admin (layar laporanGalat),
 // dibersihkan server setelah 30 hari. Tanpa isi data santri; batas per HP: 30 kiriman/hari, galat yang sama paling sering 10 menit sekali.
 import { useEffect, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Confirm, Empty } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Confirm, Empty, Kerangka } from "./ui.js";
 import { S, toast } from "./store.js";
 import * as L from "./logic.js";
 import { VERSI } from "./s_system.js";
@@ -81,7 +81,7 @@ export function LaporanGalat({ tanam }) {
   return html`${tanam ? null : html`<${SubHeader} title="Laporan Galat" sub=${l ? `${grup.length} jenis galat, ${hari} dalam 24 jam terakhir` : "Memuat…"} />`}
     <div class=${tanam ? "gl tanam" : "wrap gl"}>
       <p class="gl-info"><${Icon} n="shield" s=${16} /><span>Kesalahan aplikasi di HP pengguna tercatat otomatis (tanpa data santri), dan yang baru dikirim sebagai notifikasi ke akun Admin. Galat yang sudah diperbaiki: ketuk lalu <b>Tandai selesai</b>. Catatan lebih dari 30 hari dihapus sendiri.</span></p>
-      ${l === null ? html`<${Empty} t="Memuat…" />` : !grup.length ? html`<div class="gl-kosong"><span><${Icon} n="check" s=${26} w=${2.6} /></span><b>Tidak ada galat</b><small>Aplikasi berjalan normal di semua HP.</small></div>`
+      ${l === null ? html`<${Kerangka} n=${4} />` : !grup.length ? html`<div class="gl-kosong"><span><${Icon} n="check" s=${26} w=${2.6} /></span><b>Tidak ada galat</b><small>Aplikasi berjalan normal di semua HP.</small></div>`
         : grup.map(g => html`<button type="button" key=${g.sig} class=${"gl-item" + (Date.now() - g.ts < 864e5 ? " baru" : "")} onClick=${() => setBuka(buka === g.sig ? null : g.sig)}>
           <span class="gl-n">${g.n > 999 ? "999+" : g.n}<small>kali</small></span>
           <span class="gl-t"><b>${g.pesan}</b><small>${g.hp.size} HP · ${[...g.jenis].map(j => JENIS[j] || j).join(", ")} · ${waktu(g.ts)}</small>

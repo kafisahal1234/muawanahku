@@ -572,6 +572,23 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("coretan kolom asing ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, lain: 1 })));
   await cek("coretan terlalu besar ditolak", assertFails(setDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh"), { ...cr, pena: "x".repeat(900001) })));
   await cek("coretan dihapus sendiri", assertSucceeds(deleteDoc(doc(st9, "mk_coretan/kaafi/kitab/riyadh")))); }
+// v22.9 masuk dengan akun Google: HP hanya menulis permintaan untuk dirinya, tautan hanya ditulis server
+{ await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) await setDoc(doc(d, "mk_google/" + p), { sub: "1", email: "a@contoh.id", ts: 1 }); });
+  const mt = { aksi: "masuk", ts: 1, token: "x" };
+  await cek("Google: minta dari HP sendiri", assertSucceeds(setDoc(doc(anon, "mk_googleMinta/anon1/m/a1"), mt)));
+  await cek("Google: minta untuk HP lain ditolak", assertFails(setDoc(doc(anon, "mk_googleMinta/lain/m/a1"), mt)));
+  await cek("Google: jawaban dipalsukan ditolak", assertFails(setDoc(doc(anon, "mk_googleMinta/anon1/m/a2"), { ...mt, hasil: { ok: true } })));
+  await cek("Google: permintaan HP lain dibaca staf ditolak", assertFails(getDoc(doc(st9, "mk_googleMinta/anon1/m/a1"))));
+  await cek("Google: tautan sendiri dibaca staf", assertSucceeds(getDoc(doc(st9, "mk_google/kaafi"))));
+  await cek("Google: tautan sendiri dibaca wali", assertSucceeds(getDoc(doc(wl, "mk_google/w_s001"))));
+  await cek("Google: tautan orang lain dibaca wali ditolak", assertFails(getDoc(doc(wl, "mk_google/w_s002"))));
+  await cek("Google: daftar dibaca staf biasa ditolak", assertFails(getDocs(collection(st9, "mk_google"))));
+  await cek("Google: daftar dibaca Admin", assertSucceeds(getDocs(collection(ad, "mk_google"))));
+  await cek("Google: tautan ditulis pemilik ditolak", assertFails(setDoc(doc(st9, "mk_google/kaafi"), { sub: "2" })));
+  await cek("Google: tautan ditulis Admin ditolak", assertFails(setDoc(doc(ad, "mk_google/kaafi"), { sub: "2" })));
+  await cek("Google: tautan orang lain dihapus ditolak", assertFails(deleteDoc(doc(wl, "mk_google/w_s002"))));
+  await cek("Google: tautan sendiri dilepas", assertSucceeds(deleteDoc(doc(wl, "mk_google/w_s001"))));
+  await cek("Google: Admin melepas tautan", assertSucceeds(deleteDoc(doc(ad, "mk_google/w_s002")))); }
 // v9.45 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) for (const k of ["k1", "k2"]) await setDoc(doc(d, `mk_sidik/${p}/kunci/${k}`), { pub: "x", uid: "u", ts: 1 }); });
   const mt = { aksi: "masuk", ts: 1, id: "k1", pemilik: "kaafi", cd: "a", ad: "b", sig: "c" };
@@ -683,6 +700,16 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("wali baca infaq tampil", assertSucceeds(getDocs(collection(wl, "mk_infaqTampil"))));
   await cek("guru biasa baca infaq tampil", assertSucceeds(getDocs(collection(st9, "mk_infaqTampil"))));
   await cek("tamu baca infaq tampil", assertSucceeds(getDocs(collection(env.authenticatedContext("tamuInf").firestore(), "mk_infaqTampil"))));
+  { const pk = { judul: "Pemakaian dana", ket: "", tgl: "2026-12-29", butir: [{ n: "Server", jml: 250000 }], ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
+    await cek("Admin tulis pemakaian infaq", assertSucceeds(setDoc(doc(ad, "mk_infaqPakai/p1"), pk)));
+    await cek("pemakaian infaq tanpa rincian ditolak", assertFails(setDoc(doc(ad, "mk_infaqPakai/p2"), { ...pk, butir: [] })));
+    await cek("pemakaian infaq berkolom lain ditolak", assertFails(setDoc(doc(ad, "mk_infaqPakai/p2"), { ...pk, hp: "0812" })));
+    await cek("guru biasa tulis pemakaian infaq ditolak", assertFails(setDoc(doc(st9, "mk_infaqPakai/p1"), pk)));
+    await cek("wali tulis pemakaian infaq ditolak", assertFails(setDoc(doc(wl, "mk_infaqPakai/p1"), pk)));
+    await cek("tamu hapus pemakaian infaq ditolak", assertFails(deleteDoc(doc(tm, "mk_infaqPakai/p1"))));
+    await cek("tamu baca pemakaian infaq", assertSucceeds(getDocs(collection(tm, "mk_infaqPakai"))));
+    await cek("wali baca pemakaian infaq", assertSucceeds(getDocs(collection(wl, "mk_infaqPakai"))));
+    await cek("tamu baca infaq tampil per bulan", assertSucceeds(getDocs(query(collection(tm, "mk_infaqTampil"), where("ts", ">=", 0))))); }
   { const bk = { foto: "data:image/jpeg;base64,AAAA", ts: 1 }, tm = env.authenticatedContext("tamuInf").firestore();
     await cek("wali kirim bukti infaq", assertSucceeds(setDoc(doc(wl, "mk_infaqBukti/i1"), bk)));
     await cek("tamu kirim bukti infaq", assertSucceeds(setDoc(doc(tm, "mk_infaqBukti/i5"), bk)));

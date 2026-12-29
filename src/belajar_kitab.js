@@ -39,7 +39,7 @@ function PilihTarget({ nilai, m, onPilih }) {
 
 // ---------- memulai ----------
 function MulaiBelajar({ m, hal, onMulai }) {
-  const [t, setT] = useState(1), r = riwayat().find(x => x.k === m.k), i = r ? hal.findIndex(h => h.n === r.n) : -1, [dari, setDari] = useState(0);
+  const [t, setT] = useState(1), r = riwayat().find(x => x.k === m.k), i = r ? hal.findIndex(h => h.n === (r.s ?? r.n)) : -1, [dari, setDari] = useState(0);
   return html`<section class="mk-kartu bjr-mulai"><h2>Berapa ${satuan(m)} yang ingin dibaca setiap hari?</h2>
     <${PilihTarget} nilai=${t} m=${m} onPilih=${setT} />
     ${i > 0 ? html`<fieldset class="bjr-dari"><legend>Mulai dari</legend>
