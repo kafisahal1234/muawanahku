@@ -233,8 +233,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
         final i = l.indexWhere((b) => b['id'] == x['id']), j = i + d;
         if (i < 0 || j < 0 || j >= l.length) return l;
         final n = [...l];
-        (n[i], n[j]) = (n[j], n[i]);
-        return n;
+        return n..[i] = l[j]..[j] = l[i];
       });
       if (ok && mounted) set(() {});
     }

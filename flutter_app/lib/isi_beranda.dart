@@ -355,14 +355,16 @@ class TabBawah extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: Warna.kartu,
-        child: Container(
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: Warna.garisTipis))),
-          child: SafeArea(
-            top: false,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 58),
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        child: Center(
+          heightFactor: 1,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 480, minHeight: 58),
+            decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(22), border: Border.all(color: Warna.garisTipis), boxShadow: const [BoxShadow(color: Color(0x40062819), blurRadius: 24, offset: Offset(0, 9), spreadRadius: -8)]),
+            child: Material(
+              color: Colors.transparent,
               child: Row(children: [
                 for (final t in tab)
                   Expanded(

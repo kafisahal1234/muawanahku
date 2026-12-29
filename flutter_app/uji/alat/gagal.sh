@@ -24,3 +24,4 @@ r=[x for x in l if re.match(r'^\d+:\d+ \+\d+',x)]
 print(r[-1][:200] if r else l[-3:])
 print('GAGAL:',sorted({re.sub(r'^.*?: ','',x)[:110] for x in l if x.rstrip().endswith('[E]')})[:20])
 P
+grep -E '❌|tests passed' /tmp/log.txt | cut -c1-200 | head -20

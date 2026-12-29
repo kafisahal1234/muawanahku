@@ -7,12 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data.dart';
 import 'gaya.dart';
+import 'hp.dart';
 import 'tema.dart';
-import 'waktu.dart';
 
 /// false = tidak ada spanduk maupun layar infaq (mis. versi untuk toko aplikasi).
 const infaqDiAplikasi = bool.fromEnvironment('INFAQ', defaultValue: true);
@@ -31,89 +30,97 @@ String titik(int n) {
   return b.toString();
 }
 
-/// Kartu kuning di bawah Menu. Ditutup = muncul lagi besok.
-class SpandukInfaq extends StatefulWidget {
+/// Spanduk yang selalu tampil di bawah Menu Beranda, tanpa tombol tutup (permintaan pemilik 29 Des 2026).
+class SpandukInfaq extends StatelessWidget {
   const SpandukInfaq({super.key, required this.buka});
   final VoidCallback buka;
 
   @override
-  State<SpandukInfaq> createState() => _SpandukInfaqState();
-}
-
-class _SpandukInfaqState extends State<SpandukInfaq> {
-  static const _kunci = 'infaq-tutup';
-  bool? tutup;
-
-  @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((p) {
-      if (mounted) setState(() => tutup = p.getString(_kunci) == ymd(Data.sekarang()));
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!infaqDiAplikasi || tutup != false) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-      child: Material(
-        color: const Color(0xFFF7C552),
-        borderRadius: BorderRadius.circular(18),
-        child: Row(children: [
-          Expanded(
-            child: InkWell(
-              key: const Key('infaq'),
-              borderRadius: BorderRadius.circular(18),
-              onTap: widget.buka,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 0, 8),
-                child: Row(children: [
-                  Container(width: 36, height: 36, decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.favorite, color: Wt(0xFFD42E22), size: 20)),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Infaq untuk MuawanahQu', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF3E2703))),
-                      Text('Dukung pengembangan aplikasi', style: TextStyle(fontSize: 12.5, color: Color(0xFF3E2703))),
+  Widget build(BuildContext context) => !infaqDiAplikasi
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+          child: Semantics(
+            button: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: LinearGradient(colors: Tema.gelap ? const [Color(0xFF0E6055), Color(0xFF083A33)] : const [Color(0xFF0F7466), Color(0xFF08483F)])),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('infaq'),
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: buka,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 104),
+                    child: Row(children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 11, 8, 11),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Text('Milik kita bersama, mari jaga bersama', style: TextStyle(fontSize: 16, height: 1.22, fontWeight: FontWeight.w700, color: Colors.white)),
+                            const SizedBox(height: 3),
+                            const Text('Yuk, infaq untuk MuawanahQu', style: TextStyle(fontSize: 13, height: 1.3, color: Color(0xFFE3F1EC))),
+                            const SizedBox(height: 7),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(color: const Color(0xFFF2BE55), borderRadius: BorderRadius.circular(8)),
+                              child: Text('Mulai ${rupiah(_min)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF2B2205))),
+                            ),
+                          ]),
+                        ),
+                      ),
+                      Padding(padding: const EdgeInsets.only(right: 10, top: 9), child: Image.asset('assets/banner-infaq.webp', width: 108, fit: BoxFit.contain, excludeFromSemantics: true)),
                     ]),
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    decoration: BoxDecoration(color: WarnaDasar.hijau, borderRadius: BorderRadius.circular(30)),
-                    child: const Text('Infaq', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-                  ),
-                ]),
+                ),
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Tutup, tampilkan lagi besok',
-            icon: const Icon(Icons.close, size: 20, color: Color(0xFF3E2703)),
-            onPressed: () async {
-              setState(() => tutup = true);
-              (await SharedPreferences.getInstance()).setString(_kunci, ymd(Data.sekarang()));
-            },
-          ),
-        ]),
-      ),
-    );
-  }
+        );
 }
 
-class LayarInfaq extends StatefulWidget {
-  const LayarInfaq({super.key, required this.wali});
+/// Isian yang belum selesai dibayar (sehari): Infaq dibuka lagi langsung ke langkah bayar.
+abstract final class DrafInfaq {
+  static const _kunci = 'mq:infaq-draf';
+  static Map<String, Object?>? baca() {
+    final d = Hp.peta(_kunci), ts = d['ts'];
+    return ts is num && DateTime.now().millisecondsSinceEpoch - ts < 864e5 ? d : null;
+  }
+
+  static Future<void> simpan(Map<String, Object?>? d) => Hp.tulis(_kunci, d == null ? null : {...d, 'ts': DateTime.now().millisecondsSinceEpoch});
+}
+
+class LayarInfaqIsi extends StatefulWidget {
+  const LayarInfaqIsi({super.key, required this.wali});
   final bool wali;
 
   @override
-  State<LayarInfaq> createState() => _LayarInfaqState();
+  State<LayarInfaqIsi> createState() => _LayarInfaqIsiState();
 }
 
-class _LayarInfaqState extends State<LayarInfaq> {
+class _LayarInfaqIsiState extends State<LayarInfaqIsi> {
   final nominal = TextEditingController(), nama = TextEditingController(), hp = TextEditingController(), email = TextEditingController();
   bool sembunyi = false, sibuk = false, gagal = false;
   String tahap = 'pilih'; // pilih | bayar | selesai
   Uint8List? bukti;
+
+  @override
+  void initState() {
+    super.initState();
+    if (DrafInfaq.baca() case final d?) {
+      nominal.text = '${d['nominal'] ?? ''}';
+      nama.text = '${d['nama'] ?? ''}';
+      hp.text = '${d['hp'] ?? ''}';
+      email.text = '${d['email'] ?? ''}';
+      sembunyi = d['sembunyi'] == true;
+      if (_jumlah >= _min) tahap = 'bayar';
+    }
+  }
+
+  void _selesaiIsi() {
+    unawaited(DrafInfaq.simpan(null));
+    setState(() => tahap = 'selesai');
+  }
 
   int get _jumlah => int.tryParse(nominal.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
 
@@ -142,6 +149,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
     if (hp.text.trim().isNotEmpty && (wa.length < 9 || wa.length > 15)) return _pesan('Nomor HP belum benar. Contoh: 0812 3456 7890');
     if (email.text.trim().isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(email.text.trim())) return _pesan('Alamat email belum benar.');
     FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(DrafInfaq.simpan({'nominal': nominal.text, 'nama': nama.text, 'hp': hp.text, 'email': email.text, 'sembunyi': sembunyi}));
     setState(() => tahap = 'bayar');
   }
 
@@ -186,7 +194,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
     try {
       await Data.kirimInfaq(
           nama: nama.text.trim(), sembunyi: sembunyi, hp: hp.text.trim(), email: email.text.trim(), jumlah: _jumlah, peran: widget.wali ? 'wali' : 'staff', bukti: bukti);
-      if (mounted) setState(() => tahap = 'selesai');
+      if (mounted) _selesaiIsi();
     } catch (e) {
       debugPrint('infaq: $e');
       if (mounted) {
@@ -228,13 +236,6 @@ class _LayarInfaqState extends State<LayarInfaq> {
       );
 
   List<Widget> _pilih() => [
-        _kartu(const [
-          Text('Untuk apa infaq ini?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          SizedBox(height: 8),
-          Text('Untuk merawat dan mengembangkan MuawanahQu: biaya server, perbaikan, dan fitur baru.'),
-          SizedBox(height: 8),
-          Text('Insyaallah jadi amal jariyah: setiap hafalan yang dicatat dan ibadah yang terbantu, semoga pahalanya mengalir untuk Anda.'),
-        ]),
         _judul('Nominal infaq'),
         TextField(
           key: const Key('infaq-nominal'),
@@ -308,8 +309,13 @@ class _LayarInfaqState extends State<LayarInfaq> {
           ),
         ]),
         _tombol(const Key('infaq-kirim'), sibuk ? 'Mengirim…' : (bukti == null ? 'Saya sudah berinfaq' : 'Kirim bukti'), sibuk ? null : () => unawaited(_kirim())),
-        if (gagal) TextButton(onPressed: () => setState(() => tahap = 'selesai'), child: const Text('Tutup tanpa mengirim')),
-        TextButton(onPressed: () => setState(() => tahap = 'pilih'), child: const Text('Ubah isian')),
+        if (gagal) TextButton(onPressed: _selesaiIsi, child: const Text('Tutup tanpa mengirim')),
+        TextButton(
+            onPressed: () {
+              unawaited(DrafInfaq.simpan(null));
+              setState(() => tahap = 'pilih');
+            },
+            child: const Text('Ubah isian')),
       ];
 
   List<Widget> _selesai() => [
@@ -326,7 +332,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          const Kepala(judul: 'Infaq Pengembangan MuawanahQu'),
+          const Kepala(judul: 'Infaq Pengembangan MuawanahQu', bantuan: 'infaqIsi'),
           Expanded(
             child: ListView(
               key: ValueKey('daftar-infaq-$tahap'),
@@ -357,8 +363,8 @@ class _PitaPemberiState extends State<PitaPemberi> {
   void initState() {
     super.initState();
     if (infaqDiAplikasi && !ditutup) {
-      Data.infaqTerbaru().then((l) {
-        daftar = l;
+      Data.infaqTerbaru().then((x) {
+        final l = daftar = x ?? const [];
         if (mounted && l.isNotEmpty) waktu = Timer(const Duration(milliseconds: 3500), () => _putar(0));
       });
     }

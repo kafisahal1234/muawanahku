@@ -30,7 +30,7 @@ class _LembarKarya extends StatefulWidget {
 
 class _LembarKaryaState extends State<_LembarKarya> {
   static const _kunci = 'karya:nama';
-  late final _nama = TextEditingController(text: Hp.teks(_kunci) ?? MainKuis.namaDepan);
+  late final _nama = TextEditingController(text: Hp.teks(_kunci) ?? PapanKuis.namaDepan);
   String bk = 'galeri';
   List<Uint8List> hal = [];
   Uint8List? pdf;

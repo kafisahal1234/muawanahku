@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'adegan.dart';
-import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart';
 import 'gi.dart';
@@ -89,7 +88,7 @@ void lukisKotak(Canvas c, KotakKomik p, Map<String, ui.Image> g, [int no = 0]) {
       u -= 2;
       a = tp();
     }
-    final w = max(150.0, a.width) + 48, h = a.height + 26, sx = letak[p.o[p.s] != null ? p.s : p.o[0] != null ? 0 : 1], x = (sx - w / 2).clamp(16.0, max(16.0, _lb - 16 - w)), uj = sx.clamp(x + 40, x + w - 40);
+    final w = max(150.0, a.width) + 48, h = a.height + 26, sx = letak[p.o[p.s] != null ? p.s : p.o[0] != null ? 0 : 1], x = (sx - w / 2).clamp(16.0, max<double>(16.0, _lb - 16 - w)), uj = sx.clamp(x + 40, x + w - 40);
     final balon = Path.combine(PathOperation.union, Path()..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 14, w, h), const Radius.circular(26))), Path()..addPolygon([Offset(uj - 17, 10 + h), Offset(uj + 4, 40 + h), Offset(uj + 15, 10 + h)], true));
     c
       ..drawPath(balon, Paint()..color = const Color(0xFFFFFFFF))

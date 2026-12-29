@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'adegan.dart';
-import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart';
 import 'gi.dart';
@@ -1299,7 +1298,7 @@ final Map<String, JenisGi> seniGi = {
     tanya: (q) => 'Belajar menggambar ${q.nm.toLowerCase()}',
     ucap: (_) => const ['Ikuti garisnya, satu per satu!'],
   ),
-  'kaligrafi': JenisGi<SoalPapan>((k, d, m, l) => [_papan(pena: giliranGi('kaligrafi$l', Gi.kaligrafi[l - 1], d, (x) => x.$1))], _Papan.new, tanya: (q) => q.pena!.$2, ucap: (_) => const ['Ikuti hurufnya pelan-pelan dengan pena.']),
+  'kaligrafi': JenisGi<SoalPapan>((k, d, m, l) => [_papan(pena: giliranGi<(String, String)>('kaligrafi$l', Gi.kaligrafi[l - 1], d, (x) => x.$1))], _Papan.new, tanya: (q) => q.pena!.$2, ucap: (_) => const ['Ikuti hurufnya pelan-pelan dengan pena.']),
   'komik': JenisGi<SoalKomik>(buatKomik, KomikGi.new, tanya: (q) => 'Bikin komik: ${q.jd}', ucap: (_) => const ['Ayo bikin komikmu sendiri!']),
   'cerita': JenisGi<SoalCerita>(buatCerita, CeritaGi.new, ucap: (_) => const ['Lihat gambarnya, lalu tulis ceritamu!']),
   'titik': JenisGi<SoalTitik>(

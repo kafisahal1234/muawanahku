@@ -10,7 +10,7 @@ import 'data_web.dart';
 import 'email_sandi.dart';
 import 'gaya.dart';
 import 'hp.dart';
-import 'infaq.dart' show LayarInfaq;
+import 'infaq_kabar.dart' show LayarInfaq;
 import 'kunci.dart';
 import 'kabar.dart';
 import 'layar_kabar.dart' show LayarAkunSembunyi;

@@ -46,6 +46,7 @@ flutter:
     - assets/gedung.webp
     - assets/harian.json
     - assets/qris-infaq.png
+    - assets/banner-infaq.webp
     - assets/lambang.webp
     - assets/poster/
   fonts:

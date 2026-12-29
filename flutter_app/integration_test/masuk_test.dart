@@ -350,6 +350,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       await geser(find.byKey(const Key('infaq')), 250);
       await t.tap(find.byKey(const Key('infaq')));
+      await tunggu(t, find.byKey(const Key('infaq-sekarang')));
+      await t.tap(find.byKey(const Key('infaq-sekarang')));
       await tunggu(t, find.byKey(const Key('infaq-nominal')));
       await gambar(t, '10-infaq');
       await t.enterText(find.byKey(const Key('infaq-nominal')), '50000');
@@ -371,6 +373,9 @@ void main() {
       await t.tap(find.byKey(const Key('infaq-kirim')));
       await tunggu(t, find.byKey(const Key('infaq-selesai')));
       await t.tap(find.byKey(const Key('infaq-selesai')));
+      await tunggu(t, find.byKey(const Key('infaq-pembuka')));
+      await gambar(t, '10c-infaq-pembuka');
+      Navigator.of(t.element(find.byKey(const Key('infaq-pembuka')))).pop();
       await tunggu(t, find.byKey(const Key('nama')));
     });
 
