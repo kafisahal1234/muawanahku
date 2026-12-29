@@ -510,7 +510,11 @@ class SampulKabar extends StatelessWidget {
 Future<List<String>> fotoRef(List<String> l) async {
   final o = <String>[];
   for (final f in l) {
-    final x = f.startsWith('ref:') ? (await Data.satu('publikFoto', f.substring(4)))?['foto'] : f;
+    Object? x = f;
+    if (f.startsWith('ref:')) {
+      final d = await Data.satu('publikFoto', f.substring(4));
+      x = d?['foto'];
+    }
     if (x is String && x.isNotEmpty) o.add(x);
   }
   return o;

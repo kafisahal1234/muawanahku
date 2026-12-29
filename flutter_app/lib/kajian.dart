@@ -248,6 +248,8 @@ String idYoutube(String u) {
 }
 
 abstract final class VideoIslami {
+  /// Video yang disembunyikan Admin tidak tampil di mana pun.
+  static bool disembunyikan(String i) => (Toko.i.dok('video', 'manual')?['sembunyi'] as List? ?? const []).contains(i);
   static List<Video> _l = const [];
   static Map<String, List<BagianSeri>> _seri = const {};
   static int _versi = -1;

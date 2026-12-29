@@ -14,6 +14,7 @@ import 'layar_tafsir.dart';
 import 'maktabah.dart';
 import 'quran.dart' show WarnaQuran;
 import 'tema.dart';
+import 'terkait.dart';
 
 const catatanKitab = 'Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun dengan bantuan AI, perlu dicek kembali. Bila ragu dalam amalan, tanyakan guru.';
 
@@ -581,6 +582,7 @@ class LayarInfoKitab extends StatelessWidget {
               _label('Terhubung dengan', w),
               _wadah(w, [for (final (j, ket, fn) in kait) ListTile(title: Text(j, style: TextStyle(fontWeight: FontWeight.w600, color: w.tinta)), subtitle: ket.isEmpty ? null : Text(ket, style: TextStyle(color: w.redup)), trailing: Icon(Icons.chevron_right, color: w.redup), onTap: fn)]),
             ],
+            Terkait(id: 'kitab:$k', maks: 6),
             if (lain.isNotEmpty) ...[
               _label('Kitab lain di bidang ${f.judul}', w),
               SizedBox(height: 150 + MediaQuery.textScalerOf(context).scale(52), child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: lain.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(lain[i], w: w))),

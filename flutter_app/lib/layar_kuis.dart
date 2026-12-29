@@ -15,6 +15,7 @@ import 'harian.dart' show putaranKuis;
 import 'kabar.dart';
 import 'kebun.dart';
 import 'kuis.dart';
+import 'layar_belajar.dart' show TabBelajar;
 import 'layar_baca_kitab.dart';
 import 'layar_baca_quran.dart';
 import 'layar_dzikir.dart';
@@ -133,7 +134,7 @@ class _LayarKuisState extends State<LayarKuis> {
 
   Widget _layar(BuildContext context) {
     final sudah = MainKuis.sudahPilih, mode = MainKuis.mode, balita = mode == 'balita', w = waktuLangit(Data.sekarang()), warna = teksLangit(w);
-    final bagian = [('beranda', 'Beranda', Icons.park_outlined, Icons.park), if (!balita) ('tugas', 'Tantangan', Icons.emoji_events_outlined, Icons.emoji_events), ('juara', 'Juara', Icons.leaderboard_outlined, Icons.leaderboard)];
+    final bagian = [('beranda', 'Beranda', Icons.park_outlined, Icons.park), if (!balita) ('belajar', 'Belajar', Icons.menu_book_outlined, Icons.menu_book), if (!balita) ('tugas', 'Tantangan', Icons.emoji_events_outlined, Icons.emoji_events), ('juara', 'Juara', Icons.leaderboard_outlined, Icons.leaderboard)];
     if (!bagian.any((b) => b.$1 == tab)) tab = 'beranda';
     return SuasanaKuis(
       lagu: 'rumah',
@@ -159,7 +160,7 @@ class _LayarKuisState extends State<LayarKuis> {
                 duration: gerak(context, 220),
                 child: KeyedSubtree(
                   key: ValueKey('$tab$mode$sudah${MainKuis.idPemain}'),
-                  child: !sudah ? const _PilihAwal() : switch (tab) { 'tugas' => const _TabTugas(), 'juara' => TabJuara(main: () => _ke('beranda')), _ => const _TabBeranda() },
+                  child: !sudah ? const _PilihAwal() : switch (tab) { 'belajar' => const TabBelajar(), 'tugas' => const _TabTugas(), 'juara' => TabJuara(main: () => _ke('beranda')), _ => const _TabBeranda() },
                 ),
               ),
             ),

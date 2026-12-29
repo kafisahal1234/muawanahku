@@ -18,6 +18,7 @@ import 'petualang.dart';
 import 'quran.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
+import 'terkait.dart';
 import 'tulis_huruf.dart';
 
 const pengingatSingkat = 'Bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham.';
@@ -1243,6 +1244,7 @@ class _Hasil extends StatelessWidget {
           TextButton(onPressed: () => SharePlus.instance.share(ShareParams(text: 'Aku baru menyelesaikan "${m.n}" di Games Islami MuawanahQu. Coba kamu juga: https://login.muawanahqu.com')), style: gaya, child: const Text('Ajak teman mencoba')),
           TextButton(key: const Key('langkah-ulang'), onPressed: ulang, style: gaya, child: const Text('Ulangi')),
           const BarisJuaraKuis(),
+          if (m.tk.isNotEmpty) Terkait(id: m.tk, maks: 2),
           if (!m.umum && m.s.isNotEmpty) ...[
             const Padding(padding: EdgeInsets.fromLTRB(2, 22, 2, 10), child: Text('Pelajari dari sumbernya', style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800))),
             for (final x in m.s)
