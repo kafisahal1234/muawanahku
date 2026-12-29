@@ -345,21 +345,28 @@ class Data {
     return '${h['nama'] ?? 'Halaqah'}';
   }
 
-  /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah.
-  static Future<Halaqah?> muatHalaqah(String idGuru) async {
+  /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah. [halaqah] = halaqah ustadz yang sedang
+  /// digantikan; [sid] = santri yang diisi, dipakai bila ia tidak ada di halaqah guru ini.
+  static Future<Halaqah?> muatHalaqah(String idGuru, {String? halaqah, String? sid}) async {
     final edit = await _koleksi(_db.collection('mk_halaqahEdit'));
     final semua = gabungMaster(halaqahBawaan, edit);
-    final h = semua.where((x) => x['guru'] == idGuru).firstOrNull;
+    var h = semua.where((x) => halaqah != null ? x['id'] == halaqah : x['guru'] == idGuru).firstOrNull;
+    if (h == null && sid == null) return null;
+    final asrama = gabungMaster(asramaBawaan, await _koleksi(_db.collection('mk_asramaEdit'))), daftar = await _koleksi(_db.collection('mk_santriEdit'));
+    var santri = h == null ? <Santri>[] : santriHalaqah(h['id'] as String, daftar, semua, asrama);
+    if (sid != null && !santri.any((s) => s.id == sid)) {
+      h = semua.where((x) => santriHalaqah('${x['id']}', daftar, semua, asrama).any((s) => s.id == sid)).firstOrNull;
+      if (h == null) return null;
+      santri = santriHalaqah('${h['id']}', daftar, semua, asrama);
+    }
     if (h == null) return null;
-    final asrama = gabungMaster(asramaBawaan, await _koleksi(_db.collection('mk_asramaEdit')));
-    final santri = santriHalaqah(h['id'] as String, await _koleksi(_db.collection('mk_santriEdit')), semua, asrama);
     final tgl = sekarang();
     final kalender = await _koleksi(_db.collection('mk_kalender'));
     final izin = await _koleksi(_db.collection('mk_izin').where('status', isEqualTo: 'aktif'));
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,
-      nama: await _namaHalaqah(h, idGuru),
+      nama: await _namaHalaqah(h, '${h['guru'] ?? idGuru}'),
       idGuru: idGuru,
       tanggal: tgl,
       santri: santri,
@@ -381,8 +388,8 @@ class Data {
   }
 
   /// Halaqah beserta data tahfidz santrinya.
-  static Future<Tahfidz?> muatTahfidz(String idGuru) async {
-    final h = await muatHalaqah(idGuru);
+  static Future<Tahfidz?> muatTahfidz(String idGuru, {String? halaqah, String? sid}) async {
+    final h = await muatHalaqah(idGuru, halaqah: halaqah, sid: sid);
     if (h == null) return null;
     final ids = [for (final s in h.santri) s.id];
     final setoran = {for (final e in (await _milikSantri('mk_setoran', ids)).entries) e.key: {...e.value, 'id': e.key}};

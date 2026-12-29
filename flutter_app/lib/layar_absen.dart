@@ -22,8 +22,9 @@ String _jam(int? ms) {
 }
 
 class LayarTahfidz extends StatefulWidget {
-  const LayarTahfidz({super.key, required this.idGuru, required this.namaGuru});
+  const LayarTahfidz({super.key, required this.idGuru, required this.namaGuru, this.halaqah});
   final String idGuru, namaGuru;
+  final String? halaqah; // halaqah ustadz yang sedang digantikan
 
   @override
   State<LayarTahfidz> createState() => _LayarTahfidzState();
@@ -44,7 +45,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 
   Future<void> _muat() async {
     try {
-      data = await Data.muatTahfidz(widget.idGuru);
+      data = await Data.muatTahfidz(widget.idGuru, halaqah: widget.halaqah);
       h = data?.halaqah;
       final x = h;
       if (x != null) {
@@ -98,10 +99,10 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
         ketuk: () {
           final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil', "Tasmi'": 'tasmi'}[m.$1];
           _buka(jenis != null
-              ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru)
+              ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah)
               : switch (m.$1) {
-                  'Absen Halaqah' => LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru),
-                  "Tahsin (Iqro')" => const LayarTahsin(),
+                  'Absen Halaqah' => LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah),
+                  "Tahsin (Iqro')" => LayarTahsin(halaqah: widget.halaqah),
                   'Nilai Mid/Smt' => LayarUjianTahfidz(halaqah: h?.id ?? ''),
                   'Rekap Halaqah' => LayarRekapTahfidz(halaqah: h?.id),
                   _ => const LayarIzinGuru(),
@@ -163,8 +164,9 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 }
 
 class LayarAbsen extends StatefulWidget {
-  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru, this.sesiAwal});
+  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru, this.sesiAwal, this.halaqah});
   final String idGuru, namaGuru;
+  final String? halaqah; // halaqah ustadz yang sedang digantikan
   final String? sesiAwal; // dibuka dari "Tugas hari ini"
 
   @override
@@ -191,7 +193,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
       galat = '';
     });
     try {
-      h = await Data.muatHalaqah(widget.idGuru);
+      h = await Data.muatHalaqah(widget.idGuru, halaqah: widget.halaqah);
       final x = h;
       if (x != null && x.sesi.isNotEmpty) {
         terisi.clear();
@@ -408,7 +410,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
         Kepala(
           judul: 'Absen Halaqah',
           bantuan: 'absenHalaqah',
-          sub: '${widget.namaGuru} · ${tglRingkas(x?.tanggal ?? Data.sekarang())}',
+          sub: '${widget.halaqah == null ? widget.namaGuru : x?.nama ?? ''} · ${tglRingkas(x?.tanggal ?? Data.sekarang())}',
           bawah: x != null && x.sesi.length > 1 ? _pilihSesi(x.sesi) : null,
         ),
         Expanded(
@@ -418,7 +420,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
                   if (galat.isNotEmpty)
                     pesan(galat, ulang: true)
                   else if (x == null)
-                    pesan('Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, isi lewat web.')
+                    pesan('Akun ini belum memegang halaqah. Kalau Anda menggantikan ustadz lain, tugasnya ada di Beranda pada Tugas hari ini.')
                   else if (x.sesi.isEmpty)
                     pesan(x.alasanLibur)
                   else if (tersimpan != null)

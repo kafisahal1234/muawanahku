@@ -10,7 +10,7 @@ import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'unduh.dart';
 
-const kolTahsin = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'tahsin', 'tahsinAwal'];
+const kolTahsin = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'tahsin', 'tahsinAwal', 'izinGuru'];
 const nilaiTahsin = {'L': 'Lancar', 'KL': 'Kurang lancar', 'U': 'Ulang'};
 
 bool _peran(List<String> p) => Data.aktif!.peran.any(p.contains);
@@ -145,7 +145,7 @@ class LayarTahsin extends StatelessWidget {
         if (lb != null) return [Keadaan('Libur: ${L.namaLibur(tgl, lb)}. Tahsin dibuka lagi setelah libur selesai.', ikon: Icons.beach_access_outlined)];
         final d = data(), kunci = [for (final x in d) if (!x.$2.quran && x.$2.siapUjian) x];
         final belum = [for (final x in d) if (x.$3 == null && !kunci.contains(x)) x], sudah = [for (final x in d) if (x.$3 != null && !kunci.contains(x)) x];
-        final bisa = halaqah == null || h['guru'] == Data.aktif!.id || _bolehSemua;
+        final bisa = halaqah == null || h['guru'] == Data.aktif!.id || _bolehSemua || L.menggantikan('${h['guru']}');
         Widget baris((Dok, Tahsin, Dok?) x) {
           final (s, t, r) = x;
           return BarisDaftar(

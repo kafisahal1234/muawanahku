@@ -885,6 +885,9 @@ abstract final class L {
       })['$sid'] ?? const [], today());
 
   // ---------------- mutaba'ah ----------------
+  /// Akun ini ditunjuk menggantikan ustadz [guru] hari ini (digantikan di src/logic.js).
+  static bool menggantikan(String guru) => all('izinGuru').any((i) => i['guru'] == guru && i['pengganti'] == Data.aktif?.id && i['guru'] != i['pengganti'] && i['tanggal'] == today());
+
   static bool asramaTidakDinilai(Dok a, String t) => mutTidakDinilai(a, t, _t['mutLibur'], all('izinGuru')) != null;
   static String? alasanTidakDinilai(Dok s, String t) {
     final a = asrama(s['asrama']);

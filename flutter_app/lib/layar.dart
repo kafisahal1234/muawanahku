@@ -290,6 +290,15 @@ class _LayarUtamaState extends State<LayarUtama> {
       _absenCepat(t.tujuan.substring(6), sudah: t.ok);
     } else if (t.tujuan == 'ziyadah' || t.tujuan == 'tasmi') {
       _pergi(DaftarSetor(jenis: t.tujuan, idGuru: p.id, namaGuru: p.nama));
+    } else if (t.tujuan.startsWith('ganti')) {
+      // tugas ustadz lain yang digantikan hari ini: dibuka langsung ke halaqah atau kelasnya
+      final x = t.tujuan.split(':'), hari = ymd(Data.sekarang());
+      _pergi(switch (x[0]) {
+        'gantiabsen' => LayarAbsen(idGuru: p.id, namaGuru: p.nama, halaqah: x[1], sesiAwal: x[2]),
+        'gantihalaqah' => LayarTahfidz(idGuru: p.id, namaGuru: p.nama, halaqah: x[1]),
+        'gantijurnal' => LayarJurnal(mapel: x[3], jid: x[1], kelas: x[2], tanggal: hari),
+        _ => LayarAbsenKelas(mapel: x[3], jid: x[1], kelas: x[2], tanggal: hari),
+      });
     } else if (t.tujuan == 'Mutaba\'ah') {
       _pergi(const LayarMutabaah());
     } else if (t.tujuan == 'Absen kelas' && p.ajar.isNotEmpty) {
