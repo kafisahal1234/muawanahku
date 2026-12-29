@@ -8196,4 +8196,10 @@ export const KAMUS2 = {
 "Wali santri atau ustadz?": ["Parent or teacher?", "ولي أمر أم أستاذ؟"],
 "Akun Anda": ["Your account", "حسابك"],
 "Pengaturan untuk HP ini": ["Settings for this device", "إعدادات هذا الجهاز"],
+"Tanya dengan suara": ["Ask by voice", "اسأل بصوتك"],
+"Soal lainnya": ["More questions", "أسئلة أخرى"],
+"Tanyakan": ["Ask", "اسأل"],
+"Ubah tulisannya": ["Edit the text", "عدّل النص"],
+"Ketik saja": ["Type instead", "اكتب بدلا من ذلك"],
+"Pelajari lebih jauh": ["Learn more", "تعلّم المزيد"],
 };
