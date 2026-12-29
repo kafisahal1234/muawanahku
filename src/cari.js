@@ -64,7 +64,7 @@ function kelompok(q, dz) {
   const menu = m ? menuBeranda(m).semua.map(t => ({ ...t })) : wali ? PINTAS_WALI().map(([icon, label, color, go]) => ({ icon, label, color, go })) : MENU_TAMU().flatMap(x => x[1]).map(([icon, label, ke, p]) => ({ icon, label, color: "teal", go: lgk(ke, p) }));
   const cocokMenu = menu.filter(t => punya(t.label, kata)).map(t => ({ t: t.label, s: "Menu", go: t.go, ik: t }));
   const hal = HALAMAN().filter(([j, a, , , siapa]) => punya(j + " " + a, kata) && (typeof siapa === "function" ? siapa(m) : siapa === "wali" ? wali : siapa === "akun" ? !tamu : !tamu || !TAMU_TANPA.has(j)) && !cocokMenu.some(x => rapi(x.t) === rapi(j)))
-    .sort((a, b) => punya(b[0], kata) - punya(a[0], kata)).map(([t, , s, go]) => ({ t, s, go, ic: "right" }));
+    .sort((a, b) => punya(b[0], kata) - punya(a[0], kata)).map(([t, , s, go]) => ({ t, s: tamu && s === "Akun" ? "Pengaturan" : s, go, ic: "right" }));
   add("menu", "Menu", [...cocokMenu, ...hal]);
   if (m) {
     add("santri", "Santri", L.santriList().filter(s => punya(`${s.nama} ${s.panggilan || ""} ${s.nis || ""}`, kata)).sort((a, b) => a.nama.localeCompare(b.nama)).map(s => ({ t: s.nama, s: `Kelas ${s.kelas}, ${L.asramaAman(s.asrama).nama}`, foto: fotoSantri(s.id) || "", kn: L.fmtJumlah(L.hafalan(s)).replace(" (khatam)", ""), go: lgk("profilAkun", { jenis: "santri", id: s.id }) })));

@@ -9,7 +9,7 @@
 // dari kabarItems() yang sama dengan akun lain. Pengingat ibadah (Al-Kahfi, dzikir) dihitung sendiri di HP tamu.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { menuBeranda, UbinMenu, TombolAtur } from "./s_home.js";
-import { html, nav, useApp, Icon, Sheet, Seg, SubHeader, Kerangka, Tunda } from "./ui.js";
+import { html, nav, useApp, Icon, Sheet, SubHeader, Kerangka, Tunda } from "./ui.js";
 import { S, segarkanTampilan, toast } from "./store.js";
 import * as L from "./logic.js";
 import { FotoAv } from "./common.js";
@@ -20,13 +20,13 @@ import { MASALAH } from "./fiqih_peta.js";
 import { BarisSoal } from "./tanya_bagian.js";
 import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
-import { bacaLokasi, statusSholat, Mundur, KartuSholat } from "./s_sholat.js";
+import { bacaLokasi, statusSholat, Mundur, KartuSholat, simpanLokasi, namaPendek, LokasiSheet, adzanAktif, setAdzan } from "./s_sholat.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
 import { infaqTampil, KartuInfaq } from "./infaq.js";
-import { dariToko, posterDiAtas } from "./dalam_android.js";
+import { dariToko, posterDiAtas, TAUTAN_ADZAN } from "./dalam_android.js";
 import { tampilIsi, LaporSheet } from "./lapor_isi.js";
 import { AjakNilai } from "./ulasan.js";
 import { KajianTamu } from "./video.js";
@@ -35,8 +35,7 @@ import { aturDaftarTab } from "./geser_tab.js";
 import { PosterGeser, salinanSlide, ID_SLIDE, SITUS, bagianPondok, tautanPsb, FotoGedung } from "./poster_tamu.js";
 import { PSB, psbTayang, DaftarGelombang, PosterUtuh } from "./psb_tamu.js";
 import { Quran } from "./quran.js";
-import { googleAda } from "./google_akun.js";
-import { AjakSimpan, DataTamu, identitasTamu } from "./tamu_id.js";
+import { AjakSimpan, ProfilTamu } from "./tamu_id.js";
 
 export const TAMU = { kind: "tamu", id: "tamu" };
 export const tamu = () => !!nav.user && nav.user.kind === "tamu";
@@ -259,8 +258,8 @@ export function TamuBeranda() {
   useApp();
   return html`<div class="tm tmu"><${KepalaTamu} />
     <div class="wrap tm-isi">
-      <button type="button" class="tmu-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${20} w=${2.2} /><span>Cari surah, doa, kitab, atau pertanyaan</span></button>
       <section class="tm-menu"><header class="tm-j"><h2>Menu</h2><${TombolAtur} /></header><div class="tm-ubin"><${UbinMenu} m=${menuBeranda(null)} /></div></section>
+      <button type="button" class="tmu-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${20} w=${2.2} /><span>Cari surah, doa, kitab, atau pertanyaan</span></button>
       <${KartuInfaq} /><${AjakSimpan} /><${AjakPasangTamu} />
       <div class="tmu-hari"><${KartuHariIni} /></div>
       <${SeringDitanya} />
@@ -286,29 +285,52 @@ export function InfoPondok() {
         <dl><div><dt>Pondok 29</dt><dd>Kelas 7 dan 8</dd></div><div><dt>Pondok 21</dt><dd>Kelas 9</dd></div><div><dt>Target hafalan</dt><dd>2 juz tiap semester</dd></div></dl></section>
       <section class="tm-b" id="tm-psb"><${Judul} t=${"Penerimaan santri baru" + (psbTayang() ? " " + PSB.tahun : "")} /><div class="tmp-l tmp-akun">${psbTayang() ? html`<${DaftarGelombang} /><${PosterUtuh} />` : null}<p>Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.</p>
         <a class="btn primary full" href=${tautanPsb()} target="_blank" rel="noopener">Buka website pendaftaran</a></div></section>
-      <section class="tm-b"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
+      <section class="tm-b" id="tm-sosmed"><${Judul} t="Ikuti pondok" /><div class="tmp-l">${SOSMED.map(([j, t, h, u]) => html`<a class="tm-tautan" href=${u} target="_blank" rel="noopener"><span class=${"tm-tautan-ic m-" + j}><${IkonMerek} j=${j} /></span><span><b>${t}</b><small>${h}</small></span><${Icon} n="right" s=${18} /></a>`)}</div></section>
     </div></div>`;
 }
-// tab Akun: hanya pengaturan milik tamu (nama, akun Google, tampilan, aplikasi)
-export function AkunTamu() {
-  useApp(); const [, ulang] = useState(0), segar = () => ulang(x => x + 1);
-  return html`<div class="tm tmu tmu-tab"><${KepalaTab} t="Akun" ket="Pengaturan untuk HP ini" />
-    <div class="wrap tm-isi tmp-isi">
-      ${identitasTamu() || googleAda() ? html`<section class="tm-b"><${Judul} t="Akun Anda" /><${DataTamu} />${googleAda() ? html`<p class="tmu-ket">Akun Google tidak wajib. Gunanya supaya nama dan kemajuan Anda tetap ada saat ganti HP.</p>` : null}</section>` : null}
-      <section class="tm-b"><${Judul} t="Tampilan" /><div class="tmp-l tmp-atur">
-        <div><b>Warna layar</b><${Seg} items=${[["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti HP"]]} value=${temaSaatIni()} onChange=${v => { setTema(v); segar(); }} /></div>
-        <div><b>Ukuran huruf</b><${Seg} items=${UKURAN.map(x => [x[0], x[1]])} value=${ukuranSaatIni()} onChange=${v => { setUkuran(v); segar(); }} /></div></div></section>
-      <section class="tm-b"><${Judul} t="Aplikasi MuawanahQu" /><div class="tmp-l">
-        ${dariToko() ? null : html`<button type="button" class="tm-tautan" onClick=${() => nav.go("pasangAplikasi")}><span class="tm-tautan-ic m-ps"><${Icon} n="download" s=${20} w=${2.2} /></span><span><b>Pasang aplikasi</b><small>${perluPasang() ? "Gratis, buka sekali ketuk dari layar HP" : "Sudah terpasang di HP ini"}</small></span><${Icon} n="right" s=${18} /></button>`}
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("ulasan")}><span class="tm-tautan-ic m-ul"><${Icon} n="star" s=${20} w=${2.2} /></span><span><b>Beri penilaian</b><small>Bintang 1 sampai 5 dan ulasan</small></span><${Icon} n="right" s=${18} /></button>
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("privasi")}><span class="tm-tautan-ic m-ul"><${Icon} n="shield" s=${20} w=${2.2} /></span><span><b>Kebijakan Privasi</b><small>Data yang disimpan dan cara menghapusnya</small></span><${Icon} n="right" s=${18} /></button>
-        <button type="button" class="tm-tautan" onClick=${() => nav.go("tentang")}><span class="tm-tautan-ic m-ps"><${Icon} n="info" s=${20} w=${2.2} /></span><span><b>Tentang MuawanahQu</b><small>Versi ${VERSI}</small></span><${Icon} n="right" s=${18} /></button></div></section>
-    </div></div>`;
+// tab Pengaturan (kunci tab tetap "akun"): hanya pengaturan milik tamu, tiap baris sudah berfungsi
+const bagikanAplikasi = async () => {
+  const url = "https://login.muawanahqu.com", text = "MuawanahQu: Al-Qur'an, dzikir, jadwal sholat, kitab, dan Games Islami dalam satu aplikasi.";
+  try { if (navigator.share) { await navigator.share({ title: "MuawanahQu", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Alamat aplikasi disalin"); } catch (e) { toast("Alamatnya: login.muawanahqu.com"); }
+};
+const BarisAtur = ({ ic, t, nilai, onClick, href }) => { const isi = html`<${Icon} n=${ic} s=${22} w=${1.9} /><span>${t}</span>${nilai ? html`<em>${nilai}</em>` : null}<${Icon} n="right" s=${18} />`;
+  return href ? html`<a class="tmu-br" href=${href}>${isi}</a>` : html`<button type="button" class="tmu-br" onClick=${onClick}>${isi}</button>`; };
+const TEMA = [["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti HP"]];
+export function PengaturanTamu() {
+  useApp(); const [lembar, setLembar] = useState(""), [, ulang] = useState(0), segar = () => ulang(x => x + 1), tutup = () => setLembar("");
+  const lok = bacaLokasi(), adzan = adzanAktif(), nama = (l, k) => (l.find(x => x[0] === k) || l[0])[1];
+  const pilihan = (l, kini, atur) => html`<div class="tmu-pl" role="radiogroup">${l.map(([k, t]) => html`<button type="button" role="radio" aria-checked=${kini === k} onClick=${() => { atur(k); segar(); }}><span>${t}</span>${kini === k ? html`<${Icon} n="check" s=${20} w=${2.6} />` : null}</button>`)}</div>`;
+  return html`<div class="tm tmu tmu-tab"><${KepalaTab} t="Pengaturan" />
+    <div class="wrap tm-isi tmu-at">
+      <${ProfilTamu} />
+      <section><h2>Umum</h2>
+        <${BarisAtur} ic="moon" t="Tampilan" nilai=${nama(TEMA, temaSaatIni())} onClick=${() => setLembar("tema")} />
+        <${BarisAtur} ic="alignL" t="Ukuran huruf" nilai=${nama(UKURAN, ukuranSaatIni())} onClick=${() => setLembar("huruf")} />
+        <${BarisAtur} ic="grid" t="Susunan menu Beranda" onClick=${() => nav.go("semuaMenu", { atur: true })} />
+        <${BarisAtur} ic="bookmark" t="Ayat yang disimpan" onClick=${() => nav.go("quranSimpan")} /></section>
+      <section><h2>Ibadah</h2>
+        <${BarisAtur} ic="bookopen" t="Al-Qur'an" onClick=${() => nav.go("quranAtur")} />
+        <${BarisAtur} ic="pin" t="Lokasi waktu sholat" nilai=${namaPendek(lok).split(",")[0]} onClick=${() => setLembar("lokasi")} />
+        ${dariToko() ? html`<${BarisAtur} ic="bell" t="Atur adzan" href=${TAUTAN_ADZAN} />`
+      : html`<label class="tmu-br tmu-sk"><${Icon} n="bell" s=${22} w=${1.9} /><span>Pengingat waktu sholat<small>Berbunyi saat aplikasi terbuka</small></span><input type="checkbox" role="switch" checked=${adzan} onChange=${e => { setAdzan(e.target.checked); segar(); }} /></label>`}</section>
+      <section><header><h2>Tentang aplikasi</h2><small>Versi ${VERSI.replace(/^v/, "")}</small></header>
+        ${perluPasang() && !dariToko() ? html`<${BarisAtur} ic="download" t="Pasang aplikasi" onClick=${() => nav.go("pasangAplikasi")} />` : null}
+        <${BarisAtur} ic="share" t="Bagikan aplikasi" onClick=${bagikanAplikasi} />
+        <${BarisAtur} ic="star" t="Beri penilaian dan masukan" onClick=${() => nav.go("ulasan")} />
+        <${BarisAtur} ic="globe" t="Ikuti media sosial pondok" onClick=${() => { bagianPondok.ke = "sosmed"; nav.setTab("info"); }} />
+        <${BarisAtur} ic="shield" t="Kebijakan Privasi" onClick=${() => nav.go("privasi")} />
+        <${BarisAtur} ic="info" t="Tentang MuawanahQu" onClick=${() => nav.go("tentang")} /></section>
+    </div>
+    <${Sheet} open=${lembar === "tema"} title="Tampilan" onClose=${tutup}>${pilihan(TEMA, temaSaatIni(), setTema)}</${Sheet}>
+    <${Sheet} open=${lembar === "huruf"} title="Ukuran huruf" onClose=${tutup}>${pilihan(UKURAN, ukuranSaatIni(), setUkuran)}</${Sheet}>
+    <${LokasiSheet} open=${lembar === "lokasi"} onClose=${tutup} lokasi=${lok} onPilih=${l => { simpanLokasi(l); segar(); }} />
+  </div>`;
 }
 
 // ---------------- navigasi tamu: tab bawah (HP/tablet) & panel samping (laptop) ----------------
-// v23.1: Beranda, Al-Qur'an, Kabar (tengah), Pondok, Akun. Masuk akun pondok lewat tab Pondok.
-const TAB_TAMU = [["home", "Beranda", "home"], ["quran", "Al-Qur'an", "buka"], ["kabarTab", "Kabar", "kabar"], ["info", "Pondok", "globe"], ["akun", "Akun", "user"]];
+// v23.1: Beranda, Al-Qur'an, Kabar (tengah), Pondok, Pengaturan. Masuk akun pondok lewat tab Pondok.
+const TAB_TAMU = [["home", "Beranda", "home"], ["quran", "Al-Qur'an", "buka"], ["kabarTab", "Kabar", "kabar"], ["info", "Pondok", "globe"], ["akun", "Pengaturan", "settings"]];
 export function TamuNav() {
   aturDaftarTab(TAB_TAMU.map(x => x[0]));
   return html`<nav class="bnav bnav-wa tm-nav" aria-label="Navigasi">${TAB_TAMU.map(([k, lab, ic]) => html`<button type="button" class=${nav.tab === k ? "on" : ""} aria-current=${nav.tab === k ? "page" : null} onClick=${() => nav.setTab(k)}><i><${Icon} n=${ic} s=${23} w=${2} /></i><em>${lab}</em></button>`)}</nav>`;
@@ -322,7 +344,7 @@ export function SisiTamu() {
     ${MENU().map(([j, l]) => [j, l.filter(x => x[2] !== "quran")]).map(([j, l]) => html`<div class="side-menu" key=${j}><small class="side-judul">${j}</small>${l.map(([ic, t, ke, p]) => html`<button type="button" class=${dasar === ke ? "on" : ""} onClick=${() => { if (!(nav.top && nav.top.screen === ke)) nav.go(ke, p || {}); }}><span class="side-ic" style=${`background:${WARNA[warnaMenu(ic)][2]}`}><${Ikon} n=${ic} warna=${warnaMenu(ic)} s=${20} /></span><span class="side-lb">${t}</span></button>`)}</div>`)}
     <small class="side-foot">MuawanahQu ${VERSI}</small></aside>`;
 }
-export const TAMU_TABS = { home: TamuBeranda, quran: Quran, kabarTab: KabarTamuTab, info: InfoPondok, akun: AkunTamu };
+export const TAMU_TABS = { home: TamuBeranda, quran: Quran, kabarTab: KabarTamuTab, info: InfoPondok, akun: PengaturanTamu };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
 export const LAYAR_TAMU = new Set(["infaq", "masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "tajwidPeta", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
