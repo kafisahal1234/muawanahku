@@ -27,3 +27,33 @@ jobs:
           cd /tmp/g && git init -q -b gambar && git add -A && git -c user.name=uji -c user.email=uji@example.invalid commit -qm "gambar uji sementara"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gambar:refs/heads/claude/infaq-gambar
       - run: grep -qE "^SALAH 0" a.txt && grep -qE "^SALAH 0" b.txt
+  luas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: goyang, c: "python3 test/goyang_layar.py", h: "GOYANG 0\\b" }
+          - { n: jelajah, c: "python3 test/jelajah.py", h: "MASALAH 0\\b" }
+          - { n: tamu, c: "python3 test/tamu_layar.py", h: "SALAH 0\\b" }
+          - { n: menu, c: "python3 test/menu_beranda.py", h: "SALAH 0\\b" }
+          - { n: akun, c: "python3 test/akun_layar.py", h: "MASALAH 0\\b" }
+          - { n: pc, c: "python3 test/pc_layar.py", h: "SALAH 0\\b" }
+          - { n: wali, c: "python3 test/wali_layar.py", h: "errs \\[\\]" }
+    name: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Uji
+        env: { TZ: Asia/Jakarta, PYTHONPATH: test/pwseed, PERINTAH: "${{ matrix.c }}", HARUS: "${{ matrix.h }}" }
+        run: |
+          python3 -m http.server 8765 -d dist >/dev/null 2>&1 & sleep 1
+          $PERINTAH 2>&1 | tee hasil.txt | tail -60
+          grep -qE "$HARUS" hasil.txt
