@@ -19,7 +19,7 @@ async def jalan(b, nm, w, h, tema, u):
     muat = lambda: pg.evaluate("document.documentElement.scrollWidth <= innerWidth")
     top = lambda: pg.evaluate("window.__nav.top && window.__nav.top.screen")
     await go("tajwid", {"tab": "iqra"}); await pg.locator(".eb-rak").wait_for(timeout=15000); cek(nm + " rak iqra", await pg.locator(".eb-rak button").count() == 2); await foto("iqra")
-    await go("tajwid", {"tab": "jalur"}); await pg.locator(".tj-pel .tq-chip button:text-is('Buku')").click(); await pg.wait_for_timeout(300); cek(nm + " rak tajwid", await pg.locator(".eb-rak button").count() == 3); await foto("tajwid")
+    await go("tajwid", {"tab": "buku"}); await pg.locator(".tj-pel .tq-chip button:text-is('Buku')").click(); await pg.wait_for_timeout(300); cek(nm + " rak tajwid", await pg.locator(".eb-rak button").count() == 3); await foto("tajwid")
     for k, n in BUKU.items():
         await go("ebook", {"k": k}); await pg.locator(".kb-f").first.wait_for(timeout=15000); cek(f"{nm} {k} daftar isi", await pg.locator(".kb-f").count() == n); cek(f"{nm} {k} meluber", await muat())
         if k in ("dasar", "konsep"): await foto(k)
