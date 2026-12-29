@@ -241,6 +241,17 @@ class WarnaQuran {
   static const terang = WarnaQuran._(false, Color(0xFFFFFDF6), Color(0xFFFFFDF6), Color(0xFF1C1A14), Color(0xFF5E6B65), Color(0xFFE6E9E4), Color(0xFFF2F5F3), Color(0xFF8A5A12), Color(0x33C9A35C));
   static const malam = WarnaQuran._(true, Color(0xFF161616), Color(0xFF0B0B0B), Color(0xFFEDEDED), Color(0xFFA9B3AD), Color(0xFF333333), Color(0xFF2A2A2A), Color(0xFFF2C46B), Color(0x22F2C46B));
 
+  // layar belajar di web: Fiqih, Kitab, Tajwid (.tja) serta Dzikir (.dz); `isi` di sini = kartu putih bergaris
+  static const belajar = WarnaQuran._(false, Color(0xFFF3F6F4), Color(0xFFF3F6F4), Color(0xFF0E1A13), Color(0xFF5B6A63), Color(0xFFDDE5E1), Color(0xFFFFFFFF), Color(0xFF8A5A12), Color(0x33C9A35C));
+  static const belajarMalam = WarnaQuran._(true, Color(0xFF0E1712), Color(0xFF0E1712), Color(0xFFE3EDE7), Color(0xFFA3B4AB), Color(0xFF2A3732), Color(0xFF18201D), Color(0xFFF2C46B), Color(0x22F2C46B));
+  static const dzikir = WarnaQuran._(false, Color(0xFFF4F6F5), Color(0xFFF4F6F5), Color(0xFF16201B), Color(0xFF66736C), Color(0xFFE1E7E4), Color(0xFFFFFFFF), Color(0xFF8A5A12), Color(0x33C9A35C));
+  static const dzikirMalam = WarnaQuran._(true, Color(0xFF1C1C1E), Color(0xFF000000), Color(0xFFEDEDED), Color(0xFFA9B3AD), Color(0xFF333333), Color(0xFF1E1E1E), Color(0xFFF2C46B), Color(0x22F2C46B));
+
+  /// Hijau tombol dan tautan layar belajar.
+  static const hijau = Color(0xFF0F6B4A);
+  Color get tautan => gelap ? const Color(0xFF7FD3AE) : hijau;
+  Color get arab => gelap ? const Color(0xFFF0928C) : const Color(0xFFA3262A); // huruf Arab penanda
+
   static WarnaQuran kini(BuildContext context) => dari(context, AturQuran.tema);
   static WarnaQuran dari(BuildContext context, String? tema) => switch (tema) {
         'gelap' => malam,

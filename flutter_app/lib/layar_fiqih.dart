@@ -9,11 +9,14 @@ import 'bagian.dart';
 import 'data.dart' show Data;
 import 'fiqih.dart';
 import 'layar_baca_kitab.dart';
+import 'layar_belajar_kitab.dart' show AjakBelajar;
 import 'layar_cetak.dart';
 import 'layar_kitab.dart';
 import 'layar_pdf.dart' show RakBukuPdf;
+import 'layar_quran.dart' show TabMengambang;
 import 'maktabah.dart';
 import 'material.dart';
+import 'gambar_tajwid.dart' show gayaArab;
 import 'quran.dart' show WarnaQuran;
 import 'suara_tanya.dart';
 import 'tanya.dart';
@@ -27,18 +30,18 @@ const pengingatTanpaKitab =
 void bukaSoal(BuildContext context, SoalFiqih s) => buka(context, LayarSoalFiqih(id: s.id));
 
 Widget labelFiqih(String t, WarnaQuran w, {String sub = ''}) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 9),
+      padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: w.tinta)),
+        Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: w.tinta)),
         if (sub.isNotEmpty) Text(sub, style: TextStyle(fontSize: 13, height: 1.4, color: w.redup)),
       ]),
     );
 
 Widget wadahFiqih(WarnaQuran w, List<Widget> anak) => Material(
       color: w.isi,
-      borderRadius: BorderRadius.circular(18),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: w.garis)),
       clipBehavior: Clip.antiAlias,
-      child: Column(children: [for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, indent: 52, color: w.garis), x]]),
+      child: Column(children: [for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, color: w.garis), x]]),
     );
 
 class TitikMazhab extends StatelessWidget {
@@ -50,18 +53,42 @@ class TitikMazhab extends StatelessWidget {
       );
 }
 
+/// Tautan hijau dengan panah di ujung daftar.
+class TautanLanjut extends StatelessWidget {
+  const TautanLanjut({super.key, required this.teks, required this.ketuk, required this.w});
+  final String teks;
+  final VoidCallback ketuk;
+  final WarnaQuran w;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: ketuk,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(width: 4),
+              Flexible(child: Text(teks, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: w.tautan))),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right, size: 17, color: w.tautan),
+              const SizedBox(width: 6),
+            ]),
+          ),
+        ),
+      );
+}
+
 /// Tanda soal seperti di kitab soal-jawab pesantren.
 class TandaSoal extends StatelessWidget {
   const TandaSoal({super.key, this.jawab = false});
   final bool jawab;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: (jawab ? WarnaQuran.tombol : const Color(0xFFC0563A)).withValues(alpha: .16), borderRadius: BorderRadius.circular(9)),
-          child: Text(jawab ? 'ج' : 'س', textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: jawab ? WarnaQuran.tombol : const Color(0xFFC0563A))),
+        child: SizedBox(
+          width: 26,
+          child: Text(jawab ? 'ج' : 'س', textAlign: TextAlign.center, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.1, color: jawab ? (Theme.of(context).brightness == Brightness.dark ? const Color(0xFF7FD3AE) : WarnaQuran.hijau) : (Theme.of(context).brightness == Brightness.dark ? const Color(0xFFF0928C) : const Color(0xFFA3262A)))),
         ),
       );
 }
@@ -78,10 +105,10 @@ class BarisSoal extends StatelessWidget {
         key: Key('soal-${s.id}'),
         onTap: ketuk ?? () => ganti ? Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => LayarSoalFiqih(id: s.id))) : bukaSoal(context, s),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          child: Row(children: [
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const TandaSoal(),
-            const SizedBox(width: 12),
+            const SizedBox(width: 9),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.tanya, style: TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w600, color: w.tinta)),
@@ -89,15 +116,16 @@ class BarisSoal extends StatelessWidget {
               ]),
             ),
             if (s.beda) const Padding(padding: EdgeInsets.only(left: 8), child: TitikMazhab()),
-            Icon(Icons.chevron_right, color: w.redup),
+            Icon(Icons.chevron_right, size: 18, color: w.redup),
           ]),
         ),
       );
 }
 
 class KerangkaFiqih extends StatelessWidget {
-  const KerangkaFiqih({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah});
+  const KerangkaFiqih({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah, this.sub});
   final String judul;
+  final String? sub;
   final List<Widget> aksi;
   final Widget Function(BuildContext, WarnaQuran) isi;
   final Widget? Function(BuildContext, WarnaQuran)? bawah;
@@ -109,23 +137,41 @@ class KerangkaFiqih extends StatelessWidget {
         judul: judul,
         pemuat: pemuat ?? Fiqih.muat,
         sudah: sudah ?? () => Fiqih.siap,
-        aksi: [
-          Builder(
-            builder: (context) {
-              final gelap = Theme.of(context).brightness == Brightness.dark;
-              return IconButton(tooltip: gelap ? 'Layar terang' : 'Layar gelap', onPressed: () => AturKitab.gantiTema(gelap ? 'terang' : 'gelap'), icon: Icon(gelap ? Icons.light_mode_outlined : Icons.dark_mode_outlined));
-            },
-          ),
-          ...aksi,
-        ],
+        sub: sub,
+        aksi: aksi,
         isi: isi,
         bawah: bawah,
       );
 }
 
 // ---------- kotak tanya ----------
+/// Pengingat "Untuk diketahui" di bawah jawaban agama, sama dengan web.
+class KotakIngat extends StatelessWidget {
+  const KotakIngat({super.key, required this.w, this.isi = pengingatFatwa});
+  final WarnaQuran w;
+  final String isi;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+        decoration: BoxDecoration(color: w.gelap ? const Color(0xFF13291F) : const Color(0xFFE6F4EC), borderRadius: BorderRadius.circular(16), border: Border.all(color: w.tautan.withValues(alpha: .2))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaQuran.hijau, borderRadius: BorderRadius.circular(9)), child: const Icon(Icons.info_outline, size: 17, color: Colors.white)),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Untuk diketahui', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.tinta)),
+              const SizedBox(height: 3),
+              Text(isi, style: TextStyle(fontSize: 13.5, height: 1.5, color: w.tinta)),
+            ]),
+          ),
+        ]),
+      );
+}
+
 class KotakTanya extends StatefulWidget {
-  const KotakTanya({super.key, required this.w, required this.kirim, this.ketik, this.contoh = 'Misalnya: lupa rakaat sholat, harus bagaimana?'});
+  const KotakTanya({super.key, required this.w, required this.kirim, this.ketik, this.contoh = 'Misalnya: lupa rakaat sholat, harus bagaimana?', this.sebaris = false});
+  /// true = batang bulat di bawah layar Tanya Kitab.
+  final bool sebaris;
   final WarnaQuran w;
   final ValueChanged<String> kirim;
   final ValueChanged<String>? ketik;
@@ -166,33 +212,72 @@ class _KotakTanyaState extends State<KotakTanya> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-        key: const Key('isi-tanya'),
-        controller: c,
-        focusNode: fokus,
-        minLines: 1,
-        maxLines: 4,
-        textInputAction: TextInputAction.send,
-        onSubmitted: (_) => _kirim(),
-        onChanged: (v) {
-          setState(() {});
-          widget.ketik?.call(v);
-        },
-        style: TextStyle(fontSize: 16, height: 1.4, color: widget.w.tinta),
-        decoration: InputDecoration(
-          hintText: widget.contoh,
-          hintMaxLines: 2,
-          filled: true,
-          fillColor: widget.w.gelap ? widget.w.isi : Colors.white,
-          contentPadding: const EdgeInsets.fromLTRB(16, 14, 4, 14),
-          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(key: const Key('suara-tanya-buka'), tooltip: 'Tanya dengan suara', onPressed: _suara, icon: const Icon(Icons.mic_none_rounded)),
-            IconButton(key: const Key('kirim-tanya'), tooltip: 'Tanyakan', onPressed: c.text.trim().isEmpty ? null : _kirim, icon: const Icon(Icons.send_rounded)),
-          ]),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: widget.w.garis)),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
-        ),
+  Widget build(BuildContext context) {
+    final w = widget.w, kosong = c.text.trim().isEmpty;
+    Widget tombol(String k, String t, IconData ikon, VoidCallback? f, Color dasar, Color warna) => IconButton(
+          key: Key(k),
+          tooltip: t,
+          onPressed: f,
+          icon: Icon(ikon, size: 21, color: warna),
+          style: IconButton.styleFrom(backgroundColor: dasar, disabledBackgroundColor: dasar.withValues(alpha: .45), fixedSize: const Size.square(44), minimumSize: const Size.square(44), tapTargetSize: MaterialTapTargetSize.shrinkWrap, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.sebaris ? 22 : 15))),
+        );
+    if (widget.sebaris) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
+        decoration: BoxDecoration(color: w.isi, borderRadius: BorderRadius.circular(28), border: Border.all(color: w.gelap ? const Color(0xFF33473E) : const Color(0xFFCFDDD5)), boxShadow: w.gelap ? null : const [BoxShadow(color: Color(0x2407402A), blurRadius: 16, spreadRadius: -6, offset: Offset(0, 6))]),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: TextField(
+              key: const Key('isi-tanya'),
+              controller: c,
+              focusNode: fokus,
+              minLines: 1,
+              maxLines: 4,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => _kirim(),
+              onChanged: (_) => setState(() {}),
+              style: TextStyle(fontSize: 16, height: 1.4, color: w.tinta),
+              decoration: InputDecoration(hintText: widget.contoh, hintStyle: TextStyle(color: w.redup), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 11)),
+            ),
+          ),
+          const SizedBox(width: 6),
+          kosong ? tombol('suara-tanya-buka', 'Ucapkan pertanyaan', Icons.mic, _suara, const Color(0xFFF3D488), const Color(0xFF0A4A33)) : tombol('kirim-tanya', 'Tanyakan', Icons.send, _kirim, WarnaQuran.hijau, Colors.white),
+        ]),
       );
+    }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 13, 7, 7),
+      decoration: BoxDecoration(
+        color: w.isi,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: w.gelap ? const Color(0xFF33473E) : const Color(0xFFB9CFC4)),
+        boxShadow: w.gelap ? null : const [BoxShadow(color: Color(0x2E07402A), blurRadius: 18, spreadRadius: -8, offset: Offset(0, 10))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        TextField(
+          key: const Key('isi-tanya'),
+          controller: c,
+          focusNode: fokus,
+          minLines: 2,
+          maxLines: 5,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _kirim(),
+          onChanged: (v) {
+            setState(() {});
+            widget.ketik?.call(v);
+          },
+          style: TextStyle(fontSize: 16.5, height: 1.45, color: w.tinta),
+          decoration: InputDecoration(hintText: widget.contoh, hintMaxLines: 2, hintStyle: TextStyle(color: w.redup.withValues(alpha: .85)), border: InputBorder.none, contentPadding: const EdgeInsets.only(right: 9)),
+        ),
+        const SizedBox(height: 6),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          tombol('suara-tanya-buka', 'Tanya dengan suara', Icons.mic_none_rounded, _suara, w.gelap ? const Color(0xFFE3B94F) : const Color(0xFFF3D488), const Color(0xFF0A4A33)),
+          const SizedBox(width: 7),
+          tombol('kirim-tanya', 'Tanyakan', Icons.send_rounded, kosong ? null : _kirim, const Color(0xFF0B6B43), Colors.white),
+        ]),
+      ]),
+    );
+  }
 }
 
 /// Lima soal hari ini atau dari satu topik; "Soal lainnya" menampilkan lima berikutnya.
@@ -206,6 +291,13 @@ class PilihSoal extends StatefulWidget {
   State<PilihSoal> createState() => _PilihSoalState();
 }
 
+/// Urutan topik di bawah kotak tanya, sama dengan web; topik baru menyusul di belakang.
+List<String> get _urutTopik {
+  const u = ['sholat', 'thaharah', 'adabquran', 'tafsir', 'tajwid', 'adabilmu', 'hati', 'aqidah', 'sirah', 'puasa', 'muamalah', 'nikah', 'makanan', 'zakat', 'jenazah', 'haji', 'waris', 'ushul', 'hadits', 'lughah', 'qadha', 'jinayat'];
+  final ada = [for (final (_, l) in Fiqih.kelompok) ...l];
+  return [...u.where(ada.contains), ...ada.where((x) => !u.contains(x))];
+}
+
 class _PilihSoalState extends State<PilihSoal> {
   late String topik = widget.topik;
   int ke = 0;
@@ -215,11 +307,11 @@ class _PilihSoalState extends State<PilihSoal> {
     final w = widget.w, l = Fiqih.putar(Data.sekarang(), topik, ke);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(
-        height: 44,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final (id, t) in [('', 'Hari ini'), for (final (_, l) in Fiqih.kelompok) for (final x in l) (x, Fiqih.topikDari(x)?.judul ?? x)])
+        height: 46,
+        child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
+          for (final (id, t) in [('', 'Hari ini'), for (final x in _urutTopik) (x, Fiqih.topikDari(x)?.judul ?? x)])
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 6),
               child: ChoiceChip(
                 key: Key('chip-$id'),
                 showCheckmark: false,
@@ -238,7 +330,7 @@ class _PilihSoalState extends State<PilihSoal> {
       ),
       const SizedBox(height: 6),
       wadahFiqih(w, [for (final s in l) BarisSoal(s, w: w, ketuk: () => widget.pilih(s))]),
-      if (topik.isEmpty || Fiqih.soalTopik(topik).length > 5) TextButton.icon(key: const Key('soal-lain'), onPressed: () => setState(() => ke++), icon: const Icon(Icons.repeat, size: 18), label: const Text('Soal lainnya')),
+      if (topik.isEmpty || Fiqih.soalTopik(topik).length > 5) TextButton.icon(key: const Key('soal-lain'), onPressed: () => setState(() => ke++), icon: const Icon(Icons.repeat, size: 18), style: TextButton.styleFrom(alignment: Alignment.centerLeft, foregroundColor: w.tautan), label: const Text('Soal lainnya')),
     ]);
   }
 }
@@ -289,6 +381,8 @@ class _LayarFiqihState extends State<LayarFiqih> {
     });
   }
 
+  double _bawah(BuildContext context) => 24 + MediaQuery.paddingOf(context).bottom;
+
   void _tanya(String t) => buka(context, LayarTanyaKitab(awal: t));
 
   Widget _beranda(WarnaQuran w) {
@@ -296,8 +390,8 @@ class _LayarFiqihState extends State<LayarFiqih> {
     final kitab = n.length < 3 ? const <Kitab>[] : [for (final m in Maktabah.kitab) if (normLatin('${m.judul} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)}').contains(kunci)) m].take(4).toList();
     final ist = n.length < 3 ? const <MapEntry<String, (String, String)>>[] : [for (final e in Fiqih.istilah.entries) if (normLatin(e.value.$1).contains(kunci)) e].take(6).toList();
     final lalu = Fiqih.pertanyaan.firstOrNull;
-    return ListView(key: const PageStorageKey('fq-beranda'), padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
-      Text('Apa yang ingin Anda tanyakan?', style: TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: w.tinta)),
+    return ListView(key: const PageStorageKey('fq-beranda'), padding: EdgeInsets.fromLTRB(12, 24, 12, _bawah(context)), children: [
+      Text('Apa yang ingin Anda tanyakan?', style: TextStyle(fontSize: 26, height: 1.2, letterSpacing: -.7, fontWeight: FontWeight.w800, color: w.tinta)),
       const SizedBox(height: 12),
       KotakTanya(w: w, kirim: _tanya, ketik: _ketik),
       if (n.length >= 3) ...[
@@ -311,27 +405,31 @@ class _LayarFiqihState extends State<LayarFiqih> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             leading: Icon(Icons.history, color: w.redup),
             title: Text(lalu.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14.5, color: w.tinta)),
-            trailing: const Text('Lanjutkan', style: TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.tombol)),
+            trailing: const Text('Lanjutkan', style: TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.hijau)),
             onTap: () => buka(context, const LayarTanyaKitab()),
           ),
         labelFiqih('Sudah ada jawabannya', w),
         PilihSoal(w: w, topik: topik, ganti: (id) => setState(() => topik = id), pilih: (s) => bukaSoal(context, s)),
-        TextButton(
+        TautanLanjut(
           key: const Key('semua-soal'),
-          onPressed: () => topik.isEmpty ? setState(() => _tab = tab = 1) : buka(context, LayarTopikFiqih(id: topik)),
-          child: Text(topik.isEmpty ? 'Semua ${Fiqih.soal.length} pertanyaan' : 'Semua ${Fiqih.soalTopik(topik).length} pertanyaan ${Fiqih.topikDari(topik)?.judul ?? ''}', textAlign: TextAlign.center),
+          w: w,
+          ketuk: () => topik.isEmpty ? setState(() => _tab = tab = 1) : buka(context, LayarTopikFiqih(id: topik)),
+          teks: topik.isEmpty ? 'Semua ${Fiqih.soal.length} pertanyaan' : 'Semua ${Fiqih.soalTopik(topik).length} pertanyaan ${Fiqih.topikDari(topik)?.judul ?? ''}',
         ),
         labelFiqih('Baca kitabnya', w),
+        const AjakBelajar(),
+        const SizedBox(height: 14),
         SizedBox(
           height: 150 + MediaQuery.textScalerOf(context).scale(52),
           child: ListView(scrollDirection: Axis.horizontal, children: [for (final m in Maktabah.kitab) if (m.bisaDibaca) Padding(padding: const EdgeInsets.only(right: 12), child: KartuKitab(m, w: w))]),
         ),
+        TautanLanjut(w: w, teks: 'Semua kitab', ketuk: () => setState(() => _tab = tab = 2)),
       ],
-      Padding(padding: const EdgeInsets.fromLTRB(4, 18, 4, 0), child: Text(pengingatFatwa, style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup))),
+      Padding(padding: const EdgeInsets.only(top: 14), child: KotakIngat(w: w)),
     ]);
   }
 
-  Widget _topik(WarnaQuran w) => ListView(key: const PageStorageKey('fq-topik'), padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
+  Widget _topik(WarnaQuran w) => ListView(key: const PageStorageKey('fq-topik'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah(context)), children: [
         for (final (j, l) in Fiqih.kelompok) ...[
           labelFiqih(j, w),
           wadahFiqih(w, [
@@ -339,9 +437,9 @@ class _LayarFiqihState extends State<LayarFiqih> {
               if (Fiqih.topikDari(id) case final b?)
                 ListTile(
                   key: Key('topik-$id'),
-                  title: Text(b.judul, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: w.tinta)),
+                  title: Text(b.judul, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: w.tinta)),
                   subtitle: Text([if (Fiqih.soalTopik(id).length case final n when n > 0) '$n pertanyaan', if (b.fasal.fold(0, (a, x) => a + x.isi.length) case final n when n > 0) '$n fasal kitab'].join(', '), style: TextStyle(fontSize: 13, color: w.redup)),
-                  trailing: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 130), child: Text(b.ar, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: 19, color: w.sorot))),
+                  trailing: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 130), child: Text(b.ar, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 23, color: w.arab))),
                   onTap: () => buka(context, LayarTopikFiqih(id: id)),
                 ),
           ]),
@@ -352,7 +450,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
         Row(children: [const TitikMazhab(), const SizedBox(width: 10), Expanded(child: Text('Empat warna: Hanafi, Maliki, Syafi\'i, Hanbali. Bila tampil, berarti ulama berbeda pendapat.', style: TextStyle(height: 1.5, color: w.tinta)))]),
       ]);
 
-  Widget _kitab(WarnaQuran w) => ListView(key: const PageStorageKey('fq-kitab'), padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
+  Widget _kitab(WarnaQuran w) => ListView(key: const PageStorageKey('fq-kitab'), padding: EdgeInsets.fromLTRB(12, 18, 12, _bawah(context)), children: [
         IsiMaktabah(w: w),
         RakBukuPdf(menu: 'fiqih', w: w, judul: 'Kitab berupa foto'),
         labelFiqih('Peran tiap kitab', w),
@@ -369,7 +467,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
   Widget _simpan(WarnaQuran w) {
     final s = Fiqih.simpanan, r = Fiqih.riwayat, t = Fiqih.pertanyaan;
     Widget kosong(String x) => Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(x, style: TextStyle(height: 1.5, color: w.redup)));
-    return ListView(key: const PageStorageKey('fq-simpan'), padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
+    return ListView(key: const PageStorageKey('fq-simpan'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah(context)), children: [
       labelFiqih('Jawaban tersimpan', w),
       if (s.isEmpty) kosong('Belum ada. Ketuk ikon simpan di halaman jawaban agar mudah dibuka lagi.') else wadahFiqih(w, [
         for (final x in s)
@@ -407,17 +505,18 @@ class _LayarFiqihState extends State<LayarFiqih> {
           unawaited(Tanya.muat().catchError((Object e) => debugPrint('tanya: $e')));
         },
         isi: (context, w) => switch (tab) { 1 => _topik(w), 2 => _kitab(w), 3 => _simpan(w), _ => _beranda(w) },
-        bawah: (context, w) => NavigationBar(
-          backgroundColor: w.kepala,
-          height: 66,
-          selectedIndex: tab,
-          onDestinationSelected: (i) => setState(() => _tab = tab = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),
-            NavigationDestination(icon: Icon(Icons.list_alt_outlined), selectedIcon: Icon(Icons.list_alt), label: 'Topik'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Kitab'),
-            NavigationDestination(icon: Icon(Icons.bookmark_outline), selectedIcon: Icon(Icons.bookmark), label: 'Tersimpan'),
-          ],
+        sub: [
+          "Mazhab Syafi'i",
+          if (Fiqih.siap) '${Fiqih.soal.length} pertanyaan dari ${Fiqih.kelompok.fold(0, (a, x) => a + x.$2.length)} topik' else '',
+          'Maktabah pondok',
+          ''
+        ][tab],
+        bawah: (context, w) => TabMengambang(
+          w: w,
+          aktif: '$tab',
+          utama: 'tanya',
+          isi: const [('0', 'home', 'Beranda'), ('1', 'bookopen', 'Topik'), ('tanya', 'chat', 'Tanya'), ('2', 'book', 'Kitab'), ('3', 'bookmark', 'Tersimpan')],
+          pilih: (k) => k == 'tanya' ? buka<void>(context, const LayarTanyaKitab()) : setState(() => _tab = tab = int.parse(k)),
         ),
       );
 }
@@ -470,7 +569,7 @@ class _LayarTopikFiqihState extends State<LayarTopikFiqih> {
             () => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Column(children: [
-                    Text(b.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 28, height: 1.6, color: w.sorot)),
+                    Text(b.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 28, height: 1.6, color: w.sorot)),
                     if (b.ket.isNotEmpty) Text(b.ket, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.5, color: w.redup)),
                   ]),
                 ),
@@ -601,7 +700,7 @@ class IsiJawaban extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gaya = TextStyle(fontSize: 15.5, height: 1.6, color: w.tinta), v = s.vonis, nada = v == null ? WarnaQuran.tombol : _nadaVonis[v.$1] ?? WarnaQuran.tombol, terang = w.gelap ? Color.lerp(nada, Colors.white, .45)! : nada;
+    final gaya = TextStyle(fontSize: 15.5, height: 1.6, color: w.tinta), v = s.vonis, nada = v == null ? WarnaQuran.hijau : _nadaVonis[v.$1] ?? WarnaQuran.hijau, terang = w.gelap ? Color.lerp(nada, Colors.white, .45)! : nada;
     final kitab = {for (final d in j.dasar) d.kitab};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (j.inti.isNotEmpty && bagian != 'isi')
@@ -671,7 +770,7 @@ class _JawabanBertabState extends State<JawabanBertab> {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 46),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(border: Border(bottom: BorderSide(width: dalil == v ? 3 : 1, color: dalil == v ? WarnaQuran.tombol : w.garis))),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(width: dalil == v ? 3 : 1, color: dalil == v ? WarnaQuran.hijau : w.garis))),
                     child: Text(t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: dalil == v ? w.sorot : w.redup)),
                   ),
                 ),
@@ -990,32 +1089,37 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
   @override
   Widget build(BuildContext context) => KerangkaFiqih(
         judul: 'Tanya Kitab',
+        sub: 'Dijawab dari kitab',
         pemuat: _muat,
         sudah: () => false,
-        isi: (context, w) => ListView(controller: gulir, padding: const EdgeInsets.fromLTRB(14, 8, 14, 20), children: [
+        isi: (context, w) => ListView(controller: gulir, padding: EdgeInsets.fromLTRB(16, 20, 16, 20 + MediaQuery.paddingOf(context).bottom), children: [
           if (giliran.isEmpty) ...[
-            Text('Tulis pertanyaan sehari-hari. Jawabannya diambil dari ${Fiqih.soal.length} soal yang dalilnya ada di kitab.', style: TextStyle(fontSize: 15, height: 1.55, color: w.redup)),
+            Text('فَسْـَٔلُوْٓا اَهْلَ الذِّكْرِ اِنْ كُنْتُمْ لَا تَعْلَمُوْنَ', textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 23, height: 1.9, color: w.tautan)),
+            Text('Bertanyalah kepada orang-orang yang mempunyai pengetahuan jika kamu tidak mengetahui.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.5, color: w.redup)),
+            Text('QS. An-Nahl: 43', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.6, color: w.redup)),
+            const SizedBox(height: 14),
+            Text('Mau tanya apa hari ini?', style: TextStyle(fontSize: 22, height: 1.3, letterSpacing: -.4, fontWeight: FontWeight.w800, color: w.tinta)),
             if (Fiqih.pertanyaan.isNotEmpty) ...[
               labelFiqih('Pertanyaan saya', w),
               wadahFiqih(w, [for (final (x, _) in Fiqih.pertanyaan.take(6)) ListTile(leading: const TandaSoal(), title: Text(x, style: TextStyle(color: w.tinta)), onTap: () => _jawab(x))]),
             ],
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Material(
-              color: WarnaQuran.tombol,
-              borderRadius: BorderRadius.circular(20),
+              color: WarnaQuran.hijau,
+              borderRadius: BorderRadius.circular(24),
               child: InkWell(
                 key: const Key('tanya-suara'),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
                 onTap: _suara,
                 child: const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(14),
                   child: Row(children: [
-                    Icon(Icons.mic, size: 30, color: Colors.white),
+                    CircleAvatar(radius: 30, backgroundColor: Color(0xFFF3D488), child: Icon(Icons.mic, size: 26, color: Color(0xFF0A4A33))),
                     SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Tanya dengan suara', style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Colors.white)),
-                        Text('Ketuk, lalu ucapkan pertanyaannya', style: TextStyle(fontSize: 13.5, color: Colors.white)),
+                        Text('Tanya dengan suara', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white)),
+                        Text('Ketuk, lalu ucapkan pertanyaannya', style: TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFFD5EADF))),
                       ]),
                     ),
                   ]),
@@ -1031,7 +1135,7 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
               child: Container(
                 margin: const EdgeInsets.only(left: 40, top: 12, bottom: 12),
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-                decoration: const BoxDecoration(color: WarnaQuran.tombol, borderRadius: BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(5))),
+                decoration: const BoxDecoration(color: WarnaQuran.hijau, borderRadius: BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(5))),
                 child: Text(g.tanya, style: const TextStyle(fontSize: 15.5, height: 1.45, color: Colors.white)),
               ),
             ),
@@ -1078,12 +1182,18 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
             ],
           ],
           if (sibuk) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
-          if (giliran.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text(pengingatFatwa, style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup))),
+          Padding(padding: const EdgeInsets.only(top: 14), child: KotakIngat(w: w)),
         ]),
-        bawah: (context, w) => Container(
-          color: w.kepala,
-          padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.paddingOf(context).bottom)),
-          child: KotakTanya(w: w, kirim: _jawab, contoh: 'Tulis pertanyaan…'),
+        bawah: (context, w) => DecoratedBox(
+          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [w.kertas.withValues(alpha: 0), w.kertas], stops: const [0, .16])),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(12, 14, 12, 10 + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.paddingOf(context).bottom)),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              KotakTanya(w: w, kirim: _jawab, contoh: 'Tulis pertanyaan Anda', sebaris: true),
+              const SizedBox(height: 5),
+              Text('Dijawab dari bank tanya jawab dan kutipan kitab. Bukan fatwa.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, height: 1.4, color: w.redup)),
+            ]),
+          ),
         ),
       );
 }

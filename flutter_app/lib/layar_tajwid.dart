@@ -18,6 +18,7 @@ import 'layar_tajwid_buku.dart';
 import 'layar_tajwid_latih.dart';
 import 'layar_tajwid_panduan.dart';
 import 'layar_video.dart' show RakVideo;
+import 'layar_quran.dart' show TabMengambang;
 import 'maktabah.dart';
 import 'material.dart';
 import 'quran.dart';
@@ -26,15 +27,16 @@ import 'tanya.dart';
 import 'tema.dart' show gerak;
 
 class KerangkaTajwid extends StatelessWidget {
-  const KerangkaTajwid({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah});
+  const KerangkaTajwid({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah, this.sub});
   final String judul;
+  final String? sub;
   final List<Widget> aksi;
   final Widget Function(BuildContext, WarnaQuran) isi;
   final Widget? Function(BuildContext, WarnaQuran)? bawah;
   final Future<void> Function()? pemuat;
   final bool Function()? sudah;
   @override
-  Widget build(BuildContext context) => KerangkaFiqih(judul: judul, pemuat: pemuat ?? Tajwid.muat, sudah: sudah ?? () => Tajwid.siap, aksi: aksi, isi: isi, bawah: bawah);
+  Widget build(BuildContext context) => KerangkaFiqih(sub: sub, judul: judul, pemuat: pemuat ?? Tajwid.muat, sudah: sudah ?? () => Tajwid.siap, aksi: aksi, isi: isi, bawah: bawah);
 }
 
 /// Membuka kitab nazham tepat di baitnya.
@@ -91,7 +93,7 @@ Widget kotakTajwid(WarnaQuran w, List<Widget> anak, {String judul = '', Color? w
       padding: const EdgeInsets.only(top: 12),
       child: Material(
         color: warna ?? w.isi,
-        borderRadius: BorderRadius.circular(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: warna == null ? BorderSide(color: w.garis) : BorderSide.none),
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -126,7 +128,7 @@ class LayarTajwid extends StatefulWidget {
 
 class _LayarTajwidState extends State<LayarTajwid> {
   static int _tab = 0;
-  late int tab = widget.tab ?? _tab;
+  late int tab = widget.tab ?? (Data.aktif == null && _tab == 2 ? 0 : _tab); // Iqra hanya untuk akun pondok, sama dengan web
   String q = '', seg = 'bab', topik = '';
   Timer? _jeda;
 
@@ -158,24 +160,20 @@ class _LayarTajwidState extends State<LayarTajwid> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([MajuTajwid.berubah, Toko.i]),
         builder: (context, _) => KerangkaTajwid(
-          judul: const ['Tajwid & Iqra', 'Pelajaran', 'Buku Iqra', 'Latihan'][tab],
+          judul: [Data.aktif == null ? 'Tajwid' : 'Tajwid & Iqra', 'Pelajaran', 'Buku Iqra', 'Latihan'][tab],
+          sub: ['Mengikuti Muqaddimah Al-Jazariyah', if (Tajwid.siap) '${Tajwid.bab.length} bab, ${Tajwid.bab.fold(0, (a, b) => a + b.materi.length)} materi' else '', 'Materi tiap jilid dan cara mengajarnya', 'Dengan ayat asli, tanpa batas waktu'][tab],
           pemuat: () async {
             await Tajwid.muat();
             // tanya jawab tajwid memakai bank soal Fiqih; pelajarannya tetap bisa dibuka lebih dulu
             unawaited(Future.wait([Fiqih.muat(), Tanya.muat()]).then((_) => mounted ? setState(() {}) : null).catchError((Object e) => debugPrint('tanya: $e')));
           },
           isi: (context, w) => switch (tab) { 1 => _pelajaran(w), 2 => _iqra(w), 3 => _latihan(w), _ => _beranda(w) },
-          bawah: (context, w) => NavigationBar(
-            backgroundColor: w.kepala,
-            height: 66,
-            selectedIndex: tab,
-            onDestinationSelected: _ke,
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),
-              NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Pelajaran'),
-              NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Iqra'),
-              NavigationDestination(icon: Icon(Icons.track_changes_outlined), selectedIcon: Icon(Icons.track_changes), label: 'Latihan'),
-            ],
+          bawah: (context, w) => TabMengambang(
+            w: w,
+            aktif: '$tab',
+            utama: 'tanya',
+            isi: [('0', 'home', 'Beranda'), ('1', 'bookopen', 'Pelajaran'), ('tanya', 'chat', 'Tanya'), if (Data.aktif != null) ('2', 'book', 'Iqra'), ('3', 'target', 'Latihan')],
+            pilih: (k) => k == 'tanya' ? buka<void>(context, const LayarTanyaKitab()) : _ke(int.parse(k)),
           ),
         ),
       );
@@ -184,17 +182,23 @@ class _LayarTajwidState extends State<LayarTajwid> {
   Widget _hero(WarnaQuran w) {
     final p = MajuTajwid.persen, l = MajuTajwid.berikut, total = Tajwid.bab.fold(0, (a, b) => a + b.materi.length);
     final judul = l == null ? 'Ulangi dari bab mana saja' : l.$2 < 0 ? 'Latihan bab ${l.$1.judul}' : l.$1.materi[l.$2].judul;
-    Widget angka(String a, String b) => Expanded(child: Column(children: [Text(a, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)), Text(b, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: Color(0xFFE3F2E9)))]));
+    Widget angka(String a, String b) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12)),
+            child: Column(children: [Text(b, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, height: 1.4, color: Colors.white)), Text(a, style: const TextStyle(fontSize: 15, height: 1.4, fontWeight: FontWeight.w800, color: Colors.white))]),
+          ),
+        );
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: const Color(0xFF0B6B43), borderRadius: BorderRadius.circular(22)),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0E6B58), Color(0xFF13896F)]), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x2E0E6B58), blurRadius: 18, offset: Offset(0, 6))]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           SizedBox(
-            width: 66,
-            height: 66,
+            width: 58,
+            height: 58,
             child: Stack(fit: StackFit.expand, children: [
-              TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: p), duration: gerak(context, 700), curve: Curves.easeOutCubic, builder: (_, v, __) => CircularProgressIndicator(value: v, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: const Color(0x33FFFFFF), color: const Color(0xFFF7D78C))),
+              TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: p), duration: gerak(context, 700), curve: Curves.easeOutCubic, builder: (_, v, __) => CircularProgressIndicator(value: v, strokeWidth: 6, strokeCap: StrokeCap.round, backgroundColor: const Color(0x33FFFFFF), color: const Color(0xFFF7D78C))),
               Center(child: Text('${(p * 100).round()}%', textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white))),
             ]),
           ),
@@ -210,12 +214,12 @@ class _LayarTajwidState extends State<LayarTajwid> {
         const SizedBox(height: 14),
         FilledButton(
           key: const Key('mulai-tajwid'),
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF7D78C), foregroundColor: const Color(0xFF3A2A05), minimumSize: const Size.fromHeight(50), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0B5C4B), minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
           onPressed: () => l == null ? _ke(1) : l.$2 < 0 ? buka(context, LayarUjiTajwid(bab: l.$1.id)) : bukaBab(context, l.$1.id, l.$2),
-          child: Text(p == 0 ? 'Mulai belajar' : 'Lanjutkan'),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Text(p == 0 ? 'Mulai belajar' : 'Lanjutkan', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)), const SizedBox(width: 6), const Icon(Icons.chevron_right, size: 18)]),
         ),
-        const SizedBox(height: 14),
-        Row(children: [angka('${MajuTajwid.dibaca}/$total', 'Materi'), angka('${Tajwid.bab.where((b) => MajuTajwid.lulus(b.id)).length}/${Tajwid.bab.length}', 'Bab lulus'), angka('${MajuTajwid.poin.runtun} hari', 'Berturut-turut')]),
+        const SizedBox(height: 12),
+        Row(spacing: 8, children: [angka('${MajuTajwid.dibaca}/$total', 'Materi'), angka('${Tajwid.bab.where((b) => MajuTajwid.lulus(b.id)).length}/${Tajwid.bab.length}', 'Bab lulus'), angka('${MajuTajwid.poin.runtun} hari', 'Berturut-turut')]),
       ]),
     );
   }
@@ -240,36 +244,39 @@ class _LayarTajwidState extends State<LayarTajwid> {
   Widget _baris(WarnaQuran w, String a, String b, String ar, VoidCallback f, {Widget? kiri, Key? kunci}) => ListTile(
         key: kunci,
         leading: kiri,
-        title: Text(a, style: TextStyle(fontSize: 15.5, height: 1.3, fontWeight: FontWeight.w600, color: w.tinta)),
+        title: Text(a, style: TextStyle(fontSize: 15.5, height: 1.3, fontWeight: FontWeight.w700, color: w.tinta)),
         subtitle: b.isEmpty ? null : Text(b, style: TextStyle(fontSize: 13, height: 1.4, color: w.redup)),
-        trailing: ar.isEmpty ? Icon(Icons.chevron_right, color: w.redup) : ConstrainedBox(constraints: const BoxConstraints(maxWidth: 124), child: Text(ar, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: 20, height: 1.5, color: w.sorot))),
+        trailing: ar.isEmpty ? Icon(Icons.chevron_right, color: w.redup) : ConstrainedBox(constraints: const BoxConstraints(maxWidth: 142), child: Text(ar, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: 23, height: 1.5, color: w.arab))),
         onTap: f,
       );
 
   Widget _beranda(WarnaQuran w) {
     final cari = q.trim().length > 1, video = VideoIslami.tajwid(RegExp('.'), 8);
-    final alat = <(IconData, String, String, VoidCallback)>[
-      (Icons.account_tree_outlined, 'Peta hukum', 'Bagan tiap hukum bacaan', () => buka(context, const LayarPetaTajwid())),
-      (Icons.track_changes, 'Latihan', 'Soal dengan ayat asli', () => _ke(3)),
-      (Icons.palette_outlined, 'Warna di mushaf', 'Arti tiap warna tajwid', () => buka(context, const LayarPanduanTajwid())),
-      (Icons.chat_bubble_outline, 'Tanya', 'Jawaban dari kitab', () => buka(context, const LayarTanyaKitab())),
+    final alat = <(IconData, String, String, VoidCallback, Color)>[
+      (Icons.layers_outlined, 'Peta hukum', 'Bagan tiap hukum bacaan', () => buka(context, const LayarPetaTajwid()), const Color(0xFF0E7C66)),
+      (Icons.track_changes, 'Latihan', 'Soal dengan ayat asli', () => _ke(3), const Color(0xFFC2553F)),
+      (Icons.menu_book_outlined, 'Warna di mushaf', 'Arti tiap warna tajwid', () => buka(context, const LayarPanduanTajwid()), const Color(0xFF3E7CB1)),
+      (Icons.auto_stories_outlined, 'Kitab tajwid', 'Tuhfatul Athfal & Al-Jazariyah', () => _keBagian(_kunciKitab), const Color(0xFF8A5A1E)),
+      (Icons.play_circle_outline, 'Video guru', 'Praktik dari ustadz tajwid', () => _keBagian(_kunciVideo), const Color(0xFF8A5CC2)),
+      (Icons.chat_bubble_outline, 'Tanya', 'Jawaban dari kitab', () => buka(context, const LayarTanyaKitab()), const Color(0xFF2F8F86)),
     ];
-    return ListView(key: const PageStorageKey('tj-beranda'), padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
-      if (!cari) ...[_hero(w), const SizedBox(height: 18)],
+    return ListView(key: const PageStorageKey('tj-beranda'), controller: _gulir, padding: EdgeInsets.fromLTRB(12, 14, 12, _bawah), children: [
+      if (!cari) ...[_hero(w), labelFiqih('Cari atau tanyakan', w)],
       KotakTanya(key: ValueKey(topik), w: w, contoh: 'Misalnya: kapan nun sukun dibaca dengung?', kirim: (t) => buka(context, LayarTanyaKitab(awal: t)), ketik: (v) {
         _jeda?.cancel();
         _jeda = Timer(const Duration(milliseconds: 180), () => mounted ? setState(() => q = v) : null);
       }),
+      const SizedBox(height: 8),
       SizedBox(
-        height: 50,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
+        height: 48,
+        child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
           for (final (t, k) in Tajwid.topik)
-            Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(showCheckmark: false, label: Text(t), selected: topik == k && q == k, onSelected: (on) => setState(() => q = topik = on ? k : ''))),
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(shape: const StadiumBorder(), showCheckmark: false, label: Text(t), selected: topik == k && q == k, onSelected: (on) => setState(() => q = topik = on ? k : ''))),
         ]),
       ),
       if (cari) ..._hasil(w) else ...[
         labelFiqih('Alat belajar', w),
-        wadahFiqih(w, [for (final (i, a, b, f) in alat) _baris(w, a, b, '', f, kiri: Icon(i, color: w.sorot))]),
+        _alat(w, alat),
         labelFiqih('Jalur belajar', w, sub: '${Tajwid.bab.length} bab, urut Muqaddimah Al-Jazariyah'),
         for (final (ti, (j, ids)) in Tajwid.kelompokBab.indexed) ...[
           Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 8), child: Text('Tahap ${ti + 1}: $j', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: w.redup))),
@@ -277,16 +284,16 @@ class _LayarTajwidState extends State<LayarTajwid> {
         ],
         labelFiqih('Peta hukum: nun sukun & tanwin', w),
         BaganHukum(peta: Tajwid.peta.first, w: w, ringkas: true),
-        TextButton(onPressed: () => buka(context, const LayarPetaTajwid()), child: Text('Semua peta hukum (${Tajwid.peta.length})')),
+        TautanLanjut(w: w, ketuk: () => buka(context, const LayarPetaTajwid()), teks: 'Semua peta hukum (${Tajwid.peta.length})'),
         if (Fiqih.siap) ...[
           labelFiqih('Sudah ada jawabannya', w),
           wadahFiqih(w, [for (final s in Fiqih.harian(Data.sekarang(), tajwid: true)) BarisSoal(s, w: w)]),
-          TextButton(onPressed: () => buka(context, const LayarTopikFiqih(id: 'tajwid')), child: Text('Semua ${Fiqih.soalTopik('tajwid').length} pertanyaan tajwid')),
+          TautanLanjut(w: w, ketuk: () => buka(context, const LayarTopikFiqih(id: 'tajwid')), teks: 'Semua ${Fiqih.soalTopik('tajwid').length} pertanyaan tajwid'),
         ],
         labelFiqih('Tempat keluar huruf', w),
         PetaMakhraj(w: w, bukaHuruf: (id) => buka(context, LayarTemaTajwid(id: id))),
-        if (video.isNotEmpty) ...[labelFiqih('Video dari guru tajwid', w), RakVideo(video, tinta: w.tinta, redup: w.redup)],
-        labelFiqih('Kitab dan buku bacaan', w),
+        if (video.isNotEmpty) ...[KeyedSubtree(key: _kunciVideo, child: labelFiqih('Video dari guru tajwid', w)), RakVideo(video, tinta: w.tinta, redup: w.redup)],
+        KeyedSubtree(key: _kunciKitab, child: labelFiqih('Kitab dan buku bacaan', w)),
         for (final (k, t) in const [('tuhfah', '61 bait untuk pemula, dengan terjemah dan penjelasan'), ('jazariyah', '109 bait dengan terjemah dan penjelasan')])
           if (Maktabah.cari(k) case final m?) Padding(padding: const EdgeInsets.only(bottom: 8), child: wadahFiqih(w, [BarisKitab(m, w: w, sub: t)])),
         AjakBelajar(hanya: const ['jazariyah', 'tuhfah']),
@@ -295,6 +302,54 @@ class _LayarTajwidState extends State<LayarTajwid> {
       Padding(padding: const EdgeInsets.fromLTRB(4, 18, 4, 0), child: Text('Pelafalan huruf tetap dipelajari langsung dari guru (talaqqi). Contoh bacaan memakai suara qari.', style: TextStyle(fontSize: 12.5, height: 1.5, color: w.redup))),
     ]);
   }
+
+  final _kunciKitab = GlobalKey(), _kunciVideo = GlobalKey(), _gulir = ScrollController();
+  double get _bawah => 24 + MediaQuery.paddingOf(context).bottom + (MediaQuery.paddingOf(context).bottom < 60 ? 74 : 0);
+
+  /// Bagian yang jauh di bawah belum terbentuk, jadi digulir bertahap sampai ditemukan.
+  Future<void> _keBagian(GlobalKey k) async {
+    for (var i = 0; i < 40 && mounted && k.currentContext == null && _gulir.position.extentAfter > 0; i++) {
+      _gulir.jumpTo((_gulir.offset + 700).clamp(0, _gulir.position.maxScrollExtent));
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final c = k.currentContext;
+    if (c != null && c.mounted) await Scrollable.ensureVisible(c, alignment: .06, duration: gerak(c, 250));
+  }
+
+  Widget _alat(WarnaQuran w, List<(IconData, String, String, VoidCallback, Color)> l) => LayoutBuilder(builder: (context, b) {
+        final kolom = MediaQuery.textScalerOf(context).scale(14) > 18 ? 2 : 3;
+        return Column(children: [
+          for (var i = 0; i < l.length; i += kolom)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+                  for (final (ik, a, t, f, warna) in l.skip(i).take(kolom))
+                    Expanded(
+                      child: Material(
+                        color: w.isi,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: w.garis)),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: f,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(11, 13, 9, 13),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(width: 38, height: 38, decoration: BoxDecoration(color: warna.withValues(alpha: w.gelap ? .3 : .14), borderRadius: BorderRadius.circular(12)), child: Icon(ik, size: 20, color: w.gelap ? Color.lerp(warna, Colors.white, .55) : warna)),
+                              const SizedBox(height: 8),
+                              Text(a, style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w700, color: w.tinta)),
+                              const SizedBox(height: 4),
+                              Text(t, style: TextStyle(fontSize: 12, height: 1.3, color: w.redup)),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+        ]);
+      });
 
   Widget _bulatBab(BabTajwid b, WarnaQuran w) {
     final s = MajuTajwid.status(b), kini = MajuTajwid.berikut?.$1.id == b.id, isi = s.selesai ? b.warna : b.warna.withValues(alpha: s.dibaca > 0 ? .28 : .12);
@@ -327,15 +382,16 @@ class _LayarTajwidState extends State<LayarTajwid> {
 
   // ---------- pelajaran ----------
   Widget _pelajaran(WarnaQuran w) => Column(children: [
+        const SizedBox(height: 14),
         SizedBox(
-          height: 50,
-          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), children: [
+          height: 48,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
             for (final (k, t) in const [('bab', 'Bab pelajaran'), ('huruf', 'Huruf'), ('makhraj', 'Makhraj'), ('hukum', 'Hukum'), ('dasar', 'Dasar'), ('buku', 'Buku')])
               Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(key: Key('seg-$k'), showCheckmark: false, label: Text(t), selected: seg == k, onSelected: (_) => setState(() => seg = k))),
           ]),
         ),
         Expanded(
-          child: ListView(key: ValueKey('tj-$seg'), padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
+          child: ListView(key: ValueKey('tj-$seg'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah), children: [
             if (seg == 'bab') ...[
               for (final (j, ids) in Tajwid.kelompokBab) ...[
                 labelFiqih(j, w),
@@ -388,7 +444,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
   // ---------- iqra ----------
   Widget _iqra(WarnaQuran w) {
     List<TemaTajwid> grup(String g) => [for (final t in Tajwid.tema) if (t.grup == g) t];
-    return ListView(key: const PageStorageKey('tj-iqra'), padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
+    return ListView(key: const PageStorageKey('tj-iqra'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah), children: [
       if (MajuTajwid.terakhir('iqra') != null) Padding(padding: const EdgeInsets.only(top: 10), child: LanjutBacaan(menu: 'iqra', w: w)),
       labelFiqih('Materi tiap jilid', w),
       DaftarTema(grup('jilid'), w: w),
@@ -407,7 +463,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
   Widget _latihan(WarnaQuran w) {
     String nilai(String k) => switch (MajuTajwid.skor(k)) { final s? => '\nNilai terbaik ${s.best} dari ${s.n}', _ => '' };
     final p = MajuTajwid.poin, total = Tajwid.bab.fold(0, (a, b) => a + b.materi.length);
-    return ListView(key: const PageStorageKey('tj-latih'), padding: const EdgeInsets.fromLTRB(14, 0, 14, 28), children: [
+    return ListView(key: const PageStorageKey('tj-latih'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah), children: [
       labelFiqih('Hukum bacaan di ayat', w, sub: 'Dengan ayat asli, tanpa batas waktu'),
       wadahFiqih(w, [
         for (final (k, a, b, ar) in const [('buru', 'Cari Hukum di Ayat', 'Ketuk kata di ayat yang dibaca dengan hukum tertentu.', 'أَيْنَ'), ('sortir', 'Kelompokkan Hukum', "Bedakan hukum yang mirip: nun, mim, alif lam, qalqalah, ra', dan mad.", 'حُكْم'), ('harakat', 'Berapa Harakat?', 'Tentukan panjang bacaan mad: 2, 4 sampai 5, atau 6.', 'مَدّ')])
@@ -514,7 +570,7 @@ class BaganHukum extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: WarnaQuran.tombol.withValues(alpha: .14), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: WarnaQuran.hijau.withValues(alpha: .14), borderRadius: BorderRadius.circular(16)),
           child: Column(children: [
             Text(peta.awal.join('   '), textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 28, height: 1.7, color: w.tinta)),
             Text(peta.tanya, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.45, color: w.tinta)),
@@ -713,7 +769,7 @@ class _SubbabTajwidState extends State<SubbabTajwid> {
       const SizedBox(height: 26),
       Text('${b.no}.${widget.i + 1}  ${m.judul}', style: TextStyle(fontSize: 19, height: 1.3, fontWeight: FontWeight.w700, color: w.tinta)),
       if (m.ar.isNotEmpty) Text(m.ar, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 23, height: 1.9, color: w.sorot)),
-      kotakTajwid(w, warna: WarnaQuran.tombol.withValues(alpha: .13), [
+      kotakTajwid(w, warna: WarnaQuran.hijau.withValues(alpha: .13), [
         if (m.bahasa.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text.rich(TextSpan(children: [const TextSpan(text: 'Bahasa: ', style: TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: m.bahasa)]), style: TextStyle(fontSize: 15.5, height: 1.65, color: w.tinta))),
         Text.rich(TextSpan(children: [if (m.bahasa.isNotEmpty) const TextSpan(text: 'Istilah: ', style: TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: m.inti)]), style: TextStyle(fontSize: 15.5, height: 1.65, color: w.tinta)),
       ]),
@@ -795,7 +851,7 @@ class _KetukanState extends State<Ketukan> with SingleTickerProviderStateMixin {
           animation: c,
           builder: (_, __) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             for (var i = 0; i < a.last; i++)
-              Container(width: 24, height: 24, margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(shape: BoxShape.circle, color: c.value * (a.last + 2) > i ? (i < a.first ? WarnaQuran.tombol : WarnaQuran.emas) : widget.w.garis)),
+              Container(width: 24, height: 24, margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(shape: BoxShape.circle, color: c.value * (a.last + 2) > i ? (i < a.first ? WarnaQuran.hijau : WarnaQuran.emas) : widget.w.garis)),
           ]),
         ),
         const SizedBox(height: 8),

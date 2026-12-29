@@ -14,6 +14,21 @@ import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar.dart';
+import 'package:muawanahqu/layar_absen.dart';
+import 'package:muawanahqu/layar_laporan.dart';
+import 'package:muawanahqu/layar_kesantrian.dart';
+import 'package:muawanahqu/layar_asrama.dart';
+import 'package:muawanahqu/layar_rapor.dart';
+import 'package:muawanahqu/layar_kinerja.dart';
+import 'package:muawanahqu/layar_sholat.dart';
+import 'package:muawanahqu/layar_dzikir.dart';
+import 'package:muawanahqu/layar_tajwid.dart';
+import 'package:muawanahqu/layar_fiqih.dart';
+import 'package:muawanahqu/layar_kitab.dart';
+import 'package:muawanahqu/layar_video.dart';
+import 'package:muawanahqu/layar_artikel.dart';
+import 'package:muawanahqu/layar_kuis.dart';
+import 'package:muawanahqu/layar_masuk.dart';
 import 'package:muawanahqu/layar_tamu.dart';
 import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tamu.dart';
@@ -93,6 +108,26 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
   }
 }
 
+/// Layar yang dibuka dari menu, lewat akun staf contoh atau tamu (null).
+final _layar = <(String, String?, Widget Function())>[
+  ('tahfidz', 'yudistira', () => const LayarTahfidz(idGuru: 'yudistira', namaGuru: 'Ust. Yudistira')),
+  ('laporan', 'yudistira', () => const LayarLaporan()),
+  ('kesantrian', 'yudistira', () => const LayarKesantrian()),
+  ('asrama', 'yudistira', () => const LayarAsrama()),
+  ('rapor', 'yudistira', () => const LayarRapor()),
+  ('kinerja', 'yudistira', () => const LayarKinerja()),
+  ('sholat', null, () => const LayarSholat()),
+  ('dzikir', null, () => const LayarDzikir()),
+  ('tajwid', null, () => const LayarTajwid()),
+  ('fiqih', null, () => const LayarFiqih()),
+  ('kitab', null, () => const LayarMaktabah()),
+  ('tanya', null, () => const LayarTanyaKitab()),
+  ('video', null, () => const LayarVideo()),
+  ('artikel', null, () => const LayarArtikel()),
+  ('games', null, () => const LayarKuis()),
+  ('masuk', null, () => LayarMasuk(sibuk: false, galat: '', masuk: (a, b) async {}, kembali: () {})),
+];
+
 void main() {
   late Map<String, Map<String, Dok>> d;
   setUpAll(() async {
@@ -123,5 +158,14 @@ void main() {
       testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
     }
     testWidgets('beranda-staf$g', (t) => potret(t, 'beranda-staf$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, gulir: const [700, 700, 700]));
+    for (final (n, id, w) in _layar) {
+      testWidgets('$n$g', (t) {
+        Data.aktif = id == null ? null : _staf(d, id);
+        return potret(t, '$n$g', w(), gelap: gelap, gulir: const [600]);
+      });
+    }
+    for (final (tab, n) in const [('Cari', 'cari'), ('Kabar', 'kabar'), ('Riwayat', 'riwayat'), ('Akun', 'akun')]) {
+      testWidgets('staf-$n$g', (t) => potret(t, 'staf-$n$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
+    }
   }
 }

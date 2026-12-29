@@ -7,9 +7,9 @@ import 'package:geolocator/geolocator.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
-import 'gaya.dart';
 import 'hp.dart';
 import 'kartu_sholat.dart' show sisaTeks;
+import 'lukisan.dart' show jalurRingkas;
 import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
@@ -32,7 +32,27 @@ Future<void> _simpanLokasi(LokasiSholat l) {
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
 Future<void> aturPengingatSholat(bool v) => Hp.tulis('mq:adzan', v ? '1' : '0');
 
-const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nightlight_outlined, 'Terbit': Icons.wb_twilight, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.light_mode_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.wb_twilight, 'Isya': Icons.nights_stay_outlined};
+const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nights_stay_outlined, 'Terbit': Icons.wb_sunny_outlined, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.wb_sunny_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.nights_stay_outlined, 'Isya': Icons.nights_stay_outlined};
+
+String _teksJam(num m) => jamTeks(m.toInt()).replaceAll('.', ':');
+
+/// Siluet masjid di kaki kepala layar (gambar yang sama dengan web).
+class _Siluet extends CustomPainter {
+  const _Siluet();
+  static final _d = jalurRingkas('M 0 90 L 0 60 L 30 60 L 30 40 L 40 28 L 50 40 L 50 60 L 90 60 L 90 30 C 90 18 104 8 110 2 C 116 8 130 18 130 30 L 130 60 L 170 60 L 170 20 L 176 20 L 176 8 L 180 8 L 180 20 L 186 20 L 186 60 L 226 60 L 226 45 C 226 35 236 29 240 25 C 244 29 254 35 254 45 L 254 60 L 304 60 L 304 35 L 312 25 L 320 35 L 320 60 L 360 60 L 360 90 Z');
+  @override
+  void paint(Canvas c, Size s) {
+    final k = s.width / 400 > s.height / 90 ? s.width / 400 : s.height / 90;
+    c
+      ..clipRect(Offset.zero & s)
+      ..translate((s.width - 400 * k) / 2, s.height - 90 * k)
+      ..scale(k)
+      ..drawPath(_d, Paint()..color = const Color(0x29000000));
+  }
+
+  @override
+  bool shouldRepaint(_Siluet o) => false;
+}
 
 class LayarSholat extends StatefulWidget {
   const LayarSholat({super.key});
@@ -121,95 +141,145 @@ class _LayarSholatState extends State<LayarSholat> {
     final wib = Data.sekarangJalan(), n = jamLokasi(wib), s = statusSholat(wib), tgl = DateTime.utc(n.year, n.month, n.day + geser), j = jadwalLengkap(tgl), hariIni = geser == 0;
     final menit = n.hour * 60 + n.minute, zona = namaZona(lokasiSholat.zona);
     final kini = urutanSholat.reversed.firstWhere((k) => j[k]! <= menit && k != 'Imsak' && k != 'Terbit', orElse: () => 'Isya');
-    return Scaffold(
-      body: Column(children: [
-        Kepala(
-          judul: 'Jadwal Sholat',
-          sub: lokasiSholat.nama,
-          kanan: IconButton(key: const Key('ganti-lokasi'), tooltip: 'Ganti lokasi', onPressed: _pilihLokasi, icon: const Icon(Icons.edit_location_alt_outlined, color: Colors.white)),
-          bawah: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-            child: Semantics(
-              label: 'Sholat berikutnya ${s.nama} pukul ${s.jam} $zona',
-              child: Column(children: [
-                Text('Menuju ${s.nama}${s.besok ? ' besok' : ''}', style: const TextStyle(color: Color(0xFFDDEFE5), fontSize: 14)),
-                Text.rich(TextSpan(children: [TextSpan(text: s.jam), TextSpan(text: ' $zona', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))]), style: const TextStyle(color: Colors.white, fontSize: 40, height: 1.15, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
-                Text('${sisaTeks(s.sisa).replaceFirst('−', '')} lagi', style: const TextStyle(color: Warna.teksEmas, fontSize: 17, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                const SizedBox(height: 10),
-                ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: s.jalan, minHeight: 6, color: Warna.teksEmas, backgroundColor: const Color(0x33FFFFFF))),
-              ]),
-            ),
-          ),
-        ),
-        Expanded(
-          child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 24 + MediaQuery.paddingOf(context).bottom), children: [
-            Row(children: [
-              IconButton(tooltip: 'Hari sebelumnya', onPressed: () => setState(() => geser--), icon: const Icon(Icons.chevron_left)),
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => setState(() => geser = 0),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(children: [
-                      Text(fmtMasehi(tgl), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
-                      Text('${fmtHijriah(tgl)}${hariIni ? '' : ' · ketuk untuk hari ini'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Warna.redup)),
-                    ]),
-                  ),
-                ),
+    final gelap = Theme.of(context).brightness == Brightness.dark, garis = gelap ? const Color(0xFF2C2C2C) : const Color(0xFFE3EAE5), dasar = gelap ? const Color(0xFF1E1E1E) : Colors.white, redup = gelap ? const Color(0xFFA9BDB2) : const Color(0xFF5E7266), tombol = gelap ? const Color(0xFF7FD3A8) : const Color(0xFF0E8F52);
+    BoxDecoration kotak(double r) => BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(r), border: Border.all(color: garis));
+    Widget tanda(String t, Color teks, Color latar) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: latar, borderRadius: BorderRadius.circular(8)),
+          child: Text(t, style: TextStyle(fontSize: 11, height: 1.4, fontWeight: FontWeight.w700, color: teks)),
+        );
+    Widget panah(Key? k, String t, IconData i, int d) => IconButton(key: k, tooltip: t, constraints: const BoxConstraints(minWidth: 52, minHeight: 64), onPressed: () => setState(() => geser += d), icon: Icon(i, size: 22, color: tombol));
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: gelap ? const Color(0xFF121212) : const Color(0xFFF3F6F4),
+        body: ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), children: [
+          Stack(children: [
+            Positioned.fill(
+              bottom: 40,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment(-.18, -1), end: Alignment(.18, 1), colors: [Color(0xFF127A4E), Color(0xFF0B5D3B), Color(0xFF08482E)], stops: [0, .55, 1])),
+                child: Align(alignment: Alignment.bottomCenter, child: SizedBox(height: 90, width: double.infinity, child: const CustomPaint(painter: _Siluet()))),
               ),
-              IconButton(key: const Key('besok'), tooltip: 'Hari berikutnya', onPressed: () => setState(() => geser++), icon: const Icon(Icons.chevron_right)),
-            ]),
-            const SizedBox(height: 8),
-            Card(
-              margin: EdgeInsets.zero,
-              color: Warna.kartu,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                for (final k in urutanSholat)
-                  AnimatedContainer(
-                    key: Key('sholat-$k'),
-                    duration: gerak(context, 250),
-                    constraints: const BoxConstraints(minHeight: 54),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    color: hariIni && kini == k ? Warna.hijauMuda : Warna.kartu,
-                    child: Row(children: [
-                      Icon(_ikon[k], size: 21, color: hariIni && kini == k ? Warna.hijau : Warna.redup),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                          Text(k, style: TextStyle(fontSize: 16, fontWeight: wajib.contains(k) ? FontWeight.w700 : FontWeight.w500)),
-                          if (hariIni && kini == k) const Text('sedang berlangsung', style: TextStyle(fontSize: 12.5, color: Warna.hijau)) else if (hariIni && !s.besok && s.nama == k) const Text('berikutnya', style: TextStyle(fontSize: 12.5, color: Wt(0xFF8F5F00))),
+            ),
+            Column(children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 8, 12, 0),
+                child: Row(children: [
+                  IconButton(tooltip: 'Kembali', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_ios_new, size: 24, color: Colors.white)),
+                  const SizedBox(width: 2),
+                  const Expanded(child: Text('Jadwal Sholat', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))),
+                  IconButton(tooltip: 'Ganti lokasi', onPressed: _pilihLokasi, icon: const Icon(Icons.settings_outlined, size: 22, color: Colors.white)),
+                ]),
+              ),
+              TextButton(
+                key: const Key('ganti-lokasi'),
+                onPressed: _pilihLokasi,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.location_on_outlined, size: 16, color: Colors.white),
+                  const SizedBox(width: 5),
+                  Flexible(child: Text(lokasiSholat.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white))),
+                  const SizedBox(width: 9),
+                  const Text('Ganti', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFFFFD977))),
+                ]),
+              ),
+              Semantics(
+                label: 'Sholat berikutnya ${s.nama}${s.besok ? ' besok' : ''} pukul ${s.jam} $zona',
+                excludeSemantics: true,
+                child: Column(children: [
+                  Text.rich(TextSpan(children: [TextSpan(text: '${s.nama} ${s.jam.replaceAll('.', ':')}'), TextSpan(text: ' $zona', style: const TextStyle(fontSize: 18))]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, height: 1.35, letterSpacing: -.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(sisaTeks(s.sisa), style: const TextStyle(fontSize: 22, height: 1.35, fontWeight: FontWeight.w700, color: Color(0xFFF6DA92), fontFeatures: [FontFeature.tabularFigures()])),
+                ]),
+              ),
+              const SizedBox(height: 24),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: kotak(18).copyWith(boxShadow: gelap ? null : const [BoxShadow(color: Color(0x66083C23), blurRadius: 24, spreadRadius: -12, offset: Offset(0, 10))]),
+                child: Row(children: [
+                  panah(null, 'Hari sebelumnya', Icons.chevron_left, -1),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => geser = 0),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(children: [
+                          Text(fmtMasehi(tgl), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          Text('${fmtHijriah(tgl)}${hariIni ? '' : ' · ketuk untuk hari ini'}', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: redup)),
                         ]),
                       ),
-                      Text(jamTeks(j[k]!), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
-                    ]),
+                    ),
                   ),
-              ]),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              margin: EdgeInsets.zero,
-              color: Warna.kartu,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  panah(const Key('besok'), 'Hari berikutnya', Icons.chevron_right, 1),
+                ]),
+              ),
+            ]),
+          ]),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            decoration: kotak(18),
+            child: Column(children: [
+              for (final (i, k) in urutanSholat.indexed)
+                Builder(
+                  key: Key('sholat-$k'),
+                  builder: (_) {
+                    final on = hariIni && kini == k, sebelum = i > 0 && hariIni && kini == urutanSholat[i - 1];
+                    return Column(children: [
+                      if (i > 0) Divider(height: 1, thickness: 1, color: on || sebelum ? Colors.transparent : (gelap ? const Color(0xFF2A2A2A) : const Color(0xFFEEF2EF))),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 58),
+                        margin: on ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2) : EdgeInsets.zero,
+                        padding: EdgeInsets.symmetric(horizontal: on ? 10 : 16, vertical: 8),
+                        decoration: on ? BoxDecoration(color: const Color(0xFF0B5D3B), borderRadius: BorderRadius.circular(14)) : null,
+                        child: Row(children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(color: on ? const Color(0x29FFFFFF) : (gelap ? const Color(0xFF263129) : const Color(0xFFEEF4F0)), borderRadius: BorderRadius.circular(10)),
+                            child: Icon(_ikon[k], size: 20, color: on ? const Color(0xFFF6DA92) : (gelap ? const Color(0xFF7FD3A8) : const Color(0xFF0B5D3B))),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Wrap(spacing: 12, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                              Text(k, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: on ? Colors.white : null)),
+                              if (on) tanda('sedang berlangsung', const Color(0xFF3E2703), const Color(0xFFE2A93B)) else if (hariIni && !s.besok && s.nama == k) tanda('berikutnya', gelap ? const Color(0xFFF2D27A) : const Color(0xFF8A5A00), gelap ? const Color(0xFF3A2F14) : const Color(0xFFFBF0D6)),
+                            ]),
+                          ),
+                          Text(_teksJam(j[k]!), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: on ? Colors.white : null, fontFeatures: const [FontFeature.tabularFigures()])),
+                        ]),
+                      ),
+                    ]);
+                  },
+                ),
+            ]),
+          ),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            decoration: kotak(16),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
               child: SwitchListTile(
                 key: const Key('pengingat-sholat'),
-                title: const Text('Pengingat masuk waktu', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                subtitle: const Text('Bunyi dan tampilan saat aplikasi terbuka'),
+                title: const Text('Pengingat masuk waktu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                subtitle: Text('Bunyi dan tampilan saat aplikasi terbuka', style: TextStyle(fontSize: 12.5, color: redup)),
                 value: pengingatSholat,
                 onChanged: (v) => aturPengingatSholat(v).then((_) {
                   if (mounted) setState(() {});
                 }),
               ),
             ),
-            const SizedBox(height: 14),
-            const Catatan('Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.'),
-          ]),
-        ),
-      ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.check, size: 16, color: tombol)),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.', style: TextStyle(fontSize: 12.5, height: 1.5, color: redup))),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }

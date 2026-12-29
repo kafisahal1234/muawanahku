@@ -65,10 +65,23 @@ class Keadaan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Kartu(anak: [
-        Icon(ikon, size: 34, color: Warna.redup),
-        const SizedBox(height: 8),
-        Text(teks, textAlign: TextAlign.center, style: const TextStyle(color: Warna.redup, height: 1.4)),
-        if (aksi != null) ...[const SizedBox(height: 12), FilledButton(onPressed: ketuk, child: Text(aksi!))],
+        SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Column(children: [
+              Container(
+                width: 54,
+                height: 54,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: const BoxDecoration(color: Warna.kartu, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F10281C), blurRadius: 12, offset: Offset(0, 4))]),
+                child: Icon(ikon, size: 26, color: const Wt(0xFF8FA69A)),
+              ),
+              Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.45, fontWeight: FontWeight.w500, color: Warna.redup)),
+              if (aksi != null) ...[const SizedBox(height: 14), FilledButton(onPressed: ketuk, child: Text(aksi!))],
+            ]),
+          ),
+        ),
       ]);
 }
 

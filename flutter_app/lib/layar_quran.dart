@@ -10,15 +10,141 @@ import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
 import 'material.dart';
-import 'tema.dart' show WarnaTamu, Wg, gerak;
+import 'gaya.dart' show atasKepala;
+import 'ikon.dart' show LukisGaris;
+import 'tema.dart' show GayaRuang, WarnaTamu, Wg, gerak, temaPil;
 import 'murottal.dart';
 import 'quran.dart';
 import 'quran_meta.dart';
 
+/// Kepala hijau toska Fiqih, Kitab, dan Tajwid (.tja-top di web).
+class KepalaBelajar extends StatelessWidget {
+  const KepalaBelajar({super.key, required this.judul, required this.gelap, this.sub, this.aksi = const [], this.gantiTema});
+  final String judul;
+  final String? sub;
+  final List<Widget> aksi;
+  final bool gelap;
+  final void Function(String)? gantiTema;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(12, atasKepala(context, 10), 12, 10),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment(-1, -1), end: Alignment(1, 1), colors: [Color(0xFF0C5A40), Color(0xFF0E6E55), Color(0xFF127A62)], stops: [0, .6, 1]),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
+          boxShadow: [BoxShadow(color: Color(0x380B5E44), blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        child: IconTheme.merge(
+          data: const IconThemeData(color: Colors.white, size: 22),
+          child: Row(children: [
+            Material(
+              color: const Color(0x24FFFFFF),
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(key: const Key('kembali'), onTap: () => Navigator.of(context).maybePop(), child: const SizedBox(width: 42, height: 42, child: Icon(Icons.chevron_left, size: 24, semanticLabel: 'Kembali'))),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
+                if (sub != null && sub!.isNotEmpty) Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xFFEAF6F2))),
+              ]),
+            ),
+            if (gantiTema != null)
+              Semantics(
+                button: true,
+                child: Tooltip(
+                  message: gelap ? 'Layar terang' : 'Layar gelap',
+                  child: Material(
+                    color: const Color(0x29FFFFFF),
+                    shape: const StadiumBorder(side: BorderSide(color: Color(0x57FFFFFF))),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => gantiTema!(gelap ? 'terang' : 'gelap'),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(gelap ? Icons.light_mode_outlined : Icons.dark_mode_outlined, size: 16),
+                          const SizedBox(width: 5),
+                          Text(gelap ? 'Terang' : 'Gelap', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ...aksi,
+          ]),
+        ),
+      );
+}
+
+/// Tab bawah mengambang di Fiqih, Kitab, dan Tajwid (.tja-tab di web): [utama] = tombol hijau penuh.
+class TabMengambang extends StatelessWidget {
+  const TabMengambang({super.key, required this.isi, required this.aktif, required this.pilih, required this.w, this.utama});
+  final List<(String, String, String)> isi; // kunci, ikon garis, nama
+  final String aktif;
+  final String? utama;
+  final ValueChanged<String> pilih;
+  final WarnaQuran w;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 10),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: w.gelap ? const Color(0xF518201D) : const Color(0xF7FFFFFF),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: w.garis),
+            boxShadow: const [BoxShadow(color: Color(0x33102A1C), blurRadius: 22, offset: Offset(0, 8))],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Row(children: [
+              for (final (k, ik, n) in isi)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: k == aktif,
+                    child: InkWell(
+                      key: Key('tab-$k'),
+                      borderRadius: BorderRadius.circular(27),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        pilih(k);
+                      },
+                      child: Builder(builder: (context) {
+                        final hijau = k == utama, warna = hijau ? Colors.white : k == aktif ? w.tautan : (w.gelap ? const Color(0xFFB9C7BF) : const Color(0xFF46594F));
+                        return Container(
+                          height: 52,
+                          decoration: BoxDecoration(color: hijau ? (w.gelap ? const Color(0xFF1A7A55) : WarnaQuran.hijau) : k == aktif ? (w.gelap ? const Color(0xFF24352D) : const Color(0xFFDFF2E8)) : null, borderRadius: BorderRadius.circular(27)),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            SizedBox.square(dimension: 21, child: CustomPaint(painter: LukisGaris(ik, warna))),
+                            const SizedBox(height: 3),
+                            Text(n, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w700, color: warna)),
+                          ]),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      );
+}
+
 /// Kerangka semua layar Al-Qur'an: memuat data yang dibutuhkan, tema terang/gelap sendiri, dan menghitung layar terbuka.
 class KerangkaQuran extends StatefulWidget {
-  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true, this.pemuat, this.sudah, this.tema, this.dengar, this.diTab = false});
+  const KerangkaQuran({super.key, required this.isi, this.judul, this.kepala, this.aksi = const [], this.bawah, this.terjemah = false, this.perluData = true, this.pemuat, this.sudah, this.tema, this.dengar, this.diTab = false, this.gaya = '', this.sub, this.aksiTema});
   final bool diTab;
+  final String gaya; // '' = Al-Qur'an, 'belajar' = Fiqih, Kitab, Tajwid; 'dzikir'
+  final String? sub; // keterangan di bawah judul (gaya belajar)
+  final void Function(String)? aksiTema; // tombol Gelap/Terang di kepala
   final String? judul;
   final Widget Function(BuildContext, WarnaQuran)? kepala;
   final List<Widget> aksi;
@@ -69,15 +195,19 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: widget.dengar ?? AturQuran.berubah,
         builder: (context, _) {
-          final w = WarnaQuran.dari(context, (widget.tema ?? () => AturQuran.tema)()), gelap = w.gelap;
+          final w0 = WarnaQuran.dari(context, (widget.tema ?? () => AturQuran.tema)()), gelap = w0.gelap, belajar = widget.gaya == 'belajar';
+          final w = switch (widget.gaya) { 'belajar' => gelap ? WarnaQuran.belajarMalam : WarnaQuran.belajar, 'dzikir' => gelap ? WarnaQuran.dzikirMalam : WarnaQuran.dzikir, _ => w0 };
           final tema = Theme.of(context);
           // daftar dan pengaturan Al-Qur'an berlatar putih; hanya halaman baca yang berlatar kertas (sama dengan web)
           final polos = widget.kepala == null && widget.pemuat == null;
           return Theme(
             data: tema.copyWith(
               brightness: gelap ? Brightness.dark : Brightness.light,
-              colorScheme: ColorScheme.fromSeed(seedColor: WarnaQuran.tombol, brightness: gelap ? Brightness.dark : Brightness.light, primary: gelap ? const Color(0xFF5CC79F) : WarnaQuran.tombol, surface: gelap ? const Color(0xFF1E1E1E) : Colors.white),
+              colorScheme: ColorScheme.fromSeed(seedColor: WarnaQuran.tombol, brightness: gelap ? Brightness.dark : Brightness.light, primary: gelap ? const Color(0xFF5CC79F) : (widget.gaya.isEmpty ? WarnaQuran.tombol : WarnaQuran.hijau), surface: gelap ? const Color(0xFF1E1E1E) : Colors.white),
               scaffoldBackgroundColor: polos ? (gelap ? const Color(0xFF1E1E1E) : Colors.white) : w.kertas,
+              extensions: [GayaRuang(pilihanHijau: belajar)],
+              chipTheme: widget.gaya.isEmpty ? null : temaPil(gelap: gelap, dasar: w.isi, garis: w.garis, tinta: w.tinta, sudut: 11),
+              filledButtonTheme: widget.gaya.isEmpty ? null : FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: gelap ? const Color(0xFF1A7A55) : WarnaQuran.hijau, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
               dividerColor: w.garis,
               dividerTheme: DividerThemeData(color: w.garis, space: 1, thickness: 1),
               iconTheme: IconThemeData(color: w.tinta),
@@ -87,18 +217,20 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
             child: DefaultTextStyle.merge(
               style: TextStyle(color: w.tinta),
               child: AnnotatedRegion(
-                value: (gelap ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
+                value: (gelap || belajar ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
                 child: Builder(
                   builder: (context) => Scaffold(
                     // di sini supaya pesan singkat muncul di atas alat, tidak menutupinya
+                    extendBody: belajar,
                     bottomNavigationBar: switch (siap && galat.isEmpty ? widget.bawah?.call(context, w) : null) {
                       final b? => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom), child: b),
                       _ => null,
                     },
                     body: SafeArea(
+                      top: !belajar,
                       bottom: false,
                       child: Column(children: [
-                        ColoredBox(
+                        if (belajar && widget.kepala == null) KepalaBelajar(judul: widget.judul ?? '', sub: widget.sub, aksi: widget.aksi, gelap: gelap, gantiTema: widget.aksiTema) else ColoredBox(
                           color: polos && !gelap ? Colors.white : w.kepala,
                           child: widget.kepala?.call(context, w) ??
                               SizedBox(

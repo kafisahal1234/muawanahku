@@ -38,11 +38,12 @@ String inisial(String nama) {
 
 /// Foto profil bulat; sebelum foto termuat atau tanpa foto tampil inisial. [id] = id staf atau s_<id santri>.
 class FotoAkun extends StatefulWidget {
-  const FotoAkun({super.key, required this.id, required this.nama, this.ukuran = 44, this.lihat = false, this.foto});
+  const FotoAkun({super.key, required this.id, required this.nama, this.ukuran = 44, this.lihat = false, this.foto, this.cincin});
   final String id, nama;
   final double ukuran;
   final bool lihat; // ketuk untuk memperbesar
   final String? foto; // foto yang belum disimpan
+  final Color? cincin; // garis lingkar tipis di luar foto
 
   @override
   State<FotoAkun> createState() => _FotoAkunState();
@@ -71,13 +72,18 @@ class _FotoAkunState extends State<FotoAkun> {
   @override
   Widget build(BuildContext context) {
     final u = widget.ukuran, g = gambar;
-    final isi = CircleAvatar(
-      radius: u / 2,
-      backgroundColor: Warna.hijauMuda,
-      foregroundImage: g == null ? null : ResizeImage(g, width: (u * 3).round(), policy: ResizeImagePolicy.fit),
-      onForegroundImageError: g == null ? null : (_, __) {},
-      child: Text(inisial(widget.nama), style: TextStyle(fontSize: u * .34, fontWeight: FontWeight.w700, color: Warna.hijau)),
+    final bulat = Container(
+      width: u,
+      height: u,
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF12804E), Color(0xFF0B5D3B)])),
+      child: g == null
+          ? Text(inisial(widget.nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: u * .36, fontWeight: FontWeight.w700, color: Colors.white))
+          : Image(image: ResizeImage(g, width: (u * 3).round(), policy: ResizeImagePolicy.fit), width: u, height: u, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Text(inisial(widget.nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: u * .36, fontWeight: FontWeight.w700, color: Colors.white))),
     );
+    final c = widget.cincin;
+    final isi = c == null ? bulat : Container(padding: const EdgeInsets.all(2.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: 1.6)), child: bulat);
     if (!widget.lihat || g == null) return ExcludeSemantics(child: isi);
     return Semantics(
       button: true,

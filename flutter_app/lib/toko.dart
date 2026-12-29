@@ -30,6 +30,7 @@ class Toko extends ChangeNotifier {
   }
 
   Map<String, Dok> operator [](String nama) => _kol[nama]?.isi ?? const {};
+  bool sudahSiap(String nama) => _kol[nama]?.siap.isCompleted ?? false;
   Dok? dok(String nama, String id) => this[nama][id];
   Iterable<Dok> semua(String nama) => this[nama].values;
 

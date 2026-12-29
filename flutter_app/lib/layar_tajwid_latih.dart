@@ -394,7 +394,7 @@ class _LayarMainTajwidState extends State<LayarMainTajwid> {
     final (judul, ar, ket, langkah) = _awal[widget.jenis]!;
     final r = MajuTajwid.skor(widget.jenis);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-      Center(child: Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaQuran.tombol.withValues(alpha: .15), shape: BoxShape.circle), child: Text(ar, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 34, height: 1.7, color: w.sorot)))),
+      Center(child: Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaQuran.hijau.withValues(alpha: .15), shape: BoxShape.circle), child: Text(ar, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 34, height: 1.7, color: w.sorot)))),
       const SizedBox(height: 14),
       Text(judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: w.tinta)),
       const SizedBox(height: 6),
@@ -433,7 +433,7 @@ class _LayarMainTajwidState extends State<LayarMainTajwid> {
               Text('Berapa panjang bagian yang ditandai?', textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: w.tinta)),
               kotakTajwid(w, [AyatSorot(c, w: w), Text(qs(c.s, c.a), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: w.redup)), Center(child: _dengar(context, c.s, c.a))]),
               for (final p in const ['2', '4 sampai 5', '6'])
-                _pilihan('$p harakat', w: w, dijawab: jawab != null, benar: p == _panjang[q.hukum], dipilih: p == jawab, ketuk: () => _jawab(p, p == _panjang[q.hukum]), kunci: Key('jawab-$p'), depan: ExcludeSemantics(child: SizedBox(width: 104, child: Row(children: [for (var k = 0; k < (p == '2' ? 2 : p == '6' ? 6 : 5); k++) Container(width: 12, height: 12, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(shape: BoxShape.circle, color: p == '4 sampai 5' && k == 4 ? WarnaQuran.emas : WarnaQuran.tombol))])))),
+                _pilihan('$p harakat', w: w, dijawab: jawab != null, benar: p == _panjang[q.hukum], dipilih: p == jawab, ketuk: () => _jawab(p, p == _panjang[q.hukum]), kunci: Key('jawab-$p'), depan: ExcludeSemantics(child: SizedBox(width: 104, child: Row(children: [for (var k = 0; k < (p == '2' ? 2 : p == '6' ? 6 : 5); k++) Container(width: 12, height: 12, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(shape: BoxShape.circle, color: p == '4 sampai 5' && k == 4 ? WarnaQuran.emas : WarnaQuran.hijau))])))),
             ],
             if (jawab != null) ...[
               _umpan(w, ok, '${ok ? 'Benar' : 'Belum tepat'}: $label${widget.jenis == 'harakat' ? ', ${_panjang[q.hukum]} harakat' : ''}', '${!ok && widget.jenis == 'buru' ? 'Kata yang benar ditandai hijau, bagiannya diberi warna kuning. ' : ''}$inti', [if (widget.jenis != 'harakat') _dengar(context, c.s, c.a)]),

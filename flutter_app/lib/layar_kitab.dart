@@ -18,8 +18,9 @@ import 'terkait.dart';
 const catatanKitab = 'Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun dengan bantuan AI, perlu dicek kembali. Bila ragu dalam amalan, tanyakan guru.';
 
 class KerangkaKitab extends StatelessWidget {
-  const KerangkaKitab({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah});
+  const KerangkaKitab({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah, this.sub});
   final String judul;
+  final String? sub;
   final List<Widget> aksi;
   final Widget Function(BuildContext, WarnaQuran) isi;
   final Widget? Function(BuildContext, WarnaQuran)? bawah;
@@ -27,7 +28,7 @@ class KerangkaKitab extends StatelessWidget {
   final bool Function()? sudah;
 
   @override
-  Widget build(BuildContext context) => KerangkaQuran(judul: judul, pemuat: pemuat ?? Maktabah.muat, sudah: sudah ?? () => Maktabah.siap, tema: () => AturKitab.tema, dengar: AturKitab.berubah, aksi: aksi, isi: isi, bawah: bawah);
+  Widget build(BuildContext context) => KerangkaQuran(gaya: 'belajar', sub: sub, aksiTema: AturKitab.gantiTema, judul: judul, pemuat: pemuat ?? Maktabah.muat, sudah: sudah ?? () => Maktabah.siap, tema: () => AturKitab.tema, dengar: AturKitab.berubah, aksi: aksi, isi: isi, bawah: bawah);
 }
 
 class KotakCariKitab extends StatefulWidget {
@@ -66,7 +67,8 @@ class _KotakCariKitabState extends State<KotakCariKitab> {
         style: TextStyle(color: widget.w.tinta),
         decoration: InputDecoration(
           hintText: widget.contoh,
-          prefixIcon: const Icon(Icons.search, size: 20),
+          hintStyle: TextStyle(fontSize: 15.5, color: widget.w.redup),
+          prefixIcon: Icon(Icons.search, size: 19, color: widget.w.tinta),
           suffixIcon: c.text.isEmpty
               ? null
               : IconButton(
@@ -80,7 +82,9 @@ class _KotakCariKitabState extends State<KotakCariKitab> {
           filled: true,
           fillColor: widget.w.isi,
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: widget.w.gelap ? widget.w.garis : const Color(0xFFB9CFC4))),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         ),
       );
 }
@@ -112,7 +116,7 @@ class SampulKitab extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(26 * s, 158 * s, 46 * s, 24 * s),
                   child: Column(children: [
-                    Expanded(child: Center(child: Text(ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Naskh', fontSize: besar * s, height: 1.45, fontWeight: FontWeight.w700, color: Warna.teksEmas)))),
+                    Expanded(child: Center(child: Text(ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: besar * s, height: 1.45, fontWeight: FontWeight.w700, color: Warna.teksEmas)))),
                     Text(m.judul, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 21 * s, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
                     if (lebar > 80) Text(Maktabah.namaPengarang(m.pengarang), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16 * s, height: 1.4, color: const Color(0xCCFFFFFF))),
                   ]),
@@ -197,7 +201,8 @@ class KartuKitab extends StatelessWidget {
 }
 
 class BarisKitab extends StatelessWidget {
-  const BarisKitab(this.m, {super.key, required this.w, this.sub, this.ketuk});
+  const BarisKitab(this.m, {super.key, required this.w, this.sub, this.ketuk, this.besar = false});
+  final bool besar; // sampul besar dengan ringkasan isi, seperti di rak bidang web
   final Kitab m;
   final WarnaQuran w;
   final String? sub;
@@ -210,15 +215,16 @@ class BarisKitab extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(children: [
-            SampulKitab(m, lebar: 44),
+            SampulKitab(m, lebar: besar ? 72 : 44),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(m.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: w.tinta)),
                 Text(sub ?? [Maktabah.namaPengarang(m.pengarang), if (_status[m.status] case final s?) s].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
+                if (besar && m.isi.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(m.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.45, color: w.tinta.withValues(alpha: .85)))),
               ]),
             ),
-            Icon(Icons.chevron_right, color: w.redup),
+            if (!besar) Icon(Icons.chevron_right, size: 18, color: w.redup),
           ]),
         ),
       );
@@ -226,20 +232,22 @@ class BarisKitab extends StatelessWidget {
 
 Widget _wadah(WarnaQuran w, List<Widget> anak) => Material(
       color: w.isi,
-      borderRadius: BorderRadius.circular(18),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: w.garis)),
       clipBehavior: Clip.antiAlias,
-      child: Column(children: [for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, indent: 68, color: w.garis), x]]),
+      child: Column(children: [for (final (i, x) in anak.indexed) ...[if (i > 0) Divider(height: 1, color: w.garis), x]]),
     );
-Widget _label(String t, WarnaQuran w, {String ar = '', String sub = ''}) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 9),
+Widget _label(String t, WarnaQuran w, {String ar = '', String sub = '', Color? warna}) => Container(
+      margin: EdgeInsets.only(top: 22, bottom: warna == null ? 9 : 12),
+      padding: EdgeInsets.only(bottom: warna == null ? 0 : 7),
+      decoration: warna == null ? null : BoxDecoration(border: Border(bottom: BorderSide(color: warna.withValues(alpha: .4), width: 2))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: w.tinta)),
+            Text(t, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: w.tinta)),
             if (sub.isNotEmpty) Text(sub, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
           ]),
         ),
-        if (ar.isNotEmpty) Text(ar, textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'Naskh', fontSize: 18, color: WarnaQuran.emas)),
+        if (ar.isNotEmpty) Text(ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.3, color: w.gelap || warna == null ? w.sorot : warna)),
       ]),
     );
 
@@ -311,7 +319,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
           for (final r in dalam!)
             ListTile(
               title: Text('${r.m.judul}, ${r.h.judul}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: w.sorot)),
-              subtitle: r.ar.isNotEmpty ? Text(r.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 18, height: 1.7, color: w.tinta)) : Text(r.tr, style: TextStyle(height: 1.45, color: w.tinta)),
+              subtitle: r.ar.isNotEmpty ? Text(r.ar, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 18, height: 1.7, color: w.tinta)) : Text(r.tr, style: TextStyle(height: 1.45, color: w.tinta)),
               onTap: () => bukaKitab(context, r.m.k, n: r.h.n),
             ),
         ]),
@@ -330,42 +338,77 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
     );
   }
 
-  Widget _lemari(WarnaQuran w) => SizedBox(
-        height: 190,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final f in Maktabah.bidang)
-            if (_saring(f: f.id) case final l when l.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    for (final m in l)
-                      Semantics(
-                        button: true,
-                        label: m.judul,
-                        child: InkWell(
-                          onTap: () => buka(context, LayarInfoKitab(k: m.k)),
-                          child: Container(
-                            width: 34,
-                            height: RegExp('Matan|Nazham|Risalah').hasMatch(m.jenis) ? 122 : RegExp('Syarah|Hasyiyah|Perbandingan').hasMatch(m.jenis) ? 156 : 140,
-                            margin: const EdgeInsets.only(right: 2),
-                            decoration: BoxDecoration(color: m.warna, borderRadius: const BorderRadius.vertical(top: Radius.circular(4)), border: const Border(top: BorderSide(color: Warna.teksEmas, width: 2))),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: RotatedBox(
-                              quarterTurns: 1,
-                              child: Center(child: Text(tanpaHarakat(m.ar), maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: const TextStyle(fontFamily: 'Naskh', fontSize: 15, height: 1.2, color: Warna.teksEmas))),
+  /// Lemari kayu selebar layar; tiap bidang ilmu satu papan.
+  Widget _lemari(WarnaQuran w) => LayoutBuilder(
+        builder: (context, k) {
+          final penuh = MediaQuery.sizeOf(context).width;
+          return SizedBox(
+            height: 202,
+            child: OverflowBox(
+              maxWidth: penuh,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w.gelap ? const [Color(0xFF2A2117), Color(0xFF211A12)] : const [Color(0xFFEFE6D3), Color(0xFFE6D8BC)])),
+                child: SizedBox(
+                  width: penuh,
+                  height: 202,
+                  child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), children: [
+                    for (final f in Maktabah.bidang)
+                      if (_saring(f: f.id) case final l when l.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 14),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [for (final m in l) _punggung(m)]),
+                            Container(
+                              height: 9,
+                              width: math.max(l.length * 36.0, 56),
+                              decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8A5A2B), Color(0xFF6A421C)]), boxShadow: [BoxShadow(color: Color(0x55281400), blurRadius: 5, offset: Offset(0, 4))]),
                             ),
-                          ),
+                            SizedBox(height: 33, child: Center(child: Text(f.judul.split(' ').first, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: w.gelap ? const Color(0xFFE6D3AE) : const Color(0xFF4A2F12))))),
+                          ]),
                         ),
-                      ),
                   ]),
-                  Container(height: 5, width: l.length * 36.0, decoration: BoxDecoration(color: const Color(0xFF8A6A3A), borderRadius: BorderRadius.circular(2))),
-                  const SizedBox(height: 4),
-                  Text(f.judul.split(' ').first, textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 12, color: w.redup)),
-                ]),
+                ),
               ),
-        ]),
+            ),
+          );
+        },
       );
+
+  Widget _punggung(Kitab m) {
+    final tinggi = RegExp('Matan|Nazham|Risalah').hasMatch(m.jenis) ? 112.0 : RegExp('Syarah|Hasyiyah|Perbandingan').hasMatch(m.jenis) ? 146.0 : 130.0;
+    Widget garis() => Column(mainAxisSize: MainAxisSize.min, children: [Container(height: 1, color: const Color(0x99F7D78C)), const SizedBox(height: 2), Container(height: 1, color: const Color(0x99F7D78C))]);
+    return Semantics(
+      button: true,
+      label: m.judul,
+      child: InkWell(
+        onTap: () => buka(context, LayarInfoKitab(k: m.k)),
+        child: Container(
+          width: 34,
+          height: tinggi,
+          margin: const EdgeInsets.symmetric(horizontal: 1),
+          foregroundDecoration: const BoxDecoration(borderRadius: BorderRadius.vertical(top: Radius.circular(4)), gradient: LinearGradient(colors: [Color(0x2EFFFFFF), Color(0x00000000), Color(0x00000000), Color(0x3D000000)], stops: [0, .3, .7, 1])),
+          decoration: BoxDecoration(color: m.warna, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+          child: Column(children: [
+            const SizedBox(height: 9),
+            const Icon(Icons.brightness_7, size: 9, color: Warna.teksEmas),
+            const SizedBox(height: 6),
+            garis(),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: RotatedBox(
+                  quarterTurns: 1,
+                  child: Center(child: Text(tanpaHarakat(m.ar), maxLines: 1, overflow: TextOverflow.clip, softWrap: false, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: const TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 14, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFFFBF3DC)))),
+                ),
+              ),
+            ),
+            garis(),
+            const SizedBox(height: 7),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Widget _petak(List<Kitab> l, WarnaQuran w) => LayoutBuilder(
         builder: (context, k) {
@@ -379,7 +422,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
           if (hitung(v) > 0 || v == nilai)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(v == nilai ? Icons.radio_button_checked : Icons.radio_button_off, color: v == nilai ? WarnaQuran.tombol : null),
+              leading: Icon(v == nilai ? Icons.radio_button_checked : Icons.radio_button_off, color: v == nilai ? WarnaQuran.hijau : null),
               title: Text(t),
               trailing: Text('${hitung(v)}'),
               onTap: () {
@@ -394,7 +437,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
     Widget tombol(String t, String nilai, List<(String, String)> isi, VoidCallback f) => ActionChip(
           label: Text('$t: ${nilai.isEmpty ? 'Semua' : isi.firstWhere((x) => x.$1 == nilai).$2}'),
           avatar: const Icon(Icons.expand_more, size: 18),
-          backgroundColor: nilai.isEmpty ? null : WarnaQuran.tombol.withValues(alpha: .16),
+          backgroundColor: nilai.isEmpty ? null : WarnaQuran.hijau.withValues(alpha: .16),
           onPressed: f,
         );
     final jenisL = [for (final x in jen) (x, x)], statusL = [for (final e in _keadaan.entries) (e.key, e.value)];
@@ -413,7 +456,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
       if (l.isEmpty) Text('Belum ada kitab dengan saringan ini. Hapus salah satu saringan.', style: TextStyle(color: w.redup)),
       for (final f in Maktabah.bidang)
         if ([for (final m in l) if (m.fan == f.id) m] case final k when k.isNotEmpty) ...[
-          _label(f.judul, w, ar: f.ar, sub: '${k.length} kitab'),
+          _label(f.judul, w, ar: f.ar, sub: '${k.length} kitab', warna: k.first.warna),
           daftar ? _wadah(w, [for (final m in k) BarisKitab(m, w: w)]) : _petak(k, w),
         ],
     ];
@@ -426,6 +469,11 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
     int jml(Pengarang p) => Maktabah.kitab.where((m) => m.pengarang == p.id).length;
     pg.sort((a, b) => jml(b) != jml(a) ? jml(b) - jml(a) : a.nama.compareTo(b.nama));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: Text('${Maktabah.kitab.length} kitab dari ${{for (final m in Maktabah.kitab) m.pengarang}.length} pengarang', style: TextStyle(fontSize: 14, color: w.redup))),
+        Text('مَكْتَبَةُ الْمَعُوْنَةِ', textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 23, height: 1.5, color: w.tautan)),
+      ]),
+      const SizedBox(height: 8),
       KotakCariKitab(
         contoh: 'Judul, pengarang, atau kalimat di kitab',
         w: w,
@@ -444,27 +492,26 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
           _wadah(w, [for (final x in akhir) BarisKitab(Maktabah.cari(x.k)!, w: w, sub: x.j, ketuk: () => bukaKitab(context, x.k, n: x.n))]),
         ],
         const SizedBox(height: 14),
-        const AjakBelajar(),
-        const SizedBox(height: 14),
         SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: const [ButtonSegment(value: 'rak', label: Text('Rak bidang')), ButtonSegment(value: 'semua', label: Text('Semua')), ButtonSegment(value: 'pengarang', label: Text('Pengarang'))],
+          segments: const [ButtonSegment(value: 'rak', label: Text('Rak bidang')), ButtonSegment(value: 'semua', label: Text('Semua kitab')), ButtonSegment(value: 'pengarang', label: Text('Pengarang'))],
           selected: {_tab},
           onSelectionChanged: (v) => setState(() => _tab = v.first),
         ),
         if (_tab == 'rak') ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _lemari(w),
+          Padding(padding: const EdgeInsets.fromLTRB(2, 9, 2, 0), child: Text('Ketuk punggung kitab untuk membukanya. Geser untuk melihat rak berikutnya.', style: TextStyle(fontSize: 13, height: 1.4, color: w.redup))),
           for (final f in Maktabah.bidang)
             if (_saring(f: f.id) case final l when l.isNotEmpty) ...[
-              _label(f.judul, w, ar: f.ar, sub: f.ket),
+              _label(f.judul, w, ar: f.ar, sub: f.ket, warna: l.first.warna),
               if (l.length > 2)
                 SizedBox(
                   height: 150 + MediaQuery.textScalerOf(context).scale(52),
                   child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(l[i], w: w)),
                 )
               else
-                _wadah(w, [for (final m in l) BarisKitab(m, w: w)]),
+                for (final m in l) Padding(padding: const EdgeInsets.only(bottom: 10), child: _wadah(w, [BarisKitab(m, w: w, besar: true)])),
             ],
         ] else if (_tab == 'semua')
           ..._semua(w)
@@ -500,7 +547,8 @@ class LayarMaktabah extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KerangkaKitab(
         judul: 'Kitab',
-        isi: (context, w) => ListView(padding: EdgeInsets.fromLTRB(14, 6, 14, 28 + MediaQuery.paddingOf(context).bottom), children: [IsiMaktabah(w: w)]),
+        sub: 'Maktabah pondok',
+        isi: (context, w) => ListView(padding: EdgeInsets.fromLTRB(12, 16, 12, 28 + MediaQuery.paddingOf(context).bottom), children: [IsiMaktabah(w: w)]),
       );
 }
 
@@ -534,7 +582,7 @@ class LayarInfoKitab extends StatelessWidget {
             Center(child: SampulKitab(m, lebar: 168)),
             const SizedBox(height: 16),
             Text(m.judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: w.tinta)),
-            Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 20, height: 1.8, color: w.sorot)),
+            Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 20, height: 1.8, color: w.sorot)),
             if (p != null) TextButton(onPressed: () => buka(context, LayarPengarang(id: p.id)), child: Text(p.nama, textAlign: TextAlign.center)),
             Text([f.judul, if (m.n > 0) '${m.k == 'arbain' ? 42 : m.n} ${m.satuan}', if (_status[m.status] case final s?) s].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: w.redup)),
             const SizedBox(height: 14),
@@ -603,7 +651,7 @@ class LayarPengarang extends StatelessWidget {
           if (p == null) return const SizedBox.shrink();
           final l = [for (final m in Maktabah.kitab) if (m.pengarang == id) m];
           return ListView(padding: EdgeInsets.fromLTRB(16, 10, 16, 28 + MediaQuery.paddingOf(context).bottom), children: [
-            Text(p.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 25, height: 1.8, color: w.sorot)),
+            Text(p.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.8, color: w.sorot)),
             Text(p.nama, textAlign: TextAlign.center, style: TextStyle(fontSize: 21, height: 1.3, fontWeight: FontWeight.w700, color: w.tinta)),
             Text([if (p.wafat.isNotEmpty) 'Wafat ${p.wafat}', if (p.asal.isNotEmpty) p.asal].join(' · '), textAlign: TextAlign.center, style: TextStyle(height: 1.6, color: w.redup)),
             const SizedBox(height: 14),
@@ -640,7 +688,7 @@ class LayarKoreksiKitab extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text('${d['judul']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
                     Text('hlm ${d['hal']} · ${_waktu(d['ts'] as num)}', style: const TextStyle(fontSize: 13)),
-                    if ((d['kata'] as List?)?.isNotEmpty ?? false) Text((d['kata'] as List).join(' '), textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'Naskh', fontSize: 22, height: 1.8)),
+                    if ((d['kata'] as List?)?.isNotEmpty ?? false) Text((d['kata'] as List).join(' '), textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 22, height: 1.8)),
                     if ('${d['teks'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('${d['teks']}', style: const TextStyle(height: 1.5))),
                     Text('Pelapor: ${d['nama'] ?? d['oleh']}', style: const TextStyle(fontSize: 13)),
                     const SizedBox(height: 8),
