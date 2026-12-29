@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-MENU = 12
+MENU = 13
 SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
@@ -27,7 +27,7 @@ async def layar(b, w, h, tema):
     foto = lambda nama, **k: pg.screenshot(path=str(O / f"{n}_{nama}.png"), **k)
     await foto("1_beranda"); await lebar(pg, n + " beranda")
     semua = await pg.evaluate("[...document.querySelectorAll('.tm-ubin .tile-lb')].map(x=>x.textContent.trim())")
-    cek(len(semua) == MENU and "Lainnya" not in semua, f"{n} semua menu harus di Beranda {semua}")  # v23.1; Al-Qur'an ada di tab bawah
+    cek(len(semua) == MENU and "Lainnya" not in semua, f"{n} semua menu harus di Beranda {semua}")  # v23.1
     for i, nama in enumerate(semua):
         await pg.locator(".tm-ubin .tile").nth(i).click(); await pg.wait_for_timeout(1500)
         teks = await pg.locator(".app>.scr").first.inner_text()

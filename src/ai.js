@@ -21,7 +21,8 @@ function instansiGratis(ai) {
   if (!_gratis) _gratis = (async () => {
     const [{ initializeApp }, ac] = await Promise.all(["app", "app-check"].map(m => imp(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
     const app = initializeApp(KONFIG_GRATIS, "gratis");
-    ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(KUNCI_SITUS_GRATIS), isTokenAutoRefreshEnabled: true });
+    const cek = ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(KUNCI_SITUS_GRATIS), isTokenAutoRefreshEnabled: true });
+    ac.getToken(cek, false).catch(() => { }); // tanda pengaman diambil sekarang, bukan saat pertanyaan pertama dikirim
     return ai.getAI(app, { backend: new ai.GoogleAIBackend() });
   })().catch(e => { _gratis = null; throw e; });
   return _gratis;
@@ -51,6 +52,8 @@ export function panaskanAI() {
 }
 let _inst = null;
 const instansi = (ai, app) => _inst || (_inst = ai.getAI(app, { backend: new ai.GoogleAIBackend() }));
+// Tanya Kitab: sambungannya disiapkan saat layar dibuka, jadi pertanyaan pertama tidak menunggu
+export function siapkanAIKitab() { siapkanAI(); if (aiMod && adaGratis()) aiMod.then(instansiGratis).catch(() => { }); }
 export function siapkanAI() { try { if (!aiMod && firebaseApp() && !(typeof window !== "undefined" && window.__AI_MOCK)) aiMod = imp(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`); } catch (e) { } }
 
 export function aiMesin() {
@@ -76,7 +79,7 @@ const simpanJatah = n => { try { localStorage.setItem(kunciJatah(), JSON.stringi
 const hariJatah = () => Math.floor((kini() + 252e5) / 864e5), idJatah = () => (nav.user.kind === "wali" ? "w_" : "") + nav.user.id + "_" + hariJatah();
 export async function cekJatah() {
   if (S.cloud && nav.user && nav.user.kind !== "tamu") try {
-    const d = await Promise.race([bacaDoc("aiJatah", idJatah(), true), new Promise((_, x) => setTimeout(() => x(new Error("lambat")), 4000))]);
+    const d = await Promise.race([bacaDoc("aiJatah", idJatah(), true), new Promise((_, x) => setTimeout(() => x(new Error("lambat")), 1500))]);
     if (d && d.n > jatahTerpakai()) simpanJatah(d.n);
   } catch (e) { }
   return sisaJatah();
@@ -205,7 +208,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
   let urut = urutAwal.filter(m => !(dg[m] > kini));
   if (!urut.length) {
     const m0 = urutAwal.reduce((a, b) => (dg[a] <= dg[b] ? a : b)), tunggu = Math.ceil((dg[m0] - kini) / 1e3);
-    if (tunggu > 25) throw Object.assign(new Error(`Antrean AI pondok sedang penuh. Coba lagi sekitar ${tunggu} detik lagi.`), { batas: true });
+    if (tunggu > (alat && alat.tunggu != null ? alat.tunggu : 25)) throw Object.assign(new Error(`Antrean AI pondok sedang penuh. Coba lagi sekitar ${tunggu} detik lagi.`), { batas: true });
     for (let t = tunggu; t > 0; t--) { onTahap && onTahap(`Antrean AI penuh, mencoba lagi dalam ${t} detik…`); if (berhenti && berhenti()) return ""; await new Promise(z => setTimeout(z, 1000)); }
     urut = [m0];
   }
@@ -222,7 +225,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
           const model = ai.getGenerativeModel(inst, { model: m, ...(sistem ? { systemInstruction: sistem } : {}), generationConfig: gc, tools: alat.deklarasi(ai) });
           const chat = model.startChat({ history: contents.slice(0, -1) });
           let kirim = contents[contents.length - 1].parts;
-          for (let putaran = 0; putaran < 4; putaran++) {
+          for (let putaran = 0, maks = alat.maks || 4; putaran < maks; putaran++) {
             const r = await chat.sendMessageStream(kirim);
             for await (const ch of r.stream) { if (berhenti && berhenti()) break; let d = ""; try { d = ch.text(); } catch (e) { } if (d) { out += d; onTeks && onTeks(out); } }
             if (berhenti && berhenti()) break;
@@ -232,7 +235,7 @@ async function chatGemini({ sistem, riwayat, teks, berkas, onTeks, berhenti, ala
             kirim = [];
             onTahap && onTahap(alat.tahap[calls[0].name] || "Membaca data…"); await new Promise(z => setTimeout(z, 0));
             const hasilAlat = await Promise.all(calls.map(c => alat.jalankan(c.name, c.args))); // v6.4: beberapa alat dijalankan bersamaan
-            calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] + (putaran === 2 ? "\n\n(Bahan sudah cukup. Jangan memanggil alat lagi, tulis jawabannya sekarang.)" : "") } } }));
+            calls.forEach((c, k) => kirim.push({ functionResponse: { ...(c.id ? { id: c.id } : {}), name: c.name, response: { hasil: hasilAlat[k] + (putaran === maks - 2 ? "\n\n(Bahan sudah cukup. Jangan memanggil alat lagi, tulis jawabannya sekarang.)" : "") } } }));
             onTahap && onTahap("Menyusun jawaban…");
           }
           // v8.70: masih meminta alat setelah 4 putaran → minta jawaban akhir tanpa alat (dulu jawabannya kosong)

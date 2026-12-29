@@ -18,7 +18,7 @@ async def satu(b, w, h, tema, ak):
         await pg.wait_for_selector("input[autocomplete=username]"); await pg.fill("input[autocomplete=username]", ak); await pg.fill("input[type=password]", "contoh123" if ak == "admin123" else ak + "-uji"); await pg.click("button[type=submit]")
     await pg.wait_for_selector(".ubin", timeout=20000); await pg.wait_for_timeout(3800)
     br = await pg.evaluate(KOTAK); isi = sum(br, []); maks = 8 if w < 1024 else 16
-    if ak == "tamu": cek("Lainnya" not in isi and len(isi) == 12, f"{n} semua menu tamu {isi}")  # v23.1
+    if ak == "tamu": cek("Lainnya" not in isi and len(isi) == 13, f"{n} semua menu tamu {isi}")  # v23.1
     else: cek(len(br) <= 2 and len(isi) <= maks, f"{n} lebih dari 2 baris / {maks} kotak: {br}")
     cek(all(len(x) <= maks // 2 for x in br), f"{n} kolom {[len(x) for x in br]}"); cek(ak == "tamu" or not (len(isi) == maks and "Lainnya" in isi) or isi[-1] == "Lainnya", f"{n} Lainnya bukan terakhir")
     lb = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); cek(lb <= 0, f"{n} meluber {lb}")
