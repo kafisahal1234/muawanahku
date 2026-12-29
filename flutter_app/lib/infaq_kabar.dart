@@ -48,7 +48,9 @@ class _LayarInfaqState extends State<LayarInfaq> {
 
   Future<void> _isi() async {
     await buka<void>(context, LayarInfaqIsi(wali: widget.wali));
-    if (mounted) setState(() => riwayat = Data.infaqTerbaru());
+    if (mounted) setState(() {
+      riwayat = Data.infaqTerbaru();
+    });
   }
 
   @override

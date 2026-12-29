@@ -1,4 +1,6 @@
 // Masuk sungguhan ke emulator Firebase yang memakai firestore.rules pondok dan data fiktif (test/contoh/seed.json).
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,9 +165,30 @@ void main() {
 
     // Satu bagian yang gagal dicatat lalu dilewati (kembali ke Beranda), supaya sekali uji menunjukkan semua yang perlu diperbaiki.
     Future<void> bagian(String nama, Future<void> Function() isinya) async {
-      try {
-        await isinya();
-      } catch (e, s) {
+      Object? salah;
+      var jejak = StackTrace.empty;
+      // galat dari tombol yang bekerja sendiri (tidak ditunggu uji) ikut dicatat di bagian ini, bukan menghentikan seluruh uji
+      void lepas(Object e, StackTrace s) {
+        final teks = 'BAGIAN GAGAL [$nama] di luar uji: ${'$e'.split('\n').take(4).join(' | ')} | ${'$s'.split('\n').where((x) => x.contains('muawanahqu/')).take(3).join(' < ')}';
+        debugPrint(teks);
+        gagal.add(teks);
+      }
+
+      final selesai = Completer<void>();
+      runZonedGuarded(() async {
+        try {
+          await isinya();
+        } catch (e, s) {
+          salah = e;
+          jejak = s;
+        }
+        selesai.complete();
+      }, lepas);
+      await selesai.future;
+      final tersisa = t.takeException();
+      if (tersisa != null && salah == null) lepas(tersisa as Object, StackTrace.empty);
+      if (salah != null) {
+        final e = salah!, s = jejak;
         final di = RegExp(r'masuk_test\.dart:(\d+)').allMatches('$s').map((m) => m.group(1)).toSet().join(' < ');
         final teks = 'BAGIAN GAGAL [$nama] baris $di: ${'$e'.split('\n').take(6).join(' | ')}';
         debugPrint(teks);

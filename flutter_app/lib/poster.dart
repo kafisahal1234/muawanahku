@@ -546,7 +546,9 @@ class _FotoKabarState extends State<FotoKabar> {
         builder: (context, s) => s.hasError
             ? ColoredBox(
                 color: const Color(0xFFE3EAE5),
-                child: Center(child: TextButton(onPressed: () => setState(() => foto = _ambil()), child: const Text('Foto belum termuat. Coba lagi', textAlign: TextAlign.center))),
+                child: Center(child: TextButton(onPressed: () => setState(() {
+                  foto = _ambil();
+                }), child: const Text('Foto belum termuat. Coba lagi', textAlign: TextAlign.center))),
               )
             : (s.data ?? const []).isEmpty
                 ? ColoredBox(color: const Color(0xFFE3EAE5), child: s.hasData ? const Icon(Icons.image_not_supported_outlined) : null)
