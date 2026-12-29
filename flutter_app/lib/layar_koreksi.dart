@@ -168,7 +168,7 @@ class _LayarRencanaState extends State<LayarRencana> {
     final r = widget.rencana, sid = widget.santri.santri.id;
     return Scaffold(
       body: Column(children: [
-        Kepala(judul: 'Rencana pekan ini', sub: widget.santri.santri.nama),
+        Kepala(bantuan: 'rencanaIsi', judul: 'Rencana pekan ini', sub: widget.santri.santri.nama),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
             Kartu(judul: 'Ziyadah pekan ini', anak: [

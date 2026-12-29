@@ -266,7 +266,7 @@ class LayarPapanRinci extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: '${_mapel(mapel)} · Kelas $kelas',
+        bantuan: 'papanRinci', judul: '${_mapel(mapel)} · Kelas $kelas',
         sub: () => L.periodeRange(jenis).label,
         kol: _kolPapan,
         isi: (context) {
@@ -510,7 +510,7 @@ class LayarRekapIzinGuru extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Izin Guru',
+        bantuan: 'rekapIzinGuru', judul: 'Izin Guru',
         sub: () => 'Ketuk izin untuk menetapkan pengganti',
         kol: kolKurikulum,
         isi: (context) {

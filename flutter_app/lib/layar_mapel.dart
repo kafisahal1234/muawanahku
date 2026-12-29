@@ -169,7 +169,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          Kepala(judul: 'Mapel ${mapelBawaan[widget.mapel] ?? widget.mapel}', sub: '${Data.aktif!.nama}${m == null ? '' : ' · Kelas ${m!.kelas.join(', ')}'}'),
+          Kepala(bantuan: 'mapel', judul: 'Mapel ${mapelBawaan[widget.mapel] ?? widget.mapel}', sub: '${Data.aktif!.nama}${m == null ? '' : ' · Kelas ${m!.kelas.join(', ')}'}'),
           Expanded(child: badan(_isi)),
         ]),
       );
@@ -190,7 +190,7 @@ class _LayarPilihKelasState extends State<LayarPilihKelas> with _Muat {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          Kepala(judul: 'Pilih kelas', sub: 'Absen kelas ${mapelBawaan[widget.mapel] ?? widget.mapel}'),
+          Kepala(bantuan: 'absenKelasPilih', judul: 'Pilih kelas', sub: 'Absen kelas ${mapelBawaan[widget.mapel] ?? widget.mapel}'),
           Expanded(
             child: badan((m) => [
                   Kartu(anak: [
@@ -331,7 +331,7 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
     final tidak = status.values.where((v) => v != 'H').length;
     return Scaffold(
       body: Column(children: [
-        Kepala(judul: '${koreksi ? 'Koreksi ' : ''}Absen Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
+        Kepala(bantuan: 'absenKelas', judul: '${koreksi ? 'Koreksi ' : ''}Absen Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
         Expanded(child: badan(_isi)),
       ]),
       bottomNavigationBar: !bisa
@@ -405,7 +405,7 @@ class _LayarJurnalPilihState extends State<LayarJurnalPilih> with _Muat {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          Kepala(judul: 'Jurnal Mengajar', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · 14 hari terakhir'),
+          Kepala(bantuan: 'jurnalPilih', judul: 'Jurnal Mengajar', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · 14 hari terakhir'),
           Expanded(child: badan(_isi)),
         ]),
       );
@@ -541,7 +541,7 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
-          Kepala(judul: 'Jurnal Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
+          Kepala(bantuan: 'jurnalKelas', judul: 'Jurnal Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
           Expanded(child: badan(_isi, kunci: const Key('jurnal-daftar'))),
         ]),
       );

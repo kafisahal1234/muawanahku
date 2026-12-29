@@ -8,6 +8,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'gaya_wali.dart' show KartuWali;
 import 'kesantrian.dart';
 import 'layar_bap.dart';
 import 'layar_kesantrian.dart';
@@ -62,23 +63,43 @@ class KartuLencana extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = lencanaSantri(s), n = l.where((x) => x.dapat).length;
-    return Kartu(judul: 'Lencana pencapaian', kanan: Text(n > 0 ? '$n diraih' : 'Belum ada', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
-      Wrap(spacing: 8, runSpacing: 12, children: [
-        for (final x in l)
-          SizedBox(
-            width: 96,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => lembar<void>(context, x.judul, (c, _) => [Text('${x.ket}.', style: const TextStyle(fontSize: 15)), const SizedBox(height: 8), Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(color: Warna.redup))]),
+    Widget satu(Lencana x) => Material(
+          color: x.dapat ? const Wl(0xFFFAFCFB) : const Wl(0xFFF4F6F5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Wg(0xFFE6EEE9))),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => lembar<void>(context, x.judul, (c, _) => [Text('${x.ket}.', style: const TextStyle(fontSize: 15)), const SizedBox(height: 8), Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(fontSize: 14, color: Warna.redup))]),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
               child: Column(children: [
-                CircleAvatar(radius: 24, backgroundColor: x.dapat ? x.warna : const Wl(0xFFE7ECE9), child: Icon(x.dapat ? x.ikon : Icons.lock_outline, color: x.dapat ? Colors.white : Warna.redup)),
-                const SizedBox(height: 6),
-                Text(x.judul, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                Text(x.dapat ? 'Diraih' : x.kurang, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: x.dapat ? null : const Color(0xFFB5C2BB), gradient: x.dapat ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(x.warna, Colors.white, .28)!, x.warna]) : null),
+                  child: Icon(x.dapat ? x.ikon : Icons.lock_outline, size: 22, color: Colors.white),
+                ),
+                const SizedBox(height: 5),
+                Text(x.judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: x.dapat ? null : const Wt(0xFF55665D))),
+                const SizedBox(height: 4),
+                Text(x.dapat ? 'Diraih' : x.kurang, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.3, color: Wt(0xFF53655C))),
               ]),
             ),
           ),
-      ]),
+        );
+    return KartuWali(sudut: 20, anak: [
+      const Text('Lencana pencapaian', style: TextStyle(fontSize: 15.5, height: 1.4, fontWeight: FontWeight.w700)),
+      Text(n > 0 ? '$n lencana diraih' : 'Belum ada lencana', style: const TextStyle(fontSize: 13, height: 1.4, color: Wt(0xFF4F6158))),
+      const SizedBox(height: 10),
+      for (var i = 0; i < l.length; i += 3)
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var k = i; k < i + 3; k++) ...[if (k > i) const SizedBox(width: 8), Expanded(child: k < l.length ? satu(l[k]) : const SizedBox())],
+            ]),
+          ),
+        ),
     ]);
   }
 }
@@ -280,7 +301,7 @@ class LayarAlpa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Alpa Berturut-turut',
+        bantuan: 'alpaBeruntun', judul: 'Alpa Berturut-turut',
         sub: () => 'Dua hari atau lebih',
         kol: const ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'absenHalaqah', 'absenKelas', 'jadwal'],
         isi: (_) {
