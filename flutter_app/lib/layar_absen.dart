@@ -15,6 +15,8 @@ import 'riwayat.dart';
 import 'tema.dart';
 import 'tahfidz.dart';
 import 'alat_layar.dart';
+import 'layar_antrean.dart';
+import 'sambungan.dart';
 
 /// Jam WIB "05.30" dari cap waktu milidetik.
 String _jam(int? ms) {
@@ -43,6 +45,17 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
   void initState() {
     super.initState();
     _muat();
+    Sambungan.pulih.addListener(_ulang);
+  }
+
+  @override
+  void dispose() {
+    Sambungan.pulih.removeListener(_ulang);
+    super.dispose();
+  }
+
+  void _ulang() {
+    if (mounted) _muat();
   }
 
   Future<void> _muat() async {
@@ -161,6 +174,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     return Scaffold(
       body: Column(children: [
         Kepala(judul: 'Tahfidz', bantuan: 'tahfidz', sub: x == null ? null : '${x.nama} · ${x.santri.length} santri'),
+        const BarStatus(kolTahfidz),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
             if (galat.isNotEmpty) Kartu(anak: [Text(galat), TextButton(onPressed: _muat, child: const Text('Coba lagi'))]),
@@ -209,7 +223,21 @@ class _LayarAbsenState extends State<LayarAbsen> {
   void initState() {
     super.initState();
     _muat();
+    Antrean.terkirim.addListener(_ulang);
   }
+
+  @override
+  void dispose() {
+    Antrean.terkirim.removeListener(_ulang);
+    super.dispose();
+  }
+
+  /// Yang menunggu sudah terkirim: keterangannya diperbarui. Isian yang sedang dikerjakan tidak diganggu.
+  void _ulang() {
+    if (mounted && tersimpan != null) _gantiSesi(sesi);
+  }
+
+  int? tsLama; // absen yang belum terkirim sedang diperbaiki
 
   Future<void> _muat() async {
     setState(() {
@@ -240,6 +268,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
     sesi = s;
     semua = false;
     tersimpan = ada;
+    tsLama = null;
     if (ada != null) terisi.add(s);
     status
       ..clear()
@@ -259,9 +288,9 @@ class _LayarAbsenState extends State<LayarAbsen> {
 
   Future<void> _simpan() async {
     setState(() => menyimpan = true);
-    var pesan = 'Absen $sesi tersimpan';
+    String pesan;
     try {
-      if (!await Data.simpanAbsen(h!, sesi, Map.of(status))) pesan = 'Absen $sesi sudah diisi lebih dulu. Isian Anda tidak disimpan.';
+      pesan = pesanAbsen(h!, sesi, await Data.simpanAbsen(h!, sesi, Map.of(status), ts: tsLama));
       await _muatSesi(sesi);
     } catch (e) {
       debugPrint('$e');
@@ -374,12 +403,12 @@ class _LayarAbsenState extends State<LayarAbsen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(gradient: const LinearGradient(colors: [hijau, Color(0xFF0E8A57)]), borderRadius: BorderRadius.circular(20)),
         child: Row(children: [
-          const CircleAvatar(radius: 23, backgroundColor: Color(0x33FFFFFF), child: Icon(Icons.check, color: Colors.white, size: 28)),
+          CircleAvatar(radius: 23, backgroundColor: const Color(0x33FFFFFF), child: Icon(tersimpan!.menunggu ? Icons.schedule : Icons.check, color: Colors.white, size: 28)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Absen $sesi sudah diisi', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-              Text('Diisi ${tersimpan!.guru == x.idGuru ? widget.namaGuru : 'guru lain'} pukul ${_jam(tersimpan!.ts)}',
+              Text(tersimpan!.menunggu ? 'Absen $sesi menunggu dikirim' : 'Absen $sesi sudah diisi', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(tersimpan!.menunggu ? 'Tersimpan di HP ini pukul ${_jam(tersimpan!.ts)}. Terkirim sendiri saat ada sinyal.' : 'Diisi ${tersimpan!.guru == x.idGuru ? widget.namaGuru : 'guru lain'} pukul ${_jam(tersimpan!.ts)}',
                   style: const TextStyle(color: Color(0xFFD7F0E3), fontSize: 13.5)),
             ]),
           ),
@@ -409,6 +438,12 @@ class _LayarAbsenState extends State<LayarAbsen> {
         child: TextButton(
           key: const Key('koreksi-absen'),
           onPressed: () async {
+            if (tersimpan!.menunggu) {
+              return setState(() {
+                tsLama = tersimpan!.ts;
+                tersimpan = null;
+              });
+            }
             await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarUbahAbsen(col: 'absenHalaqah', id: '${x.id}_${ymd(x.tanggal)}_$sesi')));
             if (mounted) _gantiSesi(sesi);
           },
@@ -439,6 +474,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
           sub: '${widget.halaqah == null ? widget.namaGuru : x?.nama ?? ''} · ${tglRingkas(x?.tanggal ?? Data.sekarang())}',
           bawah: x != null && x.sesi.length > 1 ? _pilihSesi(x.sesi) : null,
         ),
+        const BarStatus(['staffEdit', 'santriEdit', 'halaqahEdit', 'kalender', 'izin', 'absenHalaqah']),
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())

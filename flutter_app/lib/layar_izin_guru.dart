@@ -8,6 +8,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'material.dart';
 import 'pilih_santri.dart';
+import 'tahfidz.dart' show idBaru;
 import 'waktu.dart';
 
 String _tglTeks(Object? t) {
@@ -79,7 +80,10 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
     await _muat();
   }
 
+  String nomor = idBaru('g'); // tetap sama bila Simpan diulang
+
   void _kosongkan() {
+    nomor = idBaru('g');
     ubah = null;
     tanggal = ymd(Data.sekarang());
     jenis = 'Sakit';
@@ -92,7 +96,7 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
     setState(() => menyimpan = true);
     try {
       final baru = ubah == null;
-      await DataIzin.simpan(ubah, tanggal: tanggal, jenis: jenis, alasan: alasan.text.trim(), pengganti: ganti, ket: 'Izin guru $jenis ${_tglTeks(tanggal)}');
+      await DataIzin.simpan(ubah, idBaruIzin: nomor, tanggal: tanggal, jenis: jenis, alasan: alasan.text.trim(), pengganti: ganti, ket: 'Izin guru $jenis ${_tglTeks(tanggal)}');
       HapticFeedback.mediumImpact();
       if (!mounted) return;
       pesan(context, !baru ? 'Izin guru diperbarui' : (ganti.isEmpty ? 'Izin tercatat, tanpa perlu persetujuan' : 'Izin tercatat. Pengganti mendapat tugasnya.'));

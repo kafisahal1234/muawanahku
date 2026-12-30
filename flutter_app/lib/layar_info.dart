@@ -298,10 +298,12 @@ class _LayarUbahDokumenState extends State<LayarUbahDokumen> {
     }
   }
 
+  late final _nomor = idBaru('dk'); // tetap sama bila Simpan diulang
+
   Future<void> _simpan() async {
     if (judul.trim().isEmpty) return pesan(context, 'Isi judul dokumen.');
     if (isi.trim().isEmpty && !ada(e?['namaFile']) && pdf == null) return pesan(context, 'Isi teks dokumen atau pilih berkas PDF.');
-    final id = widget.id ?? idBaru('dk'), b = pdf;
+    final id = widget.id ?? _nomor, b = pdf;
     final ok = await simpan(context, () async {
       // berkas PDF ikut hak baca yang sama dengan keterangannya
       if (b != null) {
@@ -363,7 +365,7 @@ class _LayarPengumumanState extends State<LayarPengumuman> {
     }
     if (!await tanya(context, 'Kirim pengumuman?', '"${judul.trim()}" tampil di semua akun, termasuk wali.', 'Kirim') || !mounted) return;
     final d = {'judul': judul.trim(), 'isi': isi.trim(), 'lampiran': '', 'link': link.trim(), 'poster': poster.trim(), 'oleh': Data.aktif!.id, 'ts': _kini()};
-    if (!await simpan(context, () => Simpan.tulis('pengumuman', idBaru('p'), d), 'Pengumuman terkirim ke semua akun') || !mounted) return;
+    if (!await simpan(context, () => Simpan.baru('pengumuman', 'p', d), 'Pengumuman terkirim ke semua akun') || !mounted) return;
     setState(() {
       ke++;
       judul = isi = link = poster = '';
@@ -568,7 +570,7 @@ class _LayarUbahAlumniState extends State<LayarUbahAlumni> {
   Future<void> _simpan() async {
     if (f['nama']!.trim().isEmpty || f['lulus']!.trim().isEmpty) return pesan(context, 'Nama dan tahun lulus wajib diisi.');
     final d = {for (final e in f.entries) e.key: e.value.trim(), if (ada(a['santri'])) 'santri': a['santri'], 'ts': _kini()};
-    final ok = await simpan(context, () => Simpan.tulis('alumni', widget.id ?? idBaru('al'), d, ket: 'Alumni ${f['nama']!.trim()}', catatBaru: true), widget.id == null ? 'Alumni ditambahkan' : 'Data alumni disimpan');
+    final ok = await simpan(context, () => Simpan.baru('alumni', 'al', d, id: widget.id, ket: 'Alumni ${f['nama']!.trim()}', catatBaru: true), widget.id == null ? 'Alumni ditambahkan' : 'Data alumni disimpan');
     if (ok && mounted) Navigator.pop(context);
   }
 
@@ -615,7 +617,7 @@ class _LayarKabarAlumniState extends State<LayarKabarAlumni> {
     if (judul.trim().isEmpty) return pesan(context, 'Judul kabar belum diisi.');
     final a = alumni.isEmpty ? null : L.get('alumni', alumni);
     final d = {'alumni': alumni, 'nama': '${a?['nama'] ?? ''}', 'lulus': '${a?['lulus'] ?? ''}', 'judul': judul.trim(), 'isi': isi.trim(), if (foto.isNotEmpty) 'foto': foto, 'publik': publik, 'ts': _kini(), 'oleh': Data.aktif!.id};
-    if (await simpan(context, () => Simpan.tulis('alumniKabar', idBaru('ak'), d), 'Kabar alumni tampil di Kabar Pondok') && mounted) Navigator.pop(context);
+    if (await simpan(context, () => Simpan.baru('alumniKabar', 'ak', d), 'Kabar alumni tampil di Kabar Pondok') && mounted) Navigator.pop(context);
   }
 
   @override

@@ -5,14 +5,17 @@ import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
+import 'antrean.dart';
 import 'akun_wali.dart';
 import 'beranda.dart';
 import 'harian.dart';
+import 'hp.dart';
 import 'koreksi.dart';
 import 'data_web.dart';
 import 'gaya.dart' show tglPendek, tglRingkas;
@@ -21,15 +24,19 @@ import 'logika.dart';
 import 'menu.dart';
 import 'mutabaah.dart';
 import 'rencana.dart';
+import 'sambungan.dart';
+import 'simpanan.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
 export 'absen.dart' show Dok;
+export 'antrean.dart' show HasilKirim;
 
 part 'aturan.dart';
 part 'data_asrama.dart';
 part 'data_izin.dart';
 part 'data_mapel.dart';
+part 'luring.dart';
 part 'toko.dart';
 
 class Pengguna {
@@ -45,7 +52,8 @@ class Pengguna {
 }
 
 class Absen {
-  Absen(this.status, this.guru, this.ts);
+  Absen(this.status, this.guru, this.ts, {this.menunggu = false});
+  final bool menunggu; // masih di HP ini, belum sampai ke server
   final Map<String, String> status;
   final String guru;
   final int? ts;
@@ -77,6 +85,11 @@ class Halaqah {
   final Set<String> izin;
 }
 
+/// Data yang tampil masih dari simpanan HP, jadi belum boleh dipakai untuk menulis.
+class BelumTersambung implements Exception {
+  const BelumTersambung();
+}
+
 class GagalMasuk implements Exception {
   GagalMasuk(this.pesan);
   final String pesan;
@@ -105,7 +118,8 @@ class Data {
         iosBundleId: 'com.muawanahqu.app.asli',
       ),
     );
-    // Belum menyimpan data pondok di HP (mode tanpa sinyal menyusul), jadi aman di HP yang dipakai bersama.
+    // Simpanan bawaan Firestore tetap mati: ia menyimpan SEMUA yang dibaca, termasuk BAP dan kesehatan. Yang boleh ada di HP
+    // dipilih satu per satu di simpanan.dart, dan isian yang belum terkirim di antrean.dart.
     FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
     if (_uji) {
       await FirebaseAuth.instance.useAuthEmulator(_emulator, 9099);
@@ -126,18 +140,49 @@ class Data {
   /// Lanjutkan sesi yang masih berlaku; null = harus masuk dulu.
   static Future<Pengguna?> lanjutkan() async {
     if (FirebaseAuth.instance.currentUser == null) return null;
-    final sesi = await _tunggu((await _refSesi()).get(const GetOptions(source: Source.server)));
-    final s = sesi.data();
-    if (s == null) return null;
-    try {
-      return s['jenis'] == 'wali' ? await _muatWali('${s['kode']}') : (await _muatStaf('${s['u']}')).$2;
-    } on GagalMasuk {
-      await keluar();
+    await Hp.siap();
+    if (Hp.teks(_tundaKeluar) == '1') {
+      // pernah keluar saat tanpa internet: sesi di server dihapus dulu, jangan masuk lagi sendiri
+      await _hapusSesi();
       return null;
+    }
+    final tersimpan = await Luring.akun();
+    try {
+      final p = await _sesiServer().timeout(Duration(seconds: tersimpan == null ? 15 : 6));
+      if (p == null) {
+        // sesinya sudah tidak ada: salinan data dibuang, isian yang belum terkirim menunggu akun yang sama masuk lagi
+        await Luring.tutup();
+        return null;
+      }
+      await Luring.buka(p);
+      return p;
+    } on GagalMasuk {
+      await keluar(dinonaktifkan: true);
+      return null;
+    } catch (e) {
+      if (tersimpan == null || !Luring.gangguan(e)) rethrow;
+      aktif = tersimpan;
+      await Luring.buka(tersimpan, dariServer: false);
+      return tersimpan;
     }
   }
 
+  /// Sesi dan profil akun menurut server; null = belum masuk atau sudah dikeluarkan.
+  static Future<Pengguna?> _sesiServer() async {
+    final s = (await _tunggu((await _refSesi()).get(const GetOptions(source: Source.server)))).data();
+    if (s == null) return null;
+    return s['jenis'] == 'wali' ? await _muatWali('${s['kode']}') : (await _muatStaf('${s['u']}')).$2;
+  }
+
   static Future<Pengguna> masuk(String username, String sandi) async {
+    final p = await _masuk(username, sandi);
+    await Hp.siap();
+    await Hp.tulis(_tundaKeluar, null);
+    await Luring.buka(p);
+    return p;
+  }
+
+  static Future<Pengguna> _masuk(String username, String sandi) async {
     try {
       switch (jenisMasuk(username, sandi)) {
         case Jenis.kosong:
@@ -271,7 +316,8 @@ class Data {
   /// Penilaian aplikasi: satu per HP, idnya uid sesi HP ini.
   static Future<void> tulisUlasan(Dok d) async {
     if (Toko.i._uji) return Toko.i._tulisUji('ulasan', 'uji', d);
-    await _tunggu(_db.collection('mk_ulasan').doc((await _refSesi()).id).set({...d, 'ubah': FieldValue.serverTimestamp()}));
+    final u = (await _refSesi()).id;
+    await tulis((t) => t.set(_db.collection('mk_ulasan').doc(u), {...d, 'ubah': FieldValue.serverTimestamp()}));
   }
 
   /// Akun yang sedang masuk (untuk hak koreksi dan riwayat perubahan). Wali: id w_<santri>, tanpa peran.
@@ -280,16 +326,19 @@ class Data {
   static Future<(String, Pengguna)> _muatStaf(String u) async {
     final q = await _tunggu(_db.collection('mk_staffEdit').where('username', isEqualTo: u).get());
     if (q.docs.isEmpty) throw GagalMasuk('Profil akun belum ada di database. Masuk sekali lewat web, atau hubungi Admin.');
-    final d = q.docs.first.data();
+    return (q.docs.first.id, aktif = penggunaStaf(q.docs.first.id, q.docs.first.data(), u));
+  }
+
+  /// Akun staf dari isi mk_staffEdit, baik dari server maupun dari simpanan di HP.
+  static Pengguna penggunaStaf(String id, Dok d, String u) {
     if (d['hapus'] == true || d['nonaktif'] == true) throw GagalMasuk('Username atau kata sandi salah.');
     final peran = (d['roles'] as List? ?? const []).whereType<String>().toList();
     final mengajar = (d['ajar'] as List? ?? const []).isNotEmpty || peran.contains('guru_tahfidz');
     final mapel = [for (final a in (d['ajar'] as List? ?? const [])) if (a is List && a.isNotEmpty) '${a[0]}' else if (a is Map && a['_arr'] is List) '${(a['_arr'] as List)[0]}'];
     final tab = tabStaf(peran, mengajar);
-    return (
-      q.docs.first.id,
-      aktif = Pengguna(
-        id: q.docs.first.id,
+    _dokAkun = {'jenis': 'staff', 'id': id, 'u': u, 'dok': Simpanan.saring('staffEdit', {id: d})[id]};
+    return Pengguna(
+        id: id,
         wali: false,
         nama: (d['pendek'] ?? d['nama'] ?? u) as String,
         keterangan: peran.map((r) => namaPeran[r]).whereType<String>().join(' · '),
@@ -303,17 +352,24 @@ class Data {
           for (final a in (d['ajar'] as List? ?? const []))
             if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
         ],
-      )
-    );
+      );
   }
+
+  /// Keterangan akun yang sedang terbuka, untuk membukanya lagi tanpa internet. Tanpa sandi dan tanpa kode wali.
+  static Map<String, dynamic>? _dokAkun;
 
   static Future<Pengguna> _muatWali(String kode) async {
     final k = await _tunggu(_db.collection('mk_kodeWali').doc(kode).get());
     final santri = k.data()?['santri'] as String?;
     if (santri == null) throw GagalMasuk('Username atau kata sandi salah.');
     final d = (await _tunggu(_db.collection('mk_santriEdit').doc(santri).get())).data() ?? const {};
+    return aktif = penggunaWali(santri, d);
+  }
+
+  static Pengguna penggunaWali(String santri, Dok d) {
     final kelas = d['kelas'];
-    return aktif = Pengguna(
+    _dokAkun = {'jenis': 'wali', 'id': santri, 'dok': {for (final k in const ['nama', 'panggilan', 'kelas']) if (d[k] != null) k: d[k]}};
+    return Pengguna(
       id: 'w_$santri',
       wali: true,
       nama: (d['panggilan'] ?? d['nama'] ?? 'Ananda') as String,
@@ -330,10 +386,11 @@ class Data {
   static DateTime sekarangJalan() => _uji ? sekarang() : sekarangWib();
 
   /// Seluruh koleksi [kol] (tanpa awalan mk_), atau yang lolos [saring]; saat uji tanpa server dibaca dari data contoh.
-  static Future<Map<String, Dok>> _isi(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok]) async {
+  /// [kunci] = nama simpanan di HP untuk kueri tersaring; tanpa itu hasil tersaring tidak bisa dibuka luring.
+  static Future<Map<String, Dok>> _isi(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok, String? kunci]) async {
     if (Toko.i._uji) return {for (final d in L.all(kol)) if (cocok == null || cocok(d)) '${d['id']}': d};
     final q = _db.collection('mk_$kol');
-    return _koleksi(saring == null ? q : saring(q));
+    return saring != null && kunci == null ? _koleksi(saring(q)) : Luring.ambil(kunci ?? kol, () => _koleksi(saring == null ? q : saring(q)));
   }
 
   static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
@@ -345,7 +402,7 @@ class Data {
   /// Sama dengan web: nama halaqah mengikuti nama pendek gurunya, kecuali Admin menetapkan namanya.
   static Future<String> _namaHalaqah(Dok h, String idGuru) async {
     if (h['namaTetap'] != true) {
-      final staf = Toko.i._uji ? L.get('staffEdit', idGuru) : (await _tunggu(_db.collection('mk_staffEdit').doc(idGuru).get())).data();
+      final staf = Toko.i._uji ? L.get('staffEdit', idGuru) : await Luring.dokumen('staffEdit', idGuru);
       final pendek = '${staf?['pendek'] ?? ''}';
       if (pendek.isNotEmpty) return 'Halaqah $pendek';
     }
@@ -369,7 +426,7 @@ class Data {
     if (h == null) return null;
     final tgl = sekarang();
     final kalender = await _isi('kalender');
-    final izin = await _isi('izin', (q) => q.where('status', isEqualTo: 'aktif'), (d) => d['status'] == 'aktif');
+    final izin = await _isi('izin', (q) => q.where('status', isEqualTo: 'aktif'), (d) => d['status'] == 'aktif', 'izin@aktif');
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,
@@ -388,11 +445,15 @@ class Data {
   /// Dokumen milik santri halaqah ini (kueri `in` dibatasi 30 nilai).
   static Future<Map<String, Dok>> _milikSantri(String koleksi, List<String> ids) async {
     if (Toko.i._uji) return _isi(koleksi.substring(3), null, (d) => ids.contains(d['santri']));
-    final hasil = <String, Dok>{};
-    for (var i = 0; i < ids.length; i += 30) {
-      hasil.addAll(await _koleksi(_db.collection(koleksi).where('santri', whereIn: ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30))));
-    }
-    return hasil;
+    final urut = [...ids]..sort(), kol = koleksi.substring(3);
+    final hasil = await Luring.ambil('$kol@${Simpanan.sidikAkun(urut.join(','))}', () async {
+      final hasil = <String, Dok>{};
+      for (var i = 0; i < urut.length; i += 30) {
+        hasil.addAll(await _koleksi(_db.collection(koleksi).where('santri', whereIn: urut.sublist(i, min(i + 30, urut.length)))));
+      }
+      return hasil;
+    });
+    return Antrean.tempel(kol, hasil, (d) => ids.contains(d['santri']));
   }
 
   /// Halaqah beserta data tahfidz santrinya.
@@ -415,20 +476,16 @@ class Data {
     ]);
   }
 
-  /// Simpan satu setoran. Data santri dibaca ulang dari server lebih dulu; [boleh] menolak bila keadaannya sudah berubah
-  /// (misalnya sudah diisi lewat web). Bentuk dokumennya sama dengan web. false = tidak disimpan.
-  static Future<bool> simpanSetoran(SantriHafalan s, String awalan, Map<String, dynamic> isi, bool Function(Hafalan, List<Dok>) boleh) async {
-    final kini = urutWaktu((await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id))).values);
-    if (!boleh(hafalan(s.awal, kini), kini)) return false;
-    await _tunggu(_db.collection('mk_setoran').doc(idBaru(awalan)).set({...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
-    return true;
-  }
+  /// Simpan satu setoran lewat antrean: tertulis di HP dulu, lalu dikirim. [id] dibuat sekali saat formulirnya dibuka, jadi
+  /// menekan Simpan berulang tetap satu catatan. Sebelum masuk ke server, data santri dibaca ulang ([Luring.kirim]).
+  static Future<HasilKirim> simpanSetoran(SantriHafalan s, String id, Map<String, dynamic> isi, String judul) => Antrean.tambah(Isian(
+      jenis: 'setoran', col: 'setoran', id: id, judul: judul, awal: s.awal, data: {...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
 
   /// Rencana pekan ini satu santri; null = tidak ditampilkan atau belum bisa dibaca (kartu ini hanya keterangan).
   static Future<Rencana?> muatRencana(Halaqah h, SantriHafalan s) async {
     try {
       final hariIni = ymd(h.tanggal);
-      Future<Dok?> satu(String koleksi, String id) async => (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
+      Future<Dok?> satu(String koleksi, String id) async => Luring.dokumen(koleksi.substring(3), id);
       final d = await Future.wait([satu('mk_target', 'semester'), satu('mk_rencana', '${s.santri.id}_${awalPekan(hariIni)}')]);
       return rencanaPekan(s.awal, s.setoran, hariIni, h.pondok, h.kalender, d[0], d[1]);
     } catch (e) {
@@ -455,21 +512,18 @@ class Data {
     final kini = await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id));
     final dok = kini[id];
     if (dok == null || !sidikIsi(dok, lama) || !setoranTerakhir({...dok, 'id': id}, [for (final e in kini.entries) {...e.value, 'id': e.key}])) return false;
-    final batch = _db.batch();
     final ref = _db.collection('mk_setoran').doc(id);
-    if (baru == null) {
-      batch.delete(ref);
-    } else {
-      batch.set(ref, baru);
-    }
-    _catat(batch, baru == null ? 'hapus' : 'ubah', id, ket, s,
-        pemilik: '${dok['guru'] ?? dok['oleh'] ?? ''}', beda: baru == null ? const [] : bedaSetoran(dok, baru), data: baru == null ? salinanHapus(dok) : null);
-    await _tunggu(batch.commit());
+    final log = _catatan(baru == null ? 'hapus' : 'ubah', id, ket, s,
+        pemilik: '${dok['guru'] ?? dok['oleh'] ?? ''}', beda: baru == null ? const [] : bedaSetoran(dok, baru), data: baru == null ? salinanHapus(dok) : null), rl = _db.collection('mk_log').doc(idBaru('l'));
+    await tulis((t) {
+      baru == null ? t.delete(ref) : t.set(ref, baru);
+      t.set(rl, log);
+    });
     return true;
   }
 
-  static void _catat(WriteBatch batch, String aksi, String id, String ket, SantriHafalan s, {String pemilik = '', List<Map<String, String>> beda = const [], Map<String, dynamic>? data}) {
-    batch.set(_db.collection('mk_log').doc(idBaru('l')), {
+  static Map<String, dynamic> _catatan(String aksi, String id, String ket, SantriHafalan s, {String pemilik = '', List<Map<String, String>> beda = const [], Map<String, dynamic>? data}) {
+    return {
       'aksi': aksi,
       'col': 'setoran',
       'id': id,
@@ -482,66 +536,62 @@ class Data {
       if (data != null) 'data': data,
       'oleh': aktif!.id,
       'ts': DateTime.now().millisecondsSinceEpoch,
-    });
+    };
   }
 
   /// "Lewati tasmi' dulu": juz tetap tercatat belum ditasmi'.
-  static Future<bool> lewatiTasmi(SantriHafalan s, String tanggal, String guru, String ket) async {
-    final kini = urutWaktu((await _koleksi(_db.collection('mk_setoran').where('santri', isEqualTo: s.santri.id))).values);
-    final h = hafalan(s.awal, kini);
-    if (!h.siapTasmi || h.aktif != s.h.aktif) return false;
-    final batch = _db.batch();
-    batch.set(_db.collection('mk_setoran').doc(idBaru('lt')), {'santri': s.santri.id, 'jenis': 'lewatiTasmi', 'tanggal': tanggal, 'juz': h.aktif, 'guru': guru, 'ts': DateTime.now().millisecondsSinceEpoch});
-    _catat(batch, 'tambah', '', ket, s);
-    await _tunggu(batch.commit());
-    return true;
-  }
+  static Future<HasilKirim> lewatiTasmi(SantriHafalan s, String id, String tanggal, String guru, String ket) => Antrean.tambah(Isian(
+      jenis: 'setoran', col: 'setoran', id: id, judul: ket, awal: s.awal,
+      data: {'santri': s.santri.id, 'jenis': 'lewatiTasmi', 'tanggal': tanggal, 'juz': s.h.aktif, 'guru': guru, 'ts': DateTime.now().millisecondsSinceEpoch},
+      ikut: [{'col': 'log', 'id': idBaru('l'), 'data': _catatan('tambah', '', ket, s)}]));
 
-  static Future<void> simpanRencana(String sid, String pekan, int baris, List<int> murojaah) => _tunggu(_db.collection('mk_rencana').doc('${sid}_$pekan')
-      .set({'santri': sid, 'pekan': pekan, 'baris': baris, 'murojaah': murojaah, 'oleh': aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+  static Future<void> simpanRencana(String sid, String pekan, int baris, List<int> murojaah) => tulis((t) => t.set(_db.collection('mk_rencana').doc('${sid}_$pekan'), {'santri': sid, 'pekan': pekan, 'baris': baris, 'murojaah': murojaah, 'oleh': aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
 
-  static Future<void> pakaiUsulan(String sid, String pekan) => _tunggu(_db.collection('mk_rencana').doc('${sid}_$pekan').delete());
+  static Future<void> pakaiUsulan(String sid, String pekan) => tulis((t) => t.delete(_db.collection('mk_rencana').doc('${sid}_$pekan')));
 
-  static DocumentReference<Map<String, dynamic>> _refAbsen(Halaqah h, String sesi) =>
-      _db.collection('mk_absenHalaqah').doc('${h.id}_${ymd(h.tanggal)}_$sesi');
-
-  /// Isian yang sudah tersimpan untuk sesi ini (dari web atau aplikasi); null = belum diisi.
+  /// Isian yang sudah tersimpan untuk sesi ini (dari web atau aplikasi), termasuk yang masih menunggu dikirim; null = belum diisi.
   static Future<Absen?> absenTersimpan(Halaqah h, String sesi) async {
-    final d = Toko.i._uji ? L.get('absenHalaqah', '${h.id}_${ymd(h.tanggal)}_$sesi') : (await _tunggu(_refAbsen(h, sesi).get(const GetOptions(source: Source.server)))).data();
+    final id = '${h.id}_${ymd(h.tanggal)}_$sesi';
+    final d = Toko.i._uji ? L.get('absenHalaqah', id) : Antrean.tempel('absenHalaqah', await Luring.absen(id))[id];
     if (d == null) return null;
     final ts = d['ts'];
-    return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null);
+    return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null, menunggu: d['_antre'] == true);
   }
 
-  /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian yang sudah ada:
-  /// false = sesi ini sudah diisi orang lain. Koreksi tetap lewat web (tercatat di Riwayat perubahan).
-  static Future<bool> simpanAbsen(Halaqah h, String sesi, Map<String, String> status) async {
-    final ref = _refAbsen(h, sesi);
-    return _tunggu(_db.runTransaction<bool>((t) async {
-      if ((await t.get(ref)).exists) return false;
-      t.set(ref, {
-        'halaqah': h.id,
-        'tanggal': ymd(h.tanggal),
-        'sesi': sesi,
-        'status': status,
-        'guru': h.idGuru,
-        'ts': DateTime.now().millisecondsSinceEpoch,
-      });
-      return true;
-    }));
-  }
+  /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian orang lain: bila sudah ada,
+  /// hasilnya bentrok dan isian ini menunggu keputusan ustadz. [ts] = waktu isian lama saat yang masih menunggu diperbaiki.
+  static Future<HasilKirim> simpanAbsen(Halaqah h, String sesi, Map<String, String> status, {int? ts}) => Antrean.tambah(Isian(
+      jenis: 'absen', col: 'absenHalaqah', id: '${h.id}_${ymd(h.tanggal)}_$sesi', judul: 'Absen $sesi · ${h.nama} · ${tglPendek(h.tanggal)}',
+      data: {'halaqah': h.id, 'tanggal': ymd(h.tanggal), 'sesi': sesi, 'status': status, 'guru': h.idGuru, 'ts': ts ?? DateTime.now().millisecondsSinceEpoch}));
 
   /// Konfirmasi infaq: bentuk dokumen sama dengan web (mk_infaq, mk_infaqBukti). Uangnya tidak lewat aplikasi.
   static Future<void> kirimInfaq({required String nama, required bool sembunyi, required String hp, required String email, required int jumlah, required String peran, List<int>? bukti}) async {
     String potong(String s, int n) => s.length > n ? s.substring(0, n) : s;
     final ts = DateTime.now().millisecondsSinceEpoch;
-    final id = 'inf${ts.toRadixString(36)}${Random.secure().nextInt(1 << 30).toRadixString(36)}';
-    if (bukti != null) await _tunggu(_db.collection('mk_infaqBukti').doc(id).set({'foto': 'data:image/jpeg;base64,${base64Encode(bukti)}', 'ts': ts}));
-    await _tunggu(_db.collection('mk_infaq').doc(id).set({
+    final isi = {
       'bukti': bukti != null, 'nama': potong(nama, 60), 'sembunyi': sembunyi, 'hp': potong(hp, 20), 'email': potong(email, 120),
       'ket': '', 'jml': jumlah, 'ts': ts, 'peran': peran, 'status': 'baru',
-    }));
+    };
+    final foto = bukti == null ? null : base64Encode(bukti);
+    await Simpan.sekali('inf', {...isi, 'foto': foto}, (id) async {
+      final ulang = !_infaqDicoba.add(id);
+      try {
+        await tulis((t) {
+          if (foto != null) t.set(_db.collection('mk_infaqBukti').doc(id), {'foto': 'data:image/jpeg;base64,$foto', 'ts': ts});
+          t.set(_db.collection('mk_infaq').doc(id), isi);
+        });
+      } on FirebaseException catch (e) {
+        // kiriman ulang yang ditolak = yang pertama sudah sampai (konfirmasi tidak boleh ditulis dua kali)
+        if (e.code != 'permission-denied') rethrow;
+        if (!ulang) {
+          _infaqDicoba.remove(id);
+          rethrow;
+        }
+      }
+    });
   }
+
+  static final _infaqDicoba = <String>{};
 
   /// Infaq yang sudah diterima (hanya nama dan jumlah), terbaru dulu: 50 terakhir, atau semuanya [sejak] waktu itu. null = belum bisa dimuat.
   static Future<List<Dok>?> infaqTerbaru({int? sejak}) async {
@@ -570,16 +620,21 @@ class Data {
     Future<Map<String, Dok>> baca(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring]) async {
       if (contoh) return {for (final d in L.all(kol)) '${d['id']}': d};
       try {
-        final q = _db.collection('mk_$kol');
-        return await _koleksi(saring == null ? q : saring(q));
+        final q = _db.collection('mk_$kol'), ambil = saring == null ? q : saring(q);
+        final isi = await Luring.ambil(saring == null ? kol : '$kol@beranda', () => _koleksi(ambil));
+        return kol == 'absenHalaqah' ? Antrean.tempel(kol, isi) : isi;
       } on FirebaseException catch (e) {
         if (e.code != 'permission-denied') rethrow;
         debugPrint('beranda: ${e.message}');
         return {};
+      } catch (_) {
+        // catatan sakit dan cek kesehatan memang tidak disimpan di HP; tanpa internet bagian itu kosong, sisanya tetap tampil
+        if (Simpanan.boleh(kol) || !Sambungan.putus.value) rethrow;
+        return {};
       }
     }
 
-    Future<Dok?> satu(String koleksi, String id) async => contoh ? L.get(koleksi.substring(3), id) : (await _tunggu(_db.collection(koleksi).doc(id).get(const GetOptions(source: Source.server)))).data();
+    Future<Dok?> satu(String koleksi, String id) async => contoh ? L.get(koleksi.substring(3), id) : await Luring.dokumen(koleksi.substring(3), id);
     final dasar = await Future.wait([
       baca('halaqahEdit'),
       baca('asramaEdit'),
@@ -676,29 +731,44 @@ class Data {
   /// Suka dari tamu: satu per HP, ditulis bersama jumlahnya (aturan database menolak bila tidak sepasang).
   static Future<void> sukaTamu(String kabar, bool ya) async {
     if (Toko.i._uji) return;
-    final u = (await _refSesi()).id, r = _db.collection('mk_sukaTamu').doc('${kabar}__$u'), b = _db.batch();
-    if (ya) {
-      b.set(r, {'kabar': kabar, 'uid': u, 'ts': DateTime.now().millisecondsSinceEpoch});
-    } else {
-      b.delete(r);
-    }
-    b.update(_db.collection('mk_publik').doc(kabar), {'nTamu': FieldValue.increment(ya ? 1 : -1)});
-    await _tunggu(b.commit());
+    final u = (await _refSesi()).id, r = _db.collection('mk_sukaTamu').doc('${kabar}__$u');
+    await tulis((t) {
+      ya ? t.set(r, {'kabar': kabar, 'uid': u, 'ts': DateTime.now().millisecondsSinceEpoch}) : t.delete(r);
+      t.update(_db.collection('mk_publik').doc(kabar), {'nTamu': FieldValue.increment(ya ? 1 : -1)});
+    });
   }
 
   /// Nama tamu (ditanya sekali sebelum Games Islami), hanya dibaca pemiliknya dan Admin.
   static Future<void> tulisTamu(Dok d) async {
     if (Toko.i._uji) return;
     final u = (await _refSesi()).id;
-    await _tunggu(_db.collection('mk_tamu').doc(u).set(d));
+    await tulis((t) => t.set(_db.collection('mk_tamu').doc(u), d));
   }
 
-  static Future<void> keluar() async {
+  static Future<void> keluar({bool dinonaktifkan = false}) async {
     Toko.i.tutup();
+    _foto.clear();
+    // salinan di HP dihapus lebih dulu, supaya tetap bersih walau tanpa internet
+    await Hp.siap();
+    await Hp.tulis(_tundaKeluar, '1');
+    await (dinonaktifkan ? Luring.hapus() : Luring.tutup());
+    await _hapusSesi();
+  }
+
+  static const _tundaKeluar = 'mk_keluar_tertunda';
+
+  static Future<void> _hapusSesi() async {
     try {
-      await (await _refSesi()).delete().timeout(const Duration(seconds: 6));
+      final ref = await _refSesi();
+      await tulis((t) => t.delete(ref)).timeout(const Duration(seconds: 6));
+      await Hp.tulis(_tundaKeluar, null);
     } catch (e) {
       debugPrint('sesi belum terhapus: $e');
     }
   }
+
+  /// Satu-satunya jalan menulis ke database: berhasil utuh di server atau galat. `set()` dan `commit()` biasa tidak dipakai karena
+  /// kirimannya tetap menunggu di memori sesudah layar berkata "belum tersimpan", lalu terkirim diam-diam menjadi catatan dobel.
+  static Future<void> tulis(void Function(Transaction t) isi) =>
+      _tunggu(_db.runTransaction<void>((t) async => isi(t), timeout: const Duration(seconds: 14)));
 }

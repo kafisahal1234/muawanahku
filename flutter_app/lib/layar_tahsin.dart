@@ -6,7 +6,6 @@ import 'data.dart';
 import 'gaya.dart';
 import 'layar_koreksi.dart' show tanyaYa;
 import 'material.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'unduh.dart';
 
@@ -263,7 +262,7 @@ class _LayarTahsinIsiState extends State<LayarTahsinIsi> {
             : (t.jilid ?? 1) >= 6
                 ? "${x['nama']} lulus Iqro' 6 · naik ke Al-Qur'an"
                 : "${x['nama']} lulus · naik ke Iqro' ${(t.jilid ?? 1) + 1}";
-    final ok = await simpan(context, () => Simpan.tulis('tahsin', '${e?['id'] ?? idBaru('t')}', {...dasar, ...isi}, ket: 'Tahsin ${x['nama']} ${L.fmtTgl(tgl)} dikoreksi'), kabar);
+    final ok = await simpan(context, () => Simpan.baru('tahsin', 't', id: e?['id'], {...dasar, ...isi}, ket: 'Tahsin ${x['nama']} ${L.fmtTgl(tgl)} dikoreksi'), kabar);
     if (ok && mounted) Navigator.pop(context, true);
   }
 

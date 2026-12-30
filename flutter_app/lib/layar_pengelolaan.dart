@@ -329,11 +329,12 @@ Future<void> _halaqahBaru(BuildContext layar) {
           TombolUtama(
             teks: 'Buat halaqah',
             ketuk: () async {
-              final st = L.staf(g)!, id = idBaru('hq');
-              final ok = await simpan(layar, () async {
+              final st = L.staf(g)!;
+              var id = '';
+              final ok = await simpan(layar, () async => id = await Simpan.sekali('hq', g, (id) async {
                 if (!L.peran(st).contains('guru_tahfidz')) await Simpan.tulis('staffEdit', g, {'roles': [...L.peran(st), 'guru_tahfidz']}, gabung: true);
                 await Simpan.tulis('halaqahEdit', id, {'nama': 'Halaqah ${L.pendek(g)}', 'guru': g, 'pondok': '21', 'ts': DateTime.now().millisecondsSinceEpoch}, ket: 'Halaqah baru ${L.pendek(g)}', catatBaru: true);
-              }, 'Halaqah dibuat. Sekarang pilih santrinya.');
+              }), 'Halaqah dibuat. Sekarang pilih santrinya.');
               if (!ok || !c.mounted) return;
               Navigator.pop(c);
               if (layar.mounted) buka<void>(layar, LayarHalaqahEdit(id: id));

@@ -1,6 +1,7 @@
 // Tab Akun: profil, keamanan, tampilan, informasi, dan penyimpanan (src/s_home.js Akun, s_profil.js, s_system.js, penyimpanan.js, ulasan.js).
 
 import 'alat_layar.dart';
+import 'antrean.dart';
 import 'bagian.dart';
 import 'berkas.dart';
 import 'data.dart';
@@ -25,7 +26,6 @@ import 'lembar_bahasa.dart';
 import 'material.dart';
 import 'murottal.dart';
 import 'riwayat.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 
 const versiHp = 'HP 1.0', peranTtd = {'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'};
@@ -72,7 +72,9 @@ class _IsiAkunState extends State<IsiAkun> {
   }
 
   Future<void> _keluar() async {
-    if (await tanya(context, 'Keluar dari akun?', 'Untuk masuk lagi, Anda perlu kata sandi.', 'Keluar')) widget.keluar();
+    final n = Antrean.isi.length;
+    final ket = n > 0 ? '$n isian yang belum terkirim tetap aman di HP ini dan terkirim saat Anda masuk lagi. ' : '';
+    if (await tanya(context, 'Keluar dari akun?', '${ket}Untuk masuk lagi, Anda perlu kata sandi dan internet.', 'Keluar')) widget.keluar();
   }
 
   void _ukuran() => lembar<void>(context, 'Ukuran huruf', (c, set) => [
@@ -799,7 +801,7 @@ class _LayarHapusAkunState extends State<LayarHapusAkun> {
                 IsianTeks(label: 'Alasan (boleh kosong)', nilai: alasan, baris: 3, maks: 500, ubah: (v) => alasan = v),
                 TombolUtama(teks: 'Kirim permintaan hapus akun', ikon: Icons.person_remove_outlined, merah: true, ketuk: () async {
                   if (!await tanya(context, 'Kirim permintaan hapus akun?', 'Admin akan menonaktifkan akun ini. Anda tidak bisa masuk lagi setelah diproses.', 'Kirim') || !context.mounted) return;
-                  if (await simpan(context, () => Simpan.tulis('hapusAkun', idBaru('h'), {'username': u, 'nama': nama, 'alasan': alasan.trim(), 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Permintaan terkirim ke Admin') && mounted) setState(() => terkirim = true);
+                  if (await simpan(context, () => Simpan.baru('hapusAkun', 'h', {'username': u, 'nama': nama, 'alasan': alasan.trim(), 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Permintaan terkirim ke Admin') && mounted) setState(() => terkirim = true);
                 }),
               ]),
           ];

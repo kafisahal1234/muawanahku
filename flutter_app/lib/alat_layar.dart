@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart';
+import 'layar_antrean.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'material.dart';
@@ -60,6 +61,7 @@ class _LayarDataState extends State<LayarData> {
           return Scaffold(
             body: Column(children: [
               Kepala(judul: widget.judul, sub: siap ? widget.sub?.call() : null, bantuan: widget.bantuan, kanan: widget.kanan, bawah: siap ? widget.bawah?.call() : null),
+              if (siap) BarStatus(widget.kol),
               Expanded(
                 child: !siap && galat.isEmpty
                     ? const Center(child: CircularProgressIndicator())
@@ -148,7 +150,7 @@ Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? be
     return true;
   } catch (e) {
     debugPrint('simpan: $e');
-    if (context.mounted) pesan(context, '$e'.contains('permission-denied') ? 'Akun ini tidak berhak menyimpan data tersebut.' : 'Belum tersimpan. Periksa internet lalu coba lagi.');
+    if (context.mounted) pesan(context, e is BelumTersambung ? 'Data di layar ini belum yang terbaru, jadi belum bisa disimpan. Tunggu tersambung ke internet, lalu coba lagi.' : '$e'.contains('permission-denied') ? 'Akun ini tidak berhak menyimpan data tersebut.' : 'Belum tersimpan. Periksa internet lalu coba lagi.');
     return false;
   }
 }

@@ -22,7 +22,8 @@ s=s.replace('</application>','''    <service android:name="com.ryanheise.audiose
             <intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter>
         </receiver>
     </application>''')
-assert s.count('AudioServiceFragmentActivity')==1 and s.count('MediaButtonReceiver')==1
+s=s.replace('<application','<application android:allowBackup="false" android:fullBackupContent="false"',1) # data pondok di HP tidak ikut cadangan Google
+assert s.count('allowBackup')==1 and s.count('AudioServiceFragmentActivity')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY
 # iPhone: pustaka Firebase butuh iOS 15.

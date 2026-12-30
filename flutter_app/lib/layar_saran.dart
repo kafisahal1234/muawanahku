@@ -6,7 +6,6 @@ import 'data.dart';
 import 'gaya.dart';
 import 'layar_wali.dart' show statusSaran, surveiAktif;
 import 'material.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'unduh.dart';
 
@@ -184,7 +183,7 @@ class _LayarBuatSurveiState extends State<LayarBuatSurvei> {
     if (q.isEmpty) return pesan(context, 'Tulis minimal satu pertanyaan.');
     if (q.any((x) => x['j'] == 'pilih' && (x['o'] as List).length < 2)) return pesan(context, 'Pertanyaan pilihan perlu minimal 2 pilihan.');
     final d = {'judul': judul.trim(), 'ket': ket.trim(), 'pondok': pondok, 'sampai': sampai, 'soal': q, 'oleh': Data.aktif!.id, 'ts': _kini()};
-    if (await simpan(context, () => Simpan.tulis('survei', idBaru('sv'), d), 'Survei tampil di Beranda wali') && mounted) Navigator.pop(context);
+    if (await simpan(context, () => Simpan.baru('survei', 'sv', d), 'Survei tampil di Beranda wali') && mounted) Navigator.pop(context);
   }
 
   @override

@@ -28,7 +28,7 @@ class DataIzin {
   }
 
   /// Simpan izin baru ([lama] null) atau ubah. Perubahan dicatat di mk_log seperti web.
-  static Future<void> simpan(Dok? lama, {required String tanggal, required String jenis, required String alasan, required String pengganti, required String ket}) async {
+  static Future<void> simpan(Dok? lama, {required String idBaruIzin, required String tanggal, required String jenis, required String alasan, required String pengganti, required String ket}) async {
     final kini = DateTime.now().millisecondsSinceEpoch;
     final ganti = <String, dynamic>{
       'pengganti': pengganti,
@@ -36,26 +36,22 @@ class DataIzin {
     };
     final isi = <String, dynamic>{'tanggal': tanggal, 'jenis': jenis, 'alasan': alasan};
     if (lama == null) {
-      await Data._tunggu(_izin.doc(idBaru('g')).set({'guru': Data.aktif!.id, ...isi, ...ganti, 'ts': kini}));
+      await Data.tulis((t) => t.set(_izin.doc(idBaruIzin), {'guru': Data.aktif!.id, ...isi, ...ganti, 'ts': kini}));
       return;
     }
     final asal = salinanHapus(lama);
     final baru = <String, dynamic>{...asal, ...isi, ...ganti, 'diubah': {'oleh': Data.aktif!.id, 'ts': kini}};
-    final batch = Data._db.batch();
-    batch.set(_izin.doc('${lama['id']}'), baru);
-    _catat(batch, 'ubah', '${lama['id']}', ket, '${lama['guru']}', beda: bedaSetoran(asal, baru));
-    await Data._tunggu(batch.commit());
+    final rl = Data._db.collection('mk_log').doc(idBaru('l')), log = _catatan('ubah', '${lama['id']}', ket, '${lama['guru']}', beda: bedaSetoran(asal, baru));
+    await Data.tulis((t) => t..set(_izin.doc('${lama['id']}'), baru)..set(rl, log));
   }
 
   static Future<void> hapus(Dok lama, String ket) async {
-    final batch = Data._db.batch();
-    batch.delete(_izin.doc('${lama['id']}'));
-    _catat(batch, 'hapus', '${lama['id']}', ket, '${lama['guru']}', data: salinanHapus(lama));
-    await Data._tunggu(batch.commit());
+    final rl = Data._db.collection('mk_log').doc(idBaru('l')), log = _catatan('hapus', '${lama['id']}', ket, '${lama['guru']}', data: salinanHapus(lama));
+    await Data.tulis((t) => t..delete(_izin.doc('${lama['id']}'))..set(rl, log));
   }
 
-  static void _catat(WriteBatch batch, String aksi, String id, String ket, String pemilik, {List<Map<String, String>> beda = const [], Map<String, dynamic>? data}) {
-    batch.set(Data._db.collection('mk_log').doc(idBaru('l')), {
+  static Map<String, dynamic> _catatan(String aksi, String id, String ket, String pemilik, {List<Map<String, String>> beda = const [], Map<String, dynamic>? data}) {
+    return {
       'aksi': aksi,
       'col': 'izinGuru',
       'id': id,
@@ -68,6 +64,6 @@ class DataIzin {
       if (data != null) 'data': data,
       'oleh': Data.aktif!.id,
       'ts': DateTime.now().millisecondsSinceEpoch,
-    });
+    };
   }
 }

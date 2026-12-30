@@ -240,7 +240,7 @@ class LayarInfaqPakai extends StatelessWidget {
               final butir = [for (final y in b) if (y.isi['n']!.trim().isNotEmpty || nilai(y.isi['jml']) > 0) {'n': y.isi['n']!.trim(), 'jml': nilai(y.isi['jml'])}];
               final salah = f['judul']!.trim().length < 3 ? 'Tulis judulnya dulu.' : butir.isEmpty ? 'Isi minimal satu rincian.' : butir.any((y) => y['n'] == '' || y['jml'] == 0) ? 'Tiap rincian perlu keterangan dan jumlahnya.' : '';
               if (salah.isNotEmpty) return pesan(context, salah);
-              final ok = await simpan(context, () => Simpan.tulis('infaqPakai', '${x?['id'] ?? idBaru('pk')}', {'judul': f['judul']!.trim(), 'ket': f['ket']!.trim(), 'tgl': f['tgl'], 'butir': butir, 'ts': x?['ts'] ?? DateTime.now().millisecondsSinceEpoch}), 'Tersimpan');
+              final ok = await simpan(context, () => Simpan.baru('infaqPakai', 'pk', id: x?['id'], {'judul': f['judul']!.trim(), 'ket': f['ket']!.trim(), 'tgl': f['tgl'], 'butir': butir, 'ts': x?['ts'] ?? DateTime.now().millisecondsSinceEpoch}), 'Tersimpan');
               if (ok && c.mounted) Navigator.pop(c);
             },
           ),

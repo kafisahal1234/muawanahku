@@ -7,7 +7,6 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'material.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'waktu.dart';
 
@@ -279,7 +278,7 @@ Future<void> lembarLibur(BuildContext layar, Dok? e) {
                   if (p.isNotEmpty) 'pondok': p,
                   if (atur) ...{'hari': hari, 'halaqah': f['halaqah'], 'jam': f['jam'], 'mutabaah': f['mutabaah']},
                 };
-                if (await simpan(layar, () => Simpan.tulis('kalender', e == null ? idBaru('lb') : '${e['id']}', d, ket: 'Libur pondok: $nama', catatBaru: true), e == null ? 'Libur disimpan. Pemberitahuan dikirim ke HP ustadz & wali${p.isEmpty ? '' : ' Pondok $p'}.' : 'Libur diperbarui. Rekap otomatis menyesuaikan.') && c.mounted) Navigator.pop(c);
+                if (await simpan(layar, () => Simpan.baru('kalender', 'lb', d, id: e?['id'], ket: 'Libur pondok: $nama', catatBaru: true), e == null ? 'Libur disimpan. Pemberitahuan dikirim ke HP ustadz & wali${p.isEmpty ? '' : ' Pondok $p'}.' : 'Libur diperbarui. Rekap otomatis menyesuaikan.') && c.mounted) Navigator.pop(c);
               },
       ),
       if (e != null) ...[
