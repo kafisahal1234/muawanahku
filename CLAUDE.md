@@ -47,7 +47,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
 | Kamus Bahasa | `kamus_layar` |
-| Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar` |
+| Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>123`, admin `admin123` / `contoh123`.

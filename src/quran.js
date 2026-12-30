@@ -12,6 +12,11 @@ import * as UN from "./murottal_unduh.js";
 import { NAMA_AR } from "./quran_nama.js";
 import { tajwidAyat, JENIS as JENIS_TJ } from "./tajwid.js";
 import { BAB as BAB_TJ } from "./tajwid_kurikulum.js"; // v19.10
+import { PANDUAN, KITAB_TJ, LUAR_KITAB, CATATAN_TJ } from "./panduan_tajwid.js";
+import { CONTOH as CONTOH_TJ } from "./tajwid_contoh.js";
+import { muatKitab } from "./kitab_baca.js";
+import { pasangHurufKitab } from "./huruf_kitab.js";
+import { paket } from "./paket.js";
 
 // ---------- data ----------
 let _data = null, _janji = null, _terj = null, _janjiT = null, _cat = null;
@@ -232,73 +237,51 @@ export function QuranAtur() {
       <p class="qr-atur-p">Teks: Mushaf Al-Qur'an Standar Indonesia (Kemenag RI, 604 halaman). Susunan 15 baris per halaman mengikuti mushaf pojok 604 halaman (data letak baris: quran-madina-html, lisensi Waqf GPL). Huruf: LPMQ Isep Misbah (Lajnah Pentashihan Mushaf Al-Qur'an). Terjemah: Kementerian Agama RI.</p>
     </div><${PilihQori} open=${qori} onClose=${() => setQori(false)} /></div>`;
 }
-// v6.15 Panduan Tajwid (seperti NU Online: tab Dasar · Mad · Waqaf, judul berwarna sesuai warna di mushaf, contoh ayat + suara).
-// Penjelasan ditulis sendiri; contoh diambil dari teks mushaf Kemenag & diwarnai mesin tajwid yang sama dengan mushaf.
-const PANDUAN = {
-  dasar: [
-    ["gn", "Ghunnah", ["Nun atau mim bertasydid (نّ / مّ). Dibaca berdengung kira-kira 2 harakat."], [[78, 1], [114, 1]]],
-    ["gn", "Idgham bighunnah", ["Nun sukun atau tanwin bertemu salah satu huruf ي ن م و di kata berikutnya.", "Cara baca: bunyi nun/tanwin dileburkan ke huruf sesudahnya sambil berdengung 2 harakat.", "Catatan: bila bertemu dalam satu kata (mis. الدُّنْيَا), dibaca jelas (idzhar mutlaq)."], [[99, 7]]],
-    ["ib", "Idgham bilaghunnah", ["Nun sukun atau tanwin bertemu ل atau ر.", "Cara baca: dileburkan ke huruf sesudahnya tanpa dengung — nun/tanwin seolah tidak terbaca."], [[2, 2, 3, 5]]],
-    ["ib", "Idgham mutamatsilain", ["Dua huruf yang sama bertemu, huruf pertama mati (mis. لْ bertemu لّ, بْ bertemu بّ).", "Cara baca: huruf pertama dileburkan ke huruf kedua yang bertasydid."], [[3, 12, 0, 3]]],
-    ["ib", "Idgham mutajanisain", ["Dua huruf yang sama makhrajnya tetapi beda sifat bertemu: ط–ت, ت–ط, د–ت, ت–د, ث–ذ, ذ–ظ, ب–م.", "Cara baca: huruf pertama dileburkan ke huruf kedua yang bertasydid."], [[10, 89, 0, 4]]],
-    ["ib", "Idgham mutaqaribain", ["Dua huruf yang berdekatan makhraj dan sifatnya bertemu: لْ bertemu ر, قْ bertemu ك."], [[4, 158, 0, 3]]],
-    ["ik", "Ikhfa' haqiqi", ["Nun sukun atau tanwin bertemu salah satu dari 15 huruf: ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك.", "Cara baca: nun disamarkan antara jelas dan lebur, berdengung 2 harakat."], [[113, 2]]],
-    ["iq", "Iqlab", ["Nun sukun atau tanwin bertemu ب. Di mushaf ditandai mim kecil (ۢ).", "Cara baca: bunyi nun diganti mim yang disamarkan, berdengung 2 harakat."], [[104, 4], [80, 16]]],
-    ["gn", "Idgham mimi", ["Mim sukun bertemu mim. Dibaca lebur dan berdengung 2 harakat."], [[2, 10, 0, 4]]],
-    ["ik", "Ikhfa' syafawi", ["Mim sukun bertemu ب. Mim disamarkan dengan bibir sedikit terkatup, berdengung 2 harakat."], [[105, 4]]],
-    ["ql", "Qalqalah", ["Huruf ق ط ب ج د yang mati (bersukun) atau dibaca waqaf di akhir ayat.", "Cara baca: dipantulkan. Di akhir ayat pantulannya lebih kuat (qalqalah kubra)."], [[113, 1], [112, 2]]],
-    ["bs", "Huruf tidak dibaca", ["Alif washal di awal kata, alif sesudah wau jama', dan lam syamsiyah ditulis abu-abu karena tidak dibaca saat bacaan disambung."], [[2, 3]]],
-  ],
-  mad: [
-    ["", "Mad thabi'i (mad asli)", ["Huruf berharakat diikuti alif, wau sukun, atau ya sukun, tanpa sebab hamzah atau sukun sesudahnya. Panjang 2 harakat.", "Mad ini sangat banyak, karena itu tidak diberi warna."], [[1, 2]]],
-    ["mw", "Mad wajib muttashil", ["Huruf mad bertemu hamzah dalam satu kata (bertanda mad ۤ). Panjang 4–5 harakat, wajib dipanjangkan."], [[110, 1]]],
-    ["mj", "Mad jaiz munfashil", ["Huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Boleh dibaca 2, 4, atau 5 harakat."], [[109, 1], [109, 2]]],
-    ["ml", "Mad lazim", ["Huruf mad bertemu tasydid atau sukun asli, atau huruf muqatta'ah di awal surah (الۤمّۤ). Panjang 6 harakat."], [[1, 7], [2, 1]]],
-    ["md", "Mad lain yang bertanda", ["Tanda mad (ۤ) yang tidak termasuk tiga jenis di atas. Baca panjang sesuai tanda di mushaf."], []],
-  ],
-  waqaf: [
-    ["wm", "Waqaf lazim (مـ)", ["Harus berhenti, lalu dimulai lagi dari kata sesudahnya. Bila diteruskan, maknanya bisa kabur."], [[80, 12, "\u06D8"]]],
-    ["wm", "Al-waqfu aula (قلى)", ["Boleh terus, tetapi lebih utama berhenti. Tanda ini paling banyak di mushaf."], [[80, 19, "\u06D7"]]],
-    ["wl", "Washlu aula (صلى)", ["Boleh berhenti, tetapi lebih utama terus."], [[38, 84, "\u06D6"]]],
-    ["wj", "Jaiz (ج)", ["Boleh berhenti, boleh terus — sama baiknya."], [[11, 122, "\u06DA"]]],
-    ["wb", "Mu'anaqah (∴)", ["Selalu berpasangan; berhenti di salah satunya saja. Bila berhenti di tanda pertama, tanda kedua dilewati — begitu pula sebaliknya."], [[2, 2, "\u06DB"]]],
-    ["wo", "Larangan berhenti (لا)", ["Jangan berhenti di tanda ini, kecuali di akhir ayat (bila berhenti di akhir ayat, tidak perlu mengulang)."], [[93, 1, "\u06D9"]]],
-  ],
-};
-// v19.10 tiap warna di panduan tersambung ke subbab pelajarannya di menu Tajwid (id materi di tajwid_kurikulum.js)
-const PELAJARI = { "Ghunnah": "ghunnah", "Idgham bighunnah": "idgham-bighunnah", "Idgham bilaghunnah": "idgham-bilaghunnah", "Idgham mutamatsilain": "mutamatsilain",
-  "Idgham mutajanisain": "mutajanisain", "Idgham mutaqaribain": "mutaqaribain", "Ikhfa' haqiqi": "ikhfa", "Iqlab": "iqlab", "Idgham mimi": "idgham-mimi", "Ikhfa' syafawi": "ikhfa-syafawi",
-  "Qalqalah": "qalqalah-sughra", "Huruf tidak dibaca": "lam-syamsiyah", "Mad thabi'i (mad asli)": "mad-thabii", "Mad wajib muttashil": "mad-wajib", "Mad jaiz munfashil": "mad-jaiz", "Mad lazim": "mad-lazim",
-  "Waqaf lazim (مـ)": "tanda", "Al-waqfu aula (قلى)": "tanda", "Washlu aula (صلى)": "tanda", "Jaiz (ج)": "tanda", "Mu'anaqah (∴)": "tanda", "Larangan berhenti (لا)": "tanda" };
+// v6.15 Panduan Tajwid (tab Dasar · Mad · Waqaf). Isinya di panduan_tajwid.js, disusun dari Tuhfatul Athfal dan Al-Jazariyah;
+// baitnya dibaca langsung dari kitab di Maktabah, contohnya dari teks mushaf Kemenag.
 const bukaPelajaran = id => { for (const b of BAB_TJ) { const i = b.materi.findIndex(m => m.id === id || m.contoh === id); if (i >= 0) return nav.go("tajwidMateri", { bab: b.id, i }); } };
 let _contoh = null;
 function putarContoh(s, a) {
   try { if (_contoh) _contoh.pause(); const q = qoriKini(), t = n => String(n).padStart(3, "0");
     _contoh = new Audio(`https://everyayah.com/data/${q.folder}/${t(s)}${t(a)}.mp3`); const p = _contoh.play(); if (p && p.catch) p.catch(() => toast("Suara contoh butuh internet.", "err")); return _contoh; } catch (e) { return null; }
 }
-function ContohAyat({ c }) {
-  const [s, a, x, y] = c, g = kelompok(s, a);
-  let isi;
-  if (typeof x === "string") { const tanda = JSON.parse('"' + x + '"'); isi = _data.a[s - 1][a - 1].split(tanda).flatMap((t, i, arr) => (i < arr.length - 1 ? [t, html`<span class="tj tj-tanda">${tanda}</span>`] : [t])); }
-  else { const tw = tajwidAyat(s, a, g), dari = x || 0, sampai = y || g.length; isi = g.slice(dari, sampai).map((w, i) => [i ? " " : "", warnaKata(tw[dari + i])]); }
+const kitabTajwid = k => { const p = paket("kitab"); return p && p[k]; };
+// hanya bagian yang sedang dibahas yang disorot: m = letak huruf, w = warna hukum dari mesin tajwid, tanda = tanda waqaf
+function ContohAyat({ c, k }) {
+  const { s, a, x = 0, y, m, w, tanda } = c, g = kelompok(s, a), kelas = "tj tj-" + (k || "sr");
+  const sorot = i => {
+    if (tanda) { const p = g[i].indexOf(tanda); if (p < 0) return g[i]; // tanda menempel pada huruf sebelumnya: huruf itu ikut diwarnai, kalau tidak warnanya tidak tampil
+      let d = p; while (d > 0 && !/\p{L}/u.test(g[i][d - 1])) d--; d = Math.max(0, d - 1); return [g[i].slice(0, d), html`<span class="tj tj-tanda">${g[i].slice(d, p + 1)}</span>`, g[i].slice(p + 1)]; }
+    if (m) { const h = [...g[i]], out = []; let p = 0; m.filter(z => z[0] === i).forEach(([, d, e]) => { out.push(h.slice(p, d).join(""), html`<span class=${kelas}>${h.slice(d, e).join("")}</span>`); p = e; }); return [...out, h.slice(p).join("")]; }
+    return tajwidAyat(s, a, g)[i].map(([t, q]) => (q === w ? html`<span class=${kelas}>${t}</span>` : t));
+  };
   return html`<div class="tjp-c"><button type="button" class="tjp-s" aria-label=${"Dengarkan " + nama(s) + " ayat " + a} onClick=${() => putarContoh(s, a)}><${Icon} n="volume" s=${20} /></button>
-    <p class="tjp-ar" dir="rtl">${isi}</p><small class="tjp-ref">${nama(s)} : ${a}</small></div>`;
+    <p class="tjp-ar" dir="rtl">${g.slice(x, y || g.length).map((_, i) => [i ? " " : "", sorot(x + i)])}</p><small class="tjp-ref">${nama(s)} : ${a}</small></div>`;
+}
+// bait kitab yang menjadi dasar satu hukum: nama kitab, bab, dan nomornya selalu tampil; baitnya terbuka saat diketuk
+function DalilTajwid({ d }) {
+  const [buka, setBuka] = useState(false), [kode, n, dari, sampai] = d, [k, judul] = KITAB_TJ[kode], kitab = kitabTajwid(k), u = kitab && kitab.fasal.find(f => f.n === n);
+  const keKitab = () => muatKitab(k).then(() => nav.go("kitabFasal", { k, n, b: dari }));
+  return html`<div class="tjp-k"><button type="button" class="tjp-kb" aria-expanded=${u ? buka : null} onClick=${u ? () => setBuka(!buka) : keKitab}><${Icon} n="book" s=${16} /><span>${judul}, bait ${dari}${sampai > dari ? "–" + sampai : ""}${u ? html`<small>Bab ${u.j}</small>` : null}</span><${Icon} n=${u ? "down" : "right"} s=${15} /></button>
+    ${u && buka ? html`${u.bait.filter(b => b.no >= dari && b.no <= sampai).map(b => html`<div class="tjp-bt" key=${b.no}><p dir="rtl"><span>${b.a[0]}</span> <span>${b.a[1]}</span></p><small>${b.t}</small></div>`)}<button type="button" class="tjp-kb tjp-ke" onClick=${keKitab}><span>Buka di kitabnya</span><${Icon} n="right" s=${15} /></button>` : null}</div>`;
 }
 export function QuranTajwid() {
-  useApp(); useTemaQuran(); pasangHuruf(); const [siap, setSiap] = useState(!!_data), [tab, setTab] = useState("dasar");
-  useEffect(() => { if (!_data) muatArab().then(() => setSiap(true), () => { }); return () => { if (_contoh) _contoh.pause(); }; }, []);
+  useApp(); useTemaQuran(); pasangHurufKitab(); const [siap, setSiap] = useState(!!_data), [tab, setTab] = useState("dasar"), [, setKt] = useState(0);
+  useEffect(() => { let hidup = true; if (!_data) muatArab().then(() => hidup && setSiap(true), () => { }); muatKitab("tuhfah").then(() => hidup && setKt(1), () => { }); return () => { hidup = false; if (_contoh) _contoh.pause(); }; }, []);
   const TAB = [["dasar", "Dasar"], ["mad", "Mad"], ["waqaf", "Waqaf"]];
   return html`<div class="qr tjp">
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Panduan Tajwid</b></header>
-    <div class="tjp-tab" role="tablist">${TAB.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => setTab(id)}>${t}</button>`)}</div>
+    <div class="tjp-tab" role="tablist">${TAB.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${tab === id ? "on" : ""} onClick=${() => { setTab(id); window.scrollTo(0, 0); }}>${t}</button>`)}</div>
     ${!siap ? html`<div style="padding:16px"><${Kerangka} n=${4} jenis="teks" /></div>` : html`<div class="tjp-isi">
       ${tab !== "waqaf" ? html`<p class="tjp-ket">Nyalakan <b>Tampilkan warna tajwid</b> di Pengaturan Al-Qur'an agar warna ini tampil di mushaf.</p>` : null}
-      ${PANDUAN[tab].map(([k, j, ps, cs]) => html`<section class="tjp-b" key=${j}>
-        <h3 class=${"tjp-h" + (k ? " h-" + k : "")}>${j}</h3>
-        ${ps.map(t => html`<p class="tjp-p">${t}</p>`)}
-        ${cs.map(c => html`<${ContohAyat} c=${c} />`)}
-        ${PELAJARI[j] ? html`<button type="button" class="tjp-pel" onClick=${() => bukaPelajaran(PELAJARI[j])}>Pelajari di menu Tajwid<${Icon} n="right" s=${15} /></button>` : null}</section>`)}
-      <p class="qr-atur-p" style="margin:8px 16px 28px">Warna tajwid dihitung otomatis dari teks Mushaf Standar Indonesia untuk hukum-hukum dasar. Untuk belajar tajwid lengkap, tetap talaqqi dengan ustadz.</p>
+      ${PANDUAN[tab].map(h => h.t ? html`<h2 class="tjp-g" key=${h.t}>${h.t}${h.ket ? html`<small>${h.ket}</small>` : null}</h2>` : html`<section class="tjp-b" key=${h.j}>
+        <h3 class=${"tjp-h" + (h.k ? " h-" + h.k : "")}>${h.j}</h3>
+        ${h.ps.map(t => html`<p class="tjp-p">${t}</p>`)}
+        ${[...(h.c ? CONTOH_TJ[h.c[0]].slice(0, h.c[1]).map(([s, a, m]) => ({ s, a, m })) : []), ...(h.e || [])].map(c => html`<${ContohAyat} c=${c} k=${h.k} />`)}
+        ${(h.dalil || []).map(d => html`<${DalilTajwid} d=${d} key=${d.join()} />`)}
+        ${h.pel ? html`<button type="button" class="tjp-pel" onClick=${() => bukaPelajaran(h.pel)}>Pelajari di menu Tajwid<${Icon} n="right" s=${15} /></button>` : null}</section>`)}
+      ${tab === "mad" ? html`<h2 class="tjp-g">Tidak dibahas kedua kitab</h2>${LUAR_KITAB.map(t => html`<p class="tjp-p">${t}</p>`)}` : null}
+      <p class="qr-atur-p" style="margin:18px 16px 28px">${CATATAN_TJ}</p>
     </div>`}</div>`;
 }
 // v6.14 Suara Offline: unduh murottal per qori (semua / per juz), lihat ruang HP, hapus. Teks mushaf & terjemah juga dicek.
