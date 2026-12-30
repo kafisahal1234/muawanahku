@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.3", tgl: "30 Des 2026", penting: false,
+    staf: ["Tasmi' yang dilewati tidak lagi terhitung sebagai setoran di bawah KKM di Pengelolaan Tahfidz."],
+    wali: [] },
   { v: "v24.2", tgl: "30 Des 2026", penting: false,
     staf: ["Kamus Bahasa kini membedakan kata yang pemakaiannya berbeda, misalnya meja, meja tulis, dan meja makan. Ada 57 kata baru, sekarang 1.057 kata.", "150 kata punya keterangan kapan dipakai, contoh kalimat, dan daftar kata yang perlu dibedakan. Kata-katanya belum diperiksa guru bahasa."],
     wali: ["Kamus Bahasa kini membedakan kata yang pemakaiannya berbeda, misalnya meja, meja tulis, dan meja makan, lengkap dengan contoh kalimatnya. Kata-katanya belum diperiksa guru bahasa."] },

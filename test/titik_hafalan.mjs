@@ -60,5 +60,8 @@ console.log(`unduhan setoran: ${Object.keys(sisa).length} dari ${Object.keys(sem
 S.data.hafalanTitik = {}; segarkanTampilan();
 const tanpa = santri.filter(s => ringkas(s) !== penuh.get(s.id)).length;
 console.log("tanpa titik, santri yang hitungannya salah:", tanpa, "(harus > 0 → store wajib mengunduh penuh)");
+// v24.3 di bawah KKM: yang mengulang dihitung, yang lulus dan tasmi' yang dilewati tidak
+const kkm = [{ jenis: "ziyadah", lulus: false, nilai: 60 }, { jenis: "murojaah", lulus: false, nilai: 55 }, { jenis: "tasmi", lulus: false, nilai: 60 }, { jenis: "tasmi", lulus: true, nilai: 90 }, { jenis: "lewatiTasmi", juz: 30 }].map(L.dibawahKkm).join();
+if (kkm !== "true,true,true,false,false") { beda++; console.log("BEDA di bawah KKM", kkm); }
 console.log("BEDA", beda);
 process.exit(beda ? 1 : 0);

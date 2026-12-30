@@ -28,7 +28,7 @@ export function Pengelolaan({ ro }) {
   const dipP = sid => { if (!mp) return true; const x = L.santriById(sid); return !!x && mp.includes(L.pondokOfSantri(x)); };
   const all2 = L.santriList().filter(s => dipP(s.id)).map(s => L.hafalan(s)); const avg = all2.reduce((x, h) => x + h.jumlah, 0) / all2.length;
   const siap = all2.filter(h => h.siapTasmi).length;
-  const gagal = all("setoran").filter(r => r.tanggal === tgl && !r.lulus && dipP(r.santri)).length;
+  const gagal = all("setoran").filter(r => r.tanggal === tgl && L.dibawahKkm(r) && dipP(r.santri)).length;
   return html`<${SubHeader} title="Pengelolaan Tahfidz" sub=${ro ? (mp && mp.length === 1 ? "Pemantauan Mudir · Pondok " + mp[0] : "Pemantauan Mudir") : `Wadir Tahfidz · ${me().pendek}`} />
     <div class="wrap"><${Card}><div class="stats">${L.adaHalaqah(tgl) ? html`<${Stat} label=${"Absen " + sesi} value=${`${sudah}/${HQ.length}`} sub="halaqah" tone=${sudah < HQ.length ? "gold" : ""} />` : html`<${Stat} label="Halaqah" value="Libur" sub=${(L.liburPada(tgl)[0] || {}).nama || (L.hariDari(tgl) === 0 ? "Ahad" : "hari ini")} />`}<${Stat} label="Rata hafalan" value=${koma(avg, 1)} sub="juz" /><${Stat} label="Siap tasmi'" value=${siap} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
@@ -128,7 +128,7 @@ export function RekapTasmi({ gabung: g }) {
 
 export function BawahKkm() {
   useApp();
-  const tgl = L.today(), l = all("setoran").filter(r => r.tanggal === tgl && !r.lulus).sort((a, b) => b.ts - a.ts);
+  const tgl = L.today(), l = all("setoran").filter(r => r.tanggal === tgl && L.dibawahKkm(r)).sort((a, b) => b.ts - a.ts);
   return html`<${SubHeader} title="Di bawah KKM" sub=${"Setoran hari ini · " + L.fmtTgl(tgl)} /><div class="wrap"><${Card}>
     ${l.length ? html`<div class="list">${l.map(r => html`<${Row} name=${L.santriAman(r.santri).nama} sub=${`${r.jenis} · Juz ${r.juz} · ${L.staffAman(r.guru).pendek}`} right=${html`<${Pill} t=${r.nilai} tone="red" />`} />`)}</div>` : html`<${Empty} t="Tidak ada setoran di bawah KKM hari ini." icon="check" />`}</${Card}></div>`;
 }
