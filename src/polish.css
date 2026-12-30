@@ -9527,3 +9527,21 @@ html[data-tema=gelap] .inf-rw b{color:#7FD6A6}html[data-tema=gelap] .inf-in{back
 html[data-tema=gelap] .ik li:before{background:#4DB783}html[data-tema=gelap] .ik:before{background:#3A4A41}
 .ik-isi{display:grid;gap:10px;margin:2px 0 10px}.ik-isi>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,128px) auto;gap:8px;align-items:center}.ik-isi button{display:grid;place-items:center;width:40px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer}
 .ik-jml{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px;font-size:16px;color:var(--ink)}
+/* Panduan Tajwid disusun dari kitab: kelompok hukum, bait, contoh yang disorot hanya hukum yang dibahas */
+.tjp-g{margin:26px 16px 0;font-size:17px;font-weight:800;line-height:1.35;color:#1F4D3C}
+.tjp-g:first-child{margin-top:16px}
+.tjp-g small{display:block;margin-top:4px;font-size:13.5px;font-weight:500;line-height:1.55;color:#6B6658}
+.tj-sr{color:#B4530A}
+.tjp-k{margin:12px 16px 0;border:1px solid #E5DDC6;border-radius:12px;background:#FFFDF6;overflow:hidden}
+.tjp-kb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:#7A5A10;text-align:left;cursor:pointer}
+.tjp-kb span{flex:1;min-width:0}.tjp-kb small{display:block;font-size:12.5px;font-weight:500;color:#6B6658}
+.tjp-bt{padding:4px 12px 12px;border-top:1px dashed #E9E1CB}
+.tjp-bt p{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;font-family:"Noto Naskh Arabic","Amiri",serif;font-size:21px;line-height:2;color:#1C1A14;text-align:center}
+.tjp-bt small{display:block;font-size:13.5px;line-height:1.55;color:#5A5548}
+html[data-tema=gelap] .tjp-g{color:#9BD9BE}html[data-tema=gelap] .tjp-g small{color:#AEAEB2}
+html[data-tema=gelap] .tj-sr{color:#FFB25E}
+html[data-tema=gelap] .tjp-k{background:#1B1A16;border-color:#3A3526}html[data-tema=gelap] .tjp-kb{color:#E8C877}html[data-tema=gelap] .tjp-kb small{color:#AEAEB2}
+html[data-tema=gelap] .tjp-bt{border-top-color:#35301F}html[data-tema=gelap] .tjp-bt p{color:#F2F2F2}html[data-tema=gelap] .tjp-bt small{color:#C7C7CC}
+.tjp-kb[aria-expanded] svg:last-child{transition:transform .18s ease}.tjp-kb[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
+.tjp-ke{border-top:1px dashed #E9E1CB}html[data-tema=gelap] .tjp-ke{border-top-color:#35301F}
+@media (prefers-reduced-motion:reduce){.tjp-kb svg{transition:none!important}}
