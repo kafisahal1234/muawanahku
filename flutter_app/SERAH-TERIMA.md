@@ -50,7 +50,7 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 ## Urutan berikutnya
 Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB arm64), link tetap sudah berganti. Kafi ditanya 30 Des 2026 mana yang dikerjakan dulu; ikuti jawabannya di obrolan.
 
-1. **Menyamakan tampilan dengan web (pilihan Kafi, 30 Des 2026).** Acuan sekarang web v24.2. Catatan lama bahwa Beranda "sudah sama" keliru; Beranda lalu ditulis ulang.
+1. **Menyamakan tampilan dengan web (pilihan Kafi, 30 Des 2026).** Acuan sekarang web v24.7. Catatan lama bahwa Beranda "sudah sama" keliru; Beranda lalu ditulis ulang.
    - **Selesai, dibandingkan lewat gambar berdampingan, terang dan gelap:** Beranda staf dan tamu, tab tamu, Al-Qur'an, Fiqih, Kitab, Tanya Kitab, Tajwid, Dzikir, Jadwal Sholat, Tahfidz, Laporan, Kesantrian, Kinerja, Rapor, Asrama, Kabar, Cari, Riwayat, Akun, dan **Kamus Bahasa** (menu baru).
    - **Tajwid memakai tampilan semula.** "Peta mulut" (v23.8) dibatalkan Kafi, jangan dibuat.
    - **Arahan Kafi 30 Des 2026, 06.46:** jangan kaku mengikuti web yang memakai JavaScript, harus lancar di HP RAM kecil, "tapi tetep harus lebih bagus dan keren". Web = acuan isi, warna, dan letak menu; jarak atau bayangan kecil tidak dikejar.
@@ -62,8 +62,15 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
    - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web dibetulkan lewat PR #302 (v24.3).
 2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
    Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
-3. **Mendaftarkan aplikasi di Firebase** bila Kafi berkata mulai: ikuti `PENDAFTARAN.md`. Jangan mulai sendiri.
+3. **Firebase:** aplikasi Android sudah terdaftar (30 Des 2026). Kunci tetap dan SHA **ditunda Kafi**, jangan ditunggu; lihat `PENDAFTARAN.md`.
 4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
+
+## Hasil percobaan Kafi di tablet Android (30 Des 2026)
+- **Al-Qur'an (`lib/mushaf.dart`)** rapi seperti NU Online di semua 604 halaman, dengan huruf LPMQ Isep Misbah. Teks dan jenis tanda waqaf tetap Kemenag; huruf, gambar, dan data NU Online tidak diambil. Tanda waqaf digambar terpisah, kecil, di kiri atas ujung kata (`_tandaWaqaf`, `letakKata`). Ukur tulisan bersentuhan dengan `uji/tabrakan.py` sesudah mengubah jarak atau ukuran (terakhir: HP 0 sebaris dan 2 antarbaris dari 604 halaman). Pembagian kata per baris berbeda dari NU Online di sebagian baris: susunan kita Madinah 1405 H, data susunan mereka tidak terbuka. Tanda waqaf dibandingkan dengan gambar NU Online hanya di halaman 3, 5, dan 10.
+- **Panduan Tajwid** (menu Al-Qur'an) sama dengan web v24.6: `lib/panduan_tajwid.dart` dibuat `node flutter_app/uji/panduan.mjs` dari akar repo, jangan diubah dengan tangan. Warna tajwid di `lib/tajwid.dart` harus sama dengan `src/tajwid.js`: angka di `test/quran_test.dart` berasal dari `node flutter_app/uji/acuan_tajwid.mjs`. Menu Tajwid tetap tampilan semula.
+- **"Lainnya"** di Beranda = folder melayang (`lib/menu_lainnya.dart`), tetap terbuka sesudah kembali dari menunya. **Kembali**: geser dari tepi kiri, dan tombol di tepi kiri pada tablet (`lib/kembali.dart`).
+- **Halaman kitab** (`lib/layar_baca_kitab.dart`): judul diapit dua garis (`JudulBergaris`), tanpa bingkai; stabilo di atas, coret di kiri bawah.
+- **Suara Games** sudah dibetulkan di kode, belum didengar di HP sungguhan.
 
 ## Aman saat sinyal buruk (30 Des 2026, permintaan Kafi)
 - **Simpanan Firestore tetap mati** (`persistenceEnabled: false`) karena ia menyimpan semua yang dibaca, termasuk BAP dan kesehatan. Gantinya `lib/simpanan.dart`: hanya koleksi dan kolom di `Simpanan.kolom` yang tertulis di HP. Isi sensitif (BAP, kesehatan, sakit, alasan izin, dan lainnya di `Simpanan.terkunci`) boleh disimpan sejak 30 Des 2026 (Kafi: "BAP dan kesehatan gpp di unduh juga"), tetapi hanya terenkripsi (ChaCha20-Poly1305, kunci di Keystore atau Keychain lewat `flutter_secure_storage`), hanya bila aturan database mengizinkan akunnya membaca, dibuang saat peran berubah, dan kuncinya diganti saat keluar akun. Tanpa kunci, isi itu tidak disimpan. **Jangan** menambah akun, infaq, atau riwayat perubahan ke daftar itu.
