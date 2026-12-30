@@ -19,7 +19,7 @@ let salah = 0; const cek = (apa, a, b) => { const ok = JSON.stringify(a) === JSO
 const semuaIb = (await import("../src/data.js")).DATA?.ibadah || [];
 const s0 = L.santriList().find(s => L.pondokOfSantri(s) === "29"), p = "29", lama = [...Array(20).keys()], M = L.IB_MALAM, adab = [...Array(15).keys()];
 const isi = l => { S.data.mutabaah = Object.fromEntries(l.map(([t, o]) => [L.mutKey(s0.id, t), { santri: s0.id, tanggal: t, adab, ...o }])); segarkanTampilan(); };
-const nilai = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadah, butir = t => L.mutPerButir(s0.id, { dari: t, sampai: t }).ibadah[M], nama = l => l.map(([n]) => n);
+const nilai = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadahHq, /* dengan butir halaqah; persen Ibadah sendiri tidak memuatnya sejak 4 Januari 2027 */ ibd = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadah, butir = t => L.mutPerButir(s0.id, { dari: t, sampai: t }).ibadah[M], nama = l => l.map(([n]) => n);
 S.data.absenHalaqah = {}; S.data.mutabaah = {}; segarkanTampilan();
 const kam = "2026-12-31", rabu = "2026-12-30", sen = "2027-01-04";
 cek("indeks", M, 20); cek("mulai", L.MALAM_MULAI, kam);
@@ -44,7 +44,7 @@ S.data.kalender = { setelan: S.data.kalender.setelan }; segarkanTampilan();
 // v25.3 bobot absen halaqah (hadir 100, terlambat 80, izin 50, sakit tidak dihitung, alpa 0), berlaku untuk kehadiran dan Mutaba'ah
 const B = L.BOBOT_ABSEN, kh = t => { const k = L.kehadiranHalaqah(s0.id, { dari: t, sampai: t }); return [k.pct, k.T, k.tot]; }, hr = B.T;
 hadirkan({ Shubuh: "H", Dhuha: "H", Malam: "T" }); cek("terlambat: kehadiran, Mutaba'ah, status", [kh(sen), butir(sen), nilai(sen), L.statusHalaqah(s0, sen, "Malam")], [[Math.round((2 + hr) / 3 * 100), 1, 3], hr * 100, Math.round((20 + hr) / 21 * 100), "T"]);
-hadirkan({ Shubuh: "H", Dhuha: "H", Malam: "I" }); cek("izin tetap mengurangi", [kh(sen)[0], butir(sen), nilai(sen)], [Math.round((2 + B.I) / 3 * 100), B.I * 100, Math.round((20 + B.I) / 21 * 100)]);
+hadirkan({ Shubuh: "H", Dhuha: "H", Malam: "I" }); cek("persen Ibadah tidak ikut terpotong halaqah", ibd(sen), 100); cek("izin tetap mengurangi", [kh(sen)[0], butir(sen), nilai(sen)], [Math.round((2 + B.I) / 3 * 100), B.I * 100, Math.round((20 + B.I) / 21 * 100)]);
 hadirkan({ Shubuh: "H", Dhuha: "H", Malam: "S" }); cek("sakit tidak dihitung", [kh(sen)[0], butir(sen), nilai(sen)], [100, null, 100]);
 hadirkan({ Shubuh: "H", Dhuha: "H", Malam: "A" }); cek("alpa", [kh(sen)[0], butir(sen)], [67, 0]);
 hadirkan({ Shubuh: "S", Dhuha: "S", Malam: "S" }); cek("sakit semua sesi: kehadiran kosong, bukan 0", kh(sen), [null, 0, 3]);

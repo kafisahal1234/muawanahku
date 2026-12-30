@@ -56,7 +56,8 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
   const tampil = { ...st }; list.forEach(s => { const i = surat(s); if (i) tampil[s.id] = L.statusSurat(i); });
   const save = async () => {
     const cur = get("absenKelas", key) || ex; // dibaca ulang tepat sebelum simpan: isian jurnal (materi, silabus, capai, dll.) tidak ikut terhapus
-    const rec = { ...(cur || {}), jadwal: jid, kelas, mapel, guru: (cur && cur.guru) || me().id, tanggal: tgl, ...L.statusSimpan(st), materi: cur ? cur.materi || "" : "", target: cur ? cur.target || "" : "", ts: cur ? cur.ts : Date.now(), ...(cur ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
+    const sr = Object.fromEntries(list.map(s => [s.id, L.tandaSurat(cur, s.id, st[s.id], tgl, jam)]).filter(([, i]) => i));
+    const rec = { ...(cur || {}), jadwal: jid, kelas, mapel, surat: sr, guru: (cur && cur.guru) || me().id, tanggal: tgl, ...L.statusSimpan(st), materi: cur ? cur.materi || "" : "", target: cur ? cur.target || "" : "", ts: cur ? cur.ts : Date.now(), ...(cur ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
       if (ex) { await logUbah("ubah", "absenKelas", key, `Absen kelas ${kelas} ${m.nama} ${L.fmtTgl(tgl)}`, ex); toast("Absen kelas diperbarui"); nav.back(); return; }
       toast("Absen kelas tersimpan. Jurnal bisa diisi di menu Jurnal Mengajar.");
