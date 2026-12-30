@@ -18,6 +18,17 @@ export async function fungsiAktif(db, now = Date.now()) {
   try { const d = await db.collection("mk_notifLog").doc(DETAK).get(); return d.exists && now - (d.data().ts || 0) < DETAK_SEGAR; } catch (e) { return false; }
 }
 
+// Isi satu kiriman ke satu HP. Web: data saja, tampilannya diatur service worker (diberi `notification` akan muncul dua kali).
+// Aplikasi HP (Flutter, `perangkat` diawali "Aplikasi HP"): ditambah `notification`, supaya Android menampilkannya sendiri walau aplikasinya ditutup.
+export function isiKiriman(e, t) {
+  const detik = e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600;
+  const isi = { token: t.token, data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" } };
+  if (!String(t.perangkat || "").startsWith("Aplikasi HP")) return { ...isi, webpush: { headers: { Urgency: "high", TTL: String(detik) } } };
+  const b = String(e.isi || ""), body = b.length > 400 ? b.slice(0, 400) + "…" : b; // batas FCM 4 KB untuk seluruh kiriman
+  return { ...isi, notification: { title: String(e.judul || "MuawanahQu"), body }, android: { priority: "high", ttl: detik * 1000, notification: { tag: e.kunci } },
+    apns: { headers: { "apns-collapse-id": String(e.kunci).slice(0, 64) }, payload: { aps: { sound: "default" } } } };
+}
+
 // Kirim daftar notifikasi (ev) ke HP + kotak notifikasi + catat anti dobel. Notifikasi yang sudah tercatat dilewati.
 export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, tambahan = [] }) {
   const ambil = pembaca(db);
@@ -37,13 +48,11 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
       pesan.push({ e: label ? { ...e, judul: `${e.judul} · ${label}` } : e, t: ts[0] }); }); });
   log(`${ev.length} notifikasi baru, ${pesan.length} kiriman ke HP.`);
 
-  // 4) kirim (data saja: tampilan diatur service worker aplikasi)
+  // 4) kirim
   const gagalHapus = new Set();
   for (let i = 0; i < pesan.length; i += 400) {
     const potong = pesan.slice(i, i + 400);
-    const r = await fcm.sendEach(potong.map(({ e, t }) => ({ token: t.token,
-      data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" },
-      webpush: { headers: { Urgency: "high", TTL: String(e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600) } } })));
+    const r = await fcm.sendEach(potong.map(({ e, t }) => isiKiriman(e, t)));
     r.responses.forEach((x, j) => { if (!x.success) { const kode = (x.error && x.error.code) || ""; log("gagal:", kode); if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(kode)) tok.filter(x => x.token === potong[j].t.token).forEach(x => gagalHapus.add(x.id)); } });
   }
   // 5a) kotak notifikasi di aplikasi (riwayat seperti aplikasi asli): satu dokumen per akun, 60 terbaru
