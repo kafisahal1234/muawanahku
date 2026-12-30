@@ -109,7 +109,7 @@ async def main():
             await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4500)
             ada = await pg.evaluate("[...document.querySelectorAll('.tile-lb')].some(x=>x.textContent.trim()==='Fiqih & Kitab')")
             if not ada:
-                await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(600)
+                await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(600)
             await pg.locator(".tile:has(.tile-lb:text-is('Fiqih & Kitab'))").first.click(); await pg.wait_for_timeout(800)
             cek("wali: layar Fiqih terbuka", await pg.locator(".fq .tja-top").count() == 1)
             await pg.locator(".tq-bank .tq-b").first.click(); await pg.wait_for_timeout(700)

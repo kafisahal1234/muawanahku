@@ -20,7 +20,7 @@ export const RECAPTCHA_SITE_KEY = "6Lf_niouAAAAAKFfLbbhqqlEmbb_8rvdO5eSYM4K";
 const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export const APPCHECK_TOKEN = LOKAL ? (typeof localStorage !== "undefined" && localStorage.getItem("mq:appcheck-debug")) || "" : "";
 export const V = "13.4.0", imp = new Function("u", "return import(u)");
-let APP = null, FS = null, DB = null, AUTH = null;
+let APP = null, FS = null, DB = null, AUTH = null, BERSIHKAN = null;
 // ---- Sesi masuk (mk_sesi/{uid}) ----
 // Aturan database hanya membuka data pondok untuk perangkat yang punya sesi sah: dibuat saat ustadz/wali masuk dan
 // diperiksa di server (sidik kata sandi / kode akses). Penulisan sesi menunggu konfirmasi server, bukan antrean HP.
@@ -48,6 +48,9 @@ export async function tulisSesi(data) {
 const BERSIH = "mq:bersih-simpanan";
 const perluBersih = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return localStorage.getItem(BERSIH) === "1" && (!u || u.kind === "tamu"); } catch (e) { return false; } };
 export function tandaiBersih(ya) { try { ya ? localStorage.setItem(BERSIH, "1") : localStorage.removeItem(BERSIH); } catch (e) { } }
+export const bersihkanSimpanan = async () => { try { return BERSIHKAN ? await BERSIHKAN() : false; } catch (e) { return false; } };
+export const tertundaBersih = () => { try { return localStorage.getItem(BERSIH) === "tunda"; } catch (e) { return false; } };
+export function tundaBersih() { try { localStorage.setItem(BERSIH, "tunda"); } catch (e) { } } // keluar saat luring: menunggu tulisan terkirim
 // semua tulisan yang disimpan di HP sudah sampai di server? (bila belum, simpanan tidak boleh dihapus)
 export async function sudahTerkirim() { try { if (!DB || navigator.onLine === false) return false; await batasWaktu(FS.waitForPendingWrites(DB), 2500, "timeout"); return true; } catch (e) { return false; } }
 export const uidPerangkat = () => uidKu();
@@ -148,12 +151,21 @@ export async function connectFirestore(cfg) {
     }
   }
   // v5.60: simpanan data di HP dipakai bersama bila aplikasi terbuka di beberapa tab (sebelumnya tab kedua kehilangan mode luring)
-  let d; try { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
-  catch (e) { d = fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache() }); }
+  let d; const bukaSimpanan = () => { try { return fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+    catch (e) { return fs.initializeFirestore(app, EMU ? { experimentalForceLongPolling: true } : { localCache: fs.persistentLocalCache() }); } };
+  d = bukaSimpanan();
   // v9.30: sesudah keluar akun, salinan data pondok di perangkat ini dihapus saat aplikasi dibuka lagi (HP pinjaman/dipakai bersama)
   if (!EMU && perluBersih()) { try { await batasWaktu(fs.clearIndexedDbPersistence(d), 3000, "timeout"); tandaiBersih(false); } catch (e) { console.warn("Simpanan lama belum terhapus", e && e.code); } }
   if (EMU) fs.connectFirestoreEmulator(d, EMU.fsHost, EMU.fsPort);
   APP = app; FS = fs; DB = d; AUTH = auth;
+  // v24.7 komputer yang dipakai bersama: salinan data (termasuk BAP dan cek kesehatan) dihapus TEPAT saat keluar akun, bukan menunggu aplikasi dibuka lagi.
+  // Dipanggil setelah semua pendengar dilepas dan semua tulisan terkirim. false = belum bisa (mis. terbuka di tab lain) → dihapus saat dibuka lagi.
+  BERSIHKAN = async () => {
+    if (EMU) return true; let ok = false; const lama = d;
+    try { await batasWaktu(fs.terminate(lama), 4000, "timeout"); } catch (e) { return false; }
+    try { await batasWaktu(fs.clearIndexedDbPersistence(lama), 4000, "timeout"); ok = true; } catch (e) { console.warn("Simpanan belum terhapus", e && e.code); }
+    d = bukaSimpanan(); DB = d; return ok;
+  };
   const encG = v => (v === HAPUS ? fs.deleteField() : v && typeof v === "object" && !Array.isArray(v) && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : encG(x)])) : enc(v));
   const tulisCepat = (p, col) => { let lewat = false;
     p.catch(e => { if (lewat && e && e.code !== "unavailable") try { window.dispatchEvent(Object.assign(new CustomEvent("mq-gagal-tulis", { detail: e.code || "" }), { koleksi: col })); } catch (x) { } });

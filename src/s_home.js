@@ -9,6 +9,7 @@ import { ringkasSehat, bolehLihatSehat, labelBulan } from "./sehat_data.js";
 import { aksesBap, bapRentang } from "./rekap_pimpinan.js";
 import { TIM_IT } from "./libur.js";
 import { useRef, useState, useEffect } from "preact/hooks";
+import { FolderMenu, folderDibukaLagi } from "./menu_folder.js"; // v24.7
 import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
 import { SantriMasuk, santriSiap, useKeyboardMasuk } from "./santri_masuk.js";
 import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
@@ -402,14 +403,15 @@ export function menuBeranda(st) {
 }
 const IkonBaris = ({ t }) => { const w = WARNA[t.color] || WARNA.emerald;
   return html`<span class="ma-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${26} />` : html`<${Icon} n=${t.icon} s=${20} c=${w[1]} />`}</span>`; };
-const TileLainnya = ({ badge }) => html`<${Tile} icon="lainnya" label="Lainnya" color="emerald" badge=${badge || null} cls="home-menu-more" onClick=${() => nav.go("semuaMenu")} />`;
+const TileLainnya = ({ badge, onBuka }) => html`<${Tile} icon="lainnya" label="Lainnya" color="emerald" badge=${badge || null} cls="home-menu-more" onClick=${onBuka} />`;
 // v6.39 (keputusan pengguna, pilihan E): baris yang tidak penuh dibagi rata selebar kotak (tanpa celah).
 // v9.40: dipakai semua akun. HP: 4 kolom; PC: maks. 8 kolom, 9–15 kotak dibagi rata jadi dua baris (mis. 10 = 5 + 5).
 export function UbinMenu({ m }) {
-  const pc = layarLebar(), kotak = m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`);
-  if (m.lain.length) kotak.push(html`<${TileLainnya} badge=${m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0)} />`);
+  const [folder, setFolder] = useState(() => (folderDibukaLagi() ? "lagi" : "")), pc = layarLebar(), kotak = m.utama.map(t => html`<${Tile} icon=${t.icon} label=${t.label} color=${t.color} badge=${t.badge} onClick=${t.go} />`);
+  if (m.lain.length) kotak.push(html`<${TileLainnya} badge=${m.lain.reduce((a, t) => a + (Number(t.badge) || 0), 0)} onBuka=${() => setFolder("buka")} />`);
   const n = kotak.length, per = pc ? (n <= 8 ? n : Math.ceil(n / 2)) : 4, baris = []; for (let i = 0; i < n; i += per) baris.push(kotak.slice(i, i + per));
-  return html`<div class="ubin">${baris.map(b => html`<div class=${"tiles" + (b.length < 4 ? " tiles-sisa n" + b.length : "")} style=${"--kol:" + b.length}>${b}</div>`)}</div>`;
+  return html`<div class="ubin">${baris.map(b => html`<div class=${"tiles" + (b.length < 4 ? " tiles-sisa n" + b.length : "")} style=${"--kol:" + b.length}>${b}</div>`)}</div>
+    ${folder && m.lain.length ? html`<${FolderMenu} lain=${m.lain} langsung=${folder === "lagi"} tutup=${() => setFolder("")} />` : null}`;
 }
 export const TombolAtur = () => html`<button type="button" class="atur-menu" aria-label="Atur menu Beranda" onClick=${() => nav.go("semuaMenu", { atur: true })}><${Icon} n="sliders" s=${15} w=${2.2} />Atur</button>`;
 const KartuMenu = ({ m }) => html`<${Card} title="Menu" cls="home-menu" right=${html`<${TombolAtur} />`}><${UbinMenu} m=${m} /></${Card}>`;

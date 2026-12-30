@@ -283,6 +283,7 @@ export function BarMurottal({ mulai }) {
   const jml = SURAH[s - 1][3], persen = ada ? Math.min(100, (a / jml) * 100) : 0;
   return html`<div class=${"mr-bar mr-nu" + (jalan ? " main" : "")} role="region" aria-label="Pemutar murottal">
     ${ada ? html`<i class="mr-prog" style=${`transform:scaleX(${persen / 100})`}></i>` : null}
+    ${nav.top ? html`<button type="button" class="mr-bulat mr-balik" onClick=${() => nav.back()} aria-label="Kembali ke layar sebelumnya"><${Icon} n="left" s=${22} w=${2.3} /></button>` : null}
     <div class="mr-info"><small>${m.mode === "lokal" && aktif ? "Putar surah · dari HP" : "Putar surah"}</small>
       <b>${SURAH[s - 1][0]} ${m.basmalah && aktif ? "· Basmalah" : `${a}/${jml}`}</b></div>
     <div class="mr-tombol">

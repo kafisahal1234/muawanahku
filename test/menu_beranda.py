@@ -34,8 +34,14 @@ async def satu(b, w, h, tema, ak):
     await pg.locator(".sticky-act button").click(); await pg.wait_for_timeout(900)
     harap = [awal[1], awal[0]] + awal[2:-1] + ["Lainnya"]; kini = sum(await pg.evaluate(KOTAK), []); cek(kini == harap, f"{n} urutan sesudah Atur {kini}")
     await pg.reload(); await pg.wait_for_selector(".ubin", timeout=20000); await pg.wait_for_timeout(1500); cek(sum(await pg.evaluate(KOTAK), []) == harap, f"{n} urutan hilang setelah dibuka lagi")
-    await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(600)
-    sem = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(x=>x.textContent.trim())"); cek(awal[-1] in sem and len(sem) >= len(awal), f"{n} Semua Menu tidak lengkap"); await pg.screenshot(path=str(O / f"{n}_semua.jpg"), type="jpeg", quality=70)
+    # v24.7 Lainnya = folder melayang: menutupi layar, isinya menu yang tidak ada di Beranda, kembali satu langkah, bisa ditutup
+    FM = "document.querySelectorAll('.fm').length"; await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(600)
+    f = await pg.evaluate("(()=>{const e=document.querySelector('.fm');if(!e)return null;const r=e.getBoundingClientRect();return {p:r.width>=innerWidth-1&&r.height>=innerHeight-1,l:[...e.querySelectorAll('.tile-lb')].map(x=>x.textContent.trim())}})()")
+    cek(f and f["p"], f"{n} folder tidak selebar layar"); cek(f and awal[-1] in f["l"] and not set(f["l"]) & set(harap[:-1]), f"{n} isi folder {f}"); await pg.screenshot(path=str(O / f"{n}_folder.jpg"), type="jpeg", quality=70)
+    await pg.locator(".fm .tile").last.click(); await pg.wait_for_timeout(1500); cek(await pg.evaluate(FM) == 0 and await pg.evaluate("__nav.depth") == 1, f"{n} menu di folder tidak terbuka")
+    await pg.evaluate("__nav.back()"); await pg.wait_for_timeout(700); cek(await pg.evaluate(FM) == 1 and await pg.evaluate("__nav.depth") == 0, f"{n} kembali tidak ke folder")
+    await pg.evaluate("history.back()"); await pg.wait_for_timeout(700); cek(await pg.evaluate(FM) == 0 and await pg.evaluate("__nav.depth") == 0, f"{n} folder tidak tertutup tombol kembali HP")
+    await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500); await pg.mouse.click(w / 2, h - 12); await pg.wait_for_timeout(500); cek(await pg.evaluate(FM) == 0, f"{n} folder tidak tertutup ketukan luar")
     await c.close(); print("selesai", n, [len(x) for x in br])
 async def main():
     async with async_playwright() as p:
