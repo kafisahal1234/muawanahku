@@ -26,7 +26,6 @@ import 'jejak.dart';
 import 'logika.dart';
 import 'menu.dart';
 import 'mutabaah.dart';
-import 'rencana.dart';
 import 'sambungan.dart';
 import 'simpanan.dart';
 import 'tiga_arah.dart';
@@ -508,22 +507,6 @@ class Data {
   /// menekan Simpan berulang tetap satu catatan. Sebelum masuk ke server, data santri dibaca ulang ([Luring.kirim]).
   static Future<HasilKirim> simpanSetoran(SantriHafalan s, String id, Map<String, dynamic> isi, String judul) => Antrean.tambah(Isian(
       jenis: 'setoran', col: 'setoran', id: id, judul: judul, awal: s.awal, data: {...isi, 'santri': s.santri.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
-
-  /// Rencana pekan ini satu santri; null = tidak ditampilkan atau belum bisa dibaca (kartu ini hanya keterangan).
-  static Future<Rencana?> muatRencana(Halaqah h, SantriHafalan s) async {
-    try {
-      final hariIni = ymd(h.tanggal);
-      Future<Dok?> satu(String koleksi, String id) async {
-        final kol = koleksi.substring(3);
-        return Antrean.tempel(kol, {if (await Luring.dokumen(kol, id) case final d?) id: d}, (_) => kol == 'rencana')[id];
-      }
-      final d = await Future.wait([satu('mk_target', 'semester'), satu('mk_rencana', '${s.santri.id}_${awalPekan(hariIni)}')]);
-      return rencanaPekan(s.awal, s.setoran, hariIni, h.pondok, h.kalender, d[0], d[1]);
-    } catch (e) {
-      debugPrint('rencana: $e');
-      return null;
-    }
-  }
 
   /// Peran yang boleh mengoreksi isian orang lain (PENGAWAS di src/s_koreksi.js).
   static const _pengawas = ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
