@@ -42,11 +42,14 @@ class PotongArab {
 int sisaKurung(String t, int dalam) => (dalam + _buka(t) - _tutup(t)).clamp(0, 9);
 
 class TeksKitab extends StatefulWidget {
-  const TeksKitab({super.key, required this.isi, required this.w, required this.ukuran, this.harakat = true, this.stabilo = const {}, this.rujuk, this.rata = TextAlign.justify, this.geser, this.hapus, this.warnaGeser = 0});
+  const TeksKitab({super.key, required this.isi, required this.w, required this.ukuran, this.harakat = true, this.stabilo = const {}, this.rujuk, this.rata = TextAlign.justify, this.geser, this.hapus, this.warnaGeser = 0, this.tebal = false});
   final PotongArab isi;
   final WarnaQuran w;
   final double ukuran;
   final bool harakat;
+
+  /// Matan yang ditulis tersendiri: ditebalkan seluruhnya.
+  final bool tebal;
   final Map<int, int> stabilo;
 
   /// Kata yang sedang ditunjuk dari hasil cari atau rujukan.
@@ -100,7 +103,7 @@ class _TeksKitabState extends State<TeksKitab> {
     final x = a, y = b, p1 = x == null || y == null ? 1 << 30 : (x < y ? x : y), p2 = x == null || y == null ? -1 : (x < y ? y : x), r = widget.rujuk;
     for (final (i, k0) in isi.kata.indexed) {
       final k = widget.harakat ? k0 : tanpaHarakat(k0), no = isi.mulai + i;
-      final tebal = dalam > 0 || _buka(k0) > 0;
+      final tebal = widget.tebal || dalam > 0 || _buka(k0) > 0;
       dalam = (dalam + _buka(k0) - _tutup(k0)).clamp(0, 9);
       final c = no >= p1 && no <= p2 ? widget.warnaGeser : widget.stabilo[no] ?? (r != null && no >= r.$1 && no <= r.$2 ? -2 : -1);
       if (gaya != (tebal, c)) {

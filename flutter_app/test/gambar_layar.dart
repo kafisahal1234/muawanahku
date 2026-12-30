@@ -57,7 +57,11 @@ import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_wali.dart';
+import 'package:muawanahqu/alat_layar.dart' show buka;
+import 'package:muawanahqu/isi_beranda.dart' show UbinMenu;
 import 'package:muawanahqu/layar_artikel.dart';
+import 'package:muawanahqu/layar_baca_kitab.dart';
+import 'package:muawanahqu/maktabah.dart' show AturKitab;
 import 'package:muawanahqu/layar_kuis.dart';
 import 'package:muawanahqu/layar_masuk.dart';
 import 'package:muawanahqu/layar_tamu.dart';
@@ -359,6 +363,41 @@ void main() {
         Pendaftaran.uji = null;
       });
     }
+    testWidgets('lainnya$g', (t) async {
+      await potret(t, 'lainnya-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, siapkan: () async {
+        await t.ensureVisible(find.byWidgetPredicate((w) => w is UbinMenu && w.m.label == 'Lainnya'));
+        await t.drag(find.byType(Scrollable).first, const Offset(0, 160));
+        await t.pump();
+        await t.tap(find.byWidgetPredicate((w) => w is UbinMenu && w.m.label == 'Lainnya'));
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      });
+    });
+    for (final (n, k, no, tr) in const [('syarah', 'fathulqarib', 3, false), ('syarah-tr', 'fathulqarib', 3, true), ('fasal', 'safinah', 2, true), ('bait', 'jazariyah', 3, false), ('matan', 'kasyifah', 4, false)]) {
+      testWidgets('kitab-$n$g', (t) async {
+        AturKitab.gantiTema(gelap ? 'gelap' : 'terang');
+        await potret(t, 'kitab-$n$g', LayarBacaKitab(k: k, n: no, terbuka: [if (tr) for (var i = 1; i < 12; i++) i]), gelap: gelap, gulir: const [600, 600]);
+      });
+    }
+    testWidgets('kembali$g', (t) async {
+      await potret(t, 'kembali$g', Builder(builder: (c) => TextButton(onPressed: () => buka(c, const LayarBacaKitab(k: 'fathulqarib', n: 3)), child: const Text('masuk'))), gelap: gelap, siapkan: () => t.tap(find.text('masuk')));
+    });
+    testWidgets('kitab-atur', (t) async {
+      AturKitab.gantiTema('terang');
+      await potret(t, 'kitab-atur$g', const LayarBacaKitab(k: 'safinah', n: 2), gelap: gelap, siapkan: () => t.tap(find.byKey(const Key('atur-kitab'))));
+      await potret(t, 'kitab-pena$g', const LayarBacaKitab(k: 'safinah', n: 2), gelap: gelap, siapkan: () => t.tap(find.byKey(const Key('alat-pena'))));
+    });
+    testWidgets('lainnya-staf$g', (t) async {
+      await potret(t, 'lainnya-staf$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, siapkan: () async {
+        await t.tap(find.byWidgetPredicate((w) => w is UbinMenu && w.m.label == 'Lainnya'));
+        for (var i = 0; i < 8; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      });
+    });
     testWidgets('mushaf$g', (t) async {
       for (final h in const ['polos', 'warna']) {
         await AturQuran.tulis({'tema': gelap ? 'gelap' : 'terang', 'otomatis': false, 'tajwid': h == 'warna'});

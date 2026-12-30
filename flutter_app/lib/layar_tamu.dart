@@ -16,7 +16,7 @@ import 'isi_beranda.dart';
 import 'kabar.dart';
 import 'kartu_beranda.dart';
 import 'kartu_sholat.dart';
-import 'kepala_beranda.dart' show BilahRingkas;
+import 'kepala_beranda.dart' show BilahRingkas, LatarJam;
 import 'kuis.dart';
 import 'kunci.dart' show AturHuruf, ukuranHuruf;
 import 'layar_bahasa.dart' show LayarBahasa;
@@ -41,6 +41,7 @@ import 'layar_video.dart';
 import 'lembar_bahasa.dart';
 import 'material.dart';
 import 'menu.dart';
+import 'menu_lainnya.dart';
 import 'poster.dart';
 import 'poster_tamu.dart';
 import 'tamu.dart';
@@ -92,7 +93,7 @@ class LayarUtamaTamu extends StatefulWidget {
 
 class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
   String tab = 'Beranda';
-  bool semua = false, ringkas = false;
+  bool ringkas = false, lewatPoster = false;
   List<String>? urutan;
   List<Dok> slide = const [];
   ({int? skor, List<Map<String, dynamic>> video, List<Map<String, dynamic>> artikel})? kajian;
@@ -136,7 +137,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
 
   List<Menu> get _utama {
     final u = [for (final l in urutan ?? const <String>[]) ...menuTamu.where((m) => m.label == l)];
-    return u.isEmpty ? menuTamu.take(7).toList() : u;
+    return u.isEmpty ? menuTamu.take(maksMenu(context, menuTamu.length)).toList() : u;
   }
 
   void _buka(String m) {
@@ -176,7 +177,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
   void _pilih(String t) {
     setState(() {
       tab = t;
-      ringkas = false;
+      ringkas = lewatPoster = false;
     });
     if (gulir.hasClients) gulir.jumpTo(0);
     if (t == 'Kabar') KabarTamu.i.ikuti(8);
@@ -211,7 +212,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
       );
 
   List<Widget> _beranda() {
-    final utama = _utama, lain = [for (final m in menuTamu) if (!utama.contains(m)) m], ringkasMenu = lain.isNotEmpty && !semua;
+    final utama = _utama, lain = [for (final m in menuTamu) if (!utama.contains(m)) m], ringkasMenu = lain.isNotEmpty;
     final hari = Fiqih.siap ? Fiqih.harian(Data.sekarang(), n: 4) : const <SoalFiqih>[];
     final kabar = [for (final k in KabarTamu.i.semua) if (k.x.ingat == null) k].take(8).toList();
     return [
@@ -233,7 +234,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           BagianMenu(
             tampil: ringkasMenu ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain],
             angka: (_) => 0,
-            ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
+            ketuk: (m) => m.label == 'Lainnya' ? bukaLainnya(context, menu: lain, angka: (_) => 0, ketuk: (x) => _buka(x.label)) : _buka(m.label),
             atur: _atur,
           ),
           Padding(
@@ -686,7 +687,13 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           onNotification: (n) {
             if (n.metrics.axis != Axis.vertical) return false;
             final r = tab == 'Beranda' && n.metrics.pixels > 330;
-            if (r != ringkas) setState(() => ringkas = r);
+            final lewat = tab == 'Beranda' && n.metrics.pixels > MediaQuery.sizeOf(context).width * .47 - 20;
+            if (r != ringkas || lewat != lewatPoster) {
+              setState(() {
+                ringkas = r;
+                lewatPoster = lewat;
+              });
+            }
             if (tab == 'Kabar' && n.metrics.extentAfter < 700 && KabarTamu.i.lagi && KabarTamu.i.siap) KabarTamu.i.ikuti(KabarTamu.i.batas + 6);
             return false;
           },
@@ -701,6 +708,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
             ),
           ),
         ),
+        if (tab == 'Beranda') Positioned(left: 0, right: 0, top: 0, child: LatarJam(tampil: lewatPoster)),
         Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(tampil: tab == 'Beranda' && ringkas, buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
       ]);
 }

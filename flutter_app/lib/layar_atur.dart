@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data_web.dart';
 import 'gaya.dart';
+import 'isi_beranda.dart' show maksMenu;
 import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
@@ -21,7 +22,7 @@ class LayarAtur extends StatefulWidget {
 
 class _LayarAturState extends State<LayarAtur> {
   late final urut = [...widget.utama];
-  int get maks => widget.semua.length <= 8 ? widget.semua.length : 7;
+  int get maks => maksMenu(context, widget.semua.length);
 
   void _pesan(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 

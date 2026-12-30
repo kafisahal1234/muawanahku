@@ -7,6 +7,7 @@ import 'layar_antrean.dart';
 import 'sambungan.dart';
 import 'data.dart';
 import 'gaya.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'tema.dart';
 
@@ -107,7 +108,7 @@ class _LayarDataState extends State<LayarData> {
       );
 }
 
-Future<T?> buka<T>(BuildContext context, Widget layar) => Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => layar));
+Future<T?> buka<T>(BuildContext context, Widget layar) => Navigator.of(context).push<T>(RuteLayar<T>(layar));
 
 /// Membuka alamat web di browser HP.
 Future<void> bukaTautan(BuildContext context, String alamat) async {

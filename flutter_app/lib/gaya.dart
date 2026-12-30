@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import 'data_web.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'tema.dart';
 
@@ -21,7 +22,7 @@ const garis = Wg(0xFFD6E1DA);
 /// tanpa bilah status (mis. emulator layar penuh) memakai jarak [minimal] seperti di web.
 double atasKepala(BuildContext context, double minimal) {
   final a = MediaQuery.paddingOf(context).top;
-  final isi = a > 32 ? a - 8 : a;
+  final isi = a > 32 ? a - 8 : a + (MediaQuery.sizeOf(context).shortestSide >= 600 ? 8 : 0); // tablet: jangan menempel ke jam dan baterai
   return isi > minimal ? isi : minimal;
 }
 
@@ -59,7 +60,7 @@ class Kepala extends StatelessWidget {
               constraints: BoxConstraints(minHeight: tab ? 64 : MediaQuery.paddingOf(context).top > 0 ? 46 : 50),
               child: Row(children: [
                 SizedBox(width: tab ? 20 : 8),
-                if (!tab) Material(
+                if (!tab) KembaliDekat(child: Material(
                   color: hijauTua,
                   shape: const CircleBorder(),
                   child: InkWell(
@@ -68,7 +69,7 @@ class Kepala extends StatelessWidget {
                     onTap: () => Navigator.of(context).maybePop(),
                     child: const SizedBox(width: 40, height: 40, child: Icon(Icons.chevron_left, color: Colors.white, size: 24, semanticLabel: 'Kembali')),
                   ),
-                ),
+                )),
                 if (!tab) const SizedBox(width: 11),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [

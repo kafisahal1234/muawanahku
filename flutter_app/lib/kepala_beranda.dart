@@ -28,20 +28,24 @@ class LatarKepala extends StatelessWidget {
           height: tinggi,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0A3F29) : WarnaDasar.kepala, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26))),
-          child: CustomPaint(painter: _Motif(), size: Size.infinite),
+          child: CustomPaint(painter: _Motif(MediaQuery.paddingOf(context).top), size: Size.infinite),
         ),
       );
 }
 
 class _Motif extends CustomPainter {
+  const _Motif(this.atas);
+  final double atas; // ruang jam dan baterai: motif tidak digambar di sana
   @override
   void paint(Canvas c, Size s) {
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = const Color(0x80E2A93B);
-    // sama dengan --bb-motif di web: kotak 130, 39 dari tepi kanan dan 17 dari bawah
-    c.translate(s.width - 169, s.height - 147);
+      ..color = const Color(0x59E2A93B);
+    // di antara nama dan lonceng, supaya tidak menabrak keduanya
+    c
+      ..clipRect(Rect.fromLTRB(0, atas, s.width, s.height))
+      ..translate(s.width - 214, s.height - 130);
     c.drawRect(const Rect.fromLTWH(32.8, 32.8, 64.4, 64.4), p);
     c.drawRect(const Rect.fromLTWH(21.6, 21.6, 86.8, 86.8), p);
     for (final j in const [45.5, 61.4]) {
@@ -50,7 +54,24 @@ class _Motif extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Motif lama) => false;
+  bool shouldRepaint(_Motif lama) => lama.atas != atas;
+}
+
+/// Bidang hijau di belakang jam dan baterai, supaya isi yang digulir tidak lewat di belakang tulisannya.
+class LatarJam extends StatelessWidget {
+  const LatarJam({super.key, this.tampil = true});
+  final bool tampil;
+
+  static Color warna(BuildContext context) => Nuansa.tamu(context) ? Color(Tema.gelap ? 0xFF0A4B42 : 0xFF0B6A5D) : (Tema.gelap ? const Color(0xFF0A3F29) : WarnaDasar.kepala);
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: tampil ? 1 : 0,
+          duration: gerak(context, 160),
+          child: ColoredBox(color: warna(context), child: SizedBox(height: MediaQuery.paddingOf(context).top, width: double.infinity)),
+        ),
+      );
 }
 
 class BarisKepala extends StatelessWidget {
@@ -136,7 +157,7 @@ class _BilahRingkasState extends State<BilahRingkas> {
               behavior: HitTestBehavior.opaque,
               onTap: widget.buka,
               child: ColoredBox(
-                color: Nuansa.tamu(context) ? Color(Tema.gelap ? 0xFF0A4B42 : 0xFF0B6A5D) : (Tema.gelap ? const Color(0xFF0A3F29) : WarnaDasar.kepala),
+                color: LatarJam.warna(context),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16, atas + 6, 16, 6),
                   child: Container(

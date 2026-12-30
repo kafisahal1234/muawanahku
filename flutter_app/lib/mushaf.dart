@@ -24,13 +24,49 @@ const _sela = .24;
 List<Shadow> _tebal(Color c) => [Shadow(color: c, offset: const Offset(.35, 0))];
 
 /// Potongan [p] dengan warna tajwid; teksnya tidak diubah.
-List<InlineSpan> rentangAyat(Iterable<Potong> p, Color? Function(String) warna) => [
+List<InlineSpan> rentangAyat(Iterable<Potong> p, Color? Function(String) warna, double ukuran) => [
       for (final x in p)
-        switch (x.k.isEmpty ? null : warna(x.k)) {
-          final Color c => TextSpan(text: x.t, style: TextStyle(color: c, shadows: _tebal(c))),
-          _ => TextSpan(text: x.t),
-        },
+        ...() {
+          final c = x.k.isEmpty ? null : warna(x.k), gaya = c == null ? null : TextStyle(color: c, shadows: _tebal(c));
+          final l = <InlineSpan>[];
+          var n = 0;
+          for (final m in _tandaWaqaf.allMatches(x.t)) {
+            if (m.start > n) l.add(TextSpan(text: x.t.substring(n, m.start), style: gaya));
+            l.addAll(_rentangWaqaf(m[0]!, ukuran, _ujungTinggi.hasMatch(x.t.substring(0, m.start)) ? .2 : 0));
+            // tandanya tidak terpisah dari katanya; baris baru dimulai sesudahnya
+            if (m.end < x.t.length && x.t[m.end] != ' ') l.add(const TextSpan(text: '\u200b'));
+            n = m.end;
+          }
+          if (n < x.t.length) l.add(TextSpan(text: x.t.substring(n), style: gaya));
+          return l;
+        }(),
     ];
+
+// Tanda waqaf ditulis kecil di kiri atas ujung kata seperti NU Online: tidak menimpa huruf terakhir, dan boleh menjorok ke jarak antarkata.
+final _tandaWaqaf = RegExp('(?:[ \u00a0]?[\u06d5-\u06dc\u08d6])+');
+const _ukWaqaf = .74, _spasiHuruf = 508 / 2048;
+const _badanWaqaf = {0x6d6: 1227, 0x6d7: 1061, 0x6d8: 896, 0x6d9: 630, 0x6da: 543, 0x6db: 542, 0x6dc: 1058, 0x8d6: 260}; // lebar gambarnya, per 2048
+
+/// Mad atau mim kecil di ujung kata setinggi tanda waqaf: tandanya digeser sedikit supaya tidak menimpa.
+final _ujungTinggi = RegExp('[\u0653\u06e2\u06e4]\$');
+
+List<String> _pisahWaqaf(String t) => [for (final x in t.split(RegExp('[ \u00a0]'))) if (x.isNotEmpty) x];
+
+/// Jarak sebelum satu tanda (kali ukuran huruf): selebar gambarnya, karena tanda digambar mundur ke arah kata.
+double _maju(String t) => (_badanWaqaf[t.codeUnitAt(0)] ?? 200) / 2048 * _ukWaqaf;
+
+List<InlineSpan> _rentangWaqaf(String t, double ukuran, double geser) => [
+      for (final (i, x) in _pisahWaqaf(t).indexed) TextSpan(text: '\u00a0$x', style: TextStyle(fontSize: ukuran * _ukWaqaf, wordSpacing: (_maju(x) + (i == 0 ? geser : 0) - _spasiHuruf * _ukWaqaf) * ukuran, letterSpacing: 0)),
+    ];
+
+/// Tempat yang dipakai tanda waqaf pada huruf 20; sebagian menjorok ke jarak antarkata.
+double _lebarWaqaf(String t) {
+  var n = 0.0;
+  for (final x in _pisahWaqaf(t)) {
+    n += _maju(x) * 20 + (x.codeUnitAt(0) == 0x6d5 ? 587 / 2048 * _ukWaqaf * 20 : 0);
+  }
+  return n == 0 ? 0 : math.max(n - 3.2, 4);
+}
 
 /// Angka ayat di akhir ayat.
 class AkhirAyat extends StatelessWidget {
@@ -129,9 +165,9 @@ class TeksAyat extends StatelessWidget {
         child: Text.rich(
           TextSpan(children: [
             if (AturQuran.tajwid)
-              ...rentangAyat([for (final (i, k) in Quran.tajwid(s, a).indexed) ...[if (i > 0) (t: ' ', k: ''), ...k]], w.tajwid)
+              ...rentangAyat([for (final (i, k) in Quran.tajwid(s, a).indexed) ...[if (i > 0) (t: ' ', k: ''), ...k]], w.tajwid, ukuran)
             else
-              TextSpan(text: Quran.teks(s, a)),
+              ...rentangAyat([(t: Quran.teks(s, a), k: '')], w.tajwid, ukuran),
             // spasi tak terputus: nomor ayat tidak turun sendirian ke baris baru
             const TextSpan(text: '\u00a0'),
             if (nomor) WidgetSpan(alignment: PlaceholderAlignment.middle, child: AkhirAyat(a, ukuran: ukuran, w: w)),
@@ -186,7 +222,7 @@ double _lebarKata(String t, [bool lebar = false]) {
 
 /// Satu butir di baris: kata (dengan sisipan kasyidah atau bentuk lebar) atau angka akhir ayat.
 class _Butir {
-  _Butir.kata(this.s, this.a, this.i, this.teks) : lebar = _lebarKata(teks);
+  _Butir.kata(this.s, this.a, this.i, this.teks) : lebar = _lebarTampil(teks);
   _Butir.nomor(this.s, this.a)
       : i = -1,
         teks = '',
@@ -201,17 +237,28 @@ class _Butir {
 
   String get tampil => tarik == 0 ? teks : teks.substring(0, sisip) + _tatwil * tarik + teks.substring(sisip);
   double rongga = 0; // supaya ekor huruf tidak menyentuh kata sesudahnya
-  void ukur() => lebar = _lebarKata(tampil, luas) + rongga;
+  void ukur() => lebar = _lebarTampil(tampil, luas) + rongga;
+}
+
+/// Kata tanpa tanda waqaf di ujungnya, dan tandanya.
+(String, String) _pecahWaqaf(String t) {
+  final m = _tandaWaqaf.allMatches(t).lastOrNull;
+  return m == null || m.end != t.length ? (t, '') : (t.substring(0, m.start), m[0]!);
+}
+
+double _lebarTampil(String t, [bool luas = false]) {
+  final (kata, tanda) = _pecahWaqaf(t);
+  return _lebarKata(kata, luas) + (tanda.isEmpty ? (kata.endsWith('\u06d4') ? 3 : 0) : _lebarWaqaf(tanda) + (_ujungTinggi.hasMatch(kata) ? 4 : 0));
 }
 
 class _Baris {
   _Baris(this.butir, this.tengah);
   final List<_Butir> butir;
   final bool tengah;
-  double ukuran = 20;
+  double ukuran = 20, sela = _sela;
   double lebar(_Butir x) => x.lebar * ukuran / 20;
   double get isi => butir.fold(0.0, (t, b) => t + b.lebar);
-  double get alami => isi + (butir.length - 1) * 20 * _sela;
+  double get alami => isi + (butir.length - 1) * 20 * sela;
 }
 
 class _Tata {
@@ -219,6 +266,9 @@ class _Tata {
   final double ukuran, tinggi;
   final List<Object> baris; // BarisKepala, BarisBasmalah, atau _Baris
 }
+
+/// Halaman yang ekor hurufnya tepat di atas huruf tinggi baris berikutnya (hasil uji/tabrakan.py): hurufnya sedikit lebih kecil supaya renggang.
+const _ekorBersentuhan = {22, 76, 108, 170, 201};
 
 final _tata = <String, _Tata>{};
 
@@ -266,7 +316,22 @@ _Tata _hitung(int p, double lebar, double tinggi) => _tata['$p|${lebar.round()}|
       // ukuran terbesar yang membuat baris terpanjang muat; hanya satu baris terketat boleh dikecilkan sendiri (paling banyak 6%)
       final muat = [for (final b in teks) 20 * w / math.max(b.alami, 1)]..sort();
       final batas = math.min(tb / 2.25, 40.0);
-      final fs = math.min(batas, muat.isEmpty ? 24.0 : muat.length > 1 ? math.min(muat[1], muat[0] * 1.06) : muat[0]);
+      double pas() => math.min(batas, muat.isEmpty ? 24.0 : muat.length > 1 ? math.min(muat[1], muat[0] * 1.06) : muat[0]);
+      var fs = pas();
+      // Layar kecil dan banyak ayat pendek (akhir juz 30): nomor ayat dan jaraknya dirapatkan supaya hurufnya tetap terbaca.
+      if (fs < 14.6 && fs < batas) {
+        for (final b in teks) {
+          b.sela = .13;
+          for (final x in b.butir) {
+            x.i < 0 ? x.lebar = 23 : (x..rongga = math.min(x.rongga, 1)..ukur());
+          }
+        }
+        muat
+          ..setAll(0, [for (final b in teks) 20 * w / math.max(b.alami, 1)])
+          ..sort();
+        fs = pas();
+      }
+      if (_ekorBersentuhan.contains(p)) fs *= .955;
       for (final b in teks) {
         b.ukuran = math.min(fs, 20 * w / math.max(b.alami, 1));
         if (!b.tengah && b.butir.length > 1) _ratakan(b, w);
@@ -278,15 +343,15 @@ _Tata _hitung(int p, double lebar, double tinggi) => _tata['$p|${lebar.round()}|
 @visibleForTesting
 ({double huruf, double tinggi, double terlebar, int baris}) ukurHalaman(int p, double lebar, double tinggi) {
   final t = _hitung(p, lebar, tinggi), l = t.baris.whereType<_Baris>();
-  double isi(_Baris b) => b.butir.fold(0.0, (x, y) => x + b.lebar(y)) + (b.butir.length - 1) * b.ukuran * _sela;
+  double isi(_Baris b) => b.butir.fold(0.0, (x, y) => x + b.lebar(y)) + (b.butir.length - 1) * b.ukuran * b.sela;
 
   return (huruf: t.ukuran, tinggi: t.tinggi, terlebar: l.isEmpty ? 0 : l.map(isi).reduce(math.max), baris: t.baris.length);
 }
 
-final _waqafAwal = RegExp('^[\u06d6-\u06db]+');
+final _waqafAwal = RegExp('^[\u06d6-\u06dc\u08d6]+');
 
 /// Kata berekor (ن س ص ع ح ج ي م) yang diikuti kata berawalan huruf rendah (و ر ز) atau tanda waqaf.
-final _berekor = RegExp('[\u0646\u0633\u0634\u0635\u0636\u0639\u063a\u062d\u062e\u062c\u064a\u0649\u0645][\u064b-\u0670\u06d6-\u06ed ]*\$'), _rendah = RegExp('^[\u06d6-\u06ed]*[\u0648\u0631\u0632]');
+final _berekor = RegExp('[\u0646\u0633\u0634\u0635\u0636\u0639\u063a\u062d\u062e\u062c\u064a\u0649\u0645][\u064b-\u0670\u06d5-\u06ed\u08d6 ]*\$'), _rendah = RegExp('^[\u06d6-\u06ed]*[\u0648\u0631\u0632]');
 // sesudah ya, ekornya digambar melewati tempatnya sendiri, jadi tidak dipakai
 final _ekor = RegExp('(?<!\u064a[\u064b-\u0652]*)[\u0646\u0633\u0634\u0635\u0636][\u064b-\u0652]*\$'), _kaf = RegExp('\u0643[\u064b-\u065f\u0670]*[\u0620-\u064a]');
 
@@ -297,7 +362,7 @@ void _ratakan(_Baris b, double w) {
   if (sisa < 7) return;
 
   bool pakai(_Butir x) {
-    final tambah = _lebarKata(x.teks, true) + x.rongga - x.lebar;
+    final tambah = _lebarTampil(x.teks, true) + x.rongga - x.lebar;
     if (tambah < 4 || tambah > sisa) return false;
     x
       ..luas = true
@@ -355,12 +420,19 @@ List<Map<String, Object>> letakKata(int p, double lebar, double tinggi) {
           'fs': b.ukuran,
           'tb': t.tinggi,
           'k': () {
-            final isi = b.isi * b.ukuran / 20, sela = b.tengah || b.butir.length < 2 ? b.ukuran * _sela : (lebar - isi) / (b.butir.length - 1);
+            final isi = b.isi * b.ukuran / 20, sela = b.tengah || b.butir.length < 2 ? b.ukuran * b.sela : (lebar - isi) / (b.butir.length - 1);
             var x = b.tengah ? (lebar - isi - sela * (b.butir.length - 1)) / 2 : 0.0;
             return [
               for (final y in b.butir)
-                () {
-                  final o = [x, b.lebar(y), y.i < 0 ? '' : y.tampil, y.luas ? 1 : 0];
+                ...() {
+                  final (kata, tanda) = _pecahWaqaf(y.tampil);
+                  final o = <List<Object>>[[x, b.lebar(y), y.i < 0 ? '' : kata, y.luas ? 1 : 0]];
+                  var pena = x + _lebarKata(kata, y.luas) * b.ukuran / 20 + (_ujungTinggi.hasMatch(kata) ? .2 * b.ukuran : 0);
+                  for (final z in _pisahWaqaf(tanda)) {
+                    pena += _maju(z) * b.ukuran;
+                    o.add([pena, 0, z, 2]);
+                    if (z.codeUnitAt(0) == 0x6d5) pena += 587 / 2048 * _ukWaqaf * b.ukuran;
+                  }
                   x += b.lebar(y) + sela;
                   return o;
                 }(),
@@ -390,9 +462,9 @@ class HalamanMushaf extends StatelessWidget {
     ];
   }
 
-  static List<InlineSpan> _potong(_Butir b, WarnaQuran w, Color? sorot) {
+  static List<InlineSpan> _potong(_Butir b, WarnaQuran w, Color? sorot, double ukuran) {
     final potong = AturQuran.tajwid && sorot == null ? _geserWaqaf(Quran.tajwid(b.s, b.a)[b.i], b) : <Potong>[(t: b.teks, k: '')];
-    if (b.tarik == 0) return rentangAyat(potong, w.tajwid);
+    if (b.tarik == 0) return rentangAyat(potong, w.tajwid, ukuran);
     final hasil = <Potong>[];
     var pos = 0;
     for (final x in potong) {
@@ -400,7 +472,7 @@ class HalamanMushaf extends StatelessWidget {
       hasil.add(b.sisip > pos && b.sisip <= akhir ? (t: x.t.substring(0, b.sisip - pos) + _tatwil * b.tarik + x.t.substring(b.sisip - pos), k: x.k) : x);
       pos = akhir;
     }
-    return rentangAyat(hasil, w.tajwid);
+    return rentangAyat(hasil, w.tajwid, ukuran);
   }
 
   Widget _barisTeks(_Baris b, double tinggi, StatusMurottal m) => SizedBox(
@@ -410,9 +482,9 @@ class HalamanMushaf extends StatelessWidget {
           mainAxisAlignment: b.tengah ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
           children: [
             for (final (n, x) in b.butir.indexed) ...[
-              if (b.tengah && n > 0) SizedBox(width: b.ukuran * _sela),
+              if (b.tengah && n > 0) SizedBox(width: b.ukuran * b.sela),
               if (x.i < 0)
-                SizedBox(width: AkhirAyat.lebar(b.ukuran), child: AkhirAyat(x.a, ukuran: b.ukuran, w: w))
+                SizedBox(width: b.lebar(x), child: AkhirAyat(x.a, ukuran: b.lebar(x) / AkhirAyat.lebar(1), w: w))
               else
                 // lebarnya sudah dihitung; dibagi rata oleh Row membuat kata yang panjang menindih tetangganya
                 SizedBox(
@@ -424,7 +496,7 @@ class HalamanMushaf extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => ketuk((x.s, x.a)),
                       child: Transform.scale(scaleY: _tinggiHuruf, child: Text.rich(
-                        TextSpan(children: _potong(x, w, _disorot(m, x) ? w.sorot : null)),
+                        TextSpan(children: _potong(x, w, _disorot(m, x) ? w.sorot : null, b.ukuran)),
                         textDirection: TextDirection.rtl,
                         textScaler: TextScaler.noScaling,
                         maxLines: 1,
