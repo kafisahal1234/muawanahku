@@ -9,11 +9,11 @@ typedef Daftar = ({String appIdAndroid, String appIdIos, String kunciAndroid, St
 
 abstract final class Pendaftaran {
   static const Daftar isi = (
-    appIdAndroid: '',
+    appIdAndroid: '1:520791575014:android:19f51a6963a641899dae27',
     appIdIos: '',
-    kunciAndroid: '',
+    kunciAndroid: 'AIzaSyDBYOqS6rADLV5Cwlzn_7e4jSo9ZPwtJEw',
     kunciIos: '',
-    googleServer: '', // OAuth client "web" di proyek yang sama
+    googleServer: '', // OAuth client "web"; diisi sesudah sidik SHA-1 terdaftar, tanpa itu masuk Google pasti gagal
     googleIos: '',
     pushIos: false, // iPhone juga butuh kunci APNs dari akun Apple Developer
     ai: false, // dinyalakan sesudah App Check aplikasi ini terdaftar
@@ -26,7 +26,10 @@ abstract final class Pendaftaran {
   static bool get _ios => !kIsWeb && Platform.isIOS;
   static String get appId => _ios ? kini.appIdIos : kini.appIdAndroid;
   static String get kunci => _ios ? kini.kunciIos : kini.kunciAndroid;
-  static bool get terdaftar => uji != null || appId.isNotEmpty;
+
+  /// Uji otomatis di emulator tidak boleh membuat alamat notifikasi di Firebase yang sebenarnya.
+  static const _emulator = String.fromEnvironment('EMULATOR') != '';
+  static bool get terdaftar => uji != null || (appId.isNotEmpty && !_emulator);
 
   static bool get push => terdaftar && (!_ios || kini.pushIos);
   static bool get google => terdaftar && kini.googleServer.isNotEmpty && (!_ios || kini.googleIos.isNotEmpty);

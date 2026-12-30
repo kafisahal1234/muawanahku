@@ -32,7 +32,7 @@ def baca_ios(isi):
 
 
 def tulis_dart(t, a, i, push_ios, ai):
-    nilai = {"appIdAndroid": a["appId"], "kunciAndroid": a["kunci"], "googleServer": a["server"], "appIdIos": i.get("appId", ""), "kunciIos": i.get("kunci", ""), "googleIos": i.get("client", "")}
+    nilai = {"appIdAndroid": a["appId"], "kunciAndroid": a["kunci"], "googleServer": a["server"] if a["sidik"] else "", "appIdIos": i.get("appId", ""), "kunciIos": i.get("kunci", ""), "googleIos": i.get("client", "")}
     for k, v in nilai.items():
         t, n = re.subn(rf"(    {k}: )'[^']*'", lambda m: f"{m[1]}'{v}'", t, count=1)
         assert n == 1, k
