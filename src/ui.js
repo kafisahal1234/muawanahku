@@ -233,7 +233,7 @@ const KURANGI = (() => { try { return matchMedia("(prefers-reduced-motion: reduc
 // const angkaKe = (p, e) => { const dec = (p.split(",")[1] || "").length, n = Number(p.replace(",", ".")) * e, t = dec ? n.toFixed(dec).replace(".", ",") : String(Math.round(n)); return p.length > 1 && p[0] === "0" && !dec ? t.padStart(p.length, "0") : t; };
 // Angka ditampilkan langsung (animasi hitung dimatikan: membuat tata letak bergetar di HP)
 export function Angka({ v }) { return html`${String(v ?? "")}`; }
-export function Stat({ label, value, sub, tone }) { return html`<div class=${"stat " + (tone || "")}><span>${label}</span><b>${typeof value === "string" || typeof value === "number" ? html`<${Angka} v=${value} />` : value}</b>${sub ? html`<small>${sub}</small>` : null}</div>`; }
+export function Stat({ label, value, sub, tone, go }) { const T = go ? "button" : "div"; return html`<${T} type=${go ? "button" : undefined} onClick=${go || undefined} class=${"stat " + (tone || "") + (go ? " bisa" : "")}><span>${label}${go ? html`<${Icon} n="info" s=${13} />` : null}</span><b>${typeof value === "string" || typeof value === "number" ? html`<${Angka} v=${value} />` : value}</b>${sub ? html`<small>${sub}</small>` : null}</${T}>`; }
 export function Avatar({ name, tone }) {
   const t = (name || "?").replace(/^(Ust\.|Ustdzh\.)\s*/, "").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
   return html`<span class=${"av " + (tone || "")}>${t}</span>`;

@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Empty, Hint, Sheet, Seg, Angka } from "./ui.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
 import { ttdUntukPdf } from "./s_ttd.js";
 import { usePeriode, lingkup } from "./s_rekap.js";
@@ -28,7 +29,7 @@ const CAT_HADIR = `Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; y
 // ---------- tampilan baru: satu aspek = satu kartu (tanpa tab, tanpa kotak campur) ----------
 // rows: [{ nama, sub, nilai (angka untuk urut/bar), v (teks), pct (true bila persen), go }]
 const NADA_BAR = { hijau: "#1BA46A", biru: "#2E7BD8", emas: "#E09A1F", merah: "#D9483B", ungu: "#7E57C2", mut: "#C9D6CE" };
-export function Panel({ ic, warna = "hijau", judul, besar, besarNada, ket, rows: rows0, persen, kosongT, catatan, batas = 0 }) {
+export function Panel({ ic, warna = "hijau", judul, go, besar, besarNada, ket, rows: rows0, persen, kosongT, catatan, batas = 0 }) {
   const rows = rows0 || [], ada = rows.filter(r => r.nilai != null), kosong = rows.filter(r => r.nilai == null);
   const maks = persen ? 100 : Math.max(1, ...ada.map(r => r.nilai));
   const urut = [...ada].sort((a, b) => b.nilai - a.nilai || String(a.nama).localeCompare(String(b.nama))).concat(kosong);
@@ -36,11 +37,11 @@ export function Panel({ ic, warna = "hijau", judul, besar, besarNada, ket, rows:
   return html`<section class="rp-card">
     <header class="rp-h"><span class=${"rp-ic " + warna}><${Icon} n=${ic} s=${18} /></span>
       <div class="rp-ht"><b>${judul}</b>${ket ? html`<small>${ket}</small>` : null}</div>
-      <div class=${"rp-big " + (besar == null ? "nd" : besarNada || "")}>${besar == null ? "Belum ada data" : besar}</div></header>
+      ${go && besar != null ? html`<button type="button" class=${"rp-big bisa " + (besarNada || "")} aria-label=${`${judul} ${besar}, lihat rinciannya`} onClick=${go}>${besar}<${Icon} n="info" s=${15} /></button>` : html`<div class=${"rp-big " + (besar == null ? "nd" : besarNada || "")}>${besar == null ? "Belum ada data" : besar}</div>`}</header>
     ${rows0 == null ? null : rows.length && (persen ? ada.length : ada.some(r => r.nilai > 0)) ? html`<div class="rp-rows">${tampil.map((r, i) => { const t = r.nilai == null ? "mut" : persen ? nada(r.nilai) : r.nada || warna, w = r.nilai == null ? 0 : Math.max(r.nilai ? 3 : 0, Math.min(100, (r.nilai / maks) * 100));
         const isi = html`<em>${r.nilai == null ? "–" : i + 1}</em><span class="rp-n"><span class="rp-nt"><b>${r.nama}</b><span class=${"rp-v " + t}>${r.nilai == null ? "Belum ada data" : r.v}</span></span>
           ${r.sub ? html`<small>${r.sub}</small>` : null}<span class="rp-bar"><i style=${`width:${w}%;background:${NADA_BAR[t] || NADA_BAR.hijau}`}></i></span></span>`;
-        return html`<div class="rp-row">${isi}</div>`; })}</div>
+        return r.go && r.nilai != null ? html`<button type="button" class="rp-row" onClick=${r.go}>${isi}</button>` : html`<div class="rp-row">${isi}</div>`; })}</div>
       ${batas && urut.length > batas ? html`<button type="button" class="rp-more" onClick=${() => setSemua(!semua)}>${semua ? "Ringkas" : `Lihat semua (${urut.length})`}</button>` : null}`
       : html`<p class="rp-kosong">${kosongT || "Belum ada data pada periode ini."}</p>`}
     ${catatan ? html`<p class="rp-cat">${catatan}</p>` : null}</section>`;
@@ -94,9 +95,9 @@ export function RekapTahfidz({ hid }) {
   return html`<${SubHeader} title=${judul} sub=${satu ? `${(L.staffById(hqs[0].guru) || {}).pendek || ""} · ${semua.length} santri` : `${hqs.length} halaqah · ${semua.length} santri`} />
     <div class="wrap rp-wrap">${p.bar}
       <${EvalRekap} kunci=${p.jenis + p.rg.dari + 1} buat=${() => denganLalu(x => evTahfidz(semua, x, { jenis: p.jenis, kinerjaHalaqah: hqs.map(h => h.id) }), p.jenis, p.rg)} />
-      <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket=${absenGuru == null ? "Absen guru belum ada" : lkAll.teks} besar=${r.kh == null ? null : r.kh + "%"} besarNada=${nada(r.kh)} persen
-        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: `${subS(o)}${o.x.kh.tot ? " · " + L.teksAbsen(o.x.kh, "halaqah") : ""}${o.x.kh.sesi ? " · " + L.lengkapAbsen(o.x.kh).pendek : ""}`, nilai: o.x.kh.pct, v: P(o.x.kh.pct) }))
-          : perH((dd, k) => ({ nilai: rata(dd.map(o => o.x.kh.pct)) })).map(x => ({ nama: x.h.nama, sub: `${subH(x.h, x.dd)}${x.k.sesi ? " · " + L.lengkapAbsen(x.k).pendek : ""}`, nilai: x.nilai, v: P(x.nilai) }))}
+      <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" go=${() => bukaRincian({ j: "halaqah", list: semua }, p.rg)} ket=${absenGuru == null ? "Absen guru belum ada" : lkAll.teks} besar=${r.kh == null ? null : r.kh + "%"} besarNada=${nada(r.kh)} persen
+        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: `${subS(o)}${o.x.kh.tot ? " · " + L.teksAbsen(o.x.kh, "halaqah") : ""}${o.x.kh.sesi ? " · " + L.lengkapAbsen(o.x.kh).pendek : ""}`, nilai: o.x.kh.pct, v: P(o.x.kh.pct), go: () => bukaRincian({ j: "halaqah", sid: o.s.id }, p.rg) }))
+          : perH((dd, k) => ({ nilai: rata(dd.map(o => o.x.kh.pct)) })).map(x => ({ nama: x.h.nama, sub: `${subH(x.h, x.dd)}${x.k.sesi ? " · " + L.lengkapAbsen(x.k).pendek : ""}`, nilai: x.nilai, v: P(x.nilai), go: () => bukaRincian({ j: "halaqah", list: L.santriHalaqah(x.h.id) }, p.rg) }))}
         catatan=${CAT_HADIR} />
       ${!satu ? html`<${Panel} ic="checksq" warna="biru" judul="Absen guru terisi" ket="Sesi halaqah yang sudah diabsen" besar=${absenGuru == null ? null : absenGuru + "%"} besarNada=${nada(absenGuru)} persen
         rows=${hqs.map((h, i) => ({ nama: h.nama, sub: (L.staffById(h.guru) || {}).pendek || "—", nilai: kinAll[i].pct, v: P(kinAll[i].pct) }))} />` : null}
@@ -143,8 +144,8 @@ export function RekapMapel({ mapel, kelas, modul }) {
     return html`<${SubHeader} title=${`${namaMapel(mp)} · Kelas ${k}`} sub=${`${(L.staffById(x.g) || {}).pendek || "—"} · ${x.d.length} santri`} />
       <div class="wrap rp-wrap">${p.bar}
         <${EvalRekap} kunci=${p.jenis + p.rg.dari + 2} buat=${() => denganLalu(x => evMapel([[mp, k]], x, { nilai: true }), p.jenis, p.rg)} />
-        <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket=${`Rata-rata kelas${x.lk.teks ? " · " + x.lk.teks : ""}`} besar=${x.kh == null ? null : x.kh + "%"} besarNada=${nada(x.kh)} persen
-          rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.kh.sesi ? L.lengkapAbsen(o.kh, "pertemuan").teks + (o.kh.T + o.kh.I + o.kh.S + o.kh.A ? " · " + L.teksAbsen(o.kh, "pertemuan") : "") : "", nilai: o.kh.pct, v: P(o.kh.pct) }))} catatan=${CAT_HADIR}
+        <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" go=${() => bukaRincian({ j: "kelas", list: x.d.map(o => o.s) }, p.rg, mp)} ket=${`Rata-rata kelas${x.lk.teks ? " · " + x.lk.teks : ""}`} besar=${x.kh == null ? null : x.kh + "%"} besarNada=${nada(x.kh)} persen
+          rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.kh.sesi ? L.lengkapAbsen(o.kh, "pertemuan").teks + (o.kh.T + o.kh.I + o.kh.S + o.kh.A ? " · " + L.teksAbsen(o.kh, "pertemuan") : "") : "", nilai: o.kh.pct, v: P(o.kh.pct), go: () => bukaRincian({ j: "kelas", sid: o.s.id }, p.rg, mp) }))} catatan=${CAT_HADIR}
         />
         <${Panel} ic="checksq" warna="biru" judul="Pertemuan terlaksana" ket=${`${x.kj.absen} dari ${x.kj.sesi} pertemuan sudah diabsen`} besar=${x.kj.pct == null ? null : x.kj.pct + "%"} besarNada=${nada(x.kj.pct)} />
         <${Panel} ic="edit" warna="ungu" judul="Jurnal mengajar terisi" ket=${`${x.kj.jurnal} dari ${x.kj.sesi} pertemuan ada materinya`} besar=${x.kj.pctJ == null ? null : x.kj.pctJ + "%"} besarNada=${nada(x.kj.pctJ)} />
@@ -202,10 +203,10 @@ export function RekapAsrama({ aid }) {
   return html`<${SubHeader} title=${judul} sub=${satu ? `${(L.staffById(asr[0].musyrif) || {}).pendek || ""} · ${semua.length} santri` : `${asr.length} asrama · ${semua.length} santri`} />
     <div class="wrap rp-wrap">${p.bar}
       <${EvalRekap} kunci=${p.jenis + p.rg.dari + 4} buat=${() => denganLalu(x => evAsrama(semua, x, { asrama: asr }), p.jenis, p.rg)} />
-      <${Panel} ic="moon" warna="hijau" judul="Ibadah" ket="Rata-rata capaian mutaba'ah ibadah" besar=${ib == null ? null : ib + "%"} besarNada=${nada(ib)} persen
-        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: subS(o), nilai: o.m.ibadah, v: P(o.m.ibadah) })) : perA(dd => rata(dd.map(o => o.m.ibadah))).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai) }))} />
-      <${Panel} ic="heart" warna="biru" judul="Adab" ket="Rata-rata capaian mutaba'ah adab" besar=${ad == null ? null : ad + "%"} besarNada=${nada(ad)} persen
-        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: subS(o), nilai: o.m.adab, v: P(o.m.adab) })) : perA(dd => rata(dd.map(o => o.m.adab))).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai) }))} />
+      <${Panel} ic="moon" warna="hijau" judul="Ibadah" go=${() => bukaRincian({ j: "mut", list: semua }, p.rg)} ket="Rata-rata capaian mutaba'ah ibadah" besar=${ib == null ? null : ib + "%"} besarNada=${nada(ib)} persen
+        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: subS(o), nilai: o.m.ibadah, v: P(o.m.ibadah), go: () => bukaRincian({ j: "mut", sid: o.s.id }, p.rg) })) : perA(dd => rata(dd.map(o => o.m.ibadah))).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai), go: () => bukaRincian({ j: "mut", list: L.santriAsrama(x.a.id) }, p.rg) }))} />
+      <${Panel} ic="heart" warna="biru" judul="Adab" go=${() => bukaRincian({ j: "mut", list: semua }, p.rg)} ket="Rata-rata capaian mutaba'ah adab" besar=${ad == null ? null : ad + "%"} besarNada=${nada(ad)} persen
+        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: subS(o), nilai: o.m.adab, v: P(o.m.adab), go: () => bukaRincian({ j: "mut", sid: o.s.id }, p.rg) })) : perA(dd => rata(dd.map(o => o.m.adab))).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai), go: () => bukaRincian({ j: "mut", list: L.santriAsrama(x.a.id) }, p.rg) }))} />
       <${Panel} ic="checksq" warna="ungu" judul="Mutaba'ah terisi" ket=${`Diisi menyusul ${menyusul}× · ${libur} hari tidak dinilai`} besar=${mutPct == null ? null : mutPct + "%"} besarNada=${nada(mutPct)} persen
         rows=${satu ? null : perA((dd, ku) => ku.pct).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai) }))}
         catatan=${satu ? null : "Mutaba'ah dihitung Senin–Jumat. Hari terlewat bisa diisi menyusul paling lambat 7 hari; hari wali asrama berhalangan atau santri izin tidak mengurangi nilai. Halaqah dinilai di Kehadiran halaqah, tidak dihitung lagi di Ibadah."} />
