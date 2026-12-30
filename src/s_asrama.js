@@ -103,7 +103,7 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
   const s = L.santriById(sid), ex = get("mutabaah", L.mutKey(sid, tgl)), auto = L.mutAuto(s, tgl);
   const [ib, setIb] = useState(() => new Set(ex ? ex.ibadah : []));
   const [ad, setAd] = useState(() => new Set(ex ? ex.adab : []));
-  const ps = L.pondokOfSantri(s), ibHari = L.ibadahHari(tgl, ps), ibFinal = new Set(ib); Object.entries(auto).forEach(([i, v]) => { if (v === true) ibFinal.add(Number(i)); if (v === false) ibFinal.delete(Number(i)); });
+  const ps = L.pondokOfSantri(s), ibHari = L.ibadahHari(tgl, ps, ex && !ubah ? ex : null), ibFinal = new Set(ib); Object.entries(auto).forEach(([i, v]) => { if (v === true) ibFinal.add(Number(i)); if (v === false) ibFinal.delete(Number(i)); });
   [...ibFinal].forEach(i => { if (!L.ibadahBerlaku(tgl, i, ps)) ibFinal.delete(i); });
   const tog = (set, setter, i) => { const n = new Set(set); n.has(i) ? n.delete(i) : n.add(i); setter(n); };
   // v6.26: centang semua per bagian (butir otomatis dari absen halaqah tidak diubah)
@@ -113,7 +113,7 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
   const src = i => (DATA.auto[i] && DATA.auto[i][0] !== "motd" ? "Dari absen halaqah" : null);
   const belumLain = perluIsi(list, tgl).filter(x => x.id !== sid), lewat = !ex && L.alasanTidakDinilai(sid, tgl), lampau = tgl < L.today();
   const save = async () => {
-    const rec = { santri: sid, tanggal: tgl, ibadah: [...ibFinal], adab: [...ad], guru: (ex && ex.guru) || me().id, ts: ex ? ex.ts : Date.now(), ...(ex ? { diubah: { oleh: me().id, ts: Date.now() } } : {}), ...((ex && ex.menyusul) || (!ex && lampau) ? { menyusul: true } : {}) };
+    const rec = { santri: sid, tanggal: tgl, ibadah: [...ibFinal], adab: [...ad], butir: DATA.ibadah.length, guru: (ex && ex.guru) || me().id, ts: ex ? ex.ts : Date.now(), ...(ex ? { diubah: { oleh: me().id, ts: Date.now() } } : {}), ...((ex && ex.menyusul) || (!ex && lampau) ? { menyusul: true } : {}) };
     if (await put("mutabaah", L.mutKey(sid, tgl), rec)) {
       if (ex) { await logUbah("ubah", "mutabaah", L.mutKey(sid, tgl), `Mutaba'ah ${s.nama} ${L.fmtTgl(tgl)}`, ex); toast("Mutaba'ah diperbarui"); nav.back(); return; }
       toast("Mutaba'ah tersimpan");
@@ -125,7 +125,7 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
     const kurangI = ibHari.filter(([, i]) => !ex.ibadah.includes(i)), kurangA = DATA.adab.map((t, i) => [t, i]).filter(([, i]) => !ex.adab.includes(i));
     return html`<div class="wrap">
       <div class="selesai-card"><span class="sc-ic"><${Icon} n="check" s=${26} c="#fff" w=${3} /></span><div><b>Mutaba'ah ${s.panggilan || s.nama.split(" ")[0]} sudah diisi</b><small>Diisi ${L.staffAman(ex.guru).pendek} pukul ${L.fmtJam(ex.ts)}${ex.menyusul ? " · diisi menyusul" : ""}</small></div></div>
-      <${Card}><div class="minis"><${Pill} t=${`Ibadah ${ex.ibadah.filter(i => L.ibadahBerlaku(tgl, i, ps)).length}/${ibHari.length}`} tone="green" /><${Pill} t=${`Adab ${ex.adab.length}/${DATA.adab.length}`} tone="blue" /></div>
+      <${Card}><div class="minis"><${Pill} t=${`Ibadah ${ex.ibadah.filter(i => L.ibadahBerlaku(tgl, i, ps, ex)).length}/${ibHari.length}`} tone="green" /><${Pill} t=${`Adab ${ex.adab.length}/${DATA.adab.length}`} tone="blue" /></div>
         ${kurangI.length + kurangA.length ? html`<div class="grp">Belum dilaksanakan</div><div class="list">${[...kurangI.map(([t]) => ["Ibadah", t]), ...kurangA.map(([t]) => ["Adab", t])].map(([j, t]) => html`<${Row} name=${t} sub=${j} />`)}</div>`
           : html`<p class="small center" style="margin:12px 0 4px">Semua ibadah dan adab terlaksana.</p>`}</${Card}>
       ${belumLain.length ? html`<${Btn} icon="right" onClick=${() => onNext(belumLain[0].id)}>Isi santri berikutnya · ${belumLain.length} belum</${Btn}>` : html`<p class="small center">Semua santri asrama sudah diisi${lampau ? " untuk tanggal ini" : " hari ini"}.</p>`}

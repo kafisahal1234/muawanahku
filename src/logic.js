@@ -975,22 +975,31 @@ export const bisaRapel = (tgl, p) => tglRapel(today(), p).includes(tgl);
 // Butir ibadah yang berlaku pada tanggal itu. "Puasa sunnah" hanya muncul hari Senin (Puasa sunnah Senin)
 // dan Kamis (Puasa sunnah Kamis); hari lain tidak dinilai. Indeks butir tetap sama dengan DATA.ibadah.
 export const IB_PUASA = DATA.ibadah.findIndex(t => /^puasa sunnah/i.test(t));
-export function ibadahHari(tgl, p) {
-  const wd = hariDari(tgl), lb = ibadahLibur(tgl, p);
-  return DATA.ibadah.map((t, i) => [t, i]).filter(([, i]) => (i !== IB_PUASA || wd === 1 || wd === 4) && !lb.has(i))
+// v25.3 "Halaqah Malam" (indeks 20) ditambahkan 31 Des 2026. Indeks tersimpan di catatan, jadi butir baru selalu di ujung DATA.ibadah;
+// di layar ia tampil sesudah Ba'diyah Isya (URUT_IB). Berlaku sejak MALAM_MULAI, dan hanya pada catatan yang formulirnya sudah memuat butir
+// ini (`butir` = jumlah butir ibadah di formulir pengisi): catatan lama atau dari aplikasi yang belum diperbarui tidak turun nilainya.
+export const IB_MALAM = DATA.ibadah.indexOf("Halaqah Malam"), MALAM_MULAI = "2026-12-31";
+const URUT_IB = (() => { const u = DATA.ibadah.map((_, i) => i).filter(i => i !== IB_MALAM); u.splice(DATA.ibadah.indexOf("Sholat Ba'diyah Isya") + 1, 0, IB_MALAM); return u; })();
+const malamBerlaku = (tgl, d) => tgl >= MALAM_MULAI && (!d || Number(d.butir) > IB_MALAM || (d.ibadah || []).includes(IB_MALAM));
+// d = catatan mutaba'ah hari itu (kosong = formulir yang belum diisi)
+export function ibadahHari(tgl, p, d) {
+  const wd = hariDari(tgl);
+  return URUT_IB.filter(i => ibadahBerlaku(tgl, i, p, d)).map(i => [DATA.ibadah[i], i])
     .map(([t, i]) => [i === IB_PUASA ? (wd === 1 ? "Puasa sunnah Senin" : "Puasa sunnah Kamis") : t, i]);
 }
 // v5.87: butir mutaba'ah yang terikat sesi halaqah ikut libur — bila sesinya libur (Kalender, per pondok), butir tidak tampil
 // dan tidak masuk pembagi (sama seperti puasa sunnah di luar Senin/Kamis). Satu aturan untuk form, rekap, rapor, evaluasi, AI.
 const IB_HQ = [["Shubuh", /^halaqah ba'?da shubuh/i], ["Dhuha", /^halaqah dhuha/i], ["Malam", /^halaqah (malam|ba'?da maghrib|ba'?da isya)/i]].map(([se, re]) => [se, DATA.ibadah.findIndex(t => re.test(t))]).filter(([, i]) => i >= 0);
 export function ibadahLibur(tgl, p) { const ss = sesiAktif(tgl, p); return new Set(IB_HQ.filter(([se]) => !ss.includes(se)).map(([, i]) => i)); }
-export const ibadahBerlaku = (tgl, i, p) => (i !== IB_PUASA || [1, 4].includes(hariDari(tgl))) && !ibadahLibur(tgl, p).has(i);
+export const ibadahBerlaku = (tgl, i, p, d) => (i !== IB_PUASA || [1, 4].includes(hariDari(tgl))) && (i !== IB_MALAM || malamBerlaku(tgl, d)) && !ibadahLibur(tgl, p).has(i);
+// butir untuk rapor: [nama, nilai] menurut urutan tampil; Halaqah Malam baru muncul bila sudah ada catatannya di periode itu
+export const butirRapor = nilai => URUT_IB.filter(i => i !== IB_MALAM || nilai[i] != null).map(i => [DATA.ibadah[i], nilai[i]]);
 export function mutPersen(sid, rg = rgSemester()) {
   const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
   let ib = 0, ad = 0, isi = 0, menyusul = 0;
   let nIb = 0;
   const ps = (() => { const sn = santriById(sid); return sn ? pondokOfSantri(sn) : undefined; })();
-  hari.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; nIb += ibadahHari(t, ps).length; ib += (d.ibadah || []).filter(i => ibadahBerlaku(t, i, ps)).length; ad += (d.adab || []).length; } });
+  hari.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; nIb += ibadahHari(t, ps, d).length; ib += (d.ibadah || []).filter(i => ibadahBerlaku(t, i, ps, d)).length; ad += (d.adab || []).length; } });
   let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, isi * DATA.adab.length) : null;
   // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
   // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6)
@@ -1010,7 +1019,7 @@ export function mutPerButir(sid, rg = rgSemester()) {
   const hari = hariMutSantri(sid, rg).dinilai, docs = hari.map(t => [t, get("mutabaah", mutKey(sid, t))]).filter(([, d]) => d), n = docs.length;
   // tiap butir dibagi jumlah hari butir itu berlaku (puasa sunnah: hanya Senin & Kamis)
   const sn = santriById(sid), ps = sn ? pondokOfSantri(sn) : undefined;
-  const f = (key, len) => Array.from({ length: len }, (_, i) => { const ds = key === "ibadah" ? docs.filter(([t]) => ibadahBerlaku(t, i, ps)) : docs;
+  const f = (key, len) => Array.from({ length: len }, (_, i) => { const ds = key === "ibadah" ? docs.filter(([t, d]) => ibadahBerlaku(t, i, ps, d)) : docs;
     return ds.length ? Math.round((ds.filter(([, d]) => (d[key] || []).includes(i)).length / ds.length) * 100) : null; });
   return { hari: hari.length, isi: docs.length, ibadah: f("ibadah", DATA.ibadah.length), adab: f("adab", DATA.adab.length) };
 }
