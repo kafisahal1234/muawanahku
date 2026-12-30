@@ -3,6 +3,7 @@ import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'data.dart';
 import 'gaya.dart';
+import 'google_masuk.dart';
 import 'hp.dart';
 import 'layar.dart';
 import 'kunci.dart';
@@ -10,11 +11,13 @@ import 'kinerja.dart' show pasangKinerja;
 import 'layar_kesantrian.dart' show daftarkanLayarUbah;
 import 'layar_sholat.dart';
 import 'layar_masuk.dart';
+import 'layar_notif.dart' show LayarRinciNotif, layarNotif;
 import 'layar_tamu.dart';
 import 'layar_video.dart';
 import 'material.dart';
 import 'memori.dart';
 import 'pemutar_video.dart';
+import 'push.dart';
 import 'sambungan.dart';
 import 'tamu.dart' show KabarTamu;
 import 'tema.dart';
@@ -56,6 +59,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     Bahasa.kini.addListener(_bahasa);
     Tema.gelap = Tema.hitung(WidgetsBinding.instance.platformDispatcher.platformBrightness);
     Luring.akunBerubah = _akunBerubah;
+    Push.diketuk.addListener(_bukaNotif);
     _lanjutkan();
   }
 
@@ -74,6 +78,24 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     });
   }
 
+  /// Notifikasi di layar HP diketuk: langsung ke halamannya. Bila akunnya belum masuk, ditunggu sampai masuk.
+  void _bukaNotif() {
+    final x = Push.diketuk.value;
+    if (x == null || pengguna == null || memuat || !mounted) return;
+    Push.diketuk.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => layarNotif(x) ?? LayarRinciNotif(x: x))));
+  }
+
+  /// Yang berjalan sendiri sesudah akun terbuka: alamat notifikasi HP dan tautan Google. Tidak pernah menahan layar.
+  void _sesudahMasuk() {
+    _bukaNotif();
+    Push.mulai();
+    Google.sesudahMasuk().then((k) {
+      final c = _navigasi.currentContext;
+      if (k != null && c != null && c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(k)));
+    });
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || pengguna == null) return;
@@ -89,6 +111,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     Tema.pilihan.removeListener(_tema);
     Bahasa.kini.removeListener(_bahasa);
+    Push.diketuk.removeListener(_bukaNotif);
     super.dispose();
   }
 
@@ -122,9 +145,16 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       }
     }
     if (mounted) setState(() => memuat = false);
+    if (pengguna != null) _sesudahMasuk();
   }
 
-  Future<void> _masuk(String u, String s) async {
+  Future<void> _masuk(String u, String s) => _dengan(() async {
+        final p = await Data.masuk(u, s);
+        await AkunTerakhir.ingat(u, s, p);
+        return p;
+      });
+
+  Future<void> _dengan(Future<Pengguna> Function() cara) async {
     setState(() {
       sibuk = true;
       galat = '';
@@ -132,13 +162,13 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     try {
       KabarTamu.i.tutup();
       Toko.i.tutup(); // isi yang dibaca sebagai tamu tidak terbawa ke akun
-      final p = await Data.masuk(u, s);
-      await AkunTerakhir.ingat(u, s, p);
+      final p = await cara();
       if (mounted) setState(() => berhasil = true);
       await Future<void>.delayed(const Duration(milliseconds: 750)); // santrinya sempat tertawa
       pengguna = p;
       diMasuk = false;
       await Hp.tulis(_pernah, '1');
+      _sesudahMasuk();
     } on GagalMasuk catch (e) {
       galat = e.pesan;
     } catch (e) {
@@ -181,6 +211,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
                       berhasil: berhasil,
                       galat: galat,
                       masuk: _masuk,
+                      masukGoogle: () => _dengan(Data.masukSesiServer),
                       kembali: () => setState(() {
                             diMasuk = false;
                             galat = '';

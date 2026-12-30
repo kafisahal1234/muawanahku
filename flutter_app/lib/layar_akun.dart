@@ -8,6 +8,8 @@ import 'data.dart';
 import 'data_web.dart';
 import 'email_sandi.dart';
 import 'gaya.dart';
+import 'google_masuk.dart';
+import 'layar_google.dart';
 import 'hp.dart';
 import 'infaq_kabar.dart' show LayarInfaq;
 import 'kunci.dart';
@@ -138,6 +140,7 @@ class _IsiAkunState extends State<IsiAkun> {
               b(Icons.person_outline, 'Profil', pr == null || pr!.isEmpty ? 'Lengkapi biodata dan foto profil' : 'Biodata dan foto profil', () => ke(const LayarProfilSaya()), 'green', 'akun-profil'),
               b(Icons.lock_outline, 'Keamanan', 'Username dan kata sandi', () => ke(const LayarKeamanan()), 'blue', 'akun-keamanan'),
             ],
+            if (Google.ada) b(Icons.person_add_alt, 'Akun Google', 'Masuk tanpa mengetik kata sandi', () => ke(const LayarAkunGoogle()), 'blue', 'akun-google'),
             b(Icons.fingerprint, 'Kunci aplikasi', sidik, () => ke(const LayarKunci()), p.wali ? 'blue' : 'teal', 'akun-kunci'),
             b(Icons.notifications_none, 'Notifikasi', 'Pengingat dan info dari pondok', () => widget.buka('Notifikasi'), 'gold'),
             if (p.wali) ...[
