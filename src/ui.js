@@ -247,8 +247,8 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
   return html`<button type=${type} class=${`btn ${kind} ${full ? "full" : ""}`} disabled=${disabled} onClick=${onClick}>${icon ? html`<${Icon} n=${icon} s=${19} />` : null}${children}</button>`;
 }
 // v5.48 absen sekali ketuk: semua otomatis Hadir; baris yang diubah ditandai agar mudah dicek
-export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
-export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
+export const AbsenPetunjuk = ({ telat }) => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri)${telat ? ". Pilih T bila terlambat, S sakit, atau I izin; izin cukup lisan" : ", pilih S / I bila sakit atau izin"}.</span></p>`;
+export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, l = v.filter(x => x === "T").length, t = v.length - h - l; return `${awal} · ${h} hadir${l ? `, ${l} terlambat` : ""}${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
 export const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
 export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
@@ -283,7 +283,7 @@ export function GeserBuang({ onBuang, t = "Hapus", children }) {
     <span class="gbg-l" aria-hidden="true"><${Icon} n="trash" s=${19} />${t}</span><div class="gbg-i" ref=${isi}>${children}</div></div>`;
 }
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
-  const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
+  const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple", T: "purple" };
   return html`<div class="minis">${opts.map(k => html`<${Pill} t=${STATUS[k][0] + " " + Object.values(st).filter(v => v === k).length} tone=${tone[k]} />`)}</div>`;
 }
 export const Hint = ({ children }) => html`<p class="hint">${children}</p>`;
@@ -333,7 +333,7 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, label }
     <button aria-label=${"Tambah " + (label || "")} onClick=${() => set((Number(v) || 0) + step)}><${Icon} n="plus" /></button>
   </div>`;
 }
-export const STATUS = { H: ["Hadir", "st-h"], S: ["Sakit", "st-s"], I: ["Izin", "st-i"], A: ["Alpa", "st-a"], M: ["Masbuq", "st-m"] };
+export const STATUS = { H: ["Hadir", "st-h"], S: ["Sakit", "st-s"], I: ["Izin", "st-i"], A: ["Alpa", "st-a"], M: ["Masbuq", "st-m"], T: ["Terlambat", "st-m"] };
 export function StatusPick({ value, opts = ["H", "S", "I", "A"], onChange, name, locked }) {
   return html`<div class="stpick">${opts.map(k => html`<button aria-label=${STATUS[k][0] + " untuk " + name} aria-pressed=${value === k} disabled=${locked && value !== k}
     class=${value === k ? "on " + STATUS[k][1] : ""} onClick=${() => onChange(k)}>${k}</button>`)}</div>`;

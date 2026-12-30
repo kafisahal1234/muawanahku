@@ -91,7 +91,7 @@ export function tahfidzSantri(s, rg, jenis, ctx = {}) {
   hari.forEach(t => {
     const st = L.sesiHari(t, ps).map(se => L.statusHalaqah(s, t, se));
     const o = perHari.get(t), adaSetor = o && (o.z || o.m);
-    if (!st.includes("H") && !adaSetor) return; // tidak hadir / izin / belum diabsen tanpa setoran
+    if (!st.includes("H") && !st.includes("T") && !adaSetor) return; // tidak hadir / izin / belum diabsen tanpa setoran
     hadir++; if (o) ulang += o.ulang;
     if (iq) { if (!th.has(t)) tanpaT++; return; }
     if (!o || !o.z) { tanpaZ++; tglTanpaZ.push(t); }
@@ -160,8 +160,8 @@ export function evTahfidz(list, rg, { jenis = "bulanan", judul = "Tahfidz", lalu
 // ================= MUTABA'AH ASRAMA =================
 export function mutSantri(s, rg) {
   const m = L.mutPersen(s.id, rg), { dinilai } = L.hariMutSantri(s.id, rg), luput = {};
-  dinilai.forEach(t => { const doc = get("mutabaah", L.mutKey(s.id, t)); if (!doc) return; const ada = new Set(doc.ibadah || []);
-    L.ibadahHari(t, L.pondokOfSantri(s), doc).forEach(([nama, i]) => { if (!ada.has(i)) luput[nama] = (luput[nama] || 0) + 1; }); });
+  dinilai.forEach(t => { const doc = get("mutabaah", L.mutKey(s.id, t)); if (!doc) return;
+    L.nilaiIbadah(s, t, doc).forEach(([nama, , b]) => { if (!b) luput[nama] = (luput[nama] || 0) + 1; }); });
   const sering = Object.entries(luput).sort((a, b) => b[1] - a[1]);
   return { s, m, sering, nilai: m.ibadah == null ? null : Math.round((m.ibadah + m.adab) / 2) };
 }

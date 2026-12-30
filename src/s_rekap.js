@@ -80,8 +80,8 @@ const BL = l => (l.kurang ? " (data belum lengkap)" : "");
 function tabel(tab, lk, rg) {
   if (tab === "tahfidz") return { judul: "Rekap Tahfidz", ringkas: { kol: ["Halaqah", "Guru", "Santri", "Absen terisi (guru)", "Kehadiran santri", "Hafalan baru periode ini", "Rata total hafalan"], rows: lk.hqs.map(h => { const k = L.kinerjaHalaqah(h.id, rg), l = L.santriHalaqah(h.id), baru = l.reduce((n, s) => n + L.hafalanDalam(s.id, rg).baris, 0);
       return [h.nama, (L.staffById(h.guru) || {}).nama || "—", l.length, `${k.isi}/${k.sesi} (${P2(k.pct)})`, P2(rata(l.map(s => L.kehadiranHalaqah(s.id, rg).pct))) + BL(L.lengkapAbsen(k)), L.fmtBaris(baru), L.fmtBaris(l.length ? Math.round(totalSemua(l) / l.length) : 0)]; }) },
-    rinci: { kol: ["Santri", "Halaqah", "H", "S", "I", "A", "Belum diabsen", "Kehadiran", "Hafalan baru", "Hari setor", "Tasmi' lulus", "Total hafalan"], rows: lk.hqs.flatMap(h => L.santriHalaqah(h.id).map(s => { const k = L.kehadiranHalaqah(s.id, rg), x = L.hafalanDalam(s.id, rg);
-      return [s.nama, h.nama, k.H, k.S, k.I, k.A, k.kosong, P2(k.pct) + BL(L.lengkapAbsen(k)), L.fmtBaris(x.baris), x.hari, x.tasmi.length ? "Juz " + x.tasmi.join(", ") : "—", L.fmtJumlah(L.hafalan(s))]; })) } };
+    rinci: { kol: ["Santri", "Halaqah", "H", "T", "S", "I", "A", "Belum diabsen", "Kehadiran", "Hafalan baru", "Hari setor", "Tasmi' lulus", "Total hafalan"], rows: lk.hqs.flatMap(h => L.santriHalaqah(h.id).map(s => { const k = L.kehadiranHalaqah(s.id, rg), x = L.hafalanDalam(s.id, rg);
+      return [s.nama, h.nama, k.H, k.T, k.S, k.I, k.A, k.kosong, P2(k.pct) + BL(L.lengkapAbsen(k)), L.fmtBaris(x.baris), x.hari, x.tasmi.length ? "Juz " + x.tasmi.join(", ") : "—", L.fmtJumlah(L.hafalan(s))]; })) } };
   if (tab === "mapel") return { judul: "Rekap Mapel", ringkas: { kol: ["Mapel", "Kelas", "Guru", "Pertemuan terlaksana", "Kehadiran santri", "Projek periode ini"], rows: lk.pairs.map(([mp, k]) => { const g = pengampu(mp, k), kj = L.kinerjaMapel(g, rg, k), pj = L.projekDalam(mp, k, rg);
       return [L.mapelById(mp).nama, k, (L.staffById(g) || {}).nama || "—", `${kj.absen}/${kj.sesi} (${P2(kj.pct)})`, P2(rata(L.santriKelas(k).map(s => L.kehadiranKelas(s.id, mp, rg).pct))) + BL(L.lengkapAbsen(kj)), pj.length ? pj.map(p => `${p.nama} (${L.fmtShort(p.tgl)}, rata ${p.rata ?? "—"})`).join("; ") : "—"]; }) },
     rinci: { kol: ["Santri", "Mapel", "Kelas", "Hadir", "Pertemuan diabsen", "Kehadiran", "Nilai projek periode ini"], rows: lk.pairs.flatMap(([mp, k]) => { const pj = L.projekDalam(mp, k, rg); return L.santriKelas(k).map(s => { const kh = L.kehadiranKelas(s.id, mp, rg);
@@ -178,7 +178,7 @@ export function RekapDetail({ jenis: j0, aid, hid, kelas, mapel, pondok, pj }) {
   const pjk = jenis === "mapel" ? L.projekDalam(mapel, kelas, rg) : [];
   const rows = list.map(s => {
     if (jenis === "tahfidz") { const k = L.kehadiranHalaqah(s.id, rg), x = L.hafalanDalam(s.id, rg);
-      return [s, k.pct, `${L.teksHadir(k)} (H ${k.H} · S ${k.S} · I ${k.I} · A ${k.A}) · total hafalan ${L.fmtJumlah(L.hafalan(s))}${x.tasmi.length ? " · tasmi' Juz " + x.tasmi.join(", ") : ""}`, L.fmtBaris(x.baris), x.baris]; }
+      return [s, k.pct, `${L.teksHadir(k)} (H ${k.H} · T ${k.T} · S ${k.S} · I ${k.I} · A ${k.A}) · total hafalan ${L.fmtJumlah(L.hafalan(s))}${x.tasmi.length ? " · tasmi' Juz " + x.tasmi.join(", ") : ""}`, L.fmtBaris(x.baris), x.baris]; }
     if (jenis === "mapel") { const k = L.kehadiranKelas(s.id, mapel, rg), nil = pjk.map(p => p.nilai[s.id]).filter(v => v !== "" && v != null).map(Number);
       return [s, k.pct, `${L.teksHadir(k, "pertemuan")} (hadir ${k.H || 0}×)${pjk.length ? " · " + pjk.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join(" · ") : ""}`, nil.length ? "Projek " + Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : P(k.pct), k.pct ?? -1]; }
     if (jenis === "pelanggaran") { const x = L.pelanggaranDalam(s.id, rg), po = x.poinRingan + x.poinSB;
