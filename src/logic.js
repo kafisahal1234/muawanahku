@@ -687,6 +687,8 @@ export function fmtJumlah(h) {
   if (h.khatam) return "30 juz (khatam)";
   return hal ? `${j} juz ${hal} hal.` : `${j} juz`;
 }
+// v24.3: setoran yang nilainya belum mencapai KKM. Tasmi' yang dilewati bukan ujian, jadi tidak dihitung.
+export const dibawahKkm = r => !r.lulus && r.jenis !== "lewatiTasmi";
 export function ziyadahHari(sid, tgl) { return all("setoran").filter(r => r.santri === sid && r.jenis === "ziyadah" && r.tanggal === tgl); }
 export function manzilWeek(s, wk) {
   // rentang ziyadah lulus Senin-Jumat pekan wk
