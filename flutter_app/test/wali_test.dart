@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/layar_bap.dart';
@@ -82,6 +83,31 @@ void main() {
       expect(gagal, isEmpty);
     });
   }
+
+  testWidgets('ringkasan dibagikan sebagai gambar PNG', (t) async {
+    masuk(santri.first);
+    final dikirim = <String>[];
+    const kanal = MethodChannel('dev.fluttercommunity.plus/share'), folder = MethodChannel('plugins.flutter.io/path_provider');
+    final tmp = Directory.systemTemp.createTempSync('ringkas');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(kanal, (c) async {
+      dikirim.addAll([for (final x in (c.arguments as Map)['paths'] as List) '$x']);
+      return '';
+    });
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(folder, (_) async => tmp.path);
+    await tampil(t, const LayarRingkasBulan(), ukuran: const Size(400, 3000));
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('ringkas-gambar')));
+      for (var i = 0; i < 20 && dikirim.isEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await jalan(t);
+    expect(dikirim.single, endsWith('.png'));
+    expect(File(dikirim.single).readAsBytesSync().take(4), [0x89, 0x50, 0x4E, 0x47]);
+    expect(find.byType(GambarRingkas), findsNothing);
+  });
 
   testWidgets('izin, simakan, saran, survei, dan biodata tersimpan', (t) async {
     final sid = santri.first;

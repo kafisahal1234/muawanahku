@@ -163,6 +163,7 @@ final _wali = <(String, Widget Function())>[
   ('ubahbio', () => const LayarUbahBiodata()),
   ('ringkas', () => const LayarRingkasBulan()),
   ('saran', () => const LayarSaran()),
+  ('bagi', () => Scaffold(body: Align(alignment: Alignment.topCenter, child: GambarRingkas(s: ananda!, r: ringkasWali(ananda!, L.periodeRange('bulanan', bulanLalu())), bulan: 'November 2026')))),
 ];
 
 /// Layar di dalam menu staf: formulir, rincian, dan daftar (akun, layar).

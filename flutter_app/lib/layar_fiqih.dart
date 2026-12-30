@@ -19,6 +19,7 @@ import 'material.dart';
 import 'gambar_tajwid.dart' show gayaArab;
 import 'quran.dart' show WarnaQuran;
 import 'suara_tanya.dart';
+import 'tema.dart' show Warna;
 import 'tanya.dart';
 import 'terkait.dart';
 
@@ -1024,7 +1025,7 @@ typedef _Giliran = ({String tanya, SoalFiqih? soal, JawabanFiqih? jawab, List<So
 class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
   final giliran = <_Giliran>[];
   bool sibuk = false;
-  final gulir = ScrollController();
+  final gulir = ScrollController(), akhir = GlobalKey();
 
   @override
   void dispose() {
@@ -1054,6 +1055,28 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
     return l;
   }
 
+  /// Pertanyaan yang pernah ditulis di HP ini: ketuk untuk membuka lagi, silang untuk menghapus.
+  Future<void> _riwayat() async {
+    final x = await lembar<(String, String)>(context, 'Pertanyaan saya', (c, segar) => [
+          if (Fiqih.pertanyaan.isEmpty)
+            const Keadaan('Pertanyaan Anda akan tersimpan di sini, hanya di HP ini.', ikon: Icons.history)
+          else ...[
+            for (final p in Fiqih.pertanyaan)
+              BarisDaftar(
+                key: Key('riwayat-${p.$1}'),
+                polos: true,
+                panah: false,
+                judul: p.$1,
+                kanan: IconButton(tooltip: 'Hapus: ${p.$1}', icon: const Icon(Icons.close, size: 18, color: Warna.redup), onPressed: () => segar(() => Fiqih.hapusPertanyaan(p.$1))),
+                ketuk: () => Navigator.pop(c, p),
+              ),
+            TextButton(key: const Key('riwayat-hapus-semua'), onPressed: () async { if (await tanya(c, 'Hapus semua pertanyaan?', 'Daftar pertanyaan dihapus dari HP ini.', 'Hapus')) segar(() => Fiqih.hapusPertanyaan()); }, child: const Text('Hapus semua')),
+          ],
+        ]);
+    if (x != null && mounted) await _jawab(x.$1, baru: Fiqih.cari(x.$2));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _suara() async {
     final h = await tanyaSuara(context);
     if (h != null && h.$1.isNotEmpty && mounted) await _jawab(h.$1);
@@ -1076,7 +1099,12 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
       sibuk = false;
       if (mounted && !awal) setState(() {});
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (gulir.hasClients && giliran.length > 1) gulir.jumpTo(gulir.position.maxScrollExtent);
+        if (!gulir.hasClients || giliran.length < 2) return;
+        // pertanyaan baru naik ke atas layar, jadi jawabannya terbaca dari awal
+        gulir.jumpTo(gulir.position.maxScrollExtent);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (akhir.currentContext case final c?) Scrollable.ensureVisible(c);
+        });
       });
     }
   }
@@ -1085,6 +1113,7 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
   Widget build(BuildContext context) => KerangkaFiqih(
         judul: 'Tanya Kitab',
         sub: 'Dijawab dari kitab',
+        aksi: [IconButton(key: const Key('tanya-riwayat'), tooltip: 'Pertanyaan saya', icon: const Icon(Icons.history), onPressed: _riwayat)],
         pemuat: _muat,
         sudah: () => false,
         isi: (context, w) => ListView(controller: gulir, padding: EdgeInsets.fromLTRB(16, 20, 16, 20 + MediaQuery.paddingOf(context).bottom), children: [
@@ -1124,7 +1153,7 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
             labelFiqih('Atau pilih yang sering ditanyakan', w),
             PilihSoal(w: w, pilih: (s) => _jawab(s.tanya, baru: s)),
           ],
-          for (final g in giliran) ...[
+          for (final g in giliran) Column(key: identical(g, giliran.last) ? akhir : null, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Align(
               alignment: Alignment.centerRight,
               child: Container(
@@ -1175,7 +1204,7 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
                   child: wadahFiqih(w, [ListTile(title: Text('${k.m.judul}, ${k.h.judul}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: w.sorot)), subtitle: Text(k.tr, style: TextStyle(height: 1.5, color: w.tinta)), onTap: () => bukaKitab(context, k.m.k, n: k.h.n, terbuka: [k.h.n]))]),
                 ),
             ],
-          ],
+          ]),
           if (sibuk) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
           Padding(padding: const EdgeInsets.only(top: 14), child: KotakIngat(w: w)),
         ]),

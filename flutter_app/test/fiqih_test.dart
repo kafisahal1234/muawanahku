@@ -97,5 +97,17 @@ void main() {
     await tampil(t, const LayarTanyaKitab(awal: 'xqzzy'));
     await jalan(t);
     expect(find.textContaining('Belum ada jawabannya'), findsOneWidget);
+    // riwayat: hapus satu, buka lagi yang pertama
+    await t.tap(find.byKey(const Key('tanya-riwayat')));
+    await jalan(t);
+    await t.tap(find.byTooltip('Hapus: xqzzy'));
+    await jalan(t);
+    expect(Fiqih.pertanyaan.map((x) => x.$1), [s.tanya]);
+    await t.tap(find.byKey(Key('riwayat-${s.tanya}')));
+    await jalan(t);
+    await jalan(t);
+    expect(find.byType(JawabanBertab), findsOneWidget);
+    Fiqih.hapusPertanyaan();
+    expect(Fiqih.pertanyaan, isEmpty);
   });
 }
