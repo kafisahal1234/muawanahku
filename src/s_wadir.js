@@ -24,13 +24,13 @@ export function Pengelolaan({ ro }) {
   const tgl = L.today(), sesi = L.sesiNow();
   // Mudir pondok tertentu hanya melihat halaqah & santri pondoknya
   const mp = ro ? L.mudirPondok(me()) : null, HQ = mp ? L.HALAQAH.filter(h => !h.pondok || mp.includes(h.pondok)) : L.HALAQAH;
-  const sudah = HQ.filter(h => get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi))).length;
+  const jalan = L.halaqahBerjalan(tgl, sesi, HQ), sudah = jalan.length - L.halaqahBelum(tgl, sesi, HQ).length; // halaqah yang libur tidak ikut dihitung
   const dipP = sid => { if (!mp) return true; const x = L.santriById(sid); return !!x && mp.includes(L.pondokOfSantri(x)); };
   const all2 = L.santriList().filter(s => dipP(s.id)).map(s => L.hafalan(s)); const avg = all2.reduce((x, h) => x + h.jumlah, 0) / all2.length;
   const siap = all2.filter(h => h.siapTasmi).length;
   const gagal = all("setoran").filter(r => r.tanggal === tgl && L.dibawahKkm(r) && dipP(r.santri)).length;
   return html`<${SubHeader} title="Pengelolaan Tahfidz" sub=${ro ? (mp && mp.length === 1 ? "Pemantauan Mudir · Pondok " + mp[0] : "Pemantauan Mudir") : `Wadir Tahfidz · ${me().pendek}`} />
-    <div class="wrap"><${Card}><div class="stats">${L.adaHalaqah(tgl) ? html`<${Stat} label=${"Absen " + sesi} value=${`${sudah}/${HQ.length}`} sub="halaqah" tone=${sudah < HQ.length ? "gold" : ""} />` : html`<${Stat} label="Halaqah" value="Libur" sub=${(L.liburPada(tgl)[0] || {}).nama || (L.hariDari(tgl) === 0 ? "Ahad" : "hari ini")} />`}<${Stat} label="Rata hafalan" value=${koma(avg, 1)} sub="juz" /><${Stat} label="Siap tasmi'" value=${siap} tone="gold" /></div></${Card}>
+    <div class="wrap"><${Card}><div class="stats">${jalan.length ? html`<${Stat} label=${"Absen " + sesi} value=${`${sudah}/${jalan.length}`} sub="halaqah" tone=${sudah < jalan.length ? "gold" : ""} />` : html`<${Stat} label="Halaqah" value="Libur" sub=${(L.liburPada(tgl)[0] || {}).nama || (L.hariDari(tgl) === 0 ? "Ahad" : "hari ini")} />`}<${Stat} label="Rata hafalan" value=${koma(avg, 1)} sub="juz" /><${Stat} label="Siap tasmi'" value=${siap} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
       { ic: "chart", w: "teal", t: "Rekap Tahfidz", d: "Kehadiran halaqah, ziyadah, murojaah per halaqah & per santri. Bulanan, tengah semester, semester.", go: () => nav.go("rekapTahfidz") },
       { ic: "star", w: "gold", t: "Peringkat & Tasmi'", d: "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", n: [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi" && r.lulus && dipP(r.santri)).length, nl: "lulus tasmi'", go: () => nav.go("gabung", { jenis: "peringkatTasmi" }) },

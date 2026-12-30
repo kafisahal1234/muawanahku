@@ -7,6 +7,7 @@ import { evTahfidz, evMapel, evKesantrian } from "./evaluasi.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { Evaluasi } from "./s_laporan.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { yayasanBagian } from "./laporan.js";
 
 export const PONDOK = [["29", "Kelas 7 & 8"], ["21", "Kelas 9A & 9B"]];
@@ -74,12 +75,13 @@ export function angkaSdm(p, jenis) {
 
 // ---------- tampilan ----------
 // Satu baris perbandingan: label + dua bar (Pondok 29 & Pondok 21)
-export function Banding({ t, ket, v, fmt = persen, maks, rendahBaik }) {
+export function Banding({ t, ket, v, fmt = persen, maks, rendahBaik, go }) {
   const m = maks || Math.max(1, ...v.filter(x => x != null));
   return html`<div class="bd"><div class="bd-h"><b>${t}</b>${ket ? html`<small>${ket}</small>` : null}</div>
     ${PONDOK.map(([p], i) => { const x = v[i], w = x == null ? 0 : Math.max(x > 0 ? 3 : 0, Math.min(100, (x / m) * 100));
-      return html`<div class=${"bd-r p" + p}><span class="bd-p">${p}</span><span class="bd-bar"><i class=${rendahBaik ? "merah" : ""} style=${`width:${w}%`}></i></span><b>${fmt(x)}</b></div>`; })}</div>`;
+      const T = go && x != null ? "button" : "div"; return html`<${T} type=${T === "button" ? "button" : undefined} onClick=${T === "button" ? () => go(p) : undefined} class=${"bd-r p" + p + (T === "button" ? " bisa" : "")}><span class="bd-p">${p}</span><span class="bd-bar"><i class=${rendahBaik ? "merah" : ""} style=${`width:${w}%`}></i></span><b>${fmt(x)}</b></${T}>`; })}</div>`;
 }
+const rincianPondok = (j, rg) => p => bukaRincian({ j, list: L.santriList().filter(x => L.pondokOfSantri(x) === p) }, rg);
 function Kelompok({ ic, t, children }) {
   return html`<section class="bk"><h3><${Icon} n=${ic} s=${17} /> ${t}</h3><div class="bk-isi">${children}</div></section>`;
 }
@@ -97,7 +99,7 @@ export function YyTahfidz() {
     <div class="wrap bd-wrap"><${Legenda} />
       <${Evaluasi} judulLuar=${false} ev=${yayasanBagian("yy_tahfidz", j)} />
       <${Kelompok} ic="users" t="Kehadiran & hafalan">
-        <${Banding} t="Kehadiran halaqah" ket="persen hadir" v=${A.map(a => a.hadir)} maks=${100} />
+        <${Banding} go=${rincianPondok("halaqah", rg)} t="Kehadiran halaqah" ket="persen hadir" v=${A.map(a => a.hadir)} maks=${100} />
         <${Banding} t="Rata-rata total hafalan" ket="juz per santri" v=${A.map(a => a.rataHafalan)} fmt=${x => satuDesimal(x) + " juz"} />
         <${Banding} t="Hafalan baru periode ini" ket="rata-rata halaman per santri" v=${A.map(a => a.rataBaruHal)} fmt=${x => satuDesimal(x) + " hal."} /></${Kelompok}>
       <${Kelompok} ic="target" t="Target semester">
@@ -118,7 +120,7 @@ export function YyKurikulum() {
       <${Kelompok} ic="calendar" t="Kegiatan belajar mengajar">
         <${Banding} t="KBM terlaksana" ket="dari jadwal pada hari KBM" v=${A.map(a => a.kbm)} maks=${100} />
         <${Banding} t="Jurnal mengajar terisi" ket="dari jadwal pada hari KBM" v=${A.map(a => a.jurnal)} maks=${100} />
-        <${Banding} t="Kehadiran santri di kelas" v=${A.map(a => a.hadirKelas)} maks=${100} />
+        <${Banding} go=${rincianPondok("kelas", rg)} t="Kehadiran santri di kelas" v=${A.map(a => a.hadirKelas)} maks=${100} />
         <${Banding} t="Izin guru tidak mengajar" v=${A.map(a => a.izinGuru)} fmt=${x => x + " kali"} rendahBaik=${true} /></${Kelompok}>
       <${Kelompok} ic="award" t="Rata-rata nilai mapel">
         ${A[0].mapel.map(([nm], i) => html`<${Banding} t=${nm} v=${A.map(a => a.mapel[i][1])} fmt=${x => (x == null ? "—" : String(x))} maks=${100} />`)}</${Kelompok}>
@@ -139,8 +141,8 @@ export function YyKesantrian() {
         ${A[0].tingkat.map(([tk], i) => html`<${Banding} t=${"Tingkat " + tk.toLowerCase()} v=${A.map(a => a.tingkat[i][1])} fmt=${x => x + " kasus"} rendahBaik=${true} maks=${Math.max(1, ...A.map(a => a.pel))} />`)}
         <${Banding} t="Santri yang tercatat melanggar" v=${A.map(a => a.santriPel)} fmt=${x => x + " santri"} rendahBaik=${true} /></${Kelompok}>
       <${Kelompok} ic="moon" t="Ibadah & adab di asrama">
-        <${Banding} t="Mutaba'ah ibadah" v=${A.map(a => a.ibadah)} maks=${100} />
-        <${Banding} t="Mutaba'ah adab" v=${A.map(a => a.adab)} maks=${100} /></${Kelompok}>
+        <${Banding} go=${rincianPondok("mut", rg)} t="Mutaba'ah ibadah" v=${A.map(a => a.ibadah)} maks=${100} />
+        <${Banding} go=${rincianPondok("mut", rg)} t="Mutaba'ah adab" v=${A.map(a => a.adab)} maks=${100} /></${Kelompok}>
       <${Catatan} rg=${rg} /></div>`;
 }
 export function YySdm() {

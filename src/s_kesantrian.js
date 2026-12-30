@@ -64,14 +64,16 @@ export function Kesantrian({ pondok }) {
 }
 
 const local = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
+export const SEBAB_IZIN = [["biasa", "Izin biasa"], ["sakit", "Sakit"]];
+export const KET_SEBAB = "Absen halaqah, kelas, dan Mutaba'ah terisi sendiri sampai dicatat kembali. Izin biasa mengurangi nilai, sakit tidak.";
 export function SuratIzin({ edit, aju: ajuId }) {
   useApp();
   const ed = edit ? get("izin", edit) : null, aju = ajuId ? get("izinAju", ajuId) : null;
   const p = ed ? L.pondokOfSantri(L.santriAman(ed.santri)) : pondokSaya(), list = L.santriList().filter(s => L.pondokOfSantri(s) === p);
   const now = L.sekarangWib(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
-  const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "", ...(ed.kembaliAktual ? { tiba: local(new Date(ed.kembaliAktual)) } : {}) }
-    : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", alasan: aju.alasan || "", keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
-    : { santri: "", jenis: "Perpulangan", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
+  const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, sebab: ed.sebab || "biasa", alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "", ...(ed.kembaliAktual ? { tiba: local(new Date(ed.kembaliAktual)) } : {}) }
+    : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", sebab: "biasa", alasan: aju.alasan || "", keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
+    : { santri: "", jenis: "Perpulangan", sebab: "biasa", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
   const set = (k, v) => setF(x => {
     const n = { ...x, [k]: v };
     if (k === "santri" && !x.penjemput && v) { const s = L.santriById(v); if (s && s.ayah && n.jenis !== "Keluar") n.penjemput = `Bapak ${s.ayah} (ayah)`; }
@@ -98,7 +100,8 @@ export function SuratIzin({ edit, aju: ajuId }) {
     <div class="wrap">
     <${Card} title="Data izin"><${Field} label="Santri"><${SantriPicker} list=${list} value=${f.santri} onChange=${v => set("santri", v)} /></${Field}>
       <${Field} label="Jenis izin"><${Seg} items=${[["Perpulangan", "Perpulangan"], ["Keluar", "Keluar"]]} value=${f.jenis} onChange=${v => set("jenis", v)} /></${Field}>
-      <${Field} label="Alasan"><textarea class="in" value=${f.alasan} placeholder="Misal: acara keluarga" onInput=${e => set("alasan", e.target.value)}></textarea></${Field}></${Card}>
+      <${Field} label="Karena" hint=${KET_SEBAB}><${Seg} items=${SEBAB_IZIN} value=${f.sebab} onChange=${v => set("sebab", v)} /></${Field}>
+      <${Field} label=${f.sebab === "sakit" ? "Sakit apa" : "Alasan"} hint=${f.sebab === "sakit" ? "Terbaca wali asrama, Kesantrian, Mudir, dan orang tuanya. Guru lain hanya melihat kata Sakit." : "Terbaca juga di menu Asrama milik musyrifnya."}><textarea class="in" value=${f.alasan} placeholder=${f.sebab === "sakit" ? "Misal: demam, berobat di rumah" : "Misal: acara keluarga"} onInput=${e => set("alasan", e.target.value)}></textarea></${Field}></${Card}>
     <${Card} title="Waktu dan penjemput"><div class="btn-row waktu-2"><${Field} label="Keluar"><input type="datetime-local" class="in" value=${f.keluar} onInput=${e => set("keluar", e.target.value)} /></${Field}>
       <${Field} label="Kembali"><input type="datetime-local" class="in" value=${f.kembali} onInput=${e => set("kembali", e.target.value)} /></${Field}></div>
       <${Field} label=${f.jenis === "Keluar" ? "Pendamping" : "Penjemput"} hint=${sw ? (sw.hpWali ? `No. HP mengikuti data wali: ${sw.hpWali}` : "No. HP mengikuti data wali (diisi Admin di biodata santri).") : ""}><input class="in" value=${f.penjemput} placeholder=${f.jenis === "Keluar" ? "Misal: Ust. pembina asrama" : "Nama dan hubungan, misal Bapak Hasan (ayah)"} onInput=${e => set("penjemput", e.target.value)} /></${Field}>
@@ -112,14 +115,14 @@ export function SuratIzin({ edit, aju: ajuId }) {
 export function IzinView({ id }) {
   useApp();
   const i0 = get("izin", id), i = i0 && (!nav.user || nav.user.kind !== "wali" || i0.santri === nav.user.id) ? i0 : null; if (!i) return html`<${SubHeader} title="Surat Izin" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
-  const s = L.santriAman(i.santri), a = L.asramaAman(s.asrama), sk = i.jenis === "Skorsing";
+  const s = L.santriAman(i.santri), a = L.asramaAman(s.asrama), sk = i.jenis === "Skorsing", alasan = L.alasanSurat(i, nav.user);
   return html`<${SubHeader} title=${sk ? "Skorsing" : "Surat Izin"} sub=${i.status === "aktif" ? "Sedang berlaku" : "Sudah kembali"} />
     <div class="wrap"><div class="surat"><h4>${sk ? "SKORSING" : "SURAT IZIN " + i.jenis.toUpperCase()}</h4><p class="c">No. ${nomorIzin(i)} · Pondok ${L.pondokOfSantri(s)}</p>
       <div class="kv"><span>Nama santri</span><b>${s.nama}</b></div><div class="kv"><span>Kelas / asrama</span><b>${s.kelas} · ${a.nama}</b></div>
-      <div class="kv"><span>Alasan</span><b>${i.alasan}</b></div><div class="kv"><span>Keluar</span><b>${L.fmtDT(i.keluar)}</b></div><div class="kv"><span>Kembali</span><b>${L.fmtDT(i.kembali)}</b></div>
+      ${sk ? null : html`<div class="kv"><span>Karena</span><b>${i.sebab === "sakit" ? "Sakit" : "Izin biasa"}</b></div>`}${alasan == null ? null : html`<div class="kv"><span>Alasan</span><b>${alasan}</b></div>`}<div class="kv"><span>Keluar</span><b>${L.fmtDT(i.keluar)}</b></div><div class="kv"><span>Kembali</span><b>${L.fmtDT(i.kembali)}</b></div>
       <div class="kv"><span>${i.jenis === "Keluar" ? "Pendamping" : "Penjemput"}</span><b>${i.penjemput || "—"}</b></div>${s.hpWali ? html`<div class="kv"><span>No. HP wali</span><b>${s.hpWali}</b></div>` : null}<div class="kv"><span>Dicatat oleh</span><b>${(L.staffById(i.oleh) || { nama: '—' }).nama}</b></div>
       ${i.status !== "aktif" ? html`<div class="kv"><span>Kembali pada</span><b>${L.fmtDT(i.kembaliAktual)} ${i.telat ? "· terlambat" : ""}</b></div>` : null}</div>
-    <div class="mt12"><${Btn} kind="outline" icon="file" onClick=${() => sk && i.bap ? nav.go("surat", { jenis: "skorsing", id: i.bap }) : nav.go("surat", { jenis: "izin", id: i.id })}>${sk ? "Lihat surat skorsing" : "Lihat & cetak surat izin"}</${Btn}></div>
+    ${alasan == null ? html`<p class="small" style="margin:10px 2px 0">Rincian sakit dan suratnya hanya dibuka wali asrama dan Kesantrian.</p>` : html`<div class="mt12"><${Btn} kind="outline" icon="file" onClick=${() => sk && i.bap ? nav.go("surat", { jenis: "skorsing", id: i.bap }) : nav.go("surat", { jenis: "izin", id: i.id })}>${sk ? "Lihat surat skorsing" : "Lihat & cetak surat izin"}</${Btn}></div>`}
     ${nav.user && nav.user.kind === "staff" ? html`<${TombolKabarIzin} i=${i} />` : null}
     <${TombolKoreksi} col="izin" rec=${i} label=${sk ? "Ubah / hapus skorsing" : "Ubah / hapus izin ini"} /></div>`;
 }
@@ -237,7 +240,8 @@ Jawab JSON: {"kronologi":"","pelanggaran_id":null}` });
 
 export function BapView({ id }) {
   useApp();
-  const b0 = get("bap", id), b = b0 && bolehBap(L.santriAman(b0.santri)) ? b0 : null; // v19.8 rincian BAP: pimpinan, wali asrama santri itu, wali santri sendiri if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
+  const b0 = get("bap", id), b = b0 && bolehBap(L.santriAman(b0.santri)) ? b0 : null; // v19.8 rincian BAP: pimpinan, wali asrama santri itu, wali santri sendiri
+  if (!b) return html`<${SubHeader} title="BAP" /><div class="wrap"><${Empty} t="Data tidak ditemukan." /></div>`;
   const s = L.santriAman(b.santri), wali = nav.user && nav.user.kind === "wali", daftar = suratUntukBap(b, wali);
   return html`<${SubHeader} title="Berita Acara Pelanggaran" sub=${L.fmtTgl(b.tanggal)} />
     <div class="wrap"><${Card} title="Surat otomatis" right=${html`<${Pill} t=${daftar.length + " surat"} tone="gold" />`}><div class="list">${daftar.map(d => html`<${Row} name=${d.nama} sub=${d.ket} icon=${html`<${Icon} n="file" s=${18} />`} onClick=${() => nav.go("surat", { jenis: d.jenis, id: b.id })} />`)}</div></${Card}>
