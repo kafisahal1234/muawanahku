@@ -381,10 +381,10 @@ class _LayarPengumumanState extends State<LayarPengumuman> {
           return [
             if (bolehPengumuman)
               Kartu(judul: 'Buat pengumuman', anak: [
-                IsianTeks(key: ValueKey('pj-$ke'), label: 'Judul', nilai: judul, maks: 90, contoh: 'Misal: Jadwal perpulangan akhir semester', ubah: (v) => judul = v),
-                IsianTeks(key: ValueKey('pi-$ke'), label: 'Isi', nilai: isi, baris: 5, maks: 4000, ubah: (v) => isi = v),
-                IsianTeks(key: ValueKey('pl-$ke'), label: 'Tautan informasi (boleh kosong)', nilai: link, contoh: 'https://', petunjuk: 'Tautan pendaftaran, dokumen, atau halaman resmi.', ubah: (v) => link = v),
-                IsianTeks(key: ValueKey('pp-$ke'), label: 'Tautan gambar poster (boleh kosong)', nilai: poster, contoh: 'https://', ubah: (v) => poster = v),
+                IsianTeks(key: ValueKey('pj-$ke'), label: 'Judul', nilai: judul, maks: 90, contoh: 'Misal: Jadwal perpulangan santri', ubah: (v) => judul = v),
+                IsianTeks(key: ValueKey('pi-$ke'), label: 'Isi', nilai: isi, baris: 4, maks: 4000, contoh: 'Tulis isi pengumuman', ubah: (v) => isi = v),
+                IsianTeks(key: ValueKey('pl-$ke'), label: 'Tautan informasi (opsional)', nilai: link, contoh: 'https://', petunjuk: 'Tautan pendaftaran, dokumen, atau halaman resmi.', ubah: (v) => link = v),
+                IsianTeks(key: ValueKey('pp-$ke'), label: 'Tautan gambar poster (opsional)', nilai: poster, contoh: 'https://', ubah: (v) => poster = v),
                 TombolUtama(key: const Key('kirim-pengumuman'), teks: 'Kirim pengumuman', ikon: Icons.campaign_outlined, ketuk: _kirim),
               ]),
             Kartu(judul: 'Semua pengumuman', anak: [

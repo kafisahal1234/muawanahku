@@ -427,6 +427,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
                   if (email) BarisNilai('Status', ov['menungguReset'] == true ? 'Menunggu atur sandi' : 'Aktif', nada: ov['menungguReset'] == true ? 'gold' : 'green'),
                 ]),
                 TombolUtama(teks: email ? 'Ganti email' : 'Pasang email pemulihan', ikon: Icons.mail_outline, garis: true, ketuk: () => _email(ov)),
+                const SizedBox(height: 12),
                 if (email)
                   TextButton(
                       onPressed: () async {

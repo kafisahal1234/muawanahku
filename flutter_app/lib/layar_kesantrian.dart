@@ -4,6 +4,8 @@
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
+import 'evaluasi.dart' show evKesantrian;
+import 'layar_laporan.dart' show EvaluasiRekap;
 import 'gaya.dart';
 import 'layar_cetak.dart';
 import 'kesantrian.dart';
@@ -206,13 +208,13 @@ class LayarIzinSantri extends StatelessWidget {
           if (i == null || s == null) return const [Keadaan('Data tidak ditemukan.')];
           final sk = i['jenis'] == 'Skorsing', aktif = i['status'] == 'aktif', telat = aktif && L.terlambat(i);
           return [
-            Kartu(anak: [
+            Kartu(pita: true, anak: [
               Center(child: Text(sk ? 'SKORSING' : 'SURAT IZIN ${'${i['jenis']}'.toUpperCase()}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: .4))),
               Center(child: Text('No. ${nomorIzin(i)} · Pondok ${L.pondokSantriDok(s)}', style: const TextStyle(fontSize: 12.5, color: Warna.redup))),
               const Divider(height: 24),
               BarisNilai('Nama santri', '${s['nama']}'),
               BarisNilai('Kelas / asrama', '${s['kelas']} · ${_asrama(s)}'),
-              BarisNilai('Alasan', '${i['alasan'] ?? '—'}'),
+              BarisNilai('Alasan', ada(i['alasan']) ? '${i['alasan']}' : '—'),
               BarisNilai('Keluar', L.fmtDT(i['keluar'])),
               BarisNilai('Kembali', L.fmtDT(i['kembali']), nada: telat ? 'red' : null),
               BarisNilai(i['jenis'] == 'Keluar' ? 'Pendamping' : 'Penjemput', ada(i['penjemput']) ? '${i['penjemput']}' : '—'),
@@ -229,7 +231,7 @@ class LayarIzinSantri extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             if (!Data.aktif!.wali) ...[
-            TombolUtama(teks: telat ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : telat ? pesanTelat(s, i) : pesanIzin(s, i))),
+            if (!ada(s['hpWali'])) const Catatan(tanpaWa) else TombolUtama(teks: telat ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : telat ? pesanTelat(s, i) : pesanIzin(s, i))),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'izin', rec: i, label: sk ? 'Ubah / hapus skorsing' : 'Ubah / hapus izin ini'),
             ],
@@ -442,7 +444,7 @@ class LayarHistoriSantri extends StatelessWidget {
             if (bp != null)
               Kartu(judul: 'Pelanggaran (BAP)', anak: [
                 if (bp.isEmpty) const Keadaan('Belum ada BAP.', ikon: Icons.check),
-                for (final b in bp) BarisDaftar(judul: '${b['pelanggaranNama']}', ket: '${L.fmtTgl('${b['tanggal']}')} · ${namaTindakan(b['tindakan'] as Map?)}', kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
+                for (final b in bp) BarisDaftar(judul: namaPelanggaran(b), ket: '${L.fmtTgl('${b['tanggal']}')} · ${namaTindakan(b['tindakan'])}', kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
               ]),
             if (pr.isNotEmpty) Kartu(judul: 'Prestasi', anak: [for (final p in pr) BarisDaftar(judul: '${p['capaian']}, ${p['lomba']}', ket: '${p['tingkat']} · ${L.fmtTgl('${p['tanggal']}')}')]),
           ];
@@ -511,33 +513,34 @@ class LayarRekapPelanggaran extends StatelessWidget {
         judul: gabung == null ? 'Rekap Pelanggaran' : 'Izin & Pelanggaran',
         bawah: gabung,
         bantuan: 'rekapPelanggaran',
-        kol: const [...kolInduk, 'izin', 'bap', 'rekapPimpinan'],
+        kol: const [...kolInduk, 'izin', 'bap', 'rekapPimpinan', 'tindakLanjut'],
         sub: () => pondok == null ? 'Dari BAP · semua pondok' : 'Dari BAP · Pondok $pondok',
         isi: (context) {
-          final rg = L.periodeRange('bulanan', L.today()), pd = pondok == null ? const ['29', '21'] : [pondok!];
+          final rg = L.periodeRange('bulanan', L.today());
           final santri = [for (final s in L.daftarSantri) if (pondok == null || L.pondokSantriDok(s) == pondok) s];
-          final bulan = [for (final b in L.all('bap')) if (dalamPondok(pondok, b['santri']) && '${b['tanggal']}'.compareTo(rg.dari) >= 0 && '${b['tanggal']}'.compareTo(rg.sampai) <= 0) b];
-          int n(String t) => bulan.where((b) => b['tingkat'] == t).length;
-          final a = aksesBap ? (ringan: n('Ringan'), sedang: n('Sedang'), berat: n('Berat'), poin: bulan.fold<int>(0, (x, b) => x + ((b['poin'] as num?) ?? 0).toInt())) : bapRentang(pd, rg.dari, rg.sampai);
-          final izin = [for (final s in santri) L.izinDalam(s['id'], rg)], nIzin = izin.fold(0, (x, i) => x + i.n), nTelat = izin.fold(0, (x, i) => x + i.telat);
+          final a = bapRentang(pondok == null ? const ['29', '21'] : [pondok!], rg.dari, rg.sampai);
+          final izin = [if (!aksesBap) for (final s in santri) L.izinDalam(s['id'], rg)], nIzin = izin.fold(0, (x, i) => x + i.n), nTelat = izin.fold(0, (x, i) => x + i.telat);
           final poin = [for (final s in santri) if (poinSantri(s['id']) > 0) (s, poinSantri(s['id']))]..sort((x, y) => y.$2 - x.$2);
           final baru = [for (final b in L.all('bap')) if (dalamPondok(pondok, b['santri'])) b]..sort((x, y) => ((y['ts'] ?? 0) as num).compareTo((x['ts'] ?? 0) as num));
           return [
-            Kartu(judul: rg.label, anak: [
-              DeretAngka([('Ringan', '${a.ringan}', null, a.ringan > 0 ? 'gold' : null), ('Sedang', '${a.sedang}', null, a.sedang > 0 ? 'red' : null), ('Berat', '${a.berat}', null, a.berat > 0 ? 'red' : null)]),
-              const SizedBox(height: 10),
-              DeretAngka([('Total poin', '${a.poin}', null, a.poin > 0 ? 'red' : null), ('Izin keluar', '$nIzin', null, null), ('Terlambat', '$nTelat', null, nTelat > 0 ? 'red' : null)]),
-            ]),
+            if (!aksesBap) const Catatan('Nama santri, poin per santri, dan rincian BAP dipegang para Wadir dan wali asrama. Di akun ini tampil rekap angkanya saja.'),
+            // Mudir dan Yayasan: angka saja, tanpa nama santri
             if (!aksesBap)
-              const Catatan('Nama santri, poin per santri, dan rincian BAP dipegang para Wadir dan wali asrama. Di akun ini tampil rekap angkanya saja.')
-            else ...[
+              Kartu(judul: rg.label, anak: [
+                DeretAngka([('Ringan', '${a.ringan}', null, a.ringan > 0 ? 'gold' : null), ('Sedang', '${a.sedang}', null, a.sedang > 0 ? 'red' : null), ('Berat', '${a.berat}', null, a.berat > 0 ? 'red' : null)]),
+                const SizedBox(height: 10),
+                DeretAngka([('Total poin', '${a.poin}', null, a.poin > 0 ? 'red' : null), ('Izin keluar', '$nIzin', null, null), ('Terlambat', '$nTelat', null, nTelat > 0 ? 'red' : null)]),
+              ])
+            else
+              EvaluasiRekap(kunci: 'pelanggaran|$pondok', jenis: 'bulanan', rg: rg, buat: (x) => evKesantrian(santri, x)),
+            if (aksesBap) ...[
               Kartu(judul: 'Poin tertinggi', anak: [
                 if (poin.isEmpty) const Keadaan('Belum ada pelanggaran tercatat.', ikon: Icons.check),
                 for (final (s, p) in poin.take(50)) BarisDaftar(judul: '${s['nama']}', ket: 'Kelas ${s['kelas']} · ${_asrama(s)}', kanan: Pil('$p poin', nada: 'red'), ketuk: () => buka<void>(context, LayarHistoriSantri(sid: '${s['id']}'))),
               ]),
               Kartu(judul: 'BAP terbaru', anak: [
                 if (baru.isEmpty) const Keadaan('Belum ada BAP.'),
-                for (final b in baru.take(15)) BarisDaftar(judul: _nama(b['santri']), ket: '${b['pelanggaranNama']} · ${L.fmtTgl('${b['tanggal']}')}', kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
+                for (final b in baru.take(15)) BarisDaftar(judul: _nama(b['santri']), ket: '${namaPelanggaran(b)} · ${L.fmtTgl('${b['tanggal']}')}', kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
               ]),
             ],
           ];

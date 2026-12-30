@@ -124,14 +124,12 @@ class LayarProgres extends StatelessWidget {
             Kartu(anak: [
               if (l.isEmpty) const Keadaan('Belum ada santri.', ikon: Icons.group_outlined),
               for (final x in l)
-                InkWell(
-                  onTap: () => buka<void>(context, LayarSantri(sid: '${x.s['id']}')),
-                  child: Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${x.s['nama']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-                    Text('Baru semester ini ${fmtAngka(x.c.juz, 2)} dari ${fmtAngka(x.c.target)} juz · total ${x.h.jumlah} · sedang Juz ${x.h.aktif}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-                    const SizedBox(height: 6),
-                    Batang(x.c.pct, nada: x.c.tercapai ? 'green' : 'gold'),
-                  ])),
+                BarisDaftar(
+                  judul: '${x.s['nama']}',
+                  ket: 'Baru semester ini ${fmtAngka(x.c.juz, 2)} dari ${fmtAngka(x.c.target)} juz · total ${x.h.jumlah} · sedang Juz ${x.h.aktif}',
+                  bawah: Batang(x.c.pct, nada: x.c.tercapai ? 'green' : 'gold'),
+                  panah: false,
+                  ketuk: () => buka<void>(context, LayarSantri(sid: '${x.s['id']}')),
                 ),
             ]),
           ];
@@ -187,10 +185,11 @@ class Penghitung extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton.filledTonal(tooltip: 'Kurangi $satuan', onPressed: nilai <= min ? null : () => ubah(max(min, nilai - langkah)), icon: const Icon(Icons.remove)),
+        IconButton.filledTonal(style: _gaya, tooltip: 'Kurangi $satuan', onPressed: nilai <= min ? null : () => ubah(max(min, nilai - langkah)), icon: const Icon(Icons.remove)),
         ConstrainedBox(constraints: const BoxConstraints(minWidth: 96), child: Text('${fmtAngka(nilai)}${satuan.isEmpty ? '' : ' $satuan'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-        IconButton.filledTonal(tooltip: 'Tambah $satuan', onPressed: nilai >= maks ? null : () => ubah(min_(maks, nilai + langkah)), icon: const Icon(Icons.add)),
+        IconButton.filledTonal(style: _gaya, tooltip: 'Tambah $satuan', onPressed: nilai >= maks ? null : () => ubah(min_(maks, nilai + langkah)), icon: const Icon(Icons.add)),
       ]);
+  static final _gaya = IconButton.styleFrom(minimumSize: const Size(50, 48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)));
   static num min_(num a, num b) => a < b ? a : b;
 }
 
@@ -452,7 +451,7 @@ class _LayarPeringkatState extends State<LayarPeringkat> {
               for (final x in l)
                 () {
                   final no = 1 + l.where((y) => y.j > x.j + 1e-9).length;
-                  return BarisDaftar(judul: '$no. ${x.s['nama']}', ket: 'Kelas ${x.s['kelas']} · sedang Juz ${x.h.aktif}', kanan: Text(x.h.jumlah, style: TextStyle(fontWeight: FontWeight.w700, color: no <= 3 ? Warna.emas : Warna.hijau)), ketuk: () => buka<void>(context, LayarSantri(sid: '${x.s['id']}')));
+                  return BarisDaftar(judul: '${x.s['nama']}', depan: NomorUrut(no), panah: false, ket: 'Kelas ${x.s['kelas']} · sedang Juz ${x.h.aktif}', kanan: Text(x.h.jumlah, style: TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau)), ketuk: () => buka<void>(context, LayarSantri(sid: '${x.s['id']}')));
                 }(),
             ]),
           ];

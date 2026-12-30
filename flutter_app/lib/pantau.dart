@@ -71,6 +71,7 @@ class IsiRencana extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [const Text('Ziyadah', style: TextStyle(fontSize: 13, color: Warna.redup)), const SizedBox(width: 12), Expanded(child: Text('${fmtBaris(r.dapat)} dari ${fmtBaris(r.baris)}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)))]),
         Batang(r.bagian * 100, nada: r.bagian >= 1 ? 'green' : 'gold'),
+        if (r.murojaah.isNotEmpty) const SizedBox(height: 6),
         if (r.murojaah.isNotEmpty)
           Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             const Text('Murojaah', style: TextStyle(fontSize: 13, color: Warna.redup)),

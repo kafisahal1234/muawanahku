@@ -219,7 +219,6 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
         bawah: () {
           if (!siap) _muat();
           final ids = [for (final s in santri) '${s['id']}'];
-          String n(int j) => j > 0 ? ' ($j)' : '';
           return DeretPilih(
             diKepala: true,
             nilai: tab,
@@ -227,11 +226,8 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
               tab = v;
               saring = false;
             }),
-            isi: [
-              ('projek', 'Projek${n(ids.where((id) => nilaiProjek(id) == null).length)}'),
-              ('uts', 'Tengah Smt${n(ids.where((id) => uts[id] == null).length)}'),
-              ('akhir', 'Akhir Smt${n(ids.where(kurangAkhir).length)}'),
-            ],
+            isi: const [('projek', 'Projek'), ('uts', 'Tengah Smt'), ('akhir', 'Akhir Smt')],
+            lencana: {'projek': ids.where((id) => nilaiProjek(id) == null).length, 'uts': ids.where((id) => uts[id] == null).length, 'akhir': ids.where(kurangAkhir).length},
           );
         },
         aksi: () => TombolUtama(key: const Key('nilai-simpan'), teks: 'Simpan nilai', ketuk: _simpan),
@@ -271,13 +267,13 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Pil(kurang > 0 ? '$kurang santri belum diisi' : 'Semua sudah diisi', nada: kurang > 0 ? 'gold' : 'green'),
-            if (kurang > 0 || saring) TextButton(key: const Key('nilai-saring'), onPressed: () => setState(() => saring = !saring), child: Text(saring ? 'Tampilkan semua' : 'Hanya yang belum')),
+            Pil(kurang > 0 ? '$kurang santri belum diisi' : 'Semua sudah diisi', nada: kurang > 0 ? 'red' : 'green'),
+            if (kurang > 0 || saring) OutlinedButton(key: const Key('nilai-saring'), style: OutlinedButton.styleFrom(foregroundColor: Warna.hijau, side: const BorderSide(color: Warna.hijau), visualDensity: VisualDensity.compact), onPressed: () => setState(() => saring = !saring), child: Text(saring ? 'Tampilkan semua' : 'Hanya yang belum')),
           ]),
         ),
         if (tampil.isEmpty) Keadaan(semua.isEmpty ? 'Belum ada santri di kelas ini.' : 'Semua sudah diisi di tab ini.', ikon: Icons.check_circle_outline),
         if (tampil.isNotEmpty)
-          if (tab == 'akhir') for (final s in tampil) _kartuAkhir(s) else Kartu(judul: tab == 'projek' ? cur!.nama : 'Nilai UTS', anak: [for (final s in tampil) _barisSatu(s, cur)]),
+          if (tab == 'akhir') for (final s in tampil) Builder(key: Key('akhir-${s['id']}'), builder: (_) => _kartuAkhir(s)) else Kartu(judul: tab == 'projek' ? cur!.nama : 'Nilai UTS', kanan: Text('${semua.length - kurang}/${semua.length} dinilai', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Warna.redup)), anak: [for (final s in tampil) Builder(key: Key('satu-$tab-${s['id']}'), builder: (_) => _barisSatu(s, cur))]),
       ],
     ];
   }

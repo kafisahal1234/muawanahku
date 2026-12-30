@@ -60,7 +60,7 @@ class _LayarRaporState extends State<LayarRapor> {
                     key: Key('rapor-${s['id']}'),
                     judul: '${s['nama']}',
                     ket: 'NIS ${ada(s['nis']) ? s['nis'] : '—'} · Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'Belum ada asrama'}',
-                    bawah: L.kurangRapor(s['id']).isEmpty ? null : const PilPeringatan('Nilai belum lengkap'),
+                    bawah: Builder(builder: (_) => L.ingat('kurangRapor|${s['id']}', () => L.kurangRapor(s['id']).isEmpty) ? const SizedBox.shrink() : const PilPeringatan('Nilai belum lengkap')), // dihitung saat terlihat
                     ketuk: () => buka<void>(context, LayarRaporSantri(sid: '${s['id']}')),
                   ),
               ]),

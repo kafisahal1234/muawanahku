@@ -45,8 +45,10 @@ class _LayarCekSehatState extends State<LayarCekSehat> {
           final list = [for (final s in semua) if (asr == 'all' || s['asrama'] == asr) s]..sort((x, y) => '${x['nama']}'.compareTo('${y['nama']}'));
           final rk = rekapSehat(list, b);
           return [
-            pilihBulan,
-            if (asrama.length > 1) IsianPilihan(label: 'Asrama', nilai: asr, isi: [('all', 'Semua asrama', ''), for (final a in asrama) ('${a['id']}', '${a['nama']}', 'Pondok ${a['pondok']}')], pilih: (v) => setState(() => asr = v)),
+            if (asrama.length > 1)
+              DuaKolom(pilihBulan, IsianPilihan(label: 'Asrama', nilai: asr, isi: [('all', 'Semua asrama', ''), for (final a in asrama) ('${a['id']}', '${a['nama']}', 'Pondok ${a['pondok']}')], pilih: (v) => setState(() => asr = v)))
+            else
+              pilihBulan,
             ...tab == 'daftar' ? _daftar(rk) : _rekap(list, rk, asrama),
             const Catatan('$catatanTanda Kategori IMT dibaca menurut umur dan jenis kelamin (acuan WHO 2007).'),
           ];

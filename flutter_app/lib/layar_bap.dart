@@ -54,7 +54,7 @@ class _LayarFormBapState extends State<LayarFormBap> {
     final r = e;
     if (r == null) return;
     String s(String k) => '${r[k] ?? ''}';
-    final t = r['tindakan'] as Map?;
+    final t = petaTindakan(r['tindakan']);
     santri = s('santri');
     tanggal = s('tanggal');
     tempat = s('tempat');
@@ -141,8 +141,12 @@ class _LayarFormBapState extends State<LayarFormBap> {
               if (s != null) Text('${L.asrama(s['asrama'])?['nama'] ?? 'Belum ada asrama'} · total poin saat ini ${poinSantri(santri)}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
             ]),
             Kartu(judul: 'Kejadian', anak: [
-              IsianTanggal(label: 'Tanggal', nilai: tanggal, sampai: L.today(), ubah: (v) => setState(() => tanggal = v)),
-              IsianTeks(label: 'Tempat', nilai: tempat, contoh: 'Misal: kamar 3', ubah: (v) => tempat = v),
+              DuaKolom(
+                IsianTanggal(label: 'Tanggal', nilai: tanggal, sampai: L.today(), ubah: (v) => setState(() => tanggal = v)),
+                IsianTeks(label: 'Tempat', nilai: tempat, contoh: 'Kamar 3', ubah: (v) => tempat = v),
+                kiri: 3,
+                kanan: 2,
+              ),
               IsianPilihan(key: const Key('jenis-pelanggaran'), label: 'Jenis pelanggaran', nilai: pel, contoh: 'Pilih pelanggaran', isi: [for (final x in pelanggaranBawaan) if (x.$3 != 'Ringan' || x.$1 == pel) (x.$1, x.$2, '${x.$3} · ${x.$4} poin')], pilih: (v) => setState(() => pel = v)),
               IsianTeks(key: const Key('kronologi'), label: 'Kronologi', nilai: kronologi, baris: 4, contoh: 'Ceritakan singkat kejadiannya', ubah: (v) => kronologi = v),
               IsianTeks(label: 'Saksi', nilai: saksi, contoh: 'Misal: wali asrama', ubah: (v) => saksi = v),
@@ -326,16 +330,16 @@ class LayarBap extends StatelessWidget {
           if (b == null || s == null || !(wali || bolehBap(s))) return const [Keadaan('Data tidak ditemukan.')];
           Widget ttd(String l, Object? v) => Expanded(child: Column(children: [SizedBox(height: 70, child: gambarSimpan(v, tinggi: 70, label: 'Tanda tangan $l')), const Divider(), Text(l, style: const TextStyle(fontSize: 12.5, color: Warna.redup))]));
           return [
-            Kartu(anak: [
+            Kartu(pita: true, anak: [
               const Center(child: Text('BERITA ACARA PELANGGARAN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: .3))),
               Center(child: Text('No. ${nomorBap(b)} · Pondok ${L.pondokSantriDok(s)}', style: const TextStyle(fontSize: 12.5, color: Warna.redup))),
               const Divider(height: 24),
               BarisNilai('Santri', '${s['nama']} · ${s['kelas']}'),
               BarisNilai('Asrama', '${L.asrama(s['asrama'])?['nama'] ?? '—'}'),
               BarisNilai('Tanggal / tempat', '${L.fmtTgl('${b['tanggal']}')} · ${ada(b['tempat']) ? b['tempat'] : '—'}'),
-              BarisNilai('Pelanggaran', '${b['pelanggaranNama']} · ${b['tingkat']} · ${b['poin']} poin', nada: 'red'),
+              BarisNilai('Pelanggaran', [if (ada(b['pelanggaranNama']) || ada(b['pelanggaran'])) namaPelanggaran(b), if (ada(b['tingkat'])) '${b['tingkat']}', '${b['poin'] ?? 0} poin'].join(' · '), nada: 'red'),
               BarisNilai('Saksi', ada(b['saksi']) ? '${b['saksi']}' : '—'),
-              BarisNilai('Tindakan', '${namaTindakan(b['tindakan'] as Map?)}${ada(b['sanksi']) ? ' · ${b['sanksi']}' : ''}'),
+              BarisNilai('Tindakan', '${namaTindakan(b['tindakan'])}${ada(b['sanksi']) ? ' · ${b['sanksi']}' : ''}'),
               const SizedBox(height: 8),
               const Text('Kronologi', style: TextStyle(fontSize: 13.5, color: Warna.redup)),
               Text('${b['kronologi'] ?? ''}', style: const TextStyle(fontSize: 14.5, height: 1.5)),
@@ -346,9 +350,9 @@ class LayarBap extends StatelessWidget {
             ]),
             if (!wali) ...[
             Kartu(judul: 'Surat otomatis', kanan: Pil('${suratUntukBap(b).length} surat', nada: 'gold'), anak: [
-              for (final (k, n, t) in suratUntukBap(b)) BarisDaftar(judul: n, ket: '$t · No. ${nomorBap(b, k == 'bap' ? 'BAP' : k == 'pemberitahuan' ? 'PP' : k == 'sp' ? 'SP-${tindakanId((b['tindakan'] as Map?)?['jenis']).ke}' : k == 'skorsing' ? 'SKR' : 'PSO')}', ikon: Icons.description_outlined, key: Key('surat-$k'), ketuk: () => bukaCetak(context, n, Cetakan.surat(k, id, '${s['id']}'), sub: '${s['nama']}')),
+              for (final (k, n, t) in suratUntukBap(b)) BarisDaftar(judul: n, ket: '$t · No. ${nomorBap(b, k == 'bap' ? 'BAP' : k == 'pemberitahuan' ? 'PP' : k == 'sp' ? 'SP-${tindakanId(petaTindakan(b['tindakan'])?['jenis']).ke}' : k == 'skorsing' ? 'SKR' : 'PSO')}', ikon: Icons.description_outlined, key: Key('surat-$k'), ketuk: () => bukaCetak(context, n, Cetakan.surat(k, id, '${s['id']}'), sub: '${s['nama']}')),
             ]),
-            TombolUtama(teks: 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], pesanBap(s, b))),
+            if (ada(s['hpWali'])) TombolUtama(teks: 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], pesanBap(s, b))) else const Catatan(tanpaWa),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'bap', rec: b, label: 'Ubah / hapus BAP ini'),
             ],

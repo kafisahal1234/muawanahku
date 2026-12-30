@@ -151,17 +151,45 @@ class KartuHafalan extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = L.hafal(s), c = L.capaianJuz(s);
     return Kartu(judul: 'Hafalan', anak: [
-      Text('${h.selesai.length} juz${h.baris >= 15 ? ' ${h.baris ~/ 15} hal.' : ''}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Warna.hijau)),
-      Text(h.selesai.isEmpty ? 'Belum ada juz yang selesai' : 'Juz selesai: ${h.selesai.join(' · ')}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Flexible(flex: 0, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .5), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Total hafalan', style: TextStyle(fontSize: 13, color: Warna.redup, fontWeight: FontWeight.w600)),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '${h.selesai.length}', style: const TextStyle(fontSize: 34, height: 1.15, fontWeight: FontWeight.w800)),
+            TextSpan(text: ' juz${h.baris >= 15 ? ' ${h.baris ~/ 15} hal.' : ''}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          ]), style: const TextStyle(color: Warna.hijau)),
+        ]))),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(h.selesai.isEmpty ? 'Belum ada juz selesai' : 'Juz selesai', style: const TextStyle(fontSize: 13, color: Warna.redup, fontWeight: FontWeight.w600)),
+            if (h.selesai.isNotEmpty) Text(h.selesai.join(' · '), textAlign: TextAlign.right, style: const TextStyle(fontSize: 14.5, height: 1.35, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ]),
       const SizedBox(height: 12),
       Text(h.khatam ? 'Khatam 30 juz' : 'Sedang menghafal Juz ${h.aktif} · hal. ${max(1, (h.baris / 15).ceil())} dari ${juzHalaman(h.aktif)}', style: const TextStyle(fontSize: 13)),
       const SizedBox(height: 6),
       Batang(h.baris / h.total * 100),
       const SizedBox(height: 14),
-      BarisNilai('Hafalan baru semester ini', '${fmtAngka(c.juz, 2)} / ${fmtAngka(c.target)} juz'),
-      Batang(c.pct, nada: c.tercapai ? 'green' : 'gold'),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+        decoration: BoxDecoration(color: const Wl(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Wg(0xFFD3E3D9))),
+        child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 6, children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Hafalan baru semester ini', style: TextStyle(fontSize: 13, color: Warna.redup, fontWeight: FontWeight.w600)),
+            Text.rich(TextSpan(children: [
+              TextSpan(text: fmtAngka(c.juz, 2), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Warna.hijau)),
+              TextSpan(text: ' / ${fmtAngka(c.target)} juz', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            ])),
+          ]),
+          Pil(c.tercapai ? 'Target tercapai' : 'Kurang ${fmtAngka(c.kurang, 2)} juz', nada: c.tercapai ? 'green' : 'gold'),
+        ]),
+      ),
       const SizedBox(height: 8),
-      Wrap(spacing: 6, runSpacing: 6, children: [Pil(c.tercapai ? 'Target tercapai' : 'Kurang ${fmtAngka(c.kurang, 2)} juz', nada: c.tercapai ? 'green' : 'gold'), if (h.siapTasmi) Pil("Juz ${h.aktif} selesai · menunggu tasmi'", nada: 'gold')]),
+      Batang(c.pct, nada: c.tercapai ? 'green' : 'gold'),
+      if (h.siapTasmi) Padding(padding: const EdgeInsets.only(top: 8), child: Pil("Juz ${h.aktif} selesai · menunggu tasmi'", nada: 'gold')),
       if (h.khatam && L.setoranSantri(s['id']).any((r) => r['jenis'] == 'tasmi' && r['lulus'] == true)) ...[
         const SizedBox(height: 10),
         TombolUtama(teks: 'Cetak piagam khatam', ikon: Icons.workspace_premium_outlined, garis: true, ketuk: () async => layarPiagam?.call(context, '${s['id']}', null)),
@@ -186,11 +214,11 @@ class _LayarSantriState extends State<LayarSantri> {
   Widget build(BuildContext context) {
     final nilai = !L.peranSaya.every((r) => r == 'admin');
     return LayarData(
-      judul: 'Santri',
+      judul: Toko.i.sudahSiap('santriEdit') ? '${L.santri(widget.sid)?['nama'] ?? 'Santri'}' : 'Santri',
       bantuan: 'santri',
       sub: () {
         final s = L.santri(widget.sid);
-        return s == null ? '' : '${s['nama']} · Kelas ${s['kelas']}';
+        return s == null ? '' : 'Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'} · ${L.halaqah(s['halaqah'])?['nama'] ?? 'tanpa halaqah'}';
       },
       kol: kolSantri,
       bawah: () => DeretPilih<String>(diKepala: true, isi: [('hafalan', 'Hafalan'), ('hadir', 'Kehadiran'), if (nilai) ('nilai', 'Nilai'), ('catatan', 'Catatan')], nilai: tab, pilih: (v) => setState(() => tab = v)),
@@ -198,13 +226,6 @@ class _LayarSantriState extends State<LayarSantri> {
         final s = L.santri(widget.sid);
         if (s == null) return const [Keadaan('Santri tidak ditemukan.')];
         return [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${s['nama']}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-              Text('Kelas ${s['kelas']} · ${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'} · ${L.halaqah(s['halaqah'])?['nama'] ?? 'tanpa halaqah'}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
-            ]),
-          ),
           KontakWali(s),
           ...switch (tab) { 'hafalan' => _hafalan(s), 'hadir' => [_hadir(s)], 'nilai' => [_nilai(s)], _ => _catatan(s) },
         ];
@@ -239,10 +260,25 @@ class _LayarSantriState extends State<LayarSantri> {
     return Kartu(judul: 'Pantauan hafalan', kanan: r != null && boleh ? TextButton(onPressed: () => buka<void>(context, LayarRencana(santri: santriHafalan(s), rencana: r)), child: const Text('Ubah rencana')) : null, anak: [
       if (al.n >= 2) Perhatian('Alpa ${al.n} hari berturut-turut sejak ${L.fmtShort(al.dari!)}'),
       if (r != null) ...[const Text('Rencana pekan ini', style: TextStyle(fontWeight: FontWeight.w700)), IsiRencana(r)],
-      if (lama.isNotEmpty) BarisNilai('Paling lama tidak diulang', lama.map((x) => 'Juz ${x.juz} (${x.tgl == null ? 'belum tercatat' : lamaTeks(x.hari)})').join('\n')),
-      if (sl.isNotEmpty) BarisNilai('Kesalahan 30 hari terakhir', sl.map((x) => '${x.nama} ${x.n} kali').join(', ')),
+      if (lama.isNotEmpty) ...[
+        _sub('Paling lama tidak diulang'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final x in lama)
+            Container(
+              padding: const EdgeInsets.fromLTRB(11, 7, 11, 7),
+              decoration: BoxDecoration(color: x.hari >= 30 && x.tgl != null ? const Wl(0xFFFBEFD5) : const Wl(0xFFEDF1EF), borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Juz ${x.juz}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                Text(x.tgl == null ? 'belum tercatat' : lamaTeks(x.hari), style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+              ]),
+            ),
+        ]),
+      ],
+      if (sl.isNotEmpty) ...[_sub('Kesalahan 30 hari terakhir'), Text(sl.map((x) => '${x.nama} ${x.n} kali').join(', '), style: const TextStyle(fontSize: 14, height: 1.45, color: Warna.redup))],
     ]);
   }
+
+  Widget _sub(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)));
 
   Widget _simak(Dok s) {
     final l = [for (final x in L.all('simakRumah')) if (x['santri'] == s['id']) x]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
@@ -289,7 +325,7 @@ class _LayarSantriState extends State<LayarSantri> {
         if (!boleh) const Text('Catatan pelanggaran hanya bisa dibuka para Wadir dan wali asrama santri ini.', style: TextStyle(fontSize: 12.5, color: Warna.redup)),
         if (iz.isEmpty && bp.isEmpty) const Keadaan('Tidak ada izin atau catatan pelanggaran.', ikon: Icons.check),
         for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${i['alasan'] ?? ''}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
-        for (final b in bp) BarisDaftar(judul: '${b['pelanggaranNama']}', ket: '${L.fmtTgl('${b['tanggal']}')} · ${b['tingkat'] ?? ''}', ikon: Icons.assignment_outlined, kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
+        for (final b in bp) BarisDaftar(judul: namaPelanggaran(b), ket: '${L.fmtTgl('${b['tanggal']}')} · ${b['tingkat'] ?? ''}', ikon: Icons.assignment_outlined, kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
       ]),
     ];
   }
