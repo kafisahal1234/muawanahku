@@ -446,8 +446,17 @@ void main() {
       await gulirMut(const Key('mut-ubah'));
       await t.tap(find.byKey(const Key('mut-ubah')));
       await tunggu(t, find.byKey(const Key('mut-simpan')));
+      // satu butir benar-benar diubah: simpan tanpa perubahan memang tidak ditulis dan tidak dicatat di riwayat
+      t.widget<ListView>(find.byKey(const Key('mut-daftar'))).controller!.jumpTo(0);
+      await t.pump(const Duration(milliseconds: 300));
+      await gulirMut(const Key('adab-0'));
+      await t.tap(find.byKey(const Key('adab-0')));
+      await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.byKey(const Key('mut-simpan')));
       await tunggu(t, find.text("Mutaba'ah diperbarui"));
+      final koreksi = (await FirebaseFirestore.instance.collection('mk_mutabaah').doc(mut.id).get()).data()!;
+      expect((koreksi['adab'] as List).contains(0), isNot((mut['adab'] as List).contains(0)));
+      expect(koreksi['diubah'], isNotNull);
       ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
       await t.pump(const Duration(milliseconds: 500));
       await gulirMut(const Key('mut-hapus'));
