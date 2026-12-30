@@ -145,7 +145,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 ## 5. Keputusan yang berlaku (jangan diubah tanpa diminta)
 
 **Akun dan peran**
-- Aplikasi internal tanpa pendaftaran; akun santri dan wali dibuat pondok. Wali **tidak boleh** mengganti kata sandi sendiri. Rumus sandi awal tidak ditulis di layar mana pun. Masuk dengan akun Google hanya **pilihan** (`src/google_akun.js`); username dan kata sandi pondok selalu berlaku.
+- Aplikasi internal tanpa pendaftaran; akun santri dan wali dibuat pondok. Wali **tidak boleh** mengganti kata sandi sendiri. Rumus sandi awal tidak ditulis di layar mana pun. **Tidak ada tombol Google di layar masuk** (permintaan pemilik 31 Des 2026): akun pondok menautkan Google di menu Akun (`src/google_akun.js`), tamu di Pengaturan, keduanya pilihan; masuk selalu dengan username dan kata sandi pondok, atau Face ID dan sidik jari.
 - Peran: Admin, Yayasan, Mudir (umum atau satu pondok), Wadir Tahfidz, Kurikulum, dan Kesantrian, Wali Asrama (= musyrif), Guru Halaqah, Guru Mapel, Wali santri. Satu akun bisa banyak peran. **Admin hanya memegang admin dan administrasi** (Data Master, akun, Kalender, pengumuman, saran wali, infaq; permintaan pemilik 28 Des 2026), tanpa menu dan kewenangan Mudir atau Wadir; yang merangkap mendapat menu dari peran rangkapnya. Penanda tangan tetap pejabat aslinya. Wadir = Wakil Mudir.
 - Wali hanya melihat data anaknya, dengan bahasa orang tua, tanpa kronologi pelanggaran. Menghubungi ustadz lewat WhatsApp. Kinerja guru dan rincian BAP hanya pimpinan.
 - Tamu langsung ke Beranda tamu tanpa akun; tidak membaca database pondok, tidak memakai AI.

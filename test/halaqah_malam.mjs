@@ -16,6 +16,7 @@ S.data.santriEdit = JSON.parse(JSON.stringify(seed.santriEdit)); S.data.staffEdi
 S.data.kalender = { setelan: { mulaiPakai: "2026-11-16", ganjilMulai: "2026-07-13", ganjilMid: "2026-09-26", ganjilSelesai: "2026-12-19", genapMulai: "2027-01-04", genapMid: "2027-03-20", genapSelesai: "2027-06-19" } };
 
 let salah = 0; const cek = (apa, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); console.log(ok ? "ok   " : "SALAH", apa, JSON.stringify(a), ok ? "" : "harus " + JSON.stringify(b)); if (!ok) salah++; };
+const semuaIb = (await import("../src/data.js")).DATA?.ibadah || [];
 const s0 = L.santriList().find(s => L.pondokOfSantri(s) === "29"), p = "29", lama = [...Array(20).keys()], M = L.IB_MALAM, adab = [...Array(15).keys()];
 const isi = l => { S.data.mutabaah = Object.fromEntries(l.map(([t, o]) => [L.mutKey(s0.id, t), { santri: s0.id, tanggal: t, adab, ...o }])); segarkanTampilan(); };
 const nilai = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadah, butir = t => L.mutPerButir(s0.id, { dari: t, sampai: t }).ibadah[M], nama = l => l.map(([n]) => n);
@@ -32,4 +33,10 @@ const kunci = L.halaqahKey(s0.halaqah, sen, "Malam"), absen = st => { S.data.abs
 cek("otomatis dari absen: hadir, alpa", [absen("H"), absen("A")], [true, false]); S.data.absenHalaqah = {}; segarkanTampilan(); cek("belum diabsen", L.mutAuto(s0, sen)[M], null);
 S.data.kalender = { ...S.data.kalender, l1: { jenis: "atur", nama: "Uji", mulai: sen, selesai: sen, halaqah: ["Malam"], hari: [], jam: [] } }; segarkanTampilan();
 cek("sesi Malam libur: tidak tampil dan tidak dihitung", [nama(L.ibadahHari(sen, p)).includes("Halaqah Malam"), nilai(sen)], [false, 100]);
+// libur di Kalender: Mutaba'ah tidak boleh menghitung halaqah yang libur sebagai kosong
+const HAL = /^Halaqah /, tanpaHal = [...lama, M].filter(i => !HAL.test(semuaIb[i]));
+const liburkan = (o, pd = p) => { S.data.kalender = { setelan: S.data.kalender.setelan, l1: { nama: "Uji", mulai: sen, selesai: sen, ...o } }; segarkanTampilan(); return nama(L.ibadahHari(sen, pd)).filter(n => HAL.test(n)); };
+isi([[sen, { ibadah: tanpaHal, butir: 21 }]]);
+cek("tanpa libur, tidak ikut halaqah: nilai turun", [liburkan({ jenis: "atur", halaqah: [], hari: [], jam: [], pondok: "21" }).length, nilai(sen) < 100], [3, true]);
+cek("semua halaqah libur: butirnya hilang, nilai tetap 100", [liburkan({ jenis: "atur", halaqah: ["Shubuh", "Dhuha", "Malam"], hari: [], jam: [] }), nilai(sen)], [[], 100]);
 console.log("SALAH", salah);
