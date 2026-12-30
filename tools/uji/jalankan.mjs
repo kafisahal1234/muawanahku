@@ -50,8 +50,14 @@ const jalan = u => new Promise(res => {
 const daftar = UJI[process.argv[2]]; if (!daftar) { console.error("Pakai: node tools/uji/jalankan.mjs hitungan|layar"); process.exit(2); }
 const srv = daftar.some(u => u.server) ? spawn("python3", ["-m", "http.server", "8765", "-d", "dist"], { stdio: "ignore" }) : null;
 if (srv) await new Promise(r => setTimeout(r, 1200));
+// Paling banyak 8 peramban sekaligus: lebih dari itu mesin uji kewalahan dan uji yang benar ikut gagal karena menunggu.
+let jatah = 8; const antre = [];
+const masuk = () => jatah > 0 ? (jatah--, Promise.resolve()) : new Promise(r => antre.push(r));
+const keluar = () => { const r = antre.shift(); if (r) r(); else jatah++; };
 const hasil = await Promise.all(daftar.map(async u => {
+  await masuk();
   let h; for (let i = 0; i <= (u.ulang || 0); i++) { h = await jalan(u); if (h.ok) break; }
+  keluar();
   console.log(`${h.ok ? "LULUS" : "GAGAL"} · ${u.nama}${h.ok ? "" : ` (kode ${h.kode})\n${h.out.slice(-4000)}`}`); return h.ok;
 }));
 if (srv) srv.kill();
