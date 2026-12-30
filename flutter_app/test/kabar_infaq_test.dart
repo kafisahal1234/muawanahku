@@ -39,7 +39,7 @@ void main() {
     }
   }
 
-  testWidgets('tiga terbaru dalam 7 hari tampil bersamaan, terpisah, hilang sesudah 5 detik, sekali tiap aplikasi dibuka', (t) async {
+  testWidgets('tiga terbaru dalam 7 hari tampil bersamaan, terpisah, hilang sesudah 7 detik, sekali tiap aplikasi dibuka', (t) async {
     await layar(t);
     for (final i in [5, 4, 3]) {
       expect(find.text('Contoh $i'), findsOneWidget);
@@ -49,9 +49,10 @@ void main() {
     expect(find.text(' infaq '), findsNWidgets(3));
     double y(int i) => t.getCenter(find.text('Contoh $i')).dy;
     expect(y(5) < y(4) && y(4) < y(3), isTrue); // yang paling baru di atas
-    expect(y(4) - y(5), greaterThan(26)); // ada jarak di antara kapsul
+    final kotak = find.descendant(of: kartu, matching: find.byType(ClipRRect));
+    expect(t.getRect(kotak.at(1)).top - t.getRect(kotak.at(0)).bottom, closeTo(5, .5)); // terpisah, ada jaraknya
     expect(t.getBottomLeft(kartu).dy, 640 - 90 - 6); // tepat di atas menu bawah
-    await lewat(t, 4000);
+    await lewat(t, 6000);
     expect(kartu, findsOneWidget);
     await lewat(t, 800);
     expect(kartu, findsNothing);
@@ -61,7 +62,7 @@ void main() {
     KabarInfaq.sudah = false; // aplikasi dibuka lagi
     await layar(t);
     expect(find.text('Contoh 5'), findsOneWidget);
-    await lewat(t, 6000);
+    await lewat(t, 8000);
   });
 
   testWidgets('tidak ada infaq dalam 7 hari: tidak ada kapsul', (t) async {

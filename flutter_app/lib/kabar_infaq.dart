@@ -1,7 +1,7 @@
 // Pemberitahuan infaq yang masuk: tiga kapsul kecil terpisah di atas menu bawah, langsung terlihat tanpa menggulir (Kafi 30 Des 2026).
-// 3 infaq terbaru dalam 7 hari terakhir, tampil bersamaan 5 detik lalu mengecil dan memudar, tanpa tombol X. Melayang di atas isi
+// 3 infaq terbaru dalam 7 hari terakhir, tampil bersamaan 7 detik lalu mengecil dan memudar, tanpa tombol X. Melayang di atas isi
 // layar, jadi tidak ada yang bergeser. Kapsulnya kaca buram; buramnya dibuat sekali untuk ketiganya (BackdropGroup) dan hanya
-// seluas kapsul selama 5 detik, supaya tetap ringan di HP RAM kecil.
+// seluas kapsul selama 7 detik, supaya tetap ringan di HP RAM kecil.
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -17,7 +17,7 @@ class KabarInfaq extends StatefulWidget {
 
   static bool sudah = false; // sudah tampil sejak aplikasi dibuka
   static const umur = Duration(days: 7);
-  static const tunggu = Duration(milliseconds: 900), lama = Duration(seconds: 5);
+  static const tunggu = Duration(milliseconds: 900), lama = Duration(seconds: 7);
 
   @override
   State<KabarInfaq> createState() => _KabarInfaqState();
@@ -115,7 +115,7 @@ class _KabarInfaqState extends State<KabarInfaq> with SingleTickerProviderStateM
                       key: const Key('kabar-infaq'),
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: BackdropGroup(
-                        child: Column(mainAxisSize: MainAxisSize.min, spacing: 4, children: [for (final d in x) FittedBox(fit: BoxFit.scaleDown, child: _Kapsul(d, _gerak))]),
+                        child: Column(mainAxisSize: MainAxisSize.min, spacing: 5, children: [for (final d in x) FittedBox(fit: BoxFit.scaleDown, child: _Kapsul(d, _gerak))]),
                       ),
                     ),
                   ),
@@ -134,7 +134,7 @@ class _Kapsul extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final jumlah = rupiah(x['jml'] as num);
-    const huruf = TextStyle(fontSize: 11.5, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white), emas = Color(0xFFFFD479);
+    const huruf = TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600, color: Colors.white), emas = Color(0xFFFFD479);
     final sudut = BorderRadius.circular(99);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
@@ -152,8 +152,8 @@ class _Kapsul extends StatelessWidget {
             child: FadeTransition(
               opacity: gerak,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 24),
-                padding: const EdgeInsets.fromLTRB(3, 2, 10, 2),
+                constraints: const BoxConstraints(minHeight: 28),
+                padding: const EdgeInsets.fromLTRB(4, 3, 12, 3),
                 decoration: BoxDecoration(
                   // cukup gelap supaya tulisannya terbaca di atas latar putih sekalipun
                   color: Color(Tema.gelap ? 0xA30E2E26 : 0xC70B2C23),
@@ -162,12 +162,12 @@ class _Kapsul extends StatelessWidget {
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(
-                    width: 17,
-                    height: 17,
+                    width: 20,
+                    height: 20,
                     decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF176B58)),
-                    child: const Icon(Icons.favorite_rounded, size: 10, color: emas),
+                    child: const Icon(Icons.favorite_rounded, size: 12, color: emas),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 7),
                   ConstrainedBox(constraints: const BoxConstraints(maxWidth: 170), child: Text('${x['nama']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: huruf)),
                   Text(' infaq ', style: huruf.copyWith(fontWeight: FontWeight.w500, color: const Color(0xFFDCE9E3))),
                   Text(jumlah, style: huruf.copyWith(fontWeight: FontWeight.w700, color: emas, fontFeatures: const [FontFeature.tabularFigures()])),
