@@ -103,7 +103,8 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 | Cari: pengumuman | daftar pengumuman | sudah betul |
 | Tindak lanjut | hanya santri; ustadz tidak punya tautan | sudah betul |
 | Masuk dengan Google | belum menyala | menyala 31 Des 2026, belum dicoba di HP sungguhan |
-| Notifikasi saat aplikasi tertutup | belum menyala | aplikasinya siap; pengirimnya diperbarui lewat PR ke `main` |
+| Notifikasi saat aplikasi tertutup | belum menyala | pengirimnya terpasang di server 31 Des 2026 05.04 (PR #313; mengembalikan: revert commit `bcd05dcb` di `main`), belum dicoba di HP sungguhan |
+| Tamu: Masuk dengan Google, kemajuan tersimpan, hapus data saya | hanya nama di HP ini | sudah betul (`lib/tamu_simpan.dart`; dokumen `mk_tamuSimpan` sama dengan web, bentuk simpanan diubah di `bentukWeb`/`bentukHp`), belum dicoba di HP sungguhan |
 | Asisten AI dan AI di Tanya Kitab | tidak ada | dilewati dulu (keputusan Kafi) |
 | Pantauan Aplikasi (Admin) | hanya pengguna aktif, tanpa galat, biaya, dan menu terbanyak | sudah betul (`lib/layar_pemakaian.dart`) |
 | Pemakaian Akun (Admin): HP yang masuk, keluarkan HP, sandi awal | tidak ada | sudah betul |
