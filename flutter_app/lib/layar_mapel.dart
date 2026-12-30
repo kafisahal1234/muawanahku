@@ -18,6 +18,7 @@ import 'lembar_absen.dart';
 import 'mutabaah.dart';
 import 'tema.dart';
 import 'waktu.dart';
+import 'layar_antrean.dart';
 
 String _tglTeks(String t) => tglRingkas(DateTime.parse('${t}T00:00:00Z'));
 String _jamNama(Object? id) => jamBawaan[id]?.$1 ?? 'di luar jadwal';
@@ -170,6 +171,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           Kepala(bantuan: 'mapel', judul: 'Mapel ${mapelBawaan[widget.mapel] ?? widget.mapel}', sub: '${Data.aktif!.nama}${m == null ? '' : ' · Kelas ${m!.kelas.join(', ')}'}'),
+          const BarStatus(['santriEdit', 'absenKelas', 'jadwal', 'kalender', 'izin', 'silabus']),
           Expanded(child: badan(_isi)),
         ]),
       );
@@ -191,6 +193,7 @@ class _LayarPilihKelasState extends State<LayarPilihKelas> with _Muat {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           Kepala(bantuan: 'absenKelasPilih', judul: 'Pilih kelas', sub: 'Absen kelas ${mapelBawaan[widget.mapel] ?? widget.mapel}'),
+          const BarStatus(['santriEdit', 'absenKelas', 'jadwal', 'kalender', 'izin', 'silabus']),
           Expanded(
             child: badan((m) => [
                   Kartu(anak: [
@@ -244,17 +247,19 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
     setState(() => menyimpan = true);
     final ubah = koreksi;
     try {
-      final baru = await DataMapel.simpanAbsen(widget.jid, widget.kelas, widget.mapel, widget.tanggal, Map.of(status),
-          koreksi: ubah, ket: 'Absen kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
+      final masuk = Antrean.masuk;
+      await DataMapel.simpanAbsen(widget.jid, widget.kelas, widget.mapel, widget.tanggal, Map.of(status),
+          lama: ubah ? ada : null, ket: 'Absen kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
       HapticFeedback.mediumImpact();
       koreksi = false;
       await muat();
       if (mounted) {
-        pesan(context, !baru ? 'Sudah diisi lebih dulu. Isian Anda tidak disimpan.' : (ubah ? 'Absen kelas diperbarui' : 'Absen kelas tersimpan. Jurnal bisa diisi di menu Jurnal Mengajar.'));
+        pesan(context, kabarSimpan(ubah ? 'Absen kelas diperbarui' : 'Absen kelas tersimpan, jurnal bisa diisi di menu Jurnal Mengajar', masuk));
       }
     } catch (e) {
       debugPrint('absen kelas: $e');
-      if (mounted) pesan(context, 'Belum tersimpan. Periksa internet lalu coba lagi.');
+      if (e is IsianBentrok) await muat();
+      if (mounted) pesan(context, kabarGagal(e));
     }
     if (mounted) setState(() => menyimpan = false);
   }
@@ -332,6 +337,7 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
     return Scaffold(
       body: Column(children: [
         Kepala(bantuan: 'absenKelas', judul: '${koreksi ? 'Koreksi ' : ''}Absen Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
+        const BarStatus(['santriEdit', 'absenKelas', 'jadwal', 'kalender', 'izin', 'silabus']),
         Expanded(child: badan(_isi)),
       ]),
       bottomNavigationBar: !bisa
@@ -406,6 +412,7 @@ class _LayarJurnalPilihState extends State<LayarJurnalPilih> with _Muat {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           Kepala(bantuan: 'jurnalPilih', judul: 'Jurnal Mengajar', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · 14 hari terakhir'),
+          const BarStatus(['santriEdit', 'absenKelas', 'jadwal', 'kalender', 'izin', 'silabus']),
           Expanded(child: badan(_isi)),
         ]),
       );
@@ -461,6 +468,7 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
     final capaiPer = {for (final x in dipilih) x: per[x]!}, gabung = susunMateri(b, dipilih, materi.text);
     if (gabung.isEmpty) return pesan(context, b.isEmpty ? 'Materi wajib diisi' : 'Pilih materi dari silabus atau tulis materinya');
     setState(() => menyimpan = true);
+    final masuk = Antrean.masuk;
     try {
       await DataMapel.simpanJurnal(widget.jid, widget.kelas, widget.tanggal, {
         'materi': gabung,
@@ -471,15 +479,15 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
         'capai': ringkasCapai(capaiPer),
         'metode': metode.text.trim(),
         'catatanKelas': catatan.text.trim(),
-      }, ket: 'Jurnal kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
+      }, cur: ada!, ket: 'Jurnal kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
       HapticFeedback.mediumImpact();
       if (!mounted) return;
-      pesan(context, 'Jurnal tersimpan');
+      pesan(context, kabarSimpan('Jurnal tersimpan', masuk));
       Navigator.of(context).pop();
     } catch (e) {
       debugPrint('jurnal: $e');
       if (mounted) {
-        pesan(context, 'Belum tersimpan. Periksa internet lalu coba lagi.');
+        pesan(context, kabarGagal(e));
         setState(() => menyimpan = false);
       }
     }
@@ -542,6 +550,7 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           Kepala(bantuan: 'jurnalKelas', judul: 'Jurnal Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
+          const BarStatus(['santriEdit', 'absenKelas', 'jadwal', 'kalender', 'izin', 'silabus']),
           Expanded(child: badan(_isi, kunci: const Key('jurnal-daftar'))),
         ]),
       );

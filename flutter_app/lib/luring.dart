@@ -151,7 +151,43 @@ abstract final class Luring {
     return {if (b?.isi[id] case final d?) id: d};
   }
 
+  /// Koleksi yang tidak boleh ada di HP (sakit, BAP): tanpa internet bagian itu kosong, sisa layarnya tetap tampil.
+  static Future<Map<String, Dok>> atauKosong(String kol, Future<Map<String, Dok>> Function() f) async {
+    if (Simpanan.boleh(kol)) return f();
+    if (Sambungan.putus.value && Simpanan.terbuka) return {};
+    try {
+      return await f();
+    } catch (e) {
+      if (!gangguan(e) || !Simpanan.terbuka) rethrow;
+      Sambungan.gagal();
+      return {};
+    }
+  }
+
   // ---------- mengirim ----------
+  /// Simpan satu catatan lewat antrean. Selesai = tersimpan di server atau aman di antrean ([Antrean.masuk] bertambah).
+  static Future<void> isian(String col, String id, {Dok? dasar, required Map<String, dynamic> data, required String judul, Map<String, dynamic>? log}) async {
+    Map<String, dynamic>? polos(Dok? d) => d == null ? null : (Toko._polos(d) as Map).cast<String, dynamic>();
+    final r = await Antrean.ubah(col, id, dasar: polos(dasar), data: polos(data)!, judul: judul, ikut: [if (log != null) {'col': 'log', 'id': idBaru('l'), 'data': log}]);
+    if (r != HasilKirim.bentrok && r != HasilKirim.ditolak) return;
+    final x = Antrean.isi.where((x) => x.col == col && x.id == id).firstOrNull;
+    // ikut membawa perubahan lama yang belum terkirim: jangan dibuang, ustadz memilihnya di daftar
+    if (x != null && x.pernah.isNotEmpty) throw IsianBentrok('${x.pesan} Isian Anda ada di daftar "Perlu dicek".');
+    Antrean.buangNomor(id); // orangnya langsung diberi tahu
+    throw IsianBentrok('${x?.pesan ?? ''} Isian Anda tidak disimpan.');
+  }
+
+  /// Ubahan menjadi peta bersarang untuk digabung ke dokumen.
+  static Map<String, dynamic> tambalan(List<Ubahan> l) => Simpan._bersih(terapkan(null, [for (final u in l) Ubahan(u.jalur, null, u.hapus ? Simpan.hapusKolom : u.ke)]));
+
+  static String alasanBentrok(bool baru, List<Ubahan> l) {
+    if (baru) return 'Sudah diisi lebih dulu oleh ustadz lain atau lewat web.';
+    String isi(Object? v) => v == null || v == '' ? 'kosong' : v is num || v is String && v.length < 40 ? '$v' : 'isi lain';
+    String nama(List<String> j) => [for (final k in j) if (L.santri(k)?['nama'] case final n?) '$n'].firstOrNull ?? '';
+    final contoh = [for (final u in l.take(3)) '${nama(u.jalur).isEmpty ? '' : '${nama(u.jalur)}: '}di server ${isi(u.dari)}, isian Anda ${isi(u.ke)}'];
+    return 'Sudah diubah orang lain. ${contoh.join('; ')}${l.length > 3 ? '; dan ${l.length - 3} bagian lain' : ''}.';
+  }
+
   static Future<Map<String, Dok>> _setoranServer(String sid) async =>
       {for (final e in (await Data._koleksi(Data._db.collection('mk_setoran').where('santri', isEqualTo: sid))).entries) e.key: {...e.value, 'id': e.key}};
 
@@ -166,8 +202,22 @@ abstract final class Luring {
         final kini = urutWaktu(r[0].values), alasan = alasanTolak(x.data, hafalan(r[1][sid] ?? x.awal, kini), kini);
         if (alasan != null) return alasan;
       }
-      return await Data._tunggu(Data._db.runTransaction<String?>((t) async {
+      Dok? jadi;
+      final alasan = await Data._tunggu(Data._db.runTransaction<String?>((t) async {
         final ada = (await t.get(ref)).data();
+        if (x.jenis == 'ubah') {
+          final server = ada == null ? null : (Toko._polos(ada) as Map).cast<String, dynamic>();
+          if (server == null && x.awal != null) return 'Data ini sudah dihapus dari server.';
+          final g = gabungTiga(x.awal, x.data, server, pernah: x.pernah, paksa: x.paksa);
+          if (g.bentrok.isNotEmpty) return alasanBentrok(x.awal == null, g.bentrok);
+          jadi = terapkan(server, g.tulis);
+          if (g.tulis.isEmpty) return null;
+          t.set(ref, tambalan(g.tulis), SetOptions(merge: true));
+          for (final i in x.ikut) {
+            t.set(Data._db.collection('mk_${i['col']}').doc('${i['id']}'), (i['data'] as Map).cast<String, dynamic>());
+          }
+          return null;
+        }
         if (ada != null) {
           final p = putusAbsen(ada, x.data);
           if (x.jenis != 'absen' || p == PutusAbsen.sama) return null;
@@ -181,6 +231,8 @@ abstract final class Luring {
         }
         return null;
       }, timeout: const Duration(seconds: 14)));
+      if (alasan == null && jadi != null) Toko.i._terapkan(x.col, x.id, jadi);
+      return alasan;
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') throw KirimanDitolak('Akun ini belum diizinkan menyimpan data tersebut. Hubungi Admin pondok.');
       if (!gangguan(e)) throw KirimanDitolak('Server belum bisa menerima isian ini. Ketuk Coba kirim lagi nanti.');

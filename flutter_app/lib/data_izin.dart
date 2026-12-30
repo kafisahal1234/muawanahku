@@ -6,14 +6,16 @@ class DataIzin {
 
   /// Izin milik saya, terbaru dulu.
   static Future<List<Dok>> punyaSaya() async {
-    final d = await Data._koleksi(_izin.where('guru', isEqualTo: Data.aktif!.id));
-    return [for (final e in d.entries) {...e.value, 'id': e.key}]..sort((a, b) => ((b['ts'] as num?) ?? 0).compareTo((a['ts'] as num?) ?? 0));
+    final saya = Data.aktif!.id;
+    final d = Antrean.tempel('izinGuru', await Luring.ambil('izinGuru@saya', () => Data._koleksi(_izin.where('guru', isEqualTo: saya))), (d) => d['guru'] == saya);
+    // tanpa internet jenis dan alasannya tidak diketahui (tidak disimpan di HP)
+    return [for (final e in d.entries) {'jenis': 'Izin', ...e.value, 'id': e.key}]..sort((a, b) => ((b['ts'] as num?) ?? 0).compareTo((a['ts'] as num?) ?? 0));
   }
 
   /// Ustadz yang bisa menggantikan pada [tgl]: id → nama. [terpilih] tetap tampil.
   static Future<Map<String, String>> pengganti(String tgl, String terpilih) async {
-    final izin = {for (final d in (await Data._koleksi(_izin.where('tanggal', isEqualTo: tgl))).values) '${d['guru']}'};
-    final staf = await Data._koleksi(Data._db.collection('mk_staffEdit'));
+    final izin = {for (final d in (await Luring.ambil('izinGuru@$tgl', () => Data._koleksi(_izin.where('tanggal', isEqualTo: tgl)))).values) '${d['guru']}'};
+    final staf = await Data._isi('staffEdit');
     final l = [
       for (final e in staf.entries)
         if (e.key != Data.aktif!.id &&
@@ -36,13 +38,13 @@ class DataIzin {
     };
     final isi = <String, dynamic>{'tanggal': tanggal, 'jenis': jenis, 'alasan': alasan};
     if (lama == null) {
-      await Data.tulis((t) => t.set(_izin.doc(idBaruIzin), {'guru': Data.aktif!.id, ...isi, ...ganti, 'ts': kini}));
-      return;
+      return Luring.isian('izinGuru', idBaruIzin, judul: ket, data: {'guru': Data.aktif!.id, ...isi, ...ganti, 'ts': kini});
     }
+    if (Simpanan.umur(const ['izinGuru']) != null) throw const BelumTersambung();
     final asal = salinanHapus(lama);
     final baru = <String, dynamic>{...asal, ...isi, ...ganti, 'diubah': {'oleh': Data.aktif!.id, 'ts': kini}};
-    final rl = Data._db.collection('mk_log').doc(idBaru('l')), log = _catatan('ubah', '${lama['id']}', ket, '${lama['guru']}', beda: bedaSetoran(asal, baru));
-    await Data.tulis((t) => t..set(_izin.doc('${lama['id']}'), baru)..set(rl, log));
+    final log = _catatan('ubah', '${lama['id']}', ket, '${lama['guru']}', beda: bedaSetoran(asal, baru));
+    await Luring.isian('izinGuru', '${lama['id']}', dasar: asal, data: baru, judul: ket, log: log);
   }
 
   static Future<void> hapus(Dok lama, String ket) async {

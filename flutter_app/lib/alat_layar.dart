@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'bagian.dart';
 import 'layar_antrean.dart';
+import 'sambungan.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'material.dart';
@@ -11,7 +12,8 @@ import 'tema.dart';
 
 /// Layar yang membaca koleksi [kol] lalu mengikuti perubahannya. [isi] dipanggil lagi setiap data berubah.
 class LayarData extends StatefulWidget {
-  const LayarData({super.key, required this.judul, required this.kol, required this.isi, this.sub, this.bantuan, this.bawah, this.aksi, this.kanan, this.kunciIsi});
+  const LayarData({super.key, required this.judul, required this.kol, required this.isi, this.sub, this.bantuan, this.bawah, this.aksi, this.kanan, this.kunciIsi, this.bolehTiada = const {}});
+  final Set<String> bolehTiada; // koleksi yang tidak ada tanpa internet; layarnya tetap dibuka
   final String judul;
   final String Function()? sub;
   final String? bantuan;
@@ -33,7 +35,7 @@ class _LayarDataState extends State<LayarData> {
   Future<void> muat() async {
     if (galat.isNotEmpty) setState(() => galat = '');
     try {
-      await Toko.i.siapkan(widget.kol);
+      await Toko.i.siapkan(widget.kol, bolehTiada: widget.bolehTiada);
       siap = true;
     } catch (e) {
       debugPrint('${widget.judul}: $e');
@@ -46,6 +48,18 @@ class _LayarDataState extends State<LayarData> {
   void initState() {
     super.initState();
     muat();
+    Sambungan.pulih.addListener(_pulih);
+  }
+
+  @override
+  void dispose() {
+    Sambungan.pulih.removeListener(_pulih);
+    super.dispose();
+  }
+
+  /// Tersambung lagi: yang tadi gagal atau tidak tersedia dimuat.
+  void _pulih() {
+    if (mounted && (galat.isNotEmpty || widget.bolehTiada.any(Toko.i.tiada))) muat();
   }
 
   Future<void> _tarik() async {
@@ -144,13 +158,14 @@ class _TombolUtamaState extends State<TombolUtama> {
 
 /// Jalankan penyimpanan; gagal = pesan jelas dan layar tetap terbuka (isian tidak hilang).
 Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? berhasil]) async {
+  final masuk = Antrean.masuk;
   try {
     await f();
-    if (context.mounted && berhasil != null) pesan(context, berhasil);
+    if (context.mounted && berhasil != null) pesan(context, kabarSimpan(berhasil, masuk));
     return true;
   } catch (e) {
     debugPrint('simpan: $e');
-    if (context.mounted) pesan(context, e is BelumTersambung ? 'Data di layar ini belum yang terbaru, jadi belum bisa disimpan. Tunggu tersambung ke internet, lalu coba lagi.' : '$e'.contains('permission-denied') ? 'Akun ini tidak berhak menyimpan data tersebut.' : 'Belum tersimpan. Periksa internet lalu coba lagi.');
+    if (context.mounted) pesan(context, kabarGagal(e));
     return false;
   }
 }
