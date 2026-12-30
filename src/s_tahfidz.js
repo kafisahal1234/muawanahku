@@ -7,7 +7,6 @@ import { logUbah, KoreksiSheet } from "./s_koreksi.js";
 import { AbsenSelesai } from "./common.js";
 import { me, StatusPill } from "./common.js";
 import { PilihPengganti } from "./pengganti.js";
-import { RencanaSantri } from "./pantau_hafalan.js";
 
 // v8.97 jenis kesalahan (opsional) — muncul setelah jumlah kesalahan diisi
 export function PilihSalah({ n, value, onChange }) {
@@ -178,7 +177,7 @@ export function Ziyadah({ sid, edit, tgl: t0 }) {
   };
   return html`<${SubHeader} title=${ed ? "Koreksi Ziyadah" : susul ? "Ziyadah Susulan" : "Input Ziyadah"} sub=${ed ? `Setoran ${L.fmtTgl(ed.tanggal)} · ${ed.sesi || ""}` : susul ? `${me().pendek} · untuk ${L.fmtTgl(tgl)}` : `${me().pendek} · ${L.sesiNow()} · ${L.fmtTgl(L.today())}`}>
       ${pilih.length > 1 ? html`<${Seg} diam items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
-    <div class="wrap"><${SantriHead} s=${s} h=${h} /><${RencanaSantri} s=${s} />
+    <div class="wrap"><${SantriHead} s=${s} h=${h} />
     ${k.kunci ? html`<div class="lockbox"><${Icon} n=${k.sudah ? "check" : "lock"} s=${20} />${k.alasan}</div>
         ${h.siapTasmi ? html`<${Btn} kind="gold" icon="mic" onClick=${() => nav.replace("tasmi", { sid })}>Buka Tasmi' Juz ${h.aktif}</${Btn}>` : null}
         ${!h.siapTasmi && !k.sudah ? html`<${Btn} kind="gold" icon="layers" onClick=${() => nav.replace("manzilList")}>Buka Manzil</${Btn}>` : null}` : html`

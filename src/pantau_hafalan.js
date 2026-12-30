@@ -67,11 +67,6 @@ function IsiRencana({ s, r }) {
   return html`<div class="ph-ren"><div class="ph-ren-a"><span>Ziyadah</span><b>${barisTeks(r.dapat)} <small>dari ${barisTeks(r.baris)}</small></b></div><${Bar} v=${r.pct} tone=${r.pct >= 100 ? "green" : "gold"} />
     ${r.murojaah.length ? html`<div class="ph-ren-m"><span>Murojaah</span>${r.murojaah.map(j => html`<em class=${r.sudah.has(j) ? "ok" : ""}>${r.sudah.has(j) ? html`<${Icon} n="check" s=${13} w=${3} />` : null}Juz ${j}</em>`)}</div>` : null}</div>`;
 }
-// Dipasang di layar isian Ziyadah
-export function RencanaSantri({ s }) {
-  const r = me() ? rencanaPekan(s) : null; if (!r || !r.hari) return null;
-  return html`<${Card} cls="ph-kartu" title="Rencana pekan ini" right=${bolehRencana(s) ? html`<button type="button" class="link" onClick=${() => nav.go("rencanaIsi", { sid: s.id })}>Ubah</button>` : null}><${IsiRencana} s=${s} r=${r} /></${Card}>`;
-}
 // Dipasang di rincian santri (hanya ustadz)
 export function KartuPantau({ s }) {
   if (!me() || !hafidz(s)) return null;
