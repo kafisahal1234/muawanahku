@@ -1236,7 +1236,7 @@ html[data-tema=gelap] .tile-wrap.dipilih .tile-cek{background:#2E9E68;border-col
 .sb{margin:18px 0 6px}
 .sb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 10px}
 .sb-h b{font-size:16.5px;font-weight:800;color:#13261C}.sb-h small{font-size:12.5px;color:#6A8175}
-.sb-track{display:flex;gap:14px;overflow-x:auto;padding:2px 4px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.sb-track{display:flex;gap:14px;overflow-x:auto;padding:2px 4px 6px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .sb-track::-webkit-scrollbar{display:none}
 .sb-it{flex:0 0 auto;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;scroll-snap-align:start;font:inherit;color:inherit}
 .sb-it small{max-width:72px;font-size:11.5px;font-weight:600;color:#2A3F33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3324,7 +3324,7 @@ html[data-tema=gelap] .app>.scr.gk-seret{box-shadow:-14px 0 28px -6px rgba(0,0,0
 .sheet:before{width:40px;height:5px;border-radius:3px;margin:9px auto 0;background:#C2CFC7}
 html[data-tema=gelap] .sheet:before{background:#3E5148}
 
-/* v6.29 Transisi layar seperti iPhone (transisi.js, geser_kembali.js) */
+/* v6.29 Transisi layar seperti iPhone (transisi.js) */
 .gk-lapis{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;background:var(--bg,#F1F6F3);scrollbar-width:none;pointer-events:none;will-change:transform;contain:strict}
 .gk-lapis::-webkit-scrollbar{display:none}
 .gk-lapis>.app{margin:0 auto;min-height:100%;box-shadow:none}
@@ -6738,7 +6738,7 @@ html[data-tema=gelap] .tm{--tm-garis:#26352C;--tm-redup:#A3B8AC;--tm-kartu:#1621
 .tm-j button{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 2px;border:0;background:none;color:var(--g-teks,#0B5D3B);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .tm-b{margin:6px 0 24px}
 .tm .hi{margin-bottom:22px}
-.tm-rak{display:flex;align-items:flex-start;gap:12px;margin:0 -12px;padding:2px 12px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 12px;scrollbar-width:none}
+.tm-rak{display:flex;align-items:flex-start;gap:12px;margin:0 -12px;padding:2px 12px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;scrollbar-width:none}
 .tm-rak::-webkit-scrollbar{display:none}
 .tm-kb{flex:none;display:block;width:148px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
 .tm-kb-p{display:block;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#0F5A3C}.tm-kb-p img,.tm-kb-p svg{display:block;width:100%;height:100%;object-fit:cover}
@@ -9087,11 +9087,9 @@ html[data-tema=gelap] .bb-ab-n .s-H{color:#7FD3A6}html[data-tema=gelap] .bb-ab-n
 .bb-isi .hi-tab button{font-size:14px;min-height:44px}
 .bb-isi .hi-tab button.on{color:var(--bb-hijau);border-bottom-color:var(--bb-hijau)}
 .bb-isi .hi-b.utama,.bb-isi .hi-rak .hi-b{background:var(--bb-muda);border-color:transparent;color:var(--bb-hijau)}
-.hi-rak{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.hi-rak::-webkit-scrollbar{display:none}
-.hi-rak .hi-isi{box-sizing:border-box;flex:0 0 calc(100% - 32px);margin:0 16px;padding:14px 16px;border:1px solid var(--bb-garis);border-radius:20px;background:var(--bb-latar);scroll-snap-align:center;scroll-snap-stop:always}
-.hi-rak .hi-aksi{margin-top:0;padding-top:14px}
-.hi-rak .hi-tr{font-size:14px;line-height:1.55}
+.hi-geser .hi-rak .hi-isi{flex:0 0 calc(100% - 32px);margin:0 16px;padding:14px 16px;border:1px solid var(--bb-garis);border-radius:20px;background:var(--bb-latar)}
+.hi-geser .hi-rak .hi-aksi{margin-top:0;padding-top:14px}
+.hi-geser .hi-rak .hi-tr{font-size:14px;line-height:1.55}
 .bb-isi .kz-kartu{border-color:var(--bb-garis);background:var(--bb-dasar);box-shadow:none;padding:12px}
 .bb-isi .kz-kartu-ic{width:44px;height:44px}
 .bb-isi .lap-kartu.lap-v2{gap:12px;padding:12px;border-radius:18px;background:var(--bb-dok);box-shadow:none}
@@ -9508,9 +9506,9 @@ html[data-tema=gelap] .kt-list>.gbg+.gbg{border-color:#22352B}
 .qr-dlg.lembar{max-width:none;padding:2px 0 4px;border-radius:0;background:none}html[data-tema=gelap] .qr-dlg.lembar{background:none}
 .qr-tunggu{max-width:640px;margin:0 auto;padding:24px 20px}
 .al-kosong .kr{width:100%;height:100%}.al-kosong .kr-i{height:100%;border-radius:0}.al-kosong .kr-i i{display:block;width:100%;height:100%;border-radius:0}
-.so-baris{scroll-snap-type:x proximity;scroll-padding:0 16px}.so-it{scroll-snap-align:start}
-.mk-lemari{scroll-snap-type:x proximity;scroll-padding:0 14px}.mk-lm-bid{scroll-snap-align:start}
-.kr-rak .rl{scroll-snap-type:x proximity;scroll-padding:0 16px}.kr-rak .rl button{scroll-snap-align:start}
+.so-baris{scroll-snap-type:x mandatory;scroll-padding:0 16px}.so-it{scroll-snap-align:start}
+.mk-lemari{scroll-snap-type:x mandatory;scroll-padding:0 14px}.mk-lm-bid{scroll-snap-align:start}
+.kr-rak .rl{scroll-snap-type:x mandatory;scroll-padding:0 16px}.kr-rak .rl button{scroll-snap-align:start}
 /* Infaq: halaman pembuka, riwayat, dan kabar terbaru (permintaan pemilik 29 Des 2026) */
 .inf-nama{display:flex;align-items:center;gap:14px;margin-bottom:14px}.inf-nama .logo{flex:none}.inf-nama h2{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .inf-buka p{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--ink)}.inf-buka .btn{margin-top:10px}
@@ -9604,3 +9602,15 @@ html[data-tema=gelap] .kbw{background:#20302A;color:#BFE8D2;box-shadow:0 4px 14p
 .ph-bekal>span{flex:1;min-width:0}.ph-bekal b{display:block;font-size:16px}.ph-bekal small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--muted,#5E7266)}.ph-bekal+*{margin-top:0}
 .qr-15 .qr-k.luas{font-feature-settings:"ss01"}
 .qr-wq{position:relative;top:-.1em;font-size:.8em;margin-inline-start:.08em;-webkit-text-stroke-width:.2px}
+
+/* v24.8 geser isi (src/geser_isi.js): rak kartu selebar layar, tab yang digeser, dan panah kembali dari tepi kiri */
+.gsr-rak{overflow:hidden;overflow:clip}
+.gsr-jalur{display:flex;align-items:flex-start;transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.gsr-jalur>*{box-sizing:border-box;flex:0 0 100%;min-width:0}
+.gsr-klip{overflow-x:clip}
+.gsr-panah{position:fixed;z-index:95;left:0;top:0;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0B5D3B;box-shadow:0 4px 16px rgba(8,40,26,.22);opacity:0;pointer-events:none;transform:translate3d(-60px,0,0);transition:opacity .18s}
+.gsr-panah.jadi{background:#0B5D3B;color:#fff}
+html[data-tema=gelap] .gsr-panah{background:#1D2C24;color:#8FE0B5;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+html[data-tema=gelap] .gsr-panah.jadi{background:#6FD3A0;color:#0F1A15}
+@media (prefers-reduced-motion:reduce){.gsr-jalur{transition:none}}
+.hi:not(.hi-geser) .gsr-rak{margin:0 -16px}.hi:not(.hi-geser) .gsr-jalur>.hi-isi{padding-left:16px;padding-right:16px}

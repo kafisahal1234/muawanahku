@@ -74,7 +74,7 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
     <div class="wrap"><${Card}><${Empty} t=${L.hariDari(tgl) === 0 ? "Hari Ahad tidak ada halaqah. Halaqah berjalan Senin–Sabtu (Sabtu hanya Shubuh)." : `Halaqah libur hari ini${(L.liburPada(tgl, pH())[0] || {}).nama ? ` (${L.liburPada(tgl, pH())[0].nama})` : ""}.`} icon="calendar" /></${Card}></div>`;
   const isi = x => !!get("absenHalaqah", L.halaqahKey(a.id, tgl, x));
   return html`<${SubHeader} title=${ubah ? "Koreksi Absen Halaqah" : "Absen Halaqah"} sub=${`${(L.staffById(a.guru) || me()).pendek} · ${L.fmtTgl(tgl)}${ss.length === 1 ? " · Sabtu hanya Shubuh" : ""}`}>
-    ${ss.length > 1 ? html`<${Seg} items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
+    ${ss.length > 1 ? html`<${Seg} diam items=${ss.map(x => [x, (isi(x) ? "✓ " : "") + x])} value=${sesi} onChange=${setSesi} />` : null}</${SubHeader}>
     <${AbsenList} key=${sesi + tgl} sesi=${sesi} a=${a} tgl=${tgl} ubah=${ubah} />`;
 }
 // Satu aturan simpan untuk layar Absen dan lembar absen di Beranda (beranda_hp.js). awal = isian saat dibuka.
@@ -130,7 +130,7 @@ export function SetorList({ jenis, tgl: t0 }) {
   const selesai = d => d.last && (jenis === "murojaah" || d.last.lulus !== false);
   const belum = data.filter(d => !selesai(d)), sudah = data.filter(selesai);
   return html`<${SubHeader} title=${susul ? title + " susulan" : title} sub=${`${a.nama} · ${L.fmtTgl(tgl)} · ${sudah.length}/${list.length} sudah setor`}>
-      ${pilih.length > 1 ? html`<${Seg} items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
+      ${pilih.length > 1 ? html`<${Seg} diam items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
     <div class="wrap">${susul ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span>Ziyadah susulan untuk <b>${L.fmtTgl(tgl)}</b>. Setoran tercatat pada tanggal itu dan ditandai susulan.</span></div>` : null}
       <${Card} title=${`Belum setor (${belum.length})`}>${belum.length ? html`<div class="list">${belum.map(({ s, last }) => {
         const h = L.hafalan(s), k = L.kunci(s, tgl);
@@ -177,7 +177,7 @@ export function Ziyadah({ sid, edit, tgl: t0 }) {
     }
   };
   return html`<${SubHeader} title=${ed ? "Koreksi Ziyadah" : susul ? "Ziyadah Susulan" : "Input Ziyadah"} sub=${ed ? `Setoran ${L.fmtTgl(ed.tanggal)} · ${ed.sesi || ""}` : susul ? `${me().pendek} · untuk ${L.fmtTgl(tgl)}` : `${me().pendek} · ${L.sesiNow()} · ${L.fmtTgl(L.today())}`}>
-      ${pilih.length > 1 ? html`<${Seg} items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
+      ${pilih.length > 1 ? html`<${Seg} diam items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
     <div class="wrap"><${SantriHead} s=${s} h=${h} /><${RencanaSantri} s=${s} />
     ${k.kunci ? html`<div class="lockbox"><${Icon} n=${k.sudah ? "check" : "lock"} s=${20} />${k.alasan}</div>
         ${h.siapTasmi ? html`<${Btn} kind="gold" icon="mic" onClick=${() => nav.replace("tasmi", { sid })}>Buka Tasmi' Juz ${h.aktif}</${Btn}>` : null}
@@ -333,7 +333,7 @@ function ringkasMateri(mt) {
 export function UjianList() {
   useApp();
   const a = myHalaqah(), list = L.santriHalaqah(a.id); const [jenis, setJenis] = useState("mid");
-  return html`<${SubHeader} title="Nilai Mid/Semester" sub=${`Ujian tahfidz · ${a.nama}`}><${Seg} items=${[["mid", "Mid semester"], ["smt", "Akhir semester"]]} value=${jenis} onChange=${setJenis} /></${SubHeader}>
+  return html`<${SubHeader} title="Nilai Mid/Semester" sub=${`Ujian tahfidz · ${a.nama}`}><${Seg} diam items=${[["mid", "Mid semester"], ["smt", "Akhir semester"]]} value=${jenis} onChange=${setJenis} /></${SubHeader}>
     <div class="wrap"><${Hint}>Juz 29–30 dinilai per surah, juz lain per juz. Nilai masuk rapor otomatis.</${Hint}>
     <${Card}><div class="list">${list.map(s => { const d = L.nilaiUjian(s.id), v = d && d[jenis] ? Object.values(d[jenis]).filter(x => x !== "" && x != null) : [];
       const avg = v.length ? Math.round(v.reduce((x, y) => x + Number(y), 0) / v.length) : null;

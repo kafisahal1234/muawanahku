@@ -9,6 +9,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.8", tgl: "30 Des 2026", penting: true,
+    staf: ["Tampilan bertab bisa digeser kiri-kanan untuk berpindah: Ayat, Doa, Kalam di Beranda, Kabar Terbaru infaq, data santri, Al-Qur'an, kitab, dzikir, dan lainnya. Tab bawah tetap diketuk.",
+      "Kartu yang digeser selalu berhenti tepat di tempatnya, tidak lagi masuk sedikit ke kiri.",
+      "Geser dari tepi kiri layar untuk kembali satu langkah. Tombol kembali di kiri bawah tetap ada."],
+    wali: ["Tampilan bertab bisa digeser kiri-kanan untuk berpindah: Ayat, Doa, Kalam di Beranda, Kabar Terbaru infaq, Al-Qur'an, kitab, dzikir, dan lainnya. Tab bawah tetap diketuk.",
+      "Geser dari tepi kiri layar untuk kembali satu langkah. Tombol kembali di kiri bawah tetap ada."] },
   { v: "v24.7", tgl: "30 Des 2026", penting: true,
     staf: ["Judul bab dan fasal di kitab kini diapit dua garis tipis tanpa bingkai. Coret, stabilo, dan ukuran huruf ada di bilah bawah, tidak lagi menutupi tulisan.",
       "Baris Al-Qur'an lebih rapi: ekor nun dan kaf memanjang seperti mushaf cetak, dan tanda waqaf tepat di akhir kata.",

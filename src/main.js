@@ -27,6 +27,7 @@ import * as YY from "./s_yayasan.js";
 import { tabStaf } from "./tab_peran.js";
 import * as PT from "./s_pantauan.js";
 import { pasangTarik } from "./tarik.js";
+import { pasangGeserIsi } from "./geser_isi.js";
 import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -388,7 +389,7 @@ try {
   if ((navigator.deviceMemory || 8) <= 3) document.documentElement.classList.add("hp-ringan"); // v24.7 HP ber-RAM kecil: tanpa efek kabur
   pasangBekal(); // v5.60, v24.7: semua bacaan disimpan sendiri di belakang layar supaya bisa dibuka tanpa sinyal (bekal.js)
 } catch (e) { }
-terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } /* v6.49: geser kembali dari tepi kiri DIHAPUS (keputusan pengguna) */ try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
+terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } try { pasangGeserIsi(); } catch (e) { } try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 // v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)
 try { const mq = matchMedia(LEBAR_MQ), ubah = () => segarkanTampilan(); mq.addEventListener ? mq.addEventListener("change", ubah) : mq.addListener(ubah); } catch (e) { }
 render(html`<${App} />`, document.getElementById("root"));

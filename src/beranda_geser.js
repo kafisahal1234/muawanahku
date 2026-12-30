@@ -89,5 +89,5 @@ export function HeroGeser() {
   }, [kunci]);
   const ke = n => { const el = ref.current; if (el) el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" }); };
   return html`<div class="hg" aria-roledescription="carousel"><div class="hg-track" ref=${ref}>${l.map(s => html`<${SlideView} key=${s.id} s=${s} />`)}</div></div>
-    ${l.length > 1 ? html`<div class="hg-dots" role="tablist">${l.map((s, n) => html`<button type="button" role="tab" aria-selected=${n === i} aria-label=${"Geseran " + (n + 1)} class=${n === i ? "a" : ""} onClick=${() => ke(n)}></button>`)}</div>` : null}`;
+    ${l.length > 1 ? html`<div class="hg-dots" role="tablist" data-diam>${l.map((s, n) => html`<button type="button" role="tab" aria-selected=${n === i} aria-label=${"Geseran " + (n + 1)} class=${n === i ? "a" : ""} onClick=${() => ke(n)}></button>`)}</div>` : null}`;
 }
