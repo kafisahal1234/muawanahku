@@ -1,5 +1,6 @@
 // Panduan Tajwid di menu Al-Qur'an: hukumnya dari Tuhfatul Athfal dan Al-Jazariyah, baitnya terbuka saat diketuk,
 // contohnya dari teks mushaf dengan suara qori.
+import 'geser.dart';
 import 'alat_layar.dart' show buka;
 import 'bagian.dart';
 import 'belajar_tajwid.dart';
@@ -39,6 +40,7 @@ class LayarPanduanTajwid extends StatefulWidget {
 }
 
 class _LayarPanduanTajwidState extends State<LayarPanduanTajwid> {
+  static const _urut = ['dasar', 'mad', 'waqaf'];
   String tab = 'dasar';
 
   /// Bab kitab yang sudah siap dibaca: "tuhfah/1" ke isinya. Belum ada = baris dalilnya membuka kitabnya langsung.
@@ -224,7 +226,7 @@ class _LayarPanduanTajwidState extends State<LayarPanduanTajwid> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
+              child: GeserTab(ke: _urut.indexOf(tab), banyak: 3, pindah: (i) => setState(() => tab = _urut[i]), child: ListView.builder(
                 key: ValueKey(tab),
                 padding: EdgeInsets.fromLTRB(16, 4, 16, 32 + MediaQuery.paddingOf(context).bottom),
                 itemCount: l.length + 2,
@@ -240,7 +242,7 @@ class _LayarPanduanTajwidState extends State<LayarPanduanTajwid> {
                             ],
                             Text(catatanPanduan, style: TextStyle(fontSize: 13, height: 1.5, color: w.redup)),
                           ]),
-              ),
+              )),
             ),
           ]);
         },

@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'hp.dart';
@@ -91,6 +92,7 @@ class _LembarKaryaState extends State<_LembarKarya> {
         height: 300,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          physics: const FisikaPas(224),
           padding: EdgeInsets.symmetric(horizontal: n == 1 ? (MediaQuery.sizeOf(context).width - 36 - 212).clamp(0, 900) / 2 : 0),
           itemCount: n,
           separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -222,7 +224,7 @@ class RakKarya extends StatelessWidget {
           ]),
           SizedBox(
             height: 168,
-            child: ListView.separated(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, padding: const EdgeInsets.fromLTRB(4, 8, 4, 16), itemCount: l.length.clamp(0, 8), separatorBuilder: (_, __) => const SizedBox(width: 14), itemBuilder: (_, i) => SizedBox(width: 126, child: _keping(l[i], i, ke))),
+            child: ListView.separated(scrollDirection: Axis.horizontal, physics: const FisikaPas(140), clipBehavior: Clip.none, padding: const EdgeInsets.fromLTRB(4, 8, 4, 16), itemCount: l.length.clamp(0, 8), separatorBuilder: (_, __) => const SizedBox(width: 14), itemBuilder: (_, i) => SizedBox(width: 126, child: _keping(l[i], i, ke))),
           ),
         ]);
       });

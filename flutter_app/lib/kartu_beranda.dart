@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'geser.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'harian.dart';
@@ -285,6 +286,11 @@ class KartuKajian extends StatefulWidget {
 class _KartuKajianState extends State<KartuKajian> {
   int tab = 0, banyak = 6;
 
+  void _pilih(int i) => setState(() {
+        tab = i;
+        banyak = 6;
+      });
+
   Widget _gambar(String? url, double lebar, double tinggi, IconData ikon) {
     Widget kosong() => Container(width: lebar, height: tinggi, color: Warna.hijauMuda, child: Icon(ikon, color: Warna.hijau, size: 28));
     if (url == null || !url.startsWith('https://')) return kosong();
@@ -344,10 +350,8 @@ class _KartuKajianState extends State<KartuKajian> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Kajian Islami', style: judulBagian(context)),
         const SizedBox(height: 6),
-        _DeretTab(besar: true, tab: const ['Video', 'Artikel'], aktif: tab, pilih: (i) => setState(() {
-          tab = i;
-          banyak = 6;
-        })),
+        _DeretTab(besar: true, tab: const ['Video', 'Artikel'], aktif: tab, pilih: _pilih),
+        GeserTab(ke: tab, banyak: 2, pindah: _pilih, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SizedBox(height: 4),
         if (l.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(vid ? 'Belum ada video.' : 'Belum ada artikel.', style: const TextStyle(color: Warna.redup)))
@@ -363,6 +367,7 @@ class _KartuKajianState extends State<KartuKajian> {
             Expanded(child: OutlinedButton(style: gaya, onPressed: () => widget.buka(vid ? 'Video Islami' : 'Artikel Islami'), child: Text(semua, textAlign: TextAlign.center))),
           ]),
         ],
+        ])),
       ]),
     );
   }

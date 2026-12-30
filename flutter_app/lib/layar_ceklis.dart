@@ -252,7 +252,7 @@ class _LayarRiwayatCeklisState extends State<LayarRiwayatCeklis> {
           final lemah = [for (final e in r.butir.entries) if (e.value.$1 > 0) (teks[e.key] ?? e.key, (e.value.$2 * 100 / e.value.$1).round())]..sort((x, y) => x.$2.compareTo(y.$2));
           final hari = [for (var i = 0; i < 14; i++) L.addDays(kini, -i)].where((t) => L.hariAktif(t, 'mutabaah', p) && t.compareTo(L.st('mulaiPakai')) >= 0);
           return [
-            DeretPilih<String>(isi: const [('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('semester', 'Semester')], nilai: per, pilih: (v) => setState(() => per = v)),
+            DeretPilih<String>(geser: true, isi: const [('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('semester', 'Semester')], nilai: per, pilih: (v) => setState(() => per = v)),
             const SizedBox(height: 12),
             Kartu(anak: [
               DeretAngka([

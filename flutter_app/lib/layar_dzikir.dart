@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart' show Data;
@@ -176,6 +177,7 @@ class LayarDzikir extends StatefulWidget {
 
 class _LayarDzikirState extends State<LayarDzikir> {
   static String _tabAkhir = 'wirid';
+  static const _urutTab = ['wirid', 'doa', 'kalam', 'hadits'];
   late String tab = widget.tab ?? _tabAkhir;
   final _c = TextEditingController();
   bool kataKunci = false;
@@ -372,7 +374,7 @@ class _LayarDzikirState extends State<LayarDzikir> {
                 selected: {if (tab != 'simpan') tab},
                 onSelectionChanged: (v) => setState(() => tab = _tabAkhir = v.isEmpty ? tab : v.first),
               ),
-              ..._isiTab(w),
+              GeserTab(ke: _urutTab.indexOf(tab), banyak: tab == 'simpan' ? 0 : _urutTab.length, pindah: (i) => setState(() => tab = _tabAkhir = _urutTab[i]), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _isiTab(w))),
             ],
           ]);
         },

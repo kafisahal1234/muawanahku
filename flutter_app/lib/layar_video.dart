@@ -1,6 +1,7 @@
 // Video Islami: daftar per kategori, lanjutkan menonton, pilihan pondok, dan layar tonton dengan video berikutnya.
 import 'package:share_plus/share_plus.dart';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -100,7 +101,7 @@ class RakVideo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
         height: 134 + MediaQuery.textScalerOf(context).scale(58),
-        child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuVideo(l[i], tinta: tinta, redup: redup)),
+        child: ListView.separated(scrollDirection: Axis.horizontal, physics: const FisikaPas(232), itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuVideo(l[i], tinta: tinta, redup: redup)),
       );
 }
 

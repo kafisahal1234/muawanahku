@@ -182,8 +182,10 @@ class _IsiDaftarAkunState extends State<IsiDaftarAkun> {
       });
     String asr(Dok s) => '${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'}';
     final santri = [for (final s in L.daftarSantri) if (cocok('${s['nama']} ${s['panggilan'] ?? ''} ${s['nis'] ?? ''} ${s['ibu'] ?? ''} ${s['ayah'] ?? ''} kelas ${s['kelas']} ${asr(s)}')) s]..sort((a, b) => asr(a) != asr(b) ? asr(a).compareTo(asr(b)) : '${a['nama']}'.compareTo('${b['nama']}'));
+    final deret = DeretPilih<String>(isi: [('guru', 'Guru & Pengurus (${L.daftarStaf.length})'), ('wali', 'Wali Santri (${L.daftarSantri.length})')], nilai: tab, pilih: (v) => setState(() => tab = v));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      DeretPilih<String>(isi: [('guru', 'Guru & Pengurus (${L.daftarStaf.length})'), ('wali', 'Wali Santri (${L.daftarSantri.length})')], nilai: tab, pilih: (v) => setState(() => tab = v)),
+      deret,
+      deret.isiGeser(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 12),
       KotakCari(petunjuk: tab == 'guru' ? 'Cari nama atau jabatan' : 'Cari nama santri, NIS, atau orang tua', ubah: (v) => setState(() => q = v)),
       if ((tab == 'guru' ? staf : santri).isEmpty) const Keadaan('Tidak ada akun yang cocok.', ikon: Icons.group_outlined),
@@ -207,6 +209,7 @@ class _IsiDaftarAkunState extends State<IsiDaftarAkun> {
                 ketuk: () => buka<void>(context, LayarProfilSantri(id: '${s['id']}')),
               ),
           ]),
+      ])),
     ]);
   }
 }

@@ -1,5 +1,6 @@
 // Terjemah dan tafsir Kemenag (Tahlili dan Wajiz) per ayat, serta pencarian kata di dalamnya.
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart';
@@ -22,6 +23,16 @@ String? _tafsir(int s, int a, String tab) {
   final x = a <= d.length ? d[a - 1] : null;
   return x is List ? '${x[tab == 'wajiz' ? 0 : 1] ?? ''}' : '';
 }
+
+Widget _geserTafsir(String tab, void Function(String) ganti, Widget isi) => GeserTab(
+      ke: _tab.indexWhere((x) => x.$1 == tab),
+      banyak: _tab.length,
+      pindah: (i) {
+        AturQuran.tulis({'tfTab': _tab[i].$1});
+        ganti(_tab[i].$1);
+      },
+      child: isi,
+    );
 
 class _PilihTab extends StatelessWidget {
   const _PilihTab(this.tab, this.ganti);
@@ -170,6 +181,7 @@ class _LayarTafsirAyatState extends State<LayarTafsirAyat> {
                 TeksAyat(s, a, ukuran: AturQuran.ukuran, w: w),
                 const SizedBox(height: 8),
                 _PilihTab(tab, (v) => setState(() => tab = v)),
+                _geserTafsir(tab, (v) => setState(() => tab = v), Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (tab != 'terjemah' && galat.isNotEmpty)
                   Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
                 else if (isi == null)
@@ -183,6 +195,7 @@ class _LayarTafsirAyatState extends State<LayarTafsirAyat> {
                   ] else
                     TeksTafsir(isi, ukuran: u, w: w),
                 ],
+                ])),
                 const SizedBox(height: 14),
                 OutlinedButton.icon(onPressed: () => buka(context, LayarQuranAyat(s: s, a: a)), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)), icon: const Icon(Icons.menu_book_outlined, size: 19), label: Text('Baca surah ${namaSurah(s)}')),
               ]),
@@ -200,6 +213,12 @@ class LayarCariTafsir extends StatefulWidget {
 
 class _LayarCariTafsirState extends State<LayarCariTafsir> {
   String tab = AturQuran.tabTafsir, q = '', galat = '';
+
+  void _ganti(String v) {
+    tab = v;
+    _cari();
+  }
+
   int muat = 0, _no = 0;
   bool jalan = false;
   List<(Ayat, String)> hasil = const [];
@@ -267,12 +286,9 @@ class _LayarCariTafsirState extends State<LayarCariTafsir> {
                 decoration: InputDecoration(hintText: 'Tulis kata pencarian', prefixIcon: const Icon(Icons.search, size: 20), filled: true, fillColor: w.isi, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
               ),
             ),
-            _PilihTab(tab, (v) {
-              tab = v;
-              _cari();
-            }),
+            _PilihTab(tab, _ganti),
             Expanded(
-              child: q.trim().length < 3
+              child: _geserTafsir(tab, _ganti, q.trim().length < 3
                   ? ListView(padding: const EdgeInsets.all(28), children: [
                       const Icon(Icons.auto_stories_outlined, size: 72, color: WarnaQuran.tombol),
                       const SizedBox(height: 14),
@@ -295,7 +311,7 @@ class _LayarCariTafsirState extends State<LayarCariTafsir> {
                         ),
                       if (!jalan && galat.isEmpty && hasil.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Tidak ditemukan.', textAlign: TextAlign.center)),
                       if (hasil.length >= 80) const Padding(padding: EdgeInsets.all(16), child: Text('Menampilkan 80 hasil pertama. Perjelas kata kunci.', textAlign: TextAlign.center)),
-                    ]),
+                    ])),
             ),
           ]);
         },

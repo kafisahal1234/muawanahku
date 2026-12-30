@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart' show Data;
@@ -422,7 +423,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
         const SizedBox(height: 14),
         SizedBox(
           height: 150 + MediaQuery.textScalerOf(context).scale(52),
-          child: ListView(scrollDirection: Axis.horizontal, children: [for (final m in Maktabah.kitab) if (m.bisaDibaca) Padding(padding: const EdgeInsets.only(right: 12), child: KartuKitab(m, w: w))]),
+          child: ListView(scrollDirection: Axis.horizontal, physics: const FisikaPas(116), children: [for (final m in Maktabah.kitab) if (m.bisaDibaca) Padding(padding: const EdgeInsets.only(right: 12), child: KartuKitab(m, w: w))]),
         ),
         TautanLanjut(w: w, teks: 'Semua kitab', ketuk: () => setState(() => _tab = tab = 2)),
       ],
@@ -505,7 +506,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
           await Fiqih.muat();
           unawaited(Tanya.muat().catchError((Object e) => debugPrint('tanya: $e')));
         },
-        isi: (context, w) => switch (tab) { 1 => _topik(w), 2 => _kitab(w), 3 => _simpan(w), _ => _beranda(w) },
+        isi: (context, w) => GeserTab(ke: tab, banyak: 4, pindah: (i) => setState(() => _tab = tab = i), child: switch (tab) { 1 => _topik(w), 2 => _kitab(w), 3 => _simpan(w), _ => _beranda(w) }),
         sub: [
           "Mazhab Syafi'i",
           if (Fiqih.siap) '${Fiqih.soal.length} pertanyaan dari ${Fiqih.kelompok.fold(0, (a, x) => a + x.$2.length)} topik' else '',

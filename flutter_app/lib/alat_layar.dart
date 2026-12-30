@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'geser.dart';
 import 'bagian.dart';
 import 'layar_antrean.dart';
 import 'sambungan.dart';
@@ -68,19 +69,33 @@ class _LayarDataState extends State<LayarData> {
     if (!await Toko.i.tarik(widget.kol) && mounted) pesan(context, 'Belum tersambung. Periksa internet lalu tarik lagi.');
   }
 
+  /// Tanpa deret di kepala: isi sesudah deret bertanda [DeretPilih.geser] yang bisa digeser, deretnya sendiri diam.
+  List<Widget> _isi(BuildContext context, bool diKepala) {
+    final l = widget.isi(context);
+    if (!diKepala) {
+      for (final (i, w) in l.indexed) {
+        if ((w is Padding ? w.child : w) case final DeretPilih<dynamic> d when d.geser) {
+          return [...kartuTerpotong(l.sublist(0, i + 1)), d.isiGeser(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: l.sublist(i + 1)))];
+        }
+      }
+    }
+    return kartuTerpotong(l);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
         builder: (context, _) {
-          final aksi = siap ? widget.aksi?.call() : null;
+          final aksi = siap ? widget.aksi?.call() : null, bawah = siap ? widget.bawah?.call() : null, deret = DeretPilih.di(bawah);
+          Widget geser(Widget w) => deret == null ? w : deret.isiGeser(w);
           return Scaffold(
             body: Column(children: [
-              Kepala(judul: widget.judul, sub: siap ? widget.sub?.call() : null, bantuan: widget.bantuan, kanan: widget.kanan, bawah: siap ? widget.bawah?.call() : null),
+              Kepala(judul: widget.judul, sub: siap ? widget.sub?.call() : null, bantuan: widget.bantuan, kanan: widget.kanan, bawah: bawah),
               if (siap) BarStatus(widget.kol),
               Expanded(
                 child: !siap && galat.isEmpty
                     ? const Center(child: CircularProgressIndicator())
-                    : RefreshIndicator(
+                    : geser(RefreshIndicator(
                         color: Warna.hijau,
                         onRefresh: _tarik,
                         child: ListView(
@@ -88,9 +103,9 @@ class _LayarDataState extends State<LayarData> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? MediaQuery.paddingOf(context).bottom : 0)),
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : kartuTerpotong(widget.isi(context)),
+                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : _isi(context, deret != null),
                         ),
-                      ),
+                      )),
               ),
             ]),
             // di tempat ini pesan "Tersimpan" muncul di atas tombolnya, tidak menutupinya; saat mengetik ikut naik di atas papan ketik
@@ -173,12 +188,19 @@ Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? be
 
 /// Deret pilihan sama lebar (Seg di web). [diKepala] = di atas dasar hijau.
 class DeretPilih<T> extends StatelessWidget {
-  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false, this.lencana = const {}});
+  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false, this.lencana = const {}, this.geser = false});
+  final bool geser; // di badan layar: pilihan ini mengganti isi di bawahnya, jadi isinya bisa digeser
   final List<(T, String)> isi;
   final Map<T, int> lencana; // angka merah, mis. yang belum diisi
   final T nilai;
   final void Function(T) pilih;
   final bool diKepala;
+
+  /// Isi yang diatur deret ini, bisa digeser ke pilihan sebelah.
+  Widget isiGeser(Widget child, {Key? key}) => GeserTab(key: key, ke: isi.indexWhere((x) => x.$1 == nilai), banyak: isi.length, pindah: (i) => pilih(isi[i].$1), child: child);
+
+  /// Deret pilihan di kepala layar; bila ada beberapa, yang pertama.
+  static DeretPilih<dynamic>? di(Widget? w) => switch (w) { final DeretPilih<dynamic> d => d, Column(:final children) => children.whereType<DeretPilih<dynamic>>().firstOrNull, _ => null };
 
   @override
   Widget build(BuildContext context) => Container(
