@@ -33,6 +33,13 @@ jobs:
       - run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos
       - if: always()
         run: cd flutter_app && timeout 480 flutter test --reporter expanded --timeout 60s
+      - name: Sidik kunci tetap (SHA, bukan rahasia) untuk Firebase
+        if: always()
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}" }
+        run: |
+          if [ -z "$KUNCI" ]; then echo "Rahasia KUNCI_ANDROID belum diisi."; exit 0; fi
+          B="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$B"' EXIT; echo "$KUNCI" | base64 -d > "$B"
+          keytool -list -v -keystore "$B" -storepass:env KUNCI_SANDI -alias unggah 2>/dev/null | grep -oE "SHA(1|256): [0-9A-F:]+" || { echo "Kunci tidak bisa dibuka."; exit 1; }
 
   android:
     needs: jenis
@@ -50,7 +57,14 @@ jobs:
       - name: Siapkan, periksa, dan uji
         run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos && flutter test
       - name: Buat APK coba
-        run: cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol && ls -l build/app/outputs/flutter-apk/*.apk && flutter build appbundle --release && ls -l build/app/outputs/bundle/release/
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}" }
+        run: |
+          # kunci hanya ada di langkah ini dan dihapus lagi sesudahnya; tanpa rahasia (mis. PR dari luar) memakai kunci coba
+          if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
+          unset KUNCI
+          cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol && ls -l build/app/outputs/flutter-apk/*.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -E "SHA-(1|256)"
+          flutter build appbundle --release && ls -l build/app/outputs/bundle/release/
       - uses: actions/upload-artifact@v4
         with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
       - name: Pasang emulator Firebase

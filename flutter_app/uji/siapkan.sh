@@ -71,6 +71,25 @@ sed -i.bak 's#<key>CFBundleName</key>#<key>NSSpeechRecognitionUsageDescription</
 rm -f ios/Runner/Info.plist.bak
 # Ikon dan warna notifikasi, serta pendaftaran Firebase bila sudah ada (PENDAFTARAN.md).
 python3 uji/daftarkan.py --platform
+# Tanda tangan tetap (rahasia KUNCI_ANDROID di GitHub, izin pemilik 30 Des 2026). Tanpa rahasia itu: kunci coba bawaan.
+python3 - <<'PY'
+p='android/app/build.gradle.kts'; s=open(p).read()
+lama='signingConfig = signingConfigs.getByName("debug")'
+assert s.count(lama)==1 and s.count('    buildTypes {')==1
+s=s.replace('    buildTypes {','''    signingConfigs {
+        create("tetap") {
+            System.getenv("KUNCI_BERKAS")?.let {
+                storeFile = file(it)
+                storePassword = System.getenv("KUNCI_SANDI")
+                keyAlias = System.getenv("KUNCI_NAMA") ?: "unggah"
+                keyPassword = System.getenv("KUNCI_SANDI")
+            }
+        }
+    }
+
+    buildTypes {''').replace(lama,'signingConfig = signingConfigs.getByName(if (System.getenv("KUNCI_BERKAS") != null) "tetap" else "debug")')
+open(p,'w').write(s)
+PY
 # Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
 node uji/isi.mjs ../isi-hp >/dev/null
 node uji/isi_bahasa.mjs # kamus mengikuti web

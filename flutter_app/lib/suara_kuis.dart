@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -65,25 +66,42 @@ abstract final class SuaraKuis {
         return null;
       });
 
+  /// Menyiapkan pemutar untuk diputar dari awal. Pemutar yang suaranya sudah habis masih menganggap dirinya berputar: tanpa dijeda
+  /// dulu, `play()` langsung selesai, sehingga musik kembali di tengah kalimat dan kalimat berikutnya memotong yang sekarang.
+  static Future<void> _dariAwal(AudioPlayer p, Future<Object?> Function()? muat, double v) async {
+    if (p.playing) await p.pause();
+    if (muat != null) {
+      await muat();
+    } else {
+      await p.seek(Duration.zero);
+    }
+    await p.setVolume(v);
+  }
+
+  static Future<void>? _sesi;
+  static Future<void> _siapkanSesi() => _sesi ??= AudioSession.instance.then((s) => s.configure(const AudioSessionConfiguration.music())).catchError((Object e) => debugPrint('sesi suara: $e'));
+
   // ---------- bunyi ----------
-  static final _efek = <AudioPlayer>[];
-  static var _giliran = 0;
+  // tiap bunyi yang sering dipakai tetap siap di pemutarnya sendiri, jadi ketukan langsung terdengar; paling banyak enam
+  static final _efek = <String, AudioPlayer>{};
+  static const _semuaEfek = ['ketuk', 'pilih', 'benar0', 'salah', 'benar1', 'benar2', 'benar3', 'benar4', 'batal', 'kata', 'petik', 'bintang', 'lulus1', 'lulus2', 'lulus3', 'kurang', 'tingkat', 'runtun', 'kartu', 'geser', 'daun', 'lebah', 'siram', 'letus'];
 
   /// [i] memilih nada untuk bunyi bertingkat (benar beruntun, bintang ke-n).
   static Future<void> bunyi(String n, [int i = 0, int jedaMs = 0]) async {
     if (_uji || !aktif('efek') || _tenang) return;
     final (f, v) = switch (n) { 'benar' => ('benar${(i - 1).clamp(0, 4)}', .9), 'lulus' => ('lulus${i.clamp(1, 3)}', 1.0), _ => (n, _keras[n] ?? .7) };
-    final mulai = DateTime.now(), b = await _ambil('efek/$f.mp3');
+    if (const {'lulus', 'tingkat', 'kurang'}.contains(n)) _redamMusik(jedaMs + 3200);
+    final jam = Stopwatch()..start(), b = await _ambil('efek/$f.mp3');
     if (b == null || _tenang) return;
-    final telat = DateTime.now().difference(mulai).inMilliseconds;
-    if (telat > 500 + jedaMs) return; // bunyi yang terlambat lebih baik tidak ada
-    if (jedaMs > telat) await Future<void>.delayed(Duration(milliseconds: jedaMs - telat));
+    if (jam.elapsedMilliseconds > 500 + jedaMs) return; // bunyi yang terlambat lebih baik tidak ada
     try {
-      if (_efek.length < 4) _efek.add(AudioPlayer());
-      final p = _efek[_giliran++ % _efek.length];
-      await p.setFilePath(b);
-      await p.setVolume(v * volume('vEfek'));
-      unawaited(p.play());
+      final lama = _efek.remove(f), p = lama ?? AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false);
+      _efek[f] = p; // yang baru dipakai pindah ke belakang
+      if (_efek.length > 6) unawaited(_efek.remove(_efek.keys.first)!.dispose());
+      await _dariAwal(p, lama == null ? () => p.setFilePath(b) : null, v * volume('vEfek'));
+      final sisa = jedaMs - jam.elapsedMilliseconds;
+      if (sisa > 0) await Future<void>.delayed(Duration(milliseconds: sisa));
+      if (!_latar) unawaited(p.play());
     } catch (e) {
       debugPrint('bunyi $n: $e');
     }
@@ -101,6 +119,21 @@ abstract final class SuaraKuis {
       ..add((tanda, lagu));
     _aturMusik();
     unawaited(_muatKata());
+    unawaited(_siapkanEfek());
+  }
+
+  static bool _sudahSiap = false;
+
+  /// Bunyi permainan diunduh lebih dulu satu per satu, supaya yang pertama pun langsung terdengar.
+  static Future<void> _siapkanEfek() async {
+    if (_uji || _sudahSiap || !aktif('efek')) return;
+    _sudahSiap = true;
+    for (final x in _semuaEfek) {
+      if (await _ambil('efek/$x.mp3') == null) {
+        _sudahSiap = false; // tanpa sinyal: dicoba lagi di layar permainan berikutnya
+        return;
+      }
+    }
   }
 
   static void akhiriLayar(Object tanda) {
@@ -125,19 +158,60 @@ abstract final class SuaraKuis {
     _aturMusik();
   }
 
+  // Musik diam penuh selama ada yang berbicara, dan baru kembali sesaat sesudah kalimat terakhir supaya tidak putus-putus.
+  static int _rangkaian = 0; // beberapa kalimat berurutan: musik tetap diam di sela-selanya
+  static DateTime _diam = DateTime(2000), _redam = DateTime(2000);
+  static Timer? _kembali, _pudar;
+  static double _v = 0;
+
+  static void _tahanMusik(int ms) {
+    final a = DateTime.now().add(Duration(milliseconds: ms));
+    if (a.isAfter(_diam)) _diam = a;
+    _aturMusik();
+  }
+
+  /// Musik dipelankan saat ada bunyi kemenangan.
+  static void _redamMusik(int ms) {
+    final a = DateTime.now().add(Duration(milliseconds: ms));
+    if (a.isAfter(_redam)) _redam = a;
+    _aturMusik();
+  }
+
+  /// Naik perlahan, turun cepat; tidak pernah melompat.
+  static void _keVolume(double v) {
+    _pudar?.cancel();
+    final p = _musik;
+    if (p == null || (v - _v).abs() < .005) return;
+    final langkah = v < _v ? .12 : .025;
+    _pudar = Timer.periodic(const Duration(milliseconds: 30), (t) {
+      _v = v < _v ? max(v, _v - langkah) : min(v, _v + langkah);
+      p.setVolume(_v);
+      if (_v == v) t.cancel();
+    });
+  }
+
+  static const _putaran = {'rumah': 128 * 60 / 116, 'main': 128 * 60 / 136, 'adik': 128 * 60 / 104}; // detik, sama dengan web
+  static String _dimuat = '';
+
   static Future<void> _aturMusik() async {
     if (_uji) return;
     final l = _mau.isEmpty ? '' : _mau.last.$2;
     if (l.isEmpty || !aktif('musik') || _tenang || _latar) {
       _lagu = '';
+      _pudar?.cancel();
+      _v = 0;
       try {
         await _musik?.pause();
       } catch (_) {}
       return;
     }
-    final v = const {'rumah': .42, 'main': .3, 'adik': .4}[l]! * 1.4 * volume('vMusik') * (_bicara ? 0 : 1);
+    final kini = DateTime.now(), diam = _bicara || _rangkaian > 0 || kini.isBefore(_diam), redam = kini.isBefore(_redam);
+    _kembali?.cancel();
+    final tunggu = [if (kini.isBefore(_diam)) _diam, if (redam) _redam];
+    if (tunggu.isNotEmpty) _kembali = Timer(tunggu.reduce((a, b) => a.isBefore(b) ? a : b).difference(kini) + const Duration(milliseconds: 20), _aturMusik);
+    final v = (const {'rumah': .42, 'main': .3, 'adik': .4}[l]! * 1.4 * volume('vMusik') * (diam ? 0 : redam ? .35 : 1)).clamp(0, 1).toDouble();
     try {
-      if (_lagu == l) return await _musik?.setVolume(v.clamp(0, 1).toDouble());
+      if (_lagu == l) return _keVolume(v);
       _lagu = l;
       final b = await _ambil('musik/$l.mp3');
       if (_lagu != l) return;
@@ -145,13 +219,22 @@ abstract final class SuaraKuis {
         _lagu = '';
         return;
       }
+      await _siapkanSesi();
       final p = _musik ??= AudioPlayer();
-      await p.setFilePath(b);
-      await p.setLoopMode(LoopMode.one);
-      await p.setVolume(v.clamp(0, 1).toDouble());
-      if (_lagu == l) unawaited(p.play());
+      if (_dimuat != l) {
+        await p.pause();
+        _dimuat = '';
+        // hanya bagian lagunya yang diulang; senyap di awal dan akhir berkas membuat musik terdengar tersendat setiap putaran
+        await p.setAudioSource(ClippingAudioSource(start: const Duration(milliseconds: 300), end: Duration(milliseconds: 300 + (_putaran[l]! * 1000).round()), child: AudioSource.file(b)));
+        await p.setLoopMode(LoopMode.one);
+        _dimuat = l;
+      }
+      if (_lagu != l) return;
+      await p.setVolume(_v = 0);
+      unawaited(p.play());
+      unawaited(_aturMusik()); // keadaan bisa berubah selama memuat
     } catch (e) {
-      _lagu = '';
+      _lagu = _dimuat = '';
       debugPrint('musik: $e');
     }
   }
@@ -188,8 +271,8 @@ abstract final class SuaraKuis {
     _no++;
     if (!_bicara) return;
     _bicara = false;
-    _orang?.stop();
-    _aturMusik();
+    _orang?.pause();
+    _tahanMusik(400);
   }
 
   static Future<bool> _putarKata(String id, int jedaMs) async {
@@ -200,19 +283,20 @@ abstract final class SuaraKuis {
     if (no != _no || !_boleh) return false;
     try {
       final p = _orang ??= AudioPlayer();
-      await p.setFilePath(b);
-      await p.setVolume(volume('vBicara'));
       _bicara = true;
       unawaited(_aturMusik());
-      await p.play();
-      return true;
+      await _siapkanSesi();
+      await _dariAwal(p, () => p.setFilePath(b), volume('vBicara'));
+      if (no != _no || !_boleh) return false;
+      await p.play(); // selesai saat kalimatnya habis atau dijeda
+      return no == _no;
     } catch (e) {
       debugPrint('bicara: $e');
       return false;
     } finally {
       if (no == _no) {
         _bicara = false;
-        Timer(const Duration(milliseconds: 600), _aturMusik);
+        _tahanMusik(650);
       }
     }
   }
@@ -227,9 +311,17 @@ abstract final class SuaraKuis {
     Future<void> jalan() async {
       await _muatKata();
       if (tundaMs > 0) await Future<void>.delayed(Duration(milliseconds: tundaMs));
-      for (final x in l) {
-        if (mati || !_boleh) return;
-        if (ada(x)) await _putarKata(sidikKata(x), 120);
+      final id = [for (final x in l) if (ada(x)) sidikKata(x)];
+      _rangkaian++;
+      try {
+        for (final (i, x) in id.indexed) {
+          if (mati || !_boleh) return;
+          if (i + 1 < id.length) unawaited(_ambil('kata/${id[i + 1]}.mp3')); // yang berikutnya disiapkan dulu
+          await _putarKata(x, 120);
+        }
+      } finally {
+        _rangkaian--;
+        _tahanMusik(300);
       }
     }
 
@@ -244,22 +336,43 @@ abstract final class SuaraKuis {
   /// Tanpa rekaman, teksnya tetap berganti dengan jeda yang cukup untuk dibaca. Hasilnya fungsi untuk menghentikan.
   static VoidCallback dialog(List<(String, String)> l, void Function(int) kini) {
     hentiBicara();
-    var mati = false;
+    var mati = false, menahan = false;
     Timer? t;
+    void lepas() {
+      if (menahan) {
+        menahan = false;
+        _rangkaian--;
+        _tahanMusik(650);
+      }
+    }
+
     Future<void> baris(int i) async {
       if (mati) return;
-      if (i >= l.length) return kini(-1);
+      if (i >= l.length) {
+        lepas();
+        return kini(-1);
+      }
       kini(i);
       final (s, x) = l[i];
       final id = idTokoh(s, x);
+      if (l.elementAtOrNull(i + 1) case (final s2, final x2)) {
+        if (_boleh && (_kata?.containsKey(idTokoh(s2, x2)) ?? false)) unawaited(_ambil('kata/${idTokoh(s2, x2)}.mp3'));
+      }
       final ada = _boleh && (_kata?.containsKey(id) ?? false) && await _putarKata(id, 50);
       if (!mati) t = Timer(Duration(milliseconds: ada ? 260 : 700 + x.length * 55), () => baris(i + 1));
     }
 
-    unawaited(_muatKata().then((_) => baris(0)));
+    unawaited(_muatKata().then((_) {
+      if (!mati && _boleh && l.any((x) => _kata?.containsKey(idTokoh(x.$1, x.$2)) ?? false)) {
+        menahan = true;
+        _rangkaian++;
+      }
+      return baris(0);
+    }));
     return () {
       mati = true;
       t?.cancel();
+      lepas();
       hentiBicara();
     };
   }
@@ -293,8 +406,8 @@ abstract final class SuaraKuis {
     _nanti?.cancel();
     if (ayatMain.value == null) return;
     ayatMain.value = null;
-    _qari?.stop();
-    _aturMusik();
+    _qari?.pause();
+    _tahanMusik(650);
   }
 
   /// Membacakan satu ayat; false bila tidak ada sinyal.
@@ -309,7 +422,8 @@ abstract final class SuaraKuis {
     try {
       await SuaraHp.siapkan();
       final b = SuaraHp.berkas(qoriKini.id, nomorAyat(s, a)), p = _qari ??= AudioPlayer();
-      await (b != null ? p.setFilePath(b) : p.setUrl('${alamatSuara(qoriKini, s, a)}'));
+      await _siapkanSesi();
+      await _dariAwal(p, () => b != null ? p.setFilePath(b) : p.setUrl('${alamatSuara(qoriKini, s, a)}'), 1);
       if (no != _noQ) return true;
       await p.play();
       if (no == _noQ) hentiAyat();
