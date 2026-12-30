@@ -1,0 +1,224 @@
+{
+ "teks": "*Halaqah Ust. Contoh — Asrama A*\nAsrama : Abu Bakar\n*1. Santri Satu*\nHafalan Awal Semester : 7 Juz\nTotal Hafalan : 9 Juz 13 Halaman\nJuz Yang Sudah di Hafal : 29,30,1-7\nHafalan Sekarang : Juz 8 Halaman 14\n2) Santri Dua (Umar)\nHafalan Awal Semester : 3\nTotal Hafalan : 5 juz\nJuz yang sudah di hafal : ?\nHafalan Sekarang : Juz 30 surat Al lail\n3. Santri Tiga\nHafalan awal semester : Juz 30\nJuz yang sudah dihafal : 30 s.d 29\nHafalan sekarang : Juz 1 halaman 18 baris 15\n4. Santri Empat\nIqro' Awal Semester : jilid 2 halaman 10\nIqro' Sekarang : 3 jilid 3 halaman 3\nJilid yang sudah lulus : 1, 2, 3\n5. Santri Lima\nHafalan awal semester : 2,5 juz\nTotal hafalan :\n6. Santri Enam\nIqro' sekarang : belum\nHalaqah Ust. Lain\n7. Santri Tujuh\nTotal hafalan : 45 halaman\nHafalan sekarang : Juz 2 baris 7\nKeterangan: selesai",
+ "baris": [
+  {
+   "nama": "Santri Satu",
+   "halaqah": "Ust. Contoh",
+   "asrama": "Abu Bakar",
+   "iqra": false,
+   "awal": {
+    "selesai": [
+     30,
+     29,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "aktif": 8,
+    "baris": 210,
+    "awalSemHal": 140,
+    "totalLapor": 193
+   },
+   "tahsin": null,
+   "catatan": []
+  },
+  {
+   "nama": "Santri Dua",
+   "halaqah": "Ust. Contoh",
+   "asrama": "Umar",
+   "iqra": false,
+   "awal": {
+    "selesai": [
+     30,
+     29,
+     1,
+     2,
+     3
+    ],
+    "aktif": 4,
+    "baris": 0,
+    "awalSemHal": 60,
+    "totalLapor": 100
+   },
+   "tahsin": null,
+   "catatan": [
+    "Awal semester \"3\" dibaca 3 juz",
+    "Posisi ditulis nama surah (\"al lail\"), halaman perlu dicek",
+    "Hafalan sekarang menyebut juz 30 yang sudah selesai; dianggap mulai juz berikutnya"
+   ]
+  },
+  {
+   "nama": "Santri Tiga",
+   "halaqah": "Ust. Contoh",
+   "asrama": "Abu Bakar",
+   "iqra": false,
+   "awal": {
+    "selesai": [
+     30,
+     29
+    ],
+    "aktif": 1,
+    "baris": 270,
+    "awalSemHal": 20,
+    "totalLapor": null
+   },
+   "tahsin": null,
+   "catatan": [
+    "Awal semester \"Juz 30\" dibaca 1 juz"
+   ]
+  },
+  {
+   "nama": "Santri Empat",
+   "halaqah": "Ust. Contoh",
+   "asrama": "Abu Bakar",
+   "iqra": true,
+   "awal": null,
+   "tahsin": {
+    "tingkat": "iqra",
+    "jilid": 3,
+    "hal": 3,
+    "awalSem": {
+     "jilid": 2,
+     "hal": 10
+    },
+    "lulus": [
+     1,
+     2,
+     3
+    ]
+   },
+   "catatan": [
+    "Jilid lulus (1, 2, 3) tidak sesuai dengan jilid sekarang 3"
+   ]
+  },
+  {
+   "nama": "Santri Tujuh",
+   "halaqah": "Ust. Lain",
+   "asrama": "Abu Bakar",
+   "iqra": false,
+   "awal": {
+    "selesai": [
+     30,
+     29
+    ],
+    "aktif": 2,
+    "baris": 7,
+    "awalSemHal": null,
+    "totalLapor": 45
+   },
+   "tahsin": null,
+   "catatan": [
+    "Total tertulis 2 juz 5 hal, sedangkan juz & posisi menunjukkan 2 juz"
+   ]
+  }
+ ],
+ "halaman": [
+  [
+   "9 Juz 13 Halaman",
+   193
+  ],
+  [
+   "7",
+   140
+  ],
+  [
+   "2,5",
+   50
+  ],
+  [
+   "1 juz (30)",
+   20
+  ],
+  [
+   "Juz 30",
+   20
+  ],
+  [
+   "12 hal",
+   12
+  ],
+  [
+   "?",
+   null
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "belum",
+   null
+  ]
+ ],
+ "iqro": [
+  [
+   "jilid 3 halaman 32",
+   {
+    "jilid": 3,
+    "hal": 32
+   }
+  ],
+  [
+   "3 jilid 3 halaman 3",
+   {
+    "jilid": 3,
+    "hal": 3
+   }
+  ],
+  [
+   "2",
+   {
+    "jilid": 2,
+    "hal": 0
+   }
+  ],
+  [
+   "jilid 9 hal 40",
+   {
+    "jilid": 6,
+    "hal": 32
+   }
+  ],
+  [
+   "-",
+   null
+  ]
+ ],
+ "juz": [
+  [
+   "1-5",
+   [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  ],
+  [
+   "29,30,1,2",
+   [
+    30,
+    29,
+    1,
+    2
+   ]
+  ],
+  [
+   "30 sampai 28",
+   [
+    30,
+    29,
+    28
+   ]
+  ],
+  [
+   "kosong",
+   []
+  ]
+ ]
+}

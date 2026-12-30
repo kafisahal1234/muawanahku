@@ -179,8 +179,6 @@ void main() {
     await t.enterText(find.byType(EditableText).first, 'Libur contoh');
     await t.tap(find.byKey(const Key('kirim-pengumuman')));
     await jalan(t);
-    await t.tap(find.byKey(const Key('ya')));
-    await jalan(t);
     final p = L.all('pengumuman').firstWhere((x) => x['judul'] == 'Libur contoh');
     expect(kolom(p), {'judul', 'isi', 'lampiran', 'link', 'poster', 'oleh', 'ts'});
     await t.tap(find.byKey(Key('hapus-${p['id']}')));

@@ -8,6 +8,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_cetak.dart';
+import 'layar_impor.dart';
 import 'layar_kurikulum.dart' show MenuPantau, pantau, tingkatKelas;
 import 'layar_santri.dart';
 import 'layar_rekap.dart';
@@ -155,7 +156,9 @@ class _LayarDataAwalState extends State<LayarDataAwal> {
         sub: () => 'Titik mulai hitungan hafalan',
         kol: kolTahfidz,
         isi: (context) => [
-          const Petunjuk('Isi posisi hafalan setiap santri di awal semester. Ketuk santri untuk mengubahnya. Mengunggah rekap hafalan sekaligus masih dilakukan di web.'),
+          const Petunjuk('Isi posisi hafalan setiap santri di awal semester. Ketuk santri untuk mengubahnya.'),
+          TombolUtama(key: const Key('impor-awal'), teks: 'Unggah rekap hafalan', ikon: Icons.upload_file_outlined, garis: true, ketuk: () => buka<void>(context, const LayarImporAwal())),
+          const SizedBox(height: 12),
           TextField(key: const Key('cari'), decoration: hiasIsian('Cari nama santri').copyWith(prefixIcon: const Icon(Icons.search)), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
           const SizedBox(height: 12),
           Kartu(anak: [

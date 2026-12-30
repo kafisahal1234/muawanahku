@@ -363,7 +363,6 @@ class _LayarPengumumanState extends State<LayarPengumuman> {
     for (final u in [link, poster]) {
       if (u.trim().isNotEmpty && Uri.tryParse(u.trim())?.scheme != 'https') return pesan(context, 'Tautan diawali https://');
     }
-    if (!await tanya(context, 'Kirim pengumuman?', '"${judul.trim()}" tampil di semua akun, termasuk wali.', 'Kirim') || !mounted) return;
     final d = {'judul': judul.trim(), 'isi': isi.trim(), 'lampiran': '', 'link': link.trim(), 'poster': poster.trim(), 'oleh': Data.aktif!.id, 'ts': _kini()};
     if (!await simpan(context, () => Simpan.baru('pengumuman', 'p', d), 'Pengumuman terkirim ke semua akun') || !mounted) return;
     setState(() {
