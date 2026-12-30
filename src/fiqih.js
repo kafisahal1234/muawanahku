@@ -16,7 +16,7 @@ import { RENTANG_KASYIFAH } from "./kasyifah_peta.js";
 import { html, nav, useApp, useSinyal, Icon, Sheet, Kerangka, GeserBuang } from "./ui.js";
 import { toast } from "./store.js";
 import { Kepala } from "./tajwid_game.js";
-import { RakPdf, Lanjutkan, PenandaDaftar, normal, bukuKunci, daftarBuku, bolehKelolaBuku } from "./buku_pdf.js";
+import { RakPdf, Lanjutkan, PenandaDaftar, normal, bukuKunci, daftarBuku } from "./buku_pdf.js";
 import { BUKU } from "./buku_peta.js";
 import { BAB_FQ, KELOMPOK_FQ, MASALAH, MAZHAB, babFq, masalahFq, KITAB_FQ, labelKitab, ISTILAH, SINONIM } from "./fiqih_peta.js";
 import { daftarVideo, KartuV } from "./video.js";
@@ -209,11 +209,10 @@ function TabBelajar() {
 function TabKitab() {
   return html`<div>
     <${Lanjutkan} menu="fiqih" />
-    ${daftarBuku("fiqih").length || bolehKelolaBuku() ? html`<p class="bt-label">Kitab berupa foto</p><p class="fq-pengantar small">Belum ada bacaan teksnya. Geser kiri-kanan untuk berpindah halaman.</p>
-    <${RakPdf} menu="fiqih" />` : null}
-    <p class="bt-label">Peran tiap kitab</p>
-    <div class="bt-kartu fq-peran">${Object.entries(KITAB_FQ).filter(([k, m]) => m.peran).map(([k, m]) => html`<div class="fq-peran-r">
-      <i style=${`background:${m.warna}`}></i><span class="bt-tx"><b>${m.pendek}</b><small>${m.peran}</small></span></div>`)}</div>
+    <p class="bt-label">Kitab Fiqih</p>
+    <div class="bt-kartu">${Object.values(KITAB_FQ).filter(m => m.k).map(m => { const t = kitabById(m.k); return html`<button type="button" class="fb-hk" key=${m.k} onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
+      <${Sampul} m=${t} /><span class="fq-baris-t"><b>${t.judul}</b><small>${m.peran}</small></span><${Icon} n="right" s=${17} c="#9AB0A5" /></button>`; })}</div>
+    ${daftarBuku("fiqih").length ? html`<p class="bt-label">Kitab berupa foto</p><${RakPdf} menu="fiqih" />` : null}
     <${PenandaDaftar} menu="fiqih" />
   </div>`;
 }
