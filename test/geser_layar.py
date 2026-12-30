@@ -30,11 +30,13 @@ async def hari(b, w, h, akun, tema="terang"):
         await pg.mouse.wheel(0, 500); await pg.wait_for_timeout(300)
     await pg.wait_for_selector(".gsr-rak", timeout=8000); await pg.evaluate("scrollTo(0,document.querySelector('.hi').getBoundingClientRect().top+scrollY-90)"); await pg.wait_for_timeout(500)
     b0 = await pg.locator(".gsr-rak").bounding_box(); y = min(b0["y"] + 60, h - 170); a, z = w * .8, w * .25
+    async def U(x0, x1, **k):  # letak kartu dihitung lagi tiap usapan: halaman bisa bergerak saat isi di bawahnya selesai dimuat
+        q = await pg.locator(".gsr-rak").bounding_box(); await usap(pg, x0, q["y"] + 60, x1, q["y"] + 62, **k)
     async def harap(i, apa): r = await pg.evaluate(PAS); cek(r[0] == i and r[1] < .5 and r[2] == 0 and r[3] == 0, f"{n} {apa} {r}")
-    await harap(0, "awal"); await pg.screenshot(path=str(O / f"{n}_ayat.png")); await usap(pg, a, y, z, y + 6, tengah=f"{n}_tengah.png"); await harap(1, "ke Doa"); await pg.screenshot(path=str(O / f"{n}_doa.png"))
-    await usap(pg, a, y, a - 40, y, jeda=40); await harap(1, "geser pendek balik")
-    await usap(pg, a, y, z, y); await harap(2, "ke Kalam"); await usap(pg, a, y, z, y); await harap(2, "ujung memantul"); y = (await pg.locator(".gsr-rak").bounding_box())["y"] + 60; await usap(pg, z, y, a, y); await harap(1, "balik ke Doa")
-    await usap(pg, a, y, z, y, akhir="touchCancel"); await harap(1, "dibatalkan sistem"); s0 = await pg.evaluate("scrollY"); await usap(pg, a, y, a - 20, y + 180); cek(await pg.evaluate("scrollY") < s0 - 60, f"{n} gulir atas-bawah tertahan"); await harap(1, "sesudah menggulir")
+    await harap(0, "awal"); await pg.screenshot(path=str(O / f"{n}_ayat.png")); await U(a, z, tengah=f"{n}_tengah.png"); await harap(1, "ke Doa"); await pg.screenshot(path=str(O / f"{n}_doa.png"))
+    await U(a, a - 40, jeda=40); await harap(1, "geser pendek balik")
+    await U(a, z); await harap(2, "ke Kalam"); await U(a, z); await harap(2, "ujung memantul"); y = (await pg.locator(".gsr-rak").bounding_box())["y"] + 60; await U(z, a); await harap(1, "balik ke Doa")
+    await U(a, z, akhir="touchCancel"); await harap(1, "dibatalkan sistem"); s0 = await pg.evaluate("scrollY"); await usap(pg, a, y, a - 20, y + 180); cek(await pg.evaluate("scrollY") < s0 - 60, f"{n} gulir atas-bawah tertahan"); await harap(1, "sesudah menggulir")
     await pg.set_viewport_size({"width": h, "height": w}); await pg.wait_for_timeout(700); r = await pg.evaluate(PAS); cek(r[1] < .5 and r[2] == 0, f"{n} layar diputar {r}"); await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(700); await harap(1, "diputar kembali")
     for i in (0, 2, 0, 1): await pg.locator(".hi-tab button").nth(i).click(); await pg.wait_for_timeout(120)
     await pg.wait_for_timeout(700); await harap(1, "ketuk cepat"); cek(await pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, f"{n} meluber"); await c.close(); print("selesai", n)
@@ -54,6 +56,6 @@ async def tab(b, w, h, tema="terang"):
     await c.close(); print("selesai", n)
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(hari(b, 390, 844, "tamu"), hari(b, 390, 844, "syamsul", "gelap"), hari(b, 820, 1180, "syamsul"), hari(b, 360, 740, "tamu", "gelap"), tab(b, 390, 844), tab(b, 820, 1180, "gelap")); await b.close()
+        b = await p.chromium.launch(); await asyncio.gather(hari(b, 390, 844, "tamu"), hari(b, 390, 844, "syamsul", "gelap")); await asyncio.gather(hari(b, 820, 1180, "syamsul"), hari(b, 360, 740, "tamu", "gelap")); await asyncio.gather(tab(b, 390, 844), tab(b, 820, 1180, "gelap")); await b.close()
     print("GESER SALAH", len(SALAH)); sys.exit(1 if SALAH else 0)
 asyncio.run(main())
