@@ -13,6 +13,7 @@ import 'fiqih.dart';
 import 'gaya.dart';
 import 'infaq.dart';
 import 'infaq_kabar.dart';
+import 'kabar_infaq.dart';
 import 'isi_beranda.dart';
 import 'kabar.dart';
 import 'kartu_beranda.dart';
@@ -712,6 +713,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
         ),
         if (tab == 'Beranda') Positioned(left: 0, right: 0, top: 0, child: LatarJam(tampil: lewatPoster)),
         Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(tampil: tab == 'Beranda' && ringkas, buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut))),
+        if (tab == 'Beranda') KabarInfaq(buka: () => _buka('Infaq')),
       ]);
 }
 

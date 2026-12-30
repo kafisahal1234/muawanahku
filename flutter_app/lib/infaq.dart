@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'geser.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
@@ -343,88 +342,4 @@ class _LayarInfaqIsiState extends State<LayarInfaqIsi> {
           ),
         ]),
       );
-}
-
-/// "Fulan berinfaq Rp…": muncul sebentar lalu hilang, paling banyak 3 yang terbaru, diulang setelah jeda (sama dengan web).
-class PitaPemberi extends StatefulWidget {
-  const PitaPemberi({super.key, required this.buka});
-  final VoidCallback buka;
-
-  @override
-  State<PitaPemberi> createState() => _PitaPemberiState();
-}
-
-class _PitaPemberiState extends State<PitaPemberi> {
-  static bool ditutup = false; // sampai aplikasi dibuka lagi
-  List<Map<String, dynamic>> daftar = const [];
-  Map<String, dynamic>? tampil;
-  Timer? waktu;
-  int ke = 0; // yang sedang tampil; bisa digeser ke pemberi sebelum atau sesudahnya
-
-  @override
-  void initState() {
-    super.initState();
-    if (infaqDiAplikasi && !ditutup) {
-      Data.infaqTerbaru().then((x) {
-        final l = daftar = x ?? const [];
-        if (mounted && l.isNotEmpty) waktu = Timer(const Duration(milliseconds: 3500), () => _putar(0));
-      });
-    }
-  }
-
-  void _putar(int i) {
-    if (!mounted || ditutup) return;
-    if (i >= daftar.length || i > 2) {
-      waktu = Timer(const Duration(seconds: 180), () => _putar(0));
-      return;
-    }
-    ke = i;
-    waktu?.cancel();
-    setState(() => tampil = daftar[i]);
-    waktu = Timer(const Duration(milliseconds: 5500), () {
-      if (!mounted) return;
-      setState(() => tampil = null);
-      waktu = Timer(const Duration(milliseconds: 900), () => _putar(i + 1));
-    });
-  }
-
-  @override
-  void dispose() {
-    waktu?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final x = tampil;
-    if (x == null) return const SizedBox.shrink();
-    final hari = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch((x['ts'] as num).toInt())).inDays;
-    final kapan = hari <= 0 ? 'Hari ini' : hari == 1 ? 'Kemarin' : hari <= 30 ? '$hari hari lalu' : '${hari ~/ 30} bulan lalu';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: GeserTab(ke: ke, banyak: daftar.length.clamp(0, 3), pindah: _putar, child: Material(
-        color: const Wl(0xFFFFF9E8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Wg(0xFFF1DBA0))),
-        child: Row(children: [
-          Expanded(
-            child: ListTile(
-              onTap: widget.buka,
-              leading: const Icon(Icons.favorite, color: Wt(0xFFD42E22)),
-              title: Text('${x['nama']} berinfaq ${rupiah(x['jml'] as num)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              subtitle: Text('$kapan. Jazakumullahu khairan', style: const TextStyle(fontSize: 12.5)),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Tutup',
-            icon: const Icon(Icons.close, size: 20),
-            onPressed: () => setState(() {
-              ditutup = true;
-              tampil = null;
-              waktu?.cancel();
-            }),
-          ),
-        ]),
-      )),
-    );
-  }
 }
