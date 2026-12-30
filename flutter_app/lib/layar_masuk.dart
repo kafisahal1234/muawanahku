@@ -190,7 +190,7 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
                   logoAplikasi(60),
                   const SizedBox(height: 10),
                   const _Sapa(),
-                  const Text("Kampung Qur'an Al Muawanah", textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFF2D48A), fontSize: 14, fontWeight: FontWeight.w700)),
+                  const Text("Kampung Qur'an Al\u00A0Muawanah", textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFF2D48A), fontSize: 14, fontWeight: FontWeight.w700)),
                 ]),
               ),
             ),

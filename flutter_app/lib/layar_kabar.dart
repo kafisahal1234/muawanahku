@@ -72,7 +72,7 @@ class _GerbangKabarState extends State<GerbangKabar> {
               child: siap
                   ? RefreshIndicator(onRefresh: () => muat(true), child: widget.isi(context))
                   : galat
-                      ? ListView(padding: const EdgeInsets.all(14), children: [Keadaan('Kabar belum bisa dimuat. Periksa internet lalu coba lagi.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)])
+                      ? ListView(padding: EdgeInsets.fromLTRB(14, 14, 14, 14 + ruangBawah(context)), children: [Keadaan('Kabar belum bisa dimuat. Periksa internet lalu coba lagi.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)])
                       : const Center(child: CircularProgressIndicator()),
             ),
           ]),
@@ -429,7 +429,7 @@ Future<void> lembarProfil(BuildContext context, String o) {
 
 // ---------- bagikan ----------
 Future<void> bagikanKabar(BuildContext context, Kabar x) => lembar<void>(context, 'Bagikan kabar', (c, _) {
-      final tautan = 'https://login.muawanahqu.com/#kabar=${Uri.encodeComponent(x.id)}', teks = "${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah\n$tautan";
+      final tautan = 'https://login.muawanahqu.com/#kabar=${Uri.encodeComponent(x.id)}', teks = "${x.judul}\n\n${x.isi}\n\n— Kabar Pondok · Kampung Qur'an Al\u00A0Muawanah\n$tautan";
       void catat() => (Data.aktif == null ? Future<void>.value() : KabarData.catatAksi(x.id, 'bagi')).catchError((Object e) => debugPrint('bagi: $e'));
       return [
         BarisDaftar(
@@ -448,7 +448,7 @@ Future<void> bagikanKabar(BuildContext context, Kabar x) => lembar<void>(context
               }
               final f = File('${(await getTemporaryDirectory()).path}/kabar-pondok.jpg');
               await f.writeAsBytes(b, flush: true);
-              await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/jpeg')], text: "${x.judul}\n\n— Kabar Pondok · Kampung Qur'an Al Muawanah"));
+              await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/jpeg')], text: "${x.judul}\n\n— Kabar Pondok · Kampung Qur'an Al\u00A0Muawanah"));
               catat();
               if (c.mounted) Navigator.pop(c);
             } catch (e) {
@@ -609,7 +609,7 @@ class _LembarKomentarState extends State<LembarKomentar> {
                       ),
                     );
                   }
-                  return ListView(padding: const EdgeInsets.only(bottom: 12), children: [
+                  return ListView(padding: EdgeInsets.only(bottom: 12 + ruangBawah(context)), children: [
                     for (final c in induk) ...[
                       _satu(c, '${c['id']}'),
                       if ([for (final a in semua) if (a['balas'] == c['id']) a] case final anak when anak.isNotEmpty) ...[
@@ -833,7 +833,7 @@ class _LayarProfilKabarState extends State<LayarProfilKabar> {
                   padding: EdgeInsets.symmetric(horizontal: 14),
                   child: Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: "Pondok Tahfidz Modern Kampung Qur'an Al Muawanah\n", style: TextStyle(fontWeight: FontWeight.w700)),
+                      TextSpan(text: "Pondok Tahfidz Modern Kampung Qur'an Al\u00A0Muawanah\n", style: TextStyle(fontWeight: FontWeight.w700)),
                       TextSpan(text: "Kabar resmi pondok: tasmi', khatam juz, milad santri, dan pengumuman. Ketuk hati untuk Barakallah 🤲"),
                     ]),
                     style: TextStyle(fontSize: 14, height: 1.45),
@@ -942,7 +942,7 @@ class _LayarAktivitasKabarState extends State<LayarAktivitasKabar> {
           }
 
           Widget sekat(String t) => Padding(padding: const EdgeInsets.only(top: 12, bottom: 2), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)));
-          return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 24), children: [
+          return ListView(physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.fromLTRB(14, 12, 14, 24 + ruangBawah(context)), children: [
             PilihPil(isi: const [('saya', 'Untuk Anda'), ('semua', 'Semua kabar')], nilai: semua ? 'semua' : 'saya', pilih: (v) => setState(() => semua = v == 'semua')),
             if (KabarData.pengurus) BarisDaftar(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, ketuk: () => buka<void>(context, const LayarLaporanKonten())),
             if (l.isEmpty) Keadaan(semua ? 'Belum ada aktivitas. Barakallah dan komentar 14 hari terakhir tampil di sini.' : 'Belum ada aktivitas untuk Anda. Balasan dan suka pada komentar atau story Anda tampil di sini.', ikon: Icons.favorite_border),

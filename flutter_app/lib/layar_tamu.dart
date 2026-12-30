@@ -225,7 +225,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
           padding: const EdgeInsets.fromLTRB(16, 13, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al Muawanah", key: const Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al\u00A0Muawanah", key: const Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
             KartuSholat(buka: () => _buka('Jadwal Sholat')),
           ]),
         ),
@@ -390,7 +390,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text("Kampung Qur'an Al Muawanah", style: TextStyle(fontSize: 20, height: 1.2, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
+            Text("Kampung Qur'an Al\u00A0Muawanah", style: TextStyle(fontSize: 20, height: 1.2, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
             const SizedBox(height: 4),
             Text('Pondok tahfidz modern di Metro, Lampung', style: redup.copyWith(height: 1.4)),
             const SizedBox(height: 14),
@@ -744,7 +744,7 @@ class LayarSatuKabar extends StatelessWidget {
               listenable: KabarTamu.i,
               builder: (context, _) {
                 final l = [for (final k in KabarTamu.i.semua) if (k.x.ingat == null) k], ini = l.where((k) => k.x.id == id).firstOrNull;
-                return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+                return ListView(padding: EdgeInsets.only(bottom: 24 + ruangBawah(context)), children: [
                   if (ini == null) const Padding(padding: EdgeInsets.all(24), child: Keadaan('Kabar ini belum bisa ditampilkan. Mungkin sudah dihapus.', ikon: Icons.newspaper_outlined)) else KartuKabarTamu(k: ini, masuk: masuk, terbuka: true),
                   const Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 4), child: Text('Kabar lainnya', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
                   for (final k in l.where((k) => k.x.id != id).take(5)) KartuKabarTamu(key: ValueKey(k.x.id), k: k, masuk: masuk),

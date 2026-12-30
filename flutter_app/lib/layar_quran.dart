@@ -30,7 +30,7 @@ class KepalaBelajar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(12, atasKepala(context, 10), 12, 10),
+        padding: EdgeInsets.fromLTRB(4, atasKepala(context, 9), 12, 6),
         decoration: const BoxDecoration(
           gradient: LinearGradient(begin: Alignment(-1, -1), end: Alignment(1, 1), colors: [Color(0xFF0C5A40), Color(0xFF0E6E55), Color(0xFF127A62)], stops: [0, .6, 1]),
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
@@ -39,13 +39,7 @@ class KepalaBelajar extends StatelessWidget {
         child: IconTheme.merge(
           data: const IconThemeData(color: Colors.white, size: 22),
           child: Row(children: [
-            KembaliDekat(child: Material(
-              color: const Color(0x24FFFFFF),
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(key: const Key('kembali'), onTap: () => Navigator.of(context).maybePop(), child: const SizedBox(width: 42, height: 42, child: Icon(Icons.chevron_left, size: 24, semanticLabel: 'Kembali'))),
-            )),
-            const SizedBox(width: 10),
+            const TombolKembali(),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -618,7 +612,7 @@ class LayarAyatTersimpan extends StatelessWidget {
             return const Center(child: Keadaan('Belum ada ayat yang disimpan.\nSaat membaca Al-Qur\'an, simpan ayat agar mudah ditemukan kembali.', ikon: Icons.bookmark_outline));
           }
           return ListView.builder(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: EdgeInsets.only(bottom: 24 + ruangBawah(context)),
             itemCount: l.length,
             itemBuilder: (context, i) => HasilAyat(
               l[i],
@@ -784,7 +778,7 @@ class LayarAturQuran extends StatelessWidget {
                         ),
                     ]),
               );
-          return ListView(padding: const EdgeInsets.only(bottom: 40), children: [
+          return ListView(padding: EdgeInsets.only(bottom: 40 + ruangBawah(context)), children: [
             judul('Tajwid'),
             saklar('Tampilkan warna tajwid', 'Huruf berhukum tajwid diberi warna di mushaf', AturQuran.tajwid, (v) => AturQuran.tulis({'tajwid': v}), const Key('warna-tajwid')),
             tuju('Panduan tajwid', 'Arti tiap warna, contoh ayat, dan tanda waqaf', const LayarPanduanTajwid()),

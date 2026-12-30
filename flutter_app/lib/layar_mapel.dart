@@ -56,7 +56,7 @@ mixin _Muat<T extends StatefulWidget> on State<T> {
 
   Widget badan(List<Widget> Function(Mapel) isi, {Key? kunci}) => m == null && galat.isEmpty
       ? const Center(child: CircularProgressIndicator())
-      : ListView(key: kunci, padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [
+      : ListView(key: kunci, padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
           if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat) else ...kartuTerpotong(isi(m!)),
         ]);
 }

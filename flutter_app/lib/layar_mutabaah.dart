@@ -413,7 +413,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
-              : ListView(controller: gulir, key: const Key('mut-daftar'), padding: const EdgeInsets.fromLTRB(12, 10, 12, 12), children: [
+              : ListView(controller: gulir, key: const Key('mut-daftar'), padding: EdgeInsets.fromLTRB(12, 10, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
                   else if (x == null || x.santri.isEmpty)

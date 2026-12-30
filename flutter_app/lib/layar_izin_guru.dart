@@ -152,7 +152,7 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
           Kepala(judul: ubah == null ? 'Izin Guru' : 'Ubah Izin Guru', bantuan: 'izinGuru', sub: 'Langsung tercatat, tanpa persetujuan'),
           const BarStatus(['izinGuru', 'staffEdit']),
           Expanded(
-            child: ListView(key: const Key('izin-daftar'), padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [
+            child: ListView(key: const Key('izin-daftar'), padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
               if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat),
               Kartu(judul: ubah == null ? 'Ajukan izin' : 'Ubah izin', anak: [
                 const Text('Tanggal', style: gayaLabelIsian),

@@ -166,7 +166,7 @@ class _LayarSholatState extends State<LayarSholat> {
               Padding(
                 padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 8, 12, 0),
                 child: Row(children: [
-                  IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_ios_new, size: 24, color: Colors.white)),
+                  IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.chevron_left, size: 28, color: Colors.white)),
                   const SizedBox(width: 2),
                   const Expanded(child: Text('Jadwal Sholat', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))),
                   IconButton(tooltip: 'Ganti lokasi', onPressed: _pilihLokasi, icon: const Icon(Icons.settings_outlined, size: 22, color: Colors.white)),

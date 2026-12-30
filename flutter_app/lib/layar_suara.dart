@@ -207,7 +207,7 @@ class _LayarSuaraHpState extends State<LayarSuaraHp> {
             final sisa = qr.mb * (1 - semua.n / semua.total), redup = TextStyle(fontSize: 13, height: 1.4, color: w.redup);
             final baris = perJuz ? [for (var j = 1; j <= 30; j++) ('$j', 'Juz $j', rentangJuz(j))] : [for (var s = 1; s <= 114; s++) ('$s', namaSurah(s), rentangSurah(s))];
             return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 40 + ruangBawah(context)),
               itemCount: baris.length + 1,
               itemBuilder: (context, i) {
                 if (i == 0) {

@@ -128,7 +128,7 @@ class _LayarCeklisState extends State<LayarCeklis> {
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
-              : ListView(key: const Key('ceklis-daftar'), padding: const EdgeInsets.fromLTRB(12, 12, 12, 16), children: [
+              : ListView(key: const Key('ceklis-daftar'), padding: EdgeInsets.fromLTRB(12, 12, 12, 16 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
                   else if (x == null)

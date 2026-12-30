@@ -101,7 +101,7 @@ class _LayarDataState extends State<LayarData> {
                         child: ListView(
                           key: widget.kunciIsi,
                           physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? MediaQuery.paddingOf(context).bottom : 0)),
+                          padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? ruangBawah(context) : 0)),
                           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                           children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : _isi(context, deret != null),
                         ),

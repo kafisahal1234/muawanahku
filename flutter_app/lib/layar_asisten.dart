@@ -182,7 +182,7 @@ class _LayarAsistenState extends State<LayarAsisten> {
             key: const Key('asisten-isi'),
             controller: gulir,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 12 + ruangBawah(context)),
             children: [
               if (o.pesan.isEmpty) ..._sambut(sisa),
               for (final (i, p) in o.pesan.indexed)

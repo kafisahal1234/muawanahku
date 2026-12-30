@@ -130,7 +130,7 @@ class _Hasil extends StatelessWidget {
   final List<HurufHijaiyah> huruf;
   final Widget? ujung;
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 32), children: [
+  Widget build(BuildContext context) => ListView(padding: EdgeInsets.fromLTRB(16, 20, 16, 32 + ruangBawah(context)), children: [
         Center(
           child: SizedBox(
             width: 150,
@@ -277,7 +277,7 @@ class _LayarUjiTajwidState extends State<LayarUjiTajwid> {
             );
           }
           final q = soal[i], ok = jawab == q.benar;
-          return ListView(key: ValueKey(i), padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+          return ListView(key: ValueKey(i), padding: EdgeInsets.fromLTRB(16, 4, 16, 32 + ruangBawah(context)), children: [
             _BatangSoal(i: i, n: n, benar: benar, w: w),
             Text(q.t, style: TextStyle(fontSize: 17.5, height: 1.45, fontWeight: FontWeight.w700, color: w.tinta)),
             if (q.ayat case final c?) ...[
@@ -393,7 +393,7 @@ class _LayarMainTajwidState extends State<LayarMainTajwid> {
   Widget _pembuka(WarnaQuran w) {
     final (judul, ar, ket, langkah) = _awal[widget.jenis]!;
     final r = MajuTajwid.skor(widget.jenis);
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + ruangBawah(context)), children: [
       Center(child: Container(width: 116, height: 116, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaQuran.hijau.withValues(alpha: .15), shape: BoxShape.circle), child: Text(ar, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 34, height: 1.7, color: w.sorot)))),
       const SizedBox(height: 14),
       Text(judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: w.tinta)),
@@ -414,7 +414,7 @@ class _LayarMainTajwidState extends State<LayarMainTajwid> {
           if (i >= jumlah) return _Hasil(w: w, benar: benar, n: jumlah, terbaik: MajuTajwid.skor(widget.jenis), salah: salah, ulang: _mulai, pesan: benar >= 10 ? 'Sempurna' : benar >= 8 ? 'Sangat baik' : benar >= 6 ? 'Baik' : 'Perlu latihan lagi');
           final q = this.q!, c = q.c, label = Tajwid.label[q.hukum] ?? q.hukum, inti = Tajwid.inti(q.hukum);
           final kena = {for (final x in c.sorot) x.$1}, ok = switch (widget.jenis) { 'sortir' => jawab == q.hukum, 'harakat' => jawab == _panjang[q.hukum], _ => jawab != null && kena.contains(int.parse(jawab!)) };
-          return ListView(key: ValueKey('$i-${pakai.length}'), padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+          return ListView(key: ValueKey('$i-${pakai.length}'), padding: EdgeInsets.fromLTRB(16, 4, 16, 32 + ruangBawah(context)), children: [
             _BatangSoal(i: i, n: jumlah, benar: benar, w: w),
             if (widget.jenis == 'buru') ...[
               Text('Ketuk kata yang dibaca', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: w.redup)),

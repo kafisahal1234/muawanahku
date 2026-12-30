@@ -551,7 +551,7 @@ class HalamanKhusus extends StatelessWidget {
   final void Function(Ayat) ketuk;
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
+  Widget build(BuildContext context) => ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 20 + ruangBawah(context)), children: [
         for (final (s, a) in Quran.isiHalaman(p)) ...[
           if (a == 1) ...[
             const SizedBox(height: 6),
