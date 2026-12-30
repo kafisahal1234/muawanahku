@@ -3,8 +3,17 @@
 set -eu
 flutter create --platforms=android,ios --org com.muawanahqu --project-name muawanahqu . >/dev/null
 rm -f test/widget_test.dart
+# TOKO=ya: berkas untuk Play Store (nama tanpa "Coba"). Selain itu versi uji.
+if [ "${TOKO:-}" = ya ]; then NAMA="MuawanahQu"; else NAMA="MuawanahQu Coba"; fi
+# Ikon yang sama dengan aplikasi pembungkus di ../android.
+R=android/app/src/main/res; A=../android/app/src/main/res
+rm -f $R/mipmap-*/ic_launcher.png
+mkdir -p $R/mipmap-anydpi-v26 $R/mipmap-xxxhdpi $R/values
+cp $A/mipmap-xxxhdpi/ic_launcher.png $A/mipmap-xxxhdpi/ic_depan.png $R/mipmap-xxxhdpi/
+cp $A/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/
+printf '<resources><color name="kartu_ikon">#FFFFFF</color></resources>\n' > $R/values/ikon.xml
 M=android/app/src/main/AndroidManifest.xml
-sed -i.bak 's#android:label="muawanahqu"#android:label="MuawanahQu Coba"#; s#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' $M
+sed -i.bak 's#android:label="muawanahqu"#android:label="'"$NAMA"'"#; s#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' $M
 # Hanya versi uji: emulator Firebase memakai sambungan tanpa enkripsi.
 sed -i.bak 's#</manifest>#    <application android:usesCleartextTraffic="true"/>\n</manifest>#' android/app/src/debug/AndroidManifest.xml
 sed -i.bak 's#applicationId = ".*"#applicationId = "com.muawanahqu.app.asli"#' android/app/build.gradle.kts

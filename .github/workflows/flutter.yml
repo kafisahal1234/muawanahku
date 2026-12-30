@@ -101,7 +101,7 @@ jobs:
         if: always() && needs.jenis.outputs.penuh == 'ya'
         with: { name: gambar-android, path: hasil-asli, retention-days: 7 }
 
-  # Berkas untuk toko (belum dirilis): hanya memastikan masih bisa dibuat.
+  # Berkas untuk Play Store: bertanda tangan, nama tanpa "Coba", nomor versi naik sendiri. Tidak pernah diunggah ke toko dari sini.
   berkas-toko:
     needs: jenis
     if: needs.jenis.outputs.penuh == 'ya'
@@ -113,7 +113,17 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: cd flutter_app && bash uji/siapkan.sh && flutter build appbundle --release && ls -l build/app/outputs/bundle/release/
+      - run: cd flutter_app && TOKO=ya bash uji/siapkan.sh
+      - name: Buat berkas toko
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}", VERSI: "1.0.0", NOMOR: "${{ github.run_number }}" }
+        run: |
+          if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
+          unset KUNCI
+          cd flutter_app && flutter build appbundle --release --obfuscate --split-debug-info=build/simbol --build-name "$VERSI" --build-number "$NOMOR"
+          cp build/app/outputs/bundle/release/app-release.aab "../muawanahqu-toko-$VERSI-$NOMOR.aab" && ls -l ../*.aab
+          keytool -printcert -jarfile "../muawanahqu-toko-$VERSI-$NOMOR.aab" | grep -E "SHA1|SHA256"
+      - uses: actions/upload-artifact@v4
+        with: { name: muawanahqu-toko, path: "muawanahqu-toko-*.aab", retention-days: 30 }
 
   iphone:
     # Membuktikan aplikasi bisa dibuat dan terbuka di simulator iPhone (tanpa akun Apple, tanpa tanda tangan).
