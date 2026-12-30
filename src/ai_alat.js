@@ -150,7 +150,7 @@ const ALAT = {
     const { rg } = bacaPeriode(a.periode || "pekan_ini"), rh = L.rentangHitung(rg); if (rh.kosong) return { galat: "Periode belum berjalan." };
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); ss = ss.slice(0, 40);
     const jenis = a.jenis || "halaqah", hari = L.hariRentang(rh.dari, rh.sampai);
-    if (jenis === "kelas") return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, kelas: s.kelas, catatan: hari.flatMap(t => L.jadwalHari(t).filter(j => j.kelas === s.kelas).map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, t)); const v = L.statusAbsen(d, s.id); return v && v !== "H" ? `${t} ${(L.mapelById(j.mapel) || {}).nama}: ${v}` : null; })).filter(Boolean) })), kode: "T=terlambat (tetap masuk), S=sakit, I=izin, A=alpa (hanya yang bukan hadir tepat waktu ditampilkan)" };
+    if (jenis === "kelas") return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, kelas: s.kelas, catatan: hari.flatMap(t => L.jadwalHari(t).filter(j => j.kelas === s.kelas).map(j => { const v = L.statusKelas(s.id, j, t); return v && v !== "H" ? `${t} ${(L.mapelById(j.mapel) || {}).nama}: ${v}` : null; })).filter(Boolean) })), kode: "T=terlambat (tetap masuk), S=sakit, I=izin, A=alpa (hanya yang bukan hadir tepat waktu ditampilkan)" };
     return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, halaqah: L.namaHalaqah(s), catatan: hari.flatMap(t => L.sesiAktif(t, L.pondokOfSantri(s)).map(se => { const v = L.statusHalaqah(s, t, se), d = v || get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d ? (v && v !== "H" ? `${t} ${se}: ${v}` : null) : `${t} ${se}: belum diabsen guru`; })).filter(Boolean) })), kode: "T=terlambat (tetap ikut halaqah), S=sakit, I=izin, A=alpa (hanya sesi yang bukan hadir tepat waktu / belum diabsen yang ditampilkan)" };
   },
   data_guru(a) {
@@ -172,7 +172,7 @@ const ALAT = {
   izin_pelanggaran(a) {
     const { rg } = bacaPeriode(a.periode || "bulan_ini"), rh = L.rentangHitung(rg);
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); const ids = new Set(ss.map(s => s.id));
-    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.tglWib(i.keluar) >= rh.dari && L.tglWib(i.keluar) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: i.alasan || null }));
+    const izin = all("izin").filter(i => ids.has(i.santri) && i.keluar && L.tglWib(i.keluar) >= rh.dari && L.tglWib(i.keluar) <= rh.sampai).map(i => ({ santri: L.santriAman(i.santri).nama, jenis: i.jenis, keluar: L.fmtDT(i.keluar), kembali: L.fmtDT(i.kembali), status: i.status, terlambat: !!(i.telat || L.terlambat(i)), alasan: L.karenaSurat(i, nav.user) }));
     const bap = all("bap").filter(b => ids.has(b.santri) && b.tanggal >= rh.dari && b.tanggal <= rh.sampai);
     const bapOut = bap.map(b => { const s = L.santriById(b.santri); return s && bapBoleh(s) && !wali() ? { santri: s.nama, tanggal: b.tanggal, pelanggaran: b.pelanggaranNama || b.pelanggaran, tingkat: b.tingkat || null, poin: b.poin || 0 } : { santri: L.santriAman(b.santri).nama, tanggal: b.tanggal, tingkat: b.tingkat || null, catatan: "rincian hanya untuk pimpinan / wali asrama" }; });
     return { periode: labelRg(rg), izin_aktif_sekarang: L.izinAktif().filter(i => ids.has(i.santri)).length, izin, pelanggaran: bapOut };

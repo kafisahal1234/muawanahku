@@ -2955,6 +2955,7 @@ html[data-tema=gelap] .tg-lagi{border-color:#26332C;color:#7EE2B0}
 @media (min-width:420px){.ab9 .stpick button{width:44px;height:44px}.ab9 .ab9-av{width:36px;height:36px;font-size:12px}}
 @media (max-width:419px){.ab9 .ab9-av{display:none}.ab9 .stpick button{min-width:40px;width:40px}}
 .ab9-isi{padding:10px 4px 10px 10px}
+.ab9.kunci .ab9-nm{cursor:default}.ab9-k{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#5B6F64;padding:0 8px}html[data-tema=gelap] .ab9-k{color:#9DB8A9}
 @media (max-width:359px){.ab9.o5 .ab9-nm{flex:1 1 100%}.ab9.o5 .stpick{width:100%}.ab9.o5 .stpick button{flex:1;width:auto}}
 
 /* ===== v6.12 Mushaf rapi seperti NU Online + pemutar murottal ===== */
@@ -9638,3 +9639,5 @@ html[data-tema=gelap] .dk2-isi h2,html[data-tema=gelap] .dk2-toc>div .utama b{co
 html[data-tema=gelap] .dk2-isi .dk2-js{color:#DCEAE2}
 /* v25.2 bagian bawah tidak tertutup navigasi HP; diperiksa test/bawah_layar.py */
 .kb-page>.ig-feed{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+/* v25.3 izin & catatan asrama: ringkasan surat izin */
+.izc{padding:12px 0;border-top:1px solid #EEF3EF}.izc:first-child{border-top:0;padding-top:2px}.izc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}.izc-h b{font-size:15px;line-height:1.3}.izc .kv{border:0;padding:3px 0}html[data-tema=gelap] .izc{border-color:#26332C}

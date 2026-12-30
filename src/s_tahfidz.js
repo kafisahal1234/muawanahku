@@ -35,7 +35,7 @@ export function Tahfidz() {
   const siap = list.filter(s => L.hafalan(s).siapTasmi).length;
   const wk = L.weekStart(tgl);
   const manzil = list.filter(s => { const m = L.manzilWeek(s, wk); const p = L.manzilWeek(s, L.addDays(wk, -7)); return (m && !m.lulus) || (p && !p.lulus); }).length;
-  const belum = hafal.filter(s => !L.kunci(s).sudah);
+  const belum = hafal.filter(s => !L.kunci(s).sudah && !L.suratKini(s.id)); // v25.3 yang sedang izin pulang tidak ditagih
   const lt = liburHq(tgl);
   return html`<${SubHeader} title="Tahfidz" sub=${`Halaqah ${(L.staffById(a.guru) || st).pendek} · ${list.length} santri${a.guru === st.id ? "" : " · Anda menggantikan"}`} />
     <div class="wrap">
@@ -89,18 +89,18 @@ export function simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal }) {
 function AbsenList({ sesi, a, tgl, ubah }) {
   useApp();
   const key = L.halaqahKey(a.id, tgl, sesi), list = L.santriHalaqah(a.id);
-  const ex = get("absenHalaqah", key);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = L.statusAbsen(ex, s.id) || L.absenAwal(s.id, tgl))); return o; });
+  const ex = get("absenHalaqah", key), jam = L.jamSesi(sesi), surat = s => L.suratPada(s.id, tgl, jam);
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = L.statusSurat(surat(s)) || L.statusAbsen(ex, s.id) || L.absenAwal(s.id, tgl, jam))); return o; });
   const [awal] = useState(st); // isian saat layar dibuka: yang dikirim hanya status yang diubah di layar ini
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const save = async () => {
     if (await simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal })) { if (ex) { await logUbah("ubah", "absenHalaqah", key, `Absen halaqah ${sesi} ${L.fmtTgl(tgl)}`, ex); toast(`Absen ${sesi} diperbarui`); nav.back(); } else toast(`Absen ${sesi} tersimpan`); }
   };
-  if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${L.semuaStatus(ex)} opts=${L.opsiAbsen(tgl)} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
+  if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${L.statusTampil(ex, list, tgl, jam)} ket=${s => L.ketSurat(surat(s))} opts=${L.opsiAbsen(tgl)} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
   return html`<div class="wrap">
-    <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.absenAwal(s.id, tgl))); setSt(o); }}>Semua hadir</button>`}>
+    <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.absenAwal(s.id, tgl, jam))); setSt(o); }}>Semua hadir</button>`}>
       ${ex ? null : html`<${AbsenPetunjuk} telat=${L.opsiAbsen(tgl).includes("T")} />`}<${Counts} st=${st} opts=${L.opsiAbsen(tgl)} />
-      ${list.map(s => html`<${AbsenItem} s=${s} opts=${L.opsiAbsen(tgl)} sub=${L.absenKet(s.id, tgl)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
+      ${list.map(s => html`<${AbsenItem} s=${s} opts=${L.opsiAbsen(tgl)} sub=${L.absenKet(s.id, tgl, jam)} kunci=${L.ketSurat(surat(s))} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
     </${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${labelSimpanAbsen(st, "Simpan absen " + sesi)}</${Btn}></div></div>`;
 }
@@ -128,7 +128,7 @@ export function SetorList({ jenis, tgl: t0 }) {
   const iqra = jenis === "ziyadah" ? list.filter(s => L.santriIqra(s) && !punyaHafalan(s) && !all("setoran").some(r => r.santri === s.id && r.jenis === jenis && r.tanggal === tgl)) : [];
   const data = list.filter(s => !iqra.includes(s)).map(s => { const recs = all("setoran").filter(r => r.santri === s.id && r.jenis === jenis && r.tanggal === tgl).sort((x, y) => x.ts - y.ts); return { s, last: recs[recs.length - 1] }; });
   const selesai = d => d.last && (jenis === "murojaah" || d.last.lulus !== false);
-  const belum = data.filter(d => !selesai(d)), sudah = data.filter(selesai);
+  const pulang = data.filter(d => !selesai(d) && (tgl === L.today() ? L.suratKini(d.s.id) : L.suratPada(d.s.id, tgl, "20.00"))), belum = data.filter(d => !selesai(d) && !pulang.includes(d)), sudah = data.filter(selesai);
   return html`<${SubHeader} title=${susul ? title + " susulan" : title} sub=${`${a.nama} · ${L.fmtTgl(tgl)} · ${sudah.length}/${list.length} sudah setor`}>
       ${pilih.length > 1 ? html`<${Seg} diam items=${pilih.map(t => [t, labelTglZ(t)])} value=${tgl} onChange=${setTz} />` : null}</${SubHeader}>
     <div class="wrap">${susul ? html`<div class="note"><${Icon} n="calendar" s=${18} /><span>Ziyadah susulan untuk <b>${L.fmtTgl(tgl)}</b>. Setoran tercatat pada tanggal itu dan ditandai susulan.</span></div>` : null}
@@ -137,6 +137,7 @@ export function SetorList({ jenis, tgl: t0 }) {
         const right = last ? html`<${StatusPill} r=${last} />` : (jenis === "ziyadah" && k.kunci && !k.sudah ? html`<${Pill} t="Terkunci" tone="gold" />` : html`<${Pill} t="Belum" tone="muted" />`);
         return html`<${Row} name=${s.nama} sub=${jenis === "ziyadah" ? L.posLabel(h.aktif, h.baris) : `Hafal ${L.fmtJumlah(h)}`} right=${right} onClick=${() => nav.go(jenis, susul ? { sid: s.id, tgl } : { sid: s.id })} />`;
       })}</div>` : html`<div class="selesai-card" style="margin:4px 0"><span class="sc-ic"><${Icon} n="check" s=${24} c="#fff" w=${3} /></span><div><b>Semua santri sudah setor ${title.toLowerCase()} ${susul ? "untuk tanggal ini" : "hari ini"}</b><small>Alhamdulillah</small></div></div>`}</${Card}>
+      ${pulang.length ? html`<${Card} title=${`Sedang izin (${pulang.length})`}><div class="list">${pulang.map(({ s }) => html`<${Row} name=${s.nama} sub="Tidak perlu diisi" right=${html`<${Pill} t=${L.ketSurat(L.suratPada(s.id, tgl, "20.00") || L.suratKini(s.id))} tone="gold" />`} />`)}</div></${Card}>` : null}
       ${sudah.length ? html`<${Card} title=${`Sudah setor ${susul ? L.fmtShort(tgl) : "hari ini"} (${sudah.length})`}><div class="list">${sudah.map(({ s, last }) => html`<${Row} name=${s.nama}
         sub=${jenis === "ziyadah" ? `${last.baris} baris · ${L.posLabel(last.juz, last.sesudah)} · ${L.fmtJam(last.ts)}` : `Juz ${last.juz} · ${L.fmtJam(last.ts)}`} right=${html`<${StatusPill} r=${last} />`} />`)}</div>
         <p class="riwayat-hint">Salah input? <button type="button" class="link" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })}>Koreksi lewat Riwayat & Koreksi</button></p></${Card}>` : null}

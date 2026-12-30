@@ -251,16 +251,18 @@ export const AbsenPetunjuk = ({ telat }) => html`<p class="absen-pet"><${Icon} n
 export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, l = v.filter(x => x === "T").length, t = v.length - h - l; return `${awal} · ${h} hadir${l ? `, ${l} terlambat` : ""}${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
 export const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
-export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
+// kunci (v25.3): status dari surat izin Kesantrian, tidak bisa diubah di sini
+export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"], kunci }) {
   const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
   const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];
   const pilih = v => { if (v === value) return; try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } onChange(v); };
-  const turun = e => { if (e.button > 0) return; g.current = { x: e.clientX, y: e.clientY, dx: 0, aktif: false, id: e.pointerId }; };
+  const turun = e => { if (e.button > 0 || kunci) return; g.current = { x: e.clientX, y: e.clientY, dx: 0, aktif: false, id: e.pointerId }; };
   const gerak = e => { const d = g.current; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.aktif) { if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 14) g.current = null; return; } d.aktif = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } }
     d.dx = Math.max(-110, Math.min(110, dx)); setGeser(d.dx); };
   const naik = () => { const d = g.current; g.current = null; if (!d || !d.aktif) return; if (d.dx > 70) pilih(hadir); else if (d.dx < -70) pilih(tidak); setGeser(0); isi.current && (isi.current.dataset.lepas = "1"); };
   const st = STATUS[value] || STATUS.H;
+  if (kunci) return html`<div class=${"absen-row ab9 kunci v-" + value}><div class="ab9-isi"><span class="ab9-nm"><span class="ab9-av" aria-hidden="true">${inisial(s.nama)}</span><span class="nm"><b>${s.nama}</b><small><em>${kunci}</em></small></span></span><span class="ab9-k"><${Icon} n="lock" s=${15} />Terisi sendiri</span></div></div>`;
   return html`<div class=${"absen-row ab9 " + (opts.length > 4 ? "o5 " : "") + (value && value !== "H" ? "ubah " : "") + "v-" + (value || "H")} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
     <span class=${"ab9-bg kanan" + (geser > 70 ? " siap" : "")} aria-hidden="true">${STATUS[hadir][0]}</span><span class=${"ab9-bg kiri" + (geser < -70 ? " siap" : "")} aria-hidden="true">${STATUS[tidak][0]}</span>
     <div class="ab9-isi" ref=${isi} style=${geser ? `transform:translateX(${geser}px);transition:none` : ""}>

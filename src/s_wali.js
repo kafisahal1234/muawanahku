@@ -44,7 +44,7 @@ export function KabarHariIni({ s }) {
   // halaqah
   if (!sesi.length) baris.push({ ic: "calendar", warna: "mut", judul: "Hari ini tidak ada halaqah", ket: "Waktunya istirahat dan murojaah mandiri" });
   else {
-    const st = sesi.map(se => { const d = hq ? get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)) : null; return [se, L.statusAbsen(d, s.id)]; }), ada = st.filter(([, v]) => v);
+    const st = sesi.map(se => { const d = hq ? get("absenHalaqah", L.halaqahKey(hq.id, tgl, se)) : null; return [se, d ? L.statusHalaqah(s, tgl, se) : null]; }), ada = st.filter(([, v]) => v);
     const buruk = ada.some(([, v]) => v === "A"), kurang = ada.some(([, v]) => v === "S" || v === "I" || v === "M" || v === "T");
     baris.push({ ic: "users", warna: !ada.length ? "mut" : buruk ? "merah" : kurang ? "emas" : "hijau", judul: !ada.length ? "Halaqah hari ini belum diabsen" : buruk ? "Ada sesi halaqah yang tidak dihadiri" : kurang ? "Hadir halaqah, ada catatan" : "Hadir di halaqah",
       ket: st.map(([se, v]) => `${se}: ${v ? STATUS_KATA[v][0] : "belum diabsen"}`).join(" · ") });
@@ -77,7 +77,7 @@ export function AnandaPekanIni({ s }) {
   // 2) halaqah
   const halaqah = !kh.sesi ? { w: "mut", n: "Libur", k: "Tidak ada halaqah" } : !kh.tot ? { w: "mut", n: "Belum", k: "Belum diabsen" }
     : kh.pct == null ? { w: "mut", n: kh.S ? "Sakit" : "Izin", k: "Tidak mengurangi nilai" }
-    : { w: nada(kh.pct), n: `${kh.pct}%`, k: `hadir ${kh.H + kh.T} dari ${kh.tot} sesi${kh.T ? `, terlambat ${kh.T}×` : ""}` };
+    : { w: nada(kh.pct), n: `${kh.pct}%`, k: L.teksAbsen(kh) };
   // 3) setoran
   const setoran = x.zBaris ? { w: "hijau", n: `${(x.zBaris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} hal`, k: `hafalan baru${x.muro ? ` · ${x.muro}× murojaah` : ""}` }
     : x.tahsinHal ? { w: "hijau", n: `${x.tahsinHal} hal`, k: "Tahsin (Iqro')" }
@@ -185,13 +185,13 @@ function Baris({ lab, nilai, pct, k, ket }) {
 }
 export function Perkembangan({ s }) {
   const p = usePeriode("bulanan"), rg = p.rg;
-  const khl = L.kehadiranHalaqah(s.id, rg), kh = khl.pct, kk = L.kehadiranKelas(s.id, undefined, rg).pct, mp = L.mutPersen(s.id, rg), x = L.tahfidzDalam(s.id, rg);
+  const khl = L.kehadiranHalaqah(s.id, rg), kh = khl.pct, kkl = L.kehadiranKelas(s.id, undefined, rg), kk = kkl.pct, mp = L.mutPersen(s.id, rg), x = L.tahfidzDalam(s.id, rg);
   const tgtBaris = L.targetBaris(rg, L.pondokOfSantri(s)).baris, iz = L.izinDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
   const iq = L.santriIqra(s);
   return html`<div class="wl-per">${p.bar}</div>
     <section class="wl-card"><header class="wl-h"><div><small>Kehadiran</small><b>Disiplin hadir</b></div><span class="wl-hic hijau"><${Icon} n="users" s=${18} /></span></header>
-      <${Baris} lab="Halaqah tahfidz" nilai=${kh == null ? "–" : kh + "%"} pct=${kh} k=${kata(kh)} ket=${khl.T ? `Terlambat ${khl.T} kali` : null} />
-      <${Baris} lab="Kelas (pelajaran sekolah)" nilai=${kk == null ? "–" : kk + "%"} pct=${kk} k=${kata(kk)} /></section>
+      <${Baris} lab="Halaqah tahfidz" nilai=${kh == null ? "–" : kh + "%"} pct=${kh} k=${kata(kh)} ket=${L.teksAbsen(khl, "halaqah") || null} />
+      <${Baris} lab="Kelas (pelajaran sekolah)" nilai=${kk == null ? "–" : kk + "%"} pct=${kk} k=${kata(kk)} ket=${L.teksAbsen(kkl, "pertemuan") || null} /></section>
     <section class="wl-card"><header class="wl-h"><div><small>Di asrama</small><b>Ibadah & adab</b></div><span class="wl-hic ungu"><${Icon} n="moon" s=${18} /></span></header>
       <${Baris} lab="Ibadah" nilai=${mp.ibadah == null ? "–" : mp.ibadah + "%"} pct=${mp.ibadah} k=${kata(mp.ibadah)} ket="Shalat berjamaah, tilawah, dzikir, dan ibadah harian lainnya" />
       <${Baris} lab="Adab" nilai=${mp.adab == null ? "–" : mp.adab + "%"} pct=${mp.adab} k=${kata(mp.adab)} ket="Sopan santun, kerapian, dan kebersihan" /></section>
