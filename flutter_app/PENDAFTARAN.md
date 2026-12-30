@@ -13,6 +13,10 @@ Sebelum mulai, minta Claude menyiapkan **kunci tetap** (lihat bagian bawah). Cla
 
 Notifikasi iPhone juga butuh akun Apple Developer berbayar: kunci APNs (.p8) dari Apple diunggah di Firebase, **Cloud Messaging**. Kunci .p8 **jangan** dikirim lewat obrolan atau repo.
 
+## Keadaan 30 Des 2026
+- Android sudah didaftarkan Kafi dan `google-services.json` sudah dipasang. iPhone dan App Check belum.
+- Rahasia `KUNCI_ANDROID` di GitHub ternyata kosong. Kunci baru sudah dibuat dengan izin Kafi dan diserahkan kepadanya; ia menempelnya sendiri di GitHub dan memasang SHA di Firebase, lalu mengirim ulang `google-services.json`. Ditunda atas permintaannya.
+
 ## Bagian Claude
 1. **Kunci tetap.** APK uji sekarang ditandatangani kunci acak setiap build, jadi sidiknya berubah terus (Google login dan App Check menolak, dan APK baru harus dipasang ulang). Dengan izin Kafi, `flutter.yml` memakai rahasia `KUNCI_ANDROID` dan `KUNCI_ANDROID_SANDI` yang sudah dipakai `android.yml`, disalurkan sebagai `KUNCI_BERKAS`, `KUNCI_SANDI`, `KUNCI_NAMA`; `uji/siapkan.sh` menambah `signingConfigs` ke `android/app/build.gradle.kts`. Sidiknya dari `keytool -list -v`. Aplikasi yang nanti lewat Play Store ditandatangani ulang Google: SHA dari Play Console ikut ditambahkan.
 2. `python3 uji/daftarkan.py google-services.json GoogleService-Info.plist` menulis `lib/pendaftaran.dart` dan `uji/pendaftaran.json` (keduanya masuk repo; isinya bukan rahasia). Tambah `--push-ios` sesudah kunci APNs dipasang, dan `--ai` sesudah App Check terdaftar. Berkas unduhannya sendiri tidak disimpan di repo.
