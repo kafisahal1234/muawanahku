@@ -11,6 +11,7 @@ import 'package:muawanahqu/antrean.dart';
 import 'package:muawanahqu/simpanan.dart';
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/bekal.dart';
+import 'package:muawanahqu/catat.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/data_web.dart' show halaqahBawaan;
 import 'package:muawanahqu/layar_absen.dart';
@@ -23,7 +24,9 @@ import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
+import 'package:muawanahqu/layar_akun.dart' show versiHp;
 import 'package:muawanahqu/layar_pdf.dart';
+import 'package:muawanahqu/layar_pemakaian.dart';
 import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_saran.dart';
@@ -785,6 +788,25 @@ void main() {
         expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir');
       }
     });
+    // Catatan otomatis untuk Admin: tersimpan menurut aturan pondok, angkanya terjumlah, dan HP bisa dikeluarkan dari daftar.
+    await bagian('catatan pemakaian', () async {
+      final bln = DateTime.now().toUtc().add(const Duration(hours: 7)).toIso8601String().substring(0, 7), u = Data.uid, id = 'khanza_$bln';
+      final awal = ((await db.collection('mk_pakai').doc(id).get(server)).data()?['tanya'] as int?) ?? 0;
+      for (var i = 0; i < 2; i++) {
+        await Data.tambahAngka('pakai', id, {'pelaku': 'khanza', 'jenis': 'staff', 'bln': bln, 'ts': kini}, {'h': {'01': {'d': 20, 'b': 1}}, 'mn': {'tahfidz': 1}, 'tanya': 1, 'ai': {'gemini-3.5-flash-lite': {'n': 1, 'i': 10, 'o': 5}}});
+      }
+      final p = (await db.collection('mk_pakai').doc(id).get(server)).data()!;
+      expect(p['tanya'], awal + 2);
+      expect(((p['h'] as Map)['01'] as Map)['d'], greaterThanOrEqualTo(40));
+      await Data.tulisLangsung('hadir', u, {'pelaku': 'khanza', 'jenis': 'staff', 'on': true, 'sejak': kini, 'ts': kini, 'versi': versiHp});
+      await Data.tulisLangsung('perangkat', u, {'pelaku': 'khanza', 'hp': await Catat.namaHp(), 'versi': versiHp, 'ts': kini});
+      await Catat.galat(StateError('Galat contoh'), StackTrace.current);
+      expect((await Data.terbaru('galat', 'ts', 5)).map((x) => x['pesan']), contains('Bad state: Galat contoh'));
+      expect((await Data.terbaru('perangkat', 'ts', 50)).any((x) => x['id'] == u && '${x['hp']}'.startsWith('Android ')), isTrue);
+      await Data.tulisLangsung('umpanAI', 'uji-um', {'nilai': 'naik', 'tanya': '[Tanya Kitab] contoh', 'jawab': 'x', 'alasan': '', 'catatan': '', 'oleh': 'khanza', 'peran': 'staf', 'ts': kini, 'selesai': true});
+    });
+    await lihat(t, '22d-admin-pantauan', const LayarPantauanAplikasi());
+    await lihat(t, '22e-admin-pemakaian-akun', const LayarPemakaianAkun(), ada: 'Pemakaian Akun');
     const foto = 'data:image/jpeg;base64,/9j/4AAQ';
     final admin = <(String, String, Map<String, dynamic>, Map<String, dynamic>?)>[
       ('pengumuman', 'uji-pg', {'judul': 'Pengumuman contoh', 'isi': 'Isi', 'lampiran': '', 'link': '', 'poster': '', 'oleh': 'khanza', 'ts': kini}, {'isi': 'Isi diubah'}),

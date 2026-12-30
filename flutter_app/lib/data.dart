@@ -15,6 +15,7 @@ import 'absen.dart';
 import 'antrean.dart';
 import 'akun_wali.dart';
 import 'beranda.dart';
+import 'catat.dart';
 import 'harian.dart';
 import 'hp.dart';
 import 'pendaftaran.dart';
@@ -786,6 +787,13 @@ class Data {
     await tulis((t) => isi == null ? t.delete(ref) : t.set(ref, isi));
   }
 
+  /// Menambah angka-angka [naik] (boleh bertingkat) di satu dokumen, jadi beberapa HP satu akun terjumlah (tambahDoc di web).
+  static Future<void> tambahAngka(String kol, String id, Dok tetap, Map<String, Object?> naik) async {
+    if (Toko.i._uji) return;
+    Object ubah(Object? v) => v is num ? FieldValue.increment(v) : {for (final e in (v as Map).entries) '${e.key}': ubah(e.value)};
+    await tulis((t) => t.set(_db.collection('mk_$kol').doc(id), {...tetap, for (final e in naik.entries) e.key: ubah(e.value)}, SetOptions(merge: true)));
+  }
+
   /// Menitipkan permintaan di kotak HP ini dan menunggu jawaban server: `mk_[kol]/<HP ini>/m/[id]`, jawabannya di kolom `hasil`.
   static Future<Dok> mintaServer(String kol, String id, Dok isi) async {
     final ref = _db.collection('mk_$kol').doc((await _refSesi()).id).collection('m').doc(id);
@@ -805,6 +813,7 @@ class Data {
   }
 
   static Future<void> keluar({bool dinonaktifkan = false}) async {
+    await Catat.tutup();
     Toko.i.tutup();
     _foto.clear();
     tandaSandi = '';

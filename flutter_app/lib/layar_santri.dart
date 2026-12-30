@@ -1,6 +1,13 @@
 // Halaman satu santri: hafalan, kehadiran, nilai, dan catatan, dengan tombol kabar ke wali
 // (SantriDetail di src/s_santri.js, KontakWali di src/s_wa.js, src/lencana.js, src/simak.js, KartuPantau).
+import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'akun_wali.dart';
 import 'alat_layar.dart';
@@ -68,7 +75,12 @@ class KartuLencana extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Wg(0xFFE6EEE9))),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () => lembar<void>(context, x.judul, (c, _) => [Text('${x.ket}.', style: const TextStyle(fontSize: 15)), const SizedBox(height: 8), Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(fontSize: 14, color: Warna.redup))]),
+            onTap: () => lembar<void>(context, x.judul, (c, _) => [
+                  Text('${x.ket}.', style: const TextStyle(fontSize: 15)),
+                  const SizedBox(height: 8),
+                  Text(x.dapat ? 'Alhamdulillah, sudah diraih ${panggilan(s)}.' : 'Belum diraih · ${x.kurang}', style: const TextStyle(color: Warna.redup)),
+                  if (x.dapat) ...[const SizedBox(height: 16), TombolUtama(teks: 'Bagikan ke WhatsApp', ikon: Icons.share_outlined, ketuk: () => bagikanLencana(c, s, x))],
+                ]),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
               child: Column(children: [
@@ -102,6 +114,55 @@ class KartuLencana extends StatelessWidget {
         ),
     ]);
   }
+}
+
+String pesanLencana(Dok s, Lencana x) => "Alhamdulillah, ${s['nama']} meraih lencana \"${x.judul}\": ${x.ket}. Barakallahu fiik 🤲\n\nMuawanahQu, Kampung Qur'an Al Muawanah";
+
+Future<void> bagikanLencana(BuildContext context, Dok s, Lencana x) async {
+  try {
+    final f = File('${(await getTemporaryDirectory()).path}/Lencana.png');
+    await f.writeAsBytes(await gambarLencana(s, x), flush: true);
+    await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: pesanLencana(s, x)));
+  } catch (e) {
+    debugPrint('lencana: $e');
+    if (context.mounted) pesan(context, 'Gambar belum bisa dibuat. Coba lagi.');
+  }
+}
+
+/// Gambar 1080×1350 untuk WhatsApp: medali, nama lencana, dan nama santri (gambarLencana di src/lencana.js).
+Future<Uint8List> gambarLencana(Dok s, Lencana x) async {
+  const w = 1080.0, h = 1350.0, pusat = Offset(540, 590), emasMuda = Color(0xFFF3D58A);
+  final warna = Color(x.warna.toARGB32()), rekam = ui.PictureRecorder(), c = Canvas(rekam);
+  void teks(String t, double besar, FontWeight tebal, Color warna, double y, {int baris = 1}) {
+    final p = TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Inter', fontSize: besar, height: 1.2, fontWeight: tebal, color: warna)), textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: baris, ellipsis: '…')..layout(minWidth: 900, maxWidth: 900);
+    p.paint(c, Offset(90, y));
+    p.dispose();
+  }
+
+  c.drawRect(const Rect.fromLTWH(0, 0, w, h), Paint()..shader = ui.Gradient.linear(Offset.zero, const Offset(0, h), const [Color(0xFF0B5D3B), Color(0xFF05301F)]));
+  c.drawRect(const Rect.fromLTWH(48, 48, 984, 1254), Paint()..color = const Color(0x8CE8BE5A)..style = PaintingStyle.stroke..strokeWidth = 6);
+  final kodek = await ui.instantiateImageCodec((await rootBundle.load('assets/logo.png')).buffer.asUint8List(), targetWidth: 280), logo = (await kodek.getNextFrame()).image;
+  c.drawImageRect(logo, Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()), const Rect.fromLTWH(470, 100, 140, 140), Paint()..filterQuality = FilterQuality.high);
+  teks("Kampung Qur'an Al Muawanah", 34, FontWeight.w600, emasMuda, 268);
+  c.drawCircle(pusat, 210, Paint()..shader = ui.Gradient.radial(pusat, 210, [Color.lerp(warna, Colors.white, .28)!, warna]));
+  c.drawCircle(pusat, 210, Paint()..color = emasMuda..style = PaintingStyle.stroke..strokeWidth = 14);
+  c.drawCircle(pusat, 180, Paint()..color = const Color(0x80FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 3);
+  final angkaBesar = RegExp(r'\d+').firstMatch(x.judul)?[0] ?? (x.judul.startsWith('Juz Pertama') ? '1' : null);
+  if (angkaBesar != null) {
+    teks(angkaBesar, 150, FontWeight.w800, Colors.white, 500);
+  } else {
+    final p = TextPainter(text: TextSpan(text: String.fromCharCode(x.ikon.codePoint), style: TextStyle(fontFamily: x.ikon.fontFamily, package: x.ikon.fontPackage, fontSize: 210, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
+    p.paint(c, pusat - Offset(p.width / 2, p.height / 2));
+  }
+  teks(x.judul, 72, FontWeight.w800, Colors.white, 850);
+  teks(x.ket, 38, FontWeight.w500, const Color(0xD9FFFFFF), 948, baris: 2);
+  teks('${s['nama']}', 50, FontWeight.w700, emasMuda, 1062);
+  teks('Kelas ${s['kelas']} · Barakallahu fiik', 34, FontWeight.w500, const Color(0xBFFFFFFF), 1132);
+  teks('www.muawanahqu.com', 28, FontWeight.w500, const Color(0x8CFFFFFF), 1222);
+  final g = await rekam.endRecording().toImage(w.toInt(), h.toInt()), b = await g.toByteData(format: ui.ImageByteFormat.png);
+  g.dispose();
+  logo.dispose();
+  return b!.buffer.asUint8List();
 }
 
 bool bolehKodeWali(Dok s) => L.peranSaya.any(const ['admin', 'mudir', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum'].contains) || L.asrama(s['asrama'])?['musyrif'] == Data.aktif!.id || L.halaqah(s['halaqah'])?['guru'] == Data.aktif!.id;

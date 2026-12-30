@@ -31,7 +31,7 @@ void main() {
         for (final id in ['contoh', 'w_s1'])
           id: {
             'item': [
-              n('pg:p1', 'Pengumuman baru', 'Libur contoh', 'info', 1, {'s': 'pengumuman'}),
+              n('pg:p1', 'Pengumuman baru', 'Libur contoh', 'info', .001, {'s': 'pengumuman'}),
               n('ml:s1:2027-01-01', 'Milad hari ini', 'Santri Contoh Satu genap 14 tahun', 'info', 30),
               n('rh:2027-01-10', 'Ringkasan harian', 'Izin aktif: 2 · Belum diabsen: 1 sesi. Setoran 40', 'laporan', 60),
               n('lb:2027-01-12', 'Besok libur', 'Libur contoh', 'info', 90, {'s': 'kalender'}),

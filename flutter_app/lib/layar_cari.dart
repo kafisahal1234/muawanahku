@@ -43,6 +43,7 @@ import 'layar_santri.dart' show LayarAlpa;
 import 'layar_saran.dart';
 import 'layar_sehat.dart' show LayarCekSehat;
 import 'layar_bap.dart' show LayarFormBap;
+import 'layar_pemakaian.dart';
 import 'layar_situs.dart';
 import 'layar_suara.dart' show LayarSuaraHp;
 import 'layar_tahun.dart';
@@ -146,6 +147,7 @@ List<_Hal> _halaman() {
     ('Data santri', 'tambah pindah kelas', 'Data Master', () => const LayarSantriAdmin(), admin),
     ('Guru dan akun', 'tambah ustadz jabatan peran reset sandi', 'Data Master', () => const LayarAkunAdmin(), admin),
     ('Pantauan aplikasi', 'pengguna aktif online statistik galat error biaya tagihan firebase ai', 'Data Master', () => const LayarPantauanAplikasi(), admin),
+    ('Pemakaian akun', 'hp perangkat masuk keluarkan hilang terakhir dibuka sandi awal', 'Data Master', () => const LayarPemakaianAkun(), admin),
     ('Daftar akun', 'semua akun guru wali cara masuk', 'Data Master', () => const LayarDaftarAkun(), admin),
     ('Poster tamu', 'slide banner psb', 'Data Master', () => const LayarPosterTamu(), admin),
     ('Data infaq', 'infaq donasi pendapatan pemberi qris', 'Data Master', () => const LayarInfaqAdmin(), admin),

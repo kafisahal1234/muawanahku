@@ -66,6 +66,9 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -E "SHA-(1|256)"
       - uses: actions/upload-artifact@v4
         with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
+      # untuk membaca letak kesalahan aplikasi yang dilaporkan HP (kodenya disamarkan)
+      - uses: actions/upload-artifact@v4
+        with: { name: "simbol-${{ github.sha }}", path: flutter_app/build/simbol, retention-days: 90 }
       - name: Pasang emulator Firebase
         if: needs.jenis.outputs.penuh == 'ya'
         run: cd test/aturan && npm ci --no-audit --no-fund

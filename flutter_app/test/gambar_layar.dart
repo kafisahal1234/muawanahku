@@ -46,6 +46,7 @@ import 'package:muawanahqu/layar_izin_guru.dart';
 import 'package:muawanahqu/layar_kalender.dart';
 import 'package:muawanahqu/layar_kurikulum.dart';
 import 'package:muawanahqu/layar_mapel.dart';
+import 'package:muawanahqu/layar_pemakaian.dart';
 import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_mutabaah.dart';
 import 'package:muawanahqu/layar_nilai.dart';
@@ -98,6 +99,13 @@ Map<String, Map<String, Dok>> _contoh() {
   };
   d['video'] = {'daftar': {'item': [for (var i = 0; i < 4; i++) {'i': 'contoh$i', 'j': 'Adab menuntut ilmu bagian ${i + 1} untuk santri', 'k': 'hikmah', 'c': 'Channel contoh', 't': w - i * 9999}]}};
   (d['nilaiTahfidz'] ??= {}).putIfAbsent('t001', () => {'smt': {for (final (i, k) in const ['78', 'j30', '79', '80', '83', '84', '85', 'j29', '86', '87', '88', '89', 'j1', '2', '18', '109'].indexed) k.startsWith('j') ? k : 's:$k': 62 + i * 7 % 38}});
+  final h = DateTime.fromMillisecondsSinceEpoch(w, isUtc: true).add(const Duration(hours: 7)).toIso8601String(), b = h.substring(0, 7), hk = [for (var i = 6; i >= 0; i--) '${int.parse(h.substring(8, 10)) - i}'.padLeft(2, '0')]..removeWhere((x) => x.compareTo('01') < 0);
+  final orang = [for (final k in d['staffEdit']!.keys.take(9)) (k, 'staff'), for (final k in d['santriEdit']!.keys.take(14)) ('w_$k', 'wali'), ('t_1', 'tamu')];
+  d['hadir'] = {for (final (i, (k, j)) in orang.take(5).indexed) 'u$i': {'pelaku': k, 'jenis': j, 'on': true, 'sejak': w - i * 400000, 'ts': w}};
+  d['pakai'] = {for (final (i, (k, j)) in orang.indexed) '${k}_$b': {'pelaku': k, 'jenis': j, 'bln': b, 'ts': w, 'h': {for (final (n, t) in hk.indexed) if ((i + n) % 3 != 0) t: {'d': 200 + 90 * i, 'b': 1 + n}}, 'mn': {'tahfidz': 3, if (i.isEven) 'rapor': 2, if (i % 3 == 0) 'maktabah': 5}, 'tanya': i, 'ai': {'gemini-3.5-flash-lite': {'n': i, 'i': 90000 * i, 'o': 3000 * i}}}};
+  d['galat'] = {for (var i = 0; i < 4; i++) 'g${i ~/ 2}_hp$i': {'pesan': i < 2 ? 'Bad state: No element' : 'RangeError (length): Invalid value: Not in inclusive range 0..3: 4', 'lokasi': '_kDartIsolateSnapshotInstructions+0x4a1c', 'stack': '#0', 'layar': 'tahfidz', 'versi': 'HP 1.0', 'jenis': 'staff', 'akun': 'khanza', 'hp': 'Android 16 · Samsung Contoh · Aplikasi HP', 'n': i + 1, 'ts': w - i * 50000000}};
+  d['biaya'] = {b: {'ts': w, 'hari': {for (final (n, t) in hk.indexed) t: {'r': 21000 + 7000 * n, 'w': 900, 'd': 20}}, 'simpan': {'db': 73400320, 'berkas': 524288000}}};
+  d['perangkat'] = {for (final (i, (k, _)) in orang.take(12).indexed) 'u$i': {'pelaku': k, 'hp': 'Android 16 · Samsung Contoh · Aplikasi HP', 'versi': 'HP 1.0', 'ts': w - i * 86400000}};
   return d;
 }
 
@@ -254,6 +262,10 @@ final _dalam = <(String, String, Widget Function())>[
   ('rekapKesantrian', 'yudistira', () => const LayarRekapKesantrian()),
   ('kalender', 'yudistira', () => const LayarKalender()),
   ('master', 'khanza', () => const LayarMaster()),
+  ('pantauan-pengguna', 'khanza', () => const LayarPantauanAplikasi()),
+  ('pantauan-galat', 'khanza', () => const LayarPantauanAplikasi(tab: 'galat')),
+  ('pantauan-biaya', 'khanza', () => const LayarPantauanAplikasi(tab: 'biaya')),
+  ('pemakaian-akun', 'khanza', () => const LayarPemakaianAkun()),
   ('santriAdmin', 'khanza', () => const LayarSantriAdmin()),
   ('santriEdit', 'khanza', () => const LayarSantriEdit(id: 't001')),
   ('asramaAdmin', 'khanza', () => const LayarAsramaAdmin()),
@@ -351,6 +363,12 @@ void main() {
       });
       });
     }
+    testWidgets('lencana$g', (t) => t.runAsync(() async {
+          final s = L.daftarSantri.first;
+          for (final (i, x) in lencanaSantri(s).indexed) {
+            if (i == 0 || i > 4) File('${Platform.environment['GAMBAR'] ?? '/tmp'}/lencana-$i.png').writeAsBytesSync(await gambarLencana(s, x));
+          }
+        }));
     testWidgets('beranda-staf$g', (t) => potret(t, 'beranda-staf$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (n, id, w) in _layar) {
       testWidgets('$n$g', (t) {

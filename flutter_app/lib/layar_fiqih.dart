@@ -10,6 +10,7 @@ import 'bagian.dart';
 import 'data.dart' show Data;
 import 'fiqih.dart';
 import 'layar_baca_kitab.dart';
+import 'layar_asisten.dart' show alasanTurun;
 import 'layar_belajar_kitab.dart' show AjakBelajar;
 import 'jejak_kitab.dart';
 import 'layar_cetak.dart';
@@ -23,6 +24,7 @@ import 'gambar_tajwid.dart' show gayaArab;
 import 'quran.dart' show WarnaQuran;
 import 'suara_tanya.dart';
 import 'tema.dart' show Warna, gerak;
+import 'tahfidz.dart' show idBaru;
 import 'tanya.dart';
 import 'terkait.dart';
 import 'rujukan.dart';
@@ -789,6 +791,85 @@ class _JawabanBertabState extends State<JawabanBertab> {
   }
 }
 
+/// Dari mana jawaban di Tanya Kitab, dan tempat menilainya. Penilaian masuk ke Umpan Balik yang dibaca pimpinan (src/s_tanya.js).
+class AsalJawaban extends StatefulWidget {
+  const AsalJawaban({super.key, required this.tanya, required this.s, required this.j, required this.w});
+  final String tanya;
+  final SoalFiqih s;
+  final JawabanFiqih j;
+  final WarnaQuran w;
+  @override
+  State<AsalJawaban> createState() => _AsalJawabanState();
+}
+
+class _AsalJawabanState extends State<AsalJawaban> {
+  String nilai = '';
+
+  Future<void> _nilai(String v) async {
+    var alasan = '', catatan = '';
+    if (v == 'turun') {
+      final ya = await lembar<bool>(context, 'Apa yang kurang dari jawaban ini?', (c, set) => [
+            PilihPil<String>(isi: [for (final a in alasanTurun) (a, a)], nilai: alasan, pilih: (x) => set(() => alasan = alasan == x ? '' : x)),
+            IsianTeks(label: 'Jawaban yang benar (boleh kosong)', nilai: catatan, ubah: (x) => catatan = x, baris: 3, maks: 1000),
+            TombolUtama(key: const Key('kirim-umpan'), teks: 'Kirim ke tim pengelola', ikon: Icons.send_outlined, ketuk: () async => Navigator.pop(c, true)),
+          ]);
+      if (ya != true || !mounted) return;
+    }
+    final a = Data.aktif!, isi = pesanJawab(widget.s, widget.j);
+    String potong(String t, int n) => t.length > n ? t.substring(0, n) : t;
+    try {
+      await Data.tulisLangsung('umpanAI', idBaru('u'), {
+        'nilai': v, 'tanya': potong('[Tanya Kitab] ${widget.tanya}', 1500), 'jawab': potong(isi, 4000), 'alasan': alasan, 'catatan': potong(catatan, 1000), //
+        'oleh': a.wali ? 'w:${a.id.replaceFirst('w_', '')}' : a.id, 'peran': a.wali ? 'wali' : 'staf', 'ts': Data.sekarang().millisecondsSinceEpoch, 'selesai': v == 'naik',
+      });
+      if (!mounted) return;
+      setState(() => nilai = v);
+      pesan(context, v == 'naik' ? 'Terima kasih atas masukannya' : 'Terima kasih, masukan dikirim ke pengelola');
+    } catch (e) {
+      debugPrint('umpan: $e');
+      if (mounted) pesan(context, 'Masukan belum terkirim. Periksa internet lalu coba lagi.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.w, j = widget.j, l = [...j.dasar, ...j.luas], n = l.length + (j.kutip == null ? 0 : 1), sumber = {for (final d in l) d.kitab, if (j.kutip case final k?) k.ruj.firstOrNull?.judul ?? 'Teks kitab'}.length;
+    Widget butir(String judul, String isi) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text.rich(TextSpan(children: [TextSpan(text: '$judul\n', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: isi)]), style: TextStyle(fontSize: 13.5, height: 1.5, color: w.tinta)),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (n > 0)
+          wadahFiqih(w, [
+            ExpansionTile(
+              key: const Key('asal-jawaban'),
+              shape: const Border(),
+              leading: Icon(Icons.check_circle_outline, color: w.sorot),
+              title: Text('Dari mana jawaban ini?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: w.tinta)),
+              subtitle: Text('$n rujukan dari $sumber sumber', style: TextStyle(fontSize: 13, color: w.redup)),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                butir('Penyusun', 'Diambil dari bank tanya jawab di aplikasi, disusun dengan bantuan AI.'),
+                butir('Teks Arab dalil', 'Diambil langsung dari teks di aplikasi, bukan ditulis AI.'),
+                butir('Terjemah', 'Disusun dengan bantuan AI, cocokkan dengan teks Arabnya.'),
+                butir('Batasnya', pengingatFatwa),
+              ],
+            ),
+          ]),
+        if (Data.aktif != null)
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            Expanded(child: Text(nilai.isEmpty ? 'Apakah jawabannya tepat?' : 'Terima kasih atas masukannya', style: TextStyle(fontSize: 13, color: w.redup))),
+            IconButton(key: const Key('nilai-naik'), tooltip: 'Jawaban membantu', onPressed: nilai.isEmpty ? () => _nilai('naik') : null, icon: Icon(nilai == 'naik' ? Icons.thumb_up : Icons.thumb_up_outlined, size: 20)),
+            IconButton(key: const Key('nilai-turun'), tooltip: 'Jawaban kurang tepat', onPressed: nilai.isEmpty ? () => _nilai('turun') : null, icon: Icon(nilai == 'turun' ? Icons.thumb_down : Icons.thumb_down_outlined, size: 20)),
+          ]),
+      ]),
+    );
+  }
+}
+
 class KartuDalil extends StatelessWidget {
   const KartuDalil(this.d, {super.key, required this.w});
   final DalilKitab d;
@@ -1141,6 +1222,7 @@ class _LayarTanyaKitabState extends State<LayarTanyaKitab> {
           if (g.kira) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Dipahami sebagai: ${s.tanya}', style: TextStyle(fontSize: 13.5, height: 1.45, color: w.redup))),
           JawabanBertab(key: ValueKey('jawab-${giliran.indexOf(g)}'), s: s, j: g.jawab!, w: w),
           OutlinedButton(key: const Key('jawaban-lengkap'), onPressed: () => bukaSoal(context, s), child: const Text('Buka jawaban lengkap')),
+          AsalJawaban(key: ValueKey('asal-${giliran.indexOf(g)}'), tanya: g.tanya, s: s, j: g.jawab!, w: w),
           if (identical(g, giliran.last)) ...[
             labelFiqih(g.kira ? 'Atau yang ini?' : 'Lanjut bertanya', w),
             wadahFiqih(w, [for (final x in Fiqih.terkait(g.jawab!, 3)) BarisSoal(x, w: w, ketuk: () => _jawab(x.tanya, baru: x))]),

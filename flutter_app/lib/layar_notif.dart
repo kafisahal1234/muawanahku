@@ -25,7 +25,8 @@ import 'layar_mutabaah.dart';
 import 'layar_profil.dart' show LayarProfilSantri, LayarProfilStaf;
 import 'layar_santri.dart' show LayarSantri;
 import 'layar_saran.dart';
-import 'layar_situs.dart' show LayarLaporanKonten, LayarPantauanAplikasi;
+import 'layar_pemakaian.dart' show LayarPantauanAplikasi;
+import 'layar_situs.dart' show LayarLaporanKonten;
 import 'layar_wali.dart' show LayarAnanda, LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
 import 'material.dart';
 import 'pendaftaran.dart';
@@ -321,7 +322,7 @@ Widget? layarNotif(Dok x) {
     'laporan' => const LayarLaporan(),
     'saranWali' => const LayarSaranPimpinan(),
     'laporanIsi' => const LayarLaporanKonten(),
-    'pantauanAplikasi' => L.peranSaya.contains('admin') ? const LayarPantauanAplikasi() : null,
+    'pantauanAplikasi' => L.peranSaya.contains('admin') ? LayarPantauanAplikasi(tab: const ['galat', 'biaya'].contains(q['tab']) ? '${q['tab']}' : 'pengguna') : null,
     _ => null,
   };
 }

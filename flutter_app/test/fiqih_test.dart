@@ -1,6 +1,8 @@
 // Fiqih: semua soal punya jawaban, layarnya rapi, dan alur tanya sampai simpan berjalan.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/quran.dart' show WarnaQuran;
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/coretan_kitab.dart';
 import 'package:muawanahqu/fiqih.dart';
@@ -67,6 +69,25 @@ void main() {
     });
   }
 
+  testWidgets('Tanya Kitab: asal jawaban dan nilainya', (t) async {
+    await Fiqih.muat();
+    final s = Fiqih.soal.firstWhere((s) => s.bab == 'puasa'), j = await Fiqih.jawaban(s);
+    Data.aktif = Pengguna(id: 'contoh', wali: false, nama: 'Contoh', keterangan: '', menu: const [], tab: const [], peran: const ['musyrif']);
+    addTearDown(() => Data.aktif = null);
+    Toko.i.isiUji({});
+    await tampil(t, Scaffold(body: SingleChildScrollView(child: Builder(builder: (c) => AsalJawaban(tanya: s.tanya, s: s, j: j, w: WarnaQuran.kini(c))))));
+    await t.tap(find.byKey(const Key('asal-jawaban')));
+    await jalan(t);
+    expect(find.textContaining('bukan ditulis AI'), findsOneWidget);
+    await t.tap(find.byKey(const Key('nilai-turun')));
+    await jalan(t);
+    expect(find.text('Datanya salah'), findsOneWidget);
+    await t.tap(find.byKey(const Key('kirim-umpan')));
+    await jalan(t);
+    expect(find.byIcon(Icons.thumb_down), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('bertanya, membaca jawaban, menyimpan', (t) async {
     await Fiqih.muat();
     await Tanya.muat();
@@ -89,7 +110,8 @@ void main() {
     await jalan(t);
     expect(find.byKey(const Key('jejak-kitab')), findsNothing);
     expect(Fiqih.pertanyaan.first, (s.tanya, s.id));
-    await t.dragUntilVisible(find.byKey(const Key('jawaban-lengkap')), find.byType(ListView).last, const Offset(0, -260));
+    await t.dragUntilVisible(find.byKey(const Key('asal-jawaban')), find.byType(ListView).last, const Offset(0, -260));
+    expect(find.byKey(const Key('nilai-naik')), findsNothing, reason: 'tamu tidak menilai');
     await t.ensureVisible(find.byKey(const Key('jawaban-lengkap')));
     await jalan(t);
     await t.tap(find.byKey(const Key('jawaban-lengkap')));

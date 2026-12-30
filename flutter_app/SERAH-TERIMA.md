@@ -98,7 +98,16 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 | Cari: pengumuman | daftar pengumuman | sudah betul |
 | Tindak lanjut | hanya santri; ustadz tidak punya tautan | sudah betul |
 | Notifikasi saat aplikasi tertutup, masuk dengan Google, Asisten AI | belum menyala | menunggu keputusan Kafi (perlu Firebase) |
-| Menu lain, tiap jenis akun | | sedang diperiksa |
+| Pantauan Aplikasi (Admin) | hanya pengguna aktif, tanpa galat, biaya, dan menu terbanyak | sudah betul (`lib/layar_pemakaian.dart`) |
+| Pemakaian Akun (Admin): HP yang masuk, keluarkan HP, sandi awal | tidak ada | sudah betul |
+| Pemakaian aplikasi HP, HP yang masuk, dan kesalahan aplikasi HP | tidak tercatat, jadi Admin tidak melihatnya | sudah betul (`lib/catat.dart`; bentuk data sama dengan web, aturan database tidak diubah) |
+| Lencana: Bagikan ke WhatsApp | tidak ada | sudah betul |
+| Tanya Kitab: Dari mana jawaban ini, dan nilai jawaban | tidak ada | sudah betul (masuk ke Umpan Balik) |
+| Kabar untuk tamu (`mk_publik`) dan ringkasan rapor untuk website latihan (`mk_raporPublik`) | disusun oleh web saat staf membukanya; kabar yang dibuat di HP baru sampai ke tamu sesudah ada staf yang membuka web | dicatat saja, perlu keputusan Kafi (menampilkan data ke umum; sebaiknya di server) |
+| Impor dokumen dengan AI (PDF, foto), baca bukti infaq dengan AI | menunggu Asisten AI menyala | menunggu keputusan Kafi |
+| Cara memeriksa | tombol, layar, dan koleksi data web dicocokkan satu per satu dengan kode HP (31 Des 2026); belum dicoba di HP sungguhan | |
+
+Membaca galat dari HP: letaknya berupa alamat karena kodenya disamarkan. Unduh `simbol-<nomor simpan>` (tersimpan 90 hari) dari Artifacts pembuatan APK itu, lalu `flutter symbolize -d app.android-arm64.symbols -i galat.txt`.
 
 ## Aman saat sinyal buruk (30 Des 2026, permintaan Kafi)
 - **Simpanan Firestore tetap mati** (`persistenceEnabled: false`) karena ia menyimpan semua yang dibaca, termasuk BAP dan kesehatan. Gantinya `lib/simpanan.dart`: hanya koleksi dan kolom di `Simpanan.kolom` yang tertulis di HP. Isi sensitif (BAP, kesehatan, sakit, alasan izin, dan lainnya di `Simpanan.terkunci`) boleh disimpan sejak 30 Des 2026 (Kafi: "BAP dan kesehatan gpp di unduh juga"), tetapi hanya terenkripsi (ChaCha20-Poly1305, kunci di Keystore atau Keychain lewat `flutter_secure_storage`), hanya bila aturan database mengizinkan akunnya membaca, dibuang saat peran berubah, dan kuncinya diganti saat keluar akun. Tanpa kunci, isi itu tidak disimpan. **Jangan** menambah akun, infaq, atau riwayat perubahan ke daftar itu.
