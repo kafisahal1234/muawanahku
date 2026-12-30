@@ -254,7 +254,7 @@ class _LayarNaikKelasState extends State<LayarNaikKelas> {
         judul: 'Kenaikan Kelas',
         bantuan: 'naikKelas',
         kol: _kolArsip,
-        bawah: () => !_admin || proses != null || _terakhir != null ? null : DeretPilih<String>(diKepala: true, isi: const [('7', 'Kelas 7'), ('8', 'Kelas 8'), ('9', 'Kelas 9')], nilai: tab, pilih: (v) => setState(() { tab = v; cek.clear(); })),
+        bawah: () => !_admin || proses != null || _terakhir != null ? null : DeretPilih<String>(diKepala: true, tetap: true, isi: const [('7', 'Kelas 7'), ('8', 'Kelas 8'), ('9', 'Kelas 9')], nilai: tab, pilih: (v) => setState(() { tab = v; cek.clear(); })),
         isi: (context) {
           if (!_admin) return _khususAdmin;
           if (proses case final (int, int) p) return [_Jalan(p.$1, p.$2)];

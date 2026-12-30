@@ -46,7 +46,7 @@ class _LayarUjianTahfidzState extends State<LayarUjianTahfidz> {
         bantuan: 'ujianList',
         kol: _kol,
         sub: () => 'Ujian tahfidz · ${L.halaqah(widget.halaqah)?['nama'] ?? ''}',
-        bawah: () => DeretPilih<String>(diKepala: true, isi: const [('mid', 'Mid semester'), ('smt', 'Akhir semester')], nilai: jenis, pilih: (v) => setState(() => jenis = v)),
+        bawah: () => DeretPilih<String>(diKepala: true, tetap: true, isi: const [('mid', 'Mid semester'), ('smt', 'Akhir semester')], nilai: jenis, pilih: (v) => setState(() => jenis = v)),
         kunciIsi: const Key('ujian-isi'),
         isi: (context) {
           final l = L.santriHalaqahId(widget.halaqah);
