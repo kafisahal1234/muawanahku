@@ -73,11 +73,6 @@ const cara = () => caraKini() || {}, bisaSimpan = () => !!(cara().google || cara
 const JUDUL_SIMPAN = () => (cara().google ? "Masuk dengan Google" : "Simpan permanen");
 export const tersimpan = () => { const a = baca(KA); return a ? a.email || "akun Anda" : ""; };
 
-// layar masuk: akun Google yang dipilih belum tertaut ke akun pondok, dan orangnya memilih lanjut sebagai tamu
-export async function tamuDariGoogle(kred) {
-  try { const T = await akunTamu(); await T.googleDari(kred); const baru = await sinkron(T); kirimId(true); segarkanTampilan(); toast("Masuk sebagai tamu"); if (baru) setTimeout(() => location.reload(), 1200); }
-  catch (e) { toast("Akun Google belum tersimpan. Coba lagi.", "err"); }
-}
 // ---------- tampilan ----------
 export function LembarTamu() {
   useApp(); if (!lembar || !tamuKah()) return null; const o = lembar, tutup = () => { if (lembar === o) buka(null); };

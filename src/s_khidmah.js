@@ -15,6 +15,9 @@ import { evKinerja, denganLalu } from "./evaluasi.js";
 const sesiAda = (tgl, se, p) => L.sesiAktif(tgl, p).includes(se);
 const pondokGuru = gid => (L.asramaOf(gid) || {}).pondok || undefined;
 const kerja = tgl => L.hariDari(tgl) >= 1 && L.hariDari(tgl) <= 5;
+// v25.3 (permintaan pemilik 31 Des 2026): baris "Santri hadir shalat berjamaah dengan tertib" dilepas dan Takbiratul ihram mendapat Shubuh
+// (unit "takbir:Shubuh"). Berlaku per tanggal supaya nilai hari-hari sebelumnya tetap; centang lama "santri:*" tidak dihapus.
+export const SHALAT_MULAI = "2026-12-31";
 // butir: id, teks, sub (pilihan per waktu), hari (berlaku pada tanggal itu?), auto (dari data aplikasi), wajibAuto (hanya bisa dari data)
 export const KHIDMAH = [
   { id: "pagi", judul: "Subuh & pagi", ic: "sun", butir: [
@@ -30,8 +33,8 @@ export const KHIDMAH = [
     { id: "literasi", t: "Mendampingi program literasi", ket: "Musyrif membaca buku atau murajaah pribadi", hari: (t, p) => sesiAda(t, "Dhuha", p) || sesiAda(t, "Malam", p) },
     { id: "malam", t: "Wirid Al-Mulk & sharing session bersama santri", ket: "Bercerita, ngobrol, mendengar keluh kesah santri", hari: (t, p) => sesiAda(t, "Malam", p) }] },
   { id: "shalat", judul: "Shalat berjamaah", ic: "moon", butir: [
-    { id: "santri", t: "Santri hadir shalat berjamaah dengan tertib", sub: () => ["Shubuh", "Dhuhur", "Ashar", "Maghrib", "Isya"] },
-    { id: "takbir", t: "Takbiratul ihram bersama imam", sub: () => ["Dhuhur", "Ashar", "Maghrib", "Isya"] }] },
+    { id: "santri", t: "Santri hadir shalat berjamaah dengan tertib", hari: t => t < SHALAT_MULAI, sub: () => ["Shubuh", "Dhuhur", "Ashar", "Maghrib", "Isya"] },
+    { id: "takbir", t: "Takbiratul ihram bersama imam", sub: t => [...(t >= SHALAT_MULAI ? ["Shubuh"] : []), "Dhuhur", "Ashar", "Maghrib", "Isya"] }] },
   { id: "malam", judul: "Sore & malam", ic: "home", butir: [
     { id: "bersih2", t: "Kebersihan & piket sore dikontrol" },
     { id: "kamar", t: "Kamar dikontrol, santri tidur tepat waktu, keamanan & ketertiban terjaga" },

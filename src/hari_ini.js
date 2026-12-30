@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Empty, Seg, Kerangka } from "./ui.js";
 import { S, all, get } from "./store.js";
 import * as L from "./logic.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { me } from "./common.js";
 import { slotStatus } from "./s_kurikulum.js";
 import { santriAlpa, santriUrusan } from "./catatan_santri.js";
@@ -23,11 +24,12 @@ export function keadaanHariIni(st, pd) {
   const tgl = L.today(), w = L.sekarangWib(), kini = w.getHours() * 60 + w.getMinutes(), jam = L.setelan().jamHalaqah || {}, r = st.roles || [], out = [];
   const l = L.santriList().filter(s => pd.includes(L.pondokOfSantri(s))), ada = new Map(l.map(s => [s.id, s])), tambah = (perlu, t, n, s, go) => out.push({ perlu, t, n, s, go });
   // halaqah: sesi yang sudah mulai
-  let H = 0, N = 0, wajib = 0, kosong = 0; const belum = new Map();
-  L.HALAQAH.filter(h => pd.includes(h.pondok) || L.santriHalaqah(h.id).some(s => ada.has(s.id))).forEach(h => L.sesiAktif(tgl, h.pondok).filter(se => menit(jam[se]) <= kini).forEach(se => { wajib++; const d = get("absenHalaqah", L.halaqahKey(h.id, tgl, se));
-    if (!d) { const n = L.staffAman(h.guru).pendek; return kosong++, belum.set(n, [...(belum.get(n) || []), se]); } Object.entries(d.status || {}).forEach(([sid, v]) => { if (ada.has(sid)) { N++; if (v === "H") H++; } }); }));
+  let wajib = 0, kosong = 0; const belum = new Map();
+  L.HALAQAH.filter(h => pd.includes(L.pondokHalaqah(h)) || L.santriHalaqah(h.id).some(s => ada.has(s.id))).forEach(h => L.sesiAktif(tgl, L.pondokHalaqah(h) || undefined).filter(se => menit(jam[se]) <= kini).forEach(se => { wajib++; const d = get("absenHalaqah", L.halaqahKey(h.id, tgl, se));
+    if (!d) { const n = L.staffAman(h.guru).pendek; return kosong++, belum.set(n, [...(belum.get(n) || []), se]); } }));
+  const hd = L.hadirHari(tgl, s => ada.has(s.id));
   if (kosong) tambah(true, "Absen halaqah belum diisi", kosong, sebut([...belum].map(([n, x]) => `${n} (${x.join(", ")})`)), () => nav.go("kinerjaTahfidz"));
-  if (N) tambah(false, "Kehadiran halaqah", Math.round((H / N) * 100) + "%", `${H} dari ${N} absen tercatat hadir, ${wajib - kosong} dari ${wajib} absen terisi`);
+  if (hd.pct != null) tambah(false, "Kehadiran halaqah", hd.pct + "%", `${hd.H + hd.T} dari ${hd.tot} absen tercatat hadir, ${wajib - kosong} dari ${wajib} absen terisi`, () => bukaRincian({ j: "halaqah", list: l, hari: true }, L.periodeRange("harian", tgl)));
   // kelas yang sudah mulai
   const jd = L.jadwalHari(tgl).filter(j => pd.includes(L.pondokKelas(j.kelas)) && menit((L.jamById(j.jam) || {}).mulai) <= kini), kb = jd.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
   if (kb.length) tambah(true, "Kelas belum lengkap", kb.length, sebut(kb.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas} (${slotStatus(j, tgl)[0].toLowerCase()})`), 2), () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }));
