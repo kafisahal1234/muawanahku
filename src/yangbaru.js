@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.9", tgl: "30 Des 2026", penting: false,
+    staf: ["Pemberitahuan infaq kini berupa tiga kapsul kecil di atas menu bawah: tiga infaq terbaru dalam sepekan. Hilang sendiri setelah 5 detik, atau geser untuk menutupnya."],
+    wali: ["Pemberitahuan infaq kini berupa tiga kapsul kecil di atas menu bawah: tiga infaq terbaru dalam sepekan. Hilang sendiri setelah 5 detik, atau geser untuk menutupnya."] },
   { v: "v24.8", tgl: "30 Des 2026", penting: true,
     staf: ["Tampilan bertab bisa digeser kiri-kanan untuk berpindah: Ayat, Doa, Kalam di Beranda, Kabar Terbaru infaq, data santri, Al-Qur'an, kitab, dzikir, dan lainnya. Tab bawah tetap diketuk.",
       "Kartu yang digeser selalu berhenti tepat di tempatnya, tidak lagi masuk sedikit ke kiri.",
