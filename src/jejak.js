@@ -13,7 +13,7 @@ const JAGA = { santriEdit: 1, staffEdit: 1, akun: 1, asramaEdit: 1, halaqahEdit:
   setoran: 0, tahsin: 0, absenHalaqah: 0, absenKelas: 0, nilaiMapel: 0, nilaiTahfidz: 0, raporCatatan: 0, mutabaah: 0, motd: 0, mutLibur: 0, izin: 0, bap: 0, izinGuru: 0, kesehatan: 0, prestasi: 0 };
 const ISIAN = new Set(["absenKelas", "absenHalaqah", "mutabaah", "motd", "raporCatatan"]); // melengkapi kolom kosong di sini = mengisi, bukan mengubah
 // tidak pernah ikut tercatat: sidik sandi, kode akses, gambar, dan penanda teknis
-const BUANG = /^(ts|id|ubah|diubah|diubahMusyrif|hash|sandiHash|kode|img|w|h|cara|hitam|foto|fotoBadan|fotoMasker|fotoBaru|posterGagal|file|poster|lampiran|sampul|token|vapid|v2|oleh|menungguReset|menyusul|projek|tambahan)$/;
+const BUANG = /^(ts|id|ubah|diubah|diubahMusyrif|hash|sandiHash|kode|img|w|h|cara|hitam|foto|fotoBadan|fotoMasker|fotoBaru|posterGagal|file|poster|lampiran|sampul|token|vapid|v2|oleh|menungguReset|menyusul|butir|projek|tambahan)$/;
 const kosong = v => v == null || v === "" || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length);
 const polos = v => { const t = typeof v === "string" ? v : typeof v === "object" ? JSON.stringify(v) : String(v); return /^data:|^https?:\/\/firebasestorage/.test(t) ? "(berkas)" : t.length > 160 ? t.slice(0, 158) + "…" : t; };
 const teks = v => (kosong(v) ? "" : v === true ? "ya" : v === false ? "tidak" : Array.isArray(v) ? (v.some(x => x && typeof x === "object") ? `${v.length} isi` : v.join(", ").slice(0, 160)) : polos(v));

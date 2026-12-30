@@ -25,27 +25,22 @@ await set("mk_staffEdit/admin", { nama: "Admin Contoh", username: "admin123", ro
 await set("mk_santriEdit/s001", { nama: "Fulan Contoh", panggilan: "Fulan", kelas: "7A", asrama: "a1" });
 await set("mk_pushToken/t1_kaafi", { token: "TOKEN-A", jenis: "staff", uid: "kaafi" });
 await set("mk_pushToken/t2_w", { token: "TOKEN-W", jenis: "wali", uid: "s001" });
-await set("mk_dm/dm1", { anggota: ["kaafi", "w_s001"], obrolan: "kaafi__w_s001", dari: "w_s001", ke: "kaafi", teks: "Assalamu'alaikum ustadz", ts: t - 60e3 });
 await set("mk_albumFoto/al1_0", { album: "al1", i: 0, foto: "data:image/jpeg;base64,/9j/AAAA", ts: 1 });
 await set("mk_albumFoto/al2_0", { album: "al2", i: 0, foto: "https://firebasestorage.googleapis.com/v0/b/x/o/album%2Fa.jpg?alt=media&token=1", ts: 1 });
 let lulus = 0, gagal = 0; const cek = (n, ok) => { if (ok) lulus++; else { gagal++; console.log("GAGAL:", n); } };
 
-// 1) jalur "segera" (seperti notifPesan): hanya dm1, ke HP ustadz
-{ const cols = {}; const ambil = M.pembaca(db); for (const c of [...M.KECIL, "santriEdit"]) cols[c] = await ambil(c);
-  cols.dm = { dm1: (await db.doc("mk_dm/dm1").get()).data() }; I.isiData(cols);
-  const ev = I.acara(now).filter(e => e.kunci.startsWith("dm:dm1"));
-  cek("acara dm ditemukan", ev.length === 1);
-  const n = await M.kirimEv({ db, fcm, I, ev, cols, now, log });
-  cek("dm terkirim sekali", n === 1 && kirim.length === 1 && kirim[0].token === "TOKEN-A");
-  cek("judul pesan dari wali", /Pesan dari Wali Fulan/.test(kirim[0].data.judul));
-  const lg = (await db.doc("mk_notifLog/dm:dm1").get()).data();
-  cek("catatan anti dobel + hapusPada (TTL) berupa Timestamp", lg && lg.hapusPada instanceof Timestamp);
-  const kt = (await db.doc("mk_kotak/kaafi").get()).data();
-  cek("kotak notifikasi ustadz terisi", kt && kt.item.length === 1); }
-// 2) putaran 5 menit sesudahnya tidak mengirim dm1 lagi
-{ const sebelum = kirim.length; await M.putaran({ db, fcm, I, now, log, segar: true });
-  cek("putaran tidak mengirim ulang dm", kirim.filter(k => k.data.tag === "dm:dm1").length === 1);
-  cek("putaran berjalan tanpa galat", kirim.length >= sebelum); }
+// 1) HP yang sama jenis akunnya tetapi memakai aplikasi HP: ditambah notification; web tetap data saja
+{ await set("mk_pushToken/t3_kaafi", { token: "TOKEN-HP", jenis: "staff", uid: "kaafi", perangkat: "Aplikasi HP Android" }); const awal = kirim.length;
+  await M.kirimEv({ db, fcm, I, ev: [{ kunci: "coba:1", kat: "info", penerima: [{ jenis: "staff", uid: "kaafi" }], judul: "Coba", isi: "Isi" }], cols: { santriEdit: {} }, now, log });
+  const l = kirim.slice(awal), hp = l.find(k => k.token === "TOKEN-HP"), web = l.find(k => k.token === "TOKEN-A");
+  cek("aplikasi HP mendapat notification", l.length === 2 && hp.notification.title === "Coba" && hp.android.priority === "high");
+  cek("web tetap data saja", web.data.judul === "Coba" && !web.notification && web.webpush.headers.TTL === "86400"); }
+// 2) putaran 5 menit berjalan tanpa galat dan tidak mengirim ulang
+{ const n = await M.kirimEv({ db, fcm, I, ev: [{ kunci: "coba:1", kat: "info", penerima: [{ jenis: "staff", uid: "kaafi" }], judul: "Coba", isi: "Isi" }], cols: { santriEdit: {} }, now, log });
+  cek("yang sudah terkirim tidak dikirim lagi", n === 0 && kirim.filter(k => k.data.tag === "coba:1").length === 2);
+  cek("catatan anti dobel + hapusPada (TTL) berupa Timestamp", (await db.doc("mk_notifLog/coba:1").get()).data().hapusPada instanceof Timestamp);
+  cek("kotak notifikasi ustadz terisi", (await db.doc("mk_kotak/kaafi").get()).data().item.length === 1);
+  const sebelum = kirim.length; await M.putaran({ db, fcm, I, now, log, segar: true }); cek("putaran berjalan tanpa galat", kirim.length >= sebelum); }
 // 3) penanda detak: cadangan Actions berhenti bila fungsi aktif
 await set("mk_notifLog/" + M.DETAK, { ts: t - 60e3 });
 cek("detak segar → fungsi aktif", await M.fungsiAktif(db, t));
