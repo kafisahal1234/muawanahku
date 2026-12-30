@@ -650,8 +650,8 @@ abstract final class L {
   }
 
   static String fmtHal(num h) {
-    final r = bulat(h * 10) / 10;
-    return r >= 20 ? '${fmtAngka(r / 20, 2)} juz' : '${fmtAngka(r)} hal';
+    final n = bulat(h * 10), r = n / 10;
+    return r >= 20 ? '${fmtAngka(((n + 1) ~/ 2) / 100, 2)} juz' : '${fmtAngka(r)} hal';
   }
 
   static ({double juz, num target, int pct, bool tercapai, double kurang}) capaianJuz(Dok s) => _ingat('cj|${s['id']}|${akhiranSemester()}', () {

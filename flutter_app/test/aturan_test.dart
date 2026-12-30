@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/absen.dart';
+import 'package:muawanahqu/beranda.dart' show butirCeklis;
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/evaluasi.dart';
 import 'package:muawanahqu/jejak.dart';
@@ -39,6 +41,20 @@ void main() {
         for (final p in ['29', '21']) for (final k in ['halaqah', 'kbm', 'mutabaah']) L.hariAktifDalam(r, k, p).length,
         L.targetBaris(r, '29').baris, L.targetBaris(r, '21').hari,
       ], (h['rentang'] as Map)[e.key], e.key);
+    }
+  });
+
+  test("libur: sesi, butir mutaba'ah, dan ceklis tiap tanggal sama dengan web", () {
+    final l = h['harian'] as Map;
+    expect(l.length, greaterThan(60));
+    for (final e in l.entries) {
+      final [t, p] = (e.key as String).split('|');
+      final mut = L.hariAktif(t, 'mutabaah', p);
+      sama([
+        L.sesiJalan(t, p), mut, L.hariAktif(t, 'kbm', p), [for (final (n, i) in L.ibadah(t, p)) [n, i]], L.ibadah(t, p, {'ibadah': const []}).length,
+        butirCeklis(t, L.sesiJalan(t, p), mut).keys.toList()..sort(),
+      ], e.value, e.key as String);
+      expect(sesiAktif(DateTime.parse('${t}T00:00:00Z'), p, L.kalender).sesi, L.sesiJalan(t, p));
     }
   });
 
