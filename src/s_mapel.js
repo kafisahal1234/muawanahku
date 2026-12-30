@@ -12,6 +12,8 @@ import { Panel } from "./s_rekapmodul.js";
 import { Evaluasi, SekatRinci } from "./s_laporan.js";
 import { evMapel, denganLalu } from "./evaluasi.js";
 import { silabusDari, ProgresMini, PilihButir, labelCapai, susunMateri, ringkasCapai, bolehUbahSilabus, jumlahRevisi } from "./silabus.js";
+import { samaMateri } from "./silabus_hitung.js";
+import { temaDari } from "./tema_pekan.js";
 
 const kelasAjar = (st, mapel) => st.ajar.filter(([m]) => m === mapel).map(([, k]) => k);
 
@@ -101,16 +103,20 @@ export function JurnalKelas({ jid, kelas, mapel, tgl: t0 }) {
   // v-silabus: materi dipilih dari silabus (bila ada); teks bebas tetap ada sebagai tambahan/cadangan. Field "materi" tetap ditulis untuk rekap lama.
   const adaPilih = !!(ex && Array.isArray(ex.silabus) && ex.silabus.length);
   const [per, setPer] = useState(() => (adaPilih ? Object.fromEntries(ex.silabus.map(id => [id, (ex.capaiPer || {})[id] || ex.capai || "tuntas"])) : {})), pilih = Object.keys(per); // ketercapaian ditulis per materi
-  const [materi, setMateri] = useState(() => (!ex ? "" : !adaPilih ? ex.materi || "" : butir.length ? ex.materiLain || "" : ex.materi || ""));
+  // materi yang dulu dipilih tetapi sudah tidak ada di silabus (silabusnya diganti) pindah ke tulisan sendiri, tidak hilang dari jurnal
+  const [materi, setMateri] = useState(() => { if (!ex) return ""; if (!adaPilih || !butir.length) return ex.materi || ""; if (ex.silabus.every(id => butir.some(b => b.id === id))) return ex.materiLain || "";
+    let t = ex.materi || ""; butir.filter(b => ex.silabus.includes(b.id)).forEach(b => { t = t.replace(b.materi, ""); }); return t.split(";").map(x => x.trim()).filter(Boolean).join("; "); });
   const [target, setTarget] = useState(ex ? ex.target || "" : "");
   const [metode, setMetode] = useState((ex && ex.metode) || ""), [catatan, setCatatan] = useState((ex && ex.catatanKelas) || "");
   if (!ex) return html`<${SubHeader} title=${"Jurnal Kelas " + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} /><div class="wrap"><${Card}><${Empty} t="Absen kelas untuk pertemuan ini belum diisi. Isi absen dulu, lalu jurnal." icon="checksq" />
     <${Btn} onClick=${() => nav.go("absenKelas", { jid, kelas, mapel, tgl })} icon="checksq">Isi absen kelas</${Btn}></${Card}></div>`;
-  const pilihOk = butir.length ? pilih.filter(id => butir.some(b => b.id === id)) : pilih, gabung = susunMateri(butir, pilihOk, materi), capaiPer = Object.fromEntries(pilihOk.map(id => [id, per[id]]));
+  const pilihOk = butir.length ? pilih.filter(id => butir.some(b => b.id === id)) : pilih, tulis = materi.replace(/\s*\n+\s*/g, "; ").trim(), gabung = susunMateri(butir, pilihOk, tulis), capaiPer = Object.fromEntries(pilihOk.map(id => [id, per[id]]));
+  // yang ditulis sendiri ternyata ada di silabus: diberi tahu, supaya kemajuan silabus tidak berubah diam-diam
+  const kembar = butir.find(b => !pilihOk.includes(b.id) && tulis.split(";").some(t => samaMateri(t, b.materi)));
   const save = async () => {
-    if (!gabung) { toast(butir.length ? "Pilih materi dari silabus atau tulis materinya" : "Materi wajib diisi", "err"); return; }
+    if (!gabung) { toast(butir.length ? "Pilih dari silabus atau tulis sendiri materinya" : "Materi wajib diisi", "err"); return; }
     const cur = get("absenKelas", key) || ex; // dibaca ulang tepat sebelum simpan: status absen yang baru diubah orang lain tidak tertimpa
-    const rec = { ...cur, materi: gabung, target: target.trim(), materiLain: materi.trim(), silabus: pilihOk, capaiPer, capai: ringkasCapai(capaiPer), metode: metode.trim(), catatanKelas: catatan.trim(), ...(cur.materi ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
+    const rec = { ...cur, materi: gabung, target: target.trim(), materiLain: tulis, silabus: pilihOk, tema: temaDari(butir, pilihOk), capaiPer, capai: ringkasCapai(capaiPer), metode: metode.trim(), catatanKelas: catatan.trim(), ...(cur.materi ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
       if (cur.materi) await logUbah("ubah", "absenKelas", key, `Jurnal kelas ${kelas} ${m.nama} ${L.fmtTgl(tgl)}`, cur);
       toast(cur.materi ? "Jurnal diperbarui" : "Jurnal tersimpan"); nav.back();
@@ -118,14 +124,17 @@ export function JurnalKelas({ jid, kelas, mapel, tgl: t0 }) {
   };
   return html`<${SubHeader} title=${(ex.materi ? "Ubah Jurnal Kelas " : "Jurnal Kelas ") + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
     <div class="wrap"><div class="mb8"><${ProgresMini} mapel=${mapel} kelas=${kelas} smt=${smtJ} judul=${"Silabus kelas " + kelas} onClick=${() => nav.go("silabusEdit", { mapel, kelas, smt: smtJ })} /></div>
-    ${butir.length ? html`<${Card} title="Materi yang diajarkan" right=${html`<small>${pilihOk.length ? pilihOk.length + " dipilih" : "ketuk untuk memilih"}</small>`}>
-        <${PilihButir} sil=${sil} mapel=${mapel} kelas=${kelas} tgl=${tgl} pilih=${per} onPilih=${setPer} /></${Card}>`
+    ${butir.length ? html`<${Card} title="Materi yang diajarkan" cls="jr-materi"><p class="slb-kaki atas">Pilih dari silabus, tulis sendiri, atau keduanya.</p>
+        <div class="jr-dua"><div><h4>Dari silabus${pilihOk.length ? html`<small>${pilihOk.length} dipilih</small>` : null}</h4>
+        <${PilihButir} sil=${sil} mapel=${mapel} kelas=${kelas} tgl=${tgl} pilih=${per} onPilih=${setPer} /></div>
+        <div><h4><label for="jr-tulis">Tulis sendiri</label></h4><textarea id="jr-tulis" class="in" rows="2" maxlength="300" value=${materi} placeholder="Misal: latihan soal, variasi, atau materi tambahan" onInput=${e => setMateri(e.target.value)}></textarea>
+          ${kembar ? html`<p class="slb-kaki">“${kembar.materi}” ada di silabus${pilihOk.length ? ". Pilih dari silabus supaya ikut dihitung." : ", jadi ikut dihitung tuntas."} <button type="button" class="link" onClick=${() => { setPer({ ...per, [kembar.id]: "tuntas" }); setMateri(tulis.split(";").filter(t => !samaMateri(t, kembar.materi)).map(t => t.trim()).join("; ")); }}>Pindahkan ke pilihan silabus</button></p>` : html`<p class="slb-kaki">Tercatat di jurnal, tetapi tidak menambah kemajuan silabus.</p>`}</div></div>
+        ${gabung && pilihOk.length && tulis ? html`<p class="slb-kaki">Tercatat: <b>${gabung}</b></p>` : null}</${Card}>`
       : html`<p class="slb-kaki atas">${sil ? "Silabus kelas ini belum berisi materi." : "Silabus semester ini belum dibuat."}${bolehUbahSilabus(me(), mapel, kelas) ? html` <button type="button" class="link" onClick=${() => nav.go("silabusEdit", { mapel, kelas, smt: smtJ })}>Buat silabus</button>` : null}</p>`}
-    <${Card} title="Jurnal mengajar"><${Field} label=${butir.length ? "Materi di luar silabus" : "Materi yang diajarkan"} hint=${butir.length ? "Boleh kosong bila sudah memilih di atas. Boleh juga diketik saja tanpa memilih." : null}><input class="in" value=${materi} placeholder="Misal: Descriptive text" onInput=${e => setMateri(e.target.value)} /></${Field}>
+    <${Card} title="Jurnal mengajar">${butir.length ? null : html`<${Field} label="Materi yang diajarkan"><input class="in" value=${materi} placeholder="Misal: Descriptive text" onInput=${e => setMateri(e.target.value)} /></${Field}>`}
       <${Field} label="Target untuk siswa"><textarea class="in" value=${target} placeholder="Misal: siswa mampu menyusun 1 paragraf" onInput=${e => setTarget(e.target.value)}></textarea></${Field}>
       <${Field} label="Metode" hint="Boleh kosong"><input class="in" value=${metode} maxlength="80" placeholder="Misal: ceramah, praktik, diskusi kelompok" onInput=${e => setMetode(e.target.value)} /></${Field}>
-      <${Field} label="Catatan kelas" hint="Boleh kosong · keadaan kelas secara umum, tanpa menulis nama santri"><input class="in" value=${catatan} maxlength="160" placeholder="Misal: 3 santri belum hafal doa wudhu" onInput=${e => setCatatan(e.target.value)} /></${Field}>
-      ${gabung && pilihOk.length ? html`<p class="small">Tercatat sebagai materi: <b>${gabung}</b></p>` : null}</${Card}>
+      <${Field} label="Catatan kelas" hint="Boleh kosong · keadaan kelas secara umum, tanpa menulis nama santri"><input class="in" value=${catatan} maxlength="160" placeholder="Misal: 3 santri belum hafal doa wudhu" onInput=${e => setCatatan(e.target.value)} /></${Field}></${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex.materi ? "Simpan perubahan" : "Simpan jurnal"}</${Btn}></div></div>`;
 }
 
