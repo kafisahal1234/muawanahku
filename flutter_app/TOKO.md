@@ -42,7 +42,7 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 >
 > Jawaban di Tanya Kitab untuk belajar, bukan fatwa. Tanyakan lagi kepada guru, ustadz, ulama, atau kiai.
 
-- **Gambar:** ikon 512x512 (`assets/logo_app_square_1024.png` diperkecil), gambar utama 1024x500, dan 4 sampai 8 gambar layar HP minimal 1080x1920 dengan data contoh.
+- **Gambar:** sudah dibuat di `/mnt/project-files/muawanahqu-play-store/` (ikon 512, gambar utama 1024x500, 8 gambar layar 1215x2160 dari menu tamu, tanpa data santri; contoh gambar utama belum dilihat Kafi). Membuat ulang layar: `UKURAN=405x720 ATAS=24 BAWAH=0 SKALA=3 GAMBAR=/tmp/t flutter test --no-pub test/gambar_layar.dart --name '^(beranda-tamu|mushaf|kitab|tanya|dzikir|kamus-awal|games)$'`.
 
 ## Pernyataan di Play Console
 | Bagian | Isian |
