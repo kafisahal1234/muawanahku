@@ -2,6 +2,7 @@
 import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'bekal.dart';
+import 'catat.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'google_masuk.dart';
@@ -27,6 +28,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Memori.atur();
   await Data.mulai();
+  await Hp.siap();
+  Catat.pasangGalat();
   daftarkanLayarUbah();
   pasangKinerja();
   await pasangLokasi();
@@ -34,6 +37,7 @@ Future<void> main() async {
   await Tema.muat();
   await Bahasa.muat();
   runApp(const Aplikasi());
+  Catat.mulai();
 }
 
 GlobalKey<NavigatorState> _navigasi = GlobalKey();
@@ -100,8 +104,14 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) Bekal.istirahat();
-    if (state == AppLifecycleState.resumed) Bekal.mulai();
+    if (state == AppLifecycleState.paused) {
+      Bekal.istirahat();
+      Catat.latar();
+    }
+    if (state == AppLifecycleState.resumed) {
+      Bekal.mulai();
+      Catat.tampil();
+    }
     if (state != AppLifecycleState.resumed || pengguna == null) return;
     BekalData.mulai();
     if (Sambungan.putus.value) {

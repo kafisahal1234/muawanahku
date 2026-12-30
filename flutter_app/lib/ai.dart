@@ -2,12 +2,14 @@
 // (Pendaftaran.ai). Model yang penuh atau sudah dihentikan dilewati, jawabannya mengalir, dan AI boleh membaca data lewat ai_alat.dart.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show max;
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
 import 'ai_alat.dart';
+import 'catat.dart';
 import 'data.dart';
 import 'hp.dart';
 import 'pendaftaran.dart';
@@ -74,7 +76,8 @@ abstract final class Ai {
     await siapkan();
     final ai = _ai;
     if (ai == null) throw GagalAi('Asisten AI belum tersambung. Periksa internet lalu coba lagi.');
-    yield* ai
+    UsageMetadata? pakai;
+    await for (final r in ai
         .generativeModel(
           model: model, //
           systemInstruction: Content.system(sistem),
@@ -82,7 +85,14 @@ abstract final class Ai {
           tools: alat ? _daftarAlat() : null,
           toolConfig: alat && !bolehAlat ? ToolConfig(functionCallingConfig: FunctionCallingConfig.none()) : null,
         )
-        .generateContentStream(isi);
+        .generateContentStream(isi)) {
+      pakai = r.usageMetadata ?? pakai;
+      yield r;
+    }
+    if (pakai != null) {
+      final masuk = pakai.promptTokenCount ?? 0;
+      Catat.ai(model, masuk, max(0, (pakai.totalTokenCount ?? masuk) - masuk));
+    }
   }
 
   // ---------- jatah harian ----------
@@ -103,6 +113,7 @@ abstract final class Ai {
 
   static Future<void> pakaiJatah() async {
     await _catat(terpakai + 1);
+    Catat.tanya();
     final h = hariJatah();
     Data.tambahJatahAi('${Data.aktif!.id}_$h', h, jatahAi).catchError((Object e) => debugPrint('jatah ai: $e'));
   }

@@ -1,4 +1,5 @@
 // Warna dan bagian tampilan yang dipakai bersama, ukurannya mengikuti gaya aplikasi web.
+import 'catat.dart' show TandaMenu;
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -73,6 +74,7 @@ class Kepala extends StatelessWidget {
             boxShadow: [BoxShadow(color: Color(0x5907402A), blurRadius: 14, offset: Offset(0, 5))],
           ),
           child: Column(children: [
+            if (bantuan != null) TandaMenu(bantuan!),
             ConstrainedBox(
               constraints: BoxConstraints(minHeight: tab ? 64 : 48),
               child: Row(children: [

@@ -15,6 +15,7 @@ import 'kesantrian.dart' show waNomor;
 import 'layar_kurikulum.dart' show kelasSemua;
 import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
+import 'layar_pemakaian.dart';
 import 'layar_situs.dart';
 import 'layar_tahun.dart';
 import 'layar_unduh.dart';
@@ -41,7 +42,7 @@ List<(String, List<MenuMaster>)> menuMaster() => [
         (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
         (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
-        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, riwayat, laporan', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
+        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, HP yang masuk, riwayat', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Pemakaian akun', () => const LayarPemakaianAkun()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
       ]),
     ];
 
