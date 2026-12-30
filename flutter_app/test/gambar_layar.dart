@@ -33,6 +33,8 @@ import 'package:muawanahqu/layar_tajwid.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
 import 'package:muawanahqu/layar_kitab.dart';
 import 'package:muawanahqu/layar_video.dart';
+import 'package:muawanahqu/layar_baca_quran.dart';
+import 'package:muawanahqu/quran.dart';
 import 'package:muawanahqu/layar_akun.dart';
 import 'package:muawanahqu/layar_bap.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
@@ -67,7 +69,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_test.dart' show dariRepo;
 
 final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
-const _ukuran = Size(412, 892);
+/// UKURAN=800x1280 untuk tablet.
+final _ukuran = switch (Platform.environment['UKURAN']?.split('x')) { [final l, final t] => Size(double.parse(l), double.parse(t)), _ => const Size(412, 892) };
 
 Map<String, Map<String, Dok>> _contoh() {
   final j = jsonDecode(File(Platform.environment['ISI'] ?? '../test/contoh/seed.json').readAsStringSync()) as Map<String, dynamic>;
@@ -106,14 +109,14 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
   }
 
   Future<void> simpan(String n) => t.runAsync(() async {
-        final g = await (kunci.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+        final g = await (kunci.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: double.parse(Platform.environment['SKALA'] ?? '1'));
         await File('$folder/$n.png').writeAsBytes((await g.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
       });
 
   try {
     await t.pumpWidget(RepaintBoundary(
       key: kunci,
-      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: const MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true), child: x!), home: w),
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true), child: x!), home: w),
     ));
     await diam();
     await siapkan?.call();
@@ -356,6 +359,15 @@ void main() {
         Pendaftaran.uji = null;
       });
     }
+    testWidgets('mushaf$g', (t) async {
+      for (final h in const ['polos', 'warna']) {
+        await AturQuran.tulis({'tema': gelap ? 'gelap' : 'terang', 'otomatis': false, 'tajwid': h == 'warna'});
+        for (final (s, a, n) in const [(1, 1, 'awal'), (2, 6, 'hal3'), (2, 25, 'hal5'), (2, 62, 'hal10'), (4, 176, 'hal106'), (114, 1, 'akhir')]) {
+          await potret(t, 'mushaf-$h-$n$g', LayarQuranHalaman(s: s, a: a), gelap: gelap);
+        }
+        await potret(t, 'ayat-$h$g', const LayarQuranAyat(s: 2, a: 1), gelap: gelap, gulir: const [500]);
+      }
+    });
     testWidgets('masuk-google$g', (t) async {
       Pendaftaran.uji = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
       Data.aktif = _staf(d, 'yudistira');
