@@ -22,13 +22,13 @@ function satuSantri(s, nama) {
   const hk = rata(MAPEL.map(([id]) => L.kehadiranKelas(s.id, id, rg).pct)), hh = L.kehadiranHalaqah(s.id, rg).pct;
   const nT = L.nilaiUjian(s.id), ambilN = o => Object.values(o || {}).filter(x => x !== "" && x != null).map(Number), nt = ambilN(nT.smt).length ? ambilN(nT.smt) : ambilN(nT.mid); // nilai ujian tahfidz akhir semester (belum ada → tengah semester)
   const baru = L.halSemester(s), kini = L.halPosisi(h), cj = L.capaianJuz(s);
-  const mb = L.mutPerButir(s.id, rg), pm = (items, p) => items.map((x, i) => [x.replace(/ atau /, " & "), p[i] == null ? "" : L.predikatMut(p[i]).h]);
+  const mb = L.mutPerButir(s.id, rg), pm = l => l.map(([x, v]) => [x.replace(/ atau /, " & "), v == null ? "" : L.predikatMut(v).h]);
   return {
     p: nama, k: s.kelas, sem: `${sem.nama} ${tahunAjar(sem)}`,
     m, r: rata(m.map(x => x[1])), hk, hh,
     t: { awal: fmtHalaman(kini - baru), kini: h.khatam ? "30 juz (khatam)" : fmtHalaman(kini), baru: L.fmtHal(baru), target: cj.target, pct: cj.pct,
       nilai: rata(nt) == null ? null : L.predikatTahfidz(rata(nt)).t + " (" + L.predikatTahfidz(rata(nt)).a + ")", tasmi: DATA.urutanJuz.filter(j => L.juzTasmiLulus(h).includes(j)).join(", ") },
-    ib: pm(DATA.ibadah, mb.ibadah || []), ad: pm(DATA.adab, mb.adab || []),
+    ib: pm(L.butirRapor(mb.ibadah || [])), ad: pm(DATA.adab.map((x, i) => [x, (mb.adab || [])[i]])),
   };
 }
 
