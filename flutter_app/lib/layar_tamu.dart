@@ -1,4 +1,6 @@
 // Aplikasi dibuka tanpa akun (src/publik.js): Beranda, Al-Qur'an, Kabar, Pondok, dan Pengaturan. Masuk wali atau ustadz lewat tab Pondok.
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
@@ -31,11 +33,13 @@ import 'layar_bap.dart' show gambarSimpan;
 import 'layar_cari.dart';
 import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
+import 'layar_google.dart' show logoGoogle;
 import 'layar_kabar.dart' show bagikanKabar, lembarLapor;
 import 'layar_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_quran.dart';
 import 'layar_sholat.dart';
+import 'layar_simpan_tamu.dart';
 import 'layar_situs.dart' show waktuRelatif;
 import 'layar_suara.dart' show MurottalKecil;
 import 'layar_tafsir.dart';
@@ -48,6 +52,7 @@ import 'menu_lainnya.dart';
 import 'poster.dart';
 import 'poster_tamu.dart';
 import 'tamu.dart';
+import 'tamu_simpan.dart';
 import 'tema.dart';
 import 'waktu.dart' show lokasiSholat;
 
@@ -81,6 +86,23 @@ Future<bool?> _lembarNama(BuildContext context, {bool ubah = false}) {
             if (c.mounted) Navigator.pop(c, true);
           },
         ),
+        if (!ubah && SimpanTamu.ada && !SimpanTamu.tertaut)
+          TextButton(
+            key: const Key('nama-tamu-google'),
+            onPressed: () async {
+              if (await lembarSimpanTamu(c) && c.mounted && NamaTamu.nama.isNotEmpty) Navigator.pop(c, true);
+            },
+            child: const Text('Masuk dengan Google'),
+          ),
+        if (ubah && NamaTamu.nama.isNotEmpty)
+          TextButton(
+            key: const Key('hapus-data-tamu'),
+            onPressed: () async {
+              if (await hapusDataTamu(c) && c.mounted) Navigator.pop(c, true);
+            },
+            style: TextButton.styleFrom(foregroundColor: Warna.merah),
+            child: const Text('Hapus data saya'),
+          ),
       ]);
 }
 
@@ -94,7 +116,7 @@ class LayarUtamaTamu extends StatefulWidget {
   State<LayarUtamaTamu> createState() => _LayarUtamaTamuState();
 }
 
-class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
+class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObserver {
   String tab = 'Beranda';
   bool ringkas = false, lewatPoster = false;
   List<String>? urutan;
@@ -110,7 +132,20 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
     bacaUrutan(idTamu).then((u) => mounted ? setState(() => urutan = u) : null);
     KabarTamu.i.ikuti(8);
     NamaTamu.kirim();
+    SimpanTamu.berubah.addListener(_segar);
+    if (SimpanTamu.ada && !Data.contoh) {
+      WidgetsBinding.instance.addObserver(this);
+      _simpan = [Timer(const Duration(seconds: 4), SimpanTamu.latar), Timer.periodic(const Duration(minutes: 5), (_) => SimpanTamu.latar())];
+    }
     _muat();
+  }
+
+  List<Timer> _simpan = const [];
+  void _segar() => mounted ? setState(() {}) : null;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) SimpanTamu.latar();
   }
 
   Future<void> _muat() async {
@@ -134,6 +169,11 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
 
   @override
   void dispose() {
+    SimpanTamu.berubah.removeListener(_segar);
+    WidgetsBinding.instance.removeObserver(this);
+    for (final t in _simpan) {
+      t.cancel();
+    }
     gulir.dispose();
     super.dispose();
   }
@@ -265,6 +305,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),
+          const AjakSimpanTamu(),
           ColoredBox(color: WarnaTamu.muda, child: const KartuHariIni()),
       if (hari.isNotEmpty) ...[
         _judul('Sering ditanyakan', 'Tanya sendiri', () => _buka('Tanya Kitab')),
@@ -567,7 +608,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
                   const SizedBox(height: 2),
                   Text(nama.isEmpty ? 'Tamu' : nama, style: _judulTamu.copyWith(height: 1.3, letterSpacing: -.25)),
                   const SizedBox(height: 2),
-                  Text(nama.isEmpty ? 'Nama belum diisi' : 'Data tersimpan di HP ini saja', style: kecil.copyWith(height: 1.45)),
+                  Text(SimpanTamu.tertaut ? SimpanTamu.email : nama.isEmpty ? 'Nama belum diisi' : 'Data tersimpan di HP ini saja', style: kecil.copyWith(height: 1.45)),
                   const SizedBox(height: 11),
                   OutlinedButton(
                     key: const Key('ubah-nama'),
@@ -577,6 +618,17 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
                     style: OutlinedButton.styleFrom(minimumSize: const Size(48, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 15), foregroundColor: WarnaTamu.tinta, side: BorderSide(color: WarnaTamu.garis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
                     child: Text(nama.isEmpty ? 'Isi nama' : 'Ubah data', style: const TextStyle(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w600)),
                   ),
+                  if (SimpanTamu.ada && !SimpanTamu.tertaut) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      key: const Key('simpan-permanen'),
+                      onPressed: () => lembarSimpanTamu(context),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 15), foregroundColor: WarnaTamu.tinta, side: BorderSide(color: WarnaTamu.garis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [logoGoogle(18), const SizedBox(width: 8), const Flexible(child: Text('Masuk dengan Google', style: TextStyle(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w600)))]),
+                    ),
+                    const SizedBox(height: 8),
+                    Text('Tidak wajib. Gunanya supaya nama dan kemajuan Anda tetap ada saat ganti HP.', style: kecil.copyWith(height: 1.45)),
+                  ],
                 ]),
               ),
             ]),

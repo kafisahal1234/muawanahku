@@ -46,17 +46,40 @@ abstract final class Google {
   /// Lembar akun Google milik HP dibuka, lalu ditukar menjadi token Firebase. Sesi pondok di HP ini tidak tersentuh.
   static Future<AkunGoogle> pilih() async {
     if (pilihUji != null) return pilihUji!();
-    final g = GoogleSignIn.instance;
-    try {
-      await (_siap ??= g.initialize(clientId: defaultTargetPlatform == TargetPlatform.iOS ? Pendaftaran.kini.googleIos : null, serverClientId: Pendaftaran.kini.googleServer));
-      await g.signOut(); // supaya selalu bisa memilih akun
-      final a = await g.authenticate(), utama = Firebase.app();
+    return _aman(() async {
+      final a = await _akun(), utama = Firebase.app();
       final app = Firebase.apps.where((x) => x.name == 'google').firstOrNull ?? await Firebase.initializeApp(name: 'google', options: utama.options);
       final auth = FirebaseAuth.instanceFor(app: app);
       final u = (await auth.signInWithCredential(GoogleAuthProvider.credential(idToken: a.authentication.idToken))).user!;
       final hasil = (token: (await u.getIdToken())!, email: u.email ?? a.email);
       await auth.signOut();
       return hasil;
+    });
+  }
+
+  @visibleForTesting
+  static Future<String> Function()? buktiUji;
+  static String? _bukti;
+
+  /// Bukti dari Google untuk akun tamu (bukan akun pondok). [terakhir] = akun yang baru saja dipilih, tanpa membuka pilihannya lagi.
+  static Future<String> bukti({bool terakhir = false}) async {
+    if (buktiUji != null) return buktiUji!();
+    if (terakhir && _bukti != null) return _bukti!;
+    return _aman(() async => (await _akun()).authentication.idToken!);
+  }
+
+  static Future<GoogleSignInAccount> _akun() async {
+    final g = GoogleSignIn.instance;
+    await (_siap ??= g.initialize(clientId: defaultTargetPlatform == TargetPlatform.iOS ? Pendaftaran.kini.googleIos : null, serverClientId: Pendaftaran.kini.googleServer));
+    await g.signOut(); // supaya selalu bisa memilih akun
+    final a = await g.authenticate();
+    _bukti = a.authentication.idToken;
+    return a;
+  }
+
+  static Future<T> _aman<T>(Future<T> Function() f) async {
+    try {
+      return await f();
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) throw BatalGoogle();
       debugPrint('google: $e');
