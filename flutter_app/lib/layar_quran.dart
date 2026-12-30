@@ -247,7 +247,8 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                               ? Center(child: Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat))
                               : !siap
                                   ? KerangkaMuat(gelap: gelap)
-                                  : widget.isi(context, w),
+                                  // konteks di dalam badan layar: jarak bawahnya sudah termasuk alat atau tab yang mengambang
+                                  : Builder(builder: (c) => widget.isi(c, w)),
                         ),
                       ]),
                     ),

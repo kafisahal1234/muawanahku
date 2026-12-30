@@ -1,7 +1,8 @@
-// Membaca PDF di aplikasi HP (dokumen Info Pondok, kitab berupa foto): halaman digambar satu per satu saat mendekati layar, seperti HalamanPdf di src/dokumen.js.
+// Membaca PDF di aplikasi HP (berkas asli dokumen Info Pondok dan teksnya untuk ebook, kitab berupa foto): halaman digambar satu per satu saat mendekati layar, seperti HalamanPdf di src/dokumen.js.
 import "./tambal.js";
 import * as pekerja from "../../../vendor/pdf.worker.min.mjs";
-import { getDocument } from "../../../vendor/pdf.min.mjs";
+import { getDocument, OPS } from "../../../vendor/pdf.min.mjs";
+import { teksPdf } from "../../../src/dok_ebook.js"; // berkas.js dan ai.js-nya diganti tiruan oleh cetak.mjs
 globalThis.pdfjsWorker = pekerja; // bekerja di halaman ini juga: berkas lokal di HP tidak boleh membuka worker terpisah
 
 const kirim = o => (window.Aplikasi ? window.Aplikasi.postMessage(JSON.stringify(o)) : console.log(JSON.stringify(o)));
@@ -18,14 +19,13 @@ window.bacaPdf = async hal => {
     const tx = await (await doc.getPage(1)).getTextContent(); console.info(`PDF ${doc.numPages} halaman, ${tx.items.length} potong tulisan di halaman 1`);
   } catch (e) { console.warn(e); kirim({ s: "galat", t: /password/i.test((e && e.name) || "") ? "PDF ini memakai kata sandi, jadi tidak bisa dibuka di sini." : "PDF belum bisa dibuka." }); }
 };
-// Sampul (halaman 1) dan jumlah halaman saat pengelola menambah buku (bacaBerkasPdf di src/buku_pdf.js)
-window.sampulPdf = async () => {
+// Teks dokumen Info Pondok untuk ebook. Halaman hasil pindai tidak terbaca di sini: nomornya dikirim di "kurang".
+globalThis.__pdfHp = { OPS, getDocument: o => getDocument({ ...o, isEvalSupported: false }) };
+window.teksPdf = async () => {
   try {
     const u = new Uint8Array(masuk.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of masuk) { u.set(x, p); p += x.length; } masuk = [];
-    const d = await getDocument({ data: u, isEvalSupported: false }).promise, pg = await d.getPage(1), v = pg.getViewport({ scale: 360 / pg.getViewport({ scale: 1 }).width });
-    const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
-    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v }).promise;
-    kirim({ s: "sampul", n: d.numPages, d: c.toDataURL("image/jpeg", 0.78) });
+    const r = await teksPdf(u, { ai: false, onTahap: t => kirim({ s: "tahap", t }) });
+    kirim({ s: "teks", t: r.teks, kurang: r.kurang, n: r.n });
   } catch (e) { console.warn(e); kirim({ s: "galat", t: /password/i.test((e && e.name) || "") ? "PDF ini memakai kata sandi. Pakai PDF tanpa kata sandi." : "PDF tidak bisa dibaca. Pastikan berkasnya tidak rusak." }); }
 };
 window.lompat = i => { const d = document.querySelector(`.hal[data-i="${i}"]`); if (d) d.scrollIntoView(); };

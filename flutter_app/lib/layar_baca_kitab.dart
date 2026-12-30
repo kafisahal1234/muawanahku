@@ -573,7 +573,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             tampak: _tampak,
             kepala: BagianDepan(m: m!, hal: hal, asli: asli, w: w, ke: _ke),
             kaki: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+              padding: EdgeInsets.fromLTRB(16, 20, 16, 40 + MediaQuery.paddingOf(context).bottom),
               child: Column(children: [
                 const Text('تَمَّتْ بِحَمْدِ اللهِ', textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'Naskh', fontSize: 24, color: WarnaQuran.emas)),
                 Text('Selesai · ${m!.judul}', style: TextStyle(color: w.redup)),

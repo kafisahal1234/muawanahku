@@ -28,6 +28,11 @@ export async function cetak() {
   const dasar = { bundle: true, minify: true, format: "iife", charset: "utf8", target: "es2019", write: false, logLevel: "error", absWorkingDir: akar };
   const saring = new RegExp(`[\\\\/]src[\\\\/](${Object.keys(sulih).map(x => x.slice(0, -3)).join("|")})\\.js$`);
   const bundel = async (asal, lain = {}) => (await esbuild.build({ ...dasar, entryPoints: [path.join(akar, asal)], ...lain })).outputFiles[0].text;
+  // dok_ebook.js di HP: PDF dari paket ini sendiri, tanpa AI
+  const tiruan = { name: "tiruan", setup(b) {
+    b.onResolve({ filter: /^\.\/(berkas|ai)\.js$/ }, a => /dok_ebook\.js$/.test(a.importer) ? { path: a.path, namespace: "tiruan" } : null);
+    b.onLoad({ filter: /.*/, namespace: "tiruan" }, a => ({ loader: "js", contents: a.path.includes("ai") ? "export const tanyaAI = async () => { throw new Error('tanpa AI'); };" : "export const muatPDF = async () => globalThis.__pdfHp; export const keBase64 = () => ''; export const bacaBerkas = async () => { throw new Error('bukan di sini'); };" }));
+  } };
   const adegan = path.join(akar, "aset_adegan"), muka = Object.fromEntries(fs.readdirSync(adegan).filter(n => /^muka_.*\.json$/.test(n)).sort().map(n => [n.slice(5, -5), JSON.parse(fs.readFileSync(path.join(adegan, n), "utf8"))])); // letak wajah, sama dengan build.py
   const layar = asal => bundel(asal, {
     define: { __PAKET__: JSON.stringify({ dok: "dok.js", poster: "poster.js", kuis: "kuis.js" }), __BUILD__: '"hp"', __ASETV__: '""', __SUARAV__: '""', __ADEGANV__: '""', __MUKA__: JSON.stringify(muka) },
@@ -39,7 +44,7 @@ export async function cetak() {
     cetak: { "index.html": halaman("isi.js"), "isi.js": await layar("flutter_app/uji/cetak/masuk.js"), "dok.js": await bundel("src/paket_dok.js"), "poster.js": await bundel("src/paket_poster.js"), "docxkit.js": await bundel("src/docx_entry.js") },
     "cetak-lembar": { "lembar.html": halaman("huruf-lembar.js", "lembar.js"), "huruf-lembar.js": huruf("baloo-700", "lpmq"), "lembar.js": await layar("flutter_app/uji/cetak/lembar.js"), "kuis.js": await bundel("src/paket_kuis.js") },
     "cetak-jawab": { "jawab.html": halaman("huruf-jawab.js", "jawab.js"), "huruf-jawab.js": huruf("naskh-400", "naskh-700", "lpmq"), "jawab.js": await layar("flutter_app/uji/cetak/jawab.js") },
-    "baca-pdf": { "baca.html": `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6"><style>html,body{margin:0;background:#E9ECEF}.hal{background:#fff;margin:0 0 8px;width:100%;overflow:hidden}.hal canvas{display:block;width:100%;height:auto}</style></head><body><div id="halaman"></div><script src="baca.js"></script></body></html>`, "baca.js": await bundel("flutter_app/uji/cetak/baca.js", { target: "es2022" }) },
+    "baca-pdf": { "baca.html": `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6"><style>html,body{margin:0;background:#E9ECEF}.hal{background:#fff;margin:0 0 8px;width:100%;overflow:hidden}.hal canvas{display:block;width:100%;height:auto}</style></head><body><div id="halaman"></div><script src="baca.js"></script></body></html>`, "baca.js": await bundel("flutter_app/uji/cetak/baca.js", { target: "es2022", plugins: [tiruan] }) },
   };
   return Object.fromEntries(Object.entries(paket).map(([n, berkas]) => [n, { v: crypto.createHash("sha1").update(JSON.stringify(berkas)).digest("hex").slice(0, 12), berkas }]));
 }

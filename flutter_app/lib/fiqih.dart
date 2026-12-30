@@ -107,7 +107,8 @@ abstract final class Fiqih {
   static Map<String, SoalFiqih> _soal = const {};
   static Map<String, (String, String)> istilah = const {};
   static List<(String, String, Color)> mazhab = const [];
-  static List<(String, String, Color)> peran = const [];
+  /// Kitab Fiqih yang bisa dibaca: nomor kitab di Maktabah dan keterangannya (KITAB_FQ di web).
+  static List<(String, String)> peran = const [];
   static List<String> subTajwid = const [];
   static bool get siap => soal.isNotEmpty;
 
@@ -121,7 +122,7 @@ abstract final class Fiqih {
     kelompok = [for (final x in d['kelompok'] as List) (_t((x as List)[0]), [for (final y in x[1] as List) _t(y)])];
     istilah = {for (final e in (d['istilah'] as Map).entries) _t(e.key): (_t((e.value as List)[0]), _t((e.value as List)[1]))};
     mazhab = [for (final x in d['mazhab'] as List) (_t((x as List)[0]), _t(x[1]), _warna(x[2]))];
-    peran = [for (final x in d['peran'] as List) (_t((x as List)[0]), _t(x[1]), _warna(x[2]))];
+    peran = [for (final x in d['peran'] as List) if ((x as List).length > 3 && x[3] != '') (_t(x[3]), _t(x[1]))];
     subTajwid = [for (final x in d['subTajwid'] as List) _t(x)];
     soal = [for (final x in d['soal'] as List) SoalFiqih(x as Map)];
     _soal = {for (final s in soal) s.id: s};

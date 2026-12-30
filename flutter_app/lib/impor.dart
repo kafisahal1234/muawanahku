@@ -156,6 +156,82 @@ IsiDokumen bacaDokumen((String, Uint8List) b) {
   throw const GagalBaca('PDF dan foto belum bisa dibaca di aplikasi ini. Pakai Excel, Word, CSV, atau tempel teksnya.');
 }
 
+// ---------------- Word menjadi ebook (teksHtml di src/dok_ebook.js) ----------------
+/// Isi .docx sebagai teks ebook: judul berawalan "# ", daftar bernomor dan butir, serta tabel "a | b", urut seperti di berkasnya.
+/// Dipanggil lewat `compute`.
+String teksWord(Uint8List isi) {
+  final XmlDocument? d, gaya, daftar;
+  try {
+    final z = ZipDecoder().decodeBytes(isi);
+    d = _xmlDari(z, 'word/document.xml');
+    gaya = _xmlDari(z, 'word/styles.xml');
+    daftar = _xmlDari(z, 'word/numbering.xml');
+  } on GagalBaca {
+    rethrow;
+  } catch (_) {
+    throw const GagalBaca('Berkas ini rusak atau dikunci kata sandi, jadi tidak bisa dibaca.');
+  }
+  final badan = d == null ? null : _semua(d, 'body').firstOrNull;
+  if (badan == null) throw const GagalBaca('Berkas Word ini tidak bisa dibaca. Simpan ulang sebagai .docx.');
+  String? nilai(XmlElement? e, [String n = 'val']) => e?.attributes.where((a) => a.name.local == n).firstOrNull?.value;
+  XmlElement? satu(XmlElement? e, String n) => e == null ? null : _anak(e, n).firstOrNull;
+
+  final corak = {if (gaya != null) for (final s in _semua(gaya, 'style')) nilai(s, 'styleId'): s};
+  // penomoran: nomor daftar -> tingkat -> bernomor atau butir
+  final pola = {if (daftar != null) for (final a in _semua(daftar, 'abstractNum')) nilai(a, 'abstractNumId'): {for (final l in _anak(a, 'lvl')) nilai(l, 'ilvl'): nilai(satu(l, 'numFmt')) ?? 'decimal'}};
+  final nomor = {if (daftar != null) for (final n in _semua(daftar, 'num')) nilai(n, 'numId'): pola[nilai(satu(n, 'abstractNumId'))]};
+
+  String rapi(String t) => t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  String kata(XmlElement p) => p.descendants.whereType<XmlElement>().map((e) => switch (e.name.local) { 't' => e.innerText, 'tab' when (e.parent as XmlElement?)?.name.local == 'r' => ' ', 'br' || 'cr' => '\n', _ => '' }).join();
+
+  final hasil = <String>[], hitung = <(bool, int)>[]; // tiap tingkat daftar: bernomor atau butir, dan nomor terakhirnya
+  void paragraf(XmlElement p) {
+    final sifat = satu(p, 'pPr'), t = kata(p);
+    final rantai = <XmlElement>[]; // corak paragraf ini dan corak dasarnya
+    for (var id = nilai(satu(sifat, 'pStyle')); corak[id] != null && rantai.length < 8; id = nilai(satu(rantai.last, 'basedOn'))) {
+      rantai.add(corak[id]!);
+    }
+    if (rapi(t).isEmpty) return;
+    if (rantai.any((s) => RegExp(r'^heading [1-6]$', caseSensitive: false).hasMatch(nilai(satu(s, 'name')) ?? ''))) {
+      hitung.clear();
+      hasil.addAll(['', '# ${rapi(t)}']);
+      return;
+    }
+    final np = satu(sifat, 'numPr') ?? rantai.map((s) => satu(satu(s, 'pPr'), 'numPr')).nonNulls.firstOrNull;
+    final tingkat = nilai(satu(np, 'ilvl')) ?? '0', jenis = nomor[nilai(satu(np, 'numId'))]?[tingkat];
+    if (jenis == null) {
+      hitung.clear();
+      hasil.addAll([for (final x in t.split('\n')) if (rapi(x).isNotEmpty) rapi(x)]);
+      return;
+    }
+    final k = int.parse(tingkat), urut = jenis != 'bullet';
+    if (hitung.length > k + 1) hitung.removeRange(k + 1, hitung.length);
+    while (hitung.length <= k) {
+      hitung.add((urut, 0));
+    }
+    final n = hitung[k].$1 == urut ? hitung[k].$2 + 1 : 1;
+    hitung[k] = (urut, n);
+    hasil.add('${!urut ? '- ' : k.isOdd ? '${String.fromCharCode(96 + min(n, 26))}. ' : '$n. '}${rapi(t)}');
+  }
+
+  void isiDari(XmlElement induk) {
+    for (final e in induk.children.whereType<XmlElement>()) {
+      switch (e.name.local) {
+        case 'p':
+          paragraf(e);
+        case 'tbl':
+          hitung.clear();
+          hasil.addAll(['', for (final r in _anak(e, 'tr')) [for (final c in _anak(r, 'tc')) rapi(_semua(c, 'p').map(kata).join(' '))].join(' | '), '']);
+        case 'sdt' || 'sdtContent': // daftar isi otomatis dan kotak isian Word
+          isiDari(e);
+      }
+    }
+  }
+
+  isiDari(badan);
+  return hasil.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+}
+
 // ---------------- mencocokkan nama ----------------
 String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'\b(muhammad|muhamad|moh|muh|mohammad|m)\b\.?'), ' ').replaceAll(RegExp(r'[^a-z ]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 

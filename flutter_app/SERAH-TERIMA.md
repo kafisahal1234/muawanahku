@@ -1,8 +1,11 @@
 # Serah terima: aplikasi HP MuawanahQu (Flutter)
 
-Ditulis 27 Des 2026, diperbarui 30 Des 2026. Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai iPhone, mencoba APK lewat Appetize di PC). Balas dengan bahasa sederhana dan singkat.
+Ditulis 27 Des 2026, diperbarui 31 Des 2026 (dilanjutkan dari proyek lain). Berkas ini cukup untuk meneruskan tanpa riwayat obrolan. Pemilik: Kafi (bahasa Indonesia, bukan programmer, memakai HP Android). Balas dengan bahasa sederhana dan singkat.
 
 ## Batas (masih berlaku)
+- **Tujuan (Kafi 31 Des 2026):** "Selesaikan flutter semua,sebelum kita upload. Ke play console". Akun pengembang pribadi. Kafi sendiri yang mengunggah. iPhone tidak ikut.
+- **AI dilewati dulu** (Kafi 31 Des 04.54). Ketentuan Gemini API melarang aplikasi yang mungkin dipakai orang di bawah 18 tahun, gratis maupun berbayar, jadi Tanya Kitab di HP rilis **tanpa AI** dan `Pendaftaran.ai` tetap `false`. Calon pengganti nanti Groq, **belum disetujui**. Asisten AI nanti proyek tersendiri, tanpa data santri. Jangan mendaftarkan App Check untuk AI.
+- Izin Firebase yang sudah ada hanya satu: memperbarui pengirim notifikasi (`tools/notif/mesin.mjs`).
 - PR #258 (draf, cabang `claude/android-asli`) **belum disetujui untuk digabung**.
 - **Belum ada izin** rilis ke toko aplikasi, mengubah aturan Firebase (`firestore.rules`), atau menyentuh data pondok yang asli. Menguji hanya dengan emulator dan data contoh.
 - Web tidak diubah dari pekerjaan ini. Acuannya selalu `origin/main` (lebih baru daripada `src/` di cabang ini): `git show origin/main:src/...`.
@@ -32,11 +35,13 @@ Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu);
 
 **Lembar cetak A4 memakai kode web apa adanya.** `uji/cetak.mjs` menyatukan `src/surat.js`, `s_rapor.js`, `laporan_ananda.js`, `piagam.js`, `pdf.js`, dan `word.js` menjadi `isi-hp/cetak*.json.gz` (juga `lk_cetak.js` untuk lembar kerja dan `pdf_jawab.js` untuk jawaban Tanya Kitab; diunduh HP saat lembar pertama dibuka). `lib/layar_cetak.dart` membukanya di WebView tertutup, mengirim data santri yang dicetak saja, lalu menerima PDF/Word-nya. Bila fungsi web itu berubah nama, `cetak.mjs` berhenti dengan pesan "kode web berubah". Uji emulator membaca isi berat dari hasil bangunan sendiri (`ASAL_HP`), bukan dari prarilis.
 
-**Ditulis tetapi mati sampai aplikasi didaftarkan di Firebase** (Kafi 30 Des 2026: "Tulis dulu, daftar nanti"; langkahnya di `PENDAFTARAN.md`): notifikasi saat aplikasi tertutup (`push.dart`), masuk dengan Google (`google_masuk.dart`, `layar_google.dart`), Asisten AI (`ai.dart` mesin, `ai_alat.dart` pembaca data menurut hak akun, `ai_konteks.dart` bekal, `obrolan.dart` percakapan, `layar_asisten.dart`, `teks_ai.dart`). Sakelarnya `Pendaftaran` di `lib/pendaftaran.dart`; dalam uji diisi lewat `Pendaftaran.uji`.
+**Tergantung Firebase** (`PENDAFTARAN.md`): notifikasi saat aplikasi tertutup (`push.dart`, menunggu pengirimnya di `main`), masuk dengan Google (`google_masuk.dart`, `layar_google.dart`, menyala sejak 31 Des 2026), dan yang tetap mati: Asisten AI (`ai.dart` mesin, `ai_alat.dart` pembaca data menurut hak akun, `ai_konteks.dart` bekal, `obrolan.dart` percakapan, `layar_asisten.dart`, `teks_ai.dart`). Sakelarnya `Pendaftaran` di `lib/pendaftaran.dart`; dalam uji diisi lewat `Pendaftaran.uji`.
 - Percakapan AI yang membaca pelanggaran, izin, biodata, atau laporan tidak ditulis ke HP (`bacaanRahasia`), dan semua riwayatnya terhapus saat keluar akun. Alat baru yang membaca data seperti itu wajib masuk `_alatRahasia`.
 - Tanya Kitab di HP tetap tanpa AI. Foto dan berkas belum bisa dilampirkan ke Asisten AI (di web juga sudah dilepas).
 
-**Sudah ditambahkan 30 Des 2026:** impor data awal hafalan dan jadwal dari Excel, Word, CSV, atau tempelan pesan (`impor.dart`, `layar_impor.dart`), video story (`layar_story_video.dart`), pengelola menambah PDF buku (`unggah.dart`).
+**Sudah ditambahkan 30 Des 2026:** impor data awal hafalan dan jadwal dari Excel, Word, CSV, atau tempelan pesan (`impor.dart`, `layar_impor.dart`), video story (`layar_story_video.dart`).
+
+**31 Des 2026:** Info Pondok menjadi ebook (`lib/ebook.dart` = `src/dok_ebook.js`; `teksWord` di `impor.dart`; teks PDF dibaca kode web lewat `BacaTeksPdf` di `layar_pdf.dart`). Hanya teksnya disimpan, di atas 60.000 huruf dibagi. PDF lama diubah sendiri saat pengelola membuka Info Pondok, berkas aslinya tidak dihapus; hasil pindai tetap memakai berkasnya karena tanpa AI. Acuan uji: `node flutter_app/uji/acuan_ebook.mjs`. "Tambah PDF" buku dilepas seperti web v24.10. Tab Kitab di Fiqih: tujuh Kitab Fiqih langsung membuka kitabnya. `KerangkaQuran` memberi konteks badan layar ke `isi`, jadi `MediaQuery.paddingOf(context).bottom` sudah termasuk menu mengambang.
 
 **Belum ada**, sebutkan jujur bila ditanya: impor dari PDF atau foto, dan AI di Tanya Kitab.
 
@@ -97,14 +102,16 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 | Laporan Hari Ini (pimpinan) | beberapa baris tidak bisa ditekan | sudah betul |
 | Cari: pengumuman | daftar pengumuman | sudah betul |
 | Tindak lanjut | hanya santri; ustadz tidak punya tautan | sudah betul |
-| Notifikasi saat aplikasi tertutup, masuk dengan Google, Asisten AI | belum menyala | menunggu keputusan Kafi (perlu Firebase) |
+| Masuk dengan Google | belum menyala | menyala 31 Des 2026, belum dicoba di HP sungguhan |
+| Notifikasi saat aplikasi tertutup | belum menyala | aplikasinya siap; pengirimnya diperbarui lewat PR ke `main` |
+| Asisten AI dan AI di Tanya Kitab | tidak ada | dilewati dulu (keputusan Kafi) |
 | Pantauan Aplikasi (Admin) | hanya pengguna aktif, tanpa galat, biaya, dan menu terbanyak | sudah betul (`lib/layar_pemakaian.dart`) |
 | Pemakaian Akun (Admin): HP yang masuk, keluarkan HP, sandi awal | tidak ada | sudah betul |
 | Pemakaian aplikasi HP, HP yang masuk, dan kesalahan aplikasi HP | tidak tercatat, jadi Admin tidak melihatnya | sudah betul (`lib/catat.dart`; bentuk data sama dengan web, aturan database tidak diubah) |
 | Lencana: Bagikan ke WhatsApp | tidak ada | sudah betul |
 | Tanya Kitab: Dari mana jawaban ini, dan nilai jawaban | tidak ada | sudah betul (masuk ke Umpan Balik) |
 | Kabar untuk tamu (`mk_publik`) dan ringkasan rapor untuk website latihan (`mk_raporPublik`) | disusun oleh web saat staf membukanya; kabar yang dibuat di HP baru sampai ke tamu sesudah ada staf yang membuka web | dicatat saja, perlu keputusan Kafi (menampilkan data ke umum; sebaiknya di server) |
-| Impor dokumen dengan AI (PDF, foto), baca bukti infaq dengan AI | menunggu Asisten AI menyala | menunggu keputusan Kafi |
+| Impor dokumen dengan AI (PDF, foto), baca bukti infaq dengan AI | butuh AI | dilewati dulu bersama AI |
 | Cara memeriksa | tombol, layar, dan koleksi data web dicocokkan satu per satu dengan kode HP (31 Des 2026); belum dicoba di HP sungguhan | |
 
 Membaca galat dari HP: letaknya berupa alamat karena kodenya disamarkan. Unduh `simbol-<nomor simpan>` (tersimpan 90 hari) dari Artifacts pembuatan APK itu, lalu `flutter symbolize -d app.android-arm64.symbols -i galat.txt`.

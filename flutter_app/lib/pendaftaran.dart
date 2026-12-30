@@ -13,7 +13,7 @@ abstract final class Pendaftaran {
     appIdIos: '',
     kunciAndroid: 'AIzaSyDBYOqS6rADLV5Cwlzn_7e4jSo9ZPwtJEw',
     kunciIos: '',
-    googleServer: '', // OAuth client "web"; diisi sesudah sidik SHA-1 terdaftar, tanpa itu masuk Google pasti gagal
+    googleServer: '520791575014-2jbas6pv4bn7vqdk0q6akppefrqd69f1.apps.googleusercontent.com', // OAuth client "web"; sidik SHA-1 kunci tetap sudah terdaftar; APK dengan kunci lain pasti ditolak Google
     googleIos: '',
     pushIos: false, // iPhone juga butuh kunci APNs dari akun Apple Developer
     ai: false, // dinyalakan sesudah App Check aplikasi ini terdaftar

@@ -41,7 +41,7 @@ export async function isiFiqih({ akar, muat, json, tulis }) {
     teks: (BAB_TEKS[b.id] || []).map(([k, j]) => { const t = KITAB_TEKS[kitabById(k).teks], x = t.bagian.find(y => y[0] === j), n = x ? x[2] : (t.fasal.find(y => y[0] === j) || [])[1]; return n == null ? null : [k, j, n]; }).filter(Boolean),
     baca: ruj(b.syafii), banding: ruj(b.banding), pokok: (b.pokok || []).map(([t, l]) => [t, ruj(l)]).filter(x => x[1].length) }));
   for (const [id, x] of Object.entries(perBab)) tulis("jawab-" + id, x);
-  tulis("fiqih", { bab, kelompok: KELOMPOK_FQ, soal: ringkas, istilah: ISTILAH, mazhab: MAZHAB, peran: Object.values(KITAB_FQ).filter(x => x.peran).map(x => [x.pendek, x.peran, x.warna]), subTajwid: SUB_TAJWID });
+  tulis("fiqih", { bab, kelompok: KELOMPOK_FQ, soal: ringkas, istilah: ISTILAH, mazhab: MAZHAB, peran: Object.values(KITAB_FQ).filter(x => x.peran).map(x => [x.pendek, x.peran, x.warna, x.k || ""]), subTajwid: SUB_TAJWID });
   // bekal pencarian soal: kosa kata, ejaan, dan indeks
   const ix = T.indeksTanya(), m2 = x => Object.fromEntries(x);
   tulis("tanya", { kenal: [...P._kenal.keys()].join(" "), urut: [...P._kenal.values()], nama: [...P._nama].join(" "), gaul: m2(P.GAUL), ejaan: P.EJAAN.map(([r, g]) => [r.source, g]), tetap: m2(P.TETAP), awal: [P.AWAL_P.source, P.AWAL_T.source, P.AWAL_K.source],

@@ -15,13 +15,15 @@ import 'tema.dart';
 
 /// Layar yang membaca koleksi [kol] lalu mengikuti perubahannya. [isi] dipanggil lagi setiap data berubah.
 class LayarData extends StatefulWidget {
-  const LayarData({super.key, required this.judul, required this.kol, required this.isi, this.sub, this.bantuan, this.bawah, this.aksi, this.kanan, this.kunciIsi, this.bolehTiada = const {}});
+  const LayarData({super.key, required this.judul, required this.kol, this.isi = _kosong, this.penuh, this.sub, this.bantuan, this.bawah, this.aksi, this.kanan, this.kunciIsi, this.bolehTiada = const {}});
   final Set<String> bolehTiada; // koleksi yang tidak ada tanpa internet; layarnya tetap dibuka
   final String judul;
   final String Function()? sub;
   final String? bantuan;
   final List<String> kol;
   final List<Widget> Function(BuildContext) isi;
+  final Widget? Function(BuildContext)? penuh; // pengganti [isi] yang menggulir sendiri, mis. bacaan panjang; null = pakai [isi]
+  static List<Widget> _kosong(BuildContext _) => const [];
   final Widget? Function()? bawah; // di dalam kepala
   final Widget? Function()? aksi; // tombol tetap di bawah
   final Widget? kanan;
@@ -83,6 +85,14 @@ class _LayarDataState extends State<LayarData> {
     return kartuTerpotong(l);
   }
 
+  Widget _gulir(BuildContext context, bool adaAksi, bool diKepala) => ListView(
+        key: widget.kunciIsi,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (adaAksi ? 0 : ruangBawah(context))),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : _isi(context, diKepala),
+      );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
@@ -99,13 +109,7 @@ class _LayarDataState extends State<LayarData> {
                     : geser(RefreshIndicator(
                         color: Warna.hijau,
                         onRefresh: _tarik,
-                        child: ListView(
-                          key: widget.kunciIsi,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + (aksi == null ? ruangBawah(context) : 0)),
-                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          children: galat.isNotEmpty ? [Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)] : _isi(context, deret != null),
-                        ),
+                        child: galat.isEmpty && widget.penuh != null ? widget.penuh!(context) ?? _gulir(context, aksi != null, deret != null) : _gulir(context, aksi != null, deret != null),
                       )),
               ),
             ]),

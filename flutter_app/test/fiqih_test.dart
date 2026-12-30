@@ -9,7 +9,9 @@ import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/jejak_kitab.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
+import 'package:muawanahqu/layar_kitab.dart' show LayarInfoKitab;
 import 'package:muawanahqu/maktabah.dart';
+import 'package:muawanahqu/layar_quran.dart' show TabMengambang;
 import 'package:muawanahqu/tanya.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -68,6 +70,26 @@ void main() {
       }
     });
   }
+
+  testWidgets('Kitab Fiqih membuka tujuh kitabnya, dan baris terakhir di atas menu mengambang', (t) async {
+    await Fiqih.muat();
+    await tampil(t, const LayarFiqih(tab: 2), ukuran: const Size(360, 780));
+    final daftar = find.descendant(of: find.byKey(const PageStorageKey('fq-kitab')), matching: find.byType(Scrollable)).first;
+    await t.drag(daftar, const Offset(0, -9000));
+    await jalan(t);
+    final kitab = [for (final (k, _) in Fiqih.peran) if (k.isNotEmpty) k];
+    expect(kitab.length, 7);
+    for (final k in kitab) {
+      expect(Maktabah.cari(k), isNotNull, reason: k);
+    }
+    final akhir = find.byKey(Key('baris-${kitab.last}')).last, menu = find.byType(TabMengambang);
+    expect(t.getBottomLeft(akhir).dy, lessThanOrEqualTo(t.getTopLeft(menu).dy));
+    await t.tap(akhir);
+    await jalan(t);
+    await jalan(t);
+    expect(find.byType(LayarInfoKitab), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Tanya Kitab: asal jawaban dan nilainya', (t) async {
     await Fiqih.muat();
