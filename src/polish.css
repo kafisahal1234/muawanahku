@@ -9677,6 +9677,7 @@ html[data-tema=gelap] .dk2-isi .dk2-js{color:#DCEAE2}
 .slb-judul .slu-saring{background:var(--k-eml);color:var(--k-ems)}
 .slu-daftar{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .slu-daftar .bab{margin:10px 2px 0;font-size:14px;font-weight:700;line-height:1.4;color:var(--ink)}.slu-daftar .bab:first-child{margin-top:0}
+.slu-tiga{grid-template-columns:1.45fr 1fr .9fr}.slu-tiga button{white-space:nowrap}
 .slu-tj{display:-webkit-box!important;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .slb-m .slu-tanda{margin-top:4px;color:var(--k-ems);font-weight:600}.slb-m.telat .slu-tanda{color:var(--k-mrh)}
 .slb-m.sebagian .slb-jp:not(.slu-tanda),.slu-daftar .slb-m.telat .slb-jp{color:var(--mut)}
@@ -9691,7 +9692,7 @@ html[data-tema=gelap] .dk2-isi .dk2-js{color:#DCEAE2}
 /* Jurnal: pilih dari silabus dan tulis sendiri sejajar */
 .jr-dua{display:grid;gap:20px}
 .jr-dua h4{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:15px;color:var(--ink)}.jr-dua h4 small{font-size:13px;font-weight:600;color:var(--k-aks)}
-.jr-dua .slb-ulang{min-height:40px}.jr-dua textarea.in{min-height:76px}.jr-dua .slb-kaki{margin-top:8px}
+.jr-dua .slb-ulang{min-height:40px}.jr-dua textarea.in{min-height:76px}.jr-dua .slb-kaki{margin-top:8px}.jr-dua .slb-kaki .link{display:block;padding:4px 0;text-align:left}
 @media (min-width:900px){.jr-dua{grid-template-columns:1fr 1fr;gap:28px}}
 /* Garis besar pelajaran sepekan (tema_pekan.js) */
 .tp dl{margin:4px 0 0}.tp dl>div{display:grid;grid-template-columns:minmax(92px,.7fr) minmax(0,1.3fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
