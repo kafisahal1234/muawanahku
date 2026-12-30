@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   # Pesan simpan berisi "[cek]": hanya memeriksa kode dan uji hitungan (beberapa menit), tanpa APK, emulator, atau rilis uji.
+  # "[cepat]": APK dan link uji tanpa emulator, untuk perubahan kecil bila pemilik memintanya; tertulis di catatan rilisnya.
   jenis:
     runs-on: ubuntu-latest
     outputs: { penuh: "${{ steps.x.outputs.penuh }}" }
@@ -19,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", fetch-depth: 1 }
       - id: x
-        run: if git log -1 --format=%s | grep -qF "[cek]"; then echo "penuh=tidak" >> "$GITHUB_OUTPUT"; else echo "penuh=ya" >> "$GITHUB_OUTPUT"; fi
+        run: if git log -1 --format=%s | grep -qF "[cek]"; then echo "penuh=tidak" >> "$GITHUB_OUTPUT"; elif git log -1 --format=%s | grep -qF "[cepat]"; then echo "penuh=cepat" >> "$GITHUB_OUTPUT"; else echo "penuh=ya" >> "$GITHUB_OUTPUT"; fi
 
   # Berjalan bersamaan dengan uji Android, supaya link baru tidak menunggu dua kali.
   cek:
@@ -42,7 +43,8 @@ jobs:
 
   android:
     needs: jenis
-    if: needs.jenis.outputs.penuh == 'ya'
+    if: needs.jenis.outputs.penuh != 'tidak'
+    outputs: { penuh: "${{ needs.jenis.outputs.penuh }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -65,12 +67,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
       - name: Pasang emulator Firebase
+        if: needs.jenis.outputs.penuh == 'ya'
         run: cd test/aturan && npm ci --no-audit --no-fund
       - name: Nyalakan percepatan emulator
+        if: needs.jenis.outputs.penuh == 'ya'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        if: needs.jenis.outputs.penuh == 'ya'
         with:
           api-level: 34
           target: google_apis
@@ -78,7 +83,7 @@ jobs:
           profile: pixel_6
           script: cp firestore.rules flutter_app/uji/ && cd flutter_app/uji && ../../test/aturan/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-mq "cd ../.. && bash flutter_app/uji/jalan.sh"
       - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
-        if: always()
+        if: always() && needs.jenis.outputs.penuh == 'ya'
         run: &gambar |
           python3 -m pip install -q pillow || python3 -m pip install -q --break-system-packages pillow
           python3 - <<'PY'
@@ -90,7 +95,7 @@ jobs:
               for i in range(0, len(t), 4000): print("GAMBAR", f.split("/")[-1][:-4], t[i:i + 4000])
           PY
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && needs.jenis.outputs.penuh == 'ya'
         with: { name: gambar-android, path: hasil-asli, retention-days: 7 }
 
   # Berkas untuk toko (belum dirilis): hanya memastikan masih bisa dibuat.
@@ -153,7 +158,7 @@ jobs:
       - run: python3 test/flutter_acuan.py
         env: { PYTHONPATH: test/pwseed }
 
-  # Satu tautan tetap untuk APK uji: prarilis "flutter-uji" diperbarui hanya bila uji Android (termasuk simpan,
+  # Satu tautan tetap untuk APK uji: prarilis "flutter-uji" diperbarui hanya bila uji Android (kecuali "[cepat]"; termasuk simpan,
   # koreksi, hapus, dan aturan database) lulus. Bukan rilis "latest" dan tidak menyentuh rilis atau alur lain.
   rilis-uji:
     needs: [android, cek]
@@ -173,6 +178,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
           NOMOR: ${{ github.event.pull_request.number }}
+          PENUH: ${{ needs.android.outputs.penuh }}
         run: |
           set -eu
           # uji lama yang selesai belakangan tidak boleh menimpa versi yang lebih baru
@@ -180,7 +186,8 @@ jobs:
           mv apk/app-x86_64-release.apk apk/muawanahqu-uji-appetize-x86_64.apk
           mv apk/app-arm64-v8a-release.apk apk/muawanahqu-uji-hp-arm64.apk
           mv apk/app-armeabi-v7a-release.apk apk/muawanahqu-uji-hp-lama-armv7.apk
-          { echo "Lulus uji pada $(TZ=Asia/Jakarta date '+%d-%m-%Y %H.%M') WIB, versi ${SHA:0:7}."; echo; cat flutter_app/uji/catatan_rilis.md; } > catatan.md
+          if [ "$PENUH" = ya ]; then HASIL="Lulus uji pada"; else HASIL="Lulus pemeriksaan kode, tanpa uji penuh di Android tiruan, pada"; fi
+          { echo "$HASIL $(TZ=Asia/Jakarta date '+%d-%m-%Y %H.%M') WIB, versi ${SHA:0:7}."; echo; cat flutter_app/uji/catatan_rilis.md; } > catatan.md
           if gh release view flutter-uji >/dev/null 2>&1; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/flutter-uji" -f sha="$SHA" -F force=true >/dev/null
             node flutter_app/uji/isi.mjs isi-hp >/dev/null
