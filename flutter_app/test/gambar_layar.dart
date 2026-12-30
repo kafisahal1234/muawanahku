@@ -14,6 +14,11 @@ import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar.dart';
+import 'package:muawanahqu/layar_asisten.dart';
+import 'package:muawanahqu/layar_google.dart';
+import 'package:muawanahqu/layar_impor.dart';
+import 'package:muawanahqu/obrolan.dart';
+import 'package:muawanahqu/pendaftaran.dart';
 import 'package:muawanahqu/kamus_bahasa.dart';
 import 'package:muawanahqu/layar_absen.dart';
 import 'package:muawanahqu/layar_bahasa.dart' show LayarBahasa;
@@ -332,6 +337,35 @@ void main() {
         return potret(t, 'dalam-$n$g', w(), gelap: gelap, gulir: const [600]);
       });
     }
+    for (final jawab in const [false, true]) {
+      final n = 'asisten${jawab ? '-jawab' : ''}$g';
+      testWidgets(n, (t) async {
+        Pendaftaran.uji = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
+        Data.aktif = _staf(d, 'yudistira');
+        Obrolan.i
+          ..ulangUji()
+          ..muat();
+        if (jawab) {
+          Obrolan.i.pesan.addAll([
+            PesanAi(true, 'Siapa santri asrama saya yang ibadahnya paling perlu dibina?'),
+            PesanAi(false, "Ada **tiga santri** yang mutaba'ahnya di bawah 80% pekan ini (28 Des s/d 30 Des).\n\n### Ringkasan\n| Santri | Ibadah | Adab |\n|---|---|---|\n| ${L.daftarSantri[0]['nama']} | 61% | 88% |\n| ${L.daftarSantri[1]['nama']} | 72% | 90% |\n\n### Saran tindak lanjut\n1. Dampingi sholat Shubuh selama sepekan.\n2. Hubungi walinya bila belum membaik:\n  - pakai **Ringkasan ke wali**\n\n_Dihitung dari hari yang diisi._"),
+          ]);
+        }
+        await potret(t, n, const LayarAsisten(), gelap: gelap, gulir: const [600]);
+        Obrolan.i.ulangUji();
+        Pendaftaran.uji = null;
+      });
+    }
+    testWidgets('masuk-google$g', (t) async {
+      Pendaftaran.uji = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
+      Data.aktif = _staf(d, 'yudistira');
+      await potret(t, 'masuk-google$g', LayarMasuk(sibuk: false, galat: '', masuk: (u, s) async {}, masukGoogle: () async {}), gelap: gelap);
+      await potret(t, 'akun-google$g', const LayarAkunGoogle(), gelap: gelap);
+      await potret(t, 'impor-awal$g', const LayarImporAwal(), gelap: gelap);
+      await potret(t, 'impor-jadwal$g', const LayarImporJadwal(), gelap: gelap);
+      await potret(t, 'atur-notif$g', const LayarKotak(), gelap: gelap, gulir: const [600]);
+      Pendaftaran.uji = null;
+    });
     testWidgets('wali-home$g', (t) => potret(t, 'wali-home$g', LayarUtama(p: Data.aktif = _akunWali(), keluar: () async {}), gelap: gelap, gulir: const [700]));
     for (final (n, w) in _wali) {
       testWidgets('wali-$n$g', (t) {

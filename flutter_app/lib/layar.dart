@@ -13,6 +13,7 @@ import 'layar_bahasa.dart' show LayarBahasa;
 import 'layar_absen.dart';
 import 'kartu_sholat.dart';
 import 'kepala_beranda.dart';
+import 'layar_asisten.dart';
 import 'layar_asrama.dart';
 import 'layar_atur.dart';
 import 'layar_ceklis.dart';
@@ -228,6 +229,8 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarAnanda());
     } else if (!widget.p.wali && menu == 'Saran & Survei Wali') {
       _pergi(const LayarSaranPimpinan());
+    } else if (!widget.p.wali && menu == 'Asisten AI') {
+      _pergi(LayarAsisten(bukaMenu: _buka));
     } else if (!widget.p.wali && menu == 'Data Alumni') {
       _pergi(const LayarAlumni());
     } else if (menu == 'Kabar') {

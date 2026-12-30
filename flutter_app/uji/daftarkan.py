@@ -2,9 +2,9 @@
 """Memasang pendaftaran Firebase ke aplikasi HP. Langkah pemilik ada di PENDAFTARAN.md.
 
   python3 uji/daftarkan.py google-services.json [GoogleService-Info.plist] [--push-ios] [--ai]
-
-Menulis lib/pendaftaran.dart, android/app/src/main/res/values/firebase.xml, dan alamat balik Google di ios/Runner/Info.plist.
-Berkas unduhannya sendiri tidak perlu disimpan di repo."""
+      menulis lib/pendaftaran.dart dan uji/pendaftaran.json; kedua berkas unduhannya tidak perlu disimpan di repo.
+  python3 uji/daftarkan.py --platform
+      dipanggil siapkan.sh: menyesuaikan folder android/ dan ios/ yang baru dibuat."""
 import json, pathlib, plistlib, re, sys
 from xml.sax.saxutils import escape
 
@@ -53,17 +53,68 @@ def plist_balik(b, balik):
     return plistlib.dumps(d, sort_keys=False)
 
 
+IKON = """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,2c0.8,2.6 6,4.4 6,8.6c0,1 -0.3,1.8 -0.8,2.4H6.8C6.3,12.4 6,11.6 6,10.6C6,6.4 11.2,4.6 12,2zM4,14h16v8h-5v-3a3,3 0,0 0,-6 0v3H4z" />
+</vector>
+"""
+WARNA = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notif">#0B5D3B</color>
+    <string name="fcm_fallback_notification_channel_label">Pengingat dan info pondok</string>
+</resources>
+"""
+META = """    <!-- alamat notifikasi HP hanya dibuat sesudah aplikasi didaftarkan dan akun masuk (lib/push.dart) -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false"/>
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notif"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notif"/>
+    </application>"""
+HAK_IOS = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>aps-environment</key><string>development</string></dict></plist>
+"""
+
+
+def platform(akar, d):
+    """d = isi pendaftaran.json, atau None selama aplikasi belum didaftarkan."""
+    res = akar / "android/app/src/main/res"
+    (res / "drawable/ic_notif.xml").write_text(IKON, "utf-8")
+    (res / "values/warna.xml").write_text(WARNA, "utf-8")
+    p = akar / "android/app/src/main/AndroidManifest.xml"
+    s = p.read_text("utf-8")
+    if "messaging_auto_init" not in s:
+        s = s.replace("</application>", META, 1).replace("<uses-permission ", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission ', 1)
+        assert s.count("POST_NOTIFICATIONS") == 1 and s.count("messaging_auto_init") == 1
+        p.write_text(s, "utf-8")
+    p = akar / "ios/Runner/Info.plist"
+    isi = plistlib.loads(p.read_bytes())
+    isi["FirebaseMessagingAutoInitEnabled"] = False
+    p.write_bytes(plistlib.dumps(isi, sort_keys=False))
+    if not d:
+        return
+    (res / "values/firebase.xml").write_text(xml_android(d["android"]), "utf-8")
+    if d["ios"].get("balik"):
+        p.write_bytes(plist_balik(p.read_bytes(), d["ios"]["balik"]))
+    if d["pushIos"]:
+        (akar / "ios/Runner/Runner.entitlements").write_text(HAK_IOS, "utf-8")
+        x = akar / "ios/Runner.xcodeproj/project.pbxproj"
+        s = x.read_text("utf-8")
+        if "CODE_SIGN_ENTITLEMENTS" not in s:
+            x.write_text(s.replace("INFOPLIST_FILE = Runner/Info.plist;", "CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;\n\t\t\t\tINFOPLIST_FILE = Runner/Info.plist;"), "utf-8")
+
+
 if __name__ == "__main__":
     akar = pathlib.Path(__file__).resolve().parent.parent
+    simpan = akar / "uji/pendaftaran.json"
+    if "--platform" in sys.argv:
+        platform(akar, json.loads(simpan.read_text("utf-8")) if simpan.exists() else None)
+        sys.exit()
     berkas = [x for x in sys.argv[1:] if not x.startswith("--")]
     if not berkas:
         sys.exit(__doc__)
     a = baca_android(pathlib.Path(berkas[0]).read_text("utf-8"))
     i = baca_ios(pathlib.Path(berkas[1]).read_bytes()) if len(berkas) > 1 else {}
-    p = akar / "lib/pendaftaran.dart"
-    p.write_text(tulis_dart(p.read_text("utf-8"), a, i, "--push-ios" in sys.argv, "--ai" in sys.argv), "utf-8")
-    (akar / "android/app/src/main/res/values/firebase.xml").write_text(xml_android(a), "utf-8")
-    if i.get("balik"):
-        p = akar / "ios/Runner/Info.plist"
-        p.write_bytes(plist_balik(p.read_bytes(), i["balik"]))
+    p, push_ios, ai = akar / "lib/pendaftaran.dart", "--push-ios" in sys.argv, "--ai" in sys.argv
+    p.write_text(tulis_dart(p.read_text("utf-8"), a, i, push_ios, ai), "utf-8")
+    simpan.write_text(json.dumps({"android": a, "ios": i, "pushIos": push_ios, "ai": ai}, indent=1) + "\n", "utf-8")
     print("Terpasang. Notifikasi: ya. Google:", "ya" if a["server"] and a["sidik"] else "BELUM (nyalakan Google di Authentication dan isi sidik SHA-1, lalu unduh ulang berkasnya)")
