@@ -79,7 +79,7 @@ async function bacaPDF(file, buf) {
   return { jenis: "pdf", teks: "", berkas };
 }
 
-export async function bacaBerkas(file) {
+export async function bacaBerkas(file, opsi = {}) {
   const nama = file.name || "berkas", ext = (nama.split(".").pop() || "").toLowerCase();
   if (file.size > 25e6) throw new Error("Berkas terlalu besar (maks. 25 MB).");
   if (/^(csv|txt|tsv)$/.test(ext) || file.type === "text/plain" || file.type === "text/csv") {
@@ -103,6 +103,7 @@ export async function bacaBerkas(file) {
   if (ext === "docx") {
     const m = await muatSkrip(urlLokal("vendor/mammoth.browser.min.js"), "mammoth");
     const r = await m.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+    if (opsi.html) return { nama, jenis: "teks", html: r.value };
     const dom = new DOMParser().parseFromString(r.value, "text/html"); let tabel = null, teks = "";
     dom.querySelectorAll("table").forEach((t, i) => {
       const rows = [...t.querySelectorAll("tr")].map(tr => [...tr.querySelectorAll("td,th")].map(td => td.textContent.trim()));
