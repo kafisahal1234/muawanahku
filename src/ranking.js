@@ -12,7 +12,8 @@ import { aksesBap } from "./rekap_pimpinan.js";
 import { DATA } from "./data.js";
 
 export const BOBOT = [["th", "Total hafalan", 15], ["uj", "Ujian tahfidz", 15], ["cp", "Target hafalan semester", 15], ["mp", "Nilai mapel", 40], ["mt", "Mutaba'ah", 15]];
-// v6.72: nilai mutaba'ah (ibadah & adab, dari L.mutPersen) sudah dipotong otomatis bila hari terisi < 80% dari yang seharusnya
+// v25.3 (pengguna 31 Des 2026) bagian Mutaba'ah = rata-rata Kehadiran halaqah, Ibadah, dan Adab, angka yang sama dengan layar lain; salah satu belum ada = belum diberi peringkat.
+// Periode sebelum L.ABSEN_MULAI: rata-rata ibadah dan adab seperti dulu (sudah dipotong di L.mutPersen bila hari terisi < 80%).
 const MAPEL = ["fiqih", "it", "bing", "karakter"];
 const rata = a => { const x = a.filter(v => v != null && v !== "" && !isNaN(v)).map(Number); return x.length ? x.reduce((p, q) => p + q, 0) / x.length : null; };
 export const tingkat = k => (String(k || "").match(/\d+/) || [""])[0];
@@ -29,12 +30,15 @@ export function nilaiRanking(s, jenis) {
   const mj = targetTotalJuz(s.kelas), th = mj ? Math.min(100, (L.hafalan(s).jumlah / mj) * 100) : null;
   const ids = (L.mapelKelas(s.kelas) || []).length ? L.mapelKelas(s.kelas) : MAPEL;
   const mp = rata(ids.map(id => { const n = L.nilaiAkhir(s.id, id) || {}; return mid ? n.pts : n.akhir; }));
-  const m = L.mutPersen(s.id, rg), mt = rata([m.ibadah, m.adab]); // v6.72: sudah dipotong proporsional di mutPersen bila data < 80% terisi
+  const m = L.mutPersen(s.id, rg), baru = L.hitunganBaru(rg), hq = baru ? L.kehadiranHalaqah(s.id, rg).pct : null, mtIsi = baru ? [["halaqah", hq], ["ibadah", m.ibadah], ["adab", m.adab]] : null;
+  const mt = baru ? (mtIsi.every(x => x[1] != null) ? Math.round(rata(mtIsi.map(x => x[1]))) : null) : rata([m.ibadah, m.adab]);
   const pel = r.kosong ? [] : all("bap").filter(b => b.santri === s.id && b.tanggal >= r.dari && b.tanggal <= r.sampai && tingkatPel(b) && tingkatPel(b) !== "Ringan");
   const poin = pel.reduce((n, b) => n + (Number(b.poin) || 0), 0), kurang = Math.min(5, poin / 10);
   const k = { th, uj, cp, mp, mt }, belum = BOBOT.filter(([id]) => k[id] == null).map(([, t]) => t);
+  // v25.3 lebih dari separuh pertemuannya sakit: nilainya belum mewakili, tidak ikut peringkat
+  if (baru && ![L.kehadiranHalaqah(s.id, rg), L.kehadiranKelas(s.id, null, rg)].every(L.dataCukup)) belum.push("Data kehadiran belum cukup");
   const total = belum.length ? null : Math.max(0, BOBOT.reduce((n, [id, , w]) => n + (k[id] * w) / 100, 0) - kurang);
-  return { s, k, poin, kurang, belum, total: total == null ? null : Math.round(total * 10) / 10 }; // dibulatkan 1 desimal: yang tampil sama = peringkat sama
+  return { s, k, mtIsi, poin, kurang, belum, total: total == null ? null : Math.round(total * 10) / 10 }; // dibulatkan 1 desimal: yang tampil sama = peringkat sama
 }
 
 function susunRanking(l) {
@@ -76,7 +80,7 @@ function RankingIsi() {
       <span class="rk-no">${x.no}</span>
       <span class="rk-nm"><b>${x.s.nama}</b><small>Kelas ${x.s.kelas}${x.kurang ? html` · <i class="rk-min">pelanggaran −${fmt(x.kurang)}</i>` : null}</small></span>
       <span class="rk-tot">${fmt(x.total)}</span>
-      ${terbuka ? html`<div class="rk-rinci">${BOBOT.map(([id, t, w]) => html`<div><span>${t} <i>${w}%</i></span><b>${fmt(x.k[id])}${id === "th" || id === "cp" || id === "mt" || id === "hh" ? "%" : ""}</b></div>`)}
+      ${terbuka ? html`<div class="rk-rinci">${BOBOT.map(([id, t, w]) => html`<div><span>${t} <i>${w}%</i>${id === "mt" && x.mtIsi ? html`<small>${x.mtIsi.map(([n, v]) => `${n} ${v == null ? "belum ada" : v}`).join(", ")}</small>` : null}</span><b>${fmt(x.k[id])}${id === "th" || id === "cp" || id === "mt" || id === "hh" ? "%" : ""}</b></div>`)}
         <div><span>Pengurangan pelanggaran${x.poin ? html` <i>${x.poin} poin</i>` : null}</span><b>${x.kurang ? "−" + fmt(x.kurang) : "0"}</b></div></div>` : null}
     </div>`; };
   return html`<${SubHeader} title="Ranking Prestasi" sub=${(jenis === "mid" ? "Tengah semester " : "Akhir semester ") + sm.nama} />

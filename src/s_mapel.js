@@ -51,11 +51,13 @@ export function AbsenKelasPilih({ mapel }) {
 
 export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
   useApp();
-  const tgl = t0 || L.today(), key = L.absenKelasKey(jid, tgl), ex = get("absenKelas", key), list = L.santriKelas(kelas), m = L.mapelById(mapel);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id, tgl))); return o; });
+  const tgl = t0 || L.today(), key = L.absenKelasKey(jid, tgl), ex = get("absenKelas", key), list = L.santriKelas(kelas), m = L.mapelById(mapel), jam = L.jamJadwal(jid, tgl), surat = s => L.suratPada(s.id, tgl, jam);
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (!ex && L.statusSurat(surat(s))) || L.statusAbsen(ex, s.id) || L.absenAwal(s.id, tgl, jam))); return o; });
+  const tampil = { ...st }; list.forEach(s => { const i = surat(s); if (i) tampil[s.id] = L.statusSurat(i); });
   const save = async () => {
     const cur = get("absenKelas", key) || ex; // dibaca ulang tepat sebelum simpan: isian jurnal (materi, silabus, capai, dll.) tidak ikut terhapus
-    const rec = { ...(cur || {}), jadwal: jid, kelas, mapel, guru: (cur && cur.guru) || me().id, tanggal: tgl, status: st, materi: cur ? cur.materi || "" : "", target: cur ? cur.target || "" : "", ts: cur ? cur.ts : Date.now(), ...(cur ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
+    const sr = Object.fromEntries(list.map(s => [s.id, L.tandaSurat(cur, s.id, st[s.id], tgl, jam)]).filter(([, i]) => i));
+    const rec = { ...(cur || {}), jadwal: jid, kelas, mapel, surat: sr, guru: (cur && cur.guru) || me().id, tanggal: tgl, ...L.statusSimpan(st), materi: cur ? cur.materi || "" : "", target: cur ? cur.target || "" : "", ts: cur ? cur.ts : Date.now(), ...(cur ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
       if (ex) { await logUbah("ubah", "absenKelas", key, `Absen kelas ${kelas} ${m.nama} ${L.fmtTgl(tgl)}`, ex); toast("Absen kelas diperbarui"); nav.back(); return; }
       toast("Absen kelas tersimpan. Jurnal bisa diisi di menu Jurnal Mengajar.");
@@ -64,12 +66,12 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
   // v6.74: hari tanpa KBM (Semua libur / libur nasional / KBM libur) → absen kelas baru ditutup; yang sudah ada tetap bisa dilihat
   const lk = !ex && L.liburKbm(tgl, L.pondokKelas(kelas)); if (lk) return html`<${LiburTutup} title=${"Absen Kelas " + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} lb=${lk} />`;
   if (ex && !ubah) return html`<${SubHeader} title=${"Absen Kelas " + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
-    <${AbsenSelesai} judul=${`Absen kelas ${kelas} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: "Kelas " + kelas, list }]} modul="mapel"
+    <${AbsenSelesai} judul=${`Absen kelas ${kelas} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${L.statusTampil(ex, list, tgl, jam)} ket=${s => L.ketSurat(surat(s))} opts=${L.opsiAbsen(tgl)} grup=${[{ nama: "Kelas " + kelas, list }]} modul="mapel"
       extra=${html`<${Card} title="Jurnal mengajar" cls="kv-card" right=${html`<button class="link" onClick=${() => nav.go("jurnalKelas", { jid, kelas, mapel, tgl })}>${ex.materi ? "Ubah" : "Isi jurnal"}</button>`}><div class="kv"><span>Materi</span><b class=${ex.materi ? "" : "kosong"}>${ex.materi || "Belum diisi"}</b></div><div class="kv"><span>Target</span><b class=${ex.target ? "" : "kosong"}>${ex.target || "Belum diisi"}</b></div>${ex.capai && (ex.silabus || []).length ? html`<div class="kv"><span>Ketercapaian</span><b>${labelCapai(ex.capai)}</b></div>` : null}</${Card}>`} />`;
   return html`<${SubHeader} title=${(ex ? "Koreksi Absen Kelas " : "Absen Kelas ") + kelas} sub=${`${m.nama} · ${L.fmtTgl(tgl)}`} />
-    <div class="wrap">${ex ? null : html`<${AbsenPetunjuk} />`}<div class="mb8"><${Counts} st=${st} /></div>
-    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id, tgl)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
-    <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : labelSimpanAbsen(st)}</${Btn}></div></div>`;
+    <div class="wrap">${ex ? null : html`<${AbsenPetunjuk} telat=${L.opsiAbsen(tgl).includes("T")} />`}<div class="mb8"><${Counts} st=${tampil} opts=${L.opsiAbsen(tgl)} /></div>
+    <${Card} title=${`${list.length} santri`}>${list.map(s => html`<${AbsenItem} s=${s} opts=${L.opsiAbsen(tgl)} sub=${L.absenKet(s.id, tgl, jam)} kunci=${L.ketSurat(surat(s))} value=${tampil[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}</${Card}>
+    <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : labelSimpanAbsen(tampil)}</${Btn}></div></div>`;
 }
 
 // ---------- Jurnal Mengajar (menu terpisah dari absen; disimpan pada pertemuan yang sama) ----------

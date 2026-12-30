@@ -4,6 +4,7 @@
 import { all, get, S } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
+import { KET_HADIR, KET_MUT } from "./aturan_nilai.js";
 import { nav } from "./ui.js";
 import { me } from "./common.js";
 import { dataSantriAI } from "./s_ai.js";
@@ -24,7 +25,7 @@ export const PANDUAN = `Panduan aplikasi MuawanahQu (pakai nama menu persis sepe
 - Rapat Evaluasi Bulanan (Mudir dan Wadir): menu Laporan, baris paling atas. Menu Prestasi & Lomba dan Pantau Hafalan sudah dihapus.
 - Menu MOTD sudah dihapus; pelanggaran hanya dari BAP Kesantrian. Target hafalan baru: 2 juz per semester = 8 halaman per bulan = 2 halaman per pekan.
 - Setelah absen/mutaba'ah disimpan, layar berubah menjadi ringkasan "sudah diisi". Mengubah/menghapus input lewat tab Riwayat atau Akun → Riwayat input saya (Wadir juga: Koreksi Input di menunya); semua perubahan tercatat.
-- Rekap memakai hari aktif. Kehadiran halaqah & kelas = hadir dibagi sesi/pertemuan yang SUDAH diabsen (yang belum diabsen tidak dihitung, jadi tidak menurunkan persen); untuk staf ditulis juga berapa yang sudah diabsen, dan "data belum lengkap" bila kurang dari 80%. Mutaba'ah dihitung dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Target ziyadah = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung). Juz 30 = 345 baris = 23 halaman. Semua surat, rapor, dan rekap diunduh sebagai PDF.
+- Rekap memakai hari aktif. ${KET_HADIR()} Untuk staf ditulis juga berapa yang sudah diabsen, dan "data belum lengkap" bila kurang dari 80%. ${KET_MUT()} Target ziyadah = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung). Juz 30 = 345 baris = 23 halaman. Semua surat, rapor, dan rekap diunduh sebagai PDF.
 - Akun wali santri: masuk dengan kode akses; menu Beranda, Hafalan, Ananda (biodata diisi wali, kode akses terkunci), Izin, Akun.`;
 
 const pct = v => (v == null ? "-" : v + "%");
@@ -87,7 +88,7 @@ function blokAsrama(asr, r) {
 }
 function blokKesantrian(santriOk, r) {
   const ok = i => { const s = L.santriById(i.santri); return s && santriOk(s); };
-  const aktif = L.izinAktif().filter(ok).map(i => `${L.santriAman(i.santri).nama} (${i.jenis}, keluar ${L.fmtDT(i.keluar)}, kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? ", TERLAMBAT belum kembali" : ""}${i.alasan ? ", alasan: " + i.alasan : ""})`);
+  const aktif = L.izinAktif().filter(ok).map(i => `${L.santriAman(i.santri).nama} (${i.jenis}, keluar ${L.fmtDT(i.keluar)}, kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? ", TERLAMBAT belum kembali" : ""}${i.alasan ? ", alasan: " + L.karenaSurat(i, nav.user) : ""})`);
   const izBl = all("izin").filter(i => ok(i) && dalam(tglIso(i.keluar), r.bl)), jenis = {}; izBl.forEach(i => (jenis[i.jenis] = (jenis[i.jenis] || 0) + 1));
   const bap = all("bap").filter(b => ok(b) && dalam(b.tanggal, r.bl)).sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || "")).map(b => `${L.fmtShort(b.tanggal)} ${L.santriAman(b.santri).nama}: ${b.pelanggaranNama || b.pelanggaran} (${b.tingkat || "-"}, ${b.poin || 0} poin, tindakan ${(b.tindakan && b.tindakan.jenis) || "-"})`);
   const poin = L.santriList().filter(santriOk).map(s => [s, L.poinSantri(s.id).total]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([s, p]) => `${s.nama} ${p}`);

@@ -7,7 +7,7 @@ export const PRIVASI_TGL = "29 Desember 2026";
 export const PRIVASI_HTML = `
 <p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasinya di Android dan iPhone.</p>
 <h4>Data yang disimpan</h4><ul>
-<li><b>Akun</b>: nama, username, peran, serta kontak dan foto bila diisi. Bila Anda masuk dengan akun Google, nama dan email Google Anda ikut disimpan.</li>
+<li><b>Akun</b>: nama, username, peran, serta kontak dan foto bila diisi. Bila Anda menautkan akun Google, nama dan email Google Anda ikut disimpan.</li>
 <li><b>Santri</b>: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok.</li>
 <li><b>Isian Anda</b>: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq.</li>
 <li><b>Pemakaian aplikasi</b>: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan.</li>
