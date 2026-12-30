@@ -7,6 +7,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'google_masuk.dart';
 import 'material.dart';
+import 'tamu_simpan.dart' show GagalSimpanTamu, SimpanTamu;
 import 'tema.dart';
 
 Widget logoGoogle([double u = 20]) => SvgPicture.string(
@@ -22,10 +23,13 @@ Widget _tombol(String teks, VoidCallback? ketuk) => OutlinedButton(
 
 /// Tombol "Masuk dengan Google" beserta pilihan akunnya. [masuk] dipanggil sesudah server menulis sesinya.
 class MasukGoogle extends StatefulWidget {
-  const MasukGoogle({super.key, required this.masuk, required this.galat, this.mati = false});
+  const MasukGoogle({super.key, required this.masuk, required this.galat, this.mati = false, this.tamu});
   final Future<void> Function() masuk;
   final ValueChanged<String> galat;
   final bool mati;
+
+  /// Kembali ke tampilan tamu, bila akun Google-nya bukan akun pondok dan orangnya memilih lanjut sebagai tamu.
+  final VoidCallback? tamu;
 
   @override
   State<MasukGoogle> createState() => _MasukGoogleState();
@@ -74,7 +78,39 @@ class _MasukGoogleState extends State<MasukGoogle> {
           Navigator.pop(c);
           if (mounted) setState(() {});
         }),
+        if (widget.tamu != null) ...[
+          const SizedBox(height: 14),
+          OutlinedButton(
+            key: const Key('google-tamu'),
+            onPressed: () {
+              Navigator.pop(c);
+              _sebagaiTamu();
+            },
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: Warna.tinta, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            child: const Text('Lanjut sebagai tamu', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(height: 8),
+          const Catatan('Nama dan email Google Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok.'),
+        ],
       ]);
+
+  Future<void> _sebagaiTamu() async {
+    setState(() => sibuk = true);
+    try {
+      await SimpanTamu.masuk(bukti: await Google.bukti(terakhir: true));
+      if (!mounted) return;
+      pesan(context, 'Masuk sebagai tamu');
+      widget.tamu!();
+    } on BatalGoogle {
+      // pengguna menutupnya sendiri
+    } on GagalGoogle catch (e) {
+      if (mounted) widget.galat(e.pesan);
+    } on GagalSimpanTamu catch (e) {
+      if (mounted) widget.galat(e.pesan);
+    } finally {
+      if (mounted) setState(() => sibuk = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => !Google.ada

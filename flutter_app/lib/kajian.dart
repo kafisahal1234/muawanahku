@@ -57,8 +57,17 @@ String tglKajian(int t) {
 bool get kelolaKajian => Data.aktif?.peran.contains('admin') ?? false;
 
 /// Simpanan kecil berbentuk daftar di HP.
-List<Map> _daftar(String k) => [for (final x in Hp.peta(k)['l'] as List? ?? const []) x as Map];
+List<Map> _daftar(String k) {
+  final ada = <Object?>{}; // gabungan dari dua HP bisa memuat isi yang sama dua kali
+  return [for (final x in Hp.peta(k)['l'] as List? ?? const []) if (ada.add((x as Map)['i'])) x];
+}
 final kajianBerubah = ValueNotifier(0);
+
+/// Isi HP berubah dari luar (simpanan tamu dari HP lain): dibaca ulang.
+void segarkanKajian() {
+  VideoIslami._pos = null;
+  kajianBerubah.value++;
+}
 void _tulis(String k, Object? isi) {
   Hp.tulis(k, isi);
   kajianBerubah.value++;

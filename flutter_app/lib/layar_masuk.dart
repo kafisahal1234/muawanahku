@@ -284,7 +284,7 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 child: Text(widget.sibuk ? 'Memeriksa…' : 'Masuk', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
-              if (widget.masukGoogle != null) MasukGoogle(masuk: widget.masukGoogle!, galat: (g) => setState(() => galat = g), mati: widget.sibuk || widget.berhasil),
+              if (widget.masukGoogle != null) MasukGoogle(masuk: widget.masukGoogle!, galat: (g) => setState(() => galat = g), mati: widget.sibuk || widget.berhasil, tamu: widget.kembali),
               Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
                 TextButton(key: const Key('lupa-sandi'), onPressed: () => _lupa(context), child: const Text('Lupa kata sandi?')),
                 if (widget.kembali != null) TextButton(key: const Key('tanpa-akun'), onPressed: widget.kembali, child: const Text('Lanjut tanpa akun')),

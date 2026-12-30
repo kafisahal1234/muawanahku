@@ -19,15 +19,16 @@ const menuTamu = [
 
 /// Nama tamu ditanya sekali per HP, hanya untuk Games Islami. Nama lengkapnya tidak pernah tampil ke umum.
 abstract final class NamaTamu {
-  static const _k = 'mq:tamu-id';
+  static const kunci = 'mq:tamu-id', kunciKirim = 'mq:tamu-kirim', _k = kunci;
   static String get nama => '${Hp.peta(_k)['nama'] ?? ''}';
   static bool sah(String n) => RegExp(r'\p{L}.*\p{L}', unicode: true).hasMatch(n);
 
   static Future<void> simpan(String n) async {
-    final d = {'nama': rapi(n), 'gol': 'dewasa', 'ts': Hp.peta(_k)['ts'] ?? DateTime.now().millisecondsSinceEpoch};
-    await Hp.tulis(_k, d);
+    await catat(n);
     unawaited(kirim(segera: true));
   }
+
+  static Future<void> catat(String n) => Hp.tulis(_k, {'nama': rapi(n), 'gol': 'dewasa', 'ts': Hp.peta(_k)['ts'] ?? DateTime.now().millisecondsSinceEpoch});
 
   static String rapi(String n) {
     final x = n.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -36,13 +37,13 @@ abstract final class NamaTamu {
 
   /// Dikirim paling banyak sekali sehari, supaya Admin tahu kapan terakhir dibuka.
   static Future<void> kirim({bool segera = false}) async {
-    final d = Hp.peta(_k);
+    final d = Hp.peta(_k), email = '${Hp.peta('mq:tamu-akun')['email'] ?? ''}';
     if (nama.isEmpty) return;
-    final hari = '${L.today()}|$nama';
-    if (!segera && Hp.teks('mq:tamu-kirim') == hari) return;
+    final hari = '${L.today()}|$nama|$email';
+    if (!segera && Hp.teks(kunciKirim) == hari) return;
     try {
-      await Data.tulisTamu({'nama': nama, 'gol': '${d['gol'] ?? 'dewasa'}', 'ts': d['ts'] ?? L.kini(), 'terakhir': DateTime.now().millisecondsSinceEpoch});
-      await Hp.tulis('mq:tamu-kirim', hari);
+      await Data.tulisTamu({'nama': nama, 'gol': '${d['gol'] ?? 'dewasa'}', if (email.isNotEmpty) 'email': email.length > 120 ? email.substring(0, 120) : email, 'ts': d['ts'] ?? L.kini(), 'terakhir': DateTime.now().millisecondsSinceEpoch});
+      await Hp.tulis(kunciKirim, hari);
     } catch (e) {
       debugPrint('nama tamu: $e'); // dicoba lagi saat aplikasi dibuka berikutnya
     }

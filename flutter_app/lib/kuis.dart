@@ -713,6 +713,12 @@ abstract final class MainKuis {
     return _d!;
   }
 
+  /// Isi HP berubah dari luar (simpanan tamu dari HP lain): dibaca ulang.
+  static void segarkan() {
+    _d = null;
+    berubah.value++;
+  }
+
   static void simpan() {
     Hp.tulis(_k, jsonEncode(_d));
     berubah.value++;
@@ -889,6 +895,16 @@ abstract final class PapanKuis {
     _terkirim.clear();
     if (v) return kirim();
     await _buangDok('papanUmum', '${Data.uid}${_akhiran()}');
+  }
+
+  /// Tamu menghapus datanya: barisnya di papan umum ikut dihapus dan tidak dikirim lagi sebelum ia setuju lagi.
+  static Future<void> lupakan() async {
+    MainKuis.data
+      ..remove('umum')
+      ..remove('umumTahu');
+    MainKuis.simpan();
+    _terkirim.clear();
+    await _buangDok('papanUmum', Data.uid);
   }
 
   static void kirimNanti() {

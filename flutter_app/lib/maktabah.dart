@@ -351,9 +351,13 @@ abstract final class AturKitab {
   static Future<void> gantiTema(String? t) => _tulis('mq:kitab.tema', t);
   static String get fontArab => switch (huruf) { 'lpmq' => 'LPMQ', 'amiri' => 'Amiri', _ => 'Naskh' };
 
-  static List<({String k, int n, String j})> get riwayat => [
-        for (final x in Hp.peta('mq:mk-akhir')['l'] as List? ?? const []) (k: _t((x as Map)['k']), n: (x['n'] as num).toInt(), j: _t(x['j'])),
-      ];
+  static List<({String k, int n, String j})> get riwayat {
+    final ada = <String>{}; // gabungan dari dua HP bisa memuat kitab yang sama dua kali
+    return [
+      for (final x in Hp.peta('mq:mk-akhir')['l'] as List? ?? const [])
+        if (ada.add(_t((x as Map)['k']))) (k: _t(x['k']), n: (x['n'] as num).toInt(), j: _t(x['j'])),
+    ];
+  }
   static void catatAkhir(String k, int n, String judul) {
     final l = riwayat;
     if (l.isNotEmpty && l.first.k == k && l.first.n == n) return;

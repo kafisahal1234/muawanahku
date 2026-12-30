@@ -10,6 +10,12 @@ abstract final class Hp {
 
   static String? teks(String kunci) => _p?.getString(kunci);
 
+  /// Semua simpanan berbentuk teks milik aplikasi ini.
+  static Map<String, String> semua() => {
+        for (final k in _p?.getKeys() ?? const <String>{})
+          if (k.startsWith('mq:') && _p!.get(k) is String) k: _p!.getString(k)!,
+      };
+
   static Map<String, Object?> peta(String kunci) {
     try {
       return Map<String, Object?>.from(jsonDecode(_p?.getString(kunci) ?? '{}') as Map);
