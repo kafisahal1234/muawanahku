@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.4", tgl: "30 Des 2026", penting: false,
+    staf: ["Video Islami kini juga memuat kajian dari channel Ustadz Oemar Mita (Oemar Mita Syameela)."],
+    wali: ["Video Islami kini juga memuat kajian dari channel Ustadz Oemar Mita (Oemar Mita Syameela)."] },
   { v: "v24.3", tgl: "30 Des 2026", penting: false,
     staf: ["Tasmi' yang dilewati tidak lagi terhitung sebagai setoran di bawah KKM di Pengelolaan Tahfidz."],
     wali: [] },
