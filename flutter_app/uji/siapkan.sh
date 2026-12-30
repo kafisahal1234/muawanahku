@@ -12,6 +12,15 @@ mkdir -p $R/mipmap-anydpi-v26 $R/mipmap-xxxhdpi $R/values
 cp $A/mipmap-xxxhdpi/ic_launcher.png $A/mipmap-xxxhdpi/ic_depan.png $R/mipmap-xxxhdpi/
 cp $A/mipmap-anydpi-v26/ic_launcher.xml $R/mipmap-anydpi-v26/
 printf '<resources><color name="kartu_ikon">#FFFFFF</color></resources>\n' > $R/values/ikon.xml
+# Layar pembuka Android: hijau dengan logo di tengah, tempat yang sama dengan lib/sambutan.dart (sebelumnya putih bawaan Flutter).
+mkdir -p $R/drawable-xxxhdpi $R/values-v31 $R/values-night-v31
+cp uji/pembuka/logo_buka.png uji/pembuka/ikon_buka.png $R/drawable-xxxhdpi/
+printf '<resources><color name="latar_buka">#0B5D3B</color></resources>\n' > $R/values/buka.xml
+for D in drawable drawable-v21; do printf '<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/latar_buka"/><item><bitmap android:gravity="center" android:src="@drawable/logo_buka"/></item></layer-list>\n' > $R/$D/launch_background.xml; done
+for D in '' -night; do
+  T=Light; if [ -n "$D" ]; then T=Black; fi
+  printf '<resources><style name="LaunchTheme" parent="@android:style/Theme.%s.NoTitleBar"><item name="android:windowBackground">@drawable/launch_background</item><item name="android:windowSplashScreenBackground">@color/latar_buka</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ikon_buka</item></style></resources>\n' $T > $R/values$D-v31/styles.xml
+done
 M=android/app/src/main/AndroidManifest.xml
 sed -i.bak 's#android:label="muawanahqu"#android:label="'"$NAMA"'"#; s#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' $M
 # Hanya versi uji: emulator Firebase memakai sambungan tanpa enkripsi.
@@ -46,6 +55,8 @@ for W in 400 500 600 700; do
   U=$(curl -fsS "https://fonts.googleapis.com/css?family=Inter:$W" | grep -o 'https://fonts.gstatic.com/[^)]*\.ttf' | head -1)
   curl -fsS "$U" -o assets/huruf/inter-$W.ttf
 done
+# Tulisan di layar pembuka (Montserrat, hanya huruf yang dipakai).
+curl -fsS "$(curl -fsS 'https://fonts.googleapis.com/css?family=Montserrat:800&text=MuawanahQu' | grep -o 'https://fonts.gstatic.com/[^)]*' | head -1)" -o assets/huruf/montserrat-800.ttf
 # Huruf Arab: LPMQ (Kemenag) dari repo, diubah dari woff2 ke ttf.
 python3 -m pip install -q fonttools brotli || python3 -m pip install -q --break-system-packages fonttools brotli
 python3 -c "from fontTools.ttLib import TTFont; f=TTFont('../aset_quran/lpmq.woff2'); f.flavor=None; f.save('assets/huruf/lpmq.ttf')"

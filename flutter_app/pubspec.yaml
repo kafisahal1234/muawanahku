@@ -86,6 +86,11 @@ flutter:
         - asset: assets/huruf/naskh.ttf
         - asset: assets/huruf/naskh-700.ttf
           weight: 700
+    # tulisan di layar pembuka
+    - family: Montserrat
+      fonts:
+        - asset: assets/huruf/montserrat-800.ttf
+          weight: 800
     # huruf menu Kamus Bahasa, sama dengan web (Baloo 2)
     - family: Baloo
       fonts:

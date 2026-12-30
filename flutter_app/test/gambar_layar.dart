@@ -87,6 +87,9 @@ final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
 final _atas = double.parse(Platform.environment['ATAS'] ?? '0'), _bawah = double.parse(Platform.environment['BAWAH'] ?? '0');
 final _ukuran = switch (Platform.environment['UKURAN']?.split('x')) { [final l, final t] => Size(double.parse(l), double.parse(t)), _ => const Size(412, 892) };
 
+/// HURUF=1.3 untuk huruf HP yang dibesarkan.
+final _huruf = double.parse(Platform.environment['HURUF'] ?? '1');
+
 Map<String, Map<String, Dok>> _contoh() {
   final j = jsonDecode(File(Platform.environment['ISI'] ?? '../test/contoh/seed.json').readAsStringSync()) as Map<String, dynamic>;
   final w = DateTime.now().millisecondsSinceEpoch;
@@ -142,7 +145,7 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
   try {
     await t.pumpWidget(RepaintBoundary(
       key: kunci,
-      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: !hidup, padding: EdgeInsets.only(top: _atas, bottom: _bawah), viewPadding: EdgeInsets.only(top: _atas, bottom: _bawah)), child: x!), home: w),
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, textScaler: TextScaler.linear(_huruf), devicePixelRatio: 2, disableAnimations: !hidup, padding: EdgeInsets.only(top: _atas, bottom: _bawah), viewPadding: EdgeInsets.only(top: _atas, bottom: _bawah)), child: x!), home: w),
     ));
     if (!hidup) await diam();
     await siapkan?.call();
