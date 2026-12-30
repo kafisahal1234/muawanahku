@@ -350,8 +350,8 @@ void main() {
 
   for (final gelap in const [false, true]) {
     final g = gelap ? '-gelap' : '';
-    testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', const Scaffold(body: Column(children: [SizedBox(height: 60), AjakSimpanTamu()])), gelap: gelap, siapkan: () async {
-          await t.tap(find.byKey(const Key('ajak-simpan-masuk')));
+    testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', Scaffold(body: Center(child: Builder(builder: (c) => TextButton(onPressed: () => lembarSimpanTamu(c), child: const Text('buka'))))), gelap: gelap, siapkan: () async {
+          await t.tap(find.text('buka'));
         }));
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
@@ -550,7 +550,7 @@ void main() {
     testWidgets('masuk-google$g', (t) async {
       Pendaftaran.uji = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
       Data.aktif = _staf(d, 'yudistira');
-      await potret(t, 'masuk-google$g', LayarMasuk(sibuk: false, galat: '', masuk: (u, s) async {}, masukGoogle: () async {}), gelap: gelap);
+      await potret(t, 'masuk-google$g', LayarMasuk(sibuk: false, galat: '', masuk: (u, s) async {}), gelap: gelap);
       await potret(t, 'akun-google$g', const LayarAkunGoogle(), gelap: gelap);
       await potret(t, 'impor-awal$g', const LayarImporAwal(), gelap: gelap);
       await potret(t, 'impor-jadwal$g', const LayarImporJadwal(), gelap: gelap);

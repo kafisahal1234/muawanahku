@@ -553,7 +553,7 @@ class _LayarPemakaianAkunState extends State<LayarPemakaianAkun> {
             teks: 'Lepas akun Google',
             garis: true,
             ketuk: () async {
-              if (!await tanya(c, 'Lepas akun Google?', 'Akun $nama tidak bisa lagi masuk dengan ${google[id]} sampai ditautkan kembali. Kata sandinya tetap berlaku.', 'Lepas') || !c.mounted) return;
+              if (!await tanya(c, 'Lepas akun Google?', '${google[id]} tidak lagi tercatat untuk akun $nama. Kata sandinya tetap berlaku.', 'Lepas') || !c.mounted) return;
               final ok = await simpan(c, () async {
                 await Data.tulisLangsung('google', id, null);
                 await Simpan.catat('ubah', 'akun', id, 'Akun Google dilepas dari akun $nama');

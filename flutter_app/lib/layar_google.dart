@@ -1,4 +1,4 @@
-// Tampilan masuk dengan Google: tombol dan lembarnya di layar masuk, dan layar "Akun Google" di menu Akun (src/google_akun.js).
+// Layar "Akun Google" di menu Akun. Layar masuk hanya memakai username dan kata sandi (keputusan Kafi 31 Des 2026).
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
@@ -7,7 +7,6 @@ import 'data.dart';
 import 'gaya.dart';
 import 'google_masuk.dart';
 import 'material.dart';
-import 'tamu_simpan.dart' show GagalSimpanTamu, SimpanTamu;
 import 'tema.dart';
 
 Widget logoGoogle([double u = 20]) => SvgPicture.string(
@@ -20,109 +19,6 @@ Widget _tombol(String teks, VoidCallback? ketuk) => OutlinedButton(
       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: Warna.tinta, side: const BorderSide(color: Wg(0xFFDCE5DF)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [logoGoogle(), const SizedBox(width: 10), Flexible(child: Text(teks, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)))]),
     );
-
-/// Tombol "Masuk dengan Google" beserta pilihan akunnya. [masuk] dipanggil sesudah server menulis sesinya.
-class MasukGoogle extends StatefulWidget {
-  const MasukGoogle({super.key, required this.masuk, required this.galat, this.mati = false, this.tamu});
-  final Future<void> Function() masuk;
-  final ValueChanged<String> galat;
-  final bool mati;
-
-  /// Kembali ke tampilan tamu, bila akun Google-nya bukan akun pondok dan orangnya memilih lanjut sebagai tamu.
-  final VoidCallback? tamu;
-
-  @override
-  State<MasukGoogle> createState() => _MasukGoogleState();
-}
-
-class _MasukGoogleState extends State<MasukGoogle> {
-  bool sibuk = false;
-
-  Future<void> _mulai() async {
-    widget.galat('');
-    setState(() => sibuk = true);
-    AkunGoogle? g;
-    try {
-      g = await Google.pilih();
-      final pilihan = await Google.masuk(g);
-      if (pilihan != null) {
-        if (!mounted) return;
-        final id = await lembar<String>(context, 'Pilih akun', (c, _) => [
-              Text('${g!.email} tertaut ke beberapa akun pondok.', style: const TextStyle(fontSize: 15, height: 1.5)),
-              const SizedBox(height: 10),
-              for (final x in pilihan) BarisDaftar(key: Key('pilih-${x.pemilik}'), ikon: Icons.person_outline, judul: x.nama, ketuk: () => Navigator.pop(c, x.pemilik)),
-            ]);
-        if (id == null) return;
-        await Google.masuk(g, pemilik: id);
-      }
-      await widget.masuk();
-    } on BatalGoogle {
-      // pengguna menutupnya sendiri
-    } on GagalGoogle catch (e) {
-      if (!mounted) return;
-      e.kode == 'asing' && g != null ? await _belumTertaut(g) : widget.galat(e.pesan);
-    } catch (e) {
-      debugPrint('google: $e');
-      if (mounted) widget.galat('Belum berhasil dengan Google. Coba lagi, atau masuk dengan kata sandi.');
-    } finally {
-      if (mounted) setState(() => sibuk = false);
-    }
-  }
-
-  Future<void> _belumTertaut(AkunGoogle g) => lembar<void>(context, 'Akun Google belum tertaut', (c, _) => [
-        Text('${g.email} belum tertaut ke akun pondok mana pun.', style: const TextStyle(fontSize: 15, height: 1.5)),
-        const SizedBox(height: 10),
-        const Catatan('Masuk sekali dengan username dan kata sandi dari pondok. Setelah itu cukup dengan Google.'),
-        TombolUtama(key: const Key('google-nanti'), teks: 'Masuk dengan akun pondok', ketuk: () async {
-          Google.tunda = g;
-          Navigator.pop(c);
-          if (mounted) setState(() {});
-        }),
-        if (widget.tamu != null) ...[
-          const SizedBox(height: 14),
-          OutlinedButton(
-            key: const Key('google-tamu'),
-            onPressed: () {
-              Navigator.pop(c);
-              _sebagaiTamu();
-            },
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: Warna.tinta, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-            child: const Text('Lanjut sebagai tamu', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-          ),
-          const SizedBox(height: 8),
-          const Catatan('Nama dan email Google Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok.'),
-        ],
-      ]);
-
-  Future<void> _sebagaiTamu() async {
-    setState(() => sibuk = true);
-    try {
-      await SimpanTamu.masuk(bukti: await Google.bukti(terakhir: true));
-      if (!mounted) return;
-      pesan(context, 'Masuk sebagai tamu');
-      widget.tamu!();
-    } on BatalGoogle {
-      // pengguna menutupnya sendiri
-    } on GagalGoogle catch (e) {
-      if (mounted) widget.galat(e.pesan);
-    } on GagalSimpanTamu catch (e) {
-      if (mounted) widget.galat(e.pesan);
-    } finally {
-      if (mounted) setState(() => sibuk = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => !Google.ada
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Column(children: [
-            _tombol(sibuk ? 'Memeriksa…' : 'Masuk dengan Google', sibuk || widget.mati ? null : _mulai),
-            if (Google.tunda case final g?) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${g.email} akan ditautkan setelah Anda masuk.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Warna.redup))),
-          ]),
-        );
-}
 
 class LayarAkunGoogle extends StatefulWidget {
   const LayarAkunGoogle({super.key});
@@ -156,7 +52,7 @@ class _LayarAkunGoogleState extends State<LayarAkunGoogle> {
   }
 
   Future<void> _lepas() async {
-    if (!await tanya(context, 'Lepas akun Google?', 'Masuk dengan Google tidak bisa dipakai lagi sampai ditautkan kembali.', 'Lepas')) return;
+    if (!await tanya(context, 'Lepas akun Google?', 'Gmail ini tidak lagi tercatat untuk akun Anda. Kata sandi tetap berlaku.', 'Lepas')) return;
     try {
       await Google.lepas();
       if (mounted) pesan(context, 'Akun Google sudah dilepas');
@@ -168,7 +64,7 @@ class _LayarAkunGoogleState extends State<LayarAkunGoogle> {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Akun Google',
-        sub: () => 'Masuk tanpa mengetik kata sandi',
+        sub: () => 'Gmail yang tercatat untuk akun ini',
         kol: const [],
         isi: (context) => [
           StreamBuilder(
@@ -184,7 +80,7 @@ class _LayarAkunGoogleState extends State<LayarAkunGoogle> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s.connectionState == ConnectionState.waiting ? 'Memeriksa…' : taut ? email : 'Belum tertaut', key: const Key('google-email'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)),
-                        Text(taut ? 'Lain kali, ketuk "Masuk dengan Google" di halaman masuk.' : 'Tautkan sekali, lalu masuk tanpa mengetik kata sandi.', style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup)),
+                        Text(taut ? 'Tercatat untuk akun ini. Masuk tetap dengan kata sandi.' : 'Tidak wajib. Masuk tetap dengan kata sandi.', style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup)),
                       ]),
                     ),
                   ]),
@@ -193,7 +89,7 @@ class _LayarAkunGoogleState extends State<LayarAkunGoogle> {
                 _tombol(sibuk ? 'Menunggu…' : taut ? 'Ganti akun Google' : 'Tautkan akun Google', sibuk ? null : _tautkan),
                 if (taut) TextButton(key: const Key('google-lepas'), onPressed: sibuk ? null : _lepas, child: const Text('Lepas akun Google')),
                 const SizedBox(height: 8),
-                Petunjuk('Username dan kata sandi dari pondok tetap bisa dipakai. Pondok hanya menyimpan nama dan email Google Anda, dan hanya Admin yang melihatnya. ${Data.aktif!.wali ? 'Punya lebih dari satu ananda di pondok? Akun Google yang sama boleh ditautkan ke tiap akunnya.' : 'Bila Admin mengganti kata sandi Anda, tautkan lagi setelah masuk dengan sandi baru.'}'),
+                Petunjuk('Pondok hanya menyimpan nama dan email Google Anda, dan hanya Admin yang melihatnya.${Data.aktif!.wali ? ' Punya lebih dari satu ananda di pondok? Akun Google yang sama boleh ditautkan ke tiap akunnya.' : ''}'),
               ]);
             },
           ),

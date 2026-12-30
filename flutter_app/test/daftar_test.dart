@@ -59,7 +59,6 @@ void main() {
     Push.saluran = s = _Tiruan();
     Push.tulisUji = (id, isi) async => isi == null ? server.remove(id) : server[id] = isi;
     Pendaftaran.uji = _penuh;
-    Google.tunda = null;
     Google.pilihUji = () async => (token: 'token-contoh', email: 'contoh@example.com');
     Data.tandaSandi = '';
     akun('contoh');
@@ -142,63 +141,36 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  test('Google: permintaan ke server, pilihan akun, dan pesan galatnya', () async {
+  test('Google: menautkan, pesan galatnya, dan kata sandi baru disambungkan ulang', () async {
     final kirim = <Dok>[];
     Google.serverUji = (d) async {
       kirim.add(d);
-      return d['pemilik'] == null ? {'ok': true, 'pilih': [{'pemilik': 'contoh', 'nama': 'Ust. Contoh'}, {'pemilik': 'w_s1', 'nama': 'Wali Santri'}]} : {'ok': true, 'pemilik': d['pemilik']};
-    };
-    final g = await Google.pilih(), l = await Google.masuk(g);
-    expect(l!.map((x) => x.pemilik), ['contoh', 'w_s1']);
-    expect(await Google.masuk(g, pemilik: 'w_s1'), isNull);
-    expect(kirim.last..remove('ts'), {'aksi': 'masuk', 'token': 'token-contoh', 'pemilik': 'w_s1'});
-    Google.serverUji = (_) async => {'ok': false, 'kode': 'asing'};
-    await expectLater(Google.masuk(g), throwsA(isA<GagalGoogle>().having((e) => e.kode, 'kode', 'asing')));
-    Google.serverUji = (_) async => throw TimeoutException('lama');
-    await expectLater(Google.masuk(g), throwsA(isA<GagalGoogle>().having((e) => e.pesan, 'pesan', contains('kata sandi'))));
-  });
-
-  test('Google: tautan tertunda selesai sendiri, dan kata sandi baru disambungkan ulang', () async {
-    final aksi = <Object?>[];
-    Google.serverUji = (d) async {
-      aksi.add(d['aksi']);
       return {'ok': true};
     };
+    final g = await Google.pilih();
     Data.tandaSandi = 'aaaaaaaaaaaa';
-    Google.tunda = (token: 't', email: 'contoh@example.com');
-    expect(await Google.sesudahMasuk(), 'Akun Google sudah tertaut');
-    expect(await Google.sesudahMasuk(), isNull);
+    await Google.tautkan(g);
+    expect(kirim.single..remove('ts'), {'aksi': 'tautkan', 'token': 'token-contoh'});
+    await Google.sesudahMasuk();
     Data.tandaSandi = 'bbbbbbbbbbbb';
     await Google.sesudahMasuk();
     await Google.sesudahMasuk();
-    expect(aksi, ['tautkan', 'ikat']);
+    expect([for (final d in kirim) d['aksi']], ['tautkan', 'ikat']);
+    Google.serverUji = (_) async => {'ok': false, 'kode': 'basi'};
+    await expectLater(Google.tautkan(g), throwsA(isA<GagalGoogle>().having((e) => e.kode, 'kode', 'basi')));
+    Google.serverUji = (_) async => throw TimeoutException('lama');
+    await expectLater(Google.tautkan(g), throwsA(isA<GagalGoogle>().having((e) => e.kode, 'kode', 'lama')));
   });
 
-  testWidgets('Google di layar masuk dan di menu Akun; hilang bila belum didaftarkan', (t) async {
-    var masuk = 0;
-    Google.serverUji = (d) async => d['pemilik'] == null ? {'ok': true, 'pilih': [{'pemilik': 'w_s1', 'nama': 'Wali Santri'}, {'pemilik': 'w_s2', 'nama': 'Wali Santri Dua'}]} : {'ok': true};
-    Widget layar() => LayarMasuk(sibuk: false, galat: '', masuk: (_, __) async {}, masukGoogle: () async => masuk++);
-    await tampil(t, layar(), ukuran: const Size(360, 780));
-    await t.tap(find.byKey(const Key('google')));
-    await jalan(t);
-    await t.tap(find.byKey(const Key('pilih-w_s2')));
-    await jalan(t);
-    expect(masuk, 1);
-    Google.serverUji = (_) async => {'ok': false, 'kode': 'asing'};
-    await t.tap(find.byKey(const Key('google')));
-    await jalan(t);
-    await t.tap(find.byKey(const Key('google-nanti')));
-    await jalan(t);
-    expect(find.textContaining('akan ditautkan setelah Anda masuk'), findsOneWidget);
+  testWidgets('Google hanya di menu Akun: layar masuk cukup username dan kata sandi', (t) async {
+    await tampil(t, LayarMasuk(sibuk: false, galat: '', masuk: (_, __) async {}, kembali: () {}), ukuran: const Size(360, 780));
+    expect(find.textContaining('Google'), findsNothing);
     for (final h in [1.0, 1.5]) {
       await t.pumpWidget(const SizedBox());
       await tampil(t, const LayarAkunGoogle(), huruf: h, ukuran: const Size(320, 900));
+      expect(find.textContaining('kata sandi'), findsOneWidget);
       expect(t.takeException(), isNull);
     }
-    await t.pumpWidget(const SizedBox());
-    Pendaftaran.uji = _kosong;
-    await tampil(t, layar(), ukuran: const Size(360, 780));
-    expect(find.byKey(const Key('google')), findsNothing);
   });
 
   test('alat pemasang pendaftaran', () async {

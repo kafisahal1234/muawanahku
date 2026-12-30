@@ -9,7 +9,6 @@ import 'data.dart';
 import 'hp.dart';
 import 'kepala_beranda.dart' show logoAplikasi;
 import 'layar_bantuan.dart' show LayarPrivasi;
-import 'layar_google.dart' show MasukGoogle;
 import 'layar_profil.dart' show inisial;
 import 'logika.dart';
 import 'material.dart';
@@ -65,12 +64,11 @@ class BatasCoba {
 }
 
 class LayarMasuk extends StatefulWidget {
-  const LayarMasuk({super.key, required this.sibuk, required this.galat, required this.masuk, this.masukGoogle, this.berhasil = false, this.kembali});
+  const LayarMasuk({super.key, required this.sibuk, required this.galat, required this.masuk, this.berhasil = false, this.kembali});
   final VoidCallback? kembali; // ke Beranda tamu
   final bool sibuk, berhasil;
   final String galat;
   final Future<void> Function(String, String) masuk;
-  final Future<void> Function()? masukGoogle; // sesinya sudah ditulis server
 
   @override
   State<LayarMasuk> createState() => _LayarMasukState();
@@ -284,7 +282,6 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 child: Text(widget.sibuk ? 'Memeriksa…' : 'Masuk', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
-              if (widget.masukGoogle != null) MasukGoogle(masuk: widget.masukGoogle!, galat: (g) => setState(() => galat = g), mati: widget.sibuk || widget.berhasil, tamu: widget.kembali),
               Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
                 TextButton(key: const Key('lupa-sandi'), onPressed: () => _lupa(context), child: const Text('Lupa kata sandi?')),
                 if (widget.kembali != null) TextButton(key: const Key('tanpa-akun'), onPressed: widget.kembali, child: const Text('Lanjut tanpa akun')),

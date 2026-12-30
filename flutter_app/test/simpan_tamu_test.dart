@@ -7,7 +7,6 @@ import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/dzikir.dart';
 import 'package:muawanahqu/google_masuk.dart';
 import 'package:muawanahqu/hp.dart';
-import 'package:muawanahqu/layar_masuk.dart';
 import 'package:muawanahqu/layar_simpan_tamu.dart';
 import 'package:muawanahqu/maktabah.dart';
 import 'package:muawanahqu/tamu.dart';
@@ -136,14 +135,15 @@ void main() {
     expect(Hp.peta('mq:fq-simpan')['l'], ['a', 'b']);
   });
 
-  testWidgets('ajakan di Beranda, lembar masuk, dan lanjut sebagai tamu dari layar masuk', (t) async {
+  testWidgets('lembar simpan tamu: gagal menampilkan sebabnya, berhasil langsung tertaut', (t) async {
     t.view
       ..physicalSize = const Size(320, 900)
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     Future<void> tampil(Widget w) => t.pumpWidget(MaterialApp(theme: temaAplikasi(), builder: (_, x) => MediaQuery(data: const MediaQueryData(size: Size(320, 900), textScaler: TextScaler.linear(1.4)), child: x!), home: w));
-    await tampil(const Scaffold(body: AjakSimpanTamu()));
-    await t.tap(find.byKey(const Key('ajak-simpan-masuk')));
+    bool? hasil;
+    await tampil(Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () async => hasil = await lembarSimpanTamu(c), child: const Text('buka')))));
+    await t.tap(find.text('buka'));
     await t.pumpAndSettle();
     Google.buktiUji = () async => throw GagalGoogle('Internet terputus. Periksa lalu coba lagi.');
     await t.tap(find.byKey(const Key('simpan-google')));
@@ -152,28 +152,7 @@ void main() {
     Google.buktiUji = () async => 'contoh';
     await t.tap(find.byKey(const Key('simpan-google')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('ajak-simpan')), findsNothing);
+    expect((hasil, SimpanTamu.tertaut), (true, true));
     expect(t.takeException(), isNull);
-
-    await Hp.tulis('mq:tamu-akun', null);
-    var kembali = 0;
-    Google.pilihUji = () async => (token: 't', email: 'contoh@example.com');
-    Google.serverUji = (_) async => {'ok': false, 'kode': 'asing'};
-    addTearDown(() => Google.pilihUji = null);
-    addTearDown(() => Google.serverUji = null);
-    await t.pumpWidget(const SizedBox());
-    await tampil(LayarMasuk(sibuk: false, galat: '', masuk: (_, __) async {}, masukGoogle: () async {}, kembali: () => kembali++));
-    await t.pump(const Duration(seconds: 1));
-    await t.ensureVisible(find.byKey(const Key('google')));
-    await t.tap(find.byKey(const Key('google')));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 300));
-    }
-    await t.tap(find.byKey(const Key('google-tamu')));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 300));
-    }
-    expect((kembali, SimpanTamu.tertaut), (1, true));
-    await t.pumpWidget(const SizedBox());
   });
 }

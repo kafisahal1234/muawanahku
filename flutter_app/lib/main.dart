@@ -96,10 +96,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     BekalData.mulai();
     _bukaNotif();
     Push.mulai();
-    Google.sesudahMasuk().then((k) {
-      final c = _navigasi.currentContext;
-      if (k != null && c != null && c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(k)));
-    });
+    Google.sesudahMasuk();
   }
 
   @override
@@ -227,7 +224,6 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
                       berhasil: berhasil,
                       galat: galat,
                       masuk: _masuk,
-                      masukGoogle: () => _dengan(Data.masukSesiServer),
                       kembali: () => setState(() {
                             diMasuk = false;
                             galat = '';
