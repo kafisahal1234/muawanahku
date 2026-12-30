@@ -186,7 +186,7 @@ export function Kuis() {
       ${jw ? html`<div class=${"kl-kaki" + (jw.ok ? " ok" : "")} role="status"><div><p class="kl-kaki-j"><b>${jw.ok ? puji(i, run) : "Belum tepat"}</b></p>${jw.ok ? null : html`<p>Jawabannya ditandai hijau.</p>`}<small>${q.sumber}</small>${lanjutan(q) ? html`<div class="gm-dua"><${TombolAyat} s=${q.buka[1].s} a=${q.buka[1].a + 1} label="Dengarkan lanjutannya" /></div>` : null}
         <button type="button" class="kl-lanjut" onClick=${lanjut}>${i < soal.length - 1 ? "Lanjut" : "Lihat hasil"}</button></div></div>` : null}</div>`;
   }
-  const papanKartu = html`<${Card} title="Papan juara" cls="kz-pcard"><${Seg} small items=${[["ini", "Pekan ini"], ["lalu", "Pekan lalu"]]} value=${tabP} onChange=${setTabP} />
+  const papanKartu = html`<${Card} title="Papan juara" cls="kz-pcard"><${Seg} geser="ya" small items=${[["ini", "Pekan ini"], ["lalu", "Pekan lalu"]]} value=${tabP} onChange=${setTabP} />
     <${Papan} pk=${tabP === "ini" ? pkn : pekanLalu()} />
     <p class="kz-pp-ket">Skor tiap putaran dijumlah dalam satu pekan (3 putaran, maks. ${MAKS_PEKAN}).</p></${Card}>`;
   if (sudah) return bungkus(html`<div class="wrap kz kl-isi">${raya ? html`<${Rayakan} h=${raya} />` : null}

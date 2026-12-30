@@ -53,7 +53,7 @@
 /* rak tema kuis digeser ke samping */
 .kl .qz-j.kc{margin:18px 2px 10px!important;font-size:17px}.kl.qz .qz-lanjut{margin-top:12px;min-height:158px}
 .pt-ragam .gb>img{width:54px;height:54px}
-.qz-tema.geser{display:flex;gap:11px;margin:0 -16px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}.qz-tema.geser::-webkit-scrollbar{display:none}.kl .qz-tema.geser button{flex:0 0 148px;scroll-snap-align:start;min-height:138px}
+.qz-tema.geser{display:flex;gap:11px;margin:0 -16px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:16px;scrollbar-width:none}.qz-tema.geser::-webkit-scrollbar{display:none}.kl .qz-tema.geser button{flex:0 0 148px;scroll-snap-align:start;min-height:138px}
 @media (min-width:1024px){.qz-tema.geser{flex-wrap:wrap;margin:0;padding:0;overflow:visible}.kl .qz-tema.geser button{flex:1 1 180px;max-width:230px}}
 .kl .pt-hero .tb button{border-radius:16px}.pt-cerita .gb{height:auto;aspect-ratio:360/200}
 .kl.pt-peta{--latar:#E4F1DE}html[data-tema=gelap] .kl.pt-peta{--latar:#14231B}.kl .pt-lintas{margin-top:34px}.pt-lintas .bl{background:var(--kw)}

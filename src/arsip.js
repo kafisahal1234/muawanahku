@@ -157,7 +157,7 @@ export function ArsipSantri({ th: th0, tab: tab0 }) {
   const jenis = [...new Set(kel.map(x => x.j))], lk = kel.filter(x => cocok(x.d) && (!jn || x.j === jn));
   return html`<${SubHeader} title="Arsip Santri" sub=${tab === "tahun" ? (th ? `Tahun pelajaran ${namaTahun(th)}` : "") : `${kel.length} santri keluar`} />
     <div class="wrap ars-l">
-      <${Seg} items=${[["tahun", "Per tahun"], ["keluar", "Santri keluar"]]} value=${tab} onChange=${v => { setTab(v); setQ(""); }} />
+      <${Seg} geser="ya" items=${[["tahun", "Per tahun"], ["keluar", "Santri keluar"]]} value=${tab} onChange=${v => { setTab(v); setQ(""); }} />
       ${tab === "tahun" ? (!tahun.length && !th0 ? html`<${Card}><${Empty} t="Belum ada tahun pelajaran yang diarsipkan." icon="file" />${isAdmin() ? html`<${Btn} kind="outline" onClick=${() => nav.go("tutupTahun")}>Buka Tutup Tahun Pelajaran</${Btn}>` : null}</${Card}>` : html`
         ${tahun.length > 1 ? html`<${Field} label="Tahun pelajaran"><select class="in" value=${th} onChange=${e => { setTh(e.target.value); setKls(""); }}>${tahun.map(t => html`<option value=${t}>${namaTahun(t)}</option>`)}</select></${Field}>` : null}
         <${SearchBox} value=${q} onInput=${setQ} ph="Cari nama atau NIS" />

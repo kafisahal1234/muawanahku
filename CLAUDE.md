@@ -48,6 +48,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
 | Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
+| Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>-uji`, admin `admin123` / `contoh123`.
@@ -180,7 +181,8 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
-- Tombol kembali di kiri bawah untuk layar sentuh (`src/kembali_bawah.js`), selalu mundur satu langkah.
+- Tombol kembali di kiri bawah untuk layar sentuh (`src/kembali_bawah.js`), selalu mundur satu langkah. Pendampingnya geser dari tepi kiri (permintaan pemilik 30 Des 2026): hanya tanda panah yang mengikuti jari, layar tidak ikut bergeser dan tidak disalin.
+- **Tab yang mengganti isi layar bisa digeser kiri-kanan** (`src/geser_isi.js`, aturannya sama dengan aplikasi HP) dan berhenti tepat di tempatnya. `role="tablist"` dan `<Seg>` di dalam `SubHeader` ikut sendiri; `<Seg geser="ya">` untuk tab di tubuh layar; isian formulir ditandai `diam`/`data-diam`. Kartu selebar layar memakai `.gsr-rak`, bukan gulir browser. Tidak digeser: tab bawah utama, formulir, lembar.
 - Semua bacaan terunduh sendiri di belakang layar (`src/bekal.js`), **kecuali murottal** yang diunduh manual. Berkas bacaan baru yang besar didaftarkan di `daftarBekal`. Keluar akun wajib menghapus salinan data pondok di browser.
 - Huruf ayat tetap LPMQ. **Kerapian semua halaman mengikuti NU Online** (baris rata, tanda waqaf kecil dan rapat di akhir kata); teks dan jenis tanda waqaf tetap Mushaf Kemenag.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
@@ -188,7 +190,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
-- Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab dan geser kembali dari tepi; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
+- Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab **bawah utama**; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
 - Mewajibkan akun Google untuk siapa pun (dibatalkan pemilik 29 Des 2026: merepotkan).
 - Wali membuat sandi sendiri, wajib ganti sandi awal, kunci akun karena salah sandi, perkiraan khatam, syahriah atau tabungan, satu akun banyak anak.
 - Rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.

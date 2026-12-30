@@ -100,7 +100,7 @@ export function DokumenBaca({ id }) {
     <div class="wrap dk2-baca">
       <h1 class="dk2-judul">${d.judul}</h1>
       <p class="dk2-meta">${d.ts ? "Diperbarui " + tglTeks(d.ts) : ""}${!wali() ? (d.untuk === "semua" ? " · Untuk ustadz, staf & wali" : " · Khusus ustadz & staf") : ""}</p>
-      ${adaHal && adaTeks ? html`<div class="dk2-seg"><${Seg} small items=${[["teks", "Bacaan"], ["hal", "Tampilan asli"]]} value=${mode} onChange=${setMode} /></div>` : null}
+      ${adaHal && adaTeks ? html`<div class="dk2-seg"><${Seg} geser="induk" small items=${[["teks", "Bacaan"], ["hal", "Tampilan asli"]]} value=${mode} onChange=${setMode} /></div>` : null}
       ${lihatHal ? html`<${HalamanPdf} id=${d.id} />` : adaTeks ? html`<article class="dk2-isi"><${IsiRapi} t=${d.isi} /></article>` : null}
       ${kelola ? html`<button type="button" class="link dk-hapus" onClick=${() => setHapus(true)}>Hapus</button>` : null}</div>
     ${ubah ? html`<${FormDokumen} awal=${d} onClose=${() => setUbah(false)} />` : null}

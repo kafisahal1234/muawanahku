@@ -306,7 +306,7 @@ export function QuranUnduh() {
   return html`<div class="qr">
     <header class="qr-top"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Suara Offline</b></header>
     <div class="qr-atur qu">
-      <div class="qu-qori" role="tablist" aria-label="Pilih qori">${QORI.map(x => { const n = UN.surahLengkap(x.id); return html`<button type="button" role="tab" aria-selected=${q === x.id} class=${q === x.id ? "on" : ""} onClick=${() => setQ(x.id)}><b>${x.nama.split(" ").slice(-1)[0]}</b><small>${n === 114 ? "Tersimpan" : n ? n + " surah" : "Belum"}</small></button>`; })}</div>
+      <div class="qu-qori" role="tablist" data-diam aria-label="Pilih qori">${QORI.map(x => { const n = UN.surahLengkap(x.id); return html`<button type="button" role="tab" aria-selected=${q === x.id} class=${q === x.id ? "on" : ""} onClick=${() => setQ(x.id)}><b>${x.nama.split(" ").slice(-1)[0]}</b><small>${n === 114 ? "Tersimpan" : n ? n + " surah" : "Belum"}</small></button>`; })}</div>
       <section class=${"qu-kartu" + (lengkap ? " beres" : "")}>
         <div class="qu-kp"><span><b>${qr.nama}</b><small>${!siap ? "Memeriksa…" : lengkap ? "Seluruh Al-Qur'an tersimpan di HP" : semua.n ? `${nSurah} dari 114 surah tersimpan` : "Belum ada yang diunduh"}${semua.b ? " · " + UN.mb(semua.b) : ""}</small></span>
           ${lengkap ? html`<i class="qu-cek"><${Icon} n="check" s=${18} w=${3} /></i>` : null}</div>

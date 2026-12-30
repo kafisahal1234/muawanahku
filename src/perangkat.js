@@ -59,7 +59,7 @@ export function PemakaianAkun() {
     } catch (e) { toast("Belum bisa dikeluarkan. Periksa internet, lalu coba lagi.", "err"); }
   };
   return html`<${SubHeader} title="Pemakaian Akun" sub="Kapan akun terakhir dibuka" /><div class="wrap ph">
-    <${Seg} small items=${[["staf", "Ustadz"], ["wali", "Wali santri"]]} value=${tab} onChange=${v => { setTab(v); setBatas(40); }} />
+    <${Seg} geser="ya" small items=${[["staf", "Ustadz"], ["wali", "Wali santri"]]} value=${tab} onChange=${v => { setTab(v); setBatas(40); }} />
     ${l === null ? html`<${Card}><${Kerangka} n=${6} /></${Card}>` : html`
       <p class="ph-info">${gagal ? html`<b>Catatan HP belum bisa dibaca.</b> Aturan database terbaru belum dipasang.` : html`<b>${lama.length} dari ${baris.length} akun</b> tidak dipakai lebih dari 7 hari. Pembukaan aplikasi dicatat sejak 22 Desember 2026.`}</p>
       ${S.cloud ? html`<p class="ph-info"><b>${baris.filter(a => a.google).length} dari ${baris.length} akun</b> sudah menautkan akun Google.</p>` : null}
