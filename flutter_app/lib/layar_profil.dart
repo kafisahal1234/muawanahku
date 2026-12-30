@@ -71,16 +71,17 @@ class _FotoAkunState extends State<FotoAkun> {
 
   @override
   Widget build(BuildContext context) {
-    final u = widget.ukuran, g = gambar;
+    final u = widget.ukuran, g = gambar, muda = u < 60 && widget.cincin == null; // di daftar: muda, di kepala dan profil: hijau penuh
+    final huruf = Text(inisial(widget.nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: u * .36, fontWeight: FontWeight.w700, color: muda ? Warna.hijau : Colors.white));
     final bulat = Container(
       width: u,
       height: u,
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF12804E), Color(0xFF0B5D3B)])),
+      decoration: muda ? const BoxDecoration(shape: BoxShape.circle, color: Wl(0xFFEAF3EE)) : const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF12804E), Color(0xFF0B5D3B)])),
       child: g == null
-          ? Text(inisial(widget.nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: u * .36, fontWeight: FontWeight.w700, color: Colors.white))
-          : Image(image: ResizeImage(g, width: (u * 3).round(), policy: ResizeImagePolicy.fit), width: u, height: u, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Text(inisial(widget.nama), textScaler: TextScaler.noScaling, style: TextStyle(fontSize: u * .36, fontWeight: FontWeight.w700, color: Colors.white))),
+          ? huruf
+          : Image(image: ResizeImage(g, width: (u * 3).round(), policy: ResizeImagePolicy.fit), width: u, height: u, fit: BoxFit.cover, errorBuilder: (_, __, ___) => huruf),
     );
     final c = widget.cincin;
     final isi = c == null ? bulat : Container(padding: const EdgeInsets.all(2.5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: 1.6)), child: bulat);

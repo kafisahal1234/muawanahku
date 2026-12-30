@@ -16,8 +16,12 @@ const daftarTindakan = <Tindakan>[
   (id: 'skorsing', nama: 'Skorsing', surat: 'skorsing', ke: 0),
   (id: 'kembali', nama: 'Dikembalikan kepada orang tua', surat: 'kembali', ke: 0),
 ];
+/// Nama pelanggaran untuk ditampilkan.
+String namaPelanggaran(Dok b) => ada(b['pelanggaranNama']) ? '${b['pelanggaranNama']}' : ada(b['pelanggaran']) ? '${b['pelanggaran']}' : 'Pelanggaran';
 Tindakan tindakanId(Object? id) => daftarTindakan.firstWhere((t) => t.id == id, orElse: () => daftarTindakan.first);
-String namaTindakan(Map? t) => t == null ? '—' : t['jenis'] == 'skorsing' ? 'Skorsing ${t['hari']} hari' : tindakanId(t['jenis']).nama;
+/// Catatan lama bisa menyimpan tindakan sebagai teks biasa.
+Map? petaTindakan(Object? t) => t is Map ? t : null;
+String namaTindakan(Object? t) => t is! Map ? (ada(t) ? '$t' : '—') : t['jenis'] == 'skorsing' ? 'Skorsing ${t['hari']} hari' : tindakanId(t['jenis']).nama;
 
 /// Batas poin: (poin, tindakan), terbesar dulu.
 const ambangPoin = [(100, 'kembali'), (75, 'sp3'), (50, 'sp2'), (25, 'sp1')];
@@ -27,7 +31,7 @@ int poinSantri(Object? sid, [String? sampai]) => L.all('bap').where((b) => b['sa
   final tot = poinSantri(sid) + poin, sp = RegExp(r'^sp(\d)$');
   var maks = 0;
   for (final b in L.all('bap')) {
-    final m = b['santri'] == sid ? sp.firstMatch('${(b['tindakan'] as Map?)?['jenis']}') : null;
+    final m = b['santri'] == sid ? sp.firstMatch('${petaTindakan(b['tindakan'])?['jenis']}') : null;
     if (m != null && int.parse(m[1]!) > maks) maks = int.parse(m[1]!);
   }
   final naik = maks >= 3 ? 'kembali' : 'sp${maks + 1}';
@@ -56,7 +60,7 @@ String nomorBap(Dok b, [String kode = 'BAP']) => _nomor('bap', b, kode, (_) => t
 
 /// Daftar surat yang tersedia untuk satu BAP: (kode, nama, keterangan).
 List<(String, String, String)> suratUntukBap(Dok b) {
-  final t = b['tindakan'] as Map?, d = tindakanId(t?['jenis']);
+  final t = petaTindakan(b['tindakan']), d = tindakanId(t?['jenis']);
   return [
     ('bap', 'Berita Acara Pelanggaran', 'Untuk arsip Kesantrian'),
     ('pemberitahuan', 'Surat Pemberitahuan Pelanggaran', 'Kepada wali santri'),

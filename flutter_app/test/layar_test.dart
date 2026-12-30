@@ -207,8 +207,14 @@ void main() {
 
   testWidgets('hak lihat: Mudir hanya rekap, tanpa nama di pelanggaran dan kesehatan', (t) async {
     masuk('syamsul');
-    await tampil(t, const LayarRekapPelanggaran());
+    await tampil(t, const LayarRekapPelanggaran(), ukuran: const Size(400, 6000));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 60));
+    }
     expect(find.textContaining('rekap angkanya saja'), findsOneWidget);
+    for (final b in L.all('bap')) {
+      expect(find.textContaining('${L.santri(b['santri'])?['nama']}'), findsNothing);
+    }
     expect(find.text('Poin tertinggi'), findsNothing);
     await t.pumpWidget(const SizedBox());
     await tampil(t, const LayarCekSehat());

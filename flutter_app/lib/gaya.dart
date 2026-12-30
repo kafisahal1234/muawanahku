@@ -219,7 +219,8 @@ List<Widget> bergaris(List<Widget> anak) => [
 
 /// Kartu putih bersudut bulat. Kartu berisi banyak baris dipotong oleh [kartuTerpotong] supaya yang digambar hanya yang terlihat.
 class Kartu extends StatelessWidget {
-  const Kartu({super.key, required this.anak, this.judul, this.kanan});
+  const Kartu({super.key, required this.anak, this.judul, this.kanan, this.pita = false});
+  final bool pita; // garis hijau emas di atas, untuk surat resmi
   final List<Widget> anak;
   final String? judul;
   final Widget? kanan;
@@ -234,11 +235,19 @@ class Kartu extends StatelessWidget {
           ]),
         );
 
+  Widget _isi(Widget w) => !pita
+      ? w
+      : Column(children: [
+          Container(height: 5, decoration: const BoxDecoration(color: hijau, border: Border(bottom: BorderSide(color: Color(0xFFE2A93B), width: 2)))),
+          Padding(padding: const EdgeInsets.all(16), child: w),
+        ]);
+
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        padding: pita ? EdgeInsets.zero : const EdgeInsets.all(16),
+        clipBehavior: pita ? Clip.antiAlias : Clip.none,
         decoration: BoxDecoration(
           color: Warna.kartu,
           borderRadius: BorderRadius.circular(20),
@@ -247,7 +256,7 @@ class Kartu extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: DalamKartu(child: anak.length > 20 ? _Tumbuh([if (_kepala case final k?) k, ...bergaris(anak)]) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (_kepala case final k?) k, ...bergaris(anak)])),
+          child: _isi(DalamKartu(child: anak.length > 20 ? _Tumbuh([if (_kepala case final k?) k, ...bergaris(anak)]) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [if (_kepala case final k?) k, ...bergaris(anak)]))),
         ),
       );
 }
@@ -282,7 +291,7 @@ const _barisPotong = 4;
 /// tetapi ListView hanya membuat yang terlihat: membuka dan menggulir daftar 100 santri tetap ringan.
 List<Widget> kartuTerpotong(List<Widget> isi) => [
       for (final (n, w) in isi.indexed)
-        if (w is Kartu && w.anak.length > 12)
+        if (w is Kartu && !w.pita && w.anak.length > 12)
           ...[
             for (var i = 0; i < w.anak.length; i += _barisPotong)
               _PotonganKartu(

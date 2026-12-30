@@ -94,21 +94,21 @@ class _Sebaran extends StatelessWidget {
   final List<Tahsin> t;
 
   @override
-  Widget build(BuildContext context) => Wrap(spacing: 6, runSpacing: 6, children: [
-        for (var j = 1; j <= 7; j++)
-          () {
-            final n = j == 7 ? t.where((x) => x.quran).length : t.where((x) => !x.quran && x.jilid == j).length;
-            return Container(
-              constraints: const BoxConstraints(minWidth: 58),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-              decoration: BoxDecoration(color: n > 0 ? Warna.hijauMuda : const Wl(0xFFF4F6F5), borderRadius: BorderRadius.circular(12)),
-              child: Column(children: [
-                Text('$n', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: n > 0 ? Warna.hijau : Warna.redup)),
-                Text(j == 7 ? "Al-Qur'an" : "Iqro' $j", style: const TextStyle(fontSize: 11.5, color: Warna.redup)),
-              ]),
-            );
-          }(),
-      ]);
+  Widget build(BuildContext context) {
+    Widget kotak(int j) {
+      final n = j == 7 ? t.where((x) => x.quran).length : t.where((x) => !x.quran && x.jilid == j).length;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+        decoration: BoxDecoration(color: n > 0 ? Warna.hijauMuda : const Wl(0xFFF4F6F5), borderRadius: BorderRadius.circular(11)),
+        child: Column(children: [
+          Text('$n', style: TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w700, color: n > 0 ? Warna.hijau : Warna.redup)),
+          FittedBox(child: Text(j == 7 ? "Al-Qur'an" : "Iqro' $j", maxLines: 1, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Warna.redup))),
+        ]),
+      );
+    }
+
+    return Row(children: [for (var j = 1; j <= 7; j++) ...[if (j > 1) const SizedBox(width: 5), Expanded(flex: j == 7 ? 13 : 10, child: kotak(j))]]);
+  }
 }
 
 Widget _mini(Tahsin t) => t.siapUjian
@@ -166,7 +166,7 @@ class LayarTahsin extends StatelessWidget {
                 child: Text('${kunci.length} santri menunggu ujian kenaikan jilid. ${bolehUjiIqra ? 'Buka namanya untuk mencatat hasil ujian.' : 'Diuji oleh Wadir Tahfidz ($namaPenguji).'}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Wt(0xFF8A5A00))),
               ),
           ]),
-          if (d.isEmpty) const Keadaan('Belum ada santri tahsin di halaqah ini.'),
+          if (d.isEmpty) const Keadaan('Belum ada santri tahsin di halaqah ini.', ikon: Icons.menu_book_outlined),
           if (belum.isNotEmpty)
             Kartu(judul: 'Belum membaca hari ini (${belum.length})', anak: [for (final x in belum) baris(x)])
           else if (d.isNotEmpty)
@@ -409,7 +409,7 @@ class LayarRekapTahsin extends StatelessWidget {
               (h, [for (final s in L.santriHalaqahId(h['id'])) if (L.tahsinStatus(s) case final t?) (s, t, [for (final r in L.tahsinRiwayat(s['id'])) if (r['jenis'] == 'baca' && '${r['tanggal']}'.startsWith(bulan)) r].length)]),
           ].where((g) => g.$2.isNotEmpty).toList();
           final t = [for (final g in grup) for (final r in g.$2) r.$2];
-          if (t.isEmpty) return const [Keadaan('Belum ada santri tahsin.')];
+          if (t.isEmpty) return const [Keadaan('Belum ada santri tahsin.', ikon: Icons.menu_book_outlined)];
           final siap = t.where((x) => x.siapUjian).length;
           return [
             Kartu(anak: [_Sebaran(t), const SizedBox(height: 12), DeretAngka([('Santri tahsin', '${t.length}', null, null), ('Siap ujian', '$siap', null, siap > 0 ? 'gold' : null), ("Lulus Iqro'", '${t.where((x) => x.quran).length}', null, 'green')])]),

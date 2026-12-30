@@ -155,8 +155,9 @@ Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? be
 
 /// Deret pilihan sama lebar (Seg di web). [diKepala] = di atas dasar hijau.
 class DeretPilih<T> extends StatelessWidget {
-  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false});
+  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false, this.lencana = const {}});
   final List<(T, String)> isi;
+  final Map<T, int> lencana; // angka merah, mis. yang belum diisi
   final T nilai;
   final void Function(T) pilih;
   final bool diKepala;
@@ -188,8 +189,8 @@ class DeretPilih<T> extends StatelessWidget {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                       decoration: BoxDecoration(color: v != nilai ? Colors.transparent : diKepala ? Warna.kartu : WarnaDasar.hijau, borderRadius: BorderRadius.circular(9)),
-                      child: Text(t, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? (diKepala ? Warna.hijau : Colors.white) : (diKepala ? const Color(0xFFDCEFE4) : Tema.gelap ? const Color(0xFFD0D8D4) : const Color(0xFF253D30)))),
+                      child: _denganLencana(lencana[v] ?? 0, Text(t, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? (diKepala ? Warna.hijau : Colors.white) : (diKepala ? const Color(0xFFDCEFE4) : Tema.gelap ? const Color(0xFFD0D8D4) : const Color(0xFF253D30))))),
                     ),
                   ),
                 ),
@@ -198,6 +199,18 @@ class DeretPilih<T> extends StatelessWidget {
         ]),
       );
 }
+
+Widget _denganLencana(int n, Widget teks) => n == 0
+    ? teks
+    : Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 5, runSpacing: 2, children: [
+        teks,
+        Container(
+          constraints: const BoxConstraints(minWidth: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(color: const Color(0xFFC62D1F), borderRadius: BorderRadius.circular(10)),
+          child: Text('$n', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, height: 1.3, fontWeight: FontWeight.w700, color: Colors.white)),
+        ),
+      ]);
 
 /// Pilihan berbentuk pil yang turun baris (kelas, juz, dan sejenisnya).
 class PilihPil<T> extends StatelessWidget {
@@ -289,7 +302,8 @@ class Batang extends StatelessWidget {
 
 /// Baris daftar yang bisa diketuk (Row di web).
 class BarisDaftar extends StatelessWidget implements BarisBergaris {
-  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet, this.depan, this.polos = false, this.bawah});
+  const BarisDaftar({super.key, required this.judul, this.ket, this.kanan, this.ketuk, this.ikon, this.nadaKet, this.depan, this.polos = false, this.bawah, this.panah = true});
+  final bool panah; // tanda bisa diketuk di kanan
   final bool polos; // tanpa bulatan inisial
   final Widget? bawah; // tanda di bawah keterangan
   final Widget? depan; // pengganti ikon, mis. foto
@@ -326,11 +340,26 @@ class BarisDaftar extends StatelessWidget implements BarisBergaris {
                   ]),
                 ),
                 if (kanan != null) ...[const SizedBox(width: 8), ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36), child: kanan)],
-                if (ketuk != null) const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),
+                if (ketuk != null && panah) const Icon(Icons.chevron_right, size: 18, color: Wt(0xFF9AB0A5)),
               ]),
             ),
           ),
         ),
+      );
+}
+
+/// Nomor peringkat dalam bulatan; tiga teratas emas.
+class NomorUrut extends StatelessWidget {
+  const NomorUrut(this.no, {super.key});
+  final int no;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: no <= 3 ? const Wl(0xFFFBEFD5) : const Wl(0xFFEAF3EE)),
+        child: Text('$no', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: no <= 3 ? const Wt(0xFF8A5A00) : Warna.hijau)),
       );
 }
 
@@ -516,6 +545,7 @@ class IsianTanggal extends StatelessWidget {
           Text(label, style: gayaLabelIsian),
           const SizedBox(height: 6),
           TombolIsian(
+            kosong: nilai.isEmpty,
             teks: nilai.isEmpty ? 'Pilih tanggal' : L.fmtTgl(nilai),
             ikon: Icons.calendar_today_outlined,
             ketuk: () async {
@@ -532,9 +562,24 @@ class IsianTanggal extends StatelessWidget {
       );
 }
 
+/// Dua isian berdampingan; bersusun bila layar sempit atau hurufnya besar.
+class DuaKolom extends StatelessWidget {
+  const DuaKolom(this.a, this.b, {super.key, this.kiri = 1, this.kanan = 1});
+  final Widget a, b;
+  final int kiri, kanan;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width < 350 || MediaQuery.textScalerOf(context).scale(10) > 11.5
+      ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, b])
+      : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: kiri, child: a), const SizedBox(width: 10), Expanded(flex: kanan, child: b)]);
+}
+
+const tanpaWa = 'Nomor WA Bunda/Wali belum diisi, jadi kabarnya belum bisa dikirim lewat WhatsApp.';
+
 /// Kotak isian yang membuka pemilih (tanggal, jam, santri).
 class TombolIsian extends StatelessWidget {
-  const TombolIsian({super.key, required this.teks, required this.ketuk, this.ikon = Icons.expand_more});
+  const TombolIsian({super.key, required this.teks, required this.ketuk, this.ikon = Icons.expand_more, this.kosong = false});
+  final bool kosong; // belum dipilih: tulisannya redup
   final String teks;
   final VoidCallback ketuk;
   final IconData ikon;
@@ -550,7 +595,7 @@ class TombolIsian extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 50),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(children: [Expanded(child: Text(teks, style: const TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600))), Icon(ikon, size: 20, color: Warna.redup)]),
+              child: Row(children: [Expanded(child: Text(teks, style: TextStyle(fontSize: 16, height: 1.3, fontWeight: kosong ? FontWeight.w500 : FontWeight.w600, color: kosong ? Warna.redup : null))), Icon(ikon, size: 20, color: Warna.redup)]),
             ),
           ),
         ),

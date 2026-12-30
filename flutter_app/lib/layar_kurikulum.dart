@@ -154,22 +154,71 @@ class _LayarJadwalState extends State<LayarJadwal> {
       DeretPilih<String>(isi: [for (final h in _hari) (h, h.substring(0, 3))], nilai: hari, pilih: (v) => setState(() => hari = v)),
       const SizedBox(height: 12),
       if (salah > 0) Perhatian('Ada $salah jadwal bentrok. Periksa yang bertanda merah.'),
-      for (final jm in jamBawaan.keys)
-        Kartu(judul: '$hari · ${_jam(jm)}', kanan: Text(L.teksJam(jm), style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
-          for (final k in kelasSemua)
-            () {
-              final c = js.where((j) => j['jam'] == jm && j['kelas'] == k).firstOrNull, b = c != null && bentrok(c, c['id']).isNotEmpty;
-              return BarisDaftar(
-                key: Key('slot-$jm-$k'),
-                judul: c == null ? 'Kelas $k · kosong' : 'Kelas $k · ${_mapel(c['mapel'])}',
-                ket: c == null ? (ubah ? 'Ketuk untuk mengisi' : null) : L.pendek(c['guru']),
-                kanan: b ? const Pil('Bentrok', nada: 'red') : null,
-                ketuk: ubah ? () => _ubahSlot(context, jm, k, c) : null,
-              );
-            }(),
-        ]),
+      Kartu(judul: hari, kanan: ubah ? const Text('Ketuk kotak untuk mengubah', style: TextStyle(fontSize: 12.5, color: Warna.redup)) : null, anak: [
+        // satu tabel: baris = jam, kolom = kelas, seperti jadwal di kertas
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.25,
+          child: Column(children: [
+            Row(children: [const SizedBox(width: 50), for (final k in kelasSemua) Expanded(child: Text(k, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.redup)))]),
+            for (final jm in jamBawaan.keys)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SizedBox(
+                      width: 50,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_jam(jm), style: const TextStyle(fontSize: 12, color: Warna.redup)),
+                        Text(L.teksJam(jm).split(RegExp('[–-]')).first.trim(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      ]),
+                    ),
+                    for (final k in kelasSemua) Expanded(child: _kotakJadwal(context, jm, k, js.where((j) => j['jam'] == jm && j['kelas'] == k).firstOrNull, ubah)),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+      ]),
       if (ubah) const Catatan('Mengimpor jadwal dari Excel, Word, PDF, atau foto masih dilakukan di web.'),
     ];
+  }
+
+  static const _warnaMapel = [
+    (Wl(0xFFE6EEFC), Wt(0xFF17468F)), (Wl(0xFFFBEFD5), Wt(0xFF6E4700)), (Wl(0xFFD9F0E3), Wt(0xFF08532F)), //
+    (Wl(0xFFEFE6FB), Wt(0xFF5B32C5)), (Wl(0xFFFCE9DC), Wt(0xFF8A3D0B)), (Wl(0xFFDDF1F3), Wt(0xFF0B5C66)),
+  ];
+
+  Widget _kotakJadwal(BuildContext context, String jm, String k, Dok? c, bool ubah) {
+    final b = c != null && bentrok(c, c['id']).isNotEmpty, urut = c == null ? 0 : max(0, mapelBawaan.keys.toList().indexOf('${c['mapel']}'));
+    final (latar, teks) = b ? (const Wl(0xFFFCE4E0), const Wt(0xFF8F2018)) : _warnaMapel[urut % _warnaMapel.length];
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Material(
+        color: c == null ? Colors.transparent : latar,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: b ? Warna.lewat : c == null ? Warna.garisTipis : Colors.transparent)),
+        child: InkWell(
+          key: Key('slot-$jm-$k'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: ubah ? () => _ubahSlot(context, jm, k, c) : null,
+          child: Semantics(
+            label: 'Kelas $k ${_jam(jm)}${b ? ', bentrok' : ''}',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 58),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  if (c == null) Text(ubah ? '+' : '–', style: const TextStyle(fontSize: 15, color: Warna.redup)) else ...[
+                    Text(_mapel(c['mapel']), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: teks)),
+                    Text(L.pendek(c['guru']).replaceFirst(RegExp(r'^(Ust\.|Ustdzh\.)\s*'), ''), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.3, color: teks)),
+                    if (b) Text('Bentrok', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: teks)),
+                  ],
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _ubahSlot(BuildContext layar, String jm, String k, Dok? c0) {
@@ -241,23 +290,55 @@ class _LayarPapanState extends State<LayarPapan> {
         },
       );
 
-  Widget _baris(BuildContext context, BarisPapan x) => Kartu(key: Key('papan-${x.p.mapel}-${x.p.kelas}'), anak: [
-        InkWell(
-          onTap: () => buka<void>(context, LayarPapanRinci(mapel: x.p.mapel, kelas: x.p.kelas, jenis: jenis)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text('${_mapel(x.p.mapel)} · ${x.p.kelas}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              x.masalah.isEmpty ? const Pil('Lengkap') : Pil('${x.masalah.length} perlu dilengkapi', nada: 'gold'),
-            ]),
-            Text(x.guru == null ? 'Belum ada pengampu' : L.pendek(x.guru!['id']), style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-            const SizedBox(height: 10),
-            Row(children: [
-              for (final (l, v, n) in [('Absen', x.pA, nadaPersen(x.pA)), ('Jurnal', x.pJ, nadaPersen(x.pJ)), ('Nilai', x.pN, nadaPersen(x.pN)), ('Silabus', x.pg.total == 0 ? null : x.pg.pct, x.pg.total == 0 ? 'red' : nadaPersen((x.pg.rencanaPct ?? 0) > 0 ? persen(x.pg.pct ?? 0, x.pg.rencanaPct!) : 100))])
-                Expanded(child: Column(children: [Text(v == null ? '–' : '$v%', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: warnaNada(n).$2)), Text(l, style: const TextStyle(fontSize: 12, color: Warna.redup))])),
-            ]),
-          ]),
+  Widget _baris(BuildContext context, BarisPapan x) {
+    final kurang = x.masalah.isNotEmpty;
+    return Padding(
+      key: Key('papan-${x.p.mapel}-${x.p.kelas}'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: kurang ? const Color(0xFFE0A83A) : Warna.hijau, // garis tepi kiri: emas = masih ada yang kurang
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 3.5),
+          child: Material(
+            color: Warna.kartu,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Warna.garisTipis)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => buka<void>(context, LayarPapanRinci(mapel: x.p.mapel, kelas: x.p.kelas, jenis: jenis)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 11, 12, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text.rich(TextSpan(children: [
+                      TextSpan(text: '${_mapel(x.p.mapel)} · ${x.p.kelas}  ', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      TextSpan(text: x.guru == null ? 'Belum ada pengampu' : L.pendek(x.guru!['id']), style: const TextStyle(fontSize: 13, color: Warna.redup)),
+                    ])),
+                    kurang ? Pil('${x.masalah.length} perlu dilengkapi', nada: 'gold') : const Pil('Lengkap'),
+                  ]),
+                  const SizedBox(height: 9),
+                  Row(children: [
+                    for (final (i, (l, v, n)) in _isiPapan(x).indexed) ...[
+                      if (i > 0) const SizedBox(width: 7),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(color: warnaNada(n).$1, borderRadius: BorderRadius.circular(10)),
+                          child: Column(children: [Text(l, maxLines: 1, style: const TextStyle(fontSize: 12, color: Warna.redup)), Text(v == null ? '–' : '$v%', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: warnaNada(n).$2))]),
+                        ),
+                      ),
+                    ],
+                  ]),
+                ]),
+              ),
+            ),
+          ),
         ),
-      ]);
+      ),
+    );
+  }
+
+  List<(String, int?, String)> _isiPapan(BarisPapan x) => [('Absen', x.pA, nadaPersen(x.pA)), ('Jurnal', x.pJ, nadaPersen(x.pJ)), ('Nilai', x.pN, nadaPersen(x.pN)), ('Silabus', x.pg.total == 0 ? null : x.pg.pct, x.pg.total == 0 ? 'red' : nadaPersen((x.pg.rencanaPct ?? 0) > 0 ? persen(x.pg.pct ?? 0, x.pg.rencanaPct!) : 100))];
 }
 
 class LayarPapanRinci extends StatelessWidget {

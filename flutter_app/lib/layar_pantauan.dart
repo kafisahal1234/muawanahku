@@ -83,7 +83,7 @@ class _LayarPantauanState extends State<LayarPantauan> {
         for (final b in semuaBap ? bap : bap.take(8))
           BarisDaftar(
             judul: '${s(b)!['nama']}',
-            ket: '${_id(s(b)!)} · ${L.fmtTgl('${b['tanggal']}')}\n${b['pelanggaranNama'] ?? 'Pelanggaran'}${ada(b['tingkat']) ? ' (${b['tingkat']})' : ''}\nTindakan: ${namaTindakan(b['tindakan'] as Map?)}',
+            ket: '${_id(s(b)!)} · ${L.fmtTgl('${b['tanggal']}')}\n${b['pelanggaranNama'] ?? 'Pelanggaran'}${ada(b['tingkat']) ? ' (${b['tingkat']})' : ''}\nTindakan: ${namaTindakan(b['tindakan'])}',
             kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'),
           ),
         if (bap.length > 8) TextButton(onPressed: () => setState(() => semuaBap = !semuaBap), child: Text(semuaBap ? 'Ringkas' : 'Lihat semua (${bap.length})')),

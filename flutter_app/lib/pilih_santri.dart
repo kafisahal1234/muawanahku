@@ -40,7 +40,7 @@ class IsianSantri extends StatelessWidget {
         if (tetap)
           Text('${s?['nama'] ?? ''} · Kelas ${s?['kelas'] ?? ''}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))
         else
-          TombolIsian(key: const Key('pilih-santri'), teks: s == null ? 'Pilih santri' : '${s['nama']} · Kelas ${s['kelas']}', ikon: Icons.person_search_outlined, ketuk: () async {
+          TombolIsian(key: const Key('pilih-santri'), teks: s == null ? 'Pilih santri' : '${s['nama']} · Kelas ${s['kelas']}', kosong: s == null, ketuk: () async {
             final id = await pilihSantri(context, list);
             if (id != null) pilih(id);
           }),
@@ -103,6 +103,7 @@ class IsianPilihan extends StatelessWidget {
           Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TombolIsian(
+            kosong: !isi.any((x) => x.$1 == nilai),
             teks: isi.where((x) => x.$1 == nilai).firstOrNull?.$2 ?? contoh,
             ketuk: () async {
               final v = await lembar<String>(context, label, (c, _) => [

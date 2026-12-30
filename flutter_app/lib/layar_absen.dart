@@ -365,7 +365,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
 
   /// Tampilan "sudah diisi", sama susunannya dengan AbsenSelesai di web.
   List<Widget> _selesai(Halaqah x) {
-    final lain = [for (final a in x.santri) if (status[a.id] != 'H') a];
+    final lain = [for (final a in x.santri) if (status[a.id] != 'H' && namaStatus[status[a.id]] != null) a];
     final tampil = semua ? x.santri : lain;
     return [
       Container(
@@ -389,7 +389,9 @@ class _LayarAbsenState extends State<LayarAbsen> {
         _hitung(),
         const SizedBox(height: 10),
         if (lain.isNotEmpty && !semua)
-          Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700)),
+          Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700))
+        else if (!semua)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Center(child: Text(x.santri.every((a) => status[a.id] == 'H') ? 'Semua santri hadir.' : 'Tidak ada yang sakit, izin, atau alpa.', style: const TextStyle(fontSize: 14)))),
         for (final a in tampil)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),

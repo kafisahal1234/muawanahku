@@ -24,24 +24,24 @@ import 'pilih_santri.dart' show IsianPilihan;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 
-typedef MenuMaster = ({IconData ikon, String judul, String ket, String cari, List<(String, Widget Function())> isi});
+typedef MenuMaster = ({IconData ikon, String nada, String judul, String ket, String cari, List<(String, Widget Function())> isi});
 
 List<(String, List<MenuMaster>)> menuMaster() => [
       ('Santri & akun', [
-        (ikon: Icons.group_outlined, judul: 'Santri', ket: 'Tambah, ubah, dan kode akses wali', cari: 'data santri wali kode kelas pindah keluarkan', isi: [('Santri', () => const LayarSantriAdmin())]),
-        (ikon: Icons.person_outline, judul: 'Akun', ket: 'Kelola guru dan daftar semua akun', cari: 'ustadz peran jabatan sandi username wali guru cara masuk', isi: [('Kelola guru', () => const LayarAkunAdmin()), ('Daftar akun', () => const LayarDaftarAkun())]),
-        (ikon: Icons.event_repeat_outlined, judul: 'Akhir Tahun', ket: 'Naik kelas, tutup tahun, arsip', cari: 'naik lulus akhir tahun ajaran alumni pindah keluar', isi: [('Kenaikan kelas', () => const LayarNaikKelas()), ('Tutup tahun', () => const LayarTutupTahun()), ('Arsip santri', () => const LayarArsip())]),
+        (ikon: Icons.group_outlined, nada: 'green', judul: 'Santri', ket: 'Tambah, ubah, dan kode akses wali', cari: 'data santri wali kode kelas pindah keluarkan', isi: [('Santri', () => const LayarSantriAdmin())]),
+        (ikon: Icons.person_outline, nada: 'blue', judul: 'Akun', ket: 'Kelola guru dan daftar semua akun', cari: 'ustadz peran jabatan sandi username wali guru cara masuk', isi: [('Kelola guru', () => const LayarAkunAdmin()), ('Daftar akun', () => const LayarDaftarAkun())]),
+        (ikon: Icons.event_repeat_outlined, nada: 'gold', judul: 'Akhir Tahun', ket: 'Naik kelas, tutup tahun, arsip', cari: 'naik lulus akhir tahun ajaran alumni pindah keluar', isi: [('Kenaikan kelas', () => const LayarNaikKelas()), ('Tutup tahun', () => const LayarTutupTahun()), ('Arsip santri', () => const LayarArsip())]),
       ]),
       ('Asrama & hafalan', [
-        (ikon: Icons.home_outlined, judul: 'Asrama & Kelas', ket: 'Asrama, halaqah, dan kelas', cari: 'musyrif wali asrama guru tahfidz', isi: [('Asrama', () => const LayarAsramaAdmin()), ('Halaqah', () => const LayarHalaqah()), ('Kelas', () => const LayarKelasAdmin())]),
-        (ikon: Icons.track_changes, judul: 'Hafalan', ket: 'Data awal dan target hafalan', cari: 'juz sebelum masuk semester', isi: [('Data awal hafalan', () => const LayarDataAwal()), ('Target hafalan', () => const LayarTargetHafalan())]),
+        (ikon: Icons.home_outlined, nada: 'teal', judul: 'Asrama & Kelas', ket: 'Asrama, halaqah, dan kelas', cari: 'musyrif wali asrama guru tahfidz', isi: [('Asrama', () => const LayarAsramaAdmin()), ('Halaqah', () => const LayarHalaqah()), ('Kelas', () => const LayarKelasAdmin())]),
+        (ikon: Icons.track_changes, nada: 'green', judul: 'Hafalan', ket: 'Data awal dan target hafalan', cari: 'juz sebelum masuk semester', isi: [('Data awal hafalan', () => const LayarDataAwal()), ('Target hafalan', () => const LayarTargetHafalan())]),
       ]),
       ('Tamu & aplikasi', [
-        (ikon: Icons.image_outlined, judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
-        (ikon: Icons.forum_outlined, judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
-        (ikon: Icons.favorite_border, judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
-        (ikon: Icons.download_outlined, judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
-        (ikon: Icons.shield_outlined, judul: 'Pantauan & Riwayat', ket: 'Pengguna, riwayat, laporan', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
+        (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
+        (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
+        (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
+        (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
+        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, riwayat, laporan', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
       ]),
     ];
 
@@ -68,13 +68,12 @@ class _LayarMasterState extends State<LayarMaster> {
               : lembar<void>(context, m.judul, (c, _) => [for (final (t, f) in m.isi) BarisDaftar(key: Key('master-$t'), judul: t, ikon: m.ikon, ketuk: () { Navigator.pop(c); buka<void>(context, f()); })]);
           final cocok = [for (final (_, l) in menu) for (final m in l) for (final (t, f) in m.isi) if ('${m.judul} $t ${m.cari}'.toLowerCase().contains(x)) (m: m, t: t, f: f)];
           return [
-            DeretAngka([('Santri', '${L.daftarSantri.length}', null, 'green'), ('Asrama', '${L.daftarAsrama.length}', null, 'green'), ('Akun guru', '${L.daftarStaf.length}', null, 'green')]),
-            const SizedBox(height: 12),
+            Kartu(anak: [DeretAngka([('Santri', '${L.daftarSantri.length}', null, 'green'), ('Asrama', '${L.daftarAsrama.length}', null, 'blue'), ('Akun guru', '${L.daftarStaf.length}', null, 'gold')])]),
             KotakCari(petunjuk: 'Cari menu', ubah: (v) => setState(() => q = v)),
             if (x.isNotEmpty)
               Kartu(anak: [if (cocok.isEmpty) const Keadaan('Menu tidak ditemukan.'), for (final c in cocok) BarisDaftar(judul: c.t, ket: 'Di menu ${c.m.judul}', ikon: c.m.ikon, ketuk: () => buka<void>(context, c.f()))])
             else
-              for (final (j, l) in menu) Kartu(judul: j, anak: [for (final m in l) BarisDaftar(key: Key('master-${m.judul}'), judul: m.judul, ket: m.ket, ikon: m.ikon, ketuk: () => ke(m))]),
+              for (final (j, l) in menu) ...[LabelBagian(j), GrupBaris([for (final m in l) BarisMenu(key: Key('master-${m.judul}'), judul: m.judul, ket: m.ket, ikon: m.ikon, nada: m.nada, ketuk: () => ke(m))])],
             const Catatan('Impor dokumen dengan AI dipakai lewat web di komputer.'),
           ];
         },
@@ -276,7 +275,7 @@ class LayarAsramaAdmin extends StatelessWidget {
           for (final p in const ['29', '21'])
             Kartu(judul: 'Pondok $p', anak: [
               for (final a in L.daftarAsrama)
-                if (a['pondok'] == p) BarisDaftar(judul: '${a['nama']}', ket: '${L.staf(a['musyrif'])?['nama'] ?? 'Belum ada wali asrama'} · ${L.santriAsrama(a['id']).length} santri', ikon: Icons.home_outlined, ketuk: () => buka<void>(context, LayarSantriAdmin(asrama: '${a['id']}'))),
+                if (a['pondok'] == p) BarisDaftar(judul: '${a['nama']}', ket: '${L.staf(a['musyrif'])?['nama'] ?? 'Belum ada wali asrama'} · ${L.santriAsrama(a['id']).length} santri', ketuk: () => buka<void>(context, LayarSantriAdmin(asrama: '${a['id']}'))),
             ]),
           const Catatan('Wali asrama diganti di Data Master, Akun, Kelola guru: ketuk namanya lalu pilih asrama binaan.'),
         ],
@@ -330,16 +329,14 @@ class _LayarAkunAdminState extends State<LayarAkunAdmin> {
               if ([for (final s in l) if (pd(s) == p) s] case final x when x.isNotEmpty)
                 Kartu(judul: '$t (${x.length})', anak: [
                   for (final s in x)
-                    Opacity(
-                      opacity: dihapus(s) ? .55 : 1,
-                      child: BarisDaftar(
-                        key: Key('akun-${s['id']}'),
-                        depan: FotoAkun(id: '${s['id']}', nama: '${s['nama']}'),
-                        judul: '${s['nama']}',
-                        ket: 'username ${s['username'] ?? '—'}${dihapus(s) ? ' · akun dihapus' : ''}\n${jabatanStaf(s).join(' · ')}',
-                        kanan: dihapus(s) ? TextButton(onPressed: () => _pulihkan(s), child: const Text('Pulihkan')) : null,
-                        ketuk: dihapus(s) ? null : () => buka<void>(context, LayarAkunEdit(id: '${s['id']}')),
-                      ),
+                    BarisDaftar(
+                      key: Key('akun-${s['id']}'),
+                      depan: FotoAkun(id: '${s['id']}', nama: '${s['nama']}'),
+                      judul: '${s['nama']}',
+                      ket: 'username ${s['username'] ?? '—'}${dihapus(s) ? ' · akun dihapus' : ''}',
+                      bawah: Wrap(spacing: 6, runSpacing: 6, children: [for (final j in jabatanStaf(s)) Pil(j, nada: 'blue')]),
+                      kanan: dihapus(s) ? TextButton(onPressed: () => _pulihkan(s), child: const Text('Pulihkan')) : null,
+                      ketuk: dihapus(s) ? null : () => buka<void>(context, LayarAkunEdit(id: '${s['id']}')),
                     ),
                 ]),
             const Kartu(judul: 'Akun wali santri', anak: [Text('Setiap santri punya satu akun wali. Username memakai NIS, kata sandi memakai nama panggilan dan tanggal lahir santri (tanggal, bulan, dua angka tahun). Contoh: Fulan, lahir 1 Januari 2012, sandinya fulan010112. Tanggal lahir dan NIS diisi di Data Santri. Akun wali otomatis tertutup saat santri dikeluarkan.', style: TextStyle(fontSize: 13.5, height: 1.5))]),

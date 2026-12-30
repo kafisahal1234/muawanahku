@@ -2,11 +2,12 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
+import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'material.dart';
-import 'tema.dart';
+import 'pilih_santri.dart';
 import 'waktu.dart';
 
 String _tglTeks(Object? t) {
@@ -148,54 +149,41 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
             child: ListView(key: const Key('izin-daftar'), padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [
               if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat),
               Kartu(judul: ubah == null ? 'Ajukan izin' : 'Ubah izin', anak: [
-                OutlinedButton.icon(
-                  onPressed: _pilihTanggal,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: Warna.tinta),
-                  icon: const Icon(Icons.event, size: 18),
-                  label: Text('Tanggal: ${_tglTeks(tanggal)}'),
+                const Text('Tanggal', style: gayaLabelIsian),
+                const SizedBox(height: 6),
+                TombolIsian(teks: _tglTeks(tanggal), ikon: Icons.calendar_today_outlined, ketuk: _pilihTanggal),
+                const SizedBox(height: 14),
+                const Text('Jenis', style: gayaLabelIsian),
+                const SizedBox(height: 6),
+                DeretPilih<String>(isi: [for (final e in _jenis.entries) (e.key, e.value)], nilai: jenis, pilih: (v) => setState(() => jenis = v)),
+                const SizedBox(height: 14),
+                const Text('Keterangan', style: gayaLabelIsian),
+                const SizedBox(height: 6),
+                TextField(key: const Key('izin-alasan'), controller: alasan, minLines: 2, maxLines: 4, decoration: hiasIsian('Misal: demam, ada acara keluarga')),
+                const SizedBox(height: 14),
+                IsianPilihan(
+                  key: const Key('izin-pengganti'),
+                  label: 'Digantikan oleh',
+                  nilai: calon.containsKey(ganti) ? ganti : '',
+                  petunjuk: 'Boleh dikosongkan. Tugas halaqah dan kelas hari itu muncul di Beranda penggantinya.',
+                  isi: [('', 'Belum ada pengganti', ''), for (final e in calon.entries) (e.key, e.value, '')],
+                  pilih: (v) => setState(() => ganti = v),
                 ),
-                const SizedBox(height: 10),
-                Wrap(spacing: 8, children: [
-                  for (final e in _jenis.entries) ChoiceChip(key: Key('izin-jenis-${e.key}'), label: Text(e.value), selected: jenis == e.key, onSelected: (_) => setState(() => jenis = e.key)),
-                ]),
-                const SizedBox(height: 10),
-                TextField(key: const Key('izin-alasan'), controller: alasan, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Keterangan', hintText: 'Misal: demam, ada acara keluarga', border: OutlineInputBorder())),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('ganti-$ganti-${calon.length}'),
-                  initialValue: calon.containsKey(ganti) ? ganti : '',
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Digantikan oleh', helperText: 'Boleh dikosongkan. Tugas hari itu muncul di Beranda penggantinya.', helperMaxLines: 3, border: OutlineInputBorder()),
-                  items: [
-                    const DropdownMenuItem(value: '', child: Text('Belum ada pengganti')),
-                    for (final e in calon.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) => setState(() => ganti = v ?? ''),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('izin-simpan'),
-                  onPressed: menyimpan || riwayat == null ? null : _simpan,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  icon: const Icon(Icons.check),
-                  label: Text(menyimpan ? 'Menyimpan…' : (ubah == null ? 'Simpan izin' : 'Simpan perubahan')),
-                ),
+                TombolUtama(key: const Key('izin-simpan'), teks: ubah == null ? 'Simpan izin' : 'Simpan perubahan', ketuk: menyimpan || riwayat == null ? null : _simpan),
                 if (ubah != null) TextButton(onPressed: () => setState(_kosongkan), child: const Text('Batal mengubah')),
               ]),
-              Kartu(judul: 'Riwayat izin saya', anak: [
+              const LabelBagian('Riwayat izin saya'),
+              Kartu(anak: [
                 if (riwayat == null && galat.isEmpty) const Center(child: CircularProgressIndicator()),
-                if (riwayat != null && riwayat!.isEmpty) const Text('Belum ada izin.', style: TextStyle(color: Warna.redup)),
+                if (riwayat != null && riwayat!.isEmpty) const Keadaan('Belum ada izin.', ikon: Icons.assignment_outlined),
                 for (final i in riwayat ?? const <Dok>[])
-                  Material(
-                    type: MaterialType.transparency,
-                    child: ListTile(
+                  BarisDaftar(
                     key: Key('izin-${i['id']}'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('${i['jenis']} · ${_tglTeks(i['tanggal'])}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                    subtitle: Text('${'${i['alasan'] ?? ''}'.isEmpty ? '-' : i['alasan']}${nama[i['pengganti']] != null ? ' · digantikan ${nama[i['pengganti']]}' : ''} · ketuk untuk ubah/hapus', style: const TextStyle(fontSize: 12.5)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _pilihButir(i),
-                  )),
+                    ikon: Icons.event_busy_outlined,
+                    judul: '${i['jenis']} · ${_tglTeks(i['tanggal'])}',
+                    ket: '${'${i['alasan'] ?? ''}'.isEmpty ? '-' : i['alasan']}${nama[i['pengganti']] != null ? ' · digantikan ${nama[i['pengganti']]}' : ''} · ketuk untuk ubah/hapus',
+                    ketuk: () => _pilihButir(i),
+                  ),
               ]),
             ]),
           ),

@@ -295,18 +295,15 @@ class _LayarNaikKelasState extends State<LayarNaikKelas> {
               for (final s in isi)
                 () {
                   final r = _r(s), id = '${s['id']}';
-                  return Row(children: [
-                    Checkbox(value: cek.contains(id), semanticLabel: 'Pilih ${s['nama']}', onChanged: (_) => setState(() => cek.contains(id) ? cek.remove(id) : cek.add(id))),
-                    Expanded(
-                      child: BarisDaftar(
-                        key: Key('naik-$id'),
-                        judul: '${s['nama']}',
-                        ket: '${_nm('${s['kelas']}')}, ${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'}\n${r.kurang.isNotEmpty ? 'Pilih ${r.kurang.join(' dan ')}' : r.kelas == _lulus ? 'Lulus, jadi alumni' : r.kelas == s['kelas'] ? 'Tetap ${_nm(r.kelas)}' : 'Ke ${_nm(r.kelas)}, ${L.asrama(r.asrama)?['nama'] ?? ''}, ${L.halaqah(r.halaqah)?['nama'] ?? ''}'}',
-                        nadaKet: r.kurang.isNotEmpty ? Warna.merah : null,
-                        ketuk: () => _atur([s]),
-                      ),
-                    ),
-                  ]);
+                  final target = r.kurang.isNotEmpty ? 'Pilih ${r.kurang.join(' dan ')}' : r.kelas == _lulus ? 'Lulus, jadi alumni' : r.kelas == s['kelas'] ? 'Tetap ${_nm(r.kelas)}' : 'Ke ${_nm(r.kelas)}, ${L.asrama(r.asrama)?['nama'] ?? ''}, ${L.halaqah(r.halaqah)?['nama'] ?? ''}';
+                  return BarisDaftar(
+                    key: Key('naik-$id'),
+                    depan: Checkbox(value: cek.contains(id), semanticLabel: 'Pilih ${s['nama']}', onChanged: (_) => setState(() => cek.contains(id) ? cek.remove(id) : cek.add(id))),
+                    judul: '${s['nama']}',
+                    ket: '${_nm('${s['kelas']}')}, ${L.asrama(s['asrama'])?['nama'] ?? 'tanpa asrama'}',
+                    bawah: Text(target, style: TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w600, color: r.kurang.isNotEmpty ? Warna.merah : hijauTeks)),
+                    ketuk: () => _atur([s]),
+                  );
                 }(),
             ]),
             Kartu(judul: 'Ringkasan', anak: [
