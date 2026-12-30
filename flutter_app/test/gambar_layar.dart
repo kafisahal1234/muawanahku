@@ -71,6 +71,7 @@ import 'package:muawanahqu/layar_sambung.dart';
 import 'package:muawanahqu/rujukan.dart';
 import 'package:muawanahqu/layar_masuk.dart';
 import 'package:muawanahqu/layar_tajwid_panduan.dart';
+import 'package:muawanahqu/layar_simpan_tamu.dart';
 import 'package:muawanahqu/layar_tamu.dart';
 import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tamu.dart';
@@ -349,6 +350,9 @@ void main() {
 
   for (final gelap in const [false, true]) {
     final g = gelap ? '-gelap' : '';
+    testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', const Scaffold(body: Column(children: [SizedBox(height: 60), AjakSimpanTamu()])), gelap: gelap, siapkan: () async {
+          await t.tap(find.byKey(const Key('ajak-simpan-masuk')));
+        }));
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
       testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
