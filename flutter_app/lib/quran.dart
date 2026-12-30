@@ -134,7 +134,7 @@ abstract final class Quran {
     return g;
   }
 
-  static List<List<Potong>> tajwid(int s, int a) => _tajwid[s * 1000 + a] ??= warnaiAyat(kelompok(s, a));
+  static List<List<Potong>> tajwid(int s, int a) => _tajwid[s * 1000 + a] ??= warnaiAyat(kelompok(s, a), muqathaah: pembukaSurah(s, a));
 
   static List<BarisMushaf> letak(int p) => _letak[p] ??= _susun(p);
 
@@ -261,7 +261,7 @@ class WarnaQuran {
 
   Color tajwid(String k) => switch (k) {
         'gn' => gelap ? const Color(0xFFF062D0) : const Color(0xFFD11F9C),
-        'ik' || 'mj' || 'md' => gelap ? const Color(0xFF62CC3A) : const Color(0xFF2C9418),
+        'ik' || 'mj' => gelap ? const Color(0xFF62CC3A) : const Color(0xFF2C9418),
         'iq' => gelap ? const Color(0xFF8C9BFF) : const Color(0xFF4656D6),
         'ib' || 'bs' => const Color(0xFF8E949A),
         'ql' => gelap ? const Color(0xFF4F86FF) : const Color(0xFF1E5BDB),

@@ -70,8 +70,8 @@ void main() {
       }
       tiap[s] = h;
     }
-    expect((tiap[1], tiap[2], tiap[36]), (331558260, 665527795, 806865991));
-    expect((h, warna, kata), (642753177, 53061, 77415));
+    expect((tiap[1], tiap[2], tiap[36]), (331558260, 305230100, 863152808));
+    expect((h, warna, kata), (677204296, 54418, 77415));
   });
 
   test('604 halaman tersusun lengkap dan muat satu layar HP', () async {

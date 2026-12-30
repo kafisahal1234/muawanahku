@@ -193,7 +193,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.garis))),
               child: Row(textDirection: TextDirection.rtl, children: [
-                Flexible(flex: 0, child: kepalaKecil(tanpaHarakat(m!.ar), w)),
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: (lebar - 2 * tepi - 2 * dalam) * .46), child: kepalaKecil(tanpaHarakat(m!.ar), w)),
                 const SizedBox(width: 14),
                 Expanded(child: kepalaKecil(tanpaHarakat(h.kepala.isNotEmpty ? h.kepala : h.babAr.isNotEmpty ? h.babAr : h.bab), w, ujung: true)),
                 IconButton(

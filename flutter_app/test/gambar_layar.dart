@@ -64,6 +64,7 @@ import 'package:muawanahqu/layar_baca_kitab.dart';
 import 'package:muawanahqu/maktabah.dart' show AturKitab;
 import 'package:muawanahqu/layar_kuis.dart';
 import 'package:muawanahqu/layar_masuk.dart';
+import 'package:muawanahqu/layar_tajwid_panduan.dart';
 import 'package:muawanahqu/layar_tamu.dart';
 import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tamu.dart';
@@ -379,6 +380,19 @@ void main() {
       testWidgets('kitab-$n$g', (t) async {
         AturKitab.gantiTema(gelap ? 'gelap' : 'terang');
         await potret(t, 'kitab-$n$g', LayarBacaKitab(k: k, n: no, terbuka: [if (tr) for (var i = 1; i < 12; i++) i]), gelap: gelap, gulir: const [600, 600]);
+      });
+    }
+    for (final n in const ['Dasar', 'Mad', 'Waqaf']) {
+      testWidgets('panduan-$n$g', (t) async {
+        await potret(t, 'panduan-$n$g', const LayarPanduanTajwid(), gelap: gelap, gulir: const [600, 500], siapkan: () async {
+          await t.tap(find.text(n));
+          for (var i = 0; i < 6; i++) {
+            await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+            await t.pump(const Duration(milliseconds: 100));
+          }
+          final d = find.byIcon(Icons.menu_book_outlined);
+          if (d.evaluate().isNotEmpty) await t.tap(d.first);
+        });
       });
     }
     testWidgets('kembali$g', (t) async {

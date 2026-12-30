@@ -575,6 +575,9 @@ void main() {
       await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
       await kembali(t);
       await tunggu(t, find.byKey(const Key('nama')));
+      // folder "Lainnya" tetap terbuka sesudah kembali dari menunya
+      t.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+      await t.pump(const Duration(milliseconds: 600));
     });
 
     // Putaran 2: simpan, koreksi, dan hapus tiap jenis dokumen baru, lalu buka layarnya (isi formulir diuji di simpan_test).
