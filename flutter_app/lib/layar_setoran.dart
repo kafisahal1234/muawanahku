@@ -567,7 +567,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         baris: [
           for (final r in x.setoran.where((r) => r['jenis'] == jenis).toList().reversed.take(6))
             (
-              jenis == 'ziyadah' ? '${r['baris']} baris · ${_tglPendek('${r['tanggal']}')}' : 'Juz ${r['juz']} · hal. ${r['halDari']}–${r['halSampai']}',
+              jenis == 'ziyadah' ? '${ada(r['baris']) ? '${r['baris']} baris' : 'Ziyadah'} · ${_tglPendek('${r['tanggal']}')}' : 'Juz ${r['juz']} · hal. ${r['halDari']}–${r['halSampai']}',
               jenis == 'ziyadah' ? posLabel((r['juz'] as num).toInt(), (r['sesudah'] as num).toInt()) : tglPanjang('${r['tanggal']}'),
               r,
               () => _koreksi(x, r),

@@ -51,7 +51,7 @@ class LayarPengelolaan extends StatelessWidget {
           bool dalam(Object? sid) => mp == null || (L.santri(sid) != null && mp.contains(L.pondokSantriDok(L.santri(sid)!)));
           final h = [for (final s in L.daftarSantri) if (dalam(s['id'])) L.hafal(s)], avg = h.isEmpty ? 0.0 : h.fold(0.0, (a, x) => a + L.juzPosisi(x)) / h.length;
           final sudah = hq.where((x) => L.get('absenHalaqah', '${x['id']}_${t}_$sesi') != null).length, siap = h.where((x) => x.siapTasmi).length;
-          final gagal = L.all('setoran').where((r) => r['tanggal'] == t && r['lulus'] != true && dalam(r['santri'])).length;
+          final gagal = L.all('setoran').where((r) => r['tanggal'] == t && _gagal(r) && dalam(r['santri'])).length;
           void ke(Widget w) => buka<void>(context, w);
           return [
             Kartu(anak: [
@@ -459,6 +459,11 @@ class _LayarPeringkatState extends State<LayarPeringkat> {
       );
 }
 
+const _jenisSetor = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': "Tasmi'"};
+
+/// Tasmi' yang dilewati bukan ujian, jadi tidak dihitung sebagai di bawah KKM.
+bool _gagal(Dok r) => r['lulus'] != true && r['jenis'] != 'lewatiTasmi';
+
 class LayarBawahKkm extends StatelessWidget {
   const LayarBawahKkm({super.key});
 
@@ -470,9 +475,9 @@ class LayarBawahKkm extends StatelessWidget {
         kol: kolTahfidz,
         isi: (context) {
           final mp = L.peranSaya.contains('wadir_tahfidz') ? null : L.mudirPondok(L.peranSaya, Data.aktif!.mudirPondok);
-          final l = [for (final r in L.all('setoran')) if (r['tanggal'] == L.today() && r['lulus'] != true && (mp == null || (L.santri(r['santri']) != null && mp.contains(L.pondokSantriDok(L.santri(r['santri'])!))))) r]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
+          final l = [for (final r in L.all('setoran')) if (r['tanggal'] == L.today() && _gagal(r) && (mp == null || (L.santri(r['santri']) != null && mp.contains(L.pondokSantriDok(L.santri(r['santri'])!))))) r]..sort((a, b) => (angka(b['ts']) ?? 0).compareTo(angka(a['ts']) ?? 0));
           return [
-            Kartu(anak: l.isEmpty ? const [Keadaan('Tidak ada setoran di bawah KKM hari ini.', ikon: Icons.check_circle_outline)] : [for (final r in l) BarisDaftar(judul: L.namaSantri(r['santri']), ket: '${r['jenis']} · Juz ${r['juz']} · ${L.pendek(r['guru'])}', kanan: Pil('${r['nilai']}', nada: 'red'), ketuk: () => buka<void>(context, LayarSantri(sid: '${r['santri']}')))]),
+            Kartu(anak: l.isEmpty ? const [Keadaan('Tidak ada setoran di bawah KKM hari ini.', ikon: Icons.check_circle_outline)] : [for (final r in l) BarisDaftar(judul: L.namaSantri(r['santri']), ket: '${_jenisSetor[r['jenis']] ?? r['jenis']} · Juz ${r['juz']} · ${L.pendek(r['guru'])}', kanan: Pil('${r['nilai'] ?? 'Ulang'}', nada: 'red'), ketuk: () => buka<void>(context, LayarSantri(sid: '${r['santri']}')))]),
           ];
         },
       );
