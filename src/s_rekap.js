@@ -10,6 +10,7 @@ import { DATA } from "./data.js";
 import { LIBUR_NASIONAL } from "./libur.js";
 import * as L from "./logic.js";
 import { bukaRincian } from "./rincian_nilai.js";
+import { KET_HADIR, KET_MUT } from "./aturan_nilai.js";
 import { me } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
 import { unduh, docHtml, esc } from "./s_system.js";
@@ -100,20 +101,20 @@ function unduhRekap(tab, lk, rg, fmt) {
   if (fmt === "excel") return unduhExcel(nama, [{ nama: "Ringkasan", judul: `${t.judul} · ${rg.label}`, ...t.ringkas }, { nama: "Rincian per santri", judul: `${t.judul} · ${rg.label}`, ...t.rinci }].map(({ nama, judul, kol, rows }) => ({ nama, judul, kol, rows })));
   const rh = L.rentangHitung(rg);
   if (fmt === "pdf") return unduhPdf(nama, () => tabelKePdf({ judul: t.judul, sub: `${rg.label}${rh.kosong ? "" : ` · dihitung ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}`,
-    catatan: "Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung); \"data belum lengkap\" = kurang dari 80% sesi/pertemuan sudah diabsen. Mutaba'ah = dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.",
+    catatan: KET_HADIR() + " \"Data belum lengkap\" = kurang dari 80% sesi/pertemuan sudah diabsen. " + KET_MUT() + " Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.",
     oleh: `Dicetak oleh ${me().nama}, ${L.fmtTgl(L.today())} · MuawanahQu`, bagian: [{ judul: "Ringkasan", ...t.ringkas }, { judul: "Rincian per santri", ...t.rinci }],
     ttd: ttdUntukPdf({ tahfidz: "tahfidz", halaqah: "tahfidz", mapel: "mapel", kbm: "mapel", pelanggaran: "kesantrian", mut: "asrama", motd: "asrama" }[tab] || "") }));
   const tb = x => `<table><tr>${x.kol.map(k => `<th>${esc(k)}</th>`).join("")}</tr>${x.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
   const body = `<h1>${esc(t.judul.toUpperCase())}<br><span class="small">${esc(rg.label)}${rh.kosong ? "" : ` · dihitung ${L.fmtTgl(rh.dari, false)} – ${L.fmtTgl(rh.sampai, false)}`}</span></h1>
-    <p class="small">Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung); &quot;data belum lengkap&quot; = kurang dari 80% sesi/pertemuan sudah diabsen. Mutaba'ah = dari hari yang diisi; bila hari terisi kurang dari 80%, nilai dipotong sebanding (paling banyak 40%). Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman. Dicetak oleh ${esc(me().nama)}, ${L.fmtTgl(L.today())}.</p>
+    <p class="small">${esc(KET_HADIR())} &quot;Data belum lengkap&quot; = kurang dari 80% sesi/pertemuan sudah diabsen. ${esc(KET_MUT())} Hafalan: 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman. Dicetak oleh ${esc(me().nama)}, ${L.fmtTgl(L.today())}.</p>
     <h2>Ringkasan</h2>${tb(t.ringkas)}<h2>Rincian per santri</h2>${t.rinci.rows.length ? tb(t.rinci) : "<p>Tidak ada data.</p>"}`;
   return unduh(nama + ".html", docHtml(t.judul, body));
 }
 
-const HINT = { tahfidz: "Hafalan baru = ziyadah lulus dalam periode: 15 baris = 1 halaman (Juz 30 = 23 halaman, juz lain 20 halaman). Kehadiran = sesi hadir dibagi sesi yang sudah diabsen; sesi yang belum diabsen tidak dihitung. Di sampingnya ditulis berapa sesi yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%.",
-  mapel: "Kehadiran = hadir dibagi pertemuan yang sudah diabsen; pertemuan yang belum diabsen tidak dihitung. Di sampingnya ditulis berapa pertemuan yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%. Projek dihitung dari tanggal projek di menu Input Nilai.",
+const HINT = { tahfidz: "Hafalan baru = ziyadah lulus dalam periode: 15 baris = 1 halaman (Juz 30 = 23 halaman, juz lain 20 halaman). " + KET_HADIR() + " Di sampingnya ditulis berapa sesi yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%.",
+  mapel: KET_HADIR() + " Di sampingnya ditulis berapa pertemuan yang sudah diabsen, dan \"data belum lengkap\" bila kurang dari 80%. Projek dihitung dari tanggal projek di menu Input Nilai.",
   pelanggaran: "Ringan = dari MOTD (alpa/masbuq): sifatnya teguran dan hukuman ringan. Sedang dan berat = dari BAP Kesantrian.",
-  mut: "Ibadah & adab dihitung dari hari yang diisi. Bila hari yang diisi kurang dari 80% hari yang harus diisi, nilainya dipotong sebanding (potongan paling banyak 40%). Hari wali asrama berhalangan atau santri izin tidak dihitung." };
+  mut: "" + KET_MUT() + " Hari wali asrama berhalangan atau santri izin tidak dihitung." };
 // Rekap dibuka dari menu masing-masing modul; tab dikunci sesuai modul (Tahfidz, Kurikulum/Mapel, Kesantrian, Asrama)
 const MODUL_TAB = { tahfidz: ["tahfidz"], mapel: ["mapel"], kurikulum: ["mapel"], kesantrian: ["pelanggaran", "mut"], asrama: ["pelanggaran", "mut"] };
 const MODUL_JUDUL = { tahfidz: "Rekap Tahfidz", mapel: "Rekap Kelas", kurikulum: "Rekap Kurikulum", kesantrian: "Rekap Kesantrian", asrama: "Rekap Asrama" };
@@ -184,13 +185,13 @@ export function RekapDetail({ jenis: j0, aid, hid, kelas, mapel, pondok, pj }) {
       return [s, k.pct, `${L.teksHadir(k, "pertemuan")} (hadir ${k.H || 0}×)${pjk.length ? " · " + pjk.map(p => `${p.nama}: ${p.nilai[s.id] ?? "—"}`).join(" · ") : ""}`, nil.length ? "Projek " + Math.round(nil.reduce((a, b) => a + b, 0) / nil.length) : P(k.pct), k.pct ?? -1]; }
     if (jenis === "pelanggaran") { const x = L.pelanggaranDalam(s.id, rg), po = x.poinRingan + x.poinSB;
       return [s, null, `Ringan ${x.ringan} (alpa ${x.alpa} · masbuq ${x.masbuq}) · sedang ${x.sedang} · berat ${x.berat}${x.bap.length ? " · " + x.bap.map(b => b.pelanggaranNama).join(", ") : ""}`, `${po} poin`, -po]; }
-    const k = L.mutPersen(s.id, rg); return [s, k.ibadah == null ? null : Math.round((k.ibadah + k.adab) / 2), `Ibadah ${P(k.ibadah)} · Adab ${P(k.adab)} · diinput ${k.isi}/${k.hari} hari${k.menyusul ? ` (${k.menyusul} menyusul)` : ""}${k.dikecualikan ? ` · ${k.dikecualikan} hari tidak dinilai` : ""}`];
+    const k = L.mutPersen(s.id, rg); return [s, k.ibadah == null ? null : Math.round((k.ibadah + k.adab) / 2), `Ibadah ${P(k.ibadah)} · Adab ${P(k.adab)} · diinput ${k.isi}/${k.hari} hari${L.mutKurang(k)}${k.menyusul ? ` (${k.menyusul} menyusul)` : ""}${k.dikecualikan ? ` · ${k.dikecualikan} hari tidak dinilai` : ""}`];
   }).filter(r => jenis !== "pelanggaran" || r[4] < 0).sort((a, b) => (a[4] != null ? a[4] - b[4] : (a[1] ?? -1) - (b[1] ?? -1)));
   const nada = (jenis, v, teks) => (jenis === "pelanggaran" ? "red" : jenis === "tahfidz" ? "green" : teks && teks.startsWith("Projek") ? "blue" : tone(v));
   return html`<${SubHeader} title=${judul} sub=${`${nm} · ${rg.label}`} />
     <div class="wrap">${pjk.length ? html`<${Card} title="Projek periode ini"><div class="rk-pj">${pjk.map(p => html`<div><span><b>${p.nama}</b><small>${L.fmtTgl(p.tgl)} · ${p.dinilai}/${list.length} dinilai</small></span><em class=${p.rata == null ? "" : p.rata < L.KKM ? "t-red" : "t-green"}>${p.rata ?? "—"}</em></div>`)}</div></${Card}>` : null}
     <${KartuAI} judul="Analisis AI" tombol="Analisis rekap ini" ket="AI merangkum temuan penting dan saran tindak lanjut dari data di bawah."
-      buat=${() => tanyaAI({ sistem: SISTEM_DASAR, teks: `Analisis rekap pondok berikut untuk pimpinan.\nJenis: ${judul}\nKelompok: ${nm}\nPeriode: ${rg.label}\nCatatan: kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen (yang belum diabsen tidak dihitung; bila kurang dari 80% sudah diabsen, datanya belum lengkap); 15 baris = 1 halaman, 20 halaman = 1 juz; pelanggaran ringan dari MOTD (teguran), sedang-berat dari BAP.\nData per santri (nama: nilai · rincian):\n${rows.map(([s, v, sub, teks]) => `${s.nama}: ${teks != null ? teks : v == null ? "belum ada data" : v + "%"} · ${sub}`).join("\n")}\n\nFormat jawaban: 1 kalimat kesimpulan umum, lalu butir "- " berisi: santri yang perlu perhatian (maks. 5 nama), pola yang terlihat, dan 2–3 saran tindak lanjut yang konkret. Maksimal 150 kata.` })} />
+      buat=${() => tanyaAI({ sistem: SISTEM_DASAR, teks: `Analisis rekap pondok berikut untuk pimpinan.\nJenis: ${judul}\nKelompok: ${nm}\nPeriode: ${rg.label}\nCatatan: ${KET_HADIR()} Bila kurang dari 80% sudah diabsen, datanya belum lengkap; 15 baris = 1 halaman, 20 halaman = 1 juz; pelanggaran ringan dari MOTD (teguran), sedang-berat dari BAP.\nData per santri (nama: nilai · rincian):\n${rows.map(([s, v, sub, teks]) => `${s.nama}: ${teks != null ? teks : v == null ? "belum ada data" : v + "%"} · ${sub}`).join("\n")}\n\nFormat jawaban: 1 kalimat kesimpulan umum, lalu butir "- " berisi: santri yang perlu perhatian (maks. 5 nama), pola yang terlihat, dan 2–3 saran tindak lanjut yang konkret. Maksimal 150 kata.` })} />
     <${Card}>${rows.length ? html`<div class="list">${rows.map(([s, v, sub, teks]) => html`<${Row} name=${s.nama} sub=${sub} right=${html`<${Pill} t=${teks != null ? teks : P(v)} tone=${nada(jenis, v, teks)} />`} onClick=${() => nav.go("santri", { sid: s.id })} />`)}</div>`
       : html`<${Empty} t=${jenis === "pelanggaran" ? "Tidak ada pelanggaran pada periode ini." : "Belum ada data."} icon="check" />`}</${Card}>
     <${Hint}>${HINT[jenis]}</${Hint}></div>`;

@@ -19,7 +19,7 @@ let salah = 0; const cek = (apa, a, b) => { const ok = JSON.stringify(a) === JSO
 const semuaIb = (await import("../src/data.js")).DATA?.ibadah || [];
 const s0 = L.santriList().find(s => L.pondokOfSantri(s) === "29"), p = "29", lama = [...Array(20).keys()], M = L.IB_MALAM, adab = [...Array(15).keys()];
 const isi = l => { S.data.mutabaah = Object.fromEntries(l.map(([t, o]) => [L.mutKey(s0.id, t), { santri: s0.id, tanggal: t, adab, ...o }])); segarkanTampilan(); };
-const nilai = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadahHq, /* dengan butir halaqah; persen Ibadah sendiri tidak memuatnya sejak 4 Januari 2027 */ ibd = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadah, butir = t => L.mutPerButir(s0.id, { dari: t, sampai: t }).ibadah[M], nama = l => l.map(([n]) => n);
+const nilai = t => ((l = L.nilaiIbadah(s0, t, S.data.mutabaah[L.mutKey(s0.id, t)])) => Math.round(l.reduce((a, x) => a + x[2], 0) / l.length * 100))(), /* dengan butir halaqah; persen Ibadah sendiri tidak memuatnya sejak 4 Januari 2027 */ ibd = t => L.mutPersen(s0.id, { dari: t, sampai: t }).ibadah, butir = t => L.mutPerButir(s0.id, { dari: t, sampai: t }).ibadah[M], nama = l => l.map(([n]) => n);
 S.data.absenHalaqah = {}; S.data.mutabaah = {}; segarkanTampilan();
 const kam = "2026-12-31", rabu = "2026-12-30", sen = "2027-01-04";
 cek("indeks", M, 20); cek("mulai", L.MALAM_MULAI, kam);

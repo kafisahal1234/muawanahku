@@ -50,7 +50,7 @@ export function KehadiranCard({ s }) {
   return html`<${Card} title="Kehadiran & mutaba'ah" right=${html`<small>${rg.label}</small>`}>
     <div class="seg small mb8">${[["pekanan", "Pekan"], ["bulanan", "Bulan"], ["mid", "Mid"], ["semester", "Semester"], ["tahunan", "Tahun"]].map(([k, t]) => html`<button class=${k === j ? "on" : ""} onClick=${() => setJ(k)}>${t}</button>`)}</div>
     <div class="stats"><${Stat} label="Halaqah" value=${kh.pct == null ? "—" : kh.pct + "%"} sub=${sub(kh)} go=${kh.tot ? () => bukaRincian({ j: "halaqah", sid: s.id }, rg) : null} /><${Stat} label="Kelas" value=${kk.pct == null ? "—" : kk.pct + "%"} sub=${sub(kk)} go=${kk.tot ? () => bukaRincian({ j: "kelas", sid: s.id }, rg) : null} />
-    <${Stat} label="Mutaba'ah" value=${mp.ibadah == null ? "—" : Math.round((mp.ibadah + mp.adab) / 2) + "%"} sub=${mp.hari ? `diinput ${mp.isi}/${mp.hari} hari` : "belum ada hari aktif"} go=${mp.isi ? () => bukaRincian({ j: "mut", sid: s.id }, rg) : null} /></div></${Card}>`;
+    <${Stat} label="Mutaba'ah" value=${mp.ibadah == null ? "—" : Math.round((mp.ibadah + mp.adab) / 2) + "%"} sub=${mp.hari ? `diinput ${mp.isi}/${mp.hari} hari${staf ? L.mutKurang(mp) : ""}` : "belum ada hari aktif"} go=${mp.isi ? () => bukaRincian({ j: "mut", sid: s.id }, rg) : null} /></div></${Card}>`;
 }
 
 export function CatatanCard({ s }) {

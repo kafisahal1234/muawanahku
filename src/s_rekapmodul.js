@@ -5,6 +5,7 @@ import { html, nav, useApp, Icon, Card, SubHeader, Btn, Empty, Hint, Sheet, Seg,
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { bukaRincian } from "./rincian_nilai.js";
+import { KET_HADIR, KET_MUT } from "./aturan_nilai.js";
 import { unduhPdf, tabelKePdf } from "./pdf.js";
 import { ttdUntukPdf } from "./s_ttd.js";
 import { usePeriode, lingkup } from "./s_rekap.js";
@@ -22,7 +23,7 @@ const hal = baris => { if (!baris) return "0"; const h = baris / 15; return h >=
 const pendek = n => String(n || "").split(" ").slice(0, 3).join(" ");
 // v19.8 kehadiran tetap = hadir ÷ sesi yang sudah diabsen; kelengkapan absen ditulis di sampingnya (khusus staf)
 const BL = l => (l.kurang ? " (data belum lengkap)" : "");
-const CAT_HADIR = `Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; yang belum diabsen tidak dihitung. Bobot absen sejak ${L.fmtTgl(L.ABSEN_MULAI, false)}: ${L.ketBobot()}. "Data belum lengkap" = kurang dari 80% sesi/pertemuan sudah diabsen.`;
+const CAT_HADIR = `${KET_HADIR()} "Data belum lengkap" = kurang dari 80% sesi/pertemuan sudah diabsen.`;
 
 // ---------- komponen tampilan ----------
 
@@ -198,7 +199,7 @@ export function RekapAsrama({ aid }) {
   const isi = jml(kus, k => k.isi), tgt = jml(kus, k => k.target), mutPct = pct(isi, tgt), menyusul = jml(kus, k => k.menyusul), libur = jml(kus, k => k.hariLibur);
   const perA = f => asr.map((a, i) => { const dd = dataAsrama(L.santriAsrama(a.id), p.rg); return { a, dd, ku: kus[i], nilai: f(dd, kus[i]) }; });
   const subA = x => `${(L.staffById(x.a.musyrif) || {}).pendek || "—"} · Pondok ${x.a.pondok} · ${x.dd.length} santri`;
-  const subS = o => `Kelas ${o.s.kelas}${L.sedangIzin(o.s.id) ? " · sedang izin" : ""}`;
+  const subS = o => `Kelas ${o.s.kelas}${L.sedangIzin(o.s.id) ? " · sedang izin" : ""}${L.mutKurang(o.m)}`;
   const judul = satu ? "Rekap Asrama " + asr[0].nama : "Rekap Asrama";
   return html`<${SubHeader} title=${judul} sub=${satu ? `${(L.staffById(asr[0].musyrif) || {}).pendek || ""} · ${semua.length} santri` : `${asr.length} asrama · ${semua.length} santri`} />
     <div class="wrap rp-wrap">${p.bar}
@@ -209,8 +210,8 @@ export function RekapAsrama({ aid }) {
         rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: subS(o), nilai: o.m.adab, v: P(o.m.adab), go: () => bukaRincian({ j: "mut", sid: o.s.id }, p.rg) })) : perA(dd => rata(dd.map(o => o.m.adab))).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai), go: () => bukaRincian({ j: "mut", list: L.santriAsrama(x.a.id) }, p.rg) }))} />
       <${Panel} ic="checksq" warna="ungu" judul="Mutaba'ah terisi" ket=${`Diisi menyusul ${menyusul}× · ${libur} hari tidak dinilai`} besar=${mutPct == null ? null : mutPct + "%"} besarNada=${nada(mutPct)} persen
         rows=${satu ? null : perA((dd, ku) => ku.pct).map(x => ({ nama: "Asrama " + x.a.nama, sub: subA(x), nilai: x.nilai, v: P(x.nilai) }))}
-        catatan=${satu ? null : "Mutaba'ah dihitung Senin–Jumat. Hari terlewat bisa diisi menyusul paling lambat 7 hari; hari wali asrama berhalangan atau santri izin tidak mengurangi nilai. Halaqah dinilai di Kehadiran halaqah, tidak dihitung lagi di Ibadah."} />
-      <${Unduhan} judul=${judul} rg=${p.rg} ttd="asrama" tabel=${() => ({ catatan: "Mutaba'ah dihitung Senin–Jumat dari hari yang diisi; hari wali asrama berhalangan atau santri izin tidak dihitung. Halaqah dinilai di Kehadiran halaqah, tidak dihitung lagi di Ibadah.",
+        catatan=${satu ? null : "Mutaba'ah dihitung Senin–Jumat. Hari terlewat bisa diisi menyusul paling lambat 7 hari; hari wali asrama berhalangan atau santri izin tidak mengurangi nilai. " + KET_MUT()} />
+      <${Unduhan} judul=${judul} rg=${p.rg} ttd="asrama" tabel=${() => ({ catatan: "Mutaba'ah dihitung Senin–Jumat dari hari yang diisi; hari wali asrama berhalangan atau santri izin tidak dihitung. " + KET_MUT(),
         bagian: [{ judul: "Per asrama", kol: ["Asrama", "Wali asrama", "Santri", "Mutaba'ah terisi", "Menyusul", "Hari tidak dinilai", "Ibadah", "Adab"], rows: asr.map(a => { const dd = dataAsrama(L.santriAsrama(a.id), p.rg), ku = L.kinerjaMut(a.id, p.rg);
           return [a.nama, (L.staffById(a.musyrif) || {}).nama || "—", dd.length, P(ku.pct), ku.menyusul, ku.hariLibur, P(rata(dd.map(o => o.m.ibadah))), P(rata(dd.map(o => o.m.adab)))]; }) },
           ...asr.map(a => ({ judul: `Asrama ${a.nama} · per santri`, kol: ["Santri", "Kelas", "Ibadah", "Adab", "Predikat"],

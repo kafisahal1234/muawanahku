@@ -1,4 +1,4 @@
-import { BANTUAN_LAYAR } from "./bantuan_layar.js";
+import { BANTUAN_LAYAR, LAYAR_CARA } from "./bantuan_layar.js";
 import { pakaiAkun, baruDisini, simpanPetunjuk } from "./petunjuk_data.js";
 import { h, createContext } from "preact";
 import { keAtas, gulirEl } from "./gulir.js";
@@ -226,7 +226,7 @@ export function SubHeader({ title, sub, right, children }) {
   useEffect(() => { if (baru && nav.top) simpanPetunjuk(layar); }, []); // v8.97 petunjuk pengguna baru: sekali per menu
   return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${g ? g.t : title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${g ? g.seg : null}${children || null}</header>
     ${baru ? html`<aside class="ptj" aria-label=${"Petunjuk " + b[0]}><p>${b[1][0]}</p><div class="ptj-aksi">${b[1].length > 1 ? html`<button type="button" onClick=${() => setTanya(true)}>Selengkapnya</button>` : null}<button type="button" class="ya" onClick=${() => setBaru(false)}>Mengerti</button></div></aside>` : null}
-    ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul><p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
+    ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul>${LAYAR_CARA.has(layar) ? html`<button type="button" class="rcn-more" onClick=${() => { setTanya(false); nav.go("caraNilai"); }}>Cara nilai dihitung<${Icon} n="right" s=${16} /></button>` : null}<p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
 }
 // Angka yang "menghitung naik" saat pertama tampil (mengikuti pengaturan kurangi gerakan)
 const KURANGI = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } })();
