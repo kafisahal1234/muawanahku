@@ -10,7 +10,8 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={"width":W,"height":H},has_touch=W<1000,is_mobile=W<1000,reduced_motion="reduce"); g=c.new_page(); g.set_default_timeout(6000)
     g.route("**/everyayah.com/**",lambda r:r.abort()); g.on("pageerror",lambda e:masalah.append("GALAT "+str(e)))
     g.add_init_script("localStorage.setItem('mq:adzan','0');"+("localStorage.setItem('mk_tema','gelap');" if dark else ""))
-    g.goto("http://localhost:8765/"); g.wait_for_selector(".tmh",timeout=20000); g.wait_for_timeout(1200)
+    g.goto("http://localhost:8765/",timeout=60000)  # belasan peramban dibuka bersamaan di GitHub Actions
+    g.wait_for_selector(".tmh",timeout=20000); g.wait_for_timeout(1200)
     if dark: g.evaluate("document.documentElement.dataset.tema='gelap'")
     g.evaluate("__nav.go('kuis')"); g.wait_for_timeout(800)
     if g.locator("#ti-nama").count(): g.fill("#ti-nama","Fulan"); g.locator(".ti button[type=submit]").click()

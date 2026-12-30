@@ -34,7 +34,7 @@ const KEL = [
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
   ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "kamusBahasa", "belajarKitab", "artikel", "video", "kuis"]],
-  ["Umum", "", ["cari", "kabarTab", "dokumen", "notifikasi", "sidikJari", "akunGoogle"]],
+  ["Umum", "", ["caraNilai", "cari", "kabarTab", "dokumen", "notifikasi", "sidikJari", "akunGoogle"]],
 ];
 export function PanduanMenu() {
   useApp(); const [buka, setBuka] = useState(""), [nyala, setNyala] = useState(akunPetunjuk() && bacaPetunjuk().aktif ? "ya" : "tidak"), wali = nav.user.kind === "wali", r = wali ? [] : me().roles;

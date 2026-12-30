@@ -741,8 +741,8 @@ export const sakitPerluKonfirmasi = r => !!r && !r.sembuh && hariSakit(r) > SAKI
 export const sedangSakit = (sid, tgl) => !!sakitAktif(sid, tgl);
 // v19.8 izin pada tanggal absen: hari ini = izin yang masih berlaku & sudah dimulai; tanggal lampau = izin yang mencakup tanggal itu
 const izinUntukAbsen = (sid, tgl) => (!tgl || tgl >= today() ? izinAktif(sid).some(i => !i.keluar || ymd(new Date(i.keluar)) <= (tgl || today())) : izinPadaTgl(sid, tgl));
-export const absenAwal = (sid, tgl) => (izinUntukAbsen(sid, tgl) ? "I" : sakitAktif(sid, tgl || today()) ? "S" : "H");
-export const absenKet = (sid, tgl) => { if (izinUntukAbsen(sid, tgl)) return "Sedang izin · otomatis"; const r = sakitAktif(sid, tgl || today());
+export const absenAwal = (sid, tgl, jam) => (tgl >= ABSEN_MULAI ? statusSurat(suratPada(sid, tgl, jam || jamKini())) || (sakitAktif(sid, tgl) ? "S" : "H") : izinUntukAbsen(sid, tgl) ? "I" : sakitAktif(sid, tgl || today()) ? "S" : "H");
+export const absenKet = (sid, tgl, jam) => { const i = suratPada(sid, tgl || today(), jam || jamKini()); if (i) return `${ketSurat(i)} · terkunci`; if ((tgl || today()) < ABSEN_MULAI && izinUntukAbsen(sid, tgl)) return "Sedang izin · otomatis"; const r = sakitAktif(sid, tgl || today());
   return r ? (sakitPerluKonfirmasi(r) ? `Tercatat sakit sejak ${fmtShort(r.mulai)} · perlu dicek` : "Tercatat sakit · otomatis") : null; };
 // v9.4 guru pengganti: izin ustadz lain pada tanggal itu yang ditugaskan ke akun ini (izinGuru.pengganti)
 export const isiPengganti = (lama, id) => (id ? { pengganti: id, penggantiTs: lama && lama.pengganti === id ? lama.penggantiTs || kini() : kini() } : { pengganti: "" });
@@ -770,12 +770,75 @@ let _ihq = { src: null, m: null };
 function indeksHalaqah() { const src = S.data.absenHalaqah; if (_ihq.src === src && _ihq.m) return _ihq.m; const m = new Map();
   Object.entries(src || {}).forEach(([id, d]) => { if (!d || !d.status) return; const p = id.split("_"), se = d.sesi || p[p.length - 1], t = d.tanggal || p[p.length - 2], k = t + "|" + se; let a = m.get(k); if (!a) m.set(k, (a = [])); a.push(d); });
   _ihq = { src, m }; return m; }
+// v25.3 (permintaan pengguna 31 Des 2026) status "T" = Terlambat, untuk absen halaqah dan absen kelas. Disimpan sebagai status "H" ditambah `telat: { <santri>: true }`
+// di dokumen yang sama, supaya aplikasi yang belum diperbarui tetap membacanya hadir (bukan alpa). Semua layar membaca lewat statusAbsen / statusHalaqah.
+const statusMentah = (d, sid) => { const v = d && d.status && d.status[sid]; return v === "H" && d.telat && d.telat[sid] === true ? "T" : v || null; };
+// Isian yang ditulis dari surat izin (bukan oleh ustadz) ditandai `surat: { <santri>: <id surat> }`. Bila surat itu dihapus, jamnya diubah, atau santri dicatat kembali lebih awal,
+// isian otomatisnya gugur: sesi itu menjadi "belum diabsen" untuk santri itu (tidak dihitung) sampai ustadz mengoreksinya. Isian ustadz sendiri tidak pernah gugur.
+function suratGugur(d, sid) { const id = d && d.surat && d.surat[sid], z = S.data.izin; if (!id || !z || !Object.keys(z).length) return false; if (z[id]) return true;
+  const b = batasUnduh(); return !b || String(d.tanggal || "") > addDays(b, 45); } // surat yang tidak diunduh karena terlalu lama: isian tersimpan tetap dipakai
+export const statusAbsen = (d, sid) => (suratGugur(d, sid) ? null : statusMentah(d, sid)); // dipanggil sesudah suratPada diperiksa
+export const tandaSurat = (d, sid, v, tgl, jam) => { const i = suratPada(sid, tgl, jam); return i && v === statusSurat(i) && (!statusMentah(d, sid) || (d.surat && d.surat[sid])) ? i.id : null; };
+export const semuaStatus = d => Object.fromEntries(Object.keys((d && d.status) || {}).map(sid => [sid, statusAbsen(d, sid)]).filter(([, v]) => v));
+// Bobot absen sejak ABSEN_MULAI: SATU tempat untuk kehadiran halaqah, kehadiran kelas, dan butir halaqah di Mutaba'ah. Izin cukup lisan,
+// tanpa surat, dan tetap mengurangi nilai (pengguna 31 Des: "kalau izin tetap ada pengurangan bobot"). null = tidak dihitung sama sekali. Mengganti angka cukup di sini. Tanggal sebelumnya memakai hitungan lama, jadi nilai lama tidak berubah.
+export const ABSEN_MULAI = "2027-01-04", BOBOT_ABSEN = { H: 1, T: 0.8, I: 0.5, S: null, A: 0 };
+export const ketBobot = () => [["H", "hadir"], ["T", "terlambat"], ["I", "izin"], ["S", "sakit"], ["A", "alpa"]].map(([k, t]) => (BOBOT_ABSEN[k] == null ? `${t} tidak dihitung` : `${t} ${Math.round(BOBOT_ABSEN[k] * 100)}`)).join(", ");
+export const bobotAbsen = (v, tgl) => (tgl < ABSEN_MULAI ? (v === "H" || v === "T" ? 1 : 0) : BOBOT_ABSEN[v] ?? null);
+// Surat izin dari Kesantrian (mk_izin) mengisi dan mengunci absen halaqah, absen kelas, dan Mutaba'ah sendiri (pengguna 31 Des 2026). Berlaku dari jam keluar
+// sampai DICATAT KEMBALI (lewat batas kembali tetap izin, tidak menjadi alpa). `sebab: "sakit"` = tercatat Sakit; selain itu Izin. Absen yang sudah tersimpan
+// tidak ditimpa: surat hanya menang saat dibaca, jadi bila surat diubah atau dihapus isian ustadz berlaku lagi. Sebelum ABSEN_MULAI tidak dipakai.
+const tsWib = (tgl, jam) => Date.parse(`${tgl}T${String(jam || "12.00").replace(".", ":").padStart(5, "0")}:00+07:00`);
+let _srt = { src: null, m: null };
+function indeksSurat() { const src = S.data.izin; if (_srt.src === src && _srt.m) return _srt.m; const m = new Map();
+  Object.entries(src || {}).forEach(([id, i]) => { if (!i || !i.santri || !i.keluar) return; const x = { i: { ...i, id }, a: Date.parse(i.keluar), b: i.kembaliAktual ? Date.parse(i.kembaliAktual) : i.status === "aktif" ? Infinity : Date.parse(i.kembali || i.keluar) };
+    let l = m.get(i.santri); if (!l) m.set(i.santri, (l = [])); if (i.sebab === "sakit") l.unshift(x); else l.push(x); });
+  _srt = { src, m }; return m; }
+export function suratPada(sid, tgl, jam) { if (tgl < ABSEN_MULAI) return null; const l = indeksSurat().get(sid); if (!l) return null; const t = tsWib(tgl, jam), x = l.find(y => y.a <= t && t < y.b); return x ? x.i : null; }
+export const statusSurat = i => (!i ? null : i.sebab === "sakit" ? "S" : "I");
+export const ketSurat = i => (!i ? "" : i.jenis === "Skorsing" ? "Skorsing" : i.sebab === "sakit" ? (i.jenis === "Keluar" ? "Sakit, izin keluar" : "Sakit, izin pulang") : i.jenis === "Keluar" ? "Izin keluar" : "Izin pulang");
+// "Sakit apa" pada surat izin sakit (pengguna 31 Des 2026) hanya terbaca wali asrama santri itu, Kesantrian, Mudir, Admin, penulisnya, dan orang tuanya.
+// Akun lain cukup "Sakit" (null). u = akun yang membuka (nav.user).
+export function alasanSurat(i, u) { if (!i) return ""; if (i.sebab !== "sakit") return i.alasan || ""; if (!u) return null; if (u.kind === "wali") return i.santri === u.id ? i.alasan || "" : null;
+  const s = santriById(i.santri), a = s && asramaById(s.asrama), r = (staffById(u.id) || {}).roles || [];
+  return i.oleh === u.id || (a && a.musyrif === u.id) || r.some(x => ["admin", "mudir", "wadir_kesantrian"].includes(x)) ? i.alasan || "" : null; }
+export const karenaSurat = (i, u) => { if (i.jenis === "Skorsing") return i.alasan || "Skorsing"; const al = alasanSurat(i, u); return (i.sebab === "sakit" ? "Sakit" : i.sebab ? "Izin biasa" : "") + (al ? (i.sebab ? ": " : "") + al : "") || "Izin"; };
+export const jamSesi = se => setelan().jamHalaqah[se];
+export const jamJadwal = (jid, tgl) => { const j = jadwalAll().find(x => x.id === jid), m = j && jamById(j.jam); return m ? m.mulai : tgl >= today() ? jamKini() : "10.15"; };
+const jamKini = () => { const w = wib(); return `${String(w.j).padStart(2, "0")}.${String(w.mn).padStart(2, "0")}`; };
+export const suratKini = sid => suratPada(sid, today(), jamKini());
+// status yang tampil untuk satu absen: surat izin menang atas isian yang tersimpan
+export const statusTampil = (d, l, tgl, jam) => { const o = semuaStatus(d); l.forEach(s => { const i = suratPada(s.id, tgl, jam); if (i) o[s.id] = statusSurat(i); }); return o; };
+// satu rumus untuk pekan, bulan, dan semester: jumlah bobot dibagi pertemuan yang diabsen pada rentang itu, langsung dari catatan harian (bukan rata-rata pekan/bulan)
+export function hitungAbsen(l) { // l = [[status, tanggal]]
+  const c = { H: 0, T: 0, S: 0, I: 0, A: 0 }; let tot = 0, dapat = 0, bagi = 0, lama = 0;
+  l.forEach(([v, t]) => { if (!v || c[v] == null) return; c[v]++; tot++; if (t < ABSEN_MULAI) lama++; const b = bobotAbsen(v, t); if (b != null) { dapat += b; bagi++; } });
+  return { ...c, tot, bagi, dapat, lama, pct: bagi ? pct(dapat, bagi) : null }; // tot = pertemuan yang diabsen; bagi = yang masuk hitungan
+}
+// periode yang memakai hitungan baru untuk cara merata-rata dan nilai mapel (bobot tiap hari sendiri menurut tanggalnya). Semester ganjil 2026/2027 dan sebelumnya tetap.
+export const hitunganBaru = rg => rg.sampai >= ABSEN_MULAI;
+// kehadiran kelas dari beberapa mapel sekaligus: semua pertemuan dijumlah dulu, baru dibagi (sama dengan kehadiranKelas tanpa mapel). Periode lama: rata-rata persen tiap mapel.
+export function pctGabung(l, rg) { if (hitunganBaru(rg)) { const b = l.reduce((n, k) => n + (k.bagi || 0), 0); return b ? pct(l.reduce((n, k) => n + (k.dapat || 0), 0), b) : null; }
+  const v = l.map(k => k.pct).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }
+export const hadirMapel = (sid, ids, rg) => pctGabung(ids.map(id => kehadiranKelas(sid, id, rg)), rg);
+// halaqah yang sesinya berjalan (tidak libur untuk pondoknya) dan belum diabsen gurunya
+export const halaqahBerjalan = (tgl, sesi, l = HALAQAH) => l.filter(h => sesiAktif(tgl, pondokHalaqah(h) || undefined).includes(sesi));
+export const halaqahBelum = (tgl, sesi, l) => halaqahBerjalan(tgl, sesi, l).filter(h => !get("absenHalaqah", halaqahKey(h.id, tgl, sesi)));
+// keterangan di samping nilai: "dari 20 halaqah, 1 terlambat, 1 izin, 1 alpa"; dataCukup = lebih dari separuh pertemuan yang diabsen ikut dihitung (sakit lama = belum cukup)
+export const dataCukup = k => !k || !k.tot || k.bagi * 2 >= k.tot;
+export const teksAbsen = (k, sat = "sesi") => (!k || !k.tot ? "" : [`dari ${k.tot} ${sat}`, ...[["T", "terlambat"], ["I", "izin"], ["S", "sakit"], ["A", "alpa"]].filter(([x]) => k[x]).map(([x, t]) => `${k[x]} ${t}`)].join(", ") + (dataCukup(k) ? "" : " · data belum cukup"));
+export const statusSimpan = st => ({ status: Object.fromEntries(Object.entries(st).map(([k, v]) => [k, v === "T" ? "H" : v])), telat: Object.fromEntries(Object.entries(st).filter(([, v]) => v === "T").map(([k]) => [k, true])) });
+export const opsiAbsen = tgl => (tgl < ABSEN_MULAI ? ["H", "S", "I", "A"] : ["H", "T", "S", "I", "A"]);
 // status absen halaqah santri pada tanggal & sesi: halaqah sekarang dulu, lalu halaqah lain (sebelum pindah)
-export function statusHalaqah(s, t, se) { if (!s) return null; const d = get("absenHalaqah", halaqahKey(s.halaqah, t, se)); if (d && d.status && d.status[s.id]) return d.status[s.id];
-  const a = indeksHalaqah().get(t + "|" + se); if (a) for (const x of a) if (x.status[s.id]) return x.status[s.id]; return null; }
+export function statusHalaqah(s, t, se) { if (!s) return null; const d = absenSesi(s, t, se), i = d && suratPada(s.id, t, jamSesi(se)); return i ? statusSurat(i) : statusAbsen(d, s.id); }
+// pertemuan kelas: j = jadwal
+export function statusKelas(sid, j, t) { const d = get("absenKelas", absenKelasKey(j.id, t)), i = d && suratPada(sid, t, (jamById(j.jam) || {}).mulai); return i ? statusSurat(i) : statusAbsen(d, sid); }
+// dokumen absen yang memuat santri itu: halaqahnya sekarang, halaqah lamanya, atau (bila belum ada isiannya) dokumen halaqahnya sekarang
+function absenSesi(s, t, se) { const d = get("absenHalaqah", halaqahKey(s.halaqah, t, se)); if (d && d.status && d.status[s.id]) return d;
+  const a = indeksHalaqah().get(t + "|" + se); if (a) for (const x of a) if (x.status[s.id]) return x; return d; }
 let _ikl = { src: null, m: null };
 function indeksKelas() { const src = S.data.absenKelas; if (_ikl.src === src && _ikl.m) return _ikl.m; const m = new Map();
-  Object.entries(src || {}).forEach(([id, d]) => { if (!d || !d.status) return; const t = d.tanggal || id.slice(-10), jid = d.jadwal || id.slice(0, -11); Object.entries(d.status).forEach(([sid, v]) => { let a = m.get(sid); if (!a) m.set(sid, (a = [])); a.push([jid, t, v]); }); });
+  Object.entries(src || {}).forEach(([id, d]) => { if (!d || !d.status) return; const t = d.tanggal || id.slice(-10), jid = d.jadwal || id.slice(0, -11); Object.keys(d.status).forEach(sid => { let a = m.get(sid); if (!a) m.set(sid, (a = [])); a.push([jid, t, d]); }); });
   _ikl = { src, m }; return m; }
 let _inm = { src: null, m: null };
 function nilaiMapelLain(mapel, kelas) { const src = S.data.nilaiMapel; if (_inm.src !== src || !_inm.m) { const m = new Map();
@@ -789,11 +852,14 @@ export function nilaiMapelLama(sid, mapel, kelasKini) { const o = {};
     const a = d.aspek && d.aspek[sid]; if (a) Object.entries(a).forEach(([i, x]) => { if (x === "" || x == null) return; o.aspek = o.aspek || {}; if (o.aspek[i] == null) o.aspek[i] = x; }); });
   return o; }
 export function kehadiranHalaqah(sid, rg = rgSemester()) {
-  const s = santriById(sid), c = { H: 0, S: 0, I: 0, A: 0 }, ps = s ? pondokOfSantri(s) : undefined, hari = hariAktifDalam(rg, "halaqah", ps);
-  let sesi = 0, terisi = 0;
-  hari.forEach(t => sesiHari(t, ps).forEach(se => { sesi++; const v = statusHalaqah(s, t, se); if (v && c[v] != null) { c[v]++; terisi++; } }));
-  return { ...c, tot: terisi, sesi, kosong: sesi - terisi, hari: hari.length, pct: terisi ? pct(c.H, terisi) : null };
+  const s = santriById(sid), ps = s ? pondokOfSantri(s) : undefined, hari = hariAktifDalam(rg, "halaqah", ps), l = [];
+  hari.forEach(t => sesiHari(t, ps).forEach(se => l.push([statusHalaqah(s, t, se), t])));
+  const k = hitungAbsen(l); return { ...k, sesi: l.length, kosong: l.length - k.tot, hari: hari.length };
 }
+// kehadiran halaqah satu hari untuk sekelompok santri (kartu "hari ini" pimpinan): bobot, surat izin, dan libur yang sama dengan rekap
+export const hadirHari = (tgl, cocok = () => true) => hitungAbsen(santriList().filter(cocok).flatMap(s => sesiAktif(tgl, pondokOfSantri(s)).map(se => [statusHalaqah(s, tgl, se), tgl])));
+// santri halaqah yang masih ditagih setoran hari ini: halaqahnya tidak libur, bukan hari khusus manzil, dan santrinya tidak sedang pulang
+export const belumZiyadah = h => (!h || khususManzil() || !adaHalaqah(today(), pondokHalaqah(h) || undefined) ? [] : santriHalaqah(h.id).filter(s => !kunci(s).sudah && !suratKini(s.id)));
 // kinerja input guru tahfidz: sesi halaqah yang diabsen / sesi aktif
 export function kinerjaHalaqah(hid, rg) {
   const ph = pondokHalaqah(halaqahById(hid)) || undefined;
@@ -850,14 +916,13 @@ function susunJadwalHari(tgl) { if (liburPada(tgl).some(l => ["pondok", "nasiona
   return r.filter(j => { const c = cek[pondokKelas(j.kelas)]; return !lj.has(j.jam) && !(c && (c.off || c.jam.has(j.jam))); }); }
 export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   const s = santriById(sid); if (!s) return { pct: null, tot: 0, sesi: 0 };
-  const c = { H: 0, S: 0, I: 0, A: 0 }; let sesi = 0, terisi = 0;
-  hariAktifDalam(rg, "kbm").forEach(t => jadwalHari(t).filter(j => j.kelas === s.kelas && (!mapel || j.mapel === mapel)).forEach(j => {
-    sesi++; const d = get("absenKelas", absenKelasKey(j.id, t)), v = d && d.status && d.status[sid]; if (v && c[v] != null) { c[v]++; terisi++; } }));
+  const l = [];
+  hariAktifDalam(rg, "kbm").forEach(t => jadwalHari(t).filter(j => j.kelas === s.kelas && (!mapel || j.mapel === mapel)).forEach(j => l.push([statusKelas(sid, j, t), t])));
   // v6.27: pertemuan di kelas lama (sebelum santri dipindah kelas) ikut dihitung
   const lama = (indeksKelas().get(sid) || []); if (lama.length) { const r = rentangHitung(rg), jd = new Map(jadwalAll().map(j => [j.id, j]));
-    lama.forEach(([jid, t, v]) => { const j = jd.get(jid); if (!j || j.kelas === s.kelas || (mapel && j.mapel !== mapel) || r.kosong || t < r.dari || t > r.sampai || !hariAktif(t, "kbm")) return; sesi++; if (c[v] != null) { c[v]++; terisi++; } }); }
+    lama.forEach(([jid, t, d]) => { const j = jd.get(jid); if (!j || j.kelas === s.kelas || (mapel && j.mapel !== mapel) || r.kosong || t < r.dari || t > r.sampai || !hariAktif(t, "kbm")) return; const i = suratPada(sid, t, (jamById(j.jam) || {}).mulai); l.push([i ? statusSurat(i) : statusAbsen(d, sid), t]); }); }
   // hanya pertemuan yang absennya terisi yang dihitung (absen kosong ≠ alpa)
-  return { ...c, tot: terisi, sesi, kosong: sesi - terisi, pct: terisi ? pct(c.H, terisi) : null };
+  const k = hitungAbsen(l); return { ...k, sesi: l.length, kosong: l.length - k.tot };
 }
 // v19.8 kelengkapan absen untuk staf. Rumus kehadiran TETAP = hadir ÷ sesi yang sudah diabsen; di sampingnya ditulis
 // berapa sesi yang sudah diabsen dari seluruh sesi, dan "data belum lengkap" bila kurang dari 80%. Tidak untuk tampilan wali.
@@ -887,8 +952,9 @@ export function rumusNilai({ pj, uts, uas, aspek = [], hadir }) {
   // v6.37 (keputusan pengguna): komponen PAS yang tidak diisi guru = 0 (tidak mengerjakan = 0). PAS kosong hanya bila ketiganya belum diisi sama sekali.
   const pas = [pj, uts, uas].some(adaNilai) ? Math.round([pj, uts, uas].map(v => (adaNilai(v) ? Number(v) : 0)).reduce((a, v, i) => a + v * [BOBOT_PAS.projek, BOBOT_PAS.uts, BOBOT_PAS.uas][i], 0)) : null;
   const as = aspek.filter(adaNilai).map(Number), rataAspek = as.length ? Math.round(as.reduce((a, b) => a + b, 0) / as.length) : null;
-  const h = hadir == null ? 100 : hadir;
-  const akhir = pas != null && rataAspek != null ? Math.round(pas * BOBOT_AKHIR.pas + rataAspek * BOBOT_AKHIR.aspek + h * BOBOT_AKHIR.hadir) : null;
+  // v25.3 kelas yang belum pernah diabsen: bagian kehadiran tidak dihitung (50% dan 35% dibagi 85%), tidak lagi dianggap hadir 100. Semester lama tetap.
+  const tanpa = hadir == null && hitunganBaru(rgSemester()), h = tanpa ? 0 : hadir == null ? 100 : hadir;
+  const akhir = pas != null && rataAspek != null ? Math.round((pas * BOBOT_AKHIR.pas + rataAspek * BOBOT_AKHIR.aspek + h * BOBOT_AKHIR.hadir) / (tanpa ? 1 - BOBOT_AKHIR.hadir : 1)) : null;
   return { pas, rataAspek, akhir };
 }
 // nilai tersimpan santri di satu mapel (kelas sekarang, kosong → kelas lama), tanpa hitungan — hanya membaca
@@ -933,7 +999,7 @@ export function mutAuto(s, tgl) {
   const res = {};
   Object.entries(DATA.auto).forEach(([idx, [src, key]]) => {
     if (src === "motd") { if (!MOTD_AKTIF) return; const d = get("motd", motdKey(s.asrama, tgl, key)); res[idx] = d ? (d.status[s.id] === "H" || d.status[s.id] === "M") : null; }
-    else { const v = statusHalaqah(s, tgl, key); res[idx] = v ? v === "H" : (get("absenHalaqah", halaqahKey(s.halaqah, tgl, key)) ? false : null); }
+    else { const v = statusHalaqah(s, tgl, key); res[idx] = v ? v === "H" || v === "T" : (get("absenHalaqah", halaqahKey(s.halaqah, tgl, key)) ? false : null); }
   });
   return res;
 }
@@ -963,6 +1029,7 @@ export const izinPadaTgl = (sid, tgl) => (indeksIzin().get(sid) || []).some(([a,
 // alasan sah sebuah hari kosong tidak dihitung untuk santri (null = tetap dihitung)
 export function alasanTidakDinilai(sid, tgl) {
   const s = santriById(sid); const b = s && mutTidakDinilai(s.asrama, tgl); if (b) return b.alasan;
+  const i = tgl >= ABSEN_MULAI && suratPenuh(s, tgl); if (i) return ketSurat(i);
   return izinPadaTgl(sid, tgl) ? "Santri sedang izin" : sakitAktif(sid, tgl) ? "Santri sakit" : null;
 }
 export function hariMutSantri(sid, rg) {
@@ -975,29 +1042,61 @@ export const bisaRapel = (tgl, p) => tglRapel(today(), p).includes(tgl);
 // Butir ibadah yang berlaku pada tanggal itu. "Puasa sunnah" hanya muncul hari Senin (Puasa sunnah Senin)
 // dan Kamis (Puasa sunnah Kamis); hari lain tidak dinilai. Indeks butir tetap sama dengan DATA.ibadah.
 export const IB_PUASA = DATA.ibadah.findIndex(t => /^puasa sunnah/i.test(t));
-export function ibadahHari(tgl, p) {
-  const wd = hariDari(tgl), lb = ibadahLibur(tgl, p);
-  return DATA.ibadah.map((t, i) => [t, i]).filter(([, i]) => (i !== IB_PUASA || wd === 1 || wd === 4) && !lb.has(i))
+// v25.3 "Halaqah Malam" (indeks 20) ditambahkan 31 Des 2026. Indeks tersimpan di catatan, jadi butir baru selalu di ujung DATA.ibadah;
+// di layar ia tampil sesudah Ba'diyah Isya (URUT_IB). Berlaku sejak MALAM_MULAI, dan hanya pada catatan yang formulirnya sudah memuat butir
+// ini (`butir` = jumlah butir ibadah di formulir pengisi): catatan lama atau dari aplikasi yang belum diperbarui tidak turun nilainya.
+export const IB_MALAM = DATA.ibadah.indexOf("Halaqah Malam"), MALAM_MULAI = "2026-12-31";
+const URUT_IB = (() => { const u = DATA.ibadah.map((_, i) => i).filter(i => i !== IB_MALAM); u.splice(DATA.ibadah.indexOf("Sholat Ba'diyah Isya") + 1, 0, IB_MALAM); return u; })();
+const malamBerlaku = (tgl, d) => tgl >= MALAM_MULAI && (!d || Number(d.butir) > IB_MALAM || (d.ibadah || []).includes(IB_MALAM));
+// d = catatan mutaba'ah hari itu (kosong = formulir yang belum diisi)
+export function ibadahHari(tgl, p, d) {
+  const wd = hariDari(tgl);
+  return URUT_IB.filter(i => ibadahBerlaku(tgl, i, p, d)).map(i => [DATA.ibadah[i], i])
     .map(([t, i]) => [i === IB_PUASA ? (wd === 1 ? "Puasa sunnah Senin" : "Puasa sunnah Kamis") : t, i]);
 }
 // v5.87: butir mutaba'ah yang terikat sesi halaqah ikut libur — bila sesinya libur (Kalender, per pondok), butir tidak tampil
 // dan tidak masuk pembagi (sama seperti puasa sunnah di luar Senin/Kamis). Satu aturan untuk form, rekap, rapor, evaluasi, AI.
 const IB_HQ = [["Shubuh", /^halaqah ba'?da shubuh/i], ["Dhuha", /^halaqah dhuha/i], ["Malam", /^halaqah (malam|ba'?da maghrib|ba'?da isya)/i]].map(([se, re]) => [se, DATA.ibadah.findIndex(t => re.test(t))]).filter(([, i]) => i >= 0);
 export function ibadahLibur(tgl, p) { const ss = sesiAktif(tgl, p); return new Set(IB_HQ.filter(([se]) => !ss.includes(se)).map(([, i]) => i)); }
-export const ibadahBerlaku = (tgl, i, p) => (i !== IB_PUASA || [1, 4].includes(hariDari(tgl))) && !ibadahLibur(tgl, p).has(i);
-export function mutPersen(sid, rg = rgSemester()) {
-  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
-  let ib = 0, ad = 0, isi = 0, menyusul = 0;
-  let nIb = 0;
-  const ps = (() => { const sn = santriById(sid); return sn ? pondokOfSantri(sn) : undefined; })();
-  hari.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; nIb += ibadahHari(t, ps).length; ib += (d.ibadah || []).filter(i => ibadahBerlaku(t, i, ps)).length; ad += (d.adab || []).length; } });
-  let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, isi * DATA.adab.length) : null;
-  // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
-  // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6)
-  const rasioIsi = hari.length ? isi / hari.length : 1;
-  if (ibadah != null && rasioIsi < 0.8) { const f = Math.max(0.6, rasioIsi / 0.8); ibadah = Math.round(ibadah * f); adab = Math.round(adab * f); }
-  return { ibadah, adab, hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
+export const ibadahBerlaku = (tgl, i, p, d) => (i !== IB_PUASA || [1, 4].includes(hariDari(tgl))) && (i !== IB_MALAM || malamBerlaku(tgl, d)) && !ibadahLibur(tgl, p).has(i);
+// v25.3 nilai tiap butir ibadah satu catatan: [[nama, indeks, nilai 0..1, status absen halaqah atau null]]. Butir halaqah sejak ABSEN_MULAI dibaca langsung dari absen halaqah (absen yang
+// menyusul atau dikoreksi ikut terbaca): nilainya BOBOT_ABSEN; yang berbobot null dan sesi yang lupa diabsen (dan tidak dicentang) tidak masuk daftar.
+// Butir yang jamnya tercakup surat izin: butir halaqah mengikuti absen (izin berbobot, sakit tidak dihitung), butir lain tidak dihitung karena musyrif tidak
+// melihatnya. d kosong = hari pulang yang tidak diisi musyrif: hanya butir halaqah yang masuk.
+const IB_JAM = { 0: "03.30", 1: "04.30", 2: "04.45", 4: "07.00", 5: "08.00", 7: "12.00", 8: "12.10", 9: "12.20", 10: "15.30", 11: "18.15", 12: "18.30", 13: "19.30", 14: "19.45", 15: "20.00", 16: "05.30", 17: "17.00", 18: "20.00", 19: "12.00" }; // perkiraan jam, hanya untuk hari berangkat dan hari kembali
+export const suratButir = (s, tgl, i) => { const h = IB_HQ.find(x => x[1] === i); return s ? suratPada(s.id, tgl, h ? jamSesi(h[0]) : IB_JAM[i]) : null; };
+export const suratPenuh = (s, tgl) => { if (!s || tgl < ABSEN_MULAI) return null; const a = suratPada(s.id, tgl, "03.30"); return a && suratPada(s.id, tgl, "20.30") ? a : null; };
+export function nilaiIbadah(s, tgl, d) {
+  const ada = new Set((d && d.ibadah) || []), o = [];
+  ibadahHari(tgl, s ? pondokOfSantri(s) : undefined, d).forEach(([n, i]) => {
+    const hq = tgl >= ABSEN_MULAI && IB_HQ.find(x => x[1] === i), sr = suratButir(s, tgl, i); if ((sr || !d) && (!hq || !sr)) return; const v = hq ? statusHalaqah(s, tgl, hq[0]) : null, b = v ? bobotAbsen(v, tgl) : ada.has(i) && !sr ? 1 : hq ? null : 0;
+    if (b != null) o.push([n, i, b, v]); });
+  return o;
 }
+export const terlaksana = x => x[2] > 0 && x[3] !== "I" && x[3] !== "S"; // x = satu baris nilaiIbadah: benar-benar dikerjakan (izin punya bobot, tetapi tidak hadir)
+// status absen halaqah per butir untuk formulir Mutaba'ah: { <indeks>: "H" | "T" | "I" | "S" | "A" | null }
+export const ibadahAbsen = (s, tgl) => (tgl < ABSEN_MULAI ? {} : Object.fromEntries(IB_HQ.map(([se, i]) => [i, statusHalaqah(s, tgl, se)])));
+// butir untuk rapor: [nama, nilai] menurut urutan tampil; Halaqah Malam baru muncul bila sudah ada catatannya di periode itu
+export const butirRapor = nilai => URUT_IB.filter(i => i !== IB_MALAM || nilai[i] != null).map(i => [DATA.ibadah[i], nilai[i]]);
+// v25.3 (pengguna 31 Des 2026: halaqah "nanti hanya sekali"): sejak ABSEN_MULAI persen Ibadah tidak memuat butir halaqah, karena halaqah sudah dinilai di Kehadiran
+// halaqah. Butirnya tetap tampil dan punya nilai sendiri (mutPerButir).
+const luarHalaqah = t => x => t < ABSEN_MULAI || !IB_HQ.some(h => h[1] === x[1]);
+export function mutPersen(sid, rg = rgSemester()) {
+  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, potong: 1, nIbadah: [0, 0], nAdab: [0, 0], hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
+  let ib = 0, ad = 0, isi = 0, menyusul = 0, nIb = 0, nAd = 0;
+  const sn = santriById(sid), tambah = (t, l) => l.filter(luarHalaqah(t)).forEach(x => { nIb++; ib += x[2]; });
+  semua.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; tambah(t, nilaiIbadah(sn, t, d)); if (!suratPenuh(sn, t)) { ad += (d.adab || []).length; nAd += DATA.adab.length; } }
+    else if (suratPenuh(sn, t)) tambah(t, nilaiIbadah(sn, t, null)); }); // hari pulang: halaqah ikut absen, ibadah lain dan adab tidak dihitung
+  let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, nAd) : null;
+  // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
+  // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6). Sejak ABSEN_MULAI (pengguna 31 Des 2026) tidak dipotong lagi: cukup tanda "data belum lengkap" (mutKurang).
+  const rasioIsi = hari.length ? isi / hari.length : 1;
+  const f = rasioIsi < 0.8 && !hitunganBaru(rg) ? Math.max(0.6, rasioIsi / 0.8) : 1; if (f < 1) { const k = v => (v == null ? null : Math.round(v * f)); ibadah = k(ibadah); adab = k(adab); }
+  return { ibadah, adab, potong: f, nIbadah: [ib, nIb], nAdab: [ad, nAd], hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
+}
+// musyrif mengisi kurang dari 80% hari yang seharusnya: " · data belum lengkap" di samping nilai (nilainya sendiri tidak dikurangi)
+export const mutKurang = m => (m && m.hari && m.isi / m.hari < BATAS_LENGKAP ? " · data belum lengkap" : "");
+export const DATA_ADAB = DATA.adab;
 export function predikatMut(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada data", c: "muted" };
   if (v >= 90) return { h: "A", t: "Istimewa", c: "green" };
@@ -1007,12 +1106,11 @@ export function predikatMut(v) {
 }
 export function mutPerButir(sid, rg = rgSemester()) {
   // nilai dihitung dari hari yang mutaba'ahnya terisi saja (hari kosong tidak menurunkan nilai)
-  const hari = hariMutSantri(sid, rg).dinilai, docs = hari.map(t => [t, get("mutabaah", mutKey(sid, t))]).filter(([, d]) => d), n = docs.length;
+  const { semua, dinilai: hari } = hariMutSantri(sid, rg), docs = hari.map(t => [t, get("mutabaah", mutKey(sid, t))]).filter(([, d]) => d);
   // tiap butir dibagi jumlah hari butir itu berlaku (puasa sunnah: hanya Senin & Kamis)
-  const sn = santriById(sid), ps = sn ? pondokOfSantri(sn) : undefined;
-  const f = (key, len) => Array.from({ length: len }, (_, i) => { const ds = key === "ibadah" ? docs.filter(([t]) => ibadahBerlaku(t, i, ps)) : docs;
-    return ds.length ? Math.round((ds.filter(([, d]) => (d[key] || []).includes(i)).length / ds.length) * 100) : null; });
-  return { hari: hari.length, isi: docs.length, ibadah: f("ibadah", DATA.ibadah.length), adab: f("adab", DATA.adab.length) };
+  const sn = santriById(sid), jl = DATA.ibadah.map(() => [0, 0]); [...docs, ...(docs.length ? semua.filter(t => !get("mutabaah", mutKey(sid, t)) && suratPenuh(sn, t)).map(t => [t, null]) : [])].forEach(([t, d]) => nilaiIbadah(sn, t, d).forEach(([, i, b]) => { jl[i][0] += b; jl[i][1]++; }));
+  const da = docs.filter(([t]) => !suratPenuh(sn, t)), n = da.length, adab = DATA.adab.map((_, i) => (n ? Math.round((da.filter(([, d]) => (d.adab || []).includes(i)).length / n) * 100) : null));
+  return { hari: hari.length, isi: docs.length, ibadah: jl.map(([a, b]) => (b ? Math.round((a / b) * 100) : null)), adab };
 }
 // MOTD: waktu yang diabsen / (hari aktif × 8 waktu)
 export function kinerjaMotd(aid, rg) {
@@ -1145,7 +1243,7 @@ try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqUji = { S, hafa
 // ---------------- v8.97 alpa berturut-turut, murojaah juz lama ----------------
 // Hari alpa = semua sesi yang diabsen hari itu (halaqah & kelas) tidak ada yang hadir dan ada yang alpa. Hari tanpa absen dilewati; hadir, sakit, atau izin memutus hitungan.
 export function alpaBeruntun(s, batasHari = 21) {
-  const kelas = new Map(); (indeksKelas().get(s.id) || []).forEach(([, t, v]) => { let a = kelas.get(t); if (!a) kelas.set(t, (a = [])); a.push(v); });
+  const kelas = new Map(); (indeksKelas().get(s.id) || []).forEach(([jid, t, d]) => { let a = kelas.get(t); if (!a) kelas.set(t, (a = [])); const i = suratPada(s.id, t, jamJadwal(jid, t)); a.push(i ? statusSurat(i) : statusAbsen(d, s.id)); });
   let n = 0, dari = null; const mulai = setelan().mulaiPakai, ps = pondokOfSantri(s);
   for (let i = 0, t = today(); i < batasHari && t >= mulai; i++, t = addDays(t, -1)) {
     const v = [...sesiHari(t, ps).map(se => statusHalaqah(s, t, se)), ...(kelas.get(t) || [])].filter(Boolean);
