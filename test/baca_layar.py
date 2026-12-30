@@ -38,9 +38,9 @@ async def suara(b):
     r = await pg.evaluate("(clearInterval(_t),_r)"); i = [x for x, (a, _) in enumerate(r) if a]; cek(bool(i), "kalimat tidak dibacakan")
     if i: tengah = r[i[0] + 9:i[-1] + 1]; cek(max(v for _, v in tengah) < 0.03, f"musik menyala di sela kalimat {max(v for _, v in tengah):.3f}"); cek(await pg.evaluate("__kuisSuara.kerasMusik()") > 0.05, "musik tidak kembali")
     cek(await pg.evaluate("__kuisSuara.isi()") < 90, "terlalu banyak rekaman di memori"); await c.close(); print("selesai suara")
-async def bekal(b):
-    c, pg = await masuk(b, 390, 844); await pg.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>1)")
-    await pg.evaluate("(async()=>{for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,200));await __bekal.mulai(5)})()"); s = await pg.evaluate("__bekal.periksa()")
+async def bekal(b):  # unduhan otomatis (mulai 10 detik sesudah dibuka) dimatikan dulu: di mesin lambat ia sudah berjalan, lalu mulai(5) langsung kembali
+    c, pg = await masuk(b, 390, 844, awal="localStorage.setItem('mq:bekal','0');"); await pg.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>1)")
+    await pg.evaluate("(async()=>{localStorage.removeItem('mq:bekal');for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,200));await __bekal.mulai(5)})()"); s = await pg.evaluate("__bekal.periksa()")
     print("bekal", s); cek(s["total"] > 130 and s["selesai"] == s["total"], f"bekal belum lengkap {s}"); cek(not await pg.evaluate("__bekal.daftar().some(u=>/mp3|suara/.test(u))"), "murottal ikut terunduh")
     await c.set_offline(True); await pg.evaluate("__nav.go('maktabahBaca',{k:'r-jaziri',n:9})"); await pg.wait_for_timeout(5000); cek(await pg.locator(".mk-ar").count() > 0, "kitab besar tidak terbuka tanpa internet"); await c.close()
 async def aman(x):

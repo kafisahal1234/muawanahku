@@ -691,7 +691,7 @@ label.foto-btn{cursor:pointer}.foto-edit label.fe-btn{cursor:pointer}.foto-edit 
 html.pad-on,html.pad-on body{overscroll-behavior:none}
 .pad-lb{position:fixed;inset:0;z-index:500;background:#EEF3F0;touch-action:none;animation:lbIn .18s}
 .pad-box{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.pad-box.putar{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);padding:0 max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom))}
+.pad-box.putar{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);padding:0 max(10px,env(safe-area-inset-bottom)) 0 max(10px,env(safe-area-inset-top))}
 .pad-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;min-height:56px}.pad-top b{font-size:16px;color:#1D2E25}
 .pad-tx{min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;color:#3E5247;font-size:15px}
 .pad-ok{min-height:44px;padding:0 18px;border-radius:22px;font-weight:700;color:#fff;background:var(--g);font-size:15px}.pad-ok:disabled{opacity:.4}

@@ -9,12 +9,11 @@ import * as L from "./logic.js";
 import { SURAH } from "./quran_meta.js";
 import { paket, muatPaket } from "./paket.js";
 import { pasangHuruf } from "./quran.js";
-import { daftarArtikel, Sampul, SUMBER } from "./artikel.js";
-import { daftarVideo, namaSumber as sumberVideo, GambarYT } from "./video.js";
 
 // ---------- pilihan harian (deterministik: sama di semua HP) ----------
 export const hariKe = (t = L.today()) => { const [y, m, d] = t.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
 import { rng, acak } from "./acak.js";
+import { letakRak } from "./geser_isi.js";
 export { rng, acak };
 // tiap putaran (n hari) urutannya diacak ulang → tidak berulang sebelum semua tampil
 const pilih = (n, garam) => { const h = hariKe(), c = Math.floor(h / n); return acak([...Array(n).keys()], c * 7919 + garam)[h % n]; };
@@ -33,18 +32,6 @@ export const doaHariIni = H => H.doa[pilih(H.doa.length, 29)];
 // v9.96 kartu: bacaan dari seluruh menu Dzikir & Doa, dan kalam (kalimat mutiara) dari kitab
 export const bacaanHariIni = H => H.bacaan[pilih(H.bacaan.length, 29)];
 export const kalamHariIni = H => H.kalam[pilih(H.kalam.length, 47)];
-// artikel pilihan: dari 40 terbaru, yang "nilai harinya" tertinggi → berganti tiap hari, tetap sepanjang hari
-export function artikelHariIni() {
-  const l = daftarArtikel().slice(0, 40); if (!l.length) return null; const h = hariKe();
-  return l.reduce((b, a) => (hashStr(a.i + ":" + h) > hashStr(b.i + ":" + h) ? a : b), l[0]);
-}
-
-// v8.8 video pilihan hari ini: dari 40 terbaru Video Islami, cara pilih sama dengan artikel
-export function videoHariIni() {
-  const l = daftarVideo().slice(0, 40); if (!l.length) return null; const h = hariKe();
-  return l.reduce((b, v) => (hashStr(v.i + ":v" + h) > hashStr(b.i + ":v" + h) ? v : b), l[0]);
-}
-
 async function bagikanTeks(judul, teks) {
   try { if (navigator.share) { await navigator.share({ title: judul, text: teks }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(teks); toast("Teks disalin"); } catch (e) { toast("Belum bisa dibagikan dari HP ini.", "err"); }
@@ -80,25 +67,12 @@ function IsiKalam({ x }) {
     <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1, pas: { ar, tr: arti } })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
       <button type="button" class="hi-b" aria-label="Bagikan kalam" onClick=${() => bagikanTeks(`Kalam dari ${kitab}`, teks)}><${Icon} n="share" s=${17} /></button></div></div>`;
 }
-function IsiArtikel({ a }) {
-  if (!a) return html`<div class="hi-isi"><p class="hi-kosong">Artikel pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
-  return html`<div class="hi-isi"><button type="button" class="hi-art" onClick=${() => nav.go("artikelBaca", { i: a.i })}>
-    <${Sampul} a=${a} bentuk="lebar" label=${false} />
-    <span class="hi-art-t"><small>${(SUMBER[a.s] || [a.s || ""])[0]}</small><b>${a.j}</b><span class="hi-art-l">Baca artikel<${Icon} n="right" s=${15} /></span></span></button></div>`;
-}
-
-function IsiVideo({ v }) {
-  if (!v) return html`<div class="hi-isi"><p class="hi-kosong">Video pilihan belum bisa dimuat. Periksa internet lalu buka lagi.</p></div>`;
-  return html`<div class="hi-isi"><button type="button" class="hi-art hi-vd" onClick=${() => nav.go("videoTonton", { i: v.i })}>
-    <span class="vd-img hi-vd-img"><${GambarYT} i=${v.i} besar /><i class="vd-play hi-vd-play"><${Icon} n="play" s=${22} w=${2.6} /></i></span>
-    <span class="hi-art-t"><small>${sumberVideo(v)}</small><b>${v.j}</b><span class="hi-art-l">Tonton video<${Icon} n="right" s=${15} /></span></span></button></div>`;
-}
-
-// geser (Beranda HP, 27 Des 2026): ayat, doa, dan kalam masing-masing selebar penuh, bisa digeser; tab dan geseran saling mengikuti.
+// v24.8: ayat, doa, dan kalam masing-masing selebar penuh dan bisa digeser, juga di Beranda tamu. Letaknya transform (geser_isi.js), bukan gulir browser:
+// dulu tinggi rak berubah saat gulirnya belum selesai, sehingga di iPhone kartu tengah kadang berhenti sedikit ke kiri.
 // Tinggi rak = tinggi isi yang sedang tampil (permintaan pengguna: "tampilannya full, nggak panjang terus bawahnya kosong").
 const tenang = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pasTinggi(r, i, gerak, halus) {
-  const el = r && r.children[i]; if (!el) return;
+  const el = r && r.firstElementChild.children[i]; if (!el) return;
   if (gerak.current) gerak.current();
   const h = el.offsetHeight, d = h - r.offsetHeight, adik = [];
   const beres = () => { gerak.current = null; r.style.height = h + "px"; an.forEach(x => x.cancel()); }; let an = [];
@@ -114,23 +88,17 @@ function pasTinggi(r, i, gerak, halus) {
 }
 export function KartuHariIni({ geser } = {}) {
   useApp(); pasangHuruf();
-  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), a = artikelHariIni(), rak = useRef(null), diam = useRef(0), gerak = useRef(null), kini = useRef(0), siap = !!(geser && H);
-  kini.current = TAB.findIndex(x => x[0] === tab);
-  useLayoutEffect(() => { if (siap) pasTinggi(rak.current, kini.current, gerak, !!rak.current.style.height); }, [siap, tab]);
+  const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), rak = useRef(null), gerak = useRef(null), kini = useRef(0), siap = !!H, i = TAB.findIndex(x => x[0] === tab);
+  kini.current = i;
+  useLayoutEffect(() => { if (!siap) return; [...rak.current.firstElementChild.children].forEach((x, j) => { x.inert = j !== i; }); pasTinggi(rak.current, i, gerak, !!rak.current.style.height); }, [siap, tab]);
   // huruf Arab selesai dimuat, ukuran teks HP, atau layar diputar: tinggi disesuaikan lagi
   useEffect(() => { const r = rak.current; if (!siap || !r || !window.ResizeObserver) return;
-    const o = new ResizeObserver(() => { if (!gerak.current) pasTinggi(r, kini.current, gerak, false); }); [...r.children].forEach(x => o.observe(x));
-    return () => { o.disconnect(); clearTimeout(diam.current); if (gerak.current) gerak.current(); }; }, [siap]);
-  const ke = (k, i) => { setTab(k); const r = rak.current; if (!r) return; clearTimeout(diam.current); diam.current = setTimeout(() => { diam.current = 0; }, 700);
-    r.scrollTo({ left: i * r.clientWidth, behavior: tenang() ? "auto" : "smooth" }); };
-  const digeser = () => { const r = rak.current; if (!r || diam.current) return;
-    const i = Math.max(0, Math.min(2, Math.round(r.scrollLeft / r.clientWidth))); if (TAB[i][0] !== tab) setTab(TAB[i][0]); };
+    const o = new ResizeObserver(() => { if (!gerak.current) pasTinggi(r, kini.current, gerak, false); }); [...r.firstElementChild.children].forEach(x => o.observe(x));
+    return () => { o.disconnect(); if (gerak.current) gerak.current(); }; }, [siap]);
   return html`<section class=${"hi" + (geser ? " hi-geser" : "")} aria-label="Hari ini">
     <div class="hi-h"><h3>Hari ini</h3><span>${tglPendek()}</span></div>
-    <div class="hi-tab" role="tablist">${TAB.map(([k, t], i) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => ke(k, i)}>${t}</button>`)}</div>
-    ${geser && H ? html`<div class="hi-rak" ref=${rak} onScroll=${digeser}><${IsiAyat} x=${ayatHariIni(H)} /><${IsiDoa} x=${bacaanHariIni(H)} /><${IsiKalam} x=${kalamHariIni(H)} /></div>`
-      : tab === "artikel" ? html`<${IsiArtikel} a=${a} />` : tab === "video" ? html`<${IsiVideo} v=${videoHariIni()} />`
-      : !H ? (err ? html`<div class="hi-isi"><p class="hi-kosong">${err}</p></div>` : html`<div class="hi-isi"><${Kerangka} n=${3} /></div>`)
-      : tab === "ayat" ? html`<${IsiAyat} x=${ayatHariIni(H)} />` : tab === "kalam" ? html`<${IsiKalam} x=${kalamHariIni(H)} />` : html`<${IsiDoa} x=${bacaanHariIni(H)} />`}
+    <div class="hi-tab" role="tablist">${TAB.map(([k, t]) => html`<button type="button" role="tab" aria-selected=${tab === k} class=${tab === k ? "on" : ""} onClick=${() => setTab(k)}>${t}</button>`)}</div>
+    ${H ? html`<div class="hi-rak gsr-rak" ref=${rak}><div class="gsr-jalur" style=${letakRak(i)}><${IsiAyat} x=${ayatHariIni(H)} /><${IsiDoa} x=${bacaanHariIni(H)} /><${IsiKalam} x=${kalamHariIni(H)} /></div></div>`
+      : html`<div class="hi-isi">${err ? html`<p class="hi-kosong">${err}</p>` : html`<${Kerangka} n=${3} />`}</div>`}
   </section>`;
 }

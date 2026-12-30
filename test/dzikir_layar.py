@@ -79,7 +79,7 @@ async def main():
         await pg.wait_for_timeout(1200)
         for t in ["Ayat", "Doa", "Kalam"]:
             await pg.locator(f'.hi-tab button:text-is("{t}")').click(); await pg.wait_for_timeout(700); await pg.locator(".hi").screenshot(path=f"{OUT}/dz19_{t}.png")
-        await pg.locator(".hi-b.utama").click(); await pg.wait_for_timeout(3000); await foto("dz20_kitab_kalam")
+        await pg.locator(".hi-isi:not([inert]) .hi-b.utama").click(); await pg.wait_for_timeout(3000); await foto("dz20_kitab_kalam")
         print("lebar:", await pg.evaluate("document.documentElement.scrollWidth"))
         print("galat:", errs); await br.close()
 asyncio.run(main())

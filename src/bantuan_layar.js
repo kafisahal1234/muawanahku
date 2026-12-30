@@ -123,7 +123,7 @@ export const BANTUAN_LAYAR = {
   ringkasBulan: ["Ringkasan bulanan", ["Hafalan, kehadiran, ibadah, dan izin ananda selama satu bulan.", "Unduh laporan bulanan sebagai PDF, atau kirim ringkasannya ke WhatsApp."]],
   kirimRingkas: ["Kirim ringkasan ke wali", ["Ketuk Kirim untuk membuka WhatsApp wali dengan pesan yang sudah ditulis.", "PDF laporan bulanan bisa diunduh untuk tiap santri."]],
   waliRekap: ["Rekap ananda", ["Kalimat paling atas adalah kesimpulannya.", "Ingin penjelasan lebih lanjut? Gunakan Tanya ustadz."]],
-  dokumen: ["Info Pondok", ["Aturan dan informasi pondok, langsung dibaca tanpa mengunduh.", "Isi dokumen juga bisa dicari."]],
+  dokumen: ["Info Pondok", ["Aturan dan informasi pondok berupa ebook, langsung dibaca. Ketuk Daftar isi untuk melompat ke bab atau pasal.", "Isi dokumen juga bisa dicari.", "Pengelola: Tambah dokumen, pilih berkas PDF atau Word (misalnya AD/ART), lalu Simpan. Berkasnya otomatis menjadi ebook."]],
   artikel: ["Artikel Islami", ["Pilih kategori di atas atau cari judul.", "Artikel dibuka di situs aslinya. Simpan untuk dibaca nanti."]],
   video: ["Video Islami", ["Pilih kategori atau cari judul dan nama ustadz.", "Video yang belum selesai ditonton muncul di Lanjutkan menonton."]],
   daftarTamu: ["Daftar tamu", ["Pengunjung tanpa akun yang sudah menulis nama sebelum membuka Kuis. Yang hanya melihat Beranda tidak tercatat.", "Satu perangkat dihitung satu tamu. Email tampil bila tamu masuk dengan Google.", "Banyak tamu masih anak-anak, jadi jangan bagikan daftarnya ke luar pondok."]],

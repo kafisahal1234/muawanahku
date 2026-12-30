@@ -88,7 +88,7 @@ function TabPengguna() {
       ${n > 1 && grafik.length > 1 ? html`<${Batang} data=${grafik} satuan="pengguna" />` : null}
       ${n > 1 && mulai < MULAI ? html`<p class="ap-kc">Pemakaian mulai dicatat ${L.fmtTgl(MULAI, false)}. Hari sebelumnya tidak ada catatannya.</p>` : null}</section>
     ${h.menu.length ? html`<section class="ap-k"><h2>Menu yang paling banyak dibuka</h2><p class="ap-kc">${n === 90 ? "Dari bulan-bulan pada jangka waktu ini" : "Dihitung per bulan"}, gabungan semua pengguna.</p><ul class="ap-mn">${h.menu.map(([m, p]) => html`<li key=${m}><span>${m}</span><small>${angka(p)} orang</small><i><em style=${`transform:scaleX(${p / h.menu[0][1]})`}></em></i></li>`)}</ul></section>` : null}
-    ${jenis === "tamu" ? null : html`<${Seg} small items=${[["ya", `Aktif (${tampil.length})`], ["belum", `Belum aktif (${belum.length})`]]} value=${tab} onChange=${ganti(setTab)} />`}
+    ${jenis === "tamu" ? null : html`<${Seg} geser="ya" small items=${[["ya", `Aktif (${tampil.length})`], ["belum", `Belum aktif (${belum.length})`]]} value=${tab} onChange=${ganti(setTab)} />`}
     ${(tab === "ya" ? tampil : belum).length > 8 ? html`<${SearchBox} value=${q} onInput=${ganti(setQ)} ph="Cari nama" />` : null}
     ${daftar.length ? html`<section class="ap-k ap-df">${daftar.slice(0, batas).map(x => html`<div key=${x.id}><span><b>${x.nama}</b><small>${x.ket}</small></span>${tab === "ya" ? html`<em>${lama(x.d)}<small>${n === 1 ? `dibuka ${x.b} kali` : `${x.hari} hari, terakhir ${x.akhir === hariIni ? "hari ini" : L.fmtShort(x.akhir)}`}</small></em>` : null}</div>`)}</section>` : html`<${Empty} icon="users" t=${t ? "Nama tidak ditemukan" : tab === "ya" ? "Belum ada yang tercatat " + kapan : "Semua akun aktif " + kapan} />`}
     ${daftar.length > batas ? html`<${Btn} kind="ghost" onClick=${() => setBatas(batas + 60)}>Tampilkan lagi</${Btn}>` : null}`}
@@ -127,6 +127,6 @@ function TabBiaya() {
 export function PantauanAplikasi({ tab: awal }) {
   useApp(); const [tab, setTab] = useState(awal || "pengguna");
   return html`<${SubHeader} title="Pantauan Aplikasi" sub="Pengguna aktif, galat, dan biaya" /><div class="wrap ap">
-    <${Seg} items=${[["pengguna", "Pengguna"], ["galat", "Galat"], ["biaya", "Biaya"]]} value=${tab} onChange=${setTab} />
+    <${Seg} geser="ya" items=${[["pengguna", "Pengguna"], ["galat", "Galat"], ["biaya", "Biaya"]]} value=${tab} onChange=${setTab} />
     ${tab === "galat" ? html`<${LaporanGalat} tanam />` : tab === "biaya" ? html`<${TabBiaya} />` : html`<${TabPengguna} />`}</div>`;
 }
