@@ -19,5 +19,5 @@ async def masuk(pg, u, p=None):
 _CARI_TILE = """lb=>{const t=[...document.querySelectorAll('.scr .tile:not(.tile-folder)')].find(x=>(x.querySelector('.tile-lb')||{}).textContent?.trim()===lb); if(t){t.click();return true} return false}"""
 async def buka_menu(pg, lb):
     if await pg.evaluate(_CARI_TILE, lb): return
-    await pg.locator(".home-menu-more").first.click(); await pg.wait_for_timeout(500)
+    await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(500)
     if not await pg.evaluate(_CARI_TILE, lb): raise Exception("menu tidak ada: " + lb)

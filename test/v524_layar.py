@@ -6,7 +6,7 @@ from _demo import masuk
 O = OUT / "v524"; O.mkdir(parents=True, exist_ok=True)
 async def tile(pg, label):
     t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
-    if not await t.count(): await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(400); t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
+    if not await t.count(): await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(400); t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
     await t.click(); await pg.wait_for_timeout(400)
 async def main():
     err, h = [], {}
@@ -15,7 +15,7 @@ async def main():
         await pg.clock.install(time="2026-12-03T10:00:00+07:00"); await pg.goto(URL_DIST); await pg.wait_for_timeout(600); await masuk(pg, "kaafi")
         h["menu_awal"] = await pg.evaluate("[...document.querySelectorAll('.tiles .tile-lb')].map(x=>x.textContent)")
         # Atur: buka, ubah, naikkan menu ke-3, lepas satu, tambah satu
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "1_semua.png"), full_page=True)
+        await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(400); await pg.screenshot(path=str(O / "1_semua.png"), full_page=True)
         await pg.locator(".menu-atur-btn").click(); await pg.wait_for_timeout(300)
         await pg.locator(".ma-row").nth(2).locator(".ma-ib").first.click()
         await pg.locator(".ma-row").nth(0).locator(".ma-ib.merah").click()

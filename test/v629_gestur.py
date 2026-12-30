@@ -49,7 +49,7 @@ async def main():
         y1 = await pg.evaluate("Math.round(document.scrollingElement.scrollTop)")
         cek(f"posisi gulir Beranda kembali seperti semula ({y0} → {y1})", abs(y1 - y0) <= 4)
         # 4. geser pendek: memantul kembali
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(700)
+        await pg.evaluate("()=>{window.__nav.go('semuaMenu')}"); await pg.wait_for_timeout(700)
         await geser(cdp, 6, 420, 60, 425, n=10, jeda=40); await pg.wait_for_timeout(700)
         cek("geser pendek: tetap di layar, lapisan dibersihkan", await di_beranda() == 0 and await pg.locator(".gk-lapis").count() == 0)
         tr = await pg.evaluate("()=>document.querySelector('.app>.scr').style.transform||''")
@@ -62,7 +62,7 @@ async def main():
         await pg.screenshot(path=str(D / "mundur_tengah.png")); await pg.wait_for_timeout(600)
         cek("ketuk kembali → Beranda", await di_beranda() == 1 and await pg.locator(".gk-lapis").count() == 0)
         # 5b. buka lalu langsung kembali (sangat cepat): tidak ada lapisan tertinggal, ketukan tidak terkunci
-        await pg.evaluate("document.querySelector('.home-menu-more').click(); setTimeout(()=>history.back(), 5)"); await pg.wait_for_timeout(900)
+        await pg.evaluate("window.__nav.go('semuaMenu'); setTimeout(()=>history.back(), 5)"); await pg.wait_for_timeout(900)
         cek("buka-kembali cepat: lapisan bersih & ketukan tidak terkunci", await pg.locator(".gk-lapis, .gk-redup").count() == 0 and not await pg.evaluate("document.documentElement.classList.contains('tr-jalan')") and await di_beranda() == 1)
         # 6. lembar (Akun → Tema): tarik sedikit memantul, tarik jauh menutup, kembali HP menutup
         await pg.locator(".bnav button:has-text('Akun')").click(); await pg.wait_for_timeout(600)
