@@ -24,6 +24,8 @@ import 'layar_saran.dart';
 import 'layar_situs.dart' show LayarLaporanKonten, LayarPantauanAplikasi;
 import 'layar_wali.dart' show LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
 import 'material.dart';
+import 'pendaftaran.dart';
+import 'push.dart';
 import 'tema.dart';
 
 abstract final class Kotak {
@@ -203,9 +205,49 @@ class _LayarKotakState extends State<LayarKotak> {
                         ),
                       ),
                 ]),
-              const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di halaman ini.'),
+              if (Pendaftaran.push)
+                const _NotifHp()
+              else
+                const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di halaman ini.'),
             ],
           );
+        },
+      );
+}
+
+/// Keadaan notifikasi di HP ini. Menyala sendiri sesudah masuk; tombolnya hanya untuk yang ingin mematikan.
+class _NotifHp extends StatelessWidget {
+  const _NotifHp();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: Push.status,
+        builder: (context, s, _) {
+          final (judul, ket) = switch (s) {
+            StatusPush.aktif => ('Notifikasi HP menyala', 'Pengingat tetap masuk walau aplikasi ditutup.'),
+            StatusPush.ditolak => ('Notifikasi HP belum diizinkan', 'Buka Pengaturan HP, pilih MuawanahQu, lalu izinkan Notifikasi.'),
+            StatusPush.mati => ('Notifikasi HP dimatikan', 'Pengingat hanya tampil di halaman ini.'),
+            _ => ('Notifikasi HP belum tersambung', 'Dicoba lagi sendiri saat aplikasi dibuka dengan internet.'),
+          };
+          return Kartu(anak: [
+            BarisMenu(
+              ikon: s == StatusPush.aktif ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+              nada: s == StatusPush.aktif ? 'green' : 'slate',
+              judul: judul,
+              ket: ket,
+              kanan: Switch(
+                key: const Key('notif-hp'),
+                value: s == StatusPush.aktif,
+                onChanged: (v) async {
+                  try {
+                    await (v ? Push.nyalakan() : Push.matikan());
+                  } catch (_) {
+                    if (context.mounted) pesan(context, 'Belum berhasil. Periksa internet, lalu coba lagi.');
+                  }
+                },
+              ),
+            ),
+          ]);
         },
       );
 }

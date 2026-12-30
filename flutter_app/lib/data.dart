@@ -16,6 +16,7 @@ import 'akun_wali.dart';
 import 'beranda.dart';
 import 'harian.dart';
 import 'hp.dart';
+import 'pendaftaran.dart';
 import 'koreksi.dart';
 import 'data_web.dart';
 import 'gaya.dart' show tglPendek, tglRingkas;
@@ -115,11 +116,11 @@ class Data {
 
   static Future<void> mulai() async {
     // Konfigurasi publik yang sama dengan FIREBASE_CONFIG di src/cloud.js (bukan rahasia).
-    // iPhone: aplikasi iOS belum didaftarkan di Firebase Console, jadi appId-nya masih pengganti.
+    // Aplikasi HP belum didaftarkan di Firebase Console, jadi appId-nya masih pengganti sampai pendaftaran.dart terisi.
     await Firebase.initializeApp(
       options: FirebaseOptions(
-        apiKey: 'AIzaSyAlbrPGcntByPXrXrT9IYZNs58R3p61bZ8',
-        appId: !kIsWeb && Platform.isIOS ? '1:520791575014:ios:0000000000000000' : '1:520791575014:web:a051c5bc28993ebb9dae27',
+        apiKey: Pendaftaran.kunci.isNotEmpty ? Pendaftaran.kunci : 'AIzaSyAlbrPGcntByPXrXrT9IYZNs58R3p61bZ8',
+        appId: Pendaftaran.appId.isNotEmpty ? Pendaftaran.appId : !kIsWeb && Platform.isIOS ? '1:520791575014:ios:0000000000000000' : '1:520791575014:web:a051c5bc28993ebb9dae27',
         messagingSenderId: '520791575014',
         projectId: _uji ? 'demo-mq' : 'muawanahku-15687',
         iosBundleId: 'com.muawanahqu.app.asli',
@@ -178,6 +179,7 @@ class Data {
   static Future<Pengguna?> _sesiServer() async {
     final s = (await _tunggu((await _refSesi()).get(const GetOptions(source: Source.server)))).data();
     if (s == null) return null;
+    _catatSandi(s['h']);
     return s['jenis'] == 'wali' ? await _muatWali('${s['kode']}') : (await _muatStaf('${s['u']}')).$2;
   }
 
@@ -188,6 +190,20 @@ class Data {
     await Luring.buka(p);
     return p;
   }
+
+  /// Sesi yang baru ditulis server (masuk dengan Google): dibaca seperti saat aplikasi dibuka.
+  static Future<Pengguna> masukSesiServer() async {
+    final p = await _sesiServer();
+    if (p == null) throw GagalMasuk('Belum berhasil masuk. Coba lagi, atau pakai kata sandi.');
+    await Hp.siap();
+    await Hp.tulis(_tundaKeluar, null);
+    await Luring.buka(p);
+    return p;
+  }
+
+  /// Potongan sidik sandi yang sedang dipakai, hanya untuk mengetahui "kata sandi sudah berganti".
+  static String tandaSandi = '';
+  static void _catatSandi(Object? h) => tandaSandi = h is String && h.length >= 12 ? h.substring(0, 12) : '';
 
   static Future<Pengguna> _masuk(String username, String sandi) async {
     try {
@@ -216,6 +232,7 @@ class Data {
     if (sandi.isEmpty) throw GagalMasuk('Isi username dan kata sandi.');
     if (u.contains('@')) throw GagalMasuk('Masuk memakai username, bukan email.');
     final sesi = <String, dynamic>{'jenis': 'staff', 'u': u, 'h': sidik('$u:$sandi')};
+    _catatSandi(sesi['h']);
     await _tulisSesi(sesi, 'Username atau kata sandi salah.');
     try {
       final (id, pengguna) = await _muatStaf(u);
@@ -250,6 +267,7 @@ class Data {
   /// Sandi atau username akun sendiri baru diganti: sesi HP ini ikut diperbarui supaya tidak terkeluar.
   static Future<void> perbaruiSesi(String u, String sidikBaru) async {
     if (Toko.i._uji) return;
+    _catatSandi(sidikBaru);
     await _tulisSesi({'jenis': 'staff', 'u': u, 'h': sidikBaru, 'sid': aktif!.id}, 'Sesi belum bisa diperbarui. Masuk lagi dengan sandi baru.');
   }
 
@@ -759,9 +777,25 @@ class Data {
     await tulis((t) => t.set(_db.collection('mk_tamu').doc(u), d));
   }
 
+  /// Dokumen kecil milik HP atau akun ini (alamat notifikasi, tautan Google): langsung ke server, tidak pernah diantrekan. null = hapus.
+  static Future<void> tulisLangsung(String kol, String id, Dok? isi) async {
+    if (Toko.i._uji) return;
+    final ref = _db.collection('mk_$kol').doc(id);
+    await tulis((t) => isi == null ? t.delete(ref) : t.set(ref, isi));
+  }
+
+  /// Menitipkan permintaan di kotak HP ini dan menunggu jawaban server: `mk_[kol]/<HP ini>/m/[id]`, jawabannya di kolom `hasil`.
+  static Future<Dok> mintaServer(String kol, String id, Dok isi) async {
+    final ref = _db.collection('mk_$kol').doc((await _refSesi()).id).collection('m').doc(id);
+    await tulis((t) => t.set(ref, isi));
+    final d = await ref.snapshots().map((x) => x.data()?['hasil']).firstWhere((h) => h is Map).timeout(const Duration(seconds: 25));
+    return (d as Map).cast<String, dynamic>();
+  }
+
   static Future<void> keluar({bool dinonaktifkan = false}) async {
     Toko.i.tutup();
     _foto.clear();
+    tandaSandi = '';
     // salinan di HP dihapus lebih dulu, supaya tetap bersih walau tanpa internet
     await Hp.siap();
     await Hp.tulis(_tundaKeluar, '1');
