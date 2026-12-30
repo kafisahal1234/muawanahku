@@ -1,4 +1,6 @@
 // Status sambungan di bawah kepala layar, dan daftar isian yang belum terkirim.
+import 'dart:async';
+
 import 'alat_layar.dart';
 import 'antrean.dart';
 import 'bagian.dart';
@@ -13,6 +15,16 @@ import 'waktu.dart' show ymd;
 export 'antrean.dart';
 
 const teksAntre = 'Tersimpan di HP ini dan terkirim sendiri saat ada sinyal.';
+
+/// Kalimat sesudah menyimpan. [masuk] = [Antrean.masuk] sebelum menyimpan; bertambah = isiannya menunggu sinyal.
+String kabarSimpan(String berhasil, int masuk) => Antrean.masuk > masuk ? '${berhasil.replaceFirst(RegExp(r'\.$'), '')}. $teksAntre' : berhasil;
+
+/// Kalimat untuk isian yang gagal disimpan.
+String kabarGagal(Object e) => switch (e) {
+      IsianBentrok() => e.pesan,
+      BelumTersambung() => 'Data di layar ini belum yang terbaru, jadi belum bisa disimpan. Tunggu tersambung ke internet, lalu coba lagi.',
+      _ => '$e'.contains('permission-denied') ? 'Akun ini tidak berhak menyimpan data tersebut.' : 'Belum tersimpan. Periksa internet lalu coba lagi.',
+    };
 
 /// Alasan server belum menerima isian bernomor [id].
 String alasanIsian(String id) => Antrean.isi.where((x) => x.id == id).firstOrNull?.pesan ?? '';
@@ -100,13 +112,20 @@ class LayarAntrean extends StatefulWidget {
 class _LayarAntreanState extends State<LayarAntrean> {
   bool sibuk = false;
 
-  Future<void> _kirim([Isian? x]) async {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_otomatis());
+  }
+
+  /// Membuka daftar ini langsung mencoba mengirim; tidak perlu tombol.
+  Future<void> _otomatis() async {
+    if (Antrean.menunggu > 0 && await Sambungan.coba()) await Antrean.kirimSemua();
+  }
+
+  Future<void> _kirim(Isian x) async {
     setState(() => sibuk = true);
-    if (x != null) {
-      await Antrean.cobaLagi(x);
-    } else if (await Sambungan.coba()) {
-      await Antrean.kirimSemua();
-    }
+    await Antrean.cobaLagi(x);
     if (!mounted) return;
     setState(() => sibuk = false);
     if (Sambungan.putus.value) pesan(context, 'Belum ada internet. Isian tetap aman di HP ini.');
@@ -115,6 +134,12 @@ class _LayarAntreanState extends State<LayarAntrean> {
   Future<void> _buang(Isian x) async {
     if (!await tanya(context, 'Buang isian ini?', '${x.judul}. Isian ini belum ada di server, jadi akan hilang.', 'Buang')) return;
     Antrean.buang(x);
+  }
+
+  Future<void> _paksa(Isian x) async {
+    setState(() => sibuk = true);
+    await Antrean.pakaiIsianSaya(x);
+    if (mounted) setState(() => sibuk = false);
   }
 
   Widget _kartu(Isian x) {
@@ -131,6 +156,7 @@ class _LayarAntreanState extends State<LayarAntrean> {
       const SizedBox(height: 6),
       Wrap(spacing: 4, children: [
         if (x.status == StatusIsian.ditolak) TextButton(onPressed: sibuk ? null : () => _kirim(x), child: const Text('Coba kirim lagi')),
+        if (x.jenis == 'ubah' && x.awal != null && x.status == StatusIsian.bentrok) TextButton(onPressed: sibuk ? null : () => _paksa(x), child: const Text('Pakai isian saya')),
         if (x.jenis == 'absen' && x.status == StatusIsian.bentrok)
           TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarUbahAbsen(col: x.col, id: x.id))), child: const Text('Lihat yang tersimpan')),
         TextButton(key: Key('buang-${x.id}'), onPressed: sibuk ? null : () => _buang(x), child: const Text('Buang')),
@@ -157,9 +183,6 @@ class _LayarAntreanState extends State<LayarAntrean> {
                 ]),
               ),
             ]),
-            bottomNavigationBar: Antrean.menunggu == 0
-                ? null
-                : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: TombolUtama(teks: sibuk ? 'Mengirim…' : 'Kirim sekarang', ketuk: sibuk ? null : _kirim))),
           );
         },
       );

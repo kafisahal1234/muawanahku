@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:muawanahqu/antrean.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/data_web.dart' show halaqahBawaan;
 import 'package:muawanahqu/layar_absen.dart';
@@ -286,8 +287,6 @@ void main() {
       FocusManager.instance.primaryFocus?.unfocus();
       await gambar(t, '8-ziyadah-input');
       await t.tap(find.byKey(const Key('simpan')));
-      await tunggu(t, find.byKey(const Key('ya')));
-      await t.tap(find.byKey(const Key('ya')));
       await tunggu(t, find.text('Sudah setor (1)'));
       final z = (await FirebaseFirestore.instance.collection('mk_setoran').where('jenis', isEqualTo: 'ziyadah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
       expect(z.id.startsWith('z'), isTrue);
@@ -693,17 +692,27 @@ void main() {
         await t.pump(const Duration(milliseconds: 100));
       }
       expect(await tunda, HasilKirim.antre);
+      // isian lain juga masuk antrean dan langsung tampil di layar
+      final anak = h.santri.first, mut = db.collection('mk_mutabaah').doc('${anak.id}_2027-01-12');
+      final masuk = Antrean.masuk;
+      await DataAsrama.simpanMutabaah(anak, '2027-01-12', const [0, 1], const [0], null, menyusul: false);
+      expect(Antrean.masuk, masuk + 1);
+      expect(Antrean.tempel('mutabaah', const {}), contains(mut.id));
       await tunggu(t, find.byKey(const Key('bar-status')));
       await gambar(t, '18-luring-beranda');
       expect((await Data.muatHalaqah('yudistira'))!.santri.length, h.santri.length);
       expect((await Data.absenTersimpan(h, sesi))!.menunggu, isTrue);
       expect((await Data.lanjutkan())!.id, 'yudistira');
       await t.tap(find.byKey(const Key('bar-status')));
-      await tunggu(t, find.text('Kirim sekarang'));
+      await tunggu(t, find.text('Isian belum terkirim'));
       await gambar(t, '18b-luring-antrean');
       await db.enableNetwork();
-      await t.tap(find.text('Kirim sekarang'));
+      // terkirim sendiri, tanpa menekan apa pun
+      for (var i = 0; i < 900 && Antrean.isi.isNotEmpty; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
       await tunggu(t, find.text('Semua isian sudah terkirim.'));
+      expect((await mut.get(server)).data()!['ibadah'], [0, 1]);
       final d = (await ref.get(server)).data()!;
       expect(d.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
       await kembali(t);

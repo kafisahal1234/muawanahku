@@ -571,12 +571,9 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     if (tutup) Navigator.of(context).pop();
   }
 
-  Future<void> _lewati(SantriHafalan x, int? nx) async {
+  Future<void> _lewati(SantriHafalan x) async {
     final z = x.h.aktif;
-    final ya = await tanyaYa(context, 'Lewati tasmi\' Juz $z?',
-        'Santri bisa lanjut ziyadah Juz ${nx ?? 'berikutnya'}. Juz $z tetap tercatat "belum tasmi\'" dan bisa ditasmi\' kapan saja dari menu Tasmi\'.', 'Ya, lewati dulu');
-    if (!ya || !mounted) return;
-    await _kirim(nomorLewati, 'Juz $z dilewati dulu.', () => Data.lewatiTasmi(x, nomorLewati, hariIni, widget.idGuru, 'Lewati tasmi\' ${x.santri.nama} Juz $z'));
+    await _kirim(nomorLewati, 'Juz $z dilewati dulu, bisa ditasmi\' kapan saja dari menu Tasmi\'.', () => Data.lewatiTasmi(x, nomorLewati, hariIni, widget.idGuru, 'Lewati tasmi\' ${x.santri.nama} Juz $z'));
   }
 
   /// Koreksi dibuka dari riwayat, lalu data dibaca ulang.
@@ -629,18 +626,6 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final lulus = nilaiDari(salah) >= kkm;
     final sesi = susul ? 'Susulan' : namaSesiSekarang(hariIni, Data.sekarang().hour, k);
     Future<void> simpan() async {
-      final ya = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Simpan setoran?'),
-          content: Text('${x.santri.nama}: $n baris, $salah kesalahan, nilai ${nilaiDari(salah)}.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Batal')),
-            FilledButton(key: const Key('ya'), onPressed: () => Navigator.pop(c, true), child: const Text('Simpan')),
-          ],
-        ),
-      );
-      if (ya != true) return;
       if (ed != null) {
         await _ubah(
           {'jenis': 'ziyadah', 'tanggal': tgl, 'sesi': ed!['sesi'], 'juz': h.aktif, 'sebelum': h.baris, 'sesudah': lulus ? h.baris + n : h.baris, 'baris': n},
@@ -817,7 +802,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             TextField(controller: catatan, minLines: 2, maxLines: 5, style: _gayaIsi, decoration: hiasIsian('Misal: lancar, perhatikan mad')),
           ]),
           if (ed == null && !susulan && h.siapTasmi)
-            TombolUtama(key: const Key('lewati'), garis: true, ikon: Icons.chevron_right, teks: 'Lewati tasmi\' dulu, lanjut Juz ${nx ?? 'berikutnya'}', ketuk: () => _lewati(x, nx)),
+            TombolUtama(key: const Key('lewati'), garis: true, ikon: Icons.chevron_right, teks: 'Lewati tasmi\' dulu, lanjut Juz ${nx ?? 'berikutnya'}', ketuk: () => _lewati(x)),
         ],
       ],
       tombol: pilihan.isEmpty && ed == null

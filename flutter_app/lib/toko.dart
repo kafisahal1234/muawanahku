@@ -8,6 +8,7 @@ class _Kol {
   Map<String, Dok> isi = const {};
   final siap = Completer<void>();
   int kurang = 1;
+  Map<String, Dok> dasar = const {}; // tanpa isian yang masih menunggu
   bool langsung = false; // isinya sudah cocok dengan server
   Timer? tulis;
 }
@@ -41,21 +42,52 @@ class Toko extends ChangeNotifier {
     Simpanan.tandaiSegar('$nama@toko');
     if (!Simpanan.boleh(nama)) return;
     k.tulis?.cancel();
-    k.tulis = Timer(const Duration(seconds: 3), () => Simpanan.simpan('$nama@toko', k.isi));
+    k.tulis = Timer(const Duration(seconds: 3), () {
+      final p = Data.aktif;
+      if (p == null) return;
+      // nilai: di HP guru hanya kelas dan mapel yang ia ampu
+      final semua = nama != 'nilaiMapel' || p.peran.any(_pimpinan.contains);
+      Simpanan.simpan('$nama@toko', semua ? k.dasar : {for (final e in k.dasar.entries) if (p.ajar.contains(('${e.value['mapel']}', '${e.value['kelas']}'))) e.key: e.value});
+    });
   }
 
   /// Hasil simpan langsung terlihat, tanpa menunggu kabar perubahan dari server.
   void _terapkan(String nama, String id, Dok? isi) {
     final k = _kol[nama];
-    if (k == null || !k.langsung) return;
+    if (k == null) return;
+    final polos = isi == null ? null : {...(_polos(isi) as Map).cast<String, dynamic>(), 'id': id};
     final n = k.bagian.keys.where((x) => k.bagian[x]!.containsKey(id)).firstOrNull ?? k.bagian.keys.firstOrNull;
-    if (n == null) return;
-    isi == null ? k.bagian[n]!.remove(id) : k.bagian[n]![id] = {...(_polos(isi) as Map).cast<String, dynamic>(), 'id': id};
-    k.isi = {for (final b in k.bagian.values) ...b};
+    if (n != null) polos == null ? k.bagian[n]!.remove(id) : k.bagian[n]![id] = polos;
+    _pasang(nama, k, {for (final e in k.dasar.entries) if (e.key != id) e.key: e.value, if (polos != null) id: polos});
     versi++;
     L.segarkan();
     notifyListeners();
   }
+
+  /// Isi server (atau simpanan) ditambah isian yang masih menunggu sinyal.
+  void _pasang(String nama, _Kol k, Map<String, Dok> isi) {
+    k.dasar = isi;
+    k.isi = Antrean.tempelUbah(nama, isi);
+  }
+
+  bool _pantauAntrean = false;
+  void _antreanBerubah() {
+    var ada = false;
+    for (final e in _kol.entries) {
+      if (!Antrean.luring.contains(e.key)) continue;
+      final baru = Antrean.tempelUbah(e.key, e.value.dasar);
+      if (identical(baru, e.value.isi)) continue;
+      e.value.isi = baru;
+      ada = true;
+    }
+    if (!ada) return;
+    versi++;
+    L.segarkan();
+    notifyListeners();
+  }
+
+  /// Koleksi yang dibutuhkan layar tetapi tidak tersedia tanpa internet (BAP, kesehatan).
+  bool tiada(String nama) => !_uji && _kol[nama] == null;
 
   Map<String, Dok> operator [](String nama) => _kol[nama]?.isi ?? const {};
   bool sudahSiap(String nama) => _kol[nama]?.siap.isCompleted ?? false;
@@ -72,7 +104,19 @@ class Toko extends ChangeNotifier {
   }
 
   /// Siapkan koleksi yang dipakai sebuah layar. Gagal = tidak ada jawaban server dalam 15 detik.
-  Future<void> siapkan(Iterable<String> nama) async {
+  /// [bolehTiada]: tanpa internet, layar tetap dibuka tanpa koleksi ini (lihat [tiada]).
+  Future<void> siapkan(Iterable<String> nama, {Set<String> bolehTiada = const {}}) async {
+    if (bolehTiada.isNotEmpty && !_uji) {
+      final pokok = [for (final n in nama) if (!bolehTiada.contains(n)) n];
+      await siapkan(pokok);
+      if (Sambungan.putus.value) return;
+      try {
+        await siapkan(bolehTiada.where(nama.contains));
+      } catch (e) {
+        if (!Luring.gangguan(e) || !pokok.any(basi)) rethrow;
+      }
+      return;
+    }
     final dulu = [for (final n in nama) if (!_perSantri.contains(n)) n], nanti = [for (final n in nama) if (_perSantri.contains(n)) n];
     await Future.wait([for (final n in {...dulu, if (nanti.isNotEmpty) ...const ['santriEdit', 'halaqahEdit', 'asramaEdit', 'staffEdit']}) _satu(n)]);
     await Future.wait([for (final n in nanti) _satu(n)]);
@@ -96,6 +140,10 @@ class Toko extends ChangeNotifier {
     if (ada != null) return Data._tunggu(ada.siap.future);
     final k = _kol[nama] = _Kol();
     if (_uji) return k.siap.complete();
+    if (!_pantauAntrean) {
+      _pantauAntrean = true;
+      Antrean.berubah.addListener(_antreanBerubah);
+    }
     final kunci = '$nama@toko', cadangan = Simpanan.ada(kunci);
     if (cadangan) {
       // tanpa jawaban server dalam beberapa detik, isi terakhir di HP ditampilkan; pendengarnya tetap jalan dan menggantikannya
@@ -103,7 +151,7 @@ class Toko extends ChangeNotifier {
         if (k.siap.isCompleted) return;
         final s = await Simpanan.baca(kunci);
         if (s == null || k.siap.isCompleted || _kol[nama] != k) return;
-        k.isi = {for (final e in s.isi.entries) e.key: {...e.value, 'id': e.key}};
+        _pasang(nama, k, {for (final e in s.isi.entries) e.key: {...e.value, 'id': e.key}});
         if (nama == 'kalender') pasangKoreksiHijri(k.isi['setelan']?['hijriAwal']);
         Simpanan.tandaiBasi(kunci, s.waktu);
         Sambungan.gagal();
@@ -175,7 +223,7 @@ class Toko extends ChangeNotifier {
         k.bagian[n] = m;
         if (baru) k.kurang--;
         if (k.kurang > 0) return; // isi yang belum lengkap tidak ditampilkan
-        k.isi = {for (final b in k.bagian.values) ...b};
+        _pasang(nama, k, {for (final b in k.bagian.values) ...b});
         if (!s.metadata.isFromCache) _segar(nama, k);
         if (nama == 'kalender') pasangKoreksiHijri(k.isi['setelan']?['hijriAwal']);
         if (!k.siap.isCompleted) k.siap.complete();
@@ -187,7 +235,7 @@ class Toko extends ChangeNotifier {
         // koleksi yang tidak boleh dibaca peran ini dianggap kosong, sama seperti di web
         if (e is FirebaseException && e.code == 'permission-denied') {
           // haknya dicabut: salinan di HP ikut dibuang
-          k.isi = const {};
+          _pasang(nama, k, const {});
           k.langsung = true;
           Simpanan.tandaiSegar(kunci);
           Simpanan.hapus(kunci);
@@ -216,8 +264,8 @@ class Toko extends ChangeNotifier {
   Future<void> _dokumen(_Kol k, String nama, String id) async {
     k.sub.add(Data._db.collection('mk_$nama').doc(id).snapshots().listen((d) {
       if (d.metadata.isFromCache && !d.exists) return;
-      k.isi = {if (d.exists) id: {...(_polos(d.data()) as Map).cast<String, dynamic>(), 'id': id}};
-      k.bagian[0] = {...k.isi};
+      k.bagian[0] = {if (d.exists) id: {...(_polos(d.data()) as Map).cast<String, dynamic>(), 'id': id}};
+      _pasang(nama, k, {...k.bagian[0]!});
       if (!d.metadata.isFromCache) _segar(nama, k);
       if (!k.siap.isCompleted) k.siap.complete();
       versi++;
@@ -329,6 +377,16 @@ class Simpan {
       if (ket != null && (lama != null || catatBaru)) Toko.i._tulisUji('log', idBaru('l'), _isiLog(lama == null ? 'tambah' : 'ubah', col, id, ket, lama, gabung ? gabungDalam(lama, isi) : isi));
       return Toko.i._tulisUji(col, id, _bersih(gabung ? gabungDalam(lama, isi) : isi));
     }
+    // keterangan skorsing berasal dari BAP, jadi tidak lewat antrean yang tertulis di HP
+    final dariBap = col == 'izin' && isi.containsKey('alasan') && (isi['jenis'] ?? lama?['jenis']) == 'Skorsing';
+    if (Antrean.luring.contains(col) && Antrean.terbuka && !Data.aktif!.wali && !dariBap) {
+      // kolom yang tidak disimpan di HP (mis. alasan izin) tidak diketahui isinya, jadi tidak boleh diubah berdasarkan simpanan
+      final kolom = Simpanan.kolom[col];
+      if (lama != null && Toko.i.basi(col) && kolom != null && isi.keys.any((k) => !kolom.contains(k) && k != 'diubah')) throw const BelumTersambung();
+      final jadi = gabung ? gabungDalam(lama, isi) : isi;
+      return Luring.isian(col, id, dasar: lama, data: jadi, judul: ket ?? _judul(col, jadi),
+          log: ket != null && (lama != null || catatBaru) ? _isiLog(lama == null ? 'tambah' : 'ubah', col, id, ket, lama, jadi) : null);
+    }
     if (Toko.i.basi(col)) throw const BelumTersambung(); // jangan menulis berdasarkan data lama
     final ref = Data._db.collection('mk_$col').doc(id), bersih = _bersih(isi), rl = Data._db.collection('mk_log').doc(idBaru('l'));
     final log = ket != null && (lama != null || catatBaru) ? _isiLog(lama == null ? 'tambah' : 'ubah', col, id, ket, lama, gabung ? gabungDalam(lama, isi) : isi) : null;
@@ -343,6 +401,11 @@ class Simpan {
       if (!ulang) rethrow;
     }
     Toko.i._terapkan(col, id, gabung ? gabungDalam(lama, isi) : isi);
+  }
+
+  static String _judul(String col, Dok d) {
+    final nama = L.santri(d['santri'])?['nama'];
+    return '${const {'izin': 'Surat izin', 'izinAju': 'Jawaban pengajuan izin', 'tahsin': 'Tahsin', 'silabus': 'Silabus'}[col] ?? 'Isian'}${nama == null ? '' : ' · $nama'}';
   }
 
   static final _nomor = <String, String>{}, _jalan = <String, Future<String>>{};

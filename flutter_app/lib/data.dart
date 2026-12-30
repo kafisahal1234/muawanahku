@@ -26,6 +26,7 @@ import 'mutabaah.dart';
 import 'rencana.dart';
 import 'sambungan.dart';
 import 'simpanan.dart';
+import 'tiga_arah.dart';
 import 'tahfidz.dart';
 import 'waktu.dart';
 
@@ -88,6 +89,12 @@ class Halaqah {
 /// Data yang tampil masih dari simpanan HP, jadi belum boleh dipakai untuk menulis.
 class BelumTersambung implements Exception {
   const BelumTersambung();
+}
+
+/// Isian yang baru disimpan tidak cocok dengan isi server atau ditolak; [pesan] untuk ditampilkan.
+class IsianBentrok implements Exception {
+  IsianBentrok(this.pesan);
+  final String pesan;
 }
 
 class GagalMasuk implements Exception {
@@ -485,7 +492,10 @@ class Data {
   static Future<Rencana?> muatRencana(Halaqah h, SantriHafalan s) async {
     try {
       final hariIni = ymd(h.tanggal);
-      Future<Dok?> satu(String koleksi, String id) async => Luring.dokumen(koleksi.substring(3), id);
+      Future<Dok?> satu(String koleksi, String id) async {
+        final kol = koleksi.substring(3);
+        return Antrean.tempel(kol, {if (await Luring.dokumen(kol, id) case final d?) id: d}, (_) => kol == 'rencana')[id];
+      }
       final d = await Future.wait([satu('mk_target', 'semester'), satu('mk_rencana', '${s.santri.id}_${awalPekan(hariIni)}')]);
       return rencanaPekan(s.awal, s.setoran, hariIni, h.pondok, h.kalender, d[0], d[1]);
     } catch (e) {
@@ -545,7 +555,11 @@ class Data {
       data: {'santri': s.santri.id, 'jenis': 'lewatiTasmi', 'tanggal': tanggal, 'juz': s.h.aktif, 'guru': guru, 'ts': DateTime.now().millisecondsSinceEpoch},
       ikut: [{'col': 'log', 'id': idBaru('l'), 'data': _catatan('tambah', '', ket, s)}]));
 
-  static Future<void> simpanRencana(String sid, String pekan, int baris, List<int> murojaah) => tulis((t) => t.set(_db.collection('mk_rencana').doc('${sid}_$pekan'), {'santri': sid, 'pekan': pekan, 'baris': baris, 'murojaah': murojaah, 'oleh': aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+  static Future<void> simpanRencana(String sid, String pekan, int baris, List<int> murojaah) async {
+    final id = '${sid}_$pekan', dasar = Antrean.tempel('rencana', {if (await Luring.dokumen('rencana', id) case final d?) id: d})[id];
+    await Luring.isian('rencana', id, dasar: dasar, judul: 'Rencana pekan $pekan',
+        data: {'santri': sid, 'pekan': pekan, 'baris': baris, 'murojaah': murojaah, 'oleh': aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch});
+  }
 
   static Future<void> pakaiUsulan(String sid, String pekan) => tulis((t) => t.delete(_db.collection('mk_rencana').doc('${sid}_$pekan')));
 

@@ -12,6 +12,7 @@ import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';
+import 'layar_antrean.dart';
 
 class LayarMutabaah extends StatefulWidget {
   const LayarMutabaah({super.key, this.tanggal});
@@ -108,13 +109,14 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
     final s = _santri;
     final lama = _ada(sid, tgl);
     try {
-      final baru = await DataAsrama.simpanMutabaah(s, tgl, _ibadahJadi(berlaku, auto).toList()..sort(), ad.toList()..sort(), lama, menyusul: lama == null && tgl.compareTo(_hariIni) < 0);
+      final masuk = Antrean.masuk;
+      await DataAsrama.simpanMutabaah(s, tgl, _ibadahJadi(berlaku, auto).toList()..sort(), ad.toList()..sort(), lama, menyusul: lama == null && tgl.compareTo(_hariIni) < 0);
       HapticFeedback.mediumImpact();
       await _muat();
       if (!mounted) return;
-      pesan(context, !baru ? 'Sudah diisi lebih dulu. Isian Anda tidak disimpan.' : (lama == null ? 'Mutaba\'ah ${_panggilan(s)} tersimpan' : 'Mutaba\'ah diperbarui'));
+      pesan(context, kabarSimpan(lama == null ? 'Mutaba\'ah ${_panggilan(s)} tersimpan' : 'Mutaba\'ah diperbarui', masuk));
       ubah = false;
-      if (baru && lama == null) {
+      if (lama == null) {
         final y0 = a!;
         final sisa = _perlu(y0);
         final i = y0.santri.indexWhere((y) => y.id == s.id);
@@ -123,7 +125,8 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       }
     } catch (e) {
       debugPrint('simpan mutabaah: $e');
-      if (mounted) pesan(context, 'Belum tersimpan. Periksa internet lalu coba lagi.');
+      if (e is IsianBentrok) await _muat();
+      if (mounted) pesan(context, kabarGagal(e));
     }
     if (mounted) setState(() => menyimpan = false);
   }
@@ -179,12 +182,13 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
     final catatan = ket.text.trim();
     if (ya != true) return;
     try {
+      final masuk = Antrean.masuk;
       await DataAsrama.tandaiTidakDinilai(x.id, t, alasan, catatan);
       await _muat();
-      if (mounted) pesan(context, '${_tglTeks(t)} ditandai tidak dinilai');
+      if (mounted) pesan(context, kabarSimpan('${_tglTeks(t)} ditandai tidak dinilai', masuk));
     } catch (e) {
       debugPrint('tandai: $e');
-      if (mounted) pesan(context, 'Belum tersimpan. Periksa internet lalu coba lagi.');
+      if (mounted) pesan(context, kabarGagal(e));
     }
   }
 
@@ -405,6 +409,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
           bawah: ada && tutup == null ? _pilihSantri(x) : null,
           sub: x == null ? null : 'Asrama ${x.nama} · ${_tglTeks(tgl)} · ${x.santri.where((s) => _ada(s.id, tgl) != null).length}/${x.santri.length} sudah diisi',
         ),
+        const BarStatus(['santriEdit', 'mutabaah', 'mutLibur', 'izin', 'kalender', 'absenHalaqah']),
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
@@ -421,8 +426,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
                         if (td.manual)
                           TextButton(
                             onPressed: () async {
-                              await DataAsrama.batalTidakDinilai(x.id, tgl);
-                              await _muat();
+                              if (await simpan(context, () => DataAsrama.batalTidakDinilai(x.id, tgl))) await _muat();
                             },
                             child: const Text('Batalkan tanda'),
                           ),

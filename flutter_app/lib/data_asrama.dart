@@ -17,7 +17,8 @@ class Asrama {
 class DataAsrama {
   static Future<Map<String, Dok>> _baca(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok]) async {
     try {
-      return await Data._isi(kol, saring, cocok);
+      final d = await Luring.atauKosong(kol, () => Data._isi(kol, saring, cocok, saring == null || !Simpanan.boleh(kol) ? null : '$kol@asrama'));
+      return Toko.i._uji ? d : Antrean.tempel(kol, d, cocok);
     } on FirebaseException catch (e) {
       if (e.code != 'permission-denied') rethrow;
       debugPrint('asrama: ${e.message}');
@@ -73,10 +74,10 @@ class DataAsrama {
 
   static Future<Map<String, Dok>> bap() => _baca('bap');
 
-  /// Simpan mutaba'ah. [lama] null = isian baru (tidak pernah menimpa isian orang lain: false bila sudah ada).
-  /// [lama] diisi = koreksi, dicatat di riwayat perubahan seperti di web.
-  static Future<bool> simpanMutabaah(Santri s, String tgl, List<int> ibadah, List<int> adab, Dok? lama, {required bool menyusul}) async {
-    final ref = Data._db.collection('mk_mutabaah').doc('${s.id}_$tgl');
+  /// Simpan mutaba'ah lewat antrean. [lama] null = isian baru, tidak pernah menimpa isian orang lain; diisi = koreksi yang dicatat
+  /// di riwayat perubahan seperti di web.
+  static Future<void> simpanMutabaah(Santri s, String tgl, List<int> ibadah, List<int> adab, Dok? lama, {required bool menyusul}) async {
+    final id = '${s.id}_$tgl', ket = "Mutaba'ah ${s.nama} $tgl";
     final kini = DateTime.now().millisecondsSinceEpoch;
     final saya = Data.aktif!.id;
     final rec = <String, dynamic>{
@@ -89,16 +90,7 @@ class DataAsrama {
       if (lama != null) 'diubah': {'oleh': saya, 'ts': kini},
       if (menyusul || lama?['menyusul'] == true) 'menyusul': true,
     };
-    if (lama == null) {
-      return Data._tunggu(Data._db.runTransaction<bool>((t) async {
-        if ((await t.get(ref)).exists) return false;
-        t.set(ref, rec);
-        return true;
-      }));
-    }
-    final log = _catatan('ubah', 'mutabaah', ref.id, "Mutaba'ah ${s.nama} $tgl", s, lama), rl = Data._db.collection('mk_log').doc(idBaru('l'));
-    await Data.tulis((t) => t..set(ref, rec)..set(rl, log));
-    return true;
+    await Luring.isian('mutabaah', id, dasar: lama, data: rec, judul: ket, log: lama == null ? null : _catatan('ubah', 'mutabaah', id, ket, s, lama));
   }
 
   static Future<void> hapusMutabaah(Santri s, String tgl, Dok lama) async {
@@ -124,7 +116,8 @@ class DataAsrama {
     };
   }
 
-  static Future<void> tandaiTidakDinilai(String asrama, String tgl, String alasan, String ket) => Data.tulis((t) => t.set(Data._db.collection('mk_mutLibur').doc('${asrama}_$tgl'), {'asrama': asrama, 'tanggal': tgl, 'alasan': alasan, 'ket': ket, 'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+  static Future<void> tandaiTidakDinilai(String asrama, String tgl, String alasan, String ket) => Luring.isian('mutLibur', '${asrama}_$tgl',
+      judul: 'Tidak dinilai $tgl', data: {'asrama': asrama, 'tanggal': tgl, 'alasan': alasan, 'ket': ket, 'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch});
 
   static Future<void> batalTidakDinilai(String asrama, String tgl) => Data.tulis((t) => t.delete(Data._db.collection('mk_mutLibur').doc('${asrama}_$tgl')));
 
@@ -133,7 +126,7 @@ class DataAsrama {
     final kini = DateTime.now().millisecondsSinceEpoch;
     final saya = Data.aktif!.id;
     final rec = <String, dynamic>{'musyrif': saya, 'asrama': asrama, 'tanggal': tgl, 'cek': cek, 'ts': lama?['ts'] ?? kini, 'ubah': kini, if (menyusul) 'menyusul': true};
-    await Data.tulis((t) => t.set(Data._db.collection('mk_khidmah').doc('${saya}_$tgl'), rec));
+    await Luring.isian('khidmah', '${saya}_$tgl', dasar: lama, data: rec, judul: 'Ceklis musyrif $tgl');
     return rec;
   }
 }
