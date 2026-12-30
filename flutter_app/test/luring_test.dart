@@ -1,5 +1,6 @@
 // Aman saat sinyal buruk: antrean isian, simpanan data di HP, dan keputusan saat isian bertabrakan.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -141,12 +142,59 @@ void main() {
     setUp(() => Simpanan.buka('ustadz-a'));
     String semuaIsi() => [for (final f in d.listSync(recursive: true).whereType<File>()) f.readAsStringSync()].join();
 
-    test('BAP, kesehatan, nilai, dan akun tidak pernah tertulis', () async {
+    test('tanpa kunci HP, BAP dan kesehatan tidak pernah tertulis', () async {
       for (final k in ['bap', 'kesehatan', 'cekSehat', 'sakit', 'rekapPimpinan', 'raporCatatan', 'tindakLanjut', 'akun', 'kodeWali', 'log', 'sesi', 'infaq', 'bap@toko', 'cekSehat@d:x', 'koleksiBaru']) {
         await Simpanan.simpan(k, {'x': {'isi': 'RAHASIA'}});
         expect(Simpanan.ada(k), isFalse, reason: k);
       }
       expect(semuaIsi(), isNot(contains('RAHASIA')));
+    });
+
+    group('dengan kunci HP', () {
+      var ganti = 0;
+      setUp(() async {
+        ganti = 0;
+        Simpanan.gudangKunci = ({bool baru = false}) async {
+          if (baru) ganti++;
+          return List.filled(32, 7 + ganti);
+        };
+        await Simpanan.tutup();
+        await Simpanan.buka('ustadz-a');
+      });
+      tearDown(() => Simpanan.gudangKunci = null);
+      String mentah() => [for (final f in d.listSync(recursive: true).whereType<File>()) latin1.decode(f.readAsBytesSync())].join();
+
+      test('BAP, kesehatan, dan alasan izin terkunci tetapi bisa dibaca lagi', () async {
+        for (final k in ['bap@toko', 'cekSehat@toko', 'izin@aktif']) {
+          await Simpanan.simpan(k, {'x': {'santri': 's1', 'jenis': 'Skorsing', 'alasan': 'RAHASIA', 'list': [1, {'a': 'RAHASIA'}]}});
+          expect((await Simpanan.baca(k))!.isi['x']!['alasan'], 'RAHASIA', reason: k);
+          expect(Simpanan.lengkap(k), isTrue, reason: k);
+        }
+        expect((await Simpanan.baca('bap'))!.isi, hasLength(1), reason: 'permintaan seluruh koleksi memakai salinan Toko');
+        expect(mentah(), isNot(contains('RAHASIA')));
+        expect(mentah(), isNot(contains('alasan')));
+      });
+      test('akun, infaq, dan riwayat perubahan tetap tidak tersimpan', () async {
+        for (final k in ['akun', 'kodeWali', 'log', 'sesi', 'infaq', 'koleksiBaru']) {
+          await Simpanan.simpan(k, {'x': {'isi': 'x'}});
+          expect(Simpanan.ada(k), isFalse, reason: k);
+        }
+      });
+      test('peran berubah: yang terkunci dibuang; keluar akun: semuanya dibuang dan kuncinya diganti', () async {
+        await Simpanan.simpan('bap@toko', {'x': {'isi': 'x'}});
+        await Simpanan.simpan('kalender', {'x': {'isi': 'x'}});
+        await Simpanan.buangTerkunci();
+        expect((Simpanan.ada('bap'), Simpanan.ada('kalender')), (false, true));
+        await Simpanan.hapusSemua();
+        expect((mentah(), ganti), ('', 1));
+      });
+      test('kunci berbeda tidak bisa membuka', () async {
+        await Simpanan.simpan('bap@toko', {'x': {'isi': 'x'}});
+        ganti = 5;
+        await Simpanan.tutup();
+        await Simpanan.buka('ustadz-a');
+        expect(await Simpanan.baca('bap'), isNull);
+      });
     });
 
     test('kolom pribadi disaring: alasan izin, nomor HP, kode wali', () async {

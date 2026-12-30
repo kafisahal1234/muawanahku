@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import 'absen.dart';
@@ -38,6 +39,7 @@ part 'aturan.dart';
 part 'data_asrama.dart';
 part 'data_izin.dart';
 part 'data_mapel.dart';
+part 'bekal_data.dart';
 part 'luring.dart';
 part 'toko.dart';
 
@@ -661,7 +663,7 @@ class Data {
         return {};
       } catch (_) {
         // catatan sakit dan cek kesehatan memang tidak disimpan di HP; tanpa internet bagian itu kosong, sisanya tetap tampil
-        if (Simpanan.boleh(kol) || !Sambungan.putus.value) rethrow;
+        if (Simpanan.kolom.containsKey(kol) || !Sambungan.putus.value) rethrow;
         return {};
       }
     }

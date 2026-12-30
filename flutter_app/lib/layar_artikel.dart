@@ -31,7 +31,7 @@ class SampulArtikel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = ArtikelIslami.fotoDari(a);
-    Widget gambar(String u, Widget lain) => Image(image: gambarPas(context, NetworkImage(u), sisi ?? math.min(MediaQuery.sizeOf(context).width, 640) / 1.8), fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => lain);
+    Widget gambar(String u, Widget lain) => Image(image: gambarPas(context, u.startsWith('https://') ? NetworkImage(u) : FotoSitus(u), sisi ?? math.min(MediaQuery.sizeOf(context).width, 640) / 1.8), fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, __, ___) => lain);
     final warna = DecoratedBox(
       decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [warnaKajian(a.kategori), warnaKajianTua(a.kategori)])),
       child: const Center(child: Icon(Icons.auto_stories_outlined, color: Color(0xCCF6E3A8), size: 34)),
@@ -398,7 +398,7 @@ Future<ui.Image?> _muatGambar(ImageProvider p) {
 /// Gambar 1080×1350 untuk grup WhatsApp: sampul, judul, sumber, dan nama aplikasi.
 Future<Uint8List> gambarArtikel(Artikel a) async {
   const w = 1080.0, h = 1350.0;
-  final foto = ArtikelIslami.fotoDari(a), sampul = foto == null ? null : await _muatGambar(NetworkImage(ArtikelIslami.alamatFoto(foto))), logo = await _muatGambar(MemoryImage((await rootBundle.load('assets/logo.png')).buffer.asUint8List()));
+  final foto = ArtikelIslami.fotoDari(a), sampul = foto == null ? null : await _muatGambar(FotoSitus(ArtikelIslami.alamatFoto(foto))), logo = await _muatGambar(MemoryImage((await rootBundle.load('assets/logo.png')).buffer.asUint8List()));
   final rekam = ui.PictureRecorder(), c = Canvas(rekam), tua = warnaKajianTua(a.kategori);
   TextPainter teks(String t, double besar, FontWeight tebal, Color warna, {int baris = 1, double lebar = w - 144}) =>
       TextPainter(text: TextSpan(text: t, style: TextStyle(fontFamily: 'Inter', fontSize: besar, height: 1.22, fontWeight: tebal, color: warna)), textDirection: TextDirection.ltr, maxLines: baris, ellipsis: '…')..layout(maxWidth: lebar);

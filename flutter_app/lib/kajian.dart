@@ -145,7 +145,7 @@ abstract final class ArtikelIslami {
     return l[(p < 0 ? _acak('${a.i}f') : p + _acak(a.kategori) % l.length) % l.length];
   }
 
-  static String alamatFoto(FotoSampul f) => 'https://login.muawanahqu.com/artikel/${f.berkas}.webp';
+  static String alamatFoto(FotoSampul f) => 'artikel/${f.berkas}.webp';
 
   // tanda di HP ini
   static bool dibaca(String i) => Hp.peta('mq:artikelDibaca').containsKey(i);
