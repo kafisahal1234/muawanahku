@@ -14,6 +14,7 @@ import 'bagian.dart' show pesan;
 import 'data.dart';
 import 'karya.dart' show kirimBerkas;
 import 'material.dart';
+import 'teks_ai.dart';
 import 'tema.dart';
 
 /// Satu tabel: judul bagian (nama lembar di Excel), judul kolom, dan isinya.
@@ -253,6 +254,37 @@ Future<Uint8List> tabelKePdf({required String judul, String sub = '', String cat
           _tabel(b, u),
       ],
       if (ttd != null) pw.Padding(padding: const pw.EdgeInsets.only(top: 14), child: pw.Align(alignment: pw.Alignment.centerRight, child: kotakTtd(gambar: ttd.gambar, nama: ttd.nama, jabatan: ttd.jabatan, atas: tempatTanggal()))),
+    ],
+  ));
+  return doc.save();
+}
+
+/// Jawaban Asisten AI: tulisan bersih tanpa kop, dengan tabel (jawabanKePdf di src/pdf.js).
+Future<Uint8List> jawabanKePdf(List<BlokAi> blok) async {
+  final a = await AlatPdf.siap(), doc = pw.Document(theme: a.tema);
+  pw.Widget isi(String t, {double u = 10.5, bool tebal = false, double kiri = 0, String tanda = ''}) => pw.Padding(
+        padding: pw.EdgeInsets.only(left: kiri, bottom: 4),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          if (tanda.isNotEmpty) pw.SizedBox(width: 16, child: pw.Text(tanda, style: pw.TextStyle(fontSize: u))),
+          pw.Expanded(
+            child: pw.RichText(text: pw.TextSpan(style: pw.TextStyle(fontSize: u, color: _tinta, lineSpacing: 2), children: [for (final (x, b, _) in penggalAi(t)) pw.TextSpan(text: x, style: tebal || b ? pw.TextStyle(fontWeight: pw.FontWeight.bold) : null)])),
+          ),
+        ]),
+      );
+  doc.addPage(pw.MultiPage(
+    maxPages: 200,
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.all(18 * mm),
+    build: (_) => [
+      for (final b in blok)
+        switch (b.jenis) {
+          'tabel' => pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 5), child: _tabel(BagianTabel('', [for (final x in b.tabel.first) polosAi(x)], [for (final r in b.tabel.skip(1)) [for (final x in r) polosAi(x)]]), 9)),
+          'judul' => pw.Padding(padding: const pw.EdgeInsets.only(top: 6), child: isi(b.teks, u: 12, tebal: true)),
+          'garis' => pw.Divider(thickness: .5),
+          'butir' => isi(b.teks, tanda: '•', kiri: b.dalam ? 14 : 0),
+          'nomor' => isi(b.teks, tanda: b.tanda, kiri: b.dalam ? 14 : 0),
+          _ => isi(b.teks),
+        },
     ],
   ));
   return doc.save();

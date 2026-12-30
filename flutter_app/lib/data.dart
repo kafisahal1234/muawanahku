@@ -792,6 +792,16 @@ class Data {
     return (d as Map).cast<String, dynamic>();
   }
 
+  /// Hitungan pertanyaan Asisten AI hari ini di server: hanya boleh naik satu-satu (firestore.rules).
+  static Future<void> tambahJatahAi(String id, int hari, int maks) async {
+    if (Toko.i._uji) return;
+    final ref = _db.collection('mk_aiJatah').doc(id);
+    await _tunggu(_db.runTransaction<void>((t) async {
+      final n = (angka((await t.get(ref)).data()?['n']) ?? 0).toInt() + 1;
+      if (n <= maks) t.set(ref, {'n': n, 'hari': hari});
+    }));
+  }
+
   static Future<void> keluar({bool dinonaktifkan = false}) async {
     Toko.i.tutup();
     _foto.clear();
@@ -799,6 +809,7 @@ class Data {
     // salinan di HP dihapus lebih dulu, supaya tetap bersih walau tanpa internet
     await Hp.siap();
     await Hp.tulis(_tundaKeluar, '1');
+    await Hp.tulis('mk_ai_obrolan', null);
     await (dinonaktifkan ? Luring.hapus() : Luring.tutup());
     await _hapusSesi();
   }

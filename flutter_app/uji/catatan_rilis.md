@@ -7,4 +7,6 @@
 
 **Sengaja beda dari web:** akun Admin hanya memegang administrasi, tanpa menu Wadir. Susunan menu mengikuti web v21.4.
 
-**Belum ada:** masuk dengan Google, asisten AI, notifikasi saat aplikasi ditutup.
+**Baru 30 Desember:** tampilan disamakan dengan web, Kamus Bahasa, bisa dipakai tanpa internet (isian terkirim sendiri), impor data awal dan jadwal, video story, simpan tanpa pertanyaan ulang.
+
+**Sudah ditulis, belum aktif** (menunggu pendaftaran di Firebase): notifikasi saat aplikasi tertutup, masuk dengan Google, Asisten AI.

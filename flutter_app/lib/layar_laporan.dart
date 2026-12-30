@@ -2,6 +2,7 @@
 // (src/s_laporan.js, src/tindak_lanjut.js).
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ai.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -10,6 +11,7 @@ import 'gaya.dart';
 import 'kesantrian.dart' show aksesBap;
 import 'laporan.dart';
 import 'layar_kesantrian.dart' show LayarHistoriSantri;
+import 'layar_asisten.dart';
 import 'layar_rapat.dart';
 import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
@@ -781,6 +783,11 @@ class _LayarBacaLaporanState extends State<LayarBacaLaporan> {
                     Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 8), child: Text(k.value, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
                     for (final (i, x) in b.indexed) if (x.kelompok == k.key) _Blok(x, evs[i], () => buka<void>(context, LayarBagianLaporan(lap: lap, awal: i))),
                   ],
+                if (Ai.ada)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: TombolUtama(key: const Key('laporan-ai'), teks: 'Bahas dengan Asisten AI', ikon: Icons.auto_awesome_outlined, ketuk: selesai ? () => buka<void>(context, LayarAsisten(soal: 'Bahas ${lap.judul.toLowerCase()} ${lap.label}: apa 3 hal terpenting untuk dievaluasi dan langkah tindak lanjut yang paling tepat?')) : null),
+                  ),
                 TombolUtama(key: const Key('laporan-pdf'), garis: true, teks: 'Unduh semua bagian (PDF)', ikon: Icons.download_outlined, ketuk: selesai ? () => unduhLaporan(context, lap, ok) : null),
               ]);
             },

@@ -32,7 +32,13 @@ Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu);
 
 **Lembar cetak A4 memakai kode web apa adanya.** `uji/cetak.mjs` menyatukan `src/surat.js`, `s_rapor.js`, `laporan_ananda.js`, `piagam.js`, `pdf.js`, dan `word.js` menjadi `isi-hp/cetak*.json.gz` (juga `lk_cetak.js` untuk lembar kerja dan `pdf_jawab.js` untuk jawaban Tanya Kitab; diunduh HP saat lembar pertama dibuka). `lib/layar_cetak.dart` membukanya di WebView tertutup, mengirim data santri yang dicetak saja, lalu menerima PDF/Word-nya. Bila fungsi web itu berubah nama, `cetak.mjs` berhenti dengan pesan "kode web berubah". Uji emulator membaca isi berat dari hasil bangunan sendiri (`ASAL_HP`), bukan dari prarilis.
 
-**Belum ada**, sebutkan jujur bila ditanya: fitur AI, notifikasi saat aplikasi tertutup, menambah PDF buku oleh pengelola (membacanya sudah bisa), video di story, impor jadwal atau rekap hafalan dari berkas, dan masuk dengan Google (perlu pengaturan di Firebase Console, tunggu izin Kafi).
+**Ditulis tetapi mati sampai aplikasi didaftarkan di Firebase** (Kafi 30 Des 2026: "Tulis dulu, daftar nanti"; langkahnya di `PENDAFTARAN.md`): notifikasi saat aplikasi tertutup (`push.dart`), masuk dengan Google (`google_masuk.dart`, `layar_google.dart`), Asisten AI (`ai.dart` mesin, `ai_alat.dart` pembaca data menurut hak akun, `ai_konteks.dart` bekal, `obrolan.dart` percakapan, `layar_asisten.dart`, `teks_ai.dart`). Sakelarnya `Pendaftaran` di `lib/pendaftaran.dart`; dalam uji diisi lewat `Pendaftaran.uji`.
+- Percakapan AI yang membaca pelanggaran, izin, biodata, atau laporan tidak ditulis ke HP (`bacaanRahasia`), dan semua riwayatnya terhapus saat keluar akun. Alat baru yang membaca data seperti itu wajib masuk `_alatRahasia`.
+- Tanya Kitab di HP tetap tanpa AI. Foto dan berkas belum bisa dilampirkan ke Asisten AI (di web juga sudah dilepas).
+
+**Sudah ditambahkan 30 Des 2026:** impor data awal hafalan dan jadwal dari Excel, Word, CSV, atau tempelan pesan (`impor.dart`, `layar_impor.dart`), video story (`layar_story_video.dart`), pengelola menambah PDF buku (`unggah.dart`).
+
+**Belum ada**, sebutkan jujur bila ditanya: impor dari PDF atau foto, dan AI di Tanya Kitab.
 
 Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di bawah KKM, Perlu perhatian, Slogan & Penyemangat, Terjemah & Tafsir, atau Jadwal Sholat: itu baru usulan dan Kafi belum memilih.
 
@@ -51,12 +57,12 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
    - **Selesai juga:** akun wali semua layar (`lib/gaya_wali.dart`), kotak isian, tombol, petunjuk (`Petunjuk`, `KotakKunci`), kartu evaluasi, setoran, dan mutaba'ah.
    - **Sudah (30 Des pagi, belum ikut uji penuh):** rincian santri, progres, peringkat, target, izin guru, nilai, jadwal, papan, Data Master, Data Santri, akun guru, kenaikan kelas, pengumuman, surat izin, BAP, cek kesehatan, tahsin, rekap pelanggaran, profil. Video, Artikel, Games, Fiqih, Dzikir, ringkasan wali sudah dibandingkan dan hanya beda kecil.
    - **Belum:** isi rapor (di web pratinjau PDF, di HP angka per bagian: sengaja, lebih ringan). Riwayat di Tanya Kitab dan "Bagikan gambar" di ringkasan wali sudah ada.
-   - Luring, antrean, dan pencegah catatan dobel sudah ditulis (lihat bagian "Aman saat sinyal buruk"), belum ikut uji penuh.
+   - Luring, antrean, dan pencegah catatan dobel sudah ditulis (lihat bagian "Aman saat sinyal buruk").
    - Rekap Pelanggaran: `KartuEvaluasi` bisa menulis nama santri, jadi Mudir dan Yayasan (`!aksesBap`) tetap memakai kartu angka. Dijaga tes "hak lihat".
    - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web dibetulkan lewat PR #302 (v24.3).
 2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
    Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
-3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
+3. **Mendaftarkan aplikasi di Firebase** bila Kafi berkata mulai: ikuti `PENDAFTARAN.md`. Jangan mulai sendiri.
 4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
 
 ## Aman saat sinyal buruk (30 Des 2026, permintaan Kafi)
@@ -93,7 +99,7 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 - `lib/layar.dart`: Beranda, tab, dan `_buka(menu)` yang menghubungkan nama menu ke layarnya.
 - `lib/data_web.dart` dan `test/acuan_web.dart` dibuat oleh `node uji/buat_data.mjs`; `isi-hp/*.json.gz` dan `isi-hp/buku-*.bin` oleh `node uji/isi.mjs`. Jangan diubah dengan tangan.
 - `lib/berkas.dart`: isi berat. Alamat `hp/...` masih diambil dari prarilis `flutter-uji`; sebelum rilis toko harus pindah ke hosting pondok (perlu persetujuan Kafi).
-- Folder `android/` dan `ios/` dibuat `uji/siapkan.sh` saat CI, tidak disimpan di repo.
+- Folder `android/` dan `ios/` dibuat `uji/siapkan.sh` saat CI, tidak disimpan di repo. Perubahan platform ditulis di `siapkan.sh` atau `uji/daftarkan.py --platform`.
 - Rancangan tampilan mengikuti komponen yang sudah ada dan `lib/tema.dart`.
 
 ## Jebakan yang sudah ditemukan

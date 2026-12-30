@@ -69,6 +69,8 @@ sed -i.bak 's#<key>CFBundleName</key>#<key>NSMicrophoneUsageDescription</key>\n\
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSFaceIDUsageDescription</key>\n\t<string>Untuk membuka kunci aplikasi.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 sed -i.bak 's#<key>CFBundleName</key>#<key>NSSpeechRecognitionUsageDescription</key>\n\t<string>Untuk mengubah pertanyaan yang diucapkan menjadi tulisan.</string>\n\t<key>CFBundleName</key>#' ios/Runner/Info.plist
 rm -f ios/Runner/Info.plist.bak
+# Ikon dan warna notifikasi, serta pendaftaran Firebase bila sudah ada (PENDAFTARAN.md).
+python3 uji/daftarkan.py --platform
 # Kitab dan pelajaran: satu berkas per kitab, diunduh HP saat dibuka (dipakai juga oleh uji).
 node uji/isi.mjs ../isi-hp >/dev/null
 node uji/isi_bahasa.mjs # kamus mengikuti web
