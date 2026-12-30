@@ -48,7 +48,7 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 - Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
 
 ## Urutan berikutnya
-**Uji penuh terakhir lulus 30 Des 2026, 14.18 WIB (`43f4484`)**: arm64 35,0 MB, x86_64 36,5 MB; link tetap sudah berganti. Kafi diminta mencobanya di tablet, termasuk suara Games. Uji penuh sekarang ±17 menit: `cek`, `android`, dan `berkas-toko` berjalan bersamaan. `uji/jalan.sh` mengganti `project_id` di `firebase.xml` menjadi `demo-mq`; tanpa itu uji masuk akun gagal karena berkas pendaftaran Android menang atas `lib/data.dart`.
+**Uji penuh terakhir lulus 30 Des 2026, 17.52 WIB (`19c694d`)**: arm64 35,0 MB, x86_64 36,6 MB; link tetap sudah berganti. Kafi diminta mencobanya di tablet, termasuk suara Games. Uji penuh sekarang ±17 menit: `cek`, `android`, dan `berkas-toko` berjalan bersamaan. `uji/jalan.sh` mengganti `project_id` di `firebase.xml` menjadi `demo-mq`; tanpa itu uji masuk akun gagal karena berkas pendaftaran Android menang atas `lib/data.dart`.
 
 Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB arm64), link tetap sudah berganti. Kafi ditanya 30 Des 2026 mana yang dikerjakan dulu; ikuti jawabannya di obrolan.
 
