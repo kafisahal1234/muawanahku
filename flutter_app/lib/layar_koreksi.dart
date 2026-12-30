@@ -146,13 +146,14 @@ class _LayarRencanaState extends State<LayarRencana> {
   Future<void> _kirim(Future<void> Function() tugas, String pesan) async {
     setState(() => menyimpan = true);
     final tampil = ScaffoldMessenger.of(context);
+    final masuk = Antrean.masuk;
     try {
       await tugas();
-      tampil.showSnackBar(SnackBar(content: Text(pesan), behavior: SnackBarBehavior.floating));
+      tampil.showSnackBar(SnackBar(content: Text(kabarSimpan(pesan, masuk)), behavior: SnackBarBehavior.floating));
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       debugPrint('$e');
-      tampil.showSnackBar(const SnackBar(content: Text('Belum tersimpan. Periksa internet lalu coba lagi.'), behavior: SnackBarBehavior.floating));
+      tampil.showSnackBar(SnackBar(content: Text(kabarGagal(e)), behavior: SnackBarBehavior.floating));
       if (mounted) setState(() => menyimpan = false);
     }
   }

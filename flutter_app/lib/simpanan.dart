@@ -1,5 +1,5 @@
 // Salinan data pondok di HP ini supaya bisa dibuka tanpa internet. Yang boleh disimpan HANYA yang tertulis di [kolom];
-// koleksi lain (BAP, kesehatan, nilai, akun, riwayat perubahan, dan yang baru dibuat nanti) otomatis tidak tersimpan.
+// koleksi lain (BAP, kesehatan, akun, riwayat perubahan, dan yang baru dibuat nanti) otomatis tidak tersimpan.
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,12 +10,12 @@ import 'package:path_provider/path_provider.dart';
 typedef _Dok = Map<String, dynamic>;
 
 abstract final class Simpanan {
-  /// Koleksi yang boleh disimpan beserta kolomnya; null = semua kolom. Alasan izin, jenis izin (bisa berisi sakit atau
-  /// skorsing), nomor HP, NIS, dan kode masuk wali tidak ikut.
+  /// Koleksi yang boleh disimpan beserta kolomnya; null = semua kolom. Alasan izin (bisa berisi sakit atau
+  /// pelanggaran), nomor HP, NIS, dan kode masuk wali tidak ikut.
   static const kolom = <String, Set<String>?>{
     'staffEdit': {'nama', 'pendek', 'username', 'roles', 'ajar', 'pondok', 'mudirPondok', 'hapus', 'nonaktif'},
     'santriEdit': {'nama', 'panggilan', 'kelas', 'asrama', 'halaqah', 'pondok', 'jk', 'awal', 'tahsin', 'hapus'},
-    'izin': {'santri', 'status', 'keluar', 'kembali', 'ts'},
+    'izin': {'santri', 'status', 'keluar', 'kembali', 'ts', 'jenis', 'kembaliAktual', 'telat', 'kembaliOleh', 'kembaliTs', 'oleh', 'guru'},
     'izinGuru': {'guru', 'pengganti', 'penggantiTs', 'tanggal', 'ts'},
     'halaqahEdit': null,
     'asramaEdit': null,
@@ -23,6 +23,9 @@ abstract final class Simpanan {
     'jadwal': null,
     'absenHalaqah': null,
     'absenKelas': null,
+    'nilaiMapel': null,
+    'nilaiTahfidz': null,
+    'silabus': null,
     'setoran': null,
     'tahsin': null,
     'dataAwal': null,
@@ -86,7 +89,14 @@ abstract final class Simpanan {
   static Map<String, _Dok> saring(String kunci, Map<String, _Dok> isi) {
     final k = kolom[kunci.split('@').first];
     if (k == null) return isi;
-    return {for (final e in isi.entries) e.key: {for (final x in e.value.entries) if (k.contains(x.key)) x.key: x.value}};
+    final izin = kunci.split('@').first == 'izin';
+    return {
+      for (final e in isi.entries)
+        e.key: {
+          for (final x in e.value.entries)
+            if (k.contains(x.key)) x.key: izin && x.key == 'jenis' && !const {'Perpulangan', 'Keluar', 'Jenguk'}.contains(x.value) ? 'Izin' : x.value, // skorsing berasal dari BAP
+        }
+    };
   }
 
   static Object? _lain(dynamic v) {

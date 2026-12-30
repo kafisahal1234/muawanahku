@@ -10,6 +10,7 @@ import 'material.dart';
 import 'pilih_santri.dart';
 import 'tahfidz.dart' show idBaru;
 import 'waktu.dart';
+import 'layar_antrean.dart';
 
 String _tglTeks(Object? t) {
   final d = DateTime.tryParse('${t}T00:00:00Z');
@@ -95,16 +96,16 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => menyimpan = true);
     try {
-      final baru = ubah == null;
+      final baru = ubah == null, masuk = Antrean.masuk;
       await DataIzin.simpan(ubah, idBaruIzin: nomor, tanggal: tanggal, jenis: jenis, alasan: alasan.text.trim(), pengganti: ganti, ket: 'Izin guru $jenis ${_tglTeks(tanggal)}');
       HapticFeedback.mediumImpact();
       if (!mounted) return;
-      pesan(context, !baru ? 'Izin guru diperbarui' : (ganti.isEmpty ? 'Izin tercatat, tanpa perlu persetujuan' : 'Izin tercatat. Pengganti mendapat tugasnya.'));
+      pesan(context, kabarSimpan(!baru ? 'Izin guru diperbarui' : ganti.isEmpty ? 'Izin tercatat, tanpa perlu persetujuan' : 'Izin tercatat, pengganti mendapat tugasnya', masuk));
       setState(_kosongkan);
       await _muat();
     } catch (e) {
       debugPrint('izin guru simpan: $e');
-      if (mounted) pesan(context, 'Belum tersimpan. Periksa internet lalu coba lagi.');
+      if (mounted) pesan(context, kabarGagal(e));
     }
     if (mounted) setState(() => menyimpan = false);
   }
@@ -149,6 +150,7 @@ class _LayarIzinGuruState extends State<LayarIzinGuru> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           Kepala(judul: ubah == null ? 'Izin Guru' : 'Ubah Izin Guru', bantuan: 'izinGuru', sub: 'Langsung tercatat, tanpa persetujuan'),
+          const BarStatus(['izinGuru', 'staffEdit']),
           Expanded(
             child: ListView(key: const Key('izin-daftar'), padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [
               if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat),

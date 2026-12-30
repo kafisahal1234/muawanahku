@@ -12,6 +12,7 @@ import 'package:muawanahqu/lembar_absen.dart';
 import 'package:muawanahqu/sambungan.dart';
 import 'package:muawanahqu/simpanan.dart';
 import 'package:muawanahqu/tahfidz.dart';
+import 'package:muawanahqu/tiga_arah.dart';
 
 void main() {
   late Directory d;
@@ -141,7 +142,7 @@ void main() {
     String semuaIsi() => [for (final f in d.listSync(recursive: true).whereType<File>()) f.readAsStringSync()].join();
 
     test('BAP, kesehatan, nilai, dan akun tidak pernah tertulis', () async {
-      for (final k in ['bap', 'kesehatan', 'cekSehat', 'sakit', 'rekapPimpinan', 'nilaiMapel', 'akun', 'kodeWali', 'log', 'sesi', 'infaq', 'bap@toko', 'cekSehat@d:x', 'koleksiBaru']) {
+      for (final k in ['bap', 'kesehatan', 'cekSehat', 'sakit', 'rekapPimpinan', 'raporCatatan', 'tindakLanjut', 'akun', 'kodeWali', 'log', 'sesi', 'infaq', 'bap@toko', 'cekSehat@d:x', 'koleksiBaru']) {
         await Simpanan.simpan(k, {'x': {'isi': 'RAHASIA'}});
         expect(Simpanan.ada(k), isFalse, reason: k);
       }
@@ -149,11 +150,11 @@ void main() {
     });
 
     test('kolom pribadi disaring: alasan izin, nomor HP, kode wali', () async {
-      await Simpanan.simpan('izin@aktif', {'i1': {'santri': 's1', 'status': 'aktif', 'alasan': 'RAHASIA', 'jenis': 'RAHASIA'}});
+      await Simpanan.simpan('izin@aktif', {'i1': {'santri': 's1', 'status': 'aktif', 'alasan': 'RAHASIA', 'jenis': 'RAHASIA', 'bap': 'RAHASIA'}});
       await Simpanan.simpan('santriEdit', {'s1': {'nama': 'Contoh', 'hp': 'RAHASIA', 'kode': 'RAHASIA', 'nis': 'RAHASIA', 'lahir': 'RAHASIA'}});
       await Simpanan.simpan('staffEdit', {'g': {'nama': 'Contoh', 'hp': 'RAHASIA', 'ttd': 'RAHASIA'}});
       expect(semuaIsi(), isNot(contains('RAHASIA')));
-      expect((await Simpanan.baca('izin@aktif'))!.isi, {'i1': {'santri': 's1', 'status': 'aktif'}});
+      expect((await Simpanan.baca('izin@aktif'))!.isi, {'i1': {'santri': 's1', 'status': 'aktif', 'jenis': 'Izin'}});
     });
 
     test('umur data, akun lain, dan keluar akun', () async {
@@ -174,6 +175,95 @@ void main() {
       await Simpanan.simpan('setoran', {'z': {'juz': 30}});
       d.listSync(recursive: true).whereType<File>().where((f) => f.path.contains('pondok')).single.writeAsStringSync('{rusak');
       expect(await Simpanan.baca('setoran'), isNull);
+    });
+  });
+
+  group('gabung tiga arah', () {
+    const dasar = {'pts': {'a': 80, 'b': 70}, 'guru': 'g1', 'ts': 1};
+    test('nilai dua guru pada santri berbeda bergabung, tidak saling menghapus', () {
+      final g = gabungTiga(dasar, {'pts': {'a': 80, 'b': 75}, 'guru': 'g2', 'ts': 3}, {'pts': {'a': 90, 'b': 70, 'c': 60}, 'guru': 'g1', 'ts': 2});
+      expect(g.bentrok, isEmpty);
+      expect(terapkan({'pts': {'a': 90, 'b': 70, 'c': 60}}, g.tulis), {'pts': {'a': 90, 'b': 75, 'c': 60}, 'guru': 'g2', 'ts': 3});
+    });
+    test('kotak yang sama diubah orang lain = bentrok, kecuali dipilih memakai isian sendiri', () {
+      const isian = {'pts': {'a': 85, 'b': 70}, 'guru': 'g2', 'ts': 3}, server = {'pts': {'a': 90, 'b': 70}, 'guru': 'g1', 'ts': 2};
+      final g = gabungTiga(dasar, isian, server);
+      expect((g.bentrok.single.dari, g.bentrok.single.ke), (90, 85));
+      expect(gabungTiga(dasar, isian, server, paksa: true).bentrok, isEmpty);
+    });
+    test('kiriman ulang yang sudah sampai tidak ditulis lagi', () {
+      expect(gabungTiga(dasar, {...dasar, 'pts': {'a': 81, 'b': 70}, 'ts': 3}, {...dasar, 'pts': {'a': 81, 'b': 70}, 'ts': 3}).tulis, isEmpty);
+      final baru = gabungTiga(null, {'cek': [1, 2], 'guru': 'g2', 'ts': 5}, {'cek': [1, 2], 'guru': 'g1', 'ts': 4});
+      expect((baru.tulis.length, baru.bentrok.length), (0, 0));
+    });
+    test('catatan baru yang sudah diisi orang lain = bentrok', () => expect(gabungTiga(null, {'ibadah': [1]}, {'ibadah': [2]}).bentrok, isNotEmpty));
+    test('menghapus satu kotak tidak menghapus kotak lain', () {
+      final p = pangkas(dasar, {'pts': {'b': 70}, 'guru': 'g1', 'ts': 1});
+      expect(p.awal, {'pts': {'a': 80}});
+      final g = gabungTiga(p.awal, p.data, dasar);
+      expect(terapkan(dasar, g.tulis), {'pts': {'b': 70}, 'guru': 'g1', 'ts': 1});
+    });
+  });
+
+  group('isian lain tanpa sinyal', () {
+    Future<String?> kirimUbah(Isian x) async {
+      if (putus) throw TimeoutException('putus');
+      final g = gabungTiga(x.awal, x.data, server[x.id], pernah: x.pernah, paksa: x.paksa);
+      if (g.bentrok.isNotEmpty) return 'bentrok';
+      if (g.tulis.isNotEmpty) tulis++;
+      server[x.id] = terapkan(server[x.id], g.tulis);
+      if (jawabanHilang) {
+        jawabanHilang = false;
+        throw TimeoutException('jawaban hilang');
+      }
+      return null;
+    }
+
+    setUp(() => Antrean.buka('ustadz-a', kirimUbah));
+
+    test('absen kelas lalu jurnalnya, keduanya tanpa sinyal, menjadi satu catatan utuh', () async {
+      putus = true;
+      await Antrean.ubah('absenKelas', 'k1', data: {'status': {'s1': 'H'}, 'materi': '', 'ts': 1}, judul: 'Absen');
+      final lihat = Antrean.tempelUbah('absenKelas', const {})['k1']!;
+      await Antrean.ubah('absenKelas', 'k1', dasar: lihat, data: {...lihat, 'materi': 'Wudhu'}, judul: 'Jurnal');
+      expect(Antrean.isi.length, 1);
+      putus = false;
+      await Antrean.kirimSemua();
+      expect(server['k1'], {'status': {'s1': 'H'}, 'materi': 'Wudhu', 'ts': 1});
+    });
+
+    test('jawaban hilang lalu diubah lagi: bukan bentrok dengan diri sendiri', () async {
+      server['c1'] = {'cek': ['a'], 'ts': 1};
+      jawabanHilang = true;
+      await Antrean.ubah('khidmah', 'c1', dasar: {'cek': ['a'], 'ts': 1}, data: {'cek': ['a', 'b'], 'ts': 1}, judul: 'Ceklis');
+      await Antrean.ubah('khidmah', 'c1', dasar: {'cek': ['a', 'b'], 'ts': 1}, data: {'cek': ['a', 'b', 'c'], 'ts': 1}, judul: 'Ceklis');
+      await Antrean.kirimSemua();
+      expect(server['c1']!['cek'], ['a', 'b', 'c']);
+      expect(Antrean.isi, isEmpty);
+    });
+
+    test('yang tertulis di HP hanya bagian yang diubah', () async {
+      putus = true;
+      await Antrean.ubah('izin', 'i1', dasar: {'jenis': 'Skorsing', 'alasan': 'RAHASIA', 'status': 'aktif'}, data: {'jenis': 'Skorsing', 'alasan': 'RAHASIA', 'status': 'kembali'}, judul: 'Catat kembali');
+      final teks = [for (final f in d.listSync(recursive: true).whereType<File>()) f.readAsStringSync()].join();
+      expect(teks, contains('kembali'));
+      expect(teks, isNot(contains('RAHASIA')));
+    });
+
+    test('bentrok bisa dipilih memakai isian sendiri', () async {
+      server['n1'] = {'pts': {'s1': 90}};
+      expect(await Antrean.ubah('nilaiMapel', 'n1', dasar: {'pts': {'s1': 80}}, data: {'pts': {'s1': 85}}, judul: 'Nilai'), HasilKirim.bentrok);
+      expect(server['n1'], {'pts': {'s1': 90}});
+      Antrean.isi.single.paksa = true;
+      await Antrean.cobaLagi(Antrean.isi.single);
+      await Antrean.kirimSemua();
+      expect(server['n1'], {'pts': {'s1': 85}});
+    });
+
+    test('BAP dan kesehatan tidak pernah boleh masuk antrean', () {
+      for (final k in ['bap', 'cekSehat', 'kesehatan', 'sakit', 'tindakLanjut', 'akun', 'santriEdit', 'staffEdit']) {
+        expect(Antrean.luring.contains(k), isFalse, reason: k);
+      }
     });
   });
 

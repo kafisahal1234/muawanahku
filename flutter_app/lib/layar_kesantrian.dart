@@ -55,6 +55,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
         judul: pilih == 'all' ? 'Kesantrian · Semua pondok' : 'Kesantrian · Pondok $pilih',
         bantuan: 'kesantrian',
         kol: kolKesantrian,
+        bolehTiada: const {'bap', 'izinAju', 'cekSehat', 'rekapPimpinan', 'prestasi'},
         sub: () => wadir ? 'Wadir Kesantrian · ${L.pendek(a.id)}' : 'Pemantauan',
         kunciIsi: const Key('kesantrian-isi'),
         bawah: () => !wadir && pantau.length > 1 ? DeretPilih<String>(diKepala: true, isi: const [('all', 'Semua'), ('29', 'Pondok 29'), ('21', 'Pondok 21')], nilai: pilih, pilih: (v) => setState(() => pilih = v)) : null,
@@ -67,7 +68,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
           void ke(Widget w) => buka<void>(context, w);
           final catat = wadir;
           return [
-            Kartu(anak: [DeretAngka([('Izin aktif', '${iz.length}', 'santri', null), ('Belum kembali', '$lambat', 'terlambat', lambat > 0 ? 'red' : null), ('BAP bulan ini', '$bap', null, 'gold')])]),
+            Kartu(anak: [DeretAngka([('Izin aktif', '${iz.length}', 'santri', null), ('Belum kembali', '$lambat', 'terlambat', lambat > 0 ? 'red' : null), ('BAP bulan ini', Toko.i.tiada('bap') || Toko.i.tiada('rekapPimpinan') ? '–' : '$bap', Toko.i.tiada('bap') || Toko.i.tiada('rekapPimpinan') ? 'perlu internet' : null, 'gold')])]),
             Kartu(judul: 'Menu Kesantrian', anak: [
               DeretUbin(anak: [
                 if (catat) ...[
@@ -133,8 +134,6 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
     if (alasan.trim().isEmpty) return pesan(context, 'Tulis alasannya dulu.');
     if (kembali.compareTo(keluar) <= 0) return pesan(context, 'Waktu kembali harus sesudah waktu keluar.');
     if (tiba != null && tiba!.compareTo(keluar) < 0) return pesan(context, 'Jam tiba tidak boleh sebelum jam keluar.');
-    final tumpuk = izinTumpuk(santri, keIso(keluar), keIso(kembali), widget.edit);
-    if (!await tanya(context, widget.edit != null ? 'Simpan perubahan izin?' : 'Simpan surat izin?', '${s['nama']} · $jenis sampai ${L.fmtDT(keIso(kembali))}.${tumpuk.isEmpty ? '' : ' Santri ini masih punya izin lain yang berlaku.'}', 'Simpan') || !context.mounted) return;
     final isi = <String, dynamic>{'santri': santri, 'jenis': jenis, 'alasan': alasan.trim(), 'keluar': keIso(keluar), 'kembali': keIso(kembali), 'penjemput': penjemput.trim()};
     if (widget.edit != null) {
       if (tiba != null) isi.addAll({'kembaliAktual': keIso(tiba!), 'telat': telatTiba({'kembali': isi['kembali']}, keIso(tiba!))});
@@ -155,6 +154,7 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
         judul: widget.edit != null ? 'Ubah Surat Izin' : 'Surat Izin',
         bantuan: 'suratIzin',
         kol: const [...kolInduk, 'izin', 'bap', 'izinAju'],
+        bolehTiada: widget.aju == null ? const {'bap', 'izinAju'} : const {'bap'},
         sub: () => 'Kesantrian Pondok ${pondokSaya()}',
         kunciIsi: const Key('izin-form'),
         aksi: () => TombolUtama(teks: widget.edit != null ? 'Simpan perubahan' : 'Simpan surat izin', ketuk: () => _simpan(context)),
@@ -204,6 +204,7 @@ class LayarIzinSantri extends StatelessWidget {
   Widget build(BuildContext context) => LayarData(
         judul: 'Surat Izin',
         kol: const [...kolInduk, 'izin', 'bap'],
+        bolehTiada: const {'bap'},
         sub: () => L.get('izin', id) == null ? '' : L.get('izin', id)!['status'] == 'aktif' ? 'Sedang berlaku' : 'Sudah kembali',
         isi: (context) {
           final i = L.get('izin', id), s = L.santri(i?['santri']);
@@ -216,7 +217,7 @@ class LayarIzinSantri extends StatelessWidget {
               const Divider(height: 24),
               BarisNilai('Nama santri', '${s['nama']}'),
               BarisNilai('Kelas / asrama', '${s['kelas']} · ${_asrama(s)}'),
-              BarisNilai('Alasan', ada(i['alasan']) ? '${i['alasan']}' : '—'),
+              BarisNilai('Alasan', ada(i['alasan']) ? '${i['alasan']}' : Toko.i.basi('izin') ? 'Perlu internet untuk melihatnya' : '—'),
               BarisNilai('Keluar', L.fmtDT(i['keluar'])),
               BarisNilai('Kembali', L.fmtDT(i['kembali']), nada: telat ? 'red' : null),
               BarisNilai(i['jenis'] == 'Keluar' ? 'Pendamping' : 'Penjemput', ada(i['penjemput']) ? '${i['penjemput']}' : '—'),

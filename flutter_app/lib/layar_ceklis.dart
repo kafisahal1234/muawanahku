@@ -12,6 +12,7 @@ import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
 import 'tema.dart';
+import 'layar_antrean.dart';
 
 /// Hitungan ceklis satu hari; null = hari itu tidak ada ceklis (libur).
 ({List<(String, List<ButirCeklis>)> kelompok, Set<String> selesai, Set<String> cek, Set<String> otomatis, Set<String> belumOtomatis, int total, int persen})? hitungCeklis(Asrama a, String tgl, [Set<String>? pilihan]) {
@@ -103,9 +104,10 @@ class _LayarCeklisState extends State<LayarCeklis> {
     final isi = cek.toList();
     // simpan berurutan supaya centang cepat tidak saling menimpa
     antre = antre.then((_) async {
+      final masuk = Antrean.masuk;
       try {
         x.khidmah[_kunci(t)] = await DataAsrama.simpanCeklis(x.id, t, isi, x.khidmah[_kunci(t)], menyusul: t.compareTo(_hariIni) < 0);
-        if (mounted && t == tgl) setState(() => status = 'Tersimpan');
+        if (mounted && t == tgl) setState(() => status = Antrean.masuk > masuk ? 'Tersimpan di HP, dikirim saat ada sinyal' : 'Tersimpan');
       } catch (e) {
         debugPrint('simpan ceklis: $e');
         if (mounted) setState(() => status = 'Belum tersimpan. Periksa internet, lalu centang lagi.');
@@ -122,6 +124,7 @@ class _LayarCeklisState extends State<LayarCeklis> {
     return Scaffold(
       body: Column(children: [
         Kepala(judul: 'Ceklis Musyrif', bantuan: 'khidmah', sub: '${x == null ? '' : 'Asrama ${x.nama} · '}${tglRingkas(tanggal)}'),
+        const BarStatus(['khidmah', 'kalender', 'setoran', 'absenHalaqah']),
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())

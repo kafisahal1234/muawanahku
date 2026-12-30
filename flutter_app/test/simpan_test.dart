@@ -74,7 +74,6 @@ void main() {
     await bukaLayar(t, LayarSuratIzin(edit: id));
     await tulis(t, 'alasan', 'Alasan diperbaiki');
     await ketuk(t, find.text('Simpan perubahan'));
-    await ketuk(t, find.byKey(const Key('ya')));
     expect(L.get('izin', id)!['alasan'], 'Alasan diperbaiki');
     expect(L.get('izin', id)!['ts'], ts);
     expect((L.get('izin', id)!['diubah'] as Map)['oleh'], 'yudistira');
