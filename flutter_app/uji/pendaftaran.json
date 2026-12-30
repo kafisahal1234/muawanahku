@@ -3,7 +3,7 @@
   "appId": "1:520791575014:android:19f51a6963a641899dae27",
   "kunci": "AIzaSyDBYOqS6rADLV5Cwlzn_7e4jSo9ZPwtJEw",
   "server": "520791575014-2jbas6pv4bn7vqdk0q6akppefrqd69f1.apps.googleusercontent.com",
-  "sidik": false,
+  "sidik": true,
   "pengirim": "520791575014",
   "gudang": "muawanahku-15687.firebasestorage.app"
  },

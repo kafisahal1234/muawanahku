@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Memasang pendaftaran Firebase ke aplikasi HP. Langkah pemilik ada di PENDAFTARAN.md.
 
-  python3 uji/daftarkan.py google-services.json [GoogleService-Info.plist] [--push-ios] [--ai]
+  python3 uji/daftarkan.py google-services.json [GoogleService-Info.plist] [--push-ios] [--ai] [--google]
       menulis lib/pendaftaran.dart dan uji/pendaftaran.json; kedua berkas unduhannya tidak perlu disimpan di repo.
   python3 uji/daftarkan.py --platform
       dipanggil siapkan.sh: menyesuaikan folder android/ dan ios/ yang baru dibuat."""
@@ -31,8 +31,8 @@ def baca_ios(isi):
     return {"appId": d["GOOGLE_APP_ID"], "kunci": d["API_KEY"], "client": d.get("CLIENT_ID", ""), "balik": d.get("REVERSED_CLIENT_ID", "")}
 
 
-def tulis_dart(t, a, i, push_ios, ai):
-    nilai = {"appIdAndroid": a["appId"], "kunciAndroid": a["kunci"], "googleServer": a["server"] if a["sidik"] else "", "appIdIos": i.get("appId", ""), "kunciIos": i.get("kunci", ""), "googleIos": i.get("client", "")}
+def tulis_dart(t, a, i, push_ios, ai, google=True):
+    nilai = {"appIdAndroid": a["appId"], "kunciAndroid": a["kunci"], "googleServer": a["server"] if a["sidik"] and google else "", "appIdIos": i.get("appId", ""), "kunciIos": i.get("kunci", ""), "googleIos": i.get("client", "")}
     for k, v in nilai.items():
         t, n = re.subn(rf"(    {k}: )'[^']*'", lambda m: f"{m[1]}'{v}'", t, count=1)
         assert n == 1, k
@@ -115,6 +115,6 @@ if __name__ == "__main__":
     a = baca_android(pathlib.Path(berkas[0]).read_text("utf-8"))
     i = baca_ios(pathlib.Path(berkas[1]).read_bytes()) if len(berkas) > 1 else {}
     p, push_ios, ai = akar / "lib/pendaftaran.dart", "--push-ios" in sys.argv, "--ai" in sys.argv
-    p.write_text(tulis_dart(p.read_text("utf-8"), a, i, push_ios, ai), "utf-8")
+    p.write_text(tulis_dart(p.read_text("utf-8"), a, i, push_ios, ai, "--google" in sys.argv), "utf-8")
     simpan.write_text(json.dumps({"android": a, "ios": i, "pushIos": push_ios, "ai": ai}, indent=1) + "\n", "utf-8")
-    print("Terpasang. Notifikasi: ya. Google:", "ya" if a["server"] and a["sidik"] else "BELUM (nyalakan Google di Authentication dan isi sidik SHA-1, lalu unduh ulang berkasnya)")
+    print("Terpasang. Notifikasi: ya. Google:", ("ya" if "--google" in sys.argv else "siap, belum dinyalakan (--google)") if a["server"] and a["sidik"] else "BELUM (nyalakan Google di Authentication dan isi sidik SHA-1, lalu unduh ulang berkasnya)")
