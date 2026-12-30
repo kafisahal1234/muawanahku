@@ -307,7 +307,7 @@ String singkatIbadah(String n) => n.replaceFirst(RegExp('^Sholat '), '').replace
     final d = L.get('mutabaah', '${s['id']}_$t');
     if (d == null) continue;
     final isi = {for (final x in (d['ibadah'] as List?) ?? const []) angka(x)?.toInt()};
-    for (final (nama, i) in L.ibadah(t, p)) {
+    for (final (nama, i) in L.ibadah(t, p, d)) {
       if (!isi.contains(i)) luput[nama] = (luput[nama] ?? 0) + 1;
     }
   }

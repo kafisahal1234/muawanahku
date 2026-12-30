@@ -900,7 +900,7 @@ abstract final class L {
         final semua = hariAktifDalam(rg, 'mutabaah', pondokSantri(s));
         return (semua: semua, dinilai: [for (final t in semua) if (get('mutabaah', '${s['id']}_$t') != null || alasanTidakDinilai(s, t) == null) t]);
       });
-  static List<(String, int)> ibadah(String t, String? p) => _ingat('ib|$t|$p', () => ibadahHari(t, p, kalender));
+  static List<(String, int)> ibadah(String t, String? p, [Dok? d]) => _ingat('ib|$t|$p|${malamBerlaku(t, d)}', () => ibadahHari(t, p, kalender, catatan: d));
 
   static ({int? ibadah, int? adab, int hari, int isi, int kosong, int dikecualikan, int menyusul}) mutPersen(Dok s, [Rentang? rg0]) {
     final rg = rg0 ?? rgSemester;
@@ -913,7 +913,7 @@ abstract final class L {
         if (d == null) continue;
         isi++;
         if (d['menyusul'] == true) sus++;
-        final b = {for (final x in ibadah(t, pondokSantri(s))) x.$2};
+        final b = {for (final x in ibadah(t, pondokSantri(s), d)) x.$2};
         nIb += b.length;
         ib += ((d['ibadah'] as List?) ?? const []).where((x) => b.contains(_i(x, -1))).length;
         ad += ((d['adab'] as List?) ?? const []).length;
@@ -952,7 +952,7 @@ abstract final class L {
         List<int?> f(String k, int n) => [
               for (var i = 0; i < n; i++)
                 () {
-                  final ds = k == 'ibadah' ? [for (final x in docs) if (ibadah(x.$1, p).any((b) => b.$2 == i)) x] : docs;
+                  final ds = k == 'ibadah' ? [for (final x in docs) if (ibadah(x.$1, p, x.$2).any((b) => b.$2 == i)) x] : docs;
                   return ds.isEmpty ? null : persen(ds.where((x) => ((x.$2[k] as List?) ?? const []).any((y) => _i(y, -1) == i)).length, ds.length);
                 }()
             ];

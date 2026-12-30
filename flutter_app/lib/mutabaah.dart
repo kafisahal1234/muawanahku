@@ -16,15 +16,29 @@ String tanggalDari(Object? x) {
   return s.length >= 10 ? s.substring(0, 10) : '';
 }
 
-/// Butir ibadah yang berlaku pada [tgl]: (teks, indeks). Indeks sama dengan data web.
-List<(String, int)> ibadahHari(String tgl, String? pondok, Map<String, Dok> kalender) {
+/// "Halaqah Malam" selalu di ujung daftar (indeks tersimpan di catatan), tetapi tampil sesudah Ba'diyah Isya. Berlaku sejak [malamMulai], dan
+/// hanya pada catatan yang formulirnya sudah memuatnya (`butir` = jumlah butir di formulir pengisi), jadi nilai catatan lama tidak turun.
+const malamMulai = '2026-12-31';
+final ibMalam = butirIbadah.indexOf('Halaqah Malam');
+final urutIbadah = () {
+  final u = [for (var i = 0; i < butirIbadah.length; i++) if (i != ibMalam) i];
+  return u..insert(butirIbadah.indexOf("Sholat Ba'diyah Isya") + 1, ibMalam);
+}();
+bool malamBerlaku(String tgl, [Dok? d]) =>
+    tgl.compareTo(malamMulai) >= 0 && (d == null || ((d['butir'] as num?) ?? 0) > ibMalam || ((d['ibadah'] as List?) ?? const []).any((x) => x is num && x.toInt() == ibMalam));
+
+/// Butir untuk rapor: (teks, nilai) menurut urutan tampil; Halaqah Malam baru muncul bila sudah ada catatannya di periode itu.
+List<(String, int?)> butirRapor(List<int?> nilai) => [for (final i in urutIbadah) if (i != ibMalam || (i < nilai.length && nilai[i] != null)) (butirIbadah[i], i < nilai.length ? nilai[i] : null)];
+
+/// Butir ibadah yang berlaku pada [tgl]: (teks, indeks). Indeks sama dengan data web. [catatan] = isian hari itu; kosong = formulir baru.
+List<(String, int)> ibadahHari(String tgl, String? pondok, Map<String, Dok> kalender, {Dok? catatan}) {
   final puasa = butirIbadah.indexWhere((t) => t.toLowerCase().startsWith('puasa sunnah'));
   final wd = _hari(tgl);
   final sesi = sesiAktif(_utc(tgl), pondok, kalender).sesi;
   final libur = {for (final e in ibadahDariHalaqah.entries) if (!sesi.contains(e.value)) e.key};
   return [
-    for (var i = 0; i < butirIbadah.length; i++)
-      if ((i != puasa || wd == 1 || wd == 4) && !libur.contains(i)) (i == puasa ? (wd == 1 ? 'Puasa sunnah Senin' : 'Puasa sunnah Kamis') : butirIbadah[i], i)
+    for (final i in urutIbadah)
+      if ((i != puasa || wd == 1 || wd == 4) && (i != ibMalam || malamBerlaku(tgl, catatan)) && !libur.contains(i)) (i == puasa ? (wd == 1 ? 'Puasa sunnah Senin' : 'Puasa sunnah Kamis') : butirIbadah[i], i)
   ];
 }
 
