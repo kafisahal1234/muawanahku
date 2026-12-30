@@ -626,7 +626,7 @@ class _LayarAnandaState extends State<LayarAnanda> {
         x.zBaris > 0 || x.tahsinHal > 0 || x.muro > 0 ? 'green' : 'muted'
       ),
       ('layers', 'Masuk kelas', !adaK ? 'Libur' : kk.tot == 0 ? 'Belum' : '${kk.pct}%', !adaK ? 'Tidak ada pelajaran' : kk.tot == 0 ? 'Belum diabsen' : 'hadir ${kk.h} dari ${kk.tot} jam pelajaran', kk.tot == 0 ? 'muted' : nada(kk.pct ?? 0)),
-      ('moon', 'Ibadah & adab', ib == null ? 'Belum' : '$ib%', ib == null ? 'Dinilai wali asrama' : 'rata-rata pekan ini', ib == null ? 'muted' : nada(ib)),
+      if (L.hariAktifDalam(rg, 'asrama', pd).isEmpty) ('moon', 'Ibadah & adab', 'Libur', 'Tidak dinilai pekan ini', 'muted') else ('moon', 'Ibadah & adab', ib == null ? 'Belum' : '$ib%', ib == null ? 'Dinilai wali asrama' : 'rata-rata pekan ini', ib == null ? 'muted' : nada(ib)),
     ];
     final (l0, t0) = switch (w) { 'green' => (const Wl(0xFFE6F5EC), const Wt(0xFF0B5D3B)), 'gold' => (const Wl(0xFFFFF4DC), const Wt(0xFF7A5210)), _ => (const Wl(0xFFF1F4F2), const Wt(0xFF4C6457)) };
     (Color, Color) nk(String n) => switch (n) { 'green' => (const Wl(0xFFE6F5EC), const Wt(0xFF0B6B43)), 'gold' => (const Wl(0xFFFFF4DC), const Wt(0xFF996100)), 'red' => (const Wl(0xFFFDE7E3), const Wt(0xFFC0392B)), _ => (const Wl(0xFFF1F4F2), const Wt(0xFF5E7A6B)) };

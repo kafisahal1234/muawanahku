@@ -10,6 +10,8 @@ import 'package:muawanahqu/evaluasi.dart';
 import 'package:muawanahqu/jejak.dart';
 import 'package:muawanahqu/kinerja.dart';
 import 'package:muawanahqu/laporan.dart';
+import 'package:muawanahqu/layar_santri.dart' show lencanaSantri;
+import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/rencana.dart';
 import 'package:muawanahqu/tahfidz.dart';
 
@@ -78,6 +80,27 @@ void main() {
       sama([
         for (final jn in ['mid', 'smt']) [for (final (juz, l) in L.materiUjian(s, jn)) [juz, [for (final (k, nm) in l) [k, nm]]]]
       ], o['ujian'], 'ujian ${e.key}');
+    }
+  });
+
+  test('libur di pantauan hafalan, rencana pekan, lencana, dan kabar wali sama dengan web', () {
+    Object? pt(Tertinggal? x) => x == null ? null : [x.pct, x.dapat, x.target, x.hari, x.turun, x.kurang, x.sebab, x.skor];
+    for (final e in (h['santri'] as Map).entries) {
+      final s = L.santri(e.key)!, o = e.value as Map, r = rencanaSantri(s);
+      sama(pt(tertinggal(s)), o['tertinggal'], 'tertinggal ${e.key}');
+      sama(r == null ? null : [r.baris, r.murojaah, r.dapat, r.sudah.toList()..sort()], o['rencana'], 'rencana ${e.key}');
+      sama([for (final x in lencanaSantri(s)) [x.judul, x.dapat, x.dapat ? '' : x.kurang]], o['lencana'], 'lencana ${e.key}');
+      sama({for (final q in rg.entries) q.key: [for (final j in ['halaqah', 'kbm', 'asrama']) L.hariAktifDalam(q.value(), j, L.pondokSantriDok(s)).isNotEmpty]}, o['wali'], 'wali ${e.key}');
+    }
+    final d = jsonDecode(jsonEncode(j['data'])) as Map;
+    (d['setoran'] as Map).removeWhere((_, x) => '${x['tanggal']}'.compareTo('${h['potong']}') >= 0);
+    for (final x in (d['absenHalaqah'] as Map).values) {
+      if ('${x['tanggal']}'.compareTo('2027-02-08') >= 0) x['status'] = {for (final k in (x['status'] as Map).keys) k: 'A'};
+    }
+    Toko.i.isiUji({for (final e in d.entries) '${e.key}': {for (final x in (e.value as Map).entries) '${x.key}': (x.value as Map).cast<String, dynamic>()}});
+    for (final e in (h['tertinggal'] as Map).entries) {
+      if (L.iqra(L.santri(e.key)!)) continue; // masih Iqro': tidak dinilai di layar mana pun
+      sama(pt(tertinggal(L.santri(e.key)!)), e.value, 'tertinggal sesudah berhenti setor ${e.key}');
     }
   });
 
