@@ -53,7 +53,7 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
    - **Belum:** isi rapor (di web pratinjau PDF, di HP angka per bagian: sengaja, lebih ringan). Riwayat di Tanya Kitab dan "Bagikan gambar" di ringkasan wali sudah ada.
    - Luring, antrean, dan pencegah catatan dobel sudah ditulis (lihat bagian "Aman saat sinyal buruk"), belum ikut uji penuh.
    - Rekap Pelanggaran: `KartuEvaluasi` bisa menulis nama santri, jadi Mudir dan Yayasan (`!aksesBap`) tetap memakai kartu angka. Dijaga tes "hak lihat".
-   - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web masih terhitung (`src/`), belum diubah.
+   - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web dibetulkan lewat PR #302 (v24.3).
 2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
    Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
 3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
