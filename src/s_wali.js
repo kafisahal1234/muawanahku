@@ -8,6 +8,7 @@ import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { usePeriode } from "./s_rekap.js";
 import { kontakUntukSantri, bukaWaWali } from "./s_wa.js";
+import { pilihKesantrian } from "./pesan_izin.js";
 import { FotoAv } from "./common.js";
 import { bukaRincian } from "./rincian_nilai.js";
 import { TombolDataLama } from "./s_santri.js";
@@ -211,7 +212,7 @@ export function Perkembangan({ s }) {
 export function IzinWali({ s }) {
   const iz = all("izin").filter(i => i.santri === s.id).sort((a, b) => b.ts - a.ts), aktif = iz.find(i => i.status === "aktif");
   const bap = all("bap").filter(b => b.santri === s.id).sort((a, b) => b.ts - a.ts), mt = L.motdCatatan(s.id), p = L.poinSantri(s.id), pd = L.pondokOfSantri(s);
-  const kes = (kontakUntukSantri(s).find(g => g.k === "wadir_kesantrian") || { orang: [] }).orang.find(st => L.waNomor(st.hp) && st.tampilWali !== false);
+  const kes = pilihKesantrian((kontakUntukSantri(s).find(g => g.k === "wadir_kesantrian") || {}).orang, pd); // Kesantrian pondok santri ini, tidak pernah pondok lain
   return html`
     <section class=${"wl-status " + (aktif ? (L.terlambat(aktif) ? "merah" : "emas") : "hijau")}><span class="wl-s-ic"><${Icon} n=${aktif ? "door" : "home"} s=${24} /></span>
       <div><small>Status ananda</small><b>${aktif ? (aktif.jenis === "Skorsing" ? "Sedang skorsing" : `Sedang izin ${String(aktif.jenis).toLowerCase()}`) : "Ada di pondok"}</b>
