@@ -76,10 +76,7 @@ abstract final class BekalData {
       final cap = '${p.id}|${DateTime.now().toIso8601String().substring(0, 10)}';
       if (!ulang && Hp.teks(_stempel) == cap) return;
       for (final f in <Future<void> Function()>[
-        () async {
-          final t = await Data.muatTahfidz(p.id);
-          if (t != null) await Future.wait([for (final s in t.santri) Data.muatRencana(t.halaqah, s)]);
-        },
+        () => Data.muatTahfidz(p.id),
         if (p.peran.contains('musyrif')) DataAsrama.muat,
         if (p.ajar.isNotEmpty) () => DataMapel.muat(p.id),
         DataIzin.punyaSaya,
