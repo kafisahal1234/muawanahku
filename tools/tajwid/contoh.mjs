@@ -28,10 +28,11 @@ for (let s = 1; s <= 114; s++) for (let a = 1; a <= data.a[s - 1].length; a++) {
     const awalKata = i === 0 || L[i - 1].kata !== x.kata;
     // mad bertanda
     if (MAD.test(x.m)) {
-      if (sesudah && sesudah.b === "ا" && x.m.includes(ALIF_KECIL) && hidup(sesudah)) add("mad-jaiz", s, a, n, L, i - 1, i, i + 1);
+      // jenis dari tanda mushaf: garis biasa (\u0653) = jaiz munfashil, garis tebal (\u06E4) = wajib/lazim
+      if (x.b === "ه" && hidup(x)) { add("shilah-thawilah", s, a, n, L, i); continue; } // هٗٓ / هٖٓ
+      if (x.m.includes("\u0653")) { if (sesudah && hamzah(sesudah, true)) add("mad-jaiz", s, a, n, L, i, i + 1); else if (akhirKata && L[i + 1] && hamzah(L[i + 1], true)) add("mad-jaiz", s, a, n, L, i - 1, i, i + 1); }
       else if (sesudah && hamzah(sesudah, false)) add("mad-wajib", s, a, n, L, i - 1, i, i + 1);
       else if (sesudah && (sesudah.m.includes(SYADDAH) || sukun(sesudah))) add("mad-lazim", s, a, n, L, i - 1, i, i + 1);
-      else if (akhirKata && L[i + 1] && hamzah(L[i + 1], true)) add("mad-jaiz", s, a, n, L, i - 1, i, i + 1);
       continue;
     }
     if (i === akhir) {
@@ -81,7 +82,7 @@ for (let s = 1; s <= 114; s++) for (let a = 1; a <= data.a[s - 1].length; a++) {
         add("mad-thabii", s, a, n, L, i, i + 1);
     }
     // mad shilah: ha' dhamir dengan dhammah/kasrah panjang (tanda ٗ / ٖ)
-    if (x.b === "ه" && /[ٖٗ]/.test(x.m) && nx) add(hamzah(nx.x, nx.beda) ? "shilah-thawilah" : "shilah-qashirah", s, a, n, L, i);
+    if (x.b === "ه" && /[ٖٗ]/.test(x.m) && nx && !hamzah(nx.x, nx.beda)) add("shilah-qashirah", s, a, n, L, i); // bertemu hamzah tetapi dipisah tanda waqaf: tidak diberi tanda mad di mushaf, jangan jadi contoh
     // alif lam
     if (awalKata && x.b === "ا" && kosong(x) && L[i + 1] && L[i + 1].kata === x.kata && L[i + 1].b === "ل" && L[i + 2] && L[i + 2].kata === x.kata) {
       const l = L[i + 1], c = L[i + 2];

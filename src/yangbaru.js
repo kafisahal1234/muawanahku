@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.6", tgl: "30 Des 2026", penting: false,
+    staf: ["Panduan Tajwid di menu Al-Qur'an disusun ulang dari kitab Tuhfatul Athfal dan Al-Jazariyah. Tiap hukum menyebut bab dan baitnya, dan baitnya bisa dibuka di situ.", "Beberapa keterangan, contoh ayat, dan warna tajwid di mushaf yang keliru sudah dibetulkan, misalnya panjang huruf pembuka surah dan warna mad."],
+    wali: ["Panduan Tajwid di menu Al-Qur'an disusun ulang dari kitab Tuhfatul Athfal dan Al-Jazariyah. Tiap hukum menyebut bab dan baitnya, dan baitnya bisa dibuka di situ.", "Beberapa keterangan, contoh ayat, dan warna tajwid di mushaf yang keliru sudah dibetulkan, misalnya panjang huruf pembuka surah dan warna mad."] },
   { v: "v24.5", tgl: "30 Des 2026", penting: false,
     staf: ["Video Islami kini memuat video keluarga dari Cinta Quran TV, channel lembaga Ustadz Fatih Karim: tentang suami istri, orang tua, dan mendidik anak."],
     wali: ["Video Islami kini memuat video keluarga dari Cinta Quran TV, channel lembaga Ustadz Fatih Karim: tentang suami istri, orang tua, dan mendidik anak."] },
