@@ -76,7 +76,7 @@ export async function fotoPersegi(file, n = 320) {
 }
 
 // Tampilan setelah absen diisi: ringkasan hanya-baca. Ubah/hapus lewat Riwayat & Koreksi.
-const TONE_ST = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
+const TONE_ST = { H: "green", S: "blue", I: "gold", A: "red", M: "purple", T: "purple" };
 export function AbsenSelesai({ judul, oleh, ts, st, grup, opts = ["H", "S", "I", "A"], modul, extra, lanjut }) {
   const [semua, setSemua] = useState(false);
   const tdk = grup.flatMap(g => g.list.filter(s => st[s.id] && st[s.id] !== "H").map(s => ({ s, g })));

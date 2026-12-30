@@ -107,7 +107,7 @@ const ALAT = {
     const kelas = DATA.mapel.map(mp => { const k = L.kehadiranKelas(s.id, mp.id, rg), n = L.nilaiAkhir(s.id, mp.id) || {}; return { mapel: mp.nama, kehadiran: P(k.pct), alpa: k.A, pertemuan_diabsen: k.tot, nilai_akhir: n.akhir ?? null, uts: n.uts ?? null, uas: n.uas ?? null, pas: n.pas ?? null }; }).filter(x => x.pertemuan_diabsen || x.nilai_akhir != null);
     const setoran = L.setoranSantri(s.id).slice(-12).reverse().map(x => ({ tanggal: x.tanggal, jenis: x.jenis, juz: x.juz || null, baris: x.jenis === "ziyadah" ? Math.max(0, (x.sesudah || 0) - (x.sebelum || 0)) : null, halaman: x.jenis === "murojaah" ? `${x.halDari}-${x.halSampai}` : null, nilai: x.nilai ?? null, lulus: x.lulus !== false }));
     return { santri: ringkasSantri(s), periode: labelRg(rg),
-      tahfidz: { tahsin: ts ? ts.label : null, capaian_target_semester: `${c.juz} dari ${c.target} juz (${c.pct}%)`, kehadiran_halaqah: P(t.kh.pct), hadir: t.kh.H, sakit: t.kh.S, izin: t.kh.I, alpa: t.kh.A, sesi_belum_diabsen: t.kh.kosong,
+      tahfidz: { tahsin: ts ? ts.label : null, capaian_target_semester: `${c.juz} dari ${c.target} juz (${c.pct}%)`, kehadiran_halaqah: P(t.kh.pct), hadir: t.kh.H, terlambat: t.kh.T, sakit: t.kh.S, izin: t.kh.I, alpa: t.kh.A, sesi_belum_diabsen: t.kh.kosong,
         ziyadah_periode: L.fmtHal(t.x.zBaris / 15), target_periode: t.iq ? null : `${L.fmtHal(t.tg / 15)}${t.tgHari != null ? ` (${t.tgHari} hari aktif)` : ""}`, hari_hadir: t.hadir, hari_tidak_setor_ziyadah: t.iq ? null : t.tanpaZ, tanggal_tidak_setor: t.tglTanpaZ.slice(-10),
         hari_tanpa_murojaah: t.iq ? null : t.tanpaM, murojaah_halaman: t.x.muroHal, ziyadah_diulang: t.ulang, manzil: t.x.manzil, tasmi_lulus_juz: t.x.tasmiLulus, setoran_terakhir: setoran },
       mutabaah: { ibadah: P(m.m.ibadah), adab: P(m.m.adab), hari_diisi: m.m.isi, hari_kosong: m.m.kosong, sering_terlewat: m.sering.slice(0, 5).map(([n, k]) => `${n} (${k}x)`) },
@@ -150,8 +150,8 @@ const ALAT = {
     const { rg } = bacaPeriode(a.periode || "pekan_ini"), rh = L.rentangHitung(rg); if (rh.kosong) return { galat: "Periode belum berjalan." };
     let ss = wali() ? [L.santriById(nav.user.id)] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a); ss = ss.slice(0, 40);
     const jenis = a.jenis || "halaqah", hari = L.hariRentang(rh.dari, rh.sampai);
-    if (jenis === "kelas") return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, kelas: s.kelas, catatan: hari.flatMap(t => L.jadwalHari(t).filter(j => j.kelas === s.kelas).map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, t)); const v = d && d.status && d.status[s.id]; return v && v !== "H" ? `${t} ${(L.mapelById(j.mapel) || {}).nama}: ${v}` : null; })).filter(Boolean) })), kode: "S=sakit, I=izin, A=alpa (hanya yang tidak hadir ditampilkan)" };
-    return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, halaqah: L.namaHalaqah(s), catatan: hari.flatMap(t => L.sesiAktif(t, L.pondokOfSantri(s)).map(se => { const v = L.statusHalaqah(s, t, se), d = v || get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d ? (v && v !== "H" ? `${t} ${se}: ${v}` : null) : `${t} ${se}: belum diabsen guru`; })).filter(Boolean) })), kode: "S=sakit, I=izin, A=alpa (hanya sesi tidak hadir / belum diabsen yang ditampilkan)" };
+    if (jenis === "kelas") return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, kelas: s.kelas, catatan: hari.flatMap(t => L.jadwalHari(t).filter(j => j.kelas === s.kelas).map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, t)); const v = L.statusAbsen(d, s.id); return v && v !== "H" ? `${t} ${(L.mapelById(j.mapel) || {}).nama}: ${v}` : null; })).filter(Boolean) })), kode: "T=terlambat (tetap masuk), S=sakit, I=izin, A=alpa (hanya yang bukan hadir tepat waktu ditampilkan)" };
+    return { periode: labelRg(rg), absen: ss.map(s => ({ santri: s.nama, halaqah: L.namaHalaqah(s), catatan: hari.flatMap(t => L.sesiAktif(t, L.pondokOfSantri(s)).map(se => { const v = L.statusHalaqah(s, t, se), d = v || get("absenHalaqah", L.halaqahKey(s.halaqah, t, se)); return d ? (v && v !== "H" ? `${t} ${se}: ${v}` : null) : `${t} ${se}: belum diabsen guru`; })).filter(Boolean) })), kode: "T=terlambat (tetap ikut halaqah), S=sakit, I=izin, A=alpa (hanya sesi yang bukan hadir tepat waktu / belum diabsen yang ditampilkan)" };
   },
   data_guru(a) {
     if (wali()) return { galat: "Tidak tersedia untuk akun wali." };
@@ -253,8 +253,8 @@ Object.assign(ALAT, {
     const r = satuSantri(a.santri); if (!r.s) return r; const s = r.s, { rg } = bacaPeriode(a.periode || "pekan_ini"), rh = L.rentangHitung(rg); if (rh.kosong) return { galat: "Periode belum berjalan." };
     const { semua } = L.hariMutSantri(s.id, rg);
     return { santri: s.nama, periode: labelRg(rg), hari: semua.slice(-31).map(tg => { const d = get("mutabaah", L.mutKey(s.id, tg)); if (!d) return { tanggal: tg, status: "belum diisi" };
-      const ib = new Set(d.ibadah || []), ad = new Set(d.adab || []);
-      return { tanggal: tg, ibadah_terlewat: L.ibadahHari(tg, L.pondokOfSantri(s), d).filter(([, i]) => !ib.has(i)).map(([n]) => n), adab_terlewat: DATA.adab.filter((_, i) => !ad.has(i)), menyusul: !!d.menyusul }; }) };
+      const ad = new Set(d.adab || []);
+      return { tanggal: tg, ibadah_terlewat: L.nilaiIbadah(s, tg, d).filter(x => !x[2]).map(([n]) => n), adab_terlewat: DATA.adab.filter((_, i) => !ad.has(i)), menyusul: !!d.menyusul }; }) };
   },
   tahsin(a) {
     const ss = wali() ? [anak()] : a.santri ? cariSantriNama(a.santri) : lingkupSantri(a);

@@ -103,7 +103,7 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
   const s = L.santriById(sid), ex = get("mutabaah", L.mutKey(sid, tgl)), auto = L.mutAuto(s, tgl);
   const [ib, setIb] = useState(() => new Set(ex ? ex.ibadah : []));
   const [ad, setAd] = useState(() => new Set(ex ? ex.adab : []));
-  const ps = L.pondokOfSantri(s), ibHari = L.ibadahHari(tgl, ps, ex && !ubah ? ex : null), ibFinal = new Set(ib); Object.entries(auto).forEach(([i, v]) => { if (v === true) ibFinal.add(Number(i)); if (v === false) ibFinal.delete(Number(i)); });
+  const ps = L.pondokOfSantri(s), abHq = L.ibadahAbsen(s, tgl), ibHari = L.ibadahHari(tgl, ps, ex && !ubah ? ex : null), nDinilai = ibHari.filter(([, i]) => !abHq[i] || L.bobotAbsen(abHq[i], tgl) != null).length, ibFinal = new Set(ib); Object.entries(auto).forEach(([i, v]) => { if (v === true) ibFinal.add(Number(i)); if (v === false) ibFinal.delete(Number(i)); });
   [...ibFinal].forEach(i => { if (!L.ibadahBerlaku(tgl, i, ps)) ibFinal.delete(i); });
   const tog = (set, setter, i) => { const n = new Set(set); n.has(i) ? n.delete(i) : n.add(i); setter(n); };
   // v6.26: centang semua per bagian (butir otomatis dari absen halaqah tidak diubah)
@@ -122,22 +122,22 @@ function MutForm({ sid, list, onNext, tgl, ubah }) {
     }
   };
   if (ex && !ubah) {
-    const kurangI = ibHari.filter(([, i]) => !ex.ibadah.includes(i)), kurangA = DATA.adab.map((t, i) => [t, i]).filter(([, i]) => !ex.adab.includes(i));
+    const nl = L.nilaiIbadah(s, tgl, ex), kurangI = nl.filter(x => x[2] < 1), kurangA = DATA.adab.map((t, i) => [t, i]).filter(([, i]) => !ex.adab.includes(i));
     return html`<div class="wrap">
       <div class="selesai-card"><span class="sc-ic"><${Icon} n="check" s=${26} c="#fff" w=${3} /></span><div><b>Mutaba'ah ${s.panggilan || s.nama.split(" ")[0]} sudah diisi</b><small>Diisi ${L.staffAman(ex.guru).pendek} pukul ${L.fmtJam(ex.ts)}${ex.menyusul ? " · diisi menyusul" : ""}</small></div></div>
-      <${Card}><div class="minis"><${Pill} t=${`Ibadah ${ex.ibadah.filter(i => L.ibadahBerlaku(tgl, i, ps, ex)).length}/${ibHari.length}`} tone="green" /><${Pill} t=${`Adab ${ex.adab.length}/${DATA.adab.length}`} tone="blue" /></div>
-        ${kurangI.length + kurangA.length ? html`<div class="grp">Belum dilaksanakan</div><div class="list">${[...kurangI.map(([t]) => ["Ibadah", t]), ...kurangA.map(([t]) => ["Adab", t])].map(([j, t]) => html`<${Row} name=${t} sub=${j} />`)}</div>`
+      <${Card}><div class="minis"><${Pill} t=${`Ibadah ${nl.filter(L.terlaksana).length}/${nl.length}`} tone="green" /><${Pill} t=${`Adab ${ex.adab.length}/${DATA.adab.length}`} tone="blue" /></div>
+        ${kurangI.length + kurangA.length ? html`<div class="grp">${kurangI.some(x => x[2]) ? "Belum dilaksanakan, terlambat, atau izin" : "Belum dilaksanakan"}</div><div class="list">${[...kurangI.map(([t, , b, v]) => [b ? `Ibadah · ${v === "T" ? "terlambat" : "izin"}` : "Ibadah", t]), ...kurangA.map(([t]) => ["Adab", t])].map(([j, t]) => html`<${Row} name=${t} sub=${j} />`)}</div>`
           : html`<p class="small center" style="margin:12px 0 4px">Semua ibadah dan adab terlaksana.</p>`}</${Card}>
       ${belumLain.length ? html`<${Btn} icon="right" onClick=${() => onNext(belumLain[0].id)}>Isi santri berikutnya · ${belumLain.length} belum</${Btn}>` : html`<p class="small center">Semua santri asrama sudah diisi${lampau ? " untuk tanggal ini" : " hari ini"}.</p>`}
       <p class="riwayat-hint">Perlu mengubah atau menghapus? <button type="button" class="link" onClick=${() => nav.go("riwayatModul", { modul: "asrama" })}>Buka Riwayat & Koreksi</button></p></div>`;
   }
   return html`<div class="wrap">
     ${lewat ? html`<div class="mut-td"><b>${s.panggilan || s.nama.split(" ")[0]} boleh dilewati</b><small>${lewat}. Kalau tidak diisi, hari ini tidak mengurangi nilainya.</small>${belumLain.length ? html`<button type="button" class="link" onClick=${() => onNext(belumLain[0].id)}>Lewati</button>` : null}</div>` : null}
-    <${Card}><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${s.nama}</b><div class="small">Kelas ${s.kelas}</div></div><${Pill} t=${`${ibFinal.size + ad.size} dari ${ibHari.length + DATA.adab.length}`} tone="gold" /></div></${Card}>
-    <${Card} title="Ibadah" right=${html`<${CentangSemua} n=${ibFinal.size} dari=${ibHari.length} semua=${ibSemua} disabled=${!ibBebas.length} onClick=${semuaIb} />`}>${ibHari.map(([t, i]) => {
+    <${Card}><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${s.nama}</b><div class="small">Kelas ${s.kelas}</div></div><${Pill} t=${`${ibFinal.size + ad.size} dari ${nDinilai + DATA.adab.length}`} tone="gold" /></div></${Card}>
+    <${Card} title="Ibadah" right=${html`<${CentangSemua} n=${ibFinal.size} dari=${nDinilai} semua=${ibSemua} disabled=${!ibBebas.length} onClick=${semuaIb} />`}>${ibHari.map(([t, i]) => {
       const au = auto[i], isAuto = au === true || au === false, on = ibFinal.has(i);
       return html`<button class=${"check " + (on ? "on " : "") + (isAuto ? "auto" : "")} aria-pressed=${on} disabled=${isAuto} onClick=${() => tog(ib, setIb, i)}>
-        <span class="box">${on ? html`<${Icon} n="check" s=${16} c="#fff" w=${3} />` : null}</span><span>${t}</span>${src(i) ? html`<em>${isAuto ? src(i) : "Belum diabsen"}</em>` : null}</button>`; })}</${Card}>
+        <span class="box">${on ? html`<${Icon} n="check" s=${16} c="#fff" w=${3} />` : null}</span><span>${t}</span>${src(i) ? html`<em>${["T", "I", "S"].includes(abHq[i]) ? `${{ T: "Terlambat", I: "Izin", S: "Sakit" }[abHq[i]]}${L.bobotAbsen(abHq[i], tgl) == null ? ", tidak dihitung" : ""}` : isAuto ? src(i) : "Belum diabsen"}</em>` : null}</button>`; })}</${Card}>
     <${Card} title="Adab" right=${html`<${CentangSemua} n=${ad.size} dari=${DATA.adab.length} semua=${adSemua} onClick=${semuaAd} />`}>${DATA.adab.map((t, i) => html`<button class=${"check " + (ad.has(i) ? "on" : "")} aria-pressed=${ad.has(i)} onClick=${() => tog(ad, setAd, i)}>
         <span class="box">${ad.has(i) ? html`<${Icon} n="check" s=${16} c="#fff" w=${3} />` : null}</span><span>${t}</span></button>`)}</${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${ex ? "Simpan perubahan" : "Simpan · santri berikutnya"}</${Btn}></div></div>`;

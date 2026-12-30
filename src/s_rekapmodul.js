@@ -21,7 +21,7 @@ const hal = baris => { if (!baris) return "0"; const h = baris / 15; return h >=
 const pendek = n => String(n || "").split(" ").slice(0, 3).join(" ");
 // v19.8 kehadiran tetap = hadir ÷ sesi yang sudah diabsen; kelengkapan absen ditulis di sampingnya (khusus staf)
 const BL = l => (l.kurang ? " (data belum lengkap)" : "");
-const CAT_HADIR = "Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; yang belum diabsen tidak dihitung. \"Data belum lengkap\" = kurang dari 80% sesi/pertemuan sudah diabsen.";
+const CAT_HADIR = `Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; yang belum diabsen tidak dihitung. Bobot absen sejak ${L.fmtTgl(L.ABSEN_MULAI, false)}: ${L.ketBobot()}. "Data belum lengkap" = kurang dari 80% sesi/pertemuan sudah diabsen.`;
 
 // ---------- komponen tampilan ----------
 

@@ -80,26 +80,27 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
 // v19.8 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
 // guru dan guru pengganti / dua HP tidak saling menghapus isian
 export function simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal }) {
-  const key = L.halaqahKey(a.id, tgl, sesi), kini = get("absenHalaqah", key), status = {};
-  list.forEach(s => { if (st[s.id] && (st[s.id] !== awal[s.id] || !kini || !(kini.status || {})[s.id])) status[s.id] = st[s.id]; });
-  const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
+  const key = L.halaqahKey(a.id, tgl, sesi), kini = get("absenHalaqah", key), status = {}, telat = {};
+  list.forEach(s => { const v = st[s.id]; if (!v || (v === awal[s.id] && kini && (kini.status || {})[s.id])) return;
+    status[s.id] = v === "T" ? "H" : v; if (v === "T") telat[s.id] = true; else if (kini && kini.telat && kini.telat[s.id]) telat[s.id] = false; }); // v25.3 terlambat: lihat L.statusAbsen
+  const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(Object.keys(telat).length ? { telat } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
   return put("absenHalaqah", key, rec, { gabung: true });
 }
 function AbsenList({ sesi, a, tgl, ubah }) {
   useApp();
   const key = L.halaqahKey(a.id, tgl, sesi), list = L.santriHalaqah(a.id);
   const ex = get("absenHalaqah", key);
-  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = (ex && ex.status[s.id]) || L.absenAwal(s.id, tgl))); return o; });
+  const [st, setSt] = useState(() => { const o = {}; list.forEach(s => (o[s.id] = L.statusAbsen(ex, s.id) || L.absenAwal(s.id, tgl))); return o; });
   const [awal] = useState(st); // isian saat layar dibuka: yang dikirim hanya status yang diubah di layar ini
   const cnt = k => Object.values(st).filter(v => v === k).length;
   const save = async () => {
     if (await simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal })) { if (ex) { await logUbah("ubah", "absenHalaqah", key, `Absen halaqah ${sesi} ${L.fmtTgl(tgl)}`, ex); toast(`Absen ${sesi} diperbarui`); nav.back(); } else toast(`Absen ${sesi} tersimpan`); }
   };
-  if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${ex.status} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
+  if (ex && !ubah) return html`<${AbsenSelesai} judul=${`Absen ${sesi} sudah diisi`} oleh=${ex.guru} ts=${ex.ts} st=${L.semuaStatus(ex)} opts=${L.opsiAbsen(tgl)} grup=${[{ nama: a.nama, list }]} modul="tahfidz" />`;
   return html`<div class="wrap">
     <${Card} title=${`${list.length} santri`} right=${html`<button class="link" onClick=${() => { const o = {}; list.forEach(s => (o[s.id] = L.absenAwal(s.id, tgl))); setSt(o); }}>Semua hadir</button>`}>
-      ${ex ? null : html`<${AbsenPetunjuk} />`}<${Counts} st=${st} />
-      ${list.map(s => html`<${AbsenItem} s=${s} sub=${L.absenKet(s.id, tgl)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
+      ${ex ? null : html`<${AbsenPetunjuk} telat=${L.opsiAbsen(tgl).includes("T")} />`}<${Counts} st=${st} opts=${L.opsiAbsen(tgl)} />
+      ${list.map(s => html`<${AbsenItem} s=${s} opts=${L.opsiAbsen(tgl)} sub=${L.absenKet(s.id, tgl)} value=${st[s.id]} onChange=${v => setSt({ ...st, [s.id]: v })} />`)}
     </${Card}>
     <div class="sticky-act"><${Btn} onClick=${save} icon="check">${labelSimpanAbsen(st, "Simpan absen " + sesi)}</${Btn}></div></div>`;
 }
