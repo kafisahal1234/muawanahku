@@ -15,7 +15,7 @@ async def main():
         for u in AKUN:
             pg = await br.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
             await pg.goto(URL); await pg.wait_for_timeout(400); await masuk(pg, u)
-            await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(700)
+            await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(700)
             labels = [x.strip() for x in await pg.locator(".tile .tile-lb").all_inner_texts()]
             for lb in labels:
                 await pg.locator(f".tile:has(.tile-lb:text-is(\"{lb}\"))").first.click(); await pg.wait_for_timeout(250)
@@ -29,7 +29,7 @@ async def main():
                 await pg.wait_for_timeout(450)
                 if not await pg.locator(".home-menu-more, .tile").first.is_visible():
                     await pg.go_back(); await pg.wait_for_timeout(400)
-                if await pg.locator(".tile .tile-lb").count() == 0: await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(500)
+                if await pg.locator(".tile .tile-lb").count() == 0: await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(500)
             print(u, len(labels), "menu; galat", errs[:3]); await pg.close()
         print("GAGAL", gagal); await br.close()
 asyncio.run(main())

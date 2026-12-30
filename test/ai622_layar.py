@@ -14,7 +14,7 @@ async def main():
             ctx = await b.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True); pg = await ctx.new_page(); pg.on("pageerror", lambda e: err.append(str(e)))
             await pg.add_init_script(MOCK); await pg.goto(URL_DIST); await pg.wait_for_timeout(800)
             await masuk(pg, "syamsul"); await pg.evaluate(f"document.documentElement.dataset.tema='{tema}'")
-            await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300)
+            await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(300)
             await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(800)
             plus = await pg.locator(".cb-plus, input[type=file]").count()
             await pg.screenshot(path=f"test/out/ai622/kosong_{tema}.png")

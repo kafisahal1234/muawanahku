@@ -26,7 +26,7 @@ async def main():
                 await pg.screenshot(path=str(O / f"{tema}_beranda_{u}.png"))
             # Semua Menu + Atur
             await masuk(pg, "syamsul"); await pg.wait_for_timeout(600)
-            await pg.locator(".home-menu .home-menu-more").click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / f"{tema}_semua_menu.png"), full_page=True)
+            await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(700); await pg.screenshot(path=str(O / f"{tema}_semua_menu.png"), full_page=True)
             sem = await pg.evaluate("[...document.querySelectorAll('.scr .tile-lb')].map(t=>t.textContent.trim())")
             cek(f"{tema}: Semua Menu tanpa Kalender/Ceklis Musyrif (Mudir)", "Kalender" not in sem and "Ceklis Musyrif" not in sem)
             await pg.locator(".menu-atur-btn").click(); await pg.wait_for_timeout(500); await pg.screenshot(path=str(O / f"{tema}_atur.png"), full_page=True)

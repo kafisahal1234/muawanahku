@@ -312,7 +312,7 @@ function pasBait(akar) {
   b.map(([a, sp]) => { let r = 1; sp.forEach(e => { if (e.scrollWidth > e.clientWidth + 1) r = Math.min(r, e.clientWidth / e.scrollWidth); }); return [a, r, r < 1 ? parseFloat(getComputedStyle(sp[0]).fontSize) || 17 : 0]; })
     .forEach(([a, r, fs]) => { if (r < 1) a.style.setProperty("--mk-bfs", Math.max(10, Math.floor(fs * r * 0.97 * 4) / 4) + "px"); });
 }
-// v13.1 pembeda judul: pita warna kitab = awal bab, bingkai = fasal, bingkai emas = pembukaan & penutup. Judul Indonesia selalu tampil.
+// v24.7 (contoh pemilik 30 Des 2026): semua judul diapit dua garis tipis tanpa bingkai; warna kitab = bab dan fasal (bab lebih besar), emas = pembukaan & penutup. Judul Indonesia selalu tampil.
 // Judul selalu memakai teks Arabnya; judul Indonesia menyertai saat halaman diterjemahkan (atau bila kitabnya belum punya terjemah).
 function JudulHal({ h, hk, tr }) {
   const ar = t => (t ? html`<span dir="rtl">${hk ? t : hapusHarakat(t)}</span>` : null), sama = h.bab === h.judul, arSama = hapusHarakat(h.judulAr) === hapusHarakat(h.babAr);
@@ -544,14 +544,15 @@ export function MaktabahBaca({ k, n, cari, b: blok, tr: terj, awal, pas }) { // 
         <button type="button" class="mk-btn2" onClick=${() => nav.go("maktabahKitab", { k })}>Info kitab & kitab terkait</button></div>` : null}
     </div></div>
     ${rujOn && !alat ? html`<div class="mk-ruj"><button type="button" onClick=${keRuj}>Bagian yang dirujuk</button><button type="button" class="x" aria-label="Hapus tanda rujukan" onClick=${() => setTutupRuj(ruj)}><${Icon} n="x" s=${16} w=${2.4} /></button></div>` : null}
-    <div class="mk-pil" aria-live="polite" data-hal=${posisi}>${posisi}</div>
-    ${alat ? html`<${BilahAlat} alat=${alat} mode=${mode} setMode=${setMode} warna=${alat === "stabilo" ? wS : wP} setWarna=${alat === "stabilo" ? setWS : setWP} tebal=${tb} setTebal=${setTb}
+        ${alat ? html`<${BilahAlat} alat=${alat} mode=${mode} setMode=${setMode} warna=${alat === "stabilo" ? wS : wP} setWarna=${alat === "stabilo" ? setWS : setWP} tebal=${tb} setTebal=${setTb}
         bisaUrung=${undo.current.length > 0} urung=${urung} selesai=${() => { setAlat(null); setPv(null); setGaris(null); }} />`
-      : html`<div class="mk-huruf-t" role="group" aria-label="Ukuran huruf">
-        <button type="button" aria-label="Perbesar huruf" disabled=${atur.uk >= UK_MAKS} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk + 20) }); }}>A+</button>
-        <button type="button" aria-label="Perkecil huruf" disabled=${atur.uk <= UK_MIN} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk - 20) }); }}>A-</button></div>
-    <button type="button" class="mk-fab putih" aria-label="Pena: garis atau coret" onClick=${() => bukaAlat("pena")}><${Icon} n="pen" s=${23} w=${2} /></button>
-    <button type="button" class="mk-fab" aria-label="Stabilo" onClick=${() => bukaAlat("stabilo")}><${Icon} n="stabilo" s=${24} w=${2} /></button>`}
+      : html`<div class="mk-bilah" role="toolbar" aria-label="Alat baca"><div>
+      <button type="button" class="mk-bl" aria-label="Kembali ke layar sebelumnya" onClick=${() => nav.back()}><${Icon} n="left" s=${24} w=${2.2} /></button>
+      <button type="button" class="mk-bl mk-fab putih" aria-label="Pena: garis atau coret" onClick=${() => bukaAlat("pena")}><${Icon} n="pen" s=${22} w=${2} /></button>
+      <button type="button" class="mk-bl mk-fab" aria-label="Stabilo" onClick=${() => bukaAlat("stabilo")}><${Icon} n="stabilo" s=${23} w=${2} /></button>
+      <button type="button" class="mk-pil" aria-live="polite" title="Daftar isi" data-hal=${posisi} onClick=${() => setLembar("isi")}>${posisi}</button>
+      <span class="mk-huruf-t" role="group" aria-label="Ukuran huruf"><button type="button" class="mk-bl" aria-label="Perkecil huruf" disabled=${atur.uk <= UK_MIN} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk - 20) }); }}>A-</button>
+        <button type="button" class="mk-bl" aria-label="Perbesar huruf" disabled=${atur.uk >= UK_MAKS} onClick=${() => { tahan(); setAtur({ uk: batasUk(atur.uk + 20) }); }}>A+</button></span></div></div>`}
     ${lembar === "atur" ? html`<${LembarAtur} atur=${atur} setAtur=${o => { tahan(); setAtur(o); }} tutup=${() => setLembar(null)} />` : null}
     ${lembar === "isi" ? html`<${LembarIsi} m=${m} hal=${hal} asli=${asli} k=${k} ke=${ke} keIsi=${keIsi} nomor=${nomorIsi} tutup=${() => setLembar(null)} />` : null}
     ${lembar && lembar.catat != null ? html`<${LembarCatat} k=${k} awal=${catat[lembar.catat] || ""} judul=${hal[lembar.catat] ? hal[lembar.catat].judul : ""} simpan=${t => { simpanCatat(lembar.catat, t); setLembar(null); }} tutup=${() => setLembar(null)} />` : null}
@@ -646,10 +647,10 @@ function LembarIsi({ m, hal, asli, k, ke, keIsi, nomor: noCetak, tutup }) {
     ${tab === "isi" ? bab.map(b => html`<p class="mk-isi-bab">${b}</p>${asli.map((h, i) => h.bab === b && cocokJ(h) ? html`<button type="button" class="mk-isi-r" onClick=${() => keIsi(i)}><span>${angkaArab(nomor(i))}</span><b>${h.judul}</b>${!noCetak && tanda[i] ? html`<${Icon} n="bookmark" s=${14} />` : null}</button>` : null)}`)
       : tab === "tanda" ? (Object.keys(tanda).length ? Object.keys(tanda).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b></button>` : null) : html`<p class="bt-pet">Belum ada halaman yang ditandai. Ketuk ikon penanda di pojok halaman.</p>`)
       : tab === "lain" ? html`<p class="mk-isi-bab">Catatan saya</p>${Object.keys(ct).length ? Object.keys(ct).map(Number).sort((a, b) => a - b).map(i => hal[i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b><small>${ct[i].slice(0, 90)}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk "Tulis catatan" di bawah halaman.</p>`}
-        <p class="mk-isi-bab">Coretan pena</p>${hPena.length ? hPena.map(i => html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b><small>${pn[i].length} coretan</small></button>`) : html`<p class="bt-pet">Belum ada. Ketuk tombol pena putih.</p>`}
+        <p class="mk-isi-bab">Coretan pena</p>${hPena.length ? hPena.map(i => html`<button type="button" class="mk-isi-r" onClick=${() => ke(i)}><span>${lab(i)}</span><b>${hal[i].judul}</b><small>${pn[i].length} coretan</small></button>`) : html`<p class="bt-pet">Belum ada. Ketuk tombol pena di bawah.</p>`}
         <p class="mk-isi-bab">Laporan salah ketik yang saya kirim</p>${lp.length ? lp.map(r => hal[r.i] ? html`<button type="button" class="mk-isi-r" onClick=${() => ke(r.i)}><span>${lab(r.i)}</span><b dir=${r.kata && r.kata.length ? "rtl" : null}>${(r.kata || []).join(" ") || hal[r.i].judul}</b><small>${r.teks}</small></button>` : null) : html`<p class="bt-pet">Belum ada. Ketuk ikon bendera di pojok halaman bila menemukan salah ketik.</p>`}`
       : (lStab.length ? lStab.map(r => html`<button type="button" class="mk-isi-r stb" onClick=${() => ke(r.i)}><span>${lab(r.i)}</span><b dir="rtl"><i class="mk-stb-dot" style=${"background:" + WARNA_STB[r.c][1]}></i>${hapusHarakat(r.t.join(" ")).slice(0, 90)}</b></button>`)
-        : html`<p class="bt-pet">Belum ada stabilo. Ketuk tombol stabilo kuning, lalu seret jari di atas kata.</p>`)}
+        : html`<p class="bt-pet">Belum ada stabilo. Ketuk tombol stabilo di bawah, lalu seret jari di atas kata.</p>`)}
   </div></${Sheet}>`;
 }
 function LembarCari({ hal, ke, awal, tutup }) {

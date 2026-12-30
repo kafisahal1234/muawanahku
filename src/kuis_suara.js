@@ -21,16 +21,18 @@ export function useSuara() { const [, set] = useState(0); useEffect(() => { cons
 let _a = null, _qari = "", _layar = 0;
 function mesin() {
   try {
-    if (!_a) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; const c = new C(), o = c.createGain(), b = c.createDynamicsCompressor(); b.threshold.value = -8; b.ratio.value = 6; b.attack.value = 0.003; b.release.value = 0.18; o.connect(b).connect(c.destination); _a = { c, o }; }
+    if (!_a) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; const c = new C({ latencyHint: "balanced" }), o = c.createGain(), e = c.createGain(), b = c.createDynamicsCompressor(); b.threshold.value = -8; b.ratio.value = 6; b.attack.value = 0.003; b.release.value = 0.18; e.connect(o); o.connect(b).connect(c.destination); _a = { c, o, e }; }
     if (_a.c.state !== "running" && !document.hidden) _a.c.resume(); return _a;
   } catch (e) { return null; }
 }
 const V = "?v=" + __SUARAV__, _isi = new Map(), alamatSuara = f => "suara/" + f + V;
+// v24.7 rekaman kalimat dibuka menjadi suara mentah yang besar: yang lama tidak dipakai dibuang supaya HP ber-RAM kecil tidak tersendat
+const BATAS_KATA = 48, rapikanIsi = () => { const k = [..._isi.keys()].filter(f => f.startsWith("kata/")); for (const f of k.slice(0, Math.max(0, k.length - BATAS_KATA))) _isi.delete(f); };
 /** berkas suara → AudioBuffer (disimpan; yang gagal dicoba lagi lain kali) */
 function ambil(f) {
-  if (_isi.has(f)) return _isi.get(f); const A = mesin(); if (!A) return Promise.resolve(null);
+  if (_isi.has(f)) { const j = _isi.get(f); _isi.delete(f); _isi.set(f, j); return j; } const A = mesin(); if (!A) return Promise.resolve(null);
   const j = fetch(alamatSuara(f)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ya, tidak) => { const q = A.c.decodeAudioData(b, ya, tidak); if (q && q.catch) q.catch(tidak); })).then(b => { b.mulai = awalBunyi(b); j.b = b; return b; }).catch(() => { _isi.delete(f); return null; });
-  _isi.set(f, j); return j;
+  _isi.set(f, j); rapikanIsi(); return j;
 }
 /** detik bunyi pertama terdengar: mp3 selalu diawali sedikit senyap, dan ketukan harus terasa langsung */
 const awalBunyi = b => { const d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate * 0.2); let i = 0; while (i < n && Math.abs(d[i]) < 0.012) i++; return i < n ? Math.max(0, i / b.sampleRate - 0.003) : 0; };
@@ -48,7 +50,7 @@ const berkasEfek = () => [...Object.keys(EFEK).filter(k => typeof EFEK[k] === "n
 export function bunyi(n, i = 0, jeda = 0) {
   const p = pilihan(); if (!p.on || !p.efek || tenangDulu() || document.hidden) return; const A = mesin(), e = EFEK[n]; if (!A || !e) return;
   const [f, v, laju = 1] = typeof e === "function" ? e(i) : [n, e], t0 = A.c.currentTime; if (n === "lulus" || n === "tingkat" || n === "kurang") redamMusik(jeda + 3.2);
-  ambil(`efek/${f}.mp3`).then(b => { if (!b || tenangDulu()) return; const telat = A.c.currentTime - t0; if (telat < 0.4 + jeda) try { putar(b, { v: v * kv("vEfek"), laju, jeda: Math.max(0, jeda - telat) }); } catch (x) { } });
+  ambil(`efek/${f}.mp3`).then(b => { if (!b || tenangDulu()) return; const telat = A.c.currentTime - t0; if (telat < 0.4 + jeda) try { putar(b, { v: v * kv("vEfek"), laju, ke: A.e, jeda: Math.max(0, jeda - telat) }); } catch (x) { } });
 }
 
 // ---------- musik ----------
@@ -56,13 +58,16 @@ export function bunyi(n, i = 0, jeda = 0) {
 const PUTARAN = { rumah: 128 * 60 / 116, main: 128 * 60 / 136, adik: 128 * 60 / 104 }, KERAS = { rumah: 0.42, main: 0.3, adik: 0.4 };
 let _musik = null, _mau = [], _redam = 0, _jr = 0, _jedaM = 0, _jm = 0;
 // v11.3 (pengguna: musik dijeda selama ada yang dibacakan): musik diam penuh saat orang bicara atau ayat dibaca, dan baru kembali sesaat setelah kalimat terakhir supaya tidak putus-putus
+// v24.7 (pemilik: "suara macet-macet terus tabrakan sama musiknya"): musik tidak menyala lagi di sela dua kalimat atau saat rekaman masih diunduh, kembalinya pelan, dan bunyi permainan mengecil selama orang bicara
+const NAFAS = 1600, adaKalimat = () => !!(_bicara || _urut);
 const jedaMusik = ms => { _jedaM = Math.max(_jedaM, Date.now() + ms); clearTimeout(_jm); _jm = setTimeout(aturMusik, _jedaM - Date.now() + 20); };
 const redamMusik = dtk => { const a = Date.now() + dtk * 1000; if (a < _redam) return; _redam = a; clearTimeout(_jr); aturMusik(); _jr = setTimeout(aturMusik, dtk * 1000 + 30); };
 function berhentiMusik() { const x = _musik; _musik = null; if (!x || !x.s) return; try { x.g.gain.cancelScheduledValues(0); x.g.gain.setTargetAtTime(0, _a.c.currentTime, 0.12); x.s.stop(_a.c.currentTime + 0.7); } catch (e) { } }
 function aturMusik() {
+  if (_a) try { _a.e.gain.setTargetAtTime(adaKalimat() ? 0.35 : 1, _a.c.currentTime, 0.08); } catch (e) { }
   const p = pilihan(), l = _mau.length ? _mau[_mau.length - 1].l : "", jalan = _layar > 0 && l && p.on && p.musik && !tenangDulu() && !document.hidden && _a;
-  if (!jalan) return berhentiMusik(); const v = KERAS[l] * 1.6 * kv("vMusik") * (_bicara || Date.now() < _jedaM ? 0 : Date.now() < _redam ? 0.35 : 1);
-  if (_musik && _musik.l === l) { if (_musik.g) { const G = _musik.g.gain, t = _a.c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(v, t, v ? 0.3 : 0.04); } return; }
+  if (!jalan) return berhentiMusik(); const v = KERAS[l] * 1.6 * kv("vMusik") * (adaKalimat() || Date.now() < _jedaM ? 0 : Date.now() < _redam ? 0.35 : 1);
+  if (_musik && _musik.l === l) { if (_musik.g) { const G = _musik.g.gain, t = _a.c.currentTime; G.cancelScheduledValues(t); G.setTargetAtTime(v, t, v ? 0.7 : 0.06); } return; }
   berhentiMusik(); const m = _musik = { l }; Object.keys(PUTARAN).forEach(k => { if (k !== l) _isi.delete(`musik/${k}.mp3`); }); // satu lagu saja di memori
   ambil(`musik/${l}.mp3`).then(b => {
     if (_musik !== m) return; if (!b) { _musik = null; return; }
@@ -75,21 +80,22 @@ let _kata = null, _jk = null, _bicara = 0, _nb = 0, _orang = null, _bj = 0, _hp 
 const muatKata = () => _kata ? Promise.resolve(_kata) : (_jk = _jk || fetch(alamatSuara("kata.json")).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { _kata = j.l; Object.entries(_kata).forEach(([id, x]) => { if (x.k) (_jadwal[x.k] = _jadwal[x.k] || []).push(id); }); kabari(); return _kata; }).catch(() => { _jk = null; return null; }));
 const cariHp = () => { try { const l = speechSynthesis.getVoices().filter(v => /^(id|in)([-_]|$)/i.test(v.lang)); _hp = l.find(v => /natural|premium|enhanced|google/i.test(v.name)) || l.find(v => v.localService) || l[0] || null; } catch (e) { } return _hp; };
 if (typeof speechSynthesis !== "undefined") { cariHp(); try { speechSynthesis.addEventListener("voiceschanged", () => { cariHp(); kabari(); }); } catch (e) { } }
-const punyaRekaman = t => { const id = sidikKata(t); return _kata && _kata[id] ? id : ""; };
+const punyaRekaman = t => { const id = t[0] === "\u0000" ? t.slice(1) : sidikKata(t); /* \u0000 = uji */ return _kata && _kata[id] ? id : ""; };
 /** true bila kalimat ini ada rekamannya, atau HP punya suara bahasa Indonesia */
 export const bisaBicara = t => !!((t && punyaRekaman(t)) || _hp || cariHp());
 // beberapa kalimat berurutan: soal lalu pilihannya, atau adegan film
 let _urut = null, _ju = 0;
-const lanjutUrut = () => { const u = _urut; if (!u) return; clearTimeout(_ju); _ju = setTimeout(() => { if (_urut !== u) return; const t = u.l.shift(); if (t === undefined) { _urut = null; if (u.usai) u.usai(true); return; } u.jalan = true; const ok = bicara(t, u.hp); u.jalan = false; if (!ok) lanjutUrut(); }, u.jeda); };
+const siapUrut = l => l.slice(0, 3).forEach(t => { const id = punyaRekaman(t); if (id) ambil(`kata/${id}.mp3`); }); // tiga kalimat berikutnya diambil lebih dulu supaya sambungannya tidak tersendat
+const lanjutUrut = () => { const u = _urut; if (!u) return; clearTimeout(_ju); _ju = setTimeout(() => { if (_urut !== u) return; const t = u.l.shift(); if (t === undefined) { _urut = null; jedaMusik(NAFAS); aturMusik(); if (u.usai) u.usai(true); return; } siapUrut(u.l); u.jalan = true; const ok = bicara(t, u.hp); u.jalan = false; if (!ok) lanjutUrut(); }, u.jeda); };
 /** membacakan daftar kalimat satu per satu; usai(dibacakan) dipanggil setelah kalimat terakhir. Mengembalikan fungsi untuk menghentikannya */
-export function bicaraUrut(l, { hp = false, jeda = 160, usai } = {}) { hentiBicara(); const u = _urut = { l: l.filter(Boolean), hp, jeda, usai }; muatKata().then(() => { if (_urut === u) lanjutUrut(); }); return () => { if (_urut === u) { _urut = null; hentiBicara(); } }; }
-export function hentiBicara() { clearTimeout(_bj); _nb++; if (_urut && !_urut.jalan) { _urut = null; clearTimeout(_ju); } if (_orang) { const x = _orang; _orang = null; try { x.g.gain.setTargetAtTime(0, _a.c.currentTime, 0.02); x.s.stop(_a.c.currentTime + 0.12); } catch (e) { } } if (!_bicara) return; _bicara = 0; try { speechSynthesis.cancel(); } catch (e) { } aturMusik(); }
+export function bicaraUrut(l, { hp = false, jeda = 160, usai } = {}) { hentiBicara(); const u = _urut = { l: l.filter(Boolean), hp, jeda, usai }; aturMusik(); muatKata().then(() => { if (_urut === u) { if (mesin()) siapUrut(u.l); lanjutUrut(); } }); return () => { if (_urut === u) { _urut = null; hentiBicara(); } }; }
+export function hentiBicara() { const tadi = adaKalimat(); clearTimeout(_bj); _nb++; if (_urut && !_urut.jalan) { _urut = null; clearTimeout(_ju); } if (_orang) { const x = _orang; _orang = null; try { x.g.gain.setTargetAtTime(0, _a.c.currentTime, 0.02); x.s.stop(_a.c.currentTime + 0.12); } catch (e) { } } if (!tadi) return; if (_bicara) { _bicara = 0; try { speechSynthesis.cancel(); } catch (e) { } } jedaMusik(NAFAS / 2); aturMusik(); }
 export const bisaDibacakan = () => boleh();
 const boleh = () => { const p = pilihan(); return p.on && p.bicara && !tenangDulu() && !document.hidden; };
-const usaiBicara = no => () => { if (no === _nb && _bicara) { _bicara = 0; _orang = null; clearTimeout(_bj); jedaMusik(650); aturMusik(); lanjutUrut(); } };
+const usaiBicara = no => () => { if (no === _nb && _bicara) { _bicara = 0; _orang = null; clearTimeout(_bj); jedaMusik(NAFAS); aturMusik(); lanjutUrut(); } };
 function putarKata(id, jeda = 0) {
-  const A = mesin(); if (!A) return false; hentiBicara(); const no = ++_nb, usai = usaiBicara(no); _bicara = no; _bj = setTimeout(usai, 2500 + jeda * 1000);
-  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb) return; if (!b || !boleh()) return usai(); try { aturMusik(); _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda }); /* v11.2 tanpa dipercepat */ _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
+  const A = mesin(); if (!A) return false; hentiBicara(); const no = ++_nb, usai = usaiBicara(no); _bicara = no; aturMusik(); let lewat = false; _bj = setTimeout(() => { lewat = true; usai(); }, 5000 + jeda * 1000); // rekaman yang datang sesudah ini tidak diputar lagi
+  ambil(`kata/${id}.mp3`).then(b => { if (no !== _nb || lewat) return; if (!b || !boleh()) return usai(); try { _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda }); /* v11.2 tanpa dipercepat */ _orang.s.onended = usai; clearTimeout(_bj); _bj = setTimeout(usai, (b.duration + jeda) * 1000 + 500); } catch (e) { usai(); } }); return true;
 }
 /** mengucapkan satu kalimat. Tanpa rekaman: diam, kecuali hp = true (pengguna sendiri yang meminta dibacakan) */
 export function bicara(t, hp = false, jeda = 0) {
@@ -102,11 +108,11 @@ export function bacaDialog(l, kini) {
   hentiBicara(); const no = ++_nb; let i = -1, w = 0, mati = false; const A = mesin();
   const henti = () => { mati = true; clearTimeout(w); if (_nb === no) hentiBicara(); };
   const lanjut = () => {
-    if (mati || no !== _nb) return; i++; if (i >= l.length) { _bicara = 0; _orang = null; jedaMusik(650); aturMusik(); kini(-1); return; } kini(i);
+    if (mati || no !== _nb) return; i++; if (i >= l.length) { _bicara = 0; _orang = null; jedaMusik(NAFAS); aturMusik(); kini(-1); return; } kini(i);
     const [s, t] = l[i], id = idTokoh(s, t), ada = _kata && _kata[id], cadang = () => { w = setTimeout(lanjut, 700 + t.length * 55); };
     if (!ada || !boleh() || !A) return cadang();
     _bicara = no; aturMusik(); ambil(`kata/${id}.mp3`).then(b => { if (mati || no !== _nb) return; if (!b) return cadang(); try { if (_orang) try { _orang.s.stop(); } catch (e) { } _orang = putar(b, { v: 1.25 * kv("vBicara"), jeda: 0.05 }); _orang.s.onended = () => { if (!mati && no === _nb) w = setTimeout(lanjut, 260); }; } catch (e) { cadang(); } });
-    if (l[i + 1]) { const n = idTokoh(...l[i + 1]); if (_kata && _kata[n]) ambil(`kata/${n}.mp3`); }
+    for (const x of l.slice(i + 1, i + 3)) { const n = idTokoh(...x); if (_kata && _kata[n]) ambil(`kata/${n}.mp3`); }
   };
   muatKata().then(() => { if (!mati && no === _nb) lanjut(); }); return henti;
 }
@@ -120,7 +126,12 @@ export const semangat = () => sorak("salah", 0.3);
 /** lama rekaman satu kalimat (detik); 0 bila belum ada rekamannya */
 export const lamaKata = t => { const id = punyaRekaman(t); return id ? _kata[id].d : 0; };
 export { muatKata };
-const siapkan = () => { berkasEfek().forEach(f => ambil(`efek/${f}.mp3`)); muatKata().then(k => { if (k && pilihan().bicara) Object.keys(k).filter(id => k[id].k).forEach(id => ambil(`kata/${id}.mp3`)); }); };
+// v24.7 diambil dua-dua, bunyi permainan dulu: dulu ±60 berkas dibuka bersamaan tepat saat soal pertama dibacakan
+const siapkan = async () => {
+  const antre = async l => { const a = [...l]; await Promise.all([0, 1].map(async () => { while (a.length) await ambil(a.shift()); })); };
+  await antre(berkasEfek().map(f => `efek/${f}.mp3`)); const k = await muatKata(); if (!k || !pilihan().bicara) return;
+  const l = Object.values(_jadwal).flatMap(x => x.slice(0, 4)).filter(id => !_isi.has(`kata/${id}.mp3`)); await antre(l.slice(0, 30).map(id => `kata/${id}.mp3`));
+};
 /** kalimat yang sebentar lagi diucapkan, supaya tidak terlambat */
 export const siapkanKata = t => { if (!t || !_a) return; const id = punyaRekaman(t); if (id) ambil(`kata/${id}.mp3`); };
 
@@ -182,4 +193,4 @@ export function AturSuara({ open, onClose }) {
     ${SAKLAR.map(([k, n, ket]) => html`${tombol(k, n, ket, !!(p.on && p[k]), () => { aturSuara(p.on ? { [k]: p[k] ? 0 : 1 } : { on: 1, musik: 0, bicara: 0, efek: 0, ayat: 0, [k]: 1 }); if (k === "bicara") sorak("mulai"); else bunyi("pilih"); }, "")}${geser(k)}`)}
     <p class="ks-catat">Keras-pelan keseluruhan tetap mengikuti tombol volume HP. Suara orang adalah rekaman, jadi terdengar sama di semua HP.</p></div></${Sheet}>`;
 }
-if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisSuara = { EFEK, berkasEfek, ambil, mesin, bunyi, pilihan, sorak, bicara, musik: () => (_musik && _musik.s ? _musik.l : ""), kata: () => _kata, muatKata, qari: ayatMain, bacaAyat, layar: () => _layar, bicaraKini: () => !!_bicara };
+if (typeof location !== "undefined" && location.hostname === "localhost") window.__kuisSuara = { EFEK, berkasEfek, ambil, mesin, bunyi, pilihan, sorak, bicara, musik: () => (_musik && _musik.s ? _musik.l : ""), kata: () => _kata, muatKata, qari: ayatMain, bacaAyat, layar: () => _layar, bicaraKini: () => !!_bicara, kerasMusik: () => (_musik && _musik.g ? _musik.g.gain.value : 0), isi: () => _isi.size, uji: ids => { const l = ids.map(i => "\u0000" + i); return bicaraUrut(l); } };

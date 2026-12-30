@@ -12,7 +12,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto(_demo.URL_DIST); await pg.wait_for_timeout(400); await _demo.masuk(pg, "syamsul")
         await pg.evaluate("window.__go && 0"); 
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(600)
+        await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(600)
         await pg.locator('.tile:has(.tile-lb:text-is("Dzikir & Doa"))').first.click(); await pg.wait_for_timeout(1200)
         async def kembali():
             await pg.locator(".dz [aria-label=Kembali]").first.click(); await pg.wait_for_timeout(500)

@@ -17,7 +17,7 @@ async def main():
         await pg.add_init_script(MOCK)
         await pg.goto(URL_DIST); await pg.evaluate(SEED_KEGIATAN); await pg.goto(URL_DIST)
         for u in ["ugi", "syamsul"]:
-            await masuk(pg, u); await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(900)
+            await masuk(pg, u); await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile, .ai-wl')].find(x=>x.textContent.includes('Asisten AI')).click()"); await pg.wait_for_timeout(900)
             await pg.fill("textarea", "uji alat data santri"); await pg.click(".chat-send"); await pg.wait_for_timeout(3000)
             h = await pg.evaluate("window.__hasil")
             if not h: print(u, "TIDAK ADA HASIL"); continue

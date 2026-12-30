@@ -9,6 +9,17 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.7", tgl: "30 Des 2026", penting: true,
+    staf: ["Judul bab dan fasal di kitab kini diapit dua garis tipis tanpa bingkai. Coret, stabilo, dan ukuran huruf ada di bilah bawah, tidak lagi menutupi tulisan.",
+      "Baris Al-Qur'an lebih rapi: ekor nun dan kaf memanjang seperti mushaf cetak, dan tanda waqaf tepat di akhir kata.",
+      "\"Lainnya\" di Beranda terbuka melayang seperti folder di HP. Tombol kembali ada di kiri bawah, dekat ibu jari.",
+      "Al-Qur'an, tafsir, dzikir, dan kitab terunduh sendiri di belakang layar, jadi bisa dibuka tanpa sinyal walau belum pernah dibuka. Murottal tetap diunduh sendiri. Bisa dimatikan di Penyimpanan HP.",
+      "Suara Games Islami dirapikan: musik berhenti selama ada yang dibacakan.",
+      "Saat keluar akun, salinan data pondok di HP atau komputer itu ikut dihapus."],
+    wali: ["Al-Qur'an, tafsir, dzikir, dan kitab terunduh sendiri di belakang layar, jadi bisa dibuka tanpa sinyal walau belum pernah dibuka. Murottal tetap diunduh sendiri. Bisa dimatikan di Penyimpanan HP.",
+      "Baris Al-Qur'an dan judul di kitab lebih rapi dibaca.",
+      "\"Lainnya\" di Beranda terbuka melayang seperti folder di HP, dan tombol kembali ada di kiri bawah, dekat ibu jari.",
+      "Suara Games Islami dirapikan: musik berhenti selama ada yang dibacakan."] },
   { v: "v24.5", tgl: "30 Des 2026", penting: false,
     staf: ["Video Islami kini memuat video keluarga dari Cinta Quran TV, channel lembaga Ustadz Fatih Karim: tentang suami istri, orang tua, dan mendidik anak."],
     wali: ["Video Islami kini memuat video keluarga dari Cinta Quran TV, channel lembaga Ustadz Fatih Karim: tentang suami istri, orang tua, dan mendidik anak."] },
