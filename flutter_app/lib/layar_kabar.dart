@@ -130,7 +130,7 @@ class _LayarKabarState extends State<LayarKabar> {
   Future<void> _tambah() async {
     if (!KabarData.admin) return buatStory(context);
     final p = await lembar<String>(context, 'Buat', (c, _) => [
-          BarisDaftar(judul: 'Story', ket: 'Foto 24 jam, semua ustadz dan staf', ikon: Icons.photo_camera_outlined, ketuk: () => Navigator.pop(c, 'story')),
+          BarisDaftar(judul: 'Story', ket: 'Foto atau video 24 jam, semua ustadz dan staf', ikon: Icons.photo_camera_outlined, ketuk: () => Navigator.pop(c, 'story')),
           BarisDaftar(judul: 'Posting foto atau album', ket: 'Tampil di Kabar, khusus Admin', ikon: Icons.grid_on_outlined, ketuk: () => Navigator.pop(c, 'album')),
         ]);
     if (!mounted || p == null) return;

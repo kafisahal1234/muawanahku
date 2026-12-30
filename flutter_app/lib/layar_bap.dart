@@ -97,7 +97,6 @@ class _LayarFormBapState extends State<LayarFormBap> {
     if (p == null) return pesan(context, 'Pilih jenis pelanggarannya dulu.');
     if (kronologi.trim().isEmpty) return pesan(context, 'Tulis kronologinya dulu.');
     final t = {'jenis': jt, if (jt == 'skorsing') 'hari': hari, if (jt == 'skorsing' || jt == 'kembali') 'mulai': mulai};
-    if (!await tanya(context, r != null ? 'Simpan perubahan BAP?' : 'Simpan BAP?', '${s['nama']}: ${p.$2} (${p.$4} poin). Tindakan: ${namaTindakan(t)}.', 'Simpan') || !mounted) return;
     final id = widget.edit ?? _nomor, lama = [for (final i in L.all('izin')) if (i['bap'] == id) i];
     final isi = <String, dynamic>{
       'santri': santri, 'tanggal': tanggal, 'tempat': tempat.trim(), 'pelanggaran': p.$1, 'pelanggaranNama': p.$2, 'tingkat': p.$3, 'poin': p.$4, 'kronologi': kronologi.trim(), 'saksi': saksi.trim(), 'sanksi': sanksi.trim(),

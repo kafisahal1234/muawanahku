@@ -18,6 +18,16 @@ window.bacaPdf = async hal => {
     const tx = await (await doc.getPage(1)).getTextContent(); console.info(`PDF ${doc.numPages} halaman, ${tx.items.length} potong tulisan di halaman 1`);
   } catch (e) { console.warn(e); kirim({ s: "galat", t: /password/i.test((e && e.name) || "") ? "PDF ini memakai kata sandi, jadi tidak bisa dibuka di sini." : "PDF belum bisa dibuka." }); }
 };
+// Sampul (halaman 1) dan jumlah halaman saat pengelola menambah buku (bacaBerkasPdf di src/buku_pdf.js)
+window.sampulPdf = async () => {
+  try {
+    const u = new Uint8Array(masuk.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of masuk) { u.set(x, p); p += x.length; } masuk = [];
+    const d = await getDocument({ data: u, isEvalSupported: false }).promise, pg = await d.getPage(1), v = pg.getViewport({ scale: 360 / pg.getViewport({ scale: 1 }).width });
+    const c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v }).promise;
+    kirim({ s: "sampul", n: d.numPages, d: c.toDataURL("image/jpeg", 0.78) });
+  } catch (e) { console.warn(e); kirim({ s: "galat", t: /password/i.test((e && e.name) || "") ? "PDF ini memakai kata sandi. Pakai PDF tanpa kata sandi." : "PDF tidak bisa dibaca. Pastikan berkasnya tidak rusak." }); }
+};
 window.lompat = i => { const d = document.querySelector(`.hal[data-i="${i}"]`); if (d) d.scrollIntoView(); };
 const gambar = d => { antre = antre.then(async () => {
   if (!d._dekat || d.firstChild) return;

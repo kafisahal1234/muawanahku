@@ -17,6 +17,7 @@ import 'kabar.dart';
 import 'layar_bap.dart' show gambarSimpan;
 import 'layar_info.dart' show ambilGambar;
 import 'layar_profil.dart' show FotoAkun, KotakCari;
+import 'layar_story_video.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
@@ -24,6 +25,16 @@ import 'waktu.dart';
 const maksTandai = 10, maksFotoAlbum = 10;
 
 Future<void> buatStory(BuildContext context) async {
+  // video perlu penyimpanan berkas pondok (Pengaturan paket Blaze di web)
+  final asal = !KabarData.simpanBerkas
+      ? 'foto'
+      : await lembar<String>(context, 'Buat story', (c, _) => [
+            BarisDaftar(judul: 'Foto', ikon: Icons.image_outlined, ketuk: () => Navigator.pop(c, 'foto')),
+            BarisDaftar(key: const Key('story-video'), judul: 'Video dari galeri', ket: 'Paling lama $maksDetikStory detik', ikon: Icons.video_library_outlined, ketuk: () => Navigator.pop(c, 'galeri')),
+            BarisDaftar(judul: 'Rekam video', ket: 'Paling lama $maksDetikStory detik', ikon: Icons.videocam_outlined, ketuk: () => Navigator.pop(c, 'rekam')),
+          ]);
+  if (asal == null || !context.mounted) return;
+  if (asal != 'foto') return pilihVideoStory(context, asal == 'rekam' ? ImageSource.camera : ImageSource.gallery);
   final f = await ambilGambar(context, 'Foto untuk story');
   if (f != null && context.mounted) await buka<void>(context, LayarEditStory(foto: base64Decode(f.split('base64,').last)));
 }

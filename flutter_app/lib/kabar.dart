@@ -292,6 +292,7 @@ abstract final class KabarData {
                       ? (a.baru ? -1 : 1)
                       : _t(b.l.last).compareTo(_t(a.l.last)));
       });
+  static bool get simpanBerkas => _blaze;
   static bool get _blaze => (L.get('kalender', 'setelan')?['blaze']) == true;
   static Dok _hapus(int ms) => _blaze ? {'hapusPada': Timestamp.fromMillisecondsSinceEpoch(ms)} : const {};
   static Future<void> lihatStory(String id, {bool? suka}) async {
@@ -301,9 +302,9 @@ abstract final class KabarData {
     await Simpan.tulis('storyLihat', k, {'story': id, 'oleh': saya, 'ts': ts, 'suka': suka ?? false, if (lama?['hapusPada'] != null) 'hapusPada': lama!['hapusPada'] else ..._hapus(ts + 2 * _sehari)});
   }
 
-  static Future<void> bagikanStory(String foto, String teks, String untuk, List<String> santri) {
+  static Future<void> bagikanStory(String foto, String teks, String untuk, List<String> santri, {String? id, bool video = false}) {
     final ts = DateTime.now().millisecondsSinceEpoch, habis = ts + _sehari;
-    return Simpan.baru('story', 'st', {'oleh': saya, 'foto': foto, 'teks': teks.length > 200 ? teks.substring(0, 200) : teks, 'untuk': untuk, 'ts': ts, 'exp': habis, ..._hapus(habis + 3600000), if (santri.isNotEmpty) 'santri': santri});
+    return Simpan.baru('story', 'st', id: id, {'oleh': saya, 'foto': foto, if (video) 'tipe': 'video', 'teks': teks.length > 200 ? teks.substring(0, 200) : teks, 'untuk': untuk, 'ts': ts, 'exp': habis, ..._hapus(habis + 3600000), if (santri.isNotEmpty) 'santri': santri});
   }
 
   static Future<void> bagikanAlbum(List<String> foto, String teks, List<String> santri) async {

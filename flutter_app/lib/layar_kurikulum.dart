@@ -9,6 +9,7 @@ import 'data_web.dart';
 import 'evaluasi.dart';
 import 'gaya.dart';
 import 'kesantrian.dart' show aksesBap, bukaWa, waNomor;
+import 'layar_impor.dart';
 import 'layar_kalender.dart';
 import 'layar_laporan.dart';
 import 'layar_nilai.dart';
@@ -179,7 +180,7 @@ class _LayarJadwalState extends State<LayarJadwal> {
           ]),
         ),
       ]),
-      if (ubah) const Catatan('Mengimpor jadwal dari Excel, Word, PDF, atau foto masih dilakukan di web.'),
+      if (ubah) TombolUtama(key: const Key('impor-jadwal'), teks: 'Impor jadwal dari berkas', ikon: Icons.upload_file_outlined, garis: true, ketuk: () => buka<void>(context, const LayarImporJadwal())),
     ];
   }
 
