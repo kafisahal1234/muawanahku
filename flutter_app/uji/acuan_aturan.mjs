@@ -23,7 +23,8 @@ const { nav } = await import(R + "src/ui.js"), E = await import(R + "src/evaluas
 const seed = JSON.parse(fs.readFileSync(R + "test/contoh/seed.json", "utf8"));
 let a = 7; const r = () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648), n = (x, y) => x + Math.floor(r() * (y - x + 1)), pil = l => l[Math.floor(r() * l.length)];
 const d = { staffEdit: seed.staffEdit, santriEdit: {}, kalender: { setelan: { mulaiPakai: "2026-11-16", ganjilMulai: "2026-07-13", ganjilMid: "2026-09-26", ganjilSelesai: "2026-12-19", genapMulai: "2027-01-04", genapMid: "2027-03-27", genapSelesai: "2027-06-19" },
-  l1: { nama: "Rihlah", mulai: "2027-01-20", selesai: "2027-01-21", jenis: "pondok", pondok: "29" }, l2: { nama: "Ujian", mulai: "2027-02-01", selesai: "2027-02-05", jenis: "kbm" }, l3: { nama: "Haul", mulai: "2027-01-25", selesai: "2027-01-29", jenis: "atur", hari: [3], halaqah: ["Malam"], jam: ["j1"], mutabaah: true } },
+  l1: { nama: "Rihlah", mulai: "2027-01-20", selesai: "2027-01-21", jenis: "pondok", pondok: "29" }, l2: { nama: "Ujian", mulai: "2027-02-01", selesai: "2027-02-05", jenis: "kbm" }, l3: { nama: "Haul", mulai: "2027-01-25", selesai: "2027-01-29", jenis: "atur", hari: [3], halaqah: ["Malam"], jam: ["j1"], mutabaah: true },
+  l4: { nama: "Cuti", mulai: "2027-01-12", selesai: "2027-01-13", jenis: "cuti" }, l5: { nama: "Halaqah libur", mulai: "2027-01-15", selesai: "2027-01-15", jenis: "atur", pondok: "21", halaqah: ["Shubuh", "Dhuha", "Malam"] }, l6: { nama: "Dhuha libur", mulai: "2027-01-18", selesai: "2027-01-19", jenis: "atur", halaqah: ["Dhuha"] } },
   absenHalaqah: {}, absenKelas: {}, setoran: {}, tahsin: {}, tahsinAwal: {}, dataAwal: {}, nilaiMapel: {}, mutabaah: {}, izin: {}, bap: {}, izinGuru: {}, khidmah: {}, kesehatan: {}, target: { semester: { v2: true, juz: 2 } } };
 const set = () => { Object.assign(S.data, JSON.parse(JSON.stringify(d))); S.ver = (S.ver || 0) + 1; segarkanTampilan(); };
 // santri contoh: 3 kelas 8 satu halaqah, 1 dari kelas 7, 1 dari kelas 9A
@@ -37,7 +38,7 @@ for (let t = "2026-11-16"; t <= kini; t = L.addDays(t, 1)) {
   for (const s of ss) {
     const p = L.pondokOfSantri(s);
     L.sesiAktif(t, p).forEach(se => { if (r() < 0.85) { const k = L.halaqahKey(s.halaqah, t, se); (d.absenHalaqah[k] ??= { halaqah: s.halaqah, tanggal: t, sesi: se, status: {}, ts: ts++ }).status[s.id] = r() < 0.8 ? "H" : pil(["S", "I", "A"]); } });
-    if (L.hariAktif(t, "mutabaah", p) && r() < 0.75) d.mutabaah[s.id + "_" + t] = { santri: s.id, tanggal: t, ibadah: [...Array(15).keys()].filter(() => r() < 0.8), adab: [0, 1, 2].filter(() => r() < 0.7), ...(r() < 0.1 ? { menyusul: true } : {}), ts: ts++ };
+    if (L.hariAktif(t, "mutabaah", p) && r() < 0.75) d.mutabaah[s.id + "_" + t] = { santri: s.id, tanggal: t, ibadah: [...Array(t >= "2026-12-31" ? 21 : 15).keys()].filter(i => r() < 0.8 && (i < 20 || t.slice(-1) % 2)), ...(t >= "2026-12-31" && t.slice(-1) % 2 ? { butir: 21 } : {}), adab: [0, 1, 2].filter(() => r() < 0.7), ...(r() < 0.1 ? { menyusul: true } : {}), ts: ts++ };
   }
   L.jadwalHari(t).filter(j => ["7", "8", "9A"].includes(j.kelas)).forEach(j => { if (r() < 0.9) { const st = {}; ss.filter(s => s.kelas === j.kelas).forEach(s => (st[s.id] = r() < 0.85 ? "H" : pil(["S", "I", "A"]))); if (Object.keys(st).length) d.absenKelas[L.absenKelasKey(j.id, t)] = { jadwal: j.id, kelas: j.kelas, mapel: j.mapel, guru: j.guru, tanggal: t, status: st, materi: r() < 0.7 ? "Materi" : "", ts: ts++ }; } });
   set();
@@ -84,6 +85,8 @@ for (const k of ["pekanan", "bulanan", "semester"]) hasil.evaluasi[k] = { tahfid
   mapel: ringkasEv(E.denganLalu(x => E.evMapel(pasang, x, { nilai: k === "semester" }), k, rg[k])), kinerja: ringkasEv(E.denganLalu(x => E.evKinerja(stafE, x), k, rg[k])), ananda: ringkasEv(E.denganLalu(x => E.evAnanda(semuaS[1], x, { jenis: k }), k, rg[k])) };
 hasil.kinerja = {}; for (const g of ["yudistira", "kaafi", "syamsul", "hidayat"].map(L.staffById).filter(Boolean)) for (const ym of ["2027-01", "2027-02"]) { const x = Kj.nilai(g, ym); hasil.kinerja[g.id + "|" + ym] = x && { total: x.total, dasar: x.dasar, lalu: x.laluDasar, poros: x.poros, otomatis: x.otomatis, hasil: Object.fromEntries(Object.entries(x.hasil).map(([k, v]) => [k, v && [v.s, v.src]])) }; }
 hasil.khidmah = Object.fromEntries(mus.map(g => { const x = Kh.rekapKhidmah(g, rg.bulanan); return [g, [x.hari, x.hariIsi, x.dikecualikan, x.pct, Object.fromEntries(Object.entries(x.perButir).map(([k, v]) => [k, [v.n, v.ok]]))]]; }));
+// tiap tanggal dan pondok: sesi yang jalan, butir mutaba'ah, dan butir ceklis musyrif
+hasil.harian = {}; for (let t = "2026-12-28"; t <= kini; t = L.addDays(t, 1)) for (const p of ["29", "21"]) hasil.harian[t + "|" + p] = [L.sesiAktif(t, p), L.hariAktif(t, "mutabaah", p), L.hariAktif(t, "kbm", p), L.ibadahHari(t, p), L.ibadahHari(t, p, { ibadah: [] }).length, Kh.unitKhidmah(t, p).map(u => u.id).sort()];
 hasil.terbit = T.daftarTerbit().map(x => [x.id, x.judul, x.label, L.ymd(x.terbit)]);
 fs.writeFileSync(R + "flutter_app/test/acuan_aturan.json", JSON.stringify({ data: d, hasil }));
 console.log("santri", ss.length, "setoran", Object.keys(d.setoran).length, "ukuran", fs.statSync(R + "flutter_app/test/acuan_aturan.json").size); process.exit(0);
