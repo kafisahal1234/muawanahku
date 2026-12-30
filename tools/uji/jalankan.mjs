@@ -25,6 +25,7 @@ const UJI = {
     { nama: "Games Islami: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Halaman kitab cetakan di pembaca", cmd: ["python3", "test/halaman_cetak_layar.py"], env: PY, harus: /CETAK SALAH 0\b/, ulang: 1, server: true },
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Bagian bawah tidak tertutup navigasi HP", cmd: ["python3", "test/bawah_layar.py"], env: PY, harus: /BAWAH SALAH 0\b/, ulang: 1, server: true },
     { nama: "Akun Admin: hanya admin dan administrasi", cmd: ["python3", "test/admin_layar.py"], env: PY, harus: /ADMIN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Silabus: susun, ajukan, revisi, jurnal, rapat", cmd: ["python3", "test/silabus_layar.py"], env: PY, harus: /SILABUS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Geser untuk membuang, panel bawah Al-Qur'an", cmd: ["python3", "test/efek_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },

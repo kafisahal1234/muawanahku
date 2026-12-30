@@ -48,6 +48,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
 | Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
+| Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 

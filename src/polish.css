@@ -930,7 +930,7 @@ html[data-tema=gelap] .kp-more{background:#173A2B;border-color:#315B46;color:#D9
 .kp-art-poster.compact.tasmi .kp-art-avatar{min-height:45px;max-width:80%;height:34%!important}
 .kp-art-poster.compact.tasmi .kp-art-name{padding:4px 7px;font-size:9px}
 .kp-art-poster.compact.tasmi .kp-art-sub{font-size:6px;margin:4px auto 1px}
-.kp-article{left:0;right:0;top:0;bottom:0;width:100vw;height:100dvh;min-height:100vh;max-height:none;transform:none;border-radius:0;box-shadow:none}
+.kp-article{left:0;right:0;top:0;bottom:0;width:100vw;height:100dvh;min-height:0;max-height:none;transform:none;border-radius:0;box-shadow:none}
 .kp-article-top{padding-top:env(safe-area-inset-top)}
 .kp-article-scroll{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 .kp-article-hero.tasmi{width:min(100%,560px);height:auto;aspect-ratio:4/5;max-height:none;border-radius:16px}
@@ -1000,7 +1000,7 @@ html[data-tema=gelap] .hj-hari small,html[data-tema=gelap] .hj-row small{color:#
 html[data-tema=gelap] .hs-main{background:rgba(0,0,0,.25)}
 
 /* ===== v5.18 Layar Jadwal Sholat ===== */
-.shj{min-height:100vh;background:var(--bg,#F3F6F4);padding-bottom:24px}
+.shj{min-height:100vh;background:var(--bg,#F3F6F4);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 .shj-top{background:linear-gradient(170deg,#127A4E,#0B5D3B 55%,#08482E);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 64px;text-align:center;position:relative;overflow:hidden}
 .shj-top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90'%3E%3Cpath fill='%23000' d='M0 90V60h30V40l10-12 10 12v20h40V30c0-12 14-22 20-28 6 6 20 16 20 28v30h40V20h6V8h4v12h6v40h40V45c0-10 10-16 14-20 4 4 14 10 14 20v15h50V35l8-10 8 10v25h40v30z'/%3E%3C/svg%3E") bottom/cover no-repeat}
 .shj-bar{display:flex;align-items:center;gap:6px;text-align:left;min-height:52px}.shj-bar b{flex:1;font-size:20px;font-weight:800}
@@ -3155,7 +3155,7 @@ html[data-tema=gelap] .mr-mini-x{background:#3A3A3C;color:#E5E5EA}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){.mr-mini,.mr-mini.ada-tab{left:auto;right:24px;bottom:24px;transform:none;width:380px;animation:none}}
 .dz-seg{max-width:460px;margin:0 auto}
 /* ===== v6.15 Bar murottal gaya NU Online: rendah & ringkas di dasar layar ===== */
-.mr-bar.mr-nu{grid-template-columns:1fr auto;gap:8px;padding:8px 14px max(8px,calc(env(safe-area-inset-bottom) - 10px)) 18px;background:#fff}
+.mr-bar.mr-nu{grid-template-columns:1fr auto;gap:8px;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 8px) 18px;background:#fff}
 .mr-nu .mr-info{cursor:default}
 .mr-nu .mr-info small{font-size:12px;font-weight:600;color:#6B6658}
 .mr-nu .mr-info b{font-size:16.5px;font-weight:750}
@@ -9637,3 +9637,5 @@ html[data-tema=gelap] .dk2-toc{background:#152019;border-color:#24352B;color:#DC
 html[data-tema=gelap] .dk2-toc>div{border-color:#24352B}html[data-tema=gelap] .dk2-toc small,html[data-tema=gelap] .dk2-toc>div span{color:#9DB8A9}
 html[data-tema=gelap] .dk2-isi h2,html[data-tema=gelap] .dk2-toc>div .utama b{color:#6FD3A0}
 html[data-tema=gelap] .dk2-isi .dk2-js{color:#DCEAE2}
+/* v25.2 bagian bawah tidak tertutup navigasi HP; diperiksa test/bawah_layar.py */
+.kb-page>.ig-feed{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
