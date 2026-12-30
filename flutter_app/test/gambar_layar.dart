@@ -363,6 +363,21 @@ void main() {
       });
       });
     }
+    testWidgets('asal-jawaban$g', (t) async {
+      late SoalFiqih s;
+      late JawabanFiqih j;
+      await t.runAsync(() async {
+        await Fiqih.muat();
+        s = Fiqih.soal.firstWhere((x) => x.bab == 'puasa');
+        j = await Fiqih.jawaban(s);
+      });
+      Data.aktif = _staf(d, 'yudistira');
+      await potret(t, 'asal-jawaban$g', Scaffold(body: Builder(builder: (c) => ColoredBox(color: WarnaQuran.kini(c).kertas, child: ListView(padding: const EdgeInsets.fromLTRB(16, 50, 16, 16), children: [JawabanBertab(s: s, j: j, w: WarnaQuran.kini(c)), AsalJawaban(tanya: s.tanya, s: s, j: j, w: WarnaQuran.kini(c))])))), gelap: gelap, gulir: const [900], siapkan: () async {
+        await t.scrollUntilVisible(find.byKey(const Key('asal-jawaban')), 200, scrollable: find.byType(Scrollable).first);
+        await t.tap(find.byKey(const Key('asal-jawaban')));
+        await t.pump(const Duration(milliseconds: 400));
+      });
+    });
     testWidgets('lencana$g', (t) => t.runAsync(() async {
           final s = L.daftarSantri.first;
           for (final (i, x) in lencanaSantri(s).indexed) {
