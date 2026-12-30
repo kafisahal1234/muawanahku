@@ -6,6 +6,7 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'infaq.dart';
+import 'kabar_infaq.dart';
 import 'infaq_kabar.dart';
 import 'isi_beranda.dart';
 import 'kartu_beranda.dart';
@@ -408,9 +409,9 @@ class _LayarUtamaState extends State<LayarUtama> {
               tampil: beranda && ringkasKepala,
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
             )),
+          if (beranda) KabarInfaq(buka: _infaq),
         ])),
         bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (beranda) PitaPemberi(buka: _infaq),
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
           const MurottalKecil(),
           TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : ''),

@@ -13,6 +13,7 @@ import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
+import 'package:muawanahqu/kabar_infaq.dart';
 import 'package:muawanahqu/layar.dart';
 import 'package:muawanahqu/layar_asisten.dart';
 import 'package:muawanahqu/layar_google.dart';
@@ -312,6 +313,16 @@ void main() {
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
       testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
+    }
+    for (final (n, w) in [('tamu', () => LayarUtamaTamu(masuk: () {})), ('staf', () => LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}))]) {
+      testWidgets('kabar-infaq-$n$g', (t) async {
+        KabarInfaq.sudah = false;
+        await potret(t, 'kabar-infaq-$n$g', Builder(builder: (c) => MediaQuery(data: MediaQuery.of(c).copyWith(padding: const EdgeInsets.only(top: 36)), child: w())), gelap: gelap, siapkan: () async {
+        for (var i = 0; i < 40 && find.byKey(const Key('kabar-infaq')).evaluate().isEmpty; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      });
+      });
     }
     testWidgets('beranda-staf$g', (t) => potret(t, 'beranda-staf$g', LayarUtama(p: Data.aktif = _staf(d, 'yudistira'), keluar: () async {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (n, id, w) in _layar) {
