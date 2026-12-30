@@ -98,7 +98,7 @@ console.log(`kamus ${km.n} kalimat (${km.hp} khusus HP) ${Math.round(km.byte / 1
 const ct = await cetak();
 console.log(ct ? `lembar cetak ${Object.entries(ct).map(([n, x]) => `${n} ${Math.round(tulis(n, x) / 1024)} KB`).join(", ")}` : "lembar cetak dilewati (paket situs belum dipasang)");
 const RIWAYAT = riwayatTeks();
-tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
+tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali, penting, cara }) => ({ v, tgl, staf: staf || [], wali: wali || [], ...(penting ? { penting: true } : {}), ...(cara ? { cara: true } : {}) })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);
 console.log(ringkas.map(m => `${m.k} ${m.n} hal ${Math.round((m.byte || 0) / 1024)} KB`).join("\n"));
 const bk = bekal({ akar, keluar }); // terakhir: mendata semua berkas di atas

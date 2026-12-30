@@ -156,7 +156,8 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
 
     final iqra = [if (j == 'ziyadah') for (final s in x.santri) if (s.iqra && s.h.selesai.isEmpty && s.h.baris == 0 && !s.setoran.any((r) => r['jenis'] == 'ziyadah')) s];
     final data = [for (final s in x.santri) if (!iqra.contains(s)) s];
-    final belum = [for (final s in data) if (!selesai(s)) s];
+    final pulang = [for (final s in data) if (!selesai(s) && x.halaqah.pulang(s.santri.id, tgl) != null) s];
+    final belum = [for (final s in data) if (!selesai(s) && !pulang.contains(s)) s];
     final sudah = [for (final s in data) if (selesai(s)) s];
     return kerangka(
       tgl == hariIni ? judul : '$judul susulan',
@@ -188,6 +189,10 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
                 ketuk: () => _buka(s),
               ),
             const Padding(padding: EdgeInsets.only(top: 8), child: Text('Salah input? Ketuk nama santri, lalu pilih di Riwayat.', style: TextStyle(fontSize: 13, color: redup))),
+          ]),
+        if (pulang.isNotEmpty)
+          Kartu(judul: 'Sedang izin (${pulang.length})', anak: [
+            for (final s in pulang) Baris(key: Key('pulang-${s.santri.id}'), nama: s.santri.nama, sub: 'Tidak perlu diisi', kanan: Pil(ketSurat(x.halaqah.pulang(s.santri.id, tgl)), nada: 'gold')),
           ]),
         if (iqra.isNotEmpty)
           Kartu(judul: 'Masih belajar Iqro\' (${iqra.length})', anak: [

@@ -67,7 +67,20 @@ void main() {
         'c': {'nama': 'Umar', 'halaqah': 'h1', 'hapus': true},
       }, halaqah, asrama);
       expect(santri.map((s) => s.nama), ['Ali', 'Zaid']);
-      expect(sedangIzin([{'santri': 'a', 'status': 'aktif', 'keluar': '2027-01-10T08:00:00+07:00'}, {'santri': 'b', 'status': 'kembali'}], '2027-01-11'), {'a'});
+      // surat izin mengisi dan mengunci absen sejak 4 Jan 2027, dari jam keluar sampai dicatat kembali
+      final z = SuratIzin({
+        'x': {'santri': 'a', 'status': 'aktif', 'keluar': '2027-01-10T08:00:00+07:00', 'kembali': '2027-01-12T17:00:00+07:00'},
+        'y': {'santri': 'b', 'status': 'kembali', 'sebab': 'sakit', 'keluar': '2027-01-11T10:00:00+07:00', 'kembaliAktual': '2027-01-11T19:00:00+07:00'},
+      });
+      expect(z.awal('a', '2027-01-20', '05.00'), 'I');
+      expect([for (final j in ['05.00', '13.00', '19.30']) z.awal('b', '2027-01-11', j)], ['H', 'S', 'H']);
+      expect(z.status({'status': {'b': 'H'}}, 'b', '2027-01-11', '13.00'), 'S');
+      expect(z.status(null, 'b', '2027-01-11', '13.00'), isNull);
+      expect(z.pada('a', '2027-01-03', '05.00'), isNull);
+      final sm = statusSimpan({'p': 'T', 'q': 'A'});
+      expect(sm.status, {'p': 'H', 'q': 'A'});
+      expect(sm.telat, {'p': true});
+      expect(statusMentah({'status': {'p': 'H'}, 'telat': {'p': true}}, 'p'), 'T');
     });
   });
 
@@ -155,7 +168,7 @@ void main() {
     expect(ix('2027-01-11', {'ibadah': [0, 20]}), contains(20));
     expect(butirRapor(List<int?>.filled(21, 90)..[20] = null).length, 20);
     expect(butirRapor(List<int?>.filled(21, 90)).length, 21);
-    expect(mutOtomatis('s1', 'h1', '2027-01-11', {'h1_2027-01-11_Malam': {'status': {'s1': 'H'}}})[20], isTrue);
+    expect(mutOtomatis((s) => s == 'Malam' ? 'H' : null, (s) => s == 'Malam')[20], isTrue);
   });
 
   test('Beranda: butir ceklis Senin, laporan baru, tugas guru tanpa data', () {

@@ -1,5 +1,6 @@
 // Blok evaluasi (dipakai Laporan Berkala dan semua layar Rekap), status tindak lanjut, dan layar Laporan
 // (src/s_laporan.js, src/tindak_lanjut.js).
+import 'lembar_rincian.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ai.dart';
@@ -218,14 +219,14 @@ class _KisiAngka extends StatelessWidget {
           padding: EdgeInsets.only(top: i > 0 ? 8 : 0),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final (j, r) in b.indexed) ...[if (j > 0) const SizedBox(width: 8), Expanded(child: _kotak(r))],
+              for (final (j, r) in b.indexed) ...[if (j > 0) const SizedBox(width: 8), Expanded(child: _kotak(context, r))],
             ]),
           ),
         ),
     ]);
   }
 
-  Widget _kotak(AngkaEv r) {
+  Widget _kotak(BuildContext context, AngkaEv r) {
     final (titik, warna) = switch (_nada(r.nada)) {
       'green' => (const Color(0xFF1BA46A), _gg(0xFF0B7A45, 0xFF6FD7A0)),
       'blue' => (const Color(0xFF2E7BD8), _gg(0xFF1F5FC9, 0xFF8DB5FF)),
@@ -234,7 +235,8 @@ class _KisiAngka extends StatelessWidget {
       _ => (const Color(0xFFC9D6CE), Warna.tinta),
     };
     final (dasarTren, warnaTren) = switch (r.v == r.lalu ? null : selisihBaik(r)) { true => (const Color(0xFFDDF3E6), const Color(0xFF0B7A45)), false => (const Color(0xFFFDE5E1), const Color(0xFFB8322A)), _ => (const Color(0xFFECEFEE), const Color(0xFF5B6F64)) };
-    return Container(
+    final bisa = r.asal != null && r.v != null;
+    final kotak = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(color: _gg(0xFFF4F8F6, 0xFF1A2A22), borderRadius: BorderRadius.circular(16), border: Border.all(color: _gg(0xFFE7EFEA, 0xFF26392F))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -242,6 +244,7 @@ class _KisiAngka extends StatelessWidget {
           Container(width: 8, height: 8, decoration: BoxDecoration(color: titik, shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Expanded(child: Text(r.label, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup, fontWeight: FontWeight.w700))),
+          if (bisa) const Icon(Icons.info_outline, size: 14, color: Warna.redup),
         ]),
         Text(r.teks, style: TextStyle(fontSize: 22, height: 1.3, letterSpacing: -.44, fontWeight: FontWeight.w800, color: warna, fontFeatures: const [FontFeature.tabularFigures()])),
         if (selisihTeks(r, ev.laluLabel ?? 'periode lalu') case final t?)
@@ -262,6 +265,7 @@ class _KisiAngka extends StatelessWidget {
         if (r.ket.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(r.ket, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Warna.redup))),
       ]),
     );
+    return bisa ? InkWell(key: Key('asal-${r.k}'), borderRadius: BorderRadius.circular(16), onTap: () => bukaRincian(context, r.asal!), child: kotak) : kotak;
   }
 }
 

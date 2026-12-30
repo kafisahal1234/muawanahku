@@ -15,8 +15,7 @@ import 'layar_silabus.dart';
 import 'gerak_tampil.dart';
 import 'material.dart';
 import 'silabus.dart';
-import 'lembar_absen.dart';
-import 'mutabaah.dart';
+import 'baris_absen.dart';
 import 'tema.dart';
 import 'waktu.dart';
 import 'layar_antrean.dart';
@@ -230,18 +229,15 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
 
   Dok? get ada => m?.absen['${widget.jid}_${widget.tanggal}'];
 
-  String _awal(String sid) {
-    final hariIni = ymd(Data.sekarang());
-    if (izinPadaTanggal(sid, widget.tanggal, m!.izin.values, hariIni)) return 'I';
-    return sakitPadaTanggal(sid, widget.tanggal, m!.sakit.values) ? 'S' : 'H';
-  }
+  List<String> get opsi => opsiAbsen(widget.tanggal);
+  String get _jam => DataMapel.jamJadwal(m!, widget.jid, widget.tanggal);
+  Dok? _kunci(String sid) => m!.surat.pada(sid, widget.tanggal, _jam);
 
   @override
   void sesudahMuat() {
-    final lama = ada?['status'] as Map?;
     status
       ..clear()
-      ..addEntries([for (final s in m!.santriKelas(widget.kelas)) MapEntry(s.id, '${lama?[s.id] ?? _awal(s.id)}')]);
+      ..addEntries([for (final s in m!.santriKelas(widget.kelas)) MapEntry(s.id, statusSurat(_kunci(s.id)) ?? m!.surat.isian(ada, s.id) ?? (ada == null || koreksi ? m!.surat.awal(s.id, widget.tanggal, _jam) : '-'))]);
   }
 
   Future<void> _simpan() async {
@@ -250,7 +246,7 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
     try {
       final masuk = Antrean.masuk;
       await DataMapel.simpanAbsen(widget.jid, widget.kelas, widget.mapel, widget.tanggal, Map.of(status),
-          lama: ubah ? ada : null, ket: 'Absen kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
+          lama: ubah ? ada : null, surat: m!.surat, jam: _jam, ket: 'Absen kelas ${widget.kelas} ${m!.nama} ${widget.tanggal}');
       HapticFeedback.mediumImpact();
       koreksi = false;
       await muat();
@@ -270,9 +266,7 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
     final d = ada;
     final libur = d == null ? m.libur(widget.tanggal, widget.kelas) : null;
     if (libur != null) return [Keadaan('$libur. Tidak ada KBM, jadi absen kelas tidak diisi.', ikon: Icons.event_busy_outlined)];
-    Widget hitung() => Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final (k, nada) in const [('H', 'green'), ('S', 'blue'), ('I', 'gold'), ('A', 'red')]) Pil('${namaStatus[k]} ${status.values.where((v) => v == k).length}', nada: nada),
-        ]);
+    Widget hitung() => HitungAbsen(status.values, opsi);
     if (d != null && !koreksi) {
       final ts = DateTime.fromMillisecondsSinceEpoch((d['ts'] as num?)?.toInt() ?? 0, isUtc: true).add(const Duration(hours: 7));
       final materi = '${d['materi'] ?? ''}';
@@ -285,8 +279,8 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
         Kartu(anak: [
           hitung(),
           for (final s in santri)
-            if (status[s.id] != 'H')
-              Padding(padding: const EdgeInsets.only(top: 10), child: Text('${s.nama} · ${namaStatus[status[s.id]] ?? '-'}', style: TextStyle(color: warnaAbsen[status[s.id]], fontWeight: FontWeight.w700))),
+            if (namaStatus[status[s.id]] != null && status[s.id] != 'H')
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text('${s.nama} · ${_kunci(s.id) == null ? namaStatus[status[s.id]] : ketSurat(_kunci(s.id))}', style: TextStyle(color: warnaNada(nadaAbsen[status[s.id]]!).$2, fontWeight: FontWeight.w700))),
         ]),
         Kartu(judul: 'Jurnal mengajar', anak: [
           Text(materi.isEmpty ? 'Materi belum diisi' : materi),
@@ -299,34 +293,19 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
           ),
         ]),
         if (Data.bolehUbah(d))
-          TextButton.icon(key: const Key('kelas-ubah'), onPressed: () => setState(() => koreksi = true), icon: const Icon(Icons.edit_outlined), label: const Text('Koreksi absen')),
+          TextButton.icon(key: const Key('kelas-ubah'), onPressed: () => setState(() {
+              koreksi = true;
+              sesudahMuat();
+            }), icon: const Icon(Icons.edit_outlined), label: const Text('Koreksi absen')),
       ];
     }
     return [
+      if (d == null) PetunjukAbsen(telat: opsi.contains('T')),
       Padding(padding: const EdgeInsets.only(bottom: 10), child: hitung()),
       Kartu(judul: '${santri.length} santri', anak: [
         if (santri.isEmpty) const Text('Belum ada santri di kelas ini.'),
         for (final s in santri)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Wrap(spacing: 8, children: [
-                for (final k in statusAbsen)
-                  ChoiceChip(
-                    key: Key('kelas-${s.id}-$k'),
-                    label: Text(namaStatus[k]!),
-                    selected: status[s.id] == k,
-                    showCheckmark: false,
-                    selectedColor: warnaAbsen[k],
-                    labelStyle: TextStyle(fontWeight: FontWeight.w700, color: status[s.id] == k ? Colors.white : Warna.tinta),
-                    onSelected: (_) => setState(() => status[s.id] = k),
-                  ),
-              ]),
-            ]),
-          ),
+          BarisAbsen(awalan: 'kelas-', id: s.id, nama: s.nama, nilai: status[s.id], opsi: opsi, kunci: ketSurat(_kunci(s.id)), ubah: (v) => setState(() => status[s.id] = v)),
       ]),
     ];
   }
@@ -334,7 +313,6 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
   @override
   Widget build(BuildContext context) {
     final bisa = m != null && galat.isEmpty && (ada == null || koreksi) && status.isNotEmpty && (ada != null || m!.libur(widget.tanggal, widget.kelas) == null);
-    final tidak = status.values.where((v) => v != 'H').length;
     return Scaffold(
       body: Column(children: [
         Kepala(bantuan: 'absenKelas', judul: '${koreksi ? 'Koreksi ' : ''}Absen Kelas ${widget.kelas}', sub: '${mapelBawaan[widget.mapel] ?? widget.mapel} · ${_tglTeks(widget.tanggal)}'),
@@ -351,7 +329,7 @@ class _LayarAbsenKelasState extends State<LayarAbsenKelas> with _Muat {
                   onPressed: menyimpan ? null : _simpan,
                   icon: const Icon(Icons.check, size: 19),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  label: Text(koreksi ? 'Simpan perubahan' : 'Simpan absen · ${status.length - tidak} hadir${tidak > 0 ? ', $tidak tidak' : ''}', textAlign: TextAlign.center),
+                  label: Text(koreksi ? 'Simpan perubahan' : labelSimpanAbsen('Simpan absen', status.values), textAlign: TextAlign.center),
                 ),
               ),
             ),

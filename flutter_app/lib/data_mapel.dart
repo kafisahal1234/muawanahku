@@ -6,6 +6,7 @@ class Mapel {
   final String id;
   Map<String, Dok> santri = {}, absen = {}, kalender = {}, jadwal = {}, izin = {}, sakit = {}, staf = {}, silabus = {};
 
+  late final surat = SuratIzin(izin);
   String get nama => mapelBawaan[id] ?? id;
   List<String> get kelas => [for (final (m, k) in Data.aktif!.ajar) if (m == id) k];
   List<Santri> santriKelas(String k) => [
@@ -77,8 +78,14 @@ class DataMapel {
       ..silabus = isi[7];
   }
 
+  /// Jam mulai pertemuan itu; pertemuan di luar jadwal: jam kini (hari ini) atau jam pelajaran pertama.
+  static String jamJadwal(Mapel m, String jid, String tgl) =>
+      jamBawaan[gabungMaster(jadwalBawaan, m.jadwal).where((j) => j['id'] == jid).firstOrNull?['jam']]?.$1 ?? (tgl.compareTo(ymd(Data.sekarang())) >= 0 ? _jamKini : '10.15');
+  static String get _jamKini => '${Data.sekarang().hour}'.padLeft(2, '0') + '.${'${Data.sekarang().minute}'.padLeft(2, '0')}';
+
   /// Simpan absen kelas lewat antrean. [lama] null = absen baru, tidak menimpa isian orang lain; diisi = koreksi.
-  static Future<void> simpanAbsen(String jid, String kelas, String mapel, String tgl, Map<String, String> status, {required Dok? lama, required String ket}) async {
+  static Future<void> simpanAbsen(String jid, String kelas, String mapel, String tgl, Map<String, String> status, {required Dok? lama, required String ket, SuratIzin? surat, String jam = '12.00'}) async {
+    final x = statusSimpan(status), sr = {for (final e in status.entries) if (surat?.tanda(lama, e.key, e.value, tgl, jam) case final id?) e.key: id};
     final saya = Data.aktif!.id, kini = DateTime.now().millisecondsSinceEpoch, id = '${jid}_$tgl';
     await Luring.isian('absenKelas', id, dasar: lama, judul: ket, log: lama == null ? null : _log('absenKelas', id, ket, kelas, lama), data: {
       ...?lama,
@@ -87,7 +94,9 @@ class DataMapel {
       'mapel': mapel,
       'guru': lama?['guru'] ?? saya,
       'tanggal': tgl,
-      'status': status,
+      'status': x.status,
+      'telat': x.telat,
+      if (sr.isNotEmpty || lama?['surat'] != null) 'surat': sr,
       'materi': lama?['materi'] ?? '',
       'target': lama?['target'] ?? '',
       'ts': lama?['ts'] ?? kini,

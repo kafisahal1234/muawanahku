@@ -64,6 +64,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
   String? _alasan(Asrama a, String id, String t) {
     final td = mutTidakDinilai(a.dok, t, a.mutLibur, a.izinGuru.values);
     if (td != null) return td.alasan;
+    if (suratPenuhPada(a.surat, id, t) case final i?) return ketSurat(i);
     if (izinPadaTanggal(id, t, a.izin.values, _hariIni)) return 'Santri sedang izin';
     return sakitPadaTanggal(id, t, a.sakit.values) ? 'Santri sakit' : null;
   }
@@ -100,8 +101,8 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       if (v == true) hasil.add(i);
       if (v == false) hasil.remove(i);
     });
-    final ada = {for (final b in berlaku) b.$2};
-    return hasil.intersection(ada);
+    // butir yang jamnya tertutup surat izin tidak dinilai
+    return hasil.intersection({for (final b in berlaku) if (a!.suratButir(sid, tgl, b.$2) == null) b.$2});
   }
 
   Future<void> _simpan(List<(String, int)> berlaku, Map<int, bool?> auto) async {
@@ -292,12 +293,26 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
   List<Widget> _form(Asrama x, Dok? ex) {
     final s = _santri;
     final berlaku = ibadahHari(tgl, pondokSantri({'kelas': s.kelas}), x.kalender);
-    final auto = mutOtomatis(sid, x.halaqahSantri[sid], tgl, x.absenHalaqah);
+    final auto = x.otomatis(sid, tgl), belumLain = _perlu(x).where((y) => y.id != sid).toList();
+    if (suratPenuhPada(x.surat, sid, tgl) case final i?) {
+      return [
+        Keadaan(
+          '${s.nama}: ${ketSurat(i).toLowerCase()}. Tidak perlu diisi. ${i['sebab'] == 'sakit' ? 'Hari ini tidak mengurangi nilainya.' : 'Halaqah mengikuti absen, ibadah lain dan adab tidak dihitung.'} Terbuka lagi setelah Kesantrian mencatat kembali.',
+          key: const Key('mut-pulang'),
+          ikon: Icons.lock_outline,
+          aksi: belumLain.isEmpty ? null : 'Isi santri berikutnya',
+          ketuk: belumLain.isEmpty ? null : () => _pilih(belumLain.first.id),
+        ),
+      ];
+    }
+    // status absen halaqah tiap butirnya sejak aturan baru: yang sakit tidak dihitung
+    final absen = {if (tgl.compareTo(absenMulai) >= 0) for (final e in ibadahDariHalaqah.entries) e.key: x.statusHalaqah(sid, tgl, e.value)};
+    Dok? tutup(int i) => x.suratButir(sid, tgl, i);
+    final dinilai = berlaku.where((b) => tutup(b.$2) == null && (absen[b.$2] == null || bobotAbsen(absen[b.$2]!, tgl) != null)).length;
     final jadi = _ibadahJadi(berlaku, auto);
-    final bebas = [for (final (_, i) in berlaku) if (auto[i] == null) i];
+    final bebas = [for (final (_, i) in berlaku) if (auto[i] == null && tutup(i) == null) i];
     final semuaIb = bebas.isNotEmpty && bebas.every(jadi.contains);
     final lewat = ex == null ? _alasan(x, sid, tgl) : null;
-    final belumLain = _perlu(x).where((y) => y.id != sid).toList();
     Widget centangSemua(int n, int dari, bool semua, VoidCallback? tekan) => Row(mainAxisSize: MainAxisSize.min, children: [
           Flexible(child: Text('$n/$dari', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Warna.redup))),
           const SizedBox(width: 8),
@@ -318,17 +333,23 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
               Text('Kelas ${s.kelas}', style: const TextStyle(color: Warna.redup, fontSize: 12.4, height: 1.4, fontWeight: FontWeight.w600)),
             ]),
           ),
-          Pil('${jadi.length + ad.length} dari ${berlaku.length + butirAdab.length}', nada: 'gold'),
+          Pil('${jadi.length + ad.length} dari ${dinilai + butirAdab.length}', nada: 'gold'),
         ]),
       ]),
-      Kartu(judul: 'Ibadah', kanan: centangSemua(jadi.length, berlaku.length, semuaIb, bebas.isEmpty ? null : () => setState(() => semuaIb ? ib.removeAll(bebas) : ib.addAll(bebas))), anak: [
+      Kartu(judul: 'Ibadah', kanan: centangSemua(jadi.length, dinilai, semuaIb, bebas.isEmpty ? null : () => setState(() => semuaIb ? ib.removeAll(bebas) : ib.addAll(bebas))), anak: [
         for (final (t, i) in berlaku)
           BarisCentang(
             key: Key('ibadah-$i'),
             teks: t,
             on: jadi.contains(i),
-            terkunci: auto[i] != null,
-            tanda: ibadahDariHalaqah.containsKey(i) ? (auto[i] != null ? 'Dari absen halaqah' : 'Belum diabsen') : null,
+            terkunci: auto[i] != null || tutup(i) != null,
+            tanda: tutup(i) != null
+                ? ketSurat(tutup(i))
+                : const {'T', 'I', 'S'}.contains(absen[i])
+                    ? '${namaStatus[absen[i]]}${bobotStatus[absen[i]] == null ? ', tidak dihitung' : ''}'
+                    : ibadahDariHalaqah.containsKey(i)
+                        ? (auto[i] != null ? 'Dari absen halaqah' : 'Belum diabsen')
+                        : null,
             ketuk: () => setState(() => ib.contains(i) ? ib.remove(i) : ib.add(i)),
           ),
       ]),
@@ -346,10 +367,10 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
   List<Widget> _sudah(Asrama x, Dok ex) {
     final s = _santri;
     final berlaku = ibadahHari(tgl, pondokSantri({'kelas': s.kelas}), x.kalender, catatan: ex);
-    final ada = {for (final i in (ex['ibadah'] as List?) ?? const []) (i as num).toInt()};
+    final nilai = nilaiButir(sid, tgl, ex, butir: berlaku, surat: x.surat, jamSesi: x.jamSesi, status: (se) => x.statusHalaqah(sid, tgl, se));
     final adab = {for (final i in (ex['adab'] as List?) ?? const []) (i as num).toInt()};
     final kurang = [
-      for (final (t, i) in berlaku) if (!ada.contains(i)) ('Ibadah', t),
+      for (final b in nilai) if (b.nilai < 1) (b.nilai > 0 ? 'Ibadah · ${b.absen == 'T' ? 'terlambat' : 'izin'}' : 'Ibadah', b.nama),
       for (var i = 0; i < butirAdab.length; i++) if (!adab.contains(i)) ('Adab', butirAdab[i]),
     ];
     final ts = DateTime.fromMillisecondsSinceEpoch((ex['ts'] as num?)?.toInt() ?? 0, isUtc: true).add(const Duration(hours: 7));
@@ -362,11 +383,11 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       ),
       Kartu(anak: [
         Wrap(spacing: 6, children: [
-          Pil('Ibadah ${berlaku.where((b) => ada.contains(b.$2)).length}/${berlaku.length}'),
+          Pil('Ibadah ${nilai.where(terlaksana).length}/${nilai.length}'),
           Pil('Adab ${adab.length}/${butirAdab.length}', nada: 'blue'),
         ]),
         const SizedBox(height: 8),
-        if (kurang.isEmpty) const Text('Semua ibadah dan adab terlaksana.') else const Text('Belum dilaksanakan', style: TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau)),
+        if (kurang.isEmpty) const Text('Semua ibadah dan adab terlaksana.') else Text(nilai.any((b) => b.nilai > 0 && b.nilai < 1) ? 'Belum dilaksanakan, terlambat, atau izin' : 'Belum dilaksanakan', style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau)),
         for (final (j, t) in kurang)
           Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Text('$t  ·  $j')),
       ]),
@@ -400,7 +421,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
       }
     }
     final ex = ada ? _ada(sid, tgl) : null;
-    final isiForm = ada && tutup == null && (ex == null || ubah);
+    final isiForm = ada && tutup == null && (ex == null || ubah) && suratPenuhPada(x.surat, sid, tgl) == null;
     final td = ada ? mutTidakDinilai(x.dok, tgl, x.mutLibur, x.izinGuru.values) : null;
     return Scaffold(
       body: Column(children: [
@@ -448,8 +469,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
                   onPressed: menyimpan
                       ? null
                       : () {
-                          final s = _santri;
-                          _simpan(ibadahHari(tgl, pondokSantri({'kelas': s.kelas}), x.kalender), mutOtomatis(sid, x.halaqahSantri[sid], tgl, x.absenHalaqah));
+                          _simpan(ibadahHari(tgl, pondokSantri({'kelas': _santri.kelas}), x.kalender), x.otomatis(sid, tgl));
                         },
                   icon: const Icon(Icons.check, size: 19),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),

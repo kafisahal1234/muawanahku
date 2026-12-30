@@ -79,6 +79,7 @@ void main() {
       await t.runAsync((FontLoader(k)..addFont(Future.value(ByteData.sublistView(File('assets/huruf/$f.ttf').readAsBytesSync())))).load);
     }
     final g = Platform.environment['LATAR'];
+    final langkah = int.parse(Platform.environment['LANGKAH'] ?? '100');
     Future<Widget?> latar(String n) async => g == null ? null : RawImage(image: await decodeImageFromList(File('$g/$n.png').readAsBytesSync()), fit: BoxFit.cover, width: 360, height: 780);
     for (final masuk in [false, true]) {
       final kunci = GlobalKey();
@@ -86,11 +87,11 @@ void main() {
       final l = await t.runAsync(() => latar(masuk ? 'beranda-staf' : 'beranda-tamu'));
       await tampil(t, masuk: masuk, kunci: kunci, latar: l);
       await t.runAsync(() => precacheImage(const AssetImage('assets/logo.png'), t.element(find.byType(Sambutan))));
-      for (var i = 0; i < 32; i++) {
-        await t.pump(i == 0 ? Duration.zero : const Duration(milliseconds: 100));
+      for (var i = 0; i < 3200 ~/ langkah; i++) {
+        await t.pump(i == 0 ? Duration.zero : Duration(milliseconds: langkah));
         await t.runAsync(() async {
           final g = await (kunci.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
-          await File('$dir/${masuk ? 'masuk' : 'buka'}-${'$i'.padLeft(2, '0')}.png').writeAsBytes((await g.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+          await File('$dir/${masuk ? 'masuk' : 'buka'}-${'$i'.padLeft(langkah < 100 ? 3 : 2, '0')}.png').writeAsBytes((await g.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
         });
       }
     }

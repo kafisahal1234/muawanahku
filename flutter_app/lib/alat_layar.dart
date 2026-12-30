@@ -437,7 +437,8 @@ class BulatInisial extends StatelessWidget {
 
 /// Baris "label: nilai".
 class BarisNilai extends StatelessWidget implements BarisBergaris {
-  const BarisNilai(this.label, this.nilai, {super.key, this.nada, this.kunci = false});
+  const BarisNilai(this.label, this.nilai, {super.key, this.nada, this.kunci = false, this.ketuk});
+  final VoidCallback? ketuk; // melihat asal angkanya
   final String label, nilai;
   final String? nada;
   final bool kunci; // bertanda gembok: hanya diubah Admin
@@ -446,14 +447,18 @@ class BarisNilai extends StatelessWidget implements BarisBergaris {
   double get masuk => 0;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final isi = Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 2, child: Text.rich(TextSpan(text: label, children: [if (kunci) const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.lock_outline, size: 13, color: Warna.redup)))]), style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup))),
           const SizedBox(width: 10),
           Expanded(flex: 3, child: Text(nilai, textAlign: TextAlign.right, style: nilai == 'Belum diisi' ? const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic, color: Warna.redup) : TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: nada == null ? Warna.tinta : warnaNada(nada!).$2))),
+          if (ketuk != null) const Padding(padding: EdgeInsets.only(left: 6, top: 3), child: Icon(Icons.info_outline, size: 15, color: Warna.redup, semanticLabel: 'lihat asal angkanya')),
         ]),
       );
+    return ketuk == null ? isi : InkWell(onTap: ketuk, borderRadius: BorderRadius.circular(10), child: isi);
+  }
 }
 
 /// Isian teks berlabel.

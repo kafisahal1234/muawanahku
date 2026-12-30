@@ -63,7 +63,7 @@ class _LayarBiodataAsramaState extends State<LayarBiodataAsrama> {
 }
 
 String pesanRingkasBulan(Dok s, String bulan, RingkasWali r) =>
-    "${salamWali(s)}\n\nBerikut ringkasan perkembangan ananda ${panggilan(s)} bulan *$bulan*:\n\n${[for (final (_, t, isi, __) in r.baris) '• $t: *$isi*'].join('\n')}\n\n${r.vonis}${r.catatan ? '\nAda hal yang ingin kami sampaikan langsung. Silakan hubungi kami bila Ayah/Bunda berkenan.' : ''}\n\nPerkembangan harian ananda bisa dilihat di aplikasi MuawanahQu (https://login.muawanahqu.com).\n\nJazakumullahu khairan.\nWassalamu'alaikum warahmatullahi wabarakatuh.";
+    "${salamWali(s)}\n\nBerikut ringkasan perkembangan ananda ${panggilan(s)} bulan *$bulan*:\n\n${[for (final (_, t, isi, __, ___) in r.baris) '• $t: *$isi*'].join('\n')}\n\n${r.vonis}${r.catatan ? '\nAda hal yang ingin kami sampaikan langsung. Silakan hubungi kami bila Ayah/Bunda berkenan.' : ''}\n\nPerkembangan harian ananda bisa dilihat di aplikasi MuawanahQu (https://login.muawanahqu.com).\n\nJazakumullahu khairan.\nWassalamu'alaikum warahmatullahi wabarakatuh.";
 
 class LayarKirimRingkas extends StatefulWidget {
   const LayarKirimRingkas({super.key});

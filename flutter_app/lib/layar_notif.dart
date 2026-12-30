@@ -351,7 +351,7 @@ class LayarRinciNotif extends StatelessWidget {
         final i = L.get('izin', id), s = i == null ? null : L.santri(i['santri']);
         if (i == null) return const [];
         return [
-          ('Santri', '${s?['nama'] ?? '-'}'), ('Jenis izin', '${i['jenis'] ?? '-'}'), if (ada(i['alasan'])) ('Alasan', '${i['alasan']}'), ('Keluar', L.fmtDT(i['keluar'])), ('Batas kembali', L.fmtDT(i['kembali'])), //
+          ('Santri', '${s?['nama'] ?? '-'}'), ('Jenis izin', '${i['jenis'] ?? '-'}'), if (ada(i['alasan'])) (ada(i['sebab']) ? 'Karena' : 'Alasan', L.karenaSurat(i)), ('Keluar', L.fmtDT(i['keluar'])), ('Batas kembali', L.fmtDT(i['kembali'])), //
           ('Status', i['status'] == 'kembali' ? 'Sudah kembali${i['telat'] == true ? ' (terlambat)' : ''}' : L.terlambat(i) ? 'Belum kembali, melewati batas' : 'Masih izin'), if (ada(i['penjemput'])) ('Penjemput', '${i['penjemput']}'),
         ];
       case 'izg' || 'igp' when !wali:

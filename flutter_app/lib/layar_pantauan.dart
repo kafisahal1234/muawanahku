@@ -71,7 +71,7 @@ class _LayarPantauanState extends State<LayarPantauan> {
             final x = s(i)!, t = L.terlambat(i), hari = t ? ((L.kini() - (L.waktu(i['kembali']) ?? L.kini())) / 864e5).round() : 0;
             return BarisDaftar(
               judul: '${x['nama']}',
-              ket: '${_id(x)}\nKeluar ${L.fmtDT(i['keluar'])}\nBatas kembali ${L.fmtDT(i['kembali'])}${ada(i['alasan']) ? '\n${t ? '${i['jenis']} · ' : ''}${i['alasan']}' : ''}',
+              ket: '${_id(x)}\nKeluar ${L.fmtDT(i['keluar'])}\nBatas kembali ${L.fmtDT(i['kembali'])}${ada(i['alasan']) ? '\n${t ? '${i['jenis']} · ' : ''}${L.karenaSurat(i)}' : ''}',
               kanan: Pil(t ? 'Terlambat ${hari < 1 ? 1 : hari} hari' : '${i['jenis']}', nada: t || i['jenis'] == 'Skorsing' ? 'red' : 'gold'),
               ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}')),
             );

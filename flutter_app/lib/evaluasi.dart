@@ -3,6 +3,8 @@
 import 'dart:math';
 
 import 'beranda.dart' show butirCeklis;
+import 'asal_nilai.dart';
+import 'aturan_nilai.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'kesantrian.dart' show aksesBap, ambangPoin;
@@ -11,7 +13,8 @@ import 'silabus.dart' show RingkasSilabus, ringkasSilabus;
 
 /// Satu angka ringkas; [lalu] diisi dari periode sebelumnya.
 class AngkaEv {
-  AngkaEv(this.k, this.label, this.v, this.teks, {this.sat = '', this.satLalu = '', this.ket = '', this.nada = '', this.naikBaik = true});
+  AngkaEv(this.k, this.label, this.v, this.teks, {this.sat = '', this.satLalu = '', this.ket = '', this.nada = '', this.naikBaik = true, this.asal});
+  final AsalNilai? asal; // ketuk angkanya untuk melihat isinya
   final String k, label, teks, sat, satLalu, ket, nada;
   final num? v;
   final bool naikBaik;
@@ -185,7 +188,7 @@ class TahfidzSantri {
     final th = {for (final r in L.tahsinRiwayat(s['id'])) if (r['jenis'] == 'baca') '${r['tanggal']}'};
     for (final t in hari) {
       final setor = z.containsKey(t) || m.containsKey(t);
-      if (!setor && !L.sesiHari(t, p).any((se) => L.statusHalaqah(s, t, se) == 'H')) continue;
+      if (!setor && !L.sesiHari(t, p).any((se) => const {'H', 'T'}.contains(L.statusHalaqah(s, t, se)))) continue;
       hadir++;
       ulang += u[t] ?? 0;
       if (iq) {
@@ -219,7 +222,7 @@ Ev evTahfidz(List<Dok> list, Rentang rg, {List<Object?>? halaqah}) {
   final hqs = halaqah ?? {for (final s in list) if (ada(s['halaqah'])) s['halaqah']}.toList(), kin = [for (final h in hqs) L.kinerjaHalaqah(h, rg)];
   final nIsi = _jml(kin, (k) => k.isi), nSesi = _jml(kin, (k) => k.sesi), absenGuru = persen(nIsi, nSesi), lk = L.lengkapAbsen(nIsi, nSesi);
   final ev = Ev('tahfidz', 'Tahfidz', kosong: !d.any((o) => o.hadir > 0 || o.x.kh.tot > 0), ringkas: [
-    AngkaEv('kh', 'Kehadiran halaqah', kh, _p(kh), sat: '%', ket: lk.teks, nada: nadaPct(kh)),
+    AngkaEv('kh', 'Kehadiran halaqah', asal: AsalNilai('halaqah', rg, list: list), kh, _p(kh), sat: '%', ket: lk.teks, nada: nadaPct(kh)),
     if (q.isNotEmpty) ...[
       AngkaEv('zi', 'Ziyadah', bulat(baris / 15 * 10) / 10, _hal(baris), satLalu: ' hal', ket: '$capai/${q.length} santri capai target', nada: capai / q.length >= 0.75 ? 'hijau' : capai > 0 ? 'emas' : 'merah'),
       AngkaEv('tz', 'Tidak setor ziyadah', tz, '$tz×', satLalu: '×', naikBaik: false, ket: 'hari hadir tanpa ziyadah', nada: tz > 0 ? 'merah' : 'hijau'),
@@ -289,7 +292,7 @@ Ev evTahfidz(List<Dok> list, Rentang rg, {List<Object?>? halaqah}) {
       for (final o in d)
         [o.s['nama'], o.s['kelas'], namaHalaqah(o.s), _p(o.x.kh.pct), o.x.kh.a, o.iq ? "Iqro'" : _hal(o.x.zBaris), o.iq ? '—' : _hal(o.tg), o.iq ? "${o.tanpaT}× (Iqro')" : '${o.tanpaZ}×', o.iq ? '—' : '${o.tanpaM}×', o.iq ? '—' : '${o.x.muroHal} hal', o.ulang, o.x.tasmiLulus.isEmpty ? '—' : 'Juz ${o.x.tasmiLulus.join(', ')}']
     ]
-    ..catatan = 'Kehadiran = hadir dibagi sesi yang sudah diabsen (sesi yang belum diabsen tidak dihitung); jumlah sesi yang sudah diabsen ditulis di sampingnya, dan "data belum lengkap" bila kurang dari 80%. Tidak setor = hari halaqah Senin–Jumat ketika santri hadir tetapi tidak ada setoran ziyadah/murojaah. Hari santri sakit, izin, atau alpa tidak dihitung di sini (alpa dicatat tersendiri). Target = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung), sebanyak hari aktif yang sudah berjalan. 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.';
+    ..catatan = '$ketHadir Jumlah sesi yang sudah diabsen ditulis di sampingnya, dan "data belum lengkap" bila kurang dari 80%. Tidak setor = hari halaqah Senin–Jumat ketika santri hadir tetapi tidak ada setoran ziyadah/murojaah. Hari santri sakit, izin, atau alpa tidak dihitung di sini (alpa dicatat tersendiri). Target = target semester dibagi rata ke hari halaqah aktif Senin–Jumat (libur tidak dihitung), sebanyak hari aktif yang sudah berjalan. 15 baris = 1 halaman; Juz 30 = 23 halaman, juz lain 20 halaman.';
   return ev;
 }
 
@@ -302,13 +305,12 @@ void _urutkan(Ev ev) {
 // ---------------- mutaba'ah asrama ----------------
 String singkatIbadah(String n) => n.replaceFirst(RegExp('^Sholat '), '').replaceFirst(' takbiratul ihram bersama imam', ' berjamaah').replaceFirst(' 2 rakaat sebelum Shubuh', 'Qabliyah Shubuh');
 ({List<(String, int)> sering, int? nilai, int? ibadah, int? adab, int isi, int kosong}) mutSantri(Dok s, Rentang rg) {
-  final m = L.mutPersen(s, rg), luput = <String, int>{}, p = L.pondokSantriDok(s);
+  final m = L.mutPersen(s, rg), luput = <String, int>{};
   for (final t in L.hariMutSantri(s, rg).dinilai) {
     final d = L.get('mutabaah', '${s['id']}_$t');
     if (d == null) continue;
-    final isi = {for (final x in (d['ibadah'] as List?) ?? const []) angka(x)?.toInt()};
-    for (final (nama, i) in L.ibadah(t, p, d)) {
-      if (!isi.contains(i)) luput[nama] = (luput[nama] ?? 0) + 1;
+    for (final x in L.nilaiIbadah(s, t, d)) {
+      if (x.nilai == 0) luput[x.nama] = (luput[x.nama] ?? 0) + 1;
     }
   }
   return (sering: urutStabil([for (final e in luput.entries) (e.key, e.value)], (a, b) => b.$2 - a.$2), nilai: m.ibadah == null ? null : bulat((m.ibadah! + m.adab!) / 2), ibadah: m.ibadah, adab: m.adab, isi: m.isi, kosong: m.kosong);
@@ -326,8 +328,8 @@ Ev evAsrama(List<Dok> list, Rentang rg, {List<Dok>? asrama}) {
   final rh = L.rentangHitung(rg), rg2 = rh.kosong ? null : (dari: L.addDays(rh.sampai, -13), sampai: rh.sampai, label: ''), dua = <(String, String)>[];
   final seringAll = urutStabil([for (final e in luput.entries) (e.key, e.value)], (a, b) => b.$2 - a.$2).take(3);
   final ev = Ev('asrama', "Mutaba'ah asrama", kosong: _jml(d, (o) => o.m.isi) == 0, ringkas: [
-    AngkaEv('ib', 'Ibadah', ib, _p(ib), sat: '%', nada: nadaPct(ib)),
-    AngkaEv('ad', 'Adab', ad, _p(ad), sat: '%', nada: nadaPct(ad)),
+    AngkaEv('ib', 'Ibadah', asal: AsalNilai('mut', rg, list: list), ib, _p(ib), sat: '%', nada: nadaPct(ib)),
+    AngkaEv('ad', 'Adab', asal: AsalNilai('mut', rg, list: list), ad, _p(ad), sat: '%', nada: nadaPct(ad)),
     AngkaEv('mt', "Mutaba'ah terisi", terisi, _p(terisi), sat: '%', nada: nadaPct(terisi)),
   ]);
   for (final o in d) {
@@ -367,14 +369,14 @@ Ev evAsrama(List<Dok> list, Rentang rg, {List<Dok>? asrama}) {
     final rendah = d.where((o) => o.m.ibadah != null && o.m.ibadah! < 75).length;
     k.add(rendah > 0 ? '$rendah santri ibadahnya di bawah 75%.' : 'Semua santri ibadahnya 75% ke atas.');
     if (dua.isNotEmpty) k.add("${dua.length} santri mutaba'ahnya di bawah 60% selama 2 pekan terakhir: ${_daftar(dua)}.");
-    if (terisi != null && terisi < 90) k.add("Mutaba'ah baru terisi $terisi% dari hari yang harus diisi. Nilai dihitung dari hari yang diisi; bila hari terisi seorang santri kurang dari 80%, nilai ibadah dan adabnya dipotong sebanding (paling banyak 40%).");
+    if (terisi != null && terisi < 90) k.add("Mutaba'ah baru terisi $terisi% dari hari yang harus diisi. Nilai dihitung dari hari yang diisi${hitunganBaru(rg.sampai) ? ' dan tidak dikurangi karena musyrif lupa mengisi' : '; bila hari terisi seorang santri kurang dari 80%, nilai ibadah dan adabnya dipotong sebanding (paling banyak 40%)'}.");
   }
   ev
     ..kol = const ['Santri', 'Kelas', 'Asrama', 'Ibadah', 'Adab', 'Hari diisi', 'Hari kosong', 'Sering terlewat']
     ..baris = [
       for (final o in d) [o.s['nama'], o.s['kelas'], namaAsrama(o.s['asrama']), _p(o.m.ibadah), _p(o.m.adab), o.m.isi, o.m.kosong, o.m.sering.isEmpty ? '—' : o.m.sering.take(2).map((x) => '${singkatIbadah(x.$1)} ${x.$2}×').join(', ')]
     ]
-    ..catatan = "Mutaba'ah dinilai Senin–Jumat. Hari wali asrama berhalangan atau santri izin tidak dihitung. Sering terlewat = amalan yang tidak dicentang pada setengah atau lebih dari hari yang diisi.";
+    ..catatan = "$ketMut Dinilai Senin–Jumat. Hari wali asrama berhalangan atau santri izin tidak dihitung. Sering terlewat = amalan yang tidak dicentang pada setengah atau lebih dari hari yang diisi.";
   return ev;
 }
 
@@ -495,7 +497,7 @@ Ev evKesantrian(List<Dok> list, Rentang rg, {bool rinciBap = true}) {
 class _SantriMapel {
   _SantriMapel(this.s);
   final Dok s;
-  final alpa = <(String, int)>[], bawah = <(String, int)>[], kh = <int>[], pj = <String?>[];
+  final alpa = <(String, int)>[], bawah = <(String, int)>[], kh = <Hadir>[], pj = <String?>[], mps = <String>[]; // mps = mapel yang diikutinya
   int belum = 0;
 }
 
@@ -517,7 +519,8 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
         o.alpa.add((mapelNama(p.m), kh.a));
         o.pj.add(p.g);
       }
-      if (kh.pct != null) o.kh.add(kh.pct!);
+      o.mps.add(p.m);
+      if (kh.pct != null) o.kh.add(kh);
       if (lengkap && na.akhir != null && na.akhir! < L.kkmNilai) {
         o.bawah.add((mapelNama(p.m), na.akhir!));
         o.pj.add(p.g);
@@ -529,12 +532,12 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
       }
     }
   }
-  final sv = santri.values, sesi = _jml(per, (p) => p.kj.sesi), absen = _jml(per, (p) => p.kj.absen), jur = _jml(per, (p) => p.kj.jurnal), khAll = rata([for (final o in sv) rata(o.kh)]);
+  final sv = santri.values, sesi = _jml(per, (p) => p.kj.sesi), absen = _jml(per, (p) => p.kj.absen), jur = _jml(per, (p) => p.kj.jurnal), khAll = rata([for (final o in sv) L.pctGabung(o.kh, rg)]);
   int alpaN(_SantriMapel o) => _jml(o.alpa, (a) => a.$2);
   final alpa = _jml(sv, alpaN), bawahN = _jml(sv, (o) => o.bawah.length), belumN = _jml(sv, (o) => o.belum), lk = L.lengkapAbsen(absen, sesi, 'pertemuan'), pa = persen(absen, sesi), pj = persen(jur, sesi);
   final sl = ringkasSilabus(pasang, rg.sampai.compareTo(L.today()) < 0 ? rg.sampai : L.today()), slDari = {for (final r in sl.baris) '${r.mapel}|${r.kelas}': r.p};
   final ev = Ev('mapel', 'Mapel & KBM', kosong: absen == 0, ringkas: [
-    AngkaEv('kh', 'Kehadiran kelas', khAll, _p(khAll), sat: '%', ket: lk.teks, nada: nadaPct(khAll)),
+    AngkaEv('kh', 'Kehadiran kelas', asal: AsalNilai('kelas', rg, list: [for (final o in sv) o.s], mapel: {for (final o in sv) o.s['id']: o.mps}), khAll, _p(khAll), sat: '%', ket: lk.teks, nada: nadaPct(khAll)),
     AngkaEv('tl', 'Pertemuan terlaksana', pa, _p(pa), sat: '%', ket: '$absen dari $sesi', nada: nadaPct(pa)),
     AngkaEv('ju', 'Jurnal terisi', pj, _p(pj), sat: '%', nada: nadaPct(pj)),
     if (sl.pct != null) AngkaEv('sl', 'Materi sesuai silabus', sl.pct, _p(sl.pct), sat: '%', ket: sl.telat > 0 ? '${sl.telat} materi tertinggal' : '${sl.rencana} materi tepat waktu', nada: nadaPct(sl.pct)),
@@ -581,7 +584,7 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
           return <Object?>[mapelNama(p.m), p.k, L.staf(p.g)?['nama'] ?? '—', '${p.kj.absen}/${p.kj.sesi}', '${p.kj.jurnal}/${p.kj.sesi}', _p(rata([for (final x in ks) x.pct])), _jml(ks, (x) => x.a), if (nilai) '${bawahP['${p.m}|${p.k}'] ?? 0}/${p.ss.length}${bl > 0 ? ' ($bl belum lengkap)' : ''}'];
         }()
     ]
-    ..catatan = 'Terlaksana = pertemuan yang sudah diabsen dibanding jadwal pada hari KBM aktif. Kehadiran santri = hadir dibagi pertemuan yang sudah diabsen (pertemuan yang belum diabsen tidak dihitung); jumlah pertemuan yang sudah diabsen ditulis di sampingnya, dan "data belum lengkap" bila kurang dari 80%.${nilai ? ' Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.kkmNilai}. Hanya nilai yang lengkap (projek, UTS, UAS, dan minimal satu aspek) yang dihitung di bawah KKM; yang lain ditulis "belum lengkap".' : ''}';
+    ..catatan = 'Terlaksana = pertemuan yang sudah diabsen dibanding jadwal pada hari KBM aktif. $ketHadir Jumlah pertemuan yang sudah diabsen ditulis di sampingnya, dan "data belum lengkap" bila kurang dari 80%.${nilai ? ' Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.kkmNilai}. Hanya nilai yang lengkap (projek, UTS, UAS, dan minimal satu aspek) yang dihitung di bawah KKM; yang lain ditulis "belum lengkap".' : ''}';
 }
 
 // ---------------- ceklis musyrif ----------------
@@ -719,9 +722,9 @@ Ev evAnanda(Dok s, Rentang rg) {
   final t = TahfidzSantri(s, rg), m = mutSantri(s, rg), iz = L.izinDalam(s['id'], rg), kk = L.kehadiranKelas(s['id'], null, rg), h = L.hafal(s), nm = ada(s['panggilan']) ? '${s['panggilan']}' : '${s['nama']}'.split(' ').first;
   final ev = Ev('ananda', 'Perkembangan ananda', kosong: t.hadir == 0 && m.isi == 0 && kk.tot == 0, ringkas: [
     AngkaEv('zi', 'Hafalan baru', bulat(t.x.zBaris / 15 * 10) / 10, t.iq ? "Iqro'" : _hal(t.x.zBaris), satLalu: ' hal', ket: t.iq ? '' : 'target ${_hal(t.tg)}', nada: t.capai ? 'hijau' : 'emas'),
-    AngkaEv('kh', 'Hadir halaqah', t.x.kh.pct, _p(t.x.kh.pct), sat: '%', nada: nadaPct(t.x.kh.pct)),
-    AngkaEv('ib', 'Ibadah', m.ibadah, _p(m.ibadah), sat: '%', nada: nadaPct(m.ibadah)),
-    AngkaEv('kk', 'Hadir kelas', kk.pct, _p(kk.pct), sat: '%', nada: nadaPct(kk.pct)),
+    AngkaEv('kh', 'Hadir halaqah', asal: AsalNilai('halaqah', rg, sid: s['id']), t.x.kh.pct, _p(t.x.kh.pct), sat: '%', nada: nadaPct(t.x.kh.pct)),
+    AngkaEv('ib', 'Ibadah', asal: AsalNilai('mut', rg, sid: s['id']), m.ibadah, _p(m.ibadah), sat: '%', nada: nadaPct(m.ibadah)),
+    AngkaEv('kk', 'Hadir kelas', asal: AsalNilai('kelas', rg, sid: s['id']), kk.pct, _p(kk.pct), sat: '%', nada: nadaPct(kk.pct)),
   ]);
   final k = ev.kesimpulan;
   if (ev.kosong) {

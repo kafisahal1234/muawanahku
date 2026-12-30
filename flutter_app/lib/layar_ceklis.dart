@@ -39,6 +39,7 @@ import 'layar_antrean.dart';
           o = a.santri.every((s) =>
               a.mutabaah.containsKey('${s.id}_$tgl') ||
               mutTidakDinilai(a.dok, tgl, a.mutLibur, a.izinGuru.values) != null ||
+              suratPenuhPada(a.surat, s.id, tgl) != null ||
               izinPadaTanggal(s.id, tgl, a.izin.values, hariIni) ||
               sakitPadaTanggal(s.id, tgl, a.sakit.values));
         }

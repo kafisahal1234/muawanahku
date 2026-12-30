@@ -1,4 +1,6 @@
 // Menu akun Yayasan (src/s_yayasan.js): garis besar Pondok 29 dan 21, tanpa nama santri atau ustadz.
+import 'lembar_rincian.dart';
+import 'asal_nilai.dart';
 import 'dart:math';
 
 import 'alat_layar.dart';
@@ -15,7 +17,7 @@ import 'tema.dart';
 const _judul = ['Tahfidz', 'Kurikulum', 'Kesantrian', 'Ustadz & Guru'];
 const _w29 = Warna.hijau, _w21 = Color(0xFFC98A12);
 
-typedef BarisBanding = ({String t, String ket, List<num?> v, String Function(num?) f, num? maks});
+typedef BarisBanding = ({String t, String ket, List<num?> v, String Function(num?) f, num? maks, String? asal});
 typedef KelompokBanding = ({String t, IconData ikon, List<BarisBanding> isi});
 
 /// Angka satu menu Yayasan untuk kedua pondok, dengan mesin evaluasi yang sama seperti Mudir dan Wadir.
@@ -23,7 +25,7 @@ List<KelompokBanding> bandingYayasan(int menu, Rentang rg) => L.ingat('yyb|$menu
       const pq = ['29', '21'];
       String persen(num? v) => v == null ? '—' : '$v%';
       String Function(num?) sat(String s, [int d = 0]) => (v) => v == null ? '—' : '${fmtAngka(v, d)} $s';
-      BarisBanding b(String t, List<num?> v, [String Function(num?)? f, String ket = '', num? maks]) => (t: t, ket: ket, v: v, f: f ?? persen, maks: f == null ? 100 : maks);
+      BarisBanding b(String t, List<num?> v, [String Function(num?)? f, String ket = '', num? maks, String? asal]) => (t: t, ket: ket, v: v, f: f ?? persen, maks: f == null ? 100 : maks, asal: asal);
       num? rerata(Iterable<num?> l) {
         final x = l.whereType<num>().toList();
         return x.isEmpty ? null : x.reduce((a, b) => a + b) / x.length;
@@ -40,7 +42,7 @@ List<KelompokBanding> bandingYayasan(int menu, Rentang rg) => L.ingat('yyb|$menu
           final jz = [for (final l in h) [for (final x in l) juz((selesai: x.selesai, baris: x.baris, total: x.total, khatam: x.khatam))]], maks = max(1, max(ss[0].length, ss[1].length));
           return [
             (t: 'Kehadiran & hafalan', ikon: Icons.groups_outlined, isi: [
-              b('Kehadiran halaqah', [for (final e in ev) e.angkaDari('kh')], null, 'persen hadir'),
+              b('Kehadiran halaqah', [for (final e in ev) e.angkaDari('kh')], null, 'persen hadir', null, 'halaqah'),
               b('Rata-rata total hafalan', [for (final l in jz) rerata(l)], sat('juz', 1), 'juz per santri'),
               b('Hafalan baru periode ini', [for (final l in baru) rerata([for (final x in l) x.baris / 15])], sat('hal.', 1), 'rata-rata halaman per santri'),
             ]),
@@ -60,7 +62,7 @@ List<KelompokBanding> bandingYayasan(int menu, Rentang rg) => L.ingat('yyb|$menu
             (t: 'Kegiatan belajar mengajar', ikon: Icons.calendar_month_outlined, isi: [
               b('KBM terlaksana', [for (final e in ev) e.angkaDari('tl')], null, 'dari jadwal pada hari KBM'),
               b('Jurnal mengajar terisi', [for (final e in ev) e.angkaDari('ju')], null, 'dari jadwal pada hari KBM'),
-              b('Kehadiran santri di kelas', [for (final e in ev) e.angkaDari('kh')]),
+              b('Kehadiran santri di kelas', [for (final e in ev) e.angkaDari('kh')], null, '', null, 'kelas'),
               b('Izin guru tidak mengajar', [izinGuru(0), izinGuru(1)], sat('kali')),
             ]),
             (t: 'Rata-rata nilai mapel', ikon: Icons.workspace_premium_outlined, isi: [
@@ -83,8 +85,8 @@ List<KelompokBanding> bandingYayasan(int menu, Rentang rg) => L.ingat('yyb|$menu
               b('Tingkat berat', [for (final x in r) x.berat], sat('kasus'), '', mp),
             ]),
             (t: 'Ibadah & adab di asrama', ikon: Icons.nightlight_outlined, isi: [
-              b("Mutaba'ah ibadah", [for (final l in m) rerata([for (final x in l) x.ibadah])?.round()]),
-              b("Mutaba'ah adab", [for (final l in m) rerata([for (final x in l) x.adab])?.round()]),
+              b("Mutaba'ah ibadah", [for (final l in m) rerata([for (final x in l) x.ibadah])?.round()], null, '', null, 'mut'),
+              b("Mutaba'ah adab", [for (final l in m) rerata([for (final x in l) x.adab])?.round()], null, '', null, 'mut'),
             ]),
           ];
         default:
@@ -106,7 +108,8 @@ List<KelompokBanding> bandingYayasan(int menu, Rentang rg) => L.ingat('yyb|$menu
     });
 
 class _Banding extends StatelessWidget {
-  const _Banding(this.b);
+  const _Banding(this.b, this.rg);
+  final Rentang rg;
   final BarisBanding b;
 
   @override
@@ -120,7 +123,10 @@ class _Banding extends StatelessWidget {
         for (final (i, p, w) in const [(0, '29', _w29), (1, '21', _w21)])
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
-            child: Semantics(
+            child: InkWell(
+              onTap: b.asal == null || b.v[i] == null ? null : () => bukaRincian(context, AsalNilai(b.asal!, rg, list: [for (final s in L.daftarSantri) if (L.pondokSantriDok(s) == p) s])),
+              child: Semantics(
+              button: b.asal != null,
               label: 'Pondok $p ${b.f(b.v[i])}',
               excludeSemantics: true,
               child: Row(children: [
@@ -138,8 +144,9 @@ class _Banding extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 ConstrainedBox(constraints: const BoxConstraints(minWidth: 62, maxWidth: 110), child: Text(b.f(b.v[i]), textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+                if (b.asal != null) const Icon(Icons.chevron_right, size: 16, color: Warna.redup),
               ]),
-            ),
+            )),
           ),
       ]),
     );
@@ -179,7 +186,7 @@ class _LayarYayasanState extends State<LayarYayasan> {
               isi: (_, l) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (l[0] case final Ev e) KartuEvaluasi(e, judul: 'Evaluasi') else const LinearProgressIndicator(minHeight: 3),
                 if (l[1] case final List<KelompokBanding> k)
-                  for (final x in k) Kartu(judul: x.t, kanan: Icon(x.ikon, color: Warna.hijau), anak: [for (final b in x.isi) _Banding(b)]),
+                  for (final x in k) Kartu(judul: x.t, kanan: Icon(x.ikon, color: Warna.hijau), anak: [for (final b in x.isi) _Banding(b, rg)]),
               ]),
             ),
             if (widget.menu == 3) const Catatan('Satu ustadz bisa memegang beberapa tugas, jadi jumlah per tugas tidak harus sama dengan total. Daftar nama ada di menu Tim.'),

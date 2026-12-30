@@ -23,6 +23,7 @@ import 'koreksi.dart';
 import 'data_web.dart';
 import 'gaya.dart' show tglPendek, tglRingkas;
 import 'jejak.dart';
+import 'kehadiran.dart';
 import 'logika.dart';
 import 'menu.dart';
 import 'mutabaah.dart';
@@ -33,6 +34,7 @@ import 'tahfidz.dart';
 import 'waktu.dart';
 
 export 'absen.dart' show Dok;
+export 'kehadiran.dart';
 export 'antrean.dart' show HasilKirim;
 
 part 'aturan.dart';
@@ -79,14 +81,26 @@ class Tahfidz {
 }
 
 class Halaqah {
-  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.izin, this.pondok, this.kalender = const {}});
+  Halaqah({required this.id, required this.nama, required this.idGuru, required this.tanggal, required this.santri, required this.sesi, required this.alasanLibur, required this.surat, this.pondok, this.kalender = const {}});
   final String? pondok;
   final Map<String, Dok> kalender;
   final String id, nama, idGuru, alasanLibur;
   final DateTime tanggal;
   final List<Santri> santri;
   final List<String> sesi;
-  final Set<String> izin;
+  final SuratIzin surat;
+  String jam(String sesi) => jamSesiDi(kalender, sesi);
+
+  /// Surat izin yang mengunci isian santri itu pada sesi ini.
+  Dok? kunci(String sid, String sesi) => surat.pada(sid, ymd(tanggal), jam(sesi));
+
+  /// Santri yang sedang izin (pulang, keluar, skorsing) pada [tgl]: tidak ditagih setoran.
+  Dok? pulang(String sid, String tgl) {
+    final k = Data.sekarang();
+    return surat.pada(sid, tgl, tgl == ymd(k) ? '${k.hour}.${k.minute}' : '20.00');
+  }
+
+  String awal(String sid, String sesi) => surat.awal(sid, ymd(tanggal), jam(sesi));
 }
 
 /// Data yang tampil masih dari simpanan HP, jadi belum boleh dipakai untuk menulis.
@@ -397,7 +411,8 @@ class Data {
   }
 
   /// Tanggal & jam pondok. Uji otomatis memakai tanggal tetap (hari Senin tanpa libur) agar hasilnya tidak bergantung hari.
-  static DateTime sekarang() => _uji ? DateTime.utc(2027, 1, 11, 5, 30) : sekarangWib();
+  static DateTime sekarang() => jamUji ?? (_uji ? DateTime.utc(2027, 1, 11, 5, 30) : sekarangWib());
+  static DateTime? jamUji;
 
   /// Jam berjalan untuk kartu sholat; saat uji mengikuti tanggal tetap.
   static DateTime sekarangJalan() => _uji ? sekarang() : sekarangWib();
@@ -408,6 +423,16 @@ class Data {
     if (Toko.i._uji) return {for (final d in L.all(kol)) if (cocok == null || cocok(d)) '${d['id']}': d};
     final q = _db.collection('mk_$kol');
     return saring != null && kunci == null ? _koleksi(saring(q)) : Luring.ambil(kunci ?? kol, () => _koleksi(saring == null ? q : saring(q)));
+  }
+
+  /// Surat izin yang masih berlaku dan yang keluarnya 45 hari terakhir: cukup untuk mengunci absen tanpa membaca seluruh koleksi.
+  static Future<Map<String, Dok>> _izinDekat() async {
+    if (Toko.i._uji) return _isi('izin');
+    final sejak = sekarang().subtract(const Duration(days: 45, hours: 7)).toIso8601String(), l = await Future.wait([
+      _isi('izin', (q) => q.where('keluar', isGreaterThanOrEqualTo: sejak), null, 'izin@dekat'),
+      _isi('izin', (q) => q.where('status', isEqualTo: 'aktif'), null, 'izin@aktif'),
+    ]);
+    return {...l[0], ...l[1]};
   }
 
   static Future<Map<String, Dok>> _koleksi(Query<Map<String, dynamic>> q) async {
@@ -443,7 +468,7 @@ class Data {
     if (h == null) return null;
     final tgl = sekarang();
     final kalender = await _isi('kalender');
-    final izin = await _isi('izin', (q) => q.where('status', isEqualTo: 'aktif'), (d) => d['status'] == 'aktif', 'izin@aktif');
+    final izin = await _izinDekat();
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,
@@ -453,7 +478,7 @@ class Data {
       santri: santri,
       sesi: s.sesi,
       alasanLibur: s.alasan,
-      izin: sedangIzin(izin.values, ymd(tgl)),
+      surat: SuratIzin(izin),
       pondok: pondokHalaqah(h, asrama),
       kalender: kalender,
     );
@@ -563,14 +588,22 @@ class Data {
     final d = Toko.i._uji ? L.get('absenHalaqah', id) : Antrean.tempel('absenHalaqah', await Luring.absen(id))[id];
     if (d == null) return null;
     final ts = d['ts'];
-    return Absen({for (final e in ((d['status'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'}, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null, menunggu: d['_antre'] == true);
+    final t = ymd(h.tanggal), jam = h.jam(sesi);
+    return Absen({
+      for (final sid in {for (final s in h.santri) s.id, for (final k in ((d['status'] as Map?) ?? const {}).keys) '$k'})
+        if (h.surat.status(d, sid, t, jam) case final v?) sid: v
+    }, '${d['guru'] ?? ''}', ts is num ? ts.toInt() : null, menunggu: d['_antre'] == true);
   }
 
   /// Simpan absen baru dengan bentuk dokumen yang sama dengan web. Tidak pernah menimpa isian orang lain: bila sudah ada,
   /// hasilnya bentrok dan isian ini menunggu keputusan ustadz. [ts] = waktu isian lama saat yang masih menunggu diperbaiki.
-  static Future<HasilKirim> simpanAbsen(Halaqah h, String sesi, Map<String, String> status, {int? ts}) => Antrean.tambah(Isian(
+  static Future<HasilKirim> simpanAbsen(Halaqah h, String sesi, Map<String, String> status, {int? ts}) {
+    final x = statusSimpan(status), t = ymd(h.tanggal), jam = h.jam(sesi);
+    final surat = {for (final e in status.entries) if (h.surat.tanda(null, e.key, e.value, t, jam) case final id?) e.key: id};
+    return Antrean.tambah(Isian(
       jenis: 'absen', col: 'absenHalaqah', id: '${h.id}_${ymd(h.tanggal)}_$sesi', judul: 'Absen $sesi · ${h.nama} · ${tglPendek(h.tanggal)}',
-      data: {'halaqah': h.id, 'tanggal': ymd(h.tanggal), 'sesi': sesi, 'status': status, 'guru': h.idGuru, 'ts': ts ?? DateTime.now().millisecondsSinceEpoch}));
+      data: {'halaqah': h.id, 'tanggal': ymd(h.tanggal), 'sesi': sesi, 'status': x.status, if (x.telat.isNotEmpty) 'telat': x.telat, if (surat.isNotEmpty) 'surat': surat, 'guru': h.idGuru, 'ts': ts ?? DateTime.now().millisecondsSinceEpoch}));
+  }
 
   /// Konfirmasi infaq: bentuk dokumen sama dengan web (mk_infaq, mk_infaqBukti). Uangnya tidak lewat aplikasi.
   static Future<void> kirimInfaq({required String nama, required bool sembunyi, required String hp, required String email, required int jumlah, required String peran, List<int>? bukti}) async {
@@ -648,7 +681,7 @@ class Data {
       baca('asramaEdit'),
       baca('santriEdit'),
       baca('kalender'),
-      baca('izin', (q) => q.where('status', isEqualTo: 'aktif')),
+      _izinDekat(),
       baca('izinGuru'),
       baca('jadwal'),
       baca('absenHalaqah', (q) => q.where('tanggal', isGreaterThanOrEqualTo: tambahHari(tgl, -21))),

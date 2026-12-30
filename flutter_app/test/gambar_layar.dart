@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/asal_nilai.dart';
+import 'package:muawanahqu/lembar_rincian.dart';
+import 'package:muawanahqu/layar_cara_nilai.dart';
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
@@ -38,6 +41,7 @@ import 'package:muawanahqu/layar_kitab.dart';
 import 'package:muawanahqu/layar_video.dart';
 import 'package:muawanahqu/layar_baca_quran.dart';
 import 'package:muawanahqu/quran.dart';
+import 'package:muawanahqu/riwayat.dart' show LayarUbahAbsen;
 import 'package:muawanahqu/layar_akun.dart';
 import 'package:muawanahqu/layar_bap.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
@@ -560,6 +564,34 @@ void main() {
       await potret(t, 'atur-notif$g', const LayarKotak(), gelap: gelap, gulir: const [600]);
       Pendaftaran.uji = null;
     });
+    // data acuan hitungan (10 Feb 2027): terlambat, surat izin, dan rincian nilai
+    testWidgets('nilai$g', (t) async {
+      final j = jsonDecode(File('test/acuan_aturan.json').readAsStringSync()) as Map;
+      final c = {for (final e in (j['data'] as Map).entries) '${e.key}': {for (final x in (e.value as Map).entries) '${x.key}': (x.value as Map).cast<String, dynamic>()}};
+      L.tglUji = '2027-02-10';
+      Data.jamUji = DateTime.utc(2027, 2, 10, 10);
+      c['absenHalaqah']!.removeWhere((k, _) => k.contains('2027-02-10'));
+      Toko.i.isiUji(c);
+      final ids = c['santriEdit']!.keys.toList(), hq = '${c['santriEdit']!.values.first['halaqah']}', guru = '${L.halaqah(hq)!['guru']}';
+      Data.aktif = _staf(c, guru);
+      await potret(t, 'nilai-absen$g', LayarAbsen(idGuru: guru, namaGuru: 'Ustadz'), gelap: gelap);
+      await potret(t, 'nilai-ubah$g', LayarUbahAbsen(col: 'absenHalaqah', id: c['absenHalaqah']!.keys.firstWhere((k) => k.contains('2027-02-08_Malam') && c['absenHalaqah']![k]!['halaqah'] == hq)), gelap: gelap);
+      await potret(t, 'nilai-setor$g', DaftarSetor(jenis: 'ziyadah', idGuru: guru, namaGuru: 'Ustadz'), gelap: gelap);
+      await potret(t, 'nilai-rekap$g', LayarRekapTahfidz(halaqah: hq), gelap: gelap, gulir: const [500]);
+      await potret(t, 'nilai-asrama$g', const LayarAsrama(), gelap: gelap);
+      Data.aktif = _staf(c, 'kaafi');
+      for (final (n, x) in [('satu', AsalNilai('halaqah', L.periodeRange('bulanan', '2027-01-15'), sid: ids[1])), ('kelompok', AsalNilai('halaqah', L.periodeRange('bulanan', '2027-01-15'), list: L.daftarSantri)), ('mut', AsalNilai('mut', L.periodeRange('semester'), sid: ids[0]))]) {
+        await potret(t, 'nilai-$n$g', Scaffold(body: Builder(builder: (c) => Center(child: TextButton(onPressed: () => bukaRincian(c, x), child: const Text('buka'))))), gelap: gelap, siapkan: () => t.tap(find.text('buka')));
+      }
+      await potret(t, 'nilai-cara$g', const LayarCaraNilai(), gelap: gelap, gulir: const [650]);
+      await potret(t, 'nilai-surat$g', const LayarSuratIzin(edit: 'i3'), gelap: gelap);
+      await potret(t, 'nilai-ranking$g', const LayarRanking(), gelap: gelap, gulir: const [600]);
+      Data.aktif = _akunWali();
+      await potret(t, 'nilai-cara-wali$g', const LayarCaraNilai(), gelap: gelap, gulir: const [650]);
+      L.tglUji = null;
+      Data.jamUji = null;
+    });
+
     testWidgets('wali-home$g', (t) => potret(t, 'wali-home$g', LayarUtama(p: Data.aktif = _akunWali(), keluar: () async {}), gelap: gelap, gulir: const [700]));
     for (final (n, w) in _wali) {
       testWidgets('wali-$n$g', (t) {

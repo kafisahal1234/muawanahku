@@ -5,8 +5,10 @@ import 'berkas.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'hp.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_akun.dart' show versiHp;
+import 'layar_cara_nilai.dart';
 import 'layar_situs.dart' show DaftarSekali;
 import 'material.dart';
 import 'tema.dart';
@@ -35,6 +37,7 @@ class LayarBantuan extends StatelessWidget {
             Kartu(anak: [
               BarisDaftar(ikon: Icons.auto_stories_outlined, judul: 'Panduan singkat', ket: '3 layar pengenalan aplikasi', ketuk: () => buka<void>(context, const LayarPanduanSingkat())),
               BarisDaftar(ikon: Icons.assignment_outlined, judul: 'Panduan tiap menu', ket: 'Kegunaan dan cara memakai setiap menu', ketuk: () => buka<void>(context, const LayarPanduanMenu())),
+              BarisDaftar(ikon: Icons.insights, judul: 'Cara nilai dihitung', ket: "Kehadiran, izin, sakit, terlambat, dan Mutaba'ah", ketuk: () => buka<void>(context, const LayarCaraNilai())),
             ]),
             Kartu(judul: 'Pertanyaan yang sering diajukan', anak: [for (final (t, j) in faqAplikasi) _Lipat(judul: t, anak: [Text(j, style: const TextStyle(fontSize: 14, height: 1.55))])]),
             const Catatan('Urusan akun (sandi, data santri) ditangani Admin pondok.'),
@@ -93,6 +96,45 @@ class LayarPanduanMenu extends StatelessWidget {
       );
 }
 
+/// a lebih baru dari b ("v25.10" sesudah "v25.9").
+bool lebihBaru(String a, String b) {
+  List<int> angka(String v) => [for (final x in v.replaceFirst('v', '').split('.')) int.tryParse(x) ?? 0];
+  final x = angka(a), y = angka(b);
+  for (var i = 0; i < 3; i++) {
+    final p = i < x.length ? x[i] : 0, q = i < y.length ? y[i] : 0;
+    if (p != q) return p > q;
+  }
+  return false;
+}
+
+/// Pembaruan penting yang belum dilihat di HP ini, untuk staf atau wali. [lihat] = versi terakhir yang sudah dilihat.
+({List<String> isi, bool cara}) belumDilihat(List<Map<String, dynamic>> semua, String lihat, bool wali) {
+  final l = [for (final x in semua) if (x['penting'] == true && lebihBaru('${x['v']}', lihat) && (x[wali ? 'wali' : 'staf'] as List).isNotEmpty) x];
+  return (isi: [for (final x in l) for (final t in x[wali ? 'wali' : 'staf'] as List) '$t'].take(5).toList(), cara: l.any((x) => x['cara'] == true));
+}
+
+/// Lembar "Yang baru" sekali sesudah pembaruan penting (LembarBaru di src/yangbaru.js). Pemasangan baru di HP ini: tidak perlu.
+Future<void> ajakYangBaru(BuildContext context) async {
+  const kunci = 'mq:baru-lihat';
+  if (Data.contoh || Data.aktif == null) return;
+  final List<Map<String, dynamic>> semua;
+  try {
+    semua = [for (final x in await Berkas.json<List>('hp/yang-baru')) Map<String, dynamic>.from(x as Map)];
+  } catch (_) {
+    return; // belum terunduh: dicoba lagi saat aplikasi dibuka berikutnya
+  }
+  if (semua.isEmpty || !context.mounted || Data.aktif == null || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+  final kini = '${semua.first['v']}', lihat = Hp.teks(kunci) ?? (Hp.semua().isEmpty ? kini : 'v25.2'), b = belumDilihat(semua, lihat, Data.aktif!.wali);
+  await Hp.tulis(kunci, kini);
+  if (b.isi.isEmpty || !context.mounted) return;
+  await lembar<void>(context, 'Yang baru di aplikasi', (c, _) => [
+        for (final t in b.isi) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('• $t', style: const TextStyle(fontSize: 14.5, height: 1.5))),
+        const SizedBox(height: 4),
+        TombolUtama(teks: 'Mengerti', ikon: null, ketuk: () async => Navigator.pop(c)),
+        if (b.cara) const TombolCaraNilai(tutup: true),
+      ]);
+}
+
 class LayarYangBaru extends StatefulWidget {
   const LayarYangBaru({super.key});
   @override
@@ -111,7 +153,7 @@ class _LayarYangBaruState extends State<LayarYangBaru> {
             isi: (context, semua, _) {
               final k = Data.aktif!.wali ? 'wali' : 'staf', l = [for (final x in semua) if ((x[k] as List).isNotEmpty) x];
               return [
-                for (final x in l.take(n)) Kartu(judul: '${x['v']}', kanan: Text('${x['tgl']}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [for (final t in x[k] as List) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $t', style: const TextStyle(fontSize: 14.5, height: 1.5)))]),
+                for (final x in l.take(n)) Kartu(judul: '${x['v']}', kanan: Text('${x['tgl']}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [for (final t in x[k] as List) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $t', style: const TextStyle(fontSize: 14.5, height: 1.5))), if (x['cara'] == true) const TombolCaraNilai()]),
                 if (l.length > n) TextButton(onPressed: () => setState(() => n += 20), child: const Text('Tampilkan yang lebih lama')),
               ];
             },

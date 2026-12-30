@@ -440,7 +440,8 @@ double? _rata(Iterable<num?> a) {
   return x.isEmpty ? null : x.reduce((p, q) => p + q) / x.length;
 }
 
-typedef NilaiRanking = ({Dok s, Map<String, double?> k, int poin, double kurang, List<String> belum, double? total});
+/// [bagianMut] = isi bagian Mutaba'ah: halaqah, ibadah, adab (null = semester lama, hanya ibadah dan adab).
+typedef NilaiRanking = ({Dok s, Map<String, double?> k, List<(String, int?)>? bagianMut, int poin, double kurang, List<String> belum, double? total});
 
 NilaiRanking nilaiRanking(Dok s, bool mid) {
   final rg = L.periodeRange(mid ? 'mid' : 'semester'), r = L.rentangHitung(rg), id = s['id'];
@@ -454,12 +455,15 @@ NilaiRanking nilaiRanking(Dok s, bool mid) {
   }
   final mj = targetTotalJuz(s['kelas']), th = mj == null ? null : min(100, L.juzPosisi(L.hafal(s)) / mj * 100).toDouble();
   final ids = L.mapelKelas('${s['kelas']}').isEmpty ? mapelBawaan.keys : L.mapelKelas('${s['kelas']}');
-  final mp = _rata([for (final m in ids) mid ? L.nilaiAkhir(id, m)?.uts : L.nilaiAkhir(id, m)?.akhir]), m = L.mutPersen(s, rg), mt = _rata([m.ibadah, m.adab]);
+  final mp = _rata([for (final m in ids) mid ? L.nilaiAkhir(id, m)?.uts : L.nilaiAkhir(id, m)?.akhir]), m = L.mutPersen(s, rg), baru = hitunganBaru(rg.sampai);
+  // bagian Mutaba'ah = rata-rata Kehadiran halaqah, Ibadah, dan Adab; salah satunya belum ada = belum diberi peringkat
+  final hq = L.kehadiranHalaqah(id, rg), bagian = baru ? [('halaqah', hq.pct), ('ibadah', m.ibadah), ('adab', m.adab)] : null;
+  final mt = bagian == null ? _rata([m.ibadah, m.adab]) : bagian.every((x) => x.$2 != null) ? rata([for (final x in bagian) x.$2])!.toDouble() : null;
   String tingkat(Dok b) => ada(b['tingkat']) ? '${b['tingkat']}' : pelanggaranBawaan.where((p) => p.$1 == b['pelanggaran']).firstOrNull?.$3 ?? '';
   final poin = L.all('bap').where((b) => b['santri'] == id && L.dalam(b['tanggal'], r) && tingkat(b).isNotEmpty && tingkat(b) != 'Ringan').fold<num>(0, (n, b) => n + (angka(b['poin']) ?? 0)).toInt();
-  final kurang = min(5.0, poin / 10), k = {'th': th, 'uj': uj, 'cp': cp, 'mp': mp, 'mt': mt}, belum = [for (final (i, t, _) in bobotRanking) if (k[i] == null) t];
+  final kurang = min(5.0, poin / 10), k = {'th': th, 'uj': uj, 'cp': cp, 'mp': mp, 'mt': mt}, belum = [for (final (i, t, _) in bobotRanking) if (k[i] == null) t, if (baru && !(hq.cukup && L.kehadiranKelas(id, null, rg).cukup)) 'Data kehadiran belum cukup'];
   final total = belum.isNotEmpty ? null : (max(0.0, bobotRanking.fold(0.0, (n, b) => n + k[b.$1]! * b.$3 / 100) - kurang) * 10).round() / 10;
-  return (s: s, k: k, poin: poin, kurang: kurang, belum: belum, total: total);
+  return (s: s, k: k, bagianMut: bagian, poin: poin, kurang: kurang, belum: belum, total: total);
 }
 
 /// Yang lengkap berurut nilai (nilai sama = nomor sama), lalu yang datanya belum lengkap.
@@ -553,7 +557,7 @@ class _LayarRankingState extends State<LayarRanking> {
           ]),
           if (on) Padding(
             padding: const EdgeInsets.only(left: 46, top: 4),
-            child: Column(children: [for (final (i, t, w) in bobotRanking) BarisNilai('$t ($w%)', '${f(x.k[i])}${const ['th', 'cp', 'mt'].contains(i) ? '%' : ''}'), BarisNilai('Pengurangan pelanggaran${x.poin > 0 ? ' (${x.poin} poin)' : ''}', x.kurang > 0 ? '−${f(x.kurang)}' : '0')]),
+            child: Column(children: [for (final (i, t, w) in bobotRanking) BarisNilai('$t ($w%)${i == 'mt' && x.bagianMut != null ? '\n${[for (final (n, v) in x.bagianMut!) '$n ${v ?? 'belum ada'}'].join(', ')}' : ''}', '${f(x.k[i])}${const ['th', 'cp', 'mt'].contains(i) ? '%' : ''}'), BarisNilai('Pengurangan pelanggaran${x.poin > 0 ? ' (${x.poin} poin)' : ''}', x.kurang > 0 ? '−${f(x.kurang)}' : '0')]),
           ),
         ]),
       ),

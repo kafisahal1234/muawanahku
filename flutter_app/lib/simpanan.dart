@@ -18,7 +18,7 @@ abstract final class Simpanan {
   static const kolom = <String, Set<String>?>{
     'staffEdit': {'nama', 'pendek', 'username', 'roles', 'ajar', 'pondok', 'mudirPondok', 'hapus', 'nonaktif'},
     'santriEdit': {'nama', 'panggilan', 'kelas', 'asrama', 'halaqah', 'pondok', 'jk', 'awal', 'tahsin', 'hapus'},
-    'izin': {'santri', 'status', 'keluar', 'kembali', 'ts', 'jenis', 'kembaliAktual', 'telat', 'kembaliOleh', 'kembaliTs', 'oleh', 'guru'},
+    'izin': {'santri', 'status', 'keluar', 'kembali', 'ts', 'jenis', 'sebab', 'kembaliAktual', 'telat', 'kembaliOleh', 'kembaliTs', 'oleh', 'guru'},
     'izinGuru': {'guru', 'pengganti', 'penggantiTs', 'tanggal', 'ts'},
     'halaqahEdit': null,
     'asramaEdit': null,

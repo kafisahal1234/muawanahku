@@ -217,7 +217,7 @@ void main() {
     await bagian('beranda', () async {
       await tunggu(t, find.byKey(const Key('tugas')));
       expect(find.text('1 dari 7 selesai'), findsOneWidget);
-      expect(angka('Tahfidz', '9'), findsOneWidget);
+      expect(angka('Tahfidz', '8'), findsOneWidget);
       expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
       expect(angka('Laporan', '4'), findsOneWidget);
       await gambar(t, '2-beranda-staf');
@@ -267,14 +267,17 @@ void main() {
       await tunggu(t, find.text('Absen Halaqah'));
       await t.tap(find.text('Absen Halaqah'));
       await tunggu(t, find.byKey(const Key('simpan')));
-      expect(find.textContaining('sedang izin'), findsOneWidget);
+      expect(find.text('Terisi sendiri'), findsOneWidget); // t001 sedang izin: terkunci dari surat izinnya
       final pertama = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('-A')).first;
       await t.tap(pertama);
+      await t.tap(find.byKey(const Key('t005-T')));
+      await t.pump(const Duration(milliseconds: 300));
       await gambar(t, '4-absen');
       await t.tap(find.byKey(const Key('simpan')));
       await tunggu(t, find.byKey(const Key('sudah')));
       final dok = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Shubuh').get()).data()!;
-      expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+      expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'telat', 'surat', 'guru', 'ts'});
+      expect(((dok['status'] as Map)['t005'], dok['telat'], dok['surat']), ('H', {'t005': true}, {'t001': 'uji-izin'}));
       expect(dok['guru'], 'yudistira');
       expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
       expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
@@ -388,7 +391,7 @@ void main() {
       await t.tap(find.byKey(const Key('lembar-simpan')));
       await tunggu(t, find.text('3 dari 7 selesai'));
       final dhuha = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Dhuha').get()).data()!;
-      expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+      expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'surat', 'guru', 'ts'});
       expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
       await gambar(t, '2h-sesudah-simpan');
     });
@@ -441,7 +444,7 @@ void main() {
       await t.tap(find.byKey(const Key('mut-simpan')));
       await tunggu(t, find.textContaining('tersimpan'));
       final mut = (await FirebaseFirestore.instance.collection('mk_mutabaah').where('tanggal', isEqualTo: '2027-01-11').get()).docs.single;
-      expect(mut.data().keys.toSet(), {'santri', 'tanggal', 'ibadah', 'adab', 'guru', 'ts'});
+      expect(mut.data().keys.toSet(), {'santri', 'tanggal', 'ibadah', 'butir', 'adab', 'guru', 'ts'});
       ScaffoldMessenger.of(t.element(find.byKey(const Key('mut-daftar')))).clearSnackBars();
       await t.pump(const Duration(milliseconds: 500));
       await t.tap(find.byKey(Key('mut-${mut['santri']}')));
@@ -511,7 +514,7 @@ void main() {
       await t.tap(find.byKey(const Key('kelas-simpan')));
       await tunggu(t, find.byKey(const Key('kelas-sudah')));
       var kelas = (await FirebaseFirestore.instance.collection('mk_absenKelas').get()).docs.single;
-      expect(kelas.data().keys.toSet(), {'jadwal', 'kelas', 'mapel', 'guru', 'tanggal', 'status', 'materi', 'target', 'ts'});
+      expect(kelas.data().keys.toSet(), {'jadwal', 'kelas', 'mapel', 'guru', 'tanggal', 'status', 'telat', 'surat', 'materi', 'target', 'ts'});
       ScaffoldMessenger.of(t.element(find.byKey(const Key('kelas-sudah')))).clearSnackBars();
       await t.pump(const Duration(milliseconds: 500));
       await t.ensureVisible(find.byKey(const Key('isi-jurnal')));

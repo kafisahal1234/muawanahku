@@ -10,6 +10,19 @@ class Asrama {
   String? halaqahSaya; // halaqah yang saya pegang
   String get id => '${dok['id']}';
   String get nama => '${dok['nama']}';
+  late final surat = SuratIzin(izin);
+  String jamSesi(String se) => jamSesiDi(kalender, se);
+
+  /// Status absen halaqah santri itu: halaqahnya sekarang, atau halaqah lamanya bila baru pindah. Surat izin menang.
+  String? statusHalaqah(String sid, String tgl, String se) {
+    bool punya(Dok? d) => '${(d?['status'] as Map?)?[sid] ?? ''}'.isNotEmpty;
+    final kini = absenHalaqah['${halaqahSantri[sid]}_${tgl}_$se'];
+    final d = punya(kini) ? kini : absenHalaqah.entries.where((e) => e.key.endsWith('_${tgl}_$se') && punya(e.value)).firstOrNull?.value ?? kini;
+    return surat.status(d, sid, tgl, jamSesi(se));
+  }
+
+  Map<int, bool?> otomatis(String sid, String tgl) => mutOtomatis((se) => statusHalaqah(sid, tgl, se), (se) => absenHalaqah.containsKey('${halaqahSantri[sid]}_${tgl}_$se'));
+  Dok? suratButir(String sid, String tgl, int i) => suratButirPada(surat, sid, tgl, i, jamSesi);
   String? get pondok => dok['pondok'] as String?;
   String namaStaf(Object? i) => '${staf[i]?['pendek'] ?? staf[i]?['nama'] ?? 'Ustadz'}';
 }

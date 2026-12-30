@@ -151,7 +151,7 @@ final _alat = <String, Dok Function(Dok)>{
       'santri': _ringkas(s), 'periode': _label(rg), //
       'tahfidz': {
         'tahsin': _tahsin(s), 'capaian_target_semester': '${fmtAngka(c.juz)} dari ${c.target} juz (${c.pct}%)', //
-        'kehadiran_halaqah': _p(t.x.kh.pct), 'hadir': t.x.kh.h, 'sakit': t.x.kh.s, 'izin': t.x.kh.i, 'alpa': t.x.kh.a,
+        'kehadiran_halaqah': _p(t.x.kh.pct), 'hadir': t.x.kh.h, 'terlambat': t.x.kh.t, 'sakit': t.x.kh.s, 'izin': t.x.kh.i, 'alpa': t.x.kh.a,
         'ziyadah_periode': L.fmtHal(t.x.zBaris / 15), 'target_periode': t.iq ? null : L.fmtHal(t.tg / 15), 'hari_hadir': t.hadir, 'hari_tidak_setor_ziyadah': t.iq ? null : t.tanpaZ, 'hari_tanpa_murojaah': t.iq ? null : t.tanpaM,
         'murojaah_halaman': t.x.muroHal, 'ziyadah_diulang': t.ulang, 'manzil': t.x.manzil, 'tasmi_lulus_juz': t.x.tasmiLulus,
         'setoran_terakhir': [for (final x in L.setoranSantri(s['id']).reversed.take(12)) _setoran(x)],
@@ -212,18 +212,18 @@ final _alat = <String, Dok Function(Dok)>{
     final ss = _pilihSantri(a).take(40), hari = [for (var t = r.dari; t.compareTo(r.sampai) <= 0; t = L.addDays(t, 1)) t];
     if (a['jenis'] == 'kelas') {
       return {
-        'periode': _label(rg), 'kode': 'S=sakit, I=izin, A=alpa (hanya yang tidak hadir ditampilkan)', //
+        'periode': _label(rg), 'kode': 'T=terlambat (tetap masuk), S=sakit, I=izin, A=alpa (hanya yang bukan hadir tepat waktu ditampilkan)', //
         'absen': [
           for (final s in ss)
             {
               'santri': s['nama'], 'kelas': s['kelas'], //
-              'catatan': [for (final d in L.all('absenKelas')) if (d['kelas'] == s['kelas'] && L.dalam(d['tanggal'], r) && d['status'] is Map) if ((d['status'] as Map)[s['id']] case final v? when v != 'H') '${d['tanggal']} ${mapelNama('${d['mapel']}')}: $v'],
+              'catatan': [for (final t in hari) for (final j in L.jadwalPada(t)) if (j['kelas'] == s['kelas']) if (L.statusKelas(s['id'], j, t) case final v? when v != 'H') '$t ${mapelNama('${j['mapel']}')}: $v'],
             }
         ],
       };
     }
     return {
-      'periode': _label(rg), 'kode': 'S=sakit, I=izin, A=alpa (hanya sesi tidak hadir atau belum diabsen yang ditampilkan)', //
+      'periode': _label(rg), 'kode': 'T=terlambat (tetap ikut halaqah), S=sakit, I=izin, A=alpa (hanya sesi yang bukan hadir tepat waktu atau belum diabsen yang ditampilkan)', //
       'absen': [
         for (final s in ss)
           {
@@ -271,7 +271,7 @@ final _alat = <String, Dok Function(Dok)>{
     final rg = bacaPeriode(a['periode']).rg, r = L.rentangHitung(rg), ss = {for (final s in _pilihSantri(a)) s['id']: s};
     return {
       'periode': _label(rg), 'izin_aktif_sekarang': L.izinAktif().where((i) => ss.containsKey(i['santri'])).length, //
-      'izin': [for (final i in L.all('izin')) if (ss.containsKey(i['santri']) && L.dalam(L.tglWib(i['keluar']), r)) {'santri': ss[i['santri']]!['nama'], 'jenis': i['jenis'], 'keluar': L.fmtDT(i['keluar']), 'kembali': L.fmtDT(i['kembali']), 'status': i['status'], 'terlambat': i['telat'] == true || L.terlambat(i), 'alasan': i['alasan']}],
+      'izin': [for (final i in L.all('izin')) if (ss.containsKey(i['santri']) && L.dalam(L.tglWib(i['keluar']), r)) {'santri': ss[i['santri']]!['nama'], 'jenis': i['jenis'], 'keluar': L.fmtDT(i['keluar']), 'kembali': L.fmtDT(i['kembali']), 'status': i['status'], 'terlambat': i['telat'] == true || L.terlambat(i), 'alasan': L.karenaSurat(i)}],
       'pelanggaran': aksesBap ? [for (final b in L.all('bap')) if (ss[b['santri']] case final s? when L.dalam(b['tanggal'], r) && _bapBoleh(s)) {'santri': s['nama'], 'tanggal': b['tanggal'], 'pelanggaran': namaPelanggaran(b), 'tingkat': b['tingkat'], 'poin': b['poin']}] : 'Rincian pelanggaran hanya untuk Wadir dan wali asrama.',
     };
   },
@@ -374,7 +374,7 @@ final _alat = <String, Dok Function(Dok)>{
   'mutabaah_harian': (a) {
     final r = _satu(a['santri']), s = r.s;
     if (s == null) return r.galat;
-    final rg = bacaPeriode(a['periode'] ?? 'pekan_ini').rg, semua = L.hariMutSantri(s, rg).semua, pondok = L.pondokSantriDok(s);
+    final rg = bacaPeriode(a['periode'] ?? 'pekan_ini').rg, semua = L.hariMutSantri(s, rg).semua;
     return {
       'santri': s['nama'], 'periode': _label(rg), //
       'hari': [
@@ -382,7 +382,7 @@ final _alat = <String, Dok Function(Dok)>{
           if (L.all('mutabaah').where((d) => d['santri'] == s['id'] && d['tanggal'] == t).firstOrNull case final d?)
             {
               'tanggal': t, 'menyusul': d['menyusul'] == true, //
-              'ibadah_terlewat': [for (final (n, i) in L.ibadah(t, pondok, d)) if (!((d['ibadah'] as List?)?.contains(i) ?? false)) n],
+              'ibadah_terlewat': [for (final x in L.nilaiIbadah(s, t, d)) if (x.nilai == 0) x.nama],
               'adab_terlewat': [for (final (i, n) in butirAdab.indexed) if (!((d['adab'] as List?)?.contains(i) ?? false)) n],
             }
           else

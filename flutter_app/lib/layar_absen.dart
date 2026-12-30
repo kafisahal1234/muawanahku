@@ -2,6 +2,7 @@
 
 import 'absen.dart';
 import 'bagian.dart';
+import 'baris_absen.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_setoran.dart';
@@ -101,7 +102,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     if (d == null) return 0;
     final hari = ymd(Data.sekarang()), jalan = h?.sesi.isNotEmpty ?? false, sabtu = Data.sekarang().weekday == 6;
     return switch (nama) {
-      'Ziyadah' when jalan && !sabtu => d.santri.where((s) => !s.iqra && !s.h.khatam && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)).length,
+      'Ziyadah' when jalan && !sabtu => d.santri.where((s) => !s.iqra && !s.h.khatam && h!.pulang(s.santri.id, hari) == null && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)).length,
       "Tasmi'" when jalan => d.santri.where((s) => s.h.siapTasmi).length,
       _ => 0,
     };
@@ -150,7 +151,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
       ]);
     }
     final hari = ymd(Data.sekarang());
-    final l = [for (final s in d.santri) if (!s.iqra && !s.h.khatam && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)) s];
+    final l = [for (final s in d.santri) if (!s.iqra && !s.h.khatam && h!.pulang(s.santri.id, hari) == null && !s.setoran.any((r) => r['jenis'] == 'ziyadah' && r['tanggal'] == hari && r['lulus'] == true)) s];
     void semua() => _buka(DaftarSetor(jenis: 'ziyadah', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah));
     return Kartu(
       judul: 'Belum setor ziyadah · ${l.length}',
@@ -238,6 +239,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
     if (mounted && tersimpan != null) _gantiSesi(sesi);
   }
 
+  List<String> get opsi => opsiAbsen(ymd(h!.tanggal));
   int? tsLama; // absen yang belum terkirim sedang diperbaiki
 
   Future<void> _muat() async {
@@ -273,7 +275,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
     if (ada != null) terisi.add(s);
     status
       ..clear()
-      ..addEntries([for (final a in x.santri) MapEntry(a.id, ada != null ? (ada.status[a.id] ?? '-') : (x.izin.contains(a.id) ? 'I' : 'H'))]);
+      ..addEntries([for (final a in x.santri) MapEntry(a.id, ada != null ? (ada.status[a.id] ?? '-') : x.awal(a.id, s))]);
   }
 
   Future<void> _gantiSesi(String s) async {
@@ -324,75 +326,6 @@ class _LayarAbsenState extends State<LayarAbsen> {
         ]),
       );
 
-  Widget _hitung() => Wrap(spacing: 6, children: [
-        for (final (k, nada) in const [('H', 'green'), ('S', 'blue'), ('I', 'gold'), ('A', 'red')])
-          Pil('${namaStatus[k]} ${status.values.where((v) => v == k).length}', nada: nada),
-      ]);
-
-  Widget _baris(Halaqah x, Santri a) {
-    const warna = {'H': Color(0xFF0B7A48), 'S': Color(0xFF2A6FDB), 'I': Color(0xFFB7790A), 'A': Color(0xFFD23B2B)};
-    final s = status[a.id]!;
-    return Container(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Wg(0xFFEEF2EF)))),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(children: [
-        Expanded(
-          child: InkWell(
-            onTap: () => setState(() => status[a.id] = s == 'H' ? 'A' : 'H'),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(a.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.25)),
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: namaStatus[s], style: TextStyle(color: warna[s], fontWeight: FontWeight.w700)),
-                  if (x.izin.contains(a.id)) const TextSpan(text: ' · sedang izin'),
-                ]), style: const TextStyle(fontSize: 12.5, color: Wt(0xFF5B6F64))),
-              ]),
-            ),
-          ),
-        ),
-        for (final k in statusAbsen)
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: InkWell(
-              key: Key('${a.id}-$k'),
-              onTap: () => setState(() => status[a.id] = k),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: 40,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: s == k ? warna[k] : Warna.kartu,
-                  borderRadius: BorderRadius.circular(12),
-                  border: s == k ? null : Border.all(color: const Wg(0xFFC2D3C9)),
-                  boxShadow: s == k ? [BoxShadow(color: warna[k]!.withAlpha(90), blurRadius: 8, offset: const Offset(0, 3))] : null,
-                ),
-                child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: s == k ? Colors.white : const Wt(0xFF2C4237))),
-              ),
-            ),
-          ),
-      ]),
-    );
-  }
-
-  Widget _petunjuk() => Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: const Wl(0xFFE8F5EE), borderRadius: BorderRadius.circular(12)),
-        child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.check, size: 16, color: Wt(0xFF0B5D3B)),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text.rich(TextSpan(children: [
-              TextSpan(text: 'Semua sudah '),
-              TextSpan(text: 'Hadir', style: TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: '. Ketuk nama santri yang tidak hadir, pilih S / I bila sakit atau izin.'),
-            ]), style: TextStyle(fontSize: 13.5, color: Wt(0xFF0B5D3B), height: 1.4)),
-          ),
-        ]),
-      );
-
   /// Tampilan "sudah diisi", sama susunannya dengan AbsenSelesai di web.
   List<Widget> _selesai(Halaqah x) {
     final lain = [for (final a in x.santri) if (status[a.id] != 'H' && namaStatus[status[a.id]] != null) a];
@@ -416,7 +349,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
         ]),
       ),
       Kartu(anak: [
-        _hitung(),
+        HitungAbsen(status.values, opsi),
         const SizedBox(height: 10),
         if (lain.isNotEmpty && !semua)
           Text('Tidak hadir / catatan (${lain.length})', style: const TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700))
@@ -428,9 +361,14 @@ class _LayarAbsenState extends State<LayarAbsen> {
             child: Row(children: [
               CircleAvatar(radius: 20, backgroundColor: const Wl(0xFFEAF3EE), child: Text(_inisial(a.nama), style: const TextStyle(color: hijauTeks, fontSize: 14, fontWeight: FontWeight.w700))),
               const SizedBox(width: 12),
-              Expanded(child: Text(a.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a.nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  if (x.kunci(a.id, sesi) case final i?) Text(ketSurat(i), style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                ]),
+              ),
               if (namaStatus[status[a.id]] != null)
-                Pil(namaStatus[status[a.id]]!, nada: const {'H': 'green', 'S': 'blue', 'I': 'gold', 'A': 'red'}[status[a.id]]!),
+                Pil(namaStatus[status[a.id]]!, nada: nadaAbsen[status[a.id]]!),
             ]),
           ),
         if (!semua) TextButton(onPressed: () => setState(() => semua = true), child: const Text('Lihat semua santri', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
@@ -461,8 +399,6 @@ class _LayarAbsenState extends State<LayarAbsen> {
     final x = h;
     final ada = !memuat && galat.isEmpty && x != null && x.sesi.isNotEmpty;
     final bisaIsi = ada && x.santri.isNotEmpty && tersimpan == null;
-    final hadir = status.values.where((v) => v == 'H').length;
-    final tidak = status.length - hadir;
     Widget pesan(String teks, {bool ulang = false}) => Kartu(anak: [
           Text(teks),
           if (ulang) Padding(padding: const EdgeInsets.only(top: 12), child: FilledButton(onPressed: _muat, child: const Text('Coba lagi'))),
@@ -494,12 +430,17 @@ class _LayarAbsenState extends State<LayarAbsen> {
                       kanan: InkWell(
                         onTap: () => setState(() {
                           for (final a in x.santri) {
-                            status[a.id] = x.izin.contains(a.id) ? 'I' : 'H';
+                            status[a.id] = x.awal(a.id, sesi);
                           }
                         }),
                         child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: Text('Semua hadir', style: TextStyle(color: hijauTeks, fontSize: 13, fontWeight: FontWeight.w700))),
                       ),
-                      anak: [_petunjuk(), _hitung(), for (final a in x.santri) _baris(x, a)],
+                      anak: [
+                        PetunjukAbsen(telat: opsi.contains('T')),
+                        HitungAbsen(status.values, opsi),
+                        for (final a in x.santri)
+                          BarisAbsen(id: a.id, nama: a.nama, nilai: status[a.id], opsi: opsi, kunci: ketSurat(x.kunci(a.id, sesi)), ubah: (v) => setState(() => status[a.id] = v)),
+                      ],
                     ),
                 ]),
         ),
@@ -514,7 +455,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
                   onPressed: menyimpan ? null : _simpan,
                   icon: const Icon(Icons.check, size: 19),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  label: Text('Simpan absen $sesi · $hadir hadir${tidak > 0 ? ', $tidak tidak' : ''}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                  label: Text(labelSimpanAbsen('Simpan absen $sesi', status.values), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),

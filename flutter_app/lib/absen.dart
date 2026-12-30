@@ -2,8 +2,6 @@
 import 'data_web.dart';
 
 const sesiHalaqah = ['Shubuh', 'Dhuha', 'Malam'];
-const statusAbsen = ['H', 'S', 'I', 'A'];
-const namaStatus = {'H': 'Hadir', 'S': 'Sakit', 'I': 'Izin', 'A': 'Alpa'};
 
 typedef Dok = Map<String, dynamic>;
 
@@ -78,21 +76,5 @@ String sesiSekarang(List<String> aktif, int jam) {
   return aktif.contains(s) ? s : aktif.first;
 }
 
-/// Santri yang izinnya masih berlaku dan sudah dimulai terisi "I" otomatis; selain itu "H".
-Set<String> sedangIzin(Iterable<Dok> izin, String ymd) {
-  final hasil = <String>{};
-  for (final i in izin) {
-    if (i['status'] != 'aktif') continue;
-    final k = i['keluar'];
-    if (k != null && k != '') {
-      final t = k is num ? DateTime.fromMillisecondsSinceEpoch(k.toInt(), isUtc: true) : DateTime.tryParse('$k')?.toUtc();
-      if (t != null) {
-        final w = t.add(const Duration(hours: 7));
-        final keluar = '${w.year}-${w.month.toString().padLeft(2, '0')}-${w.day.toString().padLeft(2, '0')}';
-        if (keluar.compareTo(ymd) > 0) continue;
-      }
-    }
-    hasil.add('${i['santri']}');
-  }
-  return hasil;
-}
+/// Jam mulai sebuah sesi menurut pengaturan pondok.
+String jamSesiDi(Map<String, Dok> kalender, String sesi) => '${(kalender['setelan']?['jamHalaqah'] as Map?)?[sesi] ?? setelanBawaan[sesi] ?? '12.00'}';
