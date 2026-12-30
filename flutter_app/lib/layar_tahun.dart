@@ -442,7 +442,7 @@ class _LayarArsipState extends State<LayarArsip> {
           final kel = [for (final d in L.all('santriEdit')) if (d['hapus'] == true && ada(d['nama']) && pk.contains(L.pondokSantriDok(d))) d]..sort((a, b) => _tglKeluar(b) != _tglKeluar(a) ? _tglKeluar(b).compareTo(_tglKeluar(a)) : '${a['nama']}'.compareTo('${b['nama']}'));
           final jn = {for (final d in kel) _jenisKeluar(d)};
           return [
-            DeretPilih<String>(isi: const [('tahun', 'Per tahun'), ('keluar', 'Santri keluar')], nilai: tb, pilih: (v) => setState(() => tab = v)),
+            DeretPilih<String>(geser: true, isi: const [('tahun', 'Per tahun'), ('keluar', 'Santri keluar')], nilai: tb, pilih: (v) => setState(() => tab = v)),
             const SizedBox(height: 12),
             if (tb == 'tahun' && t == null) Kartu(anak: [const Keadaan('Belum ada tahun pelajaran yang diarsipkan.', ikon: Icons.inventory_2_outlined), if (_admin) TombolUtama(teks: 'Buka Tutup Tahun Pelajaran', ikon: null, garis: true, ketuk: () => buka<void>(context, const LayarTutupTahun()))]) else KotakCari(petunjuk: 'Cari nama atau NIS', ubah: (v) => setState(() => q = v)),
             if (tb == 'tahun' && t != null) ...[

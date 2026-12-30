@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -991,6 +992,7 @@ class _MomenAnandaState extends State<MomenAnanda> {
                 height: 190,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  physics: const FisikaPas(152),
                   itemCount: l.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (context, i) {

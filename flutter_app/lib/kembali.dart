@@ -13,7 +13,8 @@ class RuteLayar<T> extends MaterialPageRoute<T> {
   bool get popGestureEnabled => layar is! GeserSendiri && super.popGestureEnabled;
 }
 
-/// Membungkus tombol kembali di kepala layar. Di layar lebar tombol itu jauh dari ibu jari, jadi ditambah satu di tepi kiri.
+/// Membungkus tombol kembali di kepala layar, dan menambah satu lagi di kiri bawah dekat ibu jari (HP dan tablet).
+/// Letaknya di atas bilah bawah mana pun. Bersembunyi selama menggulir ke bawah dan saat mengetik, supaya tidak menutupi bacaan.
 class KembaliDekat extends StatefulWidget {
   const KembaliDekat({super.key, required this.child});
   final Widget child;
@@ -26,32 +27,65 @@ class KembaliDekat extends StatefulWidget {
 
 class _KembaliDekatState extends State<KembaliDekat> {
   final kendali = OverlayPortalController();
+  final tampil = ValueNotifier(true);
+  ScrollNotificationObserverState? pengamat;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final p = ScrollNotificationObserver.maybeOf(context);
+    if (p != pengamat) {
+      pengamat?.removeListener(_gulir);
+      pengamat = p?..addListener(_gulir);
+    }
+  }
+
+  void _gulir(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical || n is! ScrollUpdateNotification) return;
+    final d = n.scrollDelta ?? 0;
+    if (n.metrics.pixels <= 40 || d < -1) {
+      tampil.value = true;
+    } else if (d > 1) {
+      tampil.value = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    pengamat?.removeListener(_gulir);
+    tampil.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final rute = ModalRoute.of(context);
-    if (!KembaliDekat.lebar(context) || rute == null || rute.isFirst || Overlay.maybeOf(context) == null) return widget.child;
+    if (rute == null || rute.isFirst || Overlay.maybeOf(context) == null) return widget.child;
     if (!kendali.isShowing) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? kendali.show() : null);
     final gelap = Theme.of(context).brightness == Brightness.dark || Tema.gelap;
     return OverlayPortal(
       controller: kendali,
       overlayChildBuilder: (c) {
-        final q = MediaQuery.of(c);
+        final q = MediaQuery.of(c), besar = KembaliDekat.lebar(c);
         if (q.viewInsets.bottom > 0) return const SizedBox.shrink(); // sedang mengetik
         return Positioned(
           left: 0,
-          top: q.size.height * .6,
+          bottom: q.viewPadding.bottom + (besar ? 150 : 104),
           child: ExcludeSemantics(
             child: FadeTransition(
               opacity: rute.animation ?? kAlwaysCompleteAnimation,
-              child: Material(
-                key: const Key('kembali-dekat'),
-                color: gelap ? const Color(0xB32A5A46) : const Color(0xB30B6B43),
-                borderRadius: const BorderRadius.horizontal(right: Radius.circular(30)),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: const SizedBox(width: 34, height: 76, child: Icon(Icons.chevron_left, color: Colors.white, size: 28)),
+              child: ValueListenableBuilder(
+                valueListenable: tampil,
+                builder: (_, ya, isi) => IgnorePointer(ignoring: !ya, child: AnimatedSlide(offset: Offset(ya ? 0 : -1.1, 0), duration: gerak(c, 180), curve: Curves.easeOut, child: isi)),
+                child: Material(
+                  key: const Key('kembali-dekat'),
+                  color: gelap ? const Color(0xB32A5A46) : const Color(0xB30B6B43),
+                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(30)),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: SizedBox(width: besar ? 34 : 24, height: besar ? 76 : 60, child: Icon(Icons.chevron_left, color: Colors.white, size: besar ? 28 : 23)),
+                  ),
                 ),
               ),
             ),

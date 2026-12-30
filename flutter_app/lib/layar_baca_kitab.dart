@@ -1,6 +1,7 @@
 // Pembaca kitab: sampul, daftar isi, halaman Arab dengan terjemah, stabilo per kata, pena, tanda, catatan, dan lapor salah ketik.
 import 'dart:async';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'coretan_kitab.dart';
@@ -787,6 +788,7 @@ class LayarIsiKitab extends StatefulWidget {
 }
 
 class _LayarIsiKitabState extends State<LayarIsiKitab> {
+  static const _urutTab = ['isi', 'tanda', 'stabilo', 'lain'];
   String tab = 'isi', q = '';
 
   /// Stabilo per kata menjadi potongan berurutan sewarna.
@@ -883,7 +885,7 @@ class _LayarIsiKitabState extends State<LayarIsiKitab> {
           ),
           if (tab == 'isi' && asli.length > 60) Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 4), child: KotakCariKitab(contoh: 'Cari judul atau nomor', w: w, ubah: (v) => setState(() => q = v))),
           if (tab != 'isi') Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Text(Coretan.keterangan(k), style: TextStyle(fontSize: 12.5, height: 1.4, color: w.redup))),
-          Expanded(child: ListView.builder(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), itemCount: butir.length, itemBuilder: (_, i) => butir[i]())),
+          Expanded(child: GeserTab(ke: _urutTab.indexOf(tab), banyak: 4, pindah: (i) => setState(() => tab = _urutTab[i]), child: ListView.builder(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), itemCount: butir.length, itemBuilder: (_, i) => butir[i]()))),
         ]);
       },
     );

@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart';
@@ -359,7 +360,14 @@ class LayarQuran extends StatefulWidget {
 
 class _LayarQuranState extends State<LayarQuran> {
   static String _tabAkhir = 'surah';
+  static const _urutTab = ['surah', 'juz', 'riwayat'];
   String tab = _tabAkhir, q = '';
+
+  void _pilihTab(String k) => setState(() {
+        tab = _tabAkhir = k;
+        q = '';
+        _cari.clear();
+      });
   final _cari = TextEditingController();
 
   @override
@@ -515,11 +523,7 @@ class _LayarQuranState extends State<LayarQuran> {
                         selected: tab == k,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() {
-                            tab = _tabAkhir = k;
-                            q = '';
-                            _cari.clear();
-                          }),
+                          onTap: () => _pilihTab(k),
                           child: AnimatedContainer(
                             duration: gerak(context, 160),
                             constraints: const BoxConstraints(minHeight: 42),
@@ -557,7 +561,7 @@ class _LayarQuranState extends State<LayarQuran> {
                 ),
               ),
             Expanded(
-              child: switch (tab) {
+              child: GeserTab(ke: _urutTab.indexOf(tab), banyak: 3, pindah: (i) => _pilihTab(_urutTab[i]), child: switch (tab) {
                 'surah' => surah.isEmpty
                     ? _Kosong('Tidak ditemukan.', w)
                     : ListView.builder(
@@ -591,7 +595,7 @@ class _LayarQuranState extends State<LayarQuran> {
                     _judul('Populer', w),
                     for (final (i, s) in const [56, 36, 67, 18, 55].indexed) _baris(w, n: i + 1, judul: namaSurah(s), sub: '${daftarSurah[s - 1].jenis} - ${jumlahAyat(s)} ayat', arab: daftarSurah[s - 1].harakat, ketuk: () => bukaBacaan(context, s)),
                   ]),
-              },
+              }),
             ),
           ]);
   }

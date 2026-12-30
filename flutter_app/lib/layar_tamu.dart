@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'geser.dart';
 import 'adegan.dart' show GambarSitus;
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -293,6 +294,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           height: 190 + MediaQuery.textScalerOf(context).scale(74),
           child: ListView.separated(
             key: const Key('rak-kabar'),
+            physics: const FisikaPas(160),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
             itemCount: kabar.length,

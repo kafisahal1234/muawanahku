@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'belajar_tajwid.dart';
@@ -167,7 +168,10 @@ class _LayarTajwidState extends State<LayarTajwid> {
             // tanya jawab tajwid memakai bank soal Fiqih; pelajarannya tetap bisa dibuka lebih dulu
             unawaited(Future.wait([Fiqih.muat(), Tanya.muat()]).then((_) => mounted ? setState(() {}) : null).catchError((Object e) => debugPrint('tanya: $e')));
           },
-          isi: (context, w) => switch (tab) { 1 => _pelajaran(w), 2 => _iqra(w), 3 => _latihan(w), _ => _beranda(w) },
+          isi: (context, w) {
+            final urut = [0, 1, if (Data.aktif != null) 2, 3];
+            return GeserTab(ke: urut.indexOf(tab), banyak: urut.length, pindah: (i) => _ke(urut[i]), child: switch (tab) { 1 => _pelajaran(w), 2 => _iqra(w), 3 => _latihan(w), _ => _beranda(w) });
+          },
           bawah: (context, w) => TabMengambang(
             w: w,
             aktif: '$tab',

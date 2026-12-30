@@ -629,7 +629,7 @@ class _LayarLaporanState extends State<LayarLaporan> {
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: DeretPilih<String>(isi: const [('semua', 'Semua'), ('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('lain', 'Semester')], nilai: tab, pilih: (v) => setState(() => tab = v)),
+                child: DeretPilih<String>(geser: true, isi: const [('semua', 'Semua'), ('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('lain', 'Semester')], nilai: tab, pilih: (v) => setState(() => tab = v)),
               ),
               Container(
                 clipBehavior: Clip.antiAlias,

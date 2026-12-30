@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'geser.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
@@ -358,6 +359,7 @@ class _PitaPemberiState extends State<PitaPemberi> {
   List<Map<String, dynamic>> daftar = const [];
   Map<String, dynamic>? tampil;
   Timer? waktu;
+  int ke = 0; // yang sedang tampil; bisa digeser ke pemberi sebelum atau sesudahnya
 
   @override
   void initState() {
@@ -376,6 +378,8 @@ class _PitaPemberiState extends State<PitaPemberi> {
       waktu = Timer(const Duration(seconds: 180), () => _putar(0));
       return;
     }
+    ke = i;
+    waktu?.cancel();
     setState(() => tampil = daftar[i]);
     waktu = Timer(const Duration(milliseconds: 5500), () {
       if (!mounted) return;
@@ -398,7 +402,7 @@ class _PitaPemberiState extends State<PitaPemberi> {
     final kapan = hari <= 0 ? 'Hari ini' : hari == 1 ? 'Kemarin' : hari <= 30 ? '$hari hari lalu' : '${hari ~/ 30} bulan lalu';
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: Material(
+      child: GeserTab(ke: ke, banyak: daftar.length.clamp(0, 3), pindah: _putar, child: Material(
         color: const Wl(0xFFFFF9E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Wg(0xFFF1DBA0))),
         child: Row(children: [
@@ -420,7 +424,7 @@ class _PitaPemberiState extends State<PitaPemberi> {
             }),
           ),
         ]),
-      ),
+      )),
     );
   }
 }

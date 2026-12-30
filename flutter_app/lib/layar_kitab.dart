@@ -1,6 +1,7 @@
 // Perpustakaan kitab pondok: rak per bidang, semua kitab dengan saringan, pengarang, info kitab, dan laporan salah ketik.
 import 'dart:math' as math;
 
+import 'geser.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart' show Data, Simpan, Toko, Dok;
@@ -262,6 +263,7 @@ class IsiMaktabah extends StatefulWidget {
 }
 
 class _IsiMaktabahState extends State<IsiMaktabah> {
+  static const _urutTab = ['rak', 'semua', 'pengarang'];
   static String _tab = 'rak';
   String q = '', fan = '', jenis = '', status = '', qPg = '';
   bool daftar = false, mencari = false;
@@ -499,6 +501,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
           selected: {_tab},
           onSelectionChanged: (v) => setState(() => _tab = v.first),
         ),
+        GeserTab(ke: _urutTab.indexOf(_tab), banyak: 3, pindah: (i) => setState(() => _tab = _urutTab[i]), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (_tab == 'rak') ...[
           const SizedBox(height: 10),
           _lemari(w),
@@ -509,7 +512,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
               if (l.length > 2)
                 SizedBox(
                   height: 150 + MediaQuery.textScalerOf(context).scale(52),
-                  child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(l[i], w: w)),
+                  child: ListView.separated(scrollDirection: Axis.horizontal, physics: const FisikaPas(116), itemCount: l.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(l[i], w: w)),
                 )
               else
                 for (final m in l) Padding(padding: const EdgeInsets.only(bottom: 10), child: _wadah(w, [BarisKitab(m, w: w, besar: true)])),
@@ -522,6 +525,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
           _label('${pg.length} pengarang', w),
           if (pg.isEmpty) Text('Nama itu belum ada. Coba sebagian namanya saja.', style: TextStyle(color: w.redup)) else _wadah(w, [for (final p in pg) _pengarang(p, w)]),
         ],
+        ])),
       ],
       if (bolehKelolaKitab()) ...[
         const SizedBox(height: 18),
@@ -633,7 +637,7 @@ class LayarInfoKitab extends StatelessWidget {
             Terkait(id: 'kitab:$k', maks: 6),
             if (lain.isNotEmpty) ...[
               _label('Kitab lain di bidang ${f.judul}', w),
-              SizedBox(height: 150 + MediaQuery.textScalerOf(context).scale(52), child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: lain.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(lain[i], w: w))),
+              SizedBox(height: 150 + MediaQuery.textScalerOf(context).scale(52), child: ListView.separated(scrollDirection: Axis.horizontal, physics: const FisikaPas(116), itemCount: lain.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, i) => KartuKitab(lain[i], w: w))),
             ],
           ]);
         },
