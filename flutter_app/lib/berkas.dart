@@ -1,5 +1,5 @@
-// Isi berat (Al-Qur'an, tafsir, kitab, dzikir) tidak ikut di dalam aplikasi. Isinya diunduh sendiri saat menunya dibuka,
-// hanya bagian yang dibuka, lalu tersimpan di HP sehingga berikutnya bisa dibaca tanpa internet.
+// Isi berat (Al-Qur'an, tafsir, kitab, dzikir) tidak ikut di dalam aplikasi. Semuanya diunduh sendiri di belakang layar (bekal.dart);
+// yang menunya dibuka lebih dulu daripada unduhannya diambil langsung di sini. Sesudah itu dibaca dari HP.
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,8 +20,9 @@ abstract final class Berkas {
 
   /// Isi yang disusun khusus untuk aplikasi HP (kitab, pelajaran): satu berkas kecil per kitab, dimampatkan.
   static const _asalHp = String.fromEnvironment('ASAL_HP', defaultValue: 'https://github.com/kafisahal1234/muawanahku/releases/download/flutter-uji/');
+  static Uri alamatHp(String nama) => Uri.parse('$_asalHp$nama');
   static Uri _uri(String alamat) => Uri.parse(alamat.startsWith('hp/') ? '$_asalHp${alamat.substring(3)}.${alamat.startsWith('hp/buku-') ? 'bin' : 'json.gz'}' : '$_asal$alamat');
-  static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Setelah sekali terbuka, isinya bisa dibaca tanpa internet.';
+  static const pesanGagal = 'Isi ini belum bisa dimuat. Periksa internet lalu coba lagi. Isinya terunduh sendiri saat ada internet, lalu bisa dibaca kapan saja.';
 
   /// Dipakai uji: membaca isi dari folder repo, bukan dari internet.
   @visibleForTesting
@@ -30,6 +31,9 @@ abstract final class Berkas {
   static final _json = <String, Object?>{};
   static final _jalan = <String, Future<Object?>>{};
   static Directory? _folder;
+
+  @visibleForTesting
+  static set folderUji(Directory? d) => _folder = d;
 
   static Future<Directory> folder([String anak = 'isi']) async {
     _folder ??= await getApplicationSupportDirectory();
@@ -136,14 +140,29 @@ abstract final class Berkas {
     }
   }
 
-  /// Ruang yang dipakai isi yang pernah dibuka (di luar suara murottal).
-  static Future<int> besar() async => sumberUji != null ? 0 : (await folder()).listSync().whereType<File>().fold<int>(0, (n, f) => n + f.lengthSync());
+  /// Ruang yang dipakai isi yang sudah terunduh (di luar suara murottal).
+  static Future<int> besar() async {
+    var n = 0;
+    if (sumberUji != null) return n;
+    for (final x in _isiHp) {
+      await for (final f in (await folder(x)).list()) {
+        if (f is File) n += await f.length();
+      }
+    }
+    return n;
+  }
+
+  static const _isiHp = ['isi', 'gambar', 'suara-kuis'];
 
   static Future<void> kosongkan() async {
     if (sumberUji != null) return;
-    for (final f in (await folder()).listSync().whereType<File>()) {
-      f.deleteSync();
+    for (final x in _isiHp) {
+      await for (final f in (await folder(x)).list()) {
+        if (f is File) await f.delete();
+      }
     }
+    _json.clear();
+    _gbr.clear();
   }
 
   /// Menghapus isi tersimpan yang namanya berawalan [awal] (bentuk lama yang tidak dipakai lagi).
@@ -156,13 +175,14 @@ abstract final class Berkas {
     } catch (_) {/* dicoba lagi saat dibuka berikutnya */}
   }
 
-  /// Isi yang sudah tersimpan diperiksa paling sering sekali sepekan; yang baru dipakai saat dibuka berikutnya.
+  /// Isi yang belum dipegang [Bekal] diperiksa paling sering sekali sepekan; yang baru dipakai saat dibuka berikutnya.
   static Future<void> _perbarui(String alamat, File f) async {
     final kunci = 'berkas:$alamat';
     try {
       await Hp.siap();
       final lama = DateTime.tryParse(Hp.teks(kunci) ?? '');
-      if (lama != null && DateTime.now().difference(lama).inDays < 7) return;
+      if (lama == null) return; // dari unduhan belakang layar, yang memperbaruinya lewat daftar
+      if ( DateTime.now().difference(lama).inDays < 7) return;
       final baru = File('${f.path}.baru');
       await unduh(_uri(alamat), baru);
       await compute(_urai, baru.path);

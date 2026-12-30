@@ -28,12 +28,15 @@ abstract final class Luring {
 
   static Future<void> buka(Pengguna p, {bool dariServer = true}) async {
     if (Data._dokAkun case final d? when dariServer) await Hp.tulis(_profil, {...d, 'w': DateTime.now().millisecondsSinceEpoch});
+    Simpanan.gudangKunci ??= BekalData.kunci;
     await Simpanan.buka(p.id);
     await Antrean.buka(p.id, kirim);
     Sambungan.periksa = _periksa;
     Sambungan.pulih
       ..removeListener(Antrean.kirimSemua)
-      ..addListener(Antrean.kirimSemua);
+      ..addListener(Antrean.kirimSemua)
+      ..removeListener(BekalData.mulai)
+      ..addListener(BekalData.mulai);
     if (dariServer) {
       Sambungan.berhasil();
       unawaited(Antrean.kirimSemua());
@@ -63,7 +66,9 @@ abstract final class Luring {
     }
     await Hp.tulis(_profil, {...Data._dokAkun!, 'w': DateTime.now().millisecondsSinceEpoch});
     if (p.nama != lama.nama || '${p.peran}${p.ajar}${p.pondok}' != '${lama.peran}${lama.ajar}${lama.pondok}') {
+      await Simpanan.buangTerkunci();
       akunBerubah?.call(p);
+      BekalData.mulai(ulang: true);
     } else {
       Data.aktif = lama;
     }
@@ -71,6 +76,8 @@ abstract final class Luring {
 
   static Future<void> _lepas() async {
     Sambungan.pulih.removeListener(Antrean.kirimSemua);
+    Sambungan.pulih.removeListener(BekalData.mulai);
+    BekalData._jam?.cancel();
     Sambungan.tutup();
     await Hp.siap();
     await Hp.tulis(_profil, null);
@@ -151,10 +158,10 @@ abstract final class Luring {
     return {if (b?.isi[id] case final d?) id: d};
   }
 
-  /// Koleksi yang tidak boleh ada di HP (sakit, BAP): tanpa internet bagian itu kosong, sisa layarnya tetap tampil.
+  /// Koleksi yang mungkin belum ada di HP (sakit, BAP): tanpa internet bagian itu kosong, sisa layarnya tetap tampil.
   static Future<Map<String, Dok>> atauKosong(String kol, Future<Map<String, Dok>> Function() f) async {
-    if (Simpanan.boleh(kol)) return f();
-    if (Sambungan.putus.value && Simpanan.terbuka) return {};
+    if (Simpanan.kolom.containsKey(kol)) return f();
+    if (Sambungan.putus.value && Simpanan.terbuka && !Simpanan.ada(kol)) return {};
     try {
       return await f();
     } catch (e) {

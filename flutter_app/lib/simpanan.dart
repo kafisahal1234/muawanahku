@@ -1,9 +1,12 @@
-// Salinan data pondok di HP ini supaya bisa dibuka tanpa internet. Yang boleh disimpan HANYA yang tertulis di [kolom];
-// koleksi lain (BAP, kesehatan, akun, riwayat perubahan, dan yang baru dibuat nanti) otomatis tidak tersimpan.
+// Salinan data pondok di HP ini supaya bisa dibuka tanpa internet. Yang boleh disimpan HANYA yang tertulis di [kolom], dan yang
+// isinya sensitif (BAP, kesehatan, alasan izin) di [terkunci]: dienkripsi, kuncinya di gudang kunci HP (Keystore atau Keychain).
+// Koleksi lain (akun, infaq, riwayat perubahan, dan yang baru dibuat nanti) otomatis tidak tersimpan.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
+import 'package:crypto/crypto.dart' show sha256;
+import 'package:cryptography/cryptography.dart' show SecretBox, SecretKey;
+import 'package:cryptography/dart.dart' show DartChacha20;
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -36,15 +39,45 @@ abstract final class Simpanan {
     'mutabaah': null,
     'khidmah': null,
     'pengumuman': null,
+    // Kabar dan isi menu lain yang memang dibaca semua orang di pondok
+    'santriRingkas': null,
+    'album': null,
+    'alumniKabar': null,
+    'kabarReaksi': null,
+    'kabarKomen': null,
+    'komenSuka': null,
+    'kabarAksi': null,
+    'story': null,
+    'storyLihat': null,
+    'sorotan': null,
+    'dokumen': null,
+    'survei': null,
+    'artikel': null,
+    'koreksiKitab': null,
   };
 
+  /// Isi sensitif: hanya tersimpan bila bisa dienkripsi, dan hanya sampai ke sini bila aturan database mengizinkan akunnya membaca.
+  static const terkunci = {
+    'bap', 'kesehatan', 'cekSehat', 'sakit', 'rekapPimpinan', 'tindakLanjut', 'raporCatatan', 'izinAju', 'prestasi',
+    'simakRumah', 'saran', 'surveiJawab', 'kinerjaApresiasi', 'rapat',
+  };
+
+  /// Disimpan lengkap bila bisa dienkripsi; bila tidak, hanya kolom di [kolom].
+  static const _penuh = {'izin', 'izinGuru'};
+
+  /// Mengambil kunci enkripsi dari gudang kunci HP; [baru] = kunci lama dibuang dan diganti. Dipasang data.dart.
+  static Future<List<int>?> Function({bool baru})? gudangKunci;
+  static List<int>? _kunci;
+
   /// Kumpulan yang lebih besar dari ini tidak disimpan supaya HP dengan RAM kecil tidak tersendat.
-  static const maks = 4000;
+  static const maks = 12000;
 
   /// Salinan yang tidak pernah dicocokkan dengan server selama ini tidak dipakai lagi.
   static const umurMaks = Duration(days: 14);
 
-  static bool boleh(String kunci) => kolom.containsKey(kunci.split('@').first);
+  static String _kol(String kunci) => kunci.split('@').first;
+  static bool boleh(String kunci) => kolom.containsKey(_kol(kunci)) || (_kunci != null && terkunci.contains(_kol(kunci)));
+  static bool _dikunci(String kunci) => _kunci != null && (terkunci.contains(_kol(kunci)) || _penuh.contains(_kol(kunci)));
 
   @visibleForTesting
   static Directory? folderUji;
@@ -80,11 +113,45 @@ abstract final class Simpanan {
     for (final x in d.listSync().whereType<File>()) {
       if (x.lastModifiedSync().isBefore(batas)) x.deleteSync();
     }
+    final ke = _ke;
+    List<int>? k;
+    try {
+      k = await gudangKunci?.call().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('gudang kunci: $e'); // tanpa kunci, yang sensitif tidak disimpan
+    }
+    if (ke != _ke) return;
+    _kunci = k;
     _d = d;
   }
 
-  static File _file(Directory d, String kunci) => File('${d.path}/${sha256.convert(utf8.encode(kunci))}.json');
-  static bool ada(String kunci) => _d != null && boleh(kunci) && _file(_d!, kunci).existsSync();
+  static File _file(Directory d, String kunci, [bool dikunci = false]) => File('${d.path}/${sha256.convert(utf8.encode(kunci))}.${dikunci ? 'kunci' : 'json'}');
+
+  /// Berkas simpanan [kunci]. Permintaan seluruh koleksi juga dijawab salinan milik Toko ('x@toko').
+  static File? _punya(String kunci) {
+    final d = _d;
+    if (d == null || !boleh(kunci)) return null;
+    for (final k in [kunci, if (!kunci.contains('@')) '$kunci@toko']) {
+      for (final x in [if (_kunci != null) true, false]) {
+        final f = _file(d, k, x);
+        if (f.existsSync()) return f;
+      }
+    }
+    return null;
+  }
+
+  static bool ada(String kunci) => _punya(kunci) != null;
+
+  /// Semua kolomnya ada di salinan ini, jadi boleh menjadi dasar mengubah isinya.
+  static bool lengkap(String kunci) => _dikunci(kunci) ? _punya(kunci)?.path.endsWith('.kunci') ?? false : terkunci.contains(_kol(kunci)) || kolom[_kol(kunci)] == null;
+
+  /// Umur dan besar salinan [kunci] yang ditulis atas namanya sendiri; null = belum ada.
+  static ({Duration umur, int byte})? berkas(String kunci) {
+    final d = _d;
+    if (d == null) return null;
+    final f = _file(d, kunci, _dikunci(kunci));
+    return f.existsSync() ? (umur: DateTime.now().difference(f.lastModifiedSync()), byte: f.lengthSync()) : null;
+  }
 
   static Map<String, _Dok> saring(String kunci, Map<String, _Dok> isi) {
     final k = kolom[kunci.split('@').first];
@@ -107,11 +174,25 @@ abstract final class Simpanan {
     }
   }
 
+  /// Waktu server menjadi angka, supaya isinya bisa dikirim ke proses lain.
+  static Object? _biasa(Object? v) => switch (v) {
+        null || num() || String() || bool() => v,
+        Map() => {for (final e in v.entries) '${e.key}': _biasa(e.value)},
+        List() => [for (final x in v) _biasa(x)],
+        _ => _lain(v),
+      };
+
   static String _tulis((int, Map<String, _Dok>) x) => jsonEncode({'w': x.$1, 'isi': x.$2}, toEncodable: _lain);
   static (int, Map<String, _Dok>) _baca(String t) {
     final m = jsonDecode(t) as Map;
     return (m['w'] as int, {for (final e in (m['isi'] as Map).entries) '${e.key}': (e.value as Map).cast<String, dynamic>()});
   }
+
+  static final _sandi = DartChacha20.poly1305Aead();
+  static Future<Uint8List> _tulisKunci((int, Map<String, _Dok>, List<int>) x) async =>
+      (await _sandi.encrypt(utf8.encode(_tulis((x.$1, x.$2))), secretKey: SecretKey(x.$3))).concatenation();
+  static Future<(int, Map<String, _Dok>)> _bacaKunci((Uint8List, List<int>) x) async =>
+      _baca(utf8.decode(await _sandi.decrypt(SecretBox.fromConcatenation(x.$1, nonceLength: 12, macLength: 16), secretKey: SecretKey(x.$2))));
 
   /// Menyimpan jawaban server. Ditulis utuh ke berkas sementara dulu, jadi tidak pernah setengah jadi.
   static Future<void> simpan(String kunci, Map<String, _Dok> isi) {
@@ -121,9 +202,18 @@ abstract final class Simpanan {
     return _urut = _urut.then((_) async {
       try {
         if (ke != _ke) return;
-        final f = _file(d, kunci);
+        final kunciHp = _kunci, dikunci = _dikunci(kunci), f = _file(d, kunci, dikunci), lain = _file(d, kunci, !dikunci);
+        if (lain.existsSync()) lain.deleteSync();
         if (isi.length > maks) {
           if (f.existsSync()) f.deleteSync();
+          return;
+        }
+        if (dikunci) {
+          final polos = {for (final e in isi.entries) e.key: {for (final x in e.value.entries) x.key: _biasa(x.value)}};
+          final b = await compute(_tulisKunci, (waktu, polos, kunciHp!));
+          if (ke != _ke) return;
+          final s = File('${f.path}.sedang')..writeAsBytesSync(b);
+          s.renameSync(f.path);
           return;
         }
         final bersih = saring(kunci, isi), t = isi.length > 200 ? await compute(_tulis, (waktu, bersih)) : _tulis((waktu, bersih));
@@ -138,11 +228,17 @@ abstract final class Simpanan {
 
   /// null = belum pernah disimpan, sudah terlalu lama, atau berkasnya rusak.
   static Future<({Map<String, _Dok> isi, DateTime waktu})?> baca(String kunci) async {
-    if (!ada(kunci)) return null;
-    final f = _file(_d!, kunci);
+    final f = _punya(kunci), kunciHp = _kunci;
+    if (f == null) return null;
     try {
-      final t = await f.readAsString();
-      final (w, isi) = t.length > 100000 ? await compute(_baca, t) : _baca(t);
+      final int w;
+      final Map<String, _Dok> isi;
+      if (f.path.endsWith('.kunci')) {
+        (w, isi) = await compute(_bacaKunci, (await f.readAsBytes(), kunciHp!));
+      } else {
+        final t = await f.readAsString();
+        (w, isi) = t.length > 100000 ? await compute(_baca, t) : _baca(t);
+      }
       final waktu = DateTime.fromMillisecondsSinceEpoch(w);
       if (DateTime.now().difference(waktu) > umurMaks) return null;
       return (isi: isi, waktu: waktu);
@@ -155,8 +251,17 @@ abstract final class Simpanan {
   static Future<void> hapus(String kunci) => _urut = _urut.then((_) {
         final d = _d;
         if (d == null) return;
-        final f = _file(d, kunci);
-        if (f.existsSync()) f.deleteSync();
+        for (final x in [true, false]) {
+          final f = _file(d, kunci, x);
+          if (f.existsSync()) f.deleteSync();
+        }
+      });
+
+  /// Peran akun berubah di server: isi sensitif dibuang, lalu disalin lagi hanya yang masih boleh dibaca.
+  static Future<void> buangTerkunci() => _urut = _urut.then((_) {
+        for (final f in _d?.listSync().whereType<File>() ?? const <File>[]) {
+          if (f.path.endsWith('.kunci')) f.deleteSync();
+        }
       });
 
   static void tandaiBasi(String kunci, DateTime waktu) {
@@ -181,6 +286,7 @@ abstract final class Simpanan {
   static Future<void> tutup() async {
     _ke++;
     _d = null;
+    _kunci = null;
     await _urut;
     _basi.clear();
     berubah.value++;
@@ -191,5 +297,10 @@ abstract final class Simpanan {
     await tutup();
     final a = await _akar();
     if (a.existsSync()) await a.delete(recursive: true);
+    try {
+      await gudangKunci?.call(baru: true).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('gudang kunci: $e');
+    }
   }
 }

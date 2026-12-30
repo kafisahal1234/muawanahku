@@ -1,4 +1,4 @@
-// Menyiapkan isi berat aplikasi HP dari sumber web: tiap kitab satu berkas, diunduh HP hanya saat kitabnya dibuka.
+// Menyiapkan isi berat aplikasi HP dari sumber web: tiap kitab satu berkas, diunduh HP sendiri di belakang layar (uji/bekal.mjs), atau langsung saat kitabnya dibuka.
 // Teks tidak diubah; susunan halamannya memakai fungsi web yang sama (src/maktabah_isi.js).
 // Pakai: node uji/isi.mjs <folder hasil> — dijalankan dari flutter_app/ oleh uji/siapkan.sh dan GitHub Actions.
 import fs from "node:fs";
@@ -14,6 +14,7 @@ import { isiMain } from "./isi_main.mjs";
 import { isiFilm } from "./isi_film.mjs";
 import { cetak } from "./cetak.mjs";
 import { isiKamus } from "./isi_kamus.mjs";
+import { bekal } from "./bekal.mjs";
 
 const akar = path.resolve(import.meta.dirname, "../.."), src = path.join(akar, "src"), keluar = path.resolve(process.argv[2] || path.join(akar, "isi-hp"));
 fs.mkdirSync(keluar, { recursive: true });
@@ -100,5 +101,7 @@ const RIWAYAT = riwayatTeks();
 tulis("yang-baru", RIWAYAT.map(({ v, tgl, staf, wali }) => ({ v, tgl, staf: staf || [], wali: wali || [] })));
 console.log(`tajwid ${tj.bab} bab ${Math.round(tj.byte / 1024)} KB`);
 console.log(ringkas.map(m => `${m.k} ${m.n} hal ${Math.round((m.byte || 0) / 1024)} KB`).join("\n"));
+const bk = bekal({ akar, keluar }); // terakhir: mendata semua berkas di atas
+console.log(`bekal luring ${bk.n} berkas ${(bk.byte / 1e6).toFixed(1)} MB`);
 // src/yangbaru.js memuat komponen layar; di luar browser hanya daftar RIWAYAT yang diambil
 function riwayatTeks() { const t = fs.readFileSync(path.join(src, "yangbaru.js"), "utf8"), i = t.indexOf("export const RIWAYAT = [") + 23; return (0, eval)(t.slice(i, t.indexOf("\n];", i) + 2)); }
