@@ -9,6 +9,7 @@ import 'gaya.dart';
 import 'layar_cetak.dart';
 import 'layar_tahsin.dart' show JalurIqra;
 import 'material.dart';
+import 'mutabaah.dart' show butirRapor;
 import 'rencana.dart' show fmtBaris;
 import 'riwayat.dart' show kolInduk;
 import 'tahfidz.dart' show posLabel;
@@ -174,7 +175,7 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
         Text(mid ? 'Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM ${L.kkmNilai}.' : 'PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM ${L.kkmNilai}.', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
       ]),
       Kartu(judul: "C. Mutaba'ah ibadah dan adab", anak: [
-        BarisNilai('Ibadah (${butirIbadah.length} butir)', mut(mp.ibadah)),
+        BarisNilai('Ibadah (${butirRapor(L.mutPerButir(s, rg).ibadah).length} butir)', mut(mp.ibadah)),
         BarisNilai('Adab (${butirAdab.length} butir)', mut(mp.adab)),
         if (!mid)
           () {
@@ -182,7 +183,7 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
             return Material(
               color: Colors.transparent,
               child: ExpansionTile(tilePadding: EdgeInsets.zero, shape: const Border(), title: const Text('Nilai tiap butir', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), children: [
-                for (final (i, x) in butirIbadah.indexed) BarisNilai(x, mut(b.ibadah[i]), nada: b.ibadah[i] == null ? null : L.predikatMut(b.ibadah[i]).nada),
+                for (final (x, v) in butirRapor(b.ibadah)) BarisNilai(x, mut(v), nada: v == null ? null : L.predikatMut(v).nada),
                 const Divider(),
                 for (final (i, x) in butirAdab.indexed) BarisNilai(x, mut(b.adab[i]), nada: b.adab[i] == null ? null : L.predikatMut(b.adab[i]).nada),
               ]),

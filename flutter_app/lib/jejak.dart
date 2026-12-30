@@ -5,7 +5,7 @@ import 'absen.dart';
 
 const koleksiRahasia = {'kesehatan', 'bap', 'cekSehat'};
 final _buang = RegExp(
-    r'^(ts|id|ubah|diubah|diubahMusyrif|hash|sandiHash|kode|img|w|h|cara|hitam|foto|fotoBadan|fotoMasker|fotoBaru|posterGagal|file|poster|lampiran|sampul|token|vapid|v2|oleh|menungguReset|menyusul|projek|tambahan)$');
+    r'^(ts|id|ubah|diubah|diubahMusyrif|hash|sandiHash|kode|img|w|h|cara|hitam|foto|fotoBadan|fotoMasker|fotoBaru|posterGagal|file|poster|lampiran|sampul|token|vapid|v2|oleh|menungguReset|menyusul|butir|projek|tambahan)$');
 
 bool _kosong(Object? v) => v == null || v == '' || (v is List && v.isEmpty) || (v is Map && v.isEmpty);
 String _teks(Object? v) {

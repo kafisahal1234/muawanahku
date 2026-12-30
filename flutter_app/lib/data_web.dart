@@ -1370,10 +1370,10 @@ const jadwalBawaan = <Map<String, Object>>[
   {"id": "jum-j1-9B", "hari": "Jumat", "jam": "j1", "kelas": "9B", "mapel": "bing", "guru": "ridho"},
 ];
 
-const butirIbadah = <String>["Sholat Tahajjud", "Sholat 2 rakaat sebelum Shubuh", "Sholat Shubuh takbiratul ihram bersama imam", "Halaqah ba'da Shubuh", "Morning Spirit / Apel Pagi", "Sholat Dhuha", "Halaqah Dhuha", "Sholat Qabliyah Dhuhur", "Sholat Dhuhur takbiratul ihram bersama imam", "Sholat Ba'diyah Dhuhur", "Sholat Ashar takbiratul ihram bersama imam", "Sholat Maghrib takbiratul ihram bersama imam", "Sholat Ba'diyah Maghrib", "Sholat Isya takbiratul ihram bersama imam", "Sholat Ba'diyah Isya", "Tilawah Al-Qur'an 5 lembar", "Dzikir pagi", "Dzikir petang", "Berdoa untuk diri, orang tua, dan guru", "Puasa sunnah Senin atau Kamis"];
+const butirIbadah = <String>["Sholat Tahajjud", "Sholat 2 rakaat sebelum Shubuh", "Sholat Shubuh takbiratul ihram bersama imam", "Halaqah ba'da Shubuh", "Morning Spirit / Apel Pagi", "Sholat Dhuha", "Halaqah Dhuha", "Sholat Qabliyah Dhuhur", "Sholat Dhuhur takbiratul ihram bersama imam", "Sholat Ba'diyah Dhuhur", "Sholat Ashar takbiratul ihram bersama imam", "Sholat Maghrib takbiratul ihram bersama imam", "Sholat Ba'diyah Maghrib", "Sholat Isya takbiratul ihram bersama imam", "Sholat Ba'diyah Isya", "Tilawah Al-Qur'an 5 lembar", "Dzikir pagi", "Dzikir petang", "Berdoa untuk diri, orang tua, dan guru", "Puasa sunnah Senin atau Kamis", "Halaqah Malam"];
 const butirAdab = <String>["Makan tidak dengan berdiri", "Makan tidak dengan tangan kiri", "Makan dimulai dengan \"Bismillah\"", "Wudhu sebelum tidur", "Berdoa sebelum tidur", "Masuk kamar mandi dengan kaki kiri", "Keluar kamar mandi dengan kaki kanan", "Membaca doa masuk kamar mandi", "Berbicara tanpa mencaci maki atau kata kotor", "Menjaga amanah barang pribadi", "Tidak ghosob (memakai barang orang lain tanpa izin)", "Tidak menyakiti orang lain dengan lisan atau perbuatan", "Merapikan tempat tidur dan menjaga kebersihan asrama", "Tidak membuang sampah sembarangan", "Melaksanakan tugas piket dengan sebaik-baiknya"];
 /// butir ibadah yang terisi dari absen halaqah: indeks → sesi
-const ibadahDariHalaqah = <int, String>{3: "Shubuh", 6: "Dhuha"};
+const ibadahDariHalaqah = <int, String>{3: "Shubuh", 6: "Dhuha", 20: "Malam"};
 
 /// Ceklis Musyrif: (judul kelompok, [(id, teks, keterangan)])
 const kelompokCeklis = <(String, List<(String, String, String)>)>[

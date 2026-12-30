@@ -85,6 +85,7 @@ class DataAsrama {
       'tanggal': tgl,
       'ibadah': ibadah,
       'adab': adab,
+      'butir': butirIbadah.length,
       'guru': lama?['guru'] ?? saya,
       'ts': lama?['ts'] ?? kini,
       if (lama != null) 'diubah': {'oleh': saya, 'ts': kini},

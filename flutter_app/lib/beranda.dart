@@ -95,11 +95,13 @@ Map<String, (String?, bool)> butirCeklis(String tgl, List<String> sesi, bool mut
     if (sesi.contains('Dhuha') || sesi.contains('Malam')) add('literasi');
     if (sesi.contains('Malam')) add('malam');
   }
+  // sejak 31 Des 2026 hanya Takbiratul ihram, dengan Shubuh; hari sebelumnya tetap memakai daftar lama supaya nilainya tidak berubah
+  final baru = tgl.compareTo('2026-12-31') >= 0;
   for (final w in const ['Shubuh', 'Dhuhur', 'Ashar', 'Maghrib', 'Isya']) {
-    add('santri:$w');
+    if (!baru) add('santri:$w');
   }
-  for (final w in const ['Dhuhur', 'Ashar', 'Maghrib', 'Isya']) {
-    add('takbir:$w');
+  for (final w in const ['Shubuh', 'Dhuhur', 'Ashar', 'Maghrib', 'Isya']) {
+    if (baru || w != 'Shubuh') add('takbir:$w');
   }
   add('bersih2');
   add('kamar');

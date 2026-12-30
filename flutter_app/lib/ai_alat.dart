@@ -382,7 +382,7 @@ final _alat = <String, Dok Function(Dok)>{
           if (L.all('mutabaah').where((d) => d['santri'] == s['id'] && d['tanggal'] == t).firstOrNull case final d?)
             {
               'tanggal': t, 'menyusul': d['menyusul'] == true, //
-              'ibadah_terlewat': [for (final (n, i) in L.ibadah(t, pondok)) if (!((d['ibadah'] as List?)?.contains(i) ?? false)) n],
+              'ibadah_terlewat': [for (final (n, i) in L.ibadah(t, pondok, d)) if (!((d['ibadah'] as List?)?.contains(i) ?? false)) n],
               'adab_terlewat': [for (final (i, n) in butirAdab.indexed) if (!((d['adab'] as List?)?.contains(i) ?? false)) n],
             }
           else

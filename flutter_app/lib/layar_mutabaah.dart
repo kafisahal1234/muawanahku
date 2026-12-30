@@ -345,7 +345,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
 
   List<Widget> _sudah(Asrama x, Dok ex) {
     final s = _santri;
-    final berlaku = ibadahHari(tgl, pondokSantri({'kelas': s.kelas}), x.kalender);
+    final berlaku = ibadahHari(tgl, pondokSantri({'kelas': s.kelas}), x.kalender, catatan: ex);
     final ada = {for (final i in (ex['ibadah'] as List?) ?? const []) (i as num).toInt()};
     final adab = {for (final i in (ex['adab'] as List?) ?? const []) (i as num).toInt()};
     final kurang = [

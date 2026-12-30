@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/mutabaah.dart';
 import 'package:muawanahqu/absen.dart';
 import 'package:muawanahqu/beranda.dart';
 import 'package:muawanahqu/data_web.dart';
@@ -140,8 +142,28 @@ void main() {
     expect(semua, containsAll(['Terjemah & Tafsir', 'Jadwal Sholat'])); // baru usulan, tidak dilepas
   });
 
+  test("Mutaba'ah: Halaqah Malam sejak 31 Des 2026, catatan lama tidak turun nilainya", () {
+    final kal = {'setelan': <String, dynamic>{}};
+    List<int> ix(String t, [Dok? d]) => [for (final (_, i) in ibadahHari(t, '21', kal, catatan: d)) i];
+    expect(ibMalam, 20);
+    expect(butirIbadah.length, 21);
+    final baru = ibadahHari('2027-01-11', '21', kal);
+    expect(baru[baru.indexWhere((x) => x.$2 == 20) - 1].$1, "Sholat Ba'diyah Isya");
+    expect(ix('2026-12-30'), isNot(contains(20)));
+    expect(ix('2027-01-11', {'ibadah': [0, 1]}), isNot(contains(20)));
+    expect(ix('2027-01-11', {'ibadah': [0, 1], 'butir': 21}), contains(20));
+    expect(ix('2027-01-11', {'ibadah': [0, 20]}), contains(20));
+    expect(butirRapor(List<int?>.filled(21, 90)..[20] = null).length, 20);
+    expect(butirRapor(List<int?>.filled(21, 90)).length, 21);
+    expect(mutOtomatis('s1', 'h1', '2027-01-11', {'h1_2027-01-11_Malam': {'status': {'s1': 'H'}}})[20], isTrue);
+  });
+
   test('Beranda: butir ceklis Senin, laporan baru, tugas guru tanpa data', () {
-    expect(butirCeklis('2027-01-11', ['Shubuh', 'Dhuha', 'Malam'], true).length, 30);
+    expect(butirCeklis('2027-01-11', ['Shubuh', 'Dhuha', 'Malam'], true).length, 26);
+    // sejak 31 Des 2026: Takbiratul ihram lima waktu, tanpa baris santri; hari sebelumnya tetap
+    List<String> shalat(String t) => [for (final k in butirCeklis(t, ['Shubuh'], true).keys) if (k.startsWith('santri:') || k.startsWith('takbir:')) k];
+    expect(shalat('2026-12-31'), ['takbir:Shubuh', 'takbir:Dhuhur', 'takbir:Ashar', 'takbir:Maghrib', 'takbir:Isya']);
+    expect(shalat('2026-12-30').length, 9);
     final l = laporanBaru(DateTime.utc(2027, 1, 11, 5, 30), {});
     expect(l.length, 4);
     expect((l.first.judul, l.first.label), ('Laporan Pekanan', 'Pekan 4 Jan – 10 Jan'));
