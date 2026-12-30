@@ -43,12 +43,44 @@ class Toko extends ChangeNotifier {
     if (!Simpanan.boleh(nama)) return;
     k.tulis?.cancel();
     k.tulis = Timer(const Duration(seconds: 3), () {
-      final p = Data.aktif;
-      if (p == null) return;
-      // nilai: di HP guru hanya kelas dan mapel yang ia ampu
-      final semua = nama != 'nilaiMapel' || p.peran.any(_pimpinan.contains);
-      Simpanan.simpan('$nama@toko', semua ? k.dasar : {for (final e in k.dasar.entries) if (p.ajar.contains(('${e.value['mapel']}', '${e.value['kelas']}'))) e.key: e.value});
+      if (Data.aktif != null) Simpanan.simpan('$nama@toko', _untukHp(nama, k.dasar));
     });
+  }
+
+  /// Nilai: di HP guru hanya kelas dan mapel yang ia ampu.
+  static Map<String, Dok> _untukHp(String nama, Map<String, Dok> isi) {
+    final p = Data.aktif!;
+    if (nama != 'nilaiMapel' || p.wali || p.peran.any(_pimpinan.contains)) return isi;
+    return {for (final e in isi.entries) if (p.ajar.contains(('${e.value['mapel']}', '${e.value['kelas']}'))) e.key: e.value};
+  }
+
+  static int _besar(Object? v) => switch (v) { String() => v.length, Map() => v.values.fold(16, (n, x) => n + _besar(x)), List() => v.fold(8, (n, x) => n + _besar(x)), _ => 8 };
+
+  /// Menyalin satu koleksi ke HP tanpa membuka layarnya dan tanpa terus mengikuti perubahannya. false = tidak perlu.
+  Future<bool> _bekali(String nama) async {
+    final kunci = '$nama@toko';
+    if (_uji || _kol.containsKey(nama) || !Simpanan.boleh(nama) || nama == 'santriEdit' && Data.aktif!.wali) return false;
+    if (DateTime.now().millisecondsSinceEpoch - ((Hp.peta('mq:bekal-besar')[nama] as num?) ?? 0) < 7 * 86400000) return false;
+    final ada = Simpanan.berkas(kunci);
+    // yang besar disalin lebih jarang supaya jatah baca database tidak habis
+    if (ada != null && ada.umur < Duration(hours: ada.byte > 2000000 ? 160 : ada.byte > 500000 ? 70 : 20)) return false;
+    final kueri = _kueri(nama), sesi = Simpanan.sesi;
+    if (kueri == null) return false;
+    if (kueri.length == 1 && ((await Data._tunggu(kueri.single.count().get())).count ?? 0) > Simpanan.maks) return false;
+    final isi = <String, Dok>{};
+    for (final q in kueri) {
+      for (final d in (await Data._koleksi(q)).entries) {
+        isi[d.key] = {...(_polos(d.value) as Map).cast<String, dynamic>(), 'id': d.key};
+      }
+    }
+    if (sesi != Simpanan.sesi) return false;
+    // koleksi berisi banyak foto tidak disalin supaya HP dengan RAM kecil tidak tersendat; dicoba lagi pekan depan
+    if (isi.values.fold(0, (n, d) => n + _besar(d)) > 15000000) {
+      await Hp.tulis('mq:bekal-besar', {...Hp.peta('mq:bekal-besar'), nama: DateTime.now().millisecondsSinceEpoch});
+      return false;
+    }
+    await Simpanan.simpan(kunci, _untukHp(nama, isi));
+    return true;
   }
 
   /// Hasil simpan langsung terlihat, tanpa menunggu kabar perubahan dari server.
@@ -86,7 +118,7 @@ class Toko extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Koleksi yang dibutuhkan layar tetapi tidak tersedia tanpa internet (BAP, kesehatan).
+  /// Koleksi yang dibutuhkan layar tetapi belum ada salinannya di HP saat tanpa internet.
   bool tiada(String nama) => !_uji && _kol[nama] == null;
 
   Map<String, Dok> operator [](String nama) => _kol[nama]?.isi ?? const {};
@@ -109,9 +141,9 @@ class Toko extends ChangeNotifier {
     if (bolehTiada.isNotEmpty && !_uji) {
       final pokok = [for (final n in nama) if (!bolehTiada.contains(n)) n];
       await siapkan(pokok);
-      if (Sambungan.putus.value) return;
+      final sisa = [for (final n in bolehTiada) if (nama.contains(n) && (!Sambungan.putus.value || Simpanan.ada('$n@toko'))) n];
       try {
-        await siapkan(bolehTiada.where(nama.contains));
+        await siapkan(sisa);
       } catch (e) {
         if (!Luring.gangguan(e) || !pokok.any(basi)) rethrow;
       }
@@ -133,6 +165,32 @@ class Toko extends ChangeNotifier {
       debugPrint('tarik: $e');
       return e is FirebaseException && e.code == 'permission-denied'; // server menjawab
     }
+  }
+
+  /// Permintaan ke database untuk [nama] sesuai hak akun ini; null = catatan kerja staf, kosong untuk wali.
+  List<Query<Map<String, dynamic>>>? _kueri(String nama) {
+    final ref = Data._db.collection('mk_$nama');
+    final kueri = <Query<Map<String, dynamic>>>[];
+    if (Data.aktif?.wali ?? false) {
+      // wali hanya membaca catatan milik ananda; catatan kerja staf dianggap kosong (aturan database juga menolaknya)
+      final sid = Data.aktif!.id.substring(2);
+      if (_tanpaWali.contains(nama)) return null;
+      kueri.add(_milikAnanda.contains(nama)
+          ? ref.where('santri', isEqualTo: sid)
+          : const {'absenHalaqah', 'absenKelas', 'motd'}.contains(nama)
+              ? ref.where('status.$sid', isNull: false)
+              : const {'story', 'dokumen'}.contains(nama)
+                  ? ref.where('untuk', isEqualTo: 'semua')
+                  : ref);
+    } else if (_perSantri.contains(nama) && !(Data.aktif?.peran.any(_pimpinan.contains) ?? true)) {
+      final ids = [for (final s in L.lingkupSantri()) s.id];
+      for (var i = 0; i < ids.length; i += 30) {
+        kueri.add(ref.where('santri', whereIn: ids.sublist(i, min(i + 30, ids.length))));
+      }
+    } else {
+      kueri.add(ref);
+    }
+    return kueri;
   }
 
   Future<void> _satu(String nama) async {
@@ -161,30 +219,11 @@ class Toko extends ChangeNotifier {
         notifyListeners();
       });
     }
-    final ref = Data._db.collection('mk_$nama');
-    final kueri = <Query<Map<String, dynamic>>>[];
-    if (Data.aktif?.wali ?? false) {
-      // wali hanya membaca catatan milik ananda; catatan kerja staf dianggap kosong (aturan database juga menolaknya)
-      final sid = Data.aktif!.id.substring(2);
-      if (_tanpaWali.contains(nama)) {
-        k.langsung = true;
-        return k.siap.complete();
-      }
-      if (nama == 'santriEdit') return _dokumen(k, nama, sid);
-      kueri.add(_milikAnanda.contains(nama)
-          ? ref.where('santri', isEqualTo: sid)
-          : const {'absenHalaqah', 'absenKelas', 'motd'}.contains(nama)
-              ? ref.where('status.$sid', isNull: false)
-              : const {'story', 'dokumen'}.contains(nama)
-                  ? ref.where('untuk', isEqualTo: 'semua')
-                  : ref);
-    } else if (_perSantri.contains(nama) && !(Data.aktif?.peran.any(_pimpinan.contains) ?? true)) {
-      final ids = [for (final s in L.lingkupSantri()) s.id];
-      for (var i = 0; i < ids.length; i += 30) {
-        kueri.add(ref.where('santri', whereIn: ids.sublist(i, min(i + 30, ids.length))));
-      }
-    } else {
-      kueri.add(ref);
+    if (nama == 'santriEdit' && (Data.aktif?.wali ?? false)) return _dokumen(k, nama, Data.aktif!.id.substring(2));
+    final kueri = _kueri(nama);
+    if (kueri == null) {
+      k.langsung = true;
+      return k.siap.complete();
     }
     k.kurang = kueri.length;
     if (kueri.isEmpty) {
@@ -234,11 +273,11 @@ class Toko extends ChangeNotifier {
         debugPrint('toko $nama: $e');
         // koleksi yang tidak boleh dibaca peran ini dianggap kosong, sama seperti di web
         if (e is FirebaseException && e.code == 'permission-denied') {
-          // haknya dicabut: salinan di HP ikut dibuang
+          // haknya dicabut: salinan di HP diganti kosong, jadi layar yang memintanya tetap terbuka tanpa internet
           _pasang(nama, k, const {});
           k.langsung = true;
           Simpanan.tandaiSegar(kunci);
-          Simpanan.hapus(kunci);
+          Simpanan.simpan(kunci, const {});
           if (!k.siap.isCompleted) k.siap.complete();
           versi++;
           L.segarkan();
@@ -382,7 +421,7 @@ class Simpan {
     if (Antrean.luring.contains(col) && Antrean.terbuka && !Data.aktif!.wali && !dariBap) {
       // kolom yang tidak disimpan di HP (mis. alasan izin) tidak diketahui isinya, jadi tidak boleh diubah berdasarkan simpanan
       final kolom = Simpanan.kolom[col];
-      if (lama != null && Toko.i.basi(col) && kolom != null && isi.keys.any((k) => !kolom.contains(k) && k != 'diubah')) throw const BelumTersambung();
+      if (lama != null && Toko.i.basi(col) && kolom != null && !Simpanan.lengkap('$col@toko') && isi.keys.any((k) => !kolom.contains(k) && k != 'diubah')) throw const BelumTersambung();
       final jadi = gabung ? gabungDalam(lama, isi) : isi;
       return Luring.isian(col, id, dasar: lama, data: jadi, judul: ket ?? _judul(col, jadi),
           log: ket != null && (lama != null || catatBaru) ? _isiLog(lama == null ? 'tambah' : 'ubah', col, id, ket, lama, jadi) : null);

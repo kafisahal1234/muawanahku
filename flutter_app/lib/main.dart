@@ -1,6 +1,7 @@
 
 import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
+import 'bekal.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'google_masuk.dart';
@@ -88,6 +89,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
 
   /// Yang berjalan sendiri sesudah akun terbuka: alamat notifikasi HP dan tautan Google. Tidak pernah menahan layar.
   void _sesudahMasuk() {
+    BekalData.mulai();
     _bukaNotif();
     Push.mulai();
     Google.sesudahMasuk().then((k) {
@@ -98,7 +100,10 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) Bekal.istirahat();
+    if (state == AppLifecycleState.resumed) Bekal.mulai();
     if (state != AppLifecycleState.resumed || pengguna == null) return;
+    BekalData.mulai();
     if (Sambungan.putus.value) {
       Sambungan.coba();
     } else if (Antrean.menunggu > 0) {
@@ -145,6 +150,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       }
     }
     if (mounted) setState(() => memuat = false);
+    Bekal.mulai();
     if (pengguna != null) _sesudahMasuk();
   }
 
