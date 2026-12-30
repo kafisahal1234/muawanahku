@@ -76,6 +76,8 @@ import * as AI from "./s_ai.js";
 import * as AS from "./s_asisten.js";
 import * as PG from "./s_pengetahuan.js";
 import { NotifRinci } from "./notif_rinci.js";
+import { RincianHost } from "./rincian_nilai.js";
+import { CaraNilai } from "./cara_nilai.js";
 import * as HB from "./s_hafalanbulan.js";
 import * as TT from "./s_ttd.js";
 import * as TS from "./s_tahsin.js";
@@ -130,7 +132,7 @@ import { InfaqKabar, InfaqPakai } from "./infaq_kabar.js";
 import { InfaqAdmin } from "./infaq_admin.js";
 import { SidikJari, KunciAplikasi, selaraskanSidik, ingatAkun } from "./sidik.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
-import { AkunGoogle, selaraskanGoogle, sambungTertunda } from "./google_akun.js";
+import { AkunGoogle, selaraskanGoogle } from "./google_akun.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { AdminGabung } from "./s_gabung_admin.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
@@ -153,7 +155,7 @@ const SCREENS = {
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, rapatEvaluasi: RPT.RapatEvaluasi, cekSehat: CK.CekSehat, cekSehatIsi: CK.CekSehatIsi, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
   profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuisPeta: KuisPeta, kuisLangkah: KuisLangkah, kuisCerita: KuisCerita, kuisPilah: KuisPilah, kuisMateri: KuisMateri, kuisPraktik: KuisPraktik, kuisJalan: KuisJalan, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, giMain: GiMain, giFilm: GiFilm, giKarya: GiKarya, kuisRuang: KuisRuang, kuisRak: KL.KuisRak, kuisPermainan: KL.KuisPermainan, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
-  cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu,
+  cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu, caraNilai: CaraNilai,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
 };
@@ -342,7 +344,7 @@ function App() {
   const wali = u.kind === "wali", top = nav.top;
   if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
-  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); sambungTertunda(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
+  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];
@@ -351,7 +353,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? (perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null) : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${ToastHost} /><${KunciAplikasi} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? (perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null) : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${RincianHost} /><${ToastHost} /><${KunciAplikasi} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.

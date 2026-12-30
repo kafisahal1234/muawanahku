@@ -5,6 +5,9 @@ const PY = { PYTHONPATH: "test/pwseed" };
 const UJI = {
   hitungan: [
     { nama: "Pindah kelas", cmd: ["node", "test/pindah_santri.mjs"], harus: /BEDA 0\b/ },
+    { nama: "Halaqah Malam di Mutaba'ah", cmd: ["node", "test/halaqah_malam.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Surat izin, absen, dan bobot", cmd: ["node", "test/surat_izin.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Satu santri, angka yang sama di semua layar", cmd: ["node", "test/satu_angka.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Nilai per semester", cmd: ["node", "test/semester_nilai.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Titik awal hafalan", cmd: ["node", "test/titik_hafalan.mjs"], harus: /BEDA 0\b/ },
     { nama: "Coretan kitab dua HP", cmd: ["node", "test/coretan_gabung.mjs"], harus: /SALAH 0\b/ },
@@ -34,6 +37,7 @@ const UJI = {
     { nama: "Geser untuk membuang, panel bawah Al-Qur'an", cmd: ["python3", "test/efek_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },
     { nama: "Tarik untuk memperbarui: daftar ya, isian tidak", cmd: ["python3", "test/tarik_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },
     { nama: "Kamus Bahasa: cari, ruang, kata, latihan, kembali", cmd: ["python3", "test/kamus_layar.py"], env: PY, harus: /KAMUS SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Terlambat, surat izin, nilai diketuk, Cara nilai dihitung", cmd: ["python3", "test/absen_terlambat_layar.py"], env: PY, harus: /TELAT SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Judul kitab, folder Lainnya, kembali, suara kuis, unduh sendiri", cmd: ["python3", "test/baca_layar.py"], env: PY, harus: /BACA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Geser tab dan kembali dari tepi kiri", cmd: ["python3", "test/geser_layar.py"], env: PY, harus: /GESER SALAH 0\b/, ulang: 1, server: true },
@@ -48,8 +52,14 @@ const jalan = u => new Promise(res => {
 const daftar = UJI[process.argv[2]]; if (!daftar) { console.error("Pakai: node tools/uji/jalankan.mjs hitungan|layar"); process.exit(2); }
 const srv = daftar.some(u => u.server) ? spawn("python3", ["-m", "http.server", "8765", "-d", "dist"], { stdio: "ignore" }) : null;
 if (srv) await new Promise(r => setTimeout(r, 1200));
+// Paling banyak 8 peramban sekaligus: lebih dari itu mesin uji kewalahan dan uji yang benar ikut gagal karena menunggu.
+let jatah = 8; const antre = [];
+const masuk = () => jatah > 0 ? (jatah--, Promise.resolve()) : new Promise(r => antre.push(r));
+const keluar = () => { const r = antre.shift(); if (r) r(); else jatah++; };
 const hasil = await Promise.all(daftar.map(async u => {
+  await masuk();
   let h; for (let i = 0; i <= (u.ulang || 0); i++) { h = await jalan(u); if (h.ok) break; }
+  keluar();
   console.log(`${h.ok ? "LULUS" : "GAGAL"} · ${u.nama}${h.ok ? "" : ` (kode ${h.kode})\n${h.out.slice(-4000)}`}`); return h.ok;
 }));
 if (srv) srv.kill();

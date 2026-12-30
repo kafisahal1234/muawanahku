@@ -60,7 +60,7 @@ const identTabel = idr => `<table class="qid"><colgroup><col style="width:96px">
 const tPrestasi = (sid, rg) => { const l = prestasiRapor(sid, rg); return l.length ? `<div class="qlbl" style="margin-top:12px">Prestasi semester ini</div><table class="qket"><colgroup><col style="width:350px"><col style="width:140px"><col></colgroup><tr><th>Lomba / kegiatan</th><th>Capaian</th><th>Tingkat</th></tr>${l.map(r => `<tr><td>${esc(r.lomba)}</td><td class="qc">${esc(r.capaian)}</td><td class="qc">${esc(r.tingkat)}</td></tr>`).join("")}</table>` : ""; };
 export function raporHTML(sid, periode) {
   const s = L.santriById(sid), a = L.asramaById(s.asrama), mus = L.staffById(a.musyrif), h = L.hafalan(s);
-  const rgS = L.periodeRange("semester"), nt = L.nilaiUjian(sid)[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS);
+  const rgS = L.periodeRange("semester"), nt = L.nilaiUjian(sid)[periode] || {}, kh = L.kehadiranHalaqah(sid, rgS), mb = L.mutPerButir(sid, rgS), bIb = L.butirRapor(mb.ibadah);
   const cat = (get("raporCatatan", L.idCatatan(sid, periode)) || {}).teks || "";
   const head = `<img class="rp-head rp-bg" src="${RPBG()}" alt="">`, foot = "";
   // ---------- halaman 1: identitas & tahfidz ----------
@@ -112,7 +112,7 @@ export function raporHTML(sid, periode) {
     for (let r = 0; r < half; r++) b += `<tr class="${r % 2 ? "qz" : ""}">` + [r, r + half].map(i => items[i] ? `<td class="qc qs">${i + 1}</td><td class="qs">${esc(items[i])}</td><td class="qc qv">${pcts[i] == null ? "" : L.predikatMut(pcts[i]).h}</td>` : "<td></td><td></td><td></td>").join("") + "</tr>";
     return `<table><colgroup>${"<col style='width:28px'><col style='width:245px'><col style='width:46px'>".repeat(2)}</colgroup><tr>${"<th>No</th><th>Poin</th><th>Nilai</th>".repeat(2)}</tr>${b}</table>`; };
   const p3 = `<div class="rp-page rp-p3">${head}${namaHal}<div class="qsec" style="margin-top:0">C. MUTABA'AH IBADAH DAN ADAB</div>
-    <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(DATA.ibadah.map(x => x.replace(/ atau /, " & ")), mb.ibadah)}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
+    <div class="qlbl" style="margin-top:2px">Ibadah</div>${mt(bIb.map(([x]) => x.replace(/ atau /, " & ")), bIb.map(([, v]) => v))}<div class="qlbl" style="margin-top:14px">Adab</div>${mt(DATA.adab, mb.adab)}${foot}</div>`;
   // ---------- halaman 4: catatan & tanda tangan ----------
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   const ket = [["A", "Istimewa", "90 – 100", "90 – 100%"], ["B", "Baik", "80 – 89", "75 – 89%"], ["C", "Cukup", L.KKM + " – 79", "60 – 74%"], ["D", "Perlu bimbingan", "di bawah " + L.KKM, "di bawah 60%"]];
@@ -148,7 +148,7 @@ export function raporMidHTML(sid) {
     return `<tr class="${i % 2 ? "qz" : ""}"><td class="qc">${i + 1}</td><td>${id === "it" ? "Teknologi Informasi (IT)" : esc(L.mapelById(id).nama)}</td><td class="qc">${n.hadir == null ? "—" : n.hadir + "%"}</td><td class="qc qv">${v ?? "—"}</td><td class="qc">${v == null ? "—" : L.predikat(Number(v)).h + " · " + L.predikat(Number(v)).t}</td></tr>`; }).join("");
   const B = `<table><colgroup><col style="width:34px"><col><col style="width:100px"><col style="width:120px"><col style="width:150px"></colgroup><tr><th>No</th><th>Mata Pelajaran</th><th>Kehadiran</th><th>Nilai UTS</th><th>Predikat</th></tr>${mrows}</table>`;
   const mr = (nm, v) => { const p = L.predikatMut(v); return `<td class="qtot">${nm}</td><td class="qc qv">${v == null ? "—" : v + "%"}</td><td class="qc">${v == null ? "—" : p.h + " · " + p.t}</td>`; };
-  const C = `<table><colgroup><col style="width:130px"><col style="width:70px"><col style="width:105px"><col style="width:130px"><col style="width:70px"><col></colgroup><tr><th>Aspek</th><th>Capaian</th><th>Predikat</th><th>Aspek</th><th>Capaian</th><th>Predikat</th></tr><tr>${mr(`Ibadah (${DATA.ibadah.length} butir)`, mp.ibadah)}${mr(`Adab (${DATA.adab.length} butir)`, mp.adab)}</tr></table>`;
+  const C = `<table><colgroup><col style="width:130px"><col style="width:70px"><col style="width:105px"><col style="width:130px"><col style="width:70px"><col></colgroup><tr><th>Aspek</th><th>Capaian</th><th>Predikat</th><th>Aspek</th><th>Capaian</th><th>Predikat</th></tr><tr>${mr(`Ibadah (${L.butirRapor(L.mutPerButir(sid, rgM).ibadah).length - (L.hitunganBaru(rgM) ? 3 : 0)} butir)`, mp.ibadah)}${mr(`Adab (${DATA.adab.length} butir)`, mp.adab)}</tr></table>`;
   const tgl = L.sekarangWib(), tg = `${tgl.getDate()} ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][tgl.getMonth()]} ${tgl.getFullYear()}`;
   return `<div class="rp-page rp-mid">${head}<h1>LAPORAN TENGAH SEMESTER</h1><p class="qsub">PONDOK TAHFIDZ MODERN KAMPUNG QUR'AN AL MUAWANAH</p><div class="qgaris"></div>${ident}
     <div class="qsec">A. CAPAIAN TAHFIDZ AL-QUR'AN</div>${A}
