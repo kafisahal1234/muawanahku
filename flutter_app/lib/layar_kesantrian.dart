@@ -98,6 +98,22 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
 }
 
 // ---------------- surat izin ----------------
+/// Karena apa santri izin: menentukan isian absennya (sakit tidak mengurangi nilai).
+class PilihSebab extends StatelessWidget {
+  const PilihSebab({super.key, required this.nilai, required this.pilih, this.pendek = false});
+  final String nilai;
+  final bool pendek;
+  final ValueChanged<String> pilih;
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Karena', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        DeretPilih<String>(isi: const [('biasa', 'Izin biasa'), ('sakit', 'Sakit')], nilai: nilai, pilih: pilih),
+        const SizedBox(height: 6),
+        Text(pendek ? 'Izin biasa mengurangi nilai kehadiran, sakit tidak.' : "Absen halaqah, kelas, dan Mutaba'ah terisi sendiri sampai dicatat kembali. Izin biasa mengurangi nilai, sakit tidak.", style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
+      ]);
+}
+
 class LayarSuratIzin extends StatefulWidget {
   const LayarSuratIzin({super.key, this.edit, this.aju});
   final String? edit, aju;
@@ -108,7 +124,7 @@ class LayarSuratIzin extends StatefulWidget {
 
 class _LayarSuratIzinState extends State<LayarSuratIzin> {
   bool siap = false;
-  String santri = '', jenis = 'Perpulangan', alasan = '', keluar = '', kembali = '', penjemput = '';
+  String santri = '', jenis = 'Perpulangan', sebab = 'biasa', alasan = '', keluar = '', kembali = '', penjemput = '';
   String? tiba;
   static final _ortu = RegExp(r'\((ayah|ibu)\)$');
 
@@ -122,6 +138,7 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
     santri = '${x['santri']}';
     jenis = '${x['jenis']}' == 'Keluar' ? 'Keluar' : (e != null ? '${e['jenis']}' : 'Perpulangan');
     alasan = '${x['alasan'] ?? ''}';
+    if (e?['sebab'] == 'sakit') sebab = 'sakit';
     penjemput = '${x['penjemput'] ?? ''}';
     if (e != null && ada(e['kembaliAktual'])) tiba = dariIso(e['kembaliAktual']);
   }
@@ -131,10 +148,10 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
   Future<void> _simpan(BuildContext context) async {
     final s = L.santri(santri);
     if (s == null) return pesan(context, 'Pilih santrinya dulu.');
-    if (alasan.trim().isEmpty) return pesan(context, 'Tulis alasannya dulu.');
+    if (alasan.trim().isEmpty) return pesan(context, sebab == 'sakit' ? 'Tulis sakitnya dulu.' : 'Tulis alasannya dulu.');
     if (kembali.compareTo(keluar) <= 0) return pesan(context, 'Waktu kembali harus sesudah waktu keluar.');
     if (tiba != null && tiba!.compareTo(keluar) < 0) return pesan(context, 'Jam tiba tidak boleh sebelum jam keluar.');
-    final isi = <String, dynamic>{'santri': santri, 'jenis': jenis, 'alasan': alasan.trim(), 'keluar': keIso(keluar), 'kembali': keIso(kembali), 'penjemput': penjemput.trim()};
+    final isi = <String, dynamic>{'santri': santri, 'jenis': jenis, 'sebab': sebab, 'alasan': alasan.trim(), 'keluar': keIso(keluar), 'kembali': keIso(kembali), 'penjemput': penjemput.trim()};
     if (widget.edit != null) {
       if (tiba != null) isi.addAll({'kembaliAktual': keIso(tiba!), 'telat': telatTiba({'kembali': isi['kembali']}, keIso(tiba!))});
       isi['diubah'] = {'oleh': Data.aktif!.id, 'ts': _kini()};
@@ -181,7 +198,14 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
                 }
               })),
               const SizedBox(height: 14),
-              IsianTeks(key: const Key('alasan'), label: 'Alasan', nilai: alasan, baris: 2, contoh: 'Misal: acara keluarga', ubah: (v) => alasan = v),
+              PilihSebab(key: const Key('sebab'), nilai: sebab, pilih: (v) => setState(() => sebab = v)),
+              const SizedBox(height: 14),
+              IsianTeks(
+                key: const Key('alasan'), label: sebab == 'sakit' ? 'Sakit apa' : 'Alasan', nilai: alasan, baris: 2, //
+                contoh: sebab == 'sakit' ? 'Misal: demam, berobat di rumah' : 'Misal: acara keluarga',
+                petunjuk: sebab == 'sakit' ? 'Terbaca wali asrama, Kesantrian, Mudir, dan orang tuanya. Guru lain hanya melihat kata Sakit.' : 'Terbaca juga di menu Asrama milik musyrifnya.',
+                ubah: (v) => alasan = v,
+              ),
             ]),
             Kartu(judul: 'Waktu dan penjemput', anak: [
               IsianWaktu(label: 'Keluar', nilai: keluar, ubah: (v) => setState(() => keluar = v)),
@@ -209,7 +233,7 @@ class LayarIzinSantri extends StatelessWidget {
         isi: (context) {
           final i = L.get('izin', id), s = L.santri(i?['santri']);
           if (i == null || s == null) return const [Keadaan('Data tidak ditemukan.')];
-          final sk = i['jenis'] == 'Skorsing', aktif = i['status'] == 'aktif', telat = aktif && L.terlambat(i);
+          final sk = i['jenis'] == 'Skorsing', aktif = i['status'] == 'aktif', telat = aktif && L.terlambat(i), alasan = L.alasanSurat(i);
           return [
             Kartu(pita: true, anak: [
               Center(child: Text(sk ? 'SKORSING' : 'SURAT IZIN ${'${i['jenis']}'.toUpperCase()}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: .4))),
@@ -217,7 +241,8 @@ class LayarIzinSantri extends StatelessWidget {
               const Divider(height: 24),
               BarisNilai('Nama santri', '${s['nama']}'),
               BarisNilai('Kelas / asrama', '${s['kelas']} · ${_asrama(s)}'),
-              BarisNilai('Alasan', ada(i['alasan']) ? '${i['alasan']}' : Toko.i.basi('izin') ? 'Perlu internet untuk melihatnya' : '—'),
+              if (!sk) BarisNilai('Karena', i['sebab'] == 'sakit' ? 'Sakit' : 'Izin biasa'),
+              if (alasan != null) BarisNilai('Alasan', ada(alasan) ? alasan : Toko.i.basi('izin') ? 'Perlu internet untuk melihatnya' : '—'),
               BarisNilai('Keluar', L.fmtDT(i['keluar'])),
               BarisNilai('Kembali', L.fmtDT(i['kembali']), nada: telat ? 'red' : null),
               BarisNilai(i['jenis'] == 'Keluar' ? 'Pendamping' : 'Penjemput', ada(i['penjemput']) ? '${i['penjemput']}' : '—'),
@@ -225,7 +250,7 @@ class LayarIzinSantri extends StatelessWidget {
               BarisNilai('Dicatat oleh', L.pendek(i['oleh'])),
               if (!aktif) BarisNilai('Kembali pada', '${L.fmtDT(i['kembaliAktual'])}${i['telat'] == true ? ' · terlambat' : ''}', nada: i['telat'] == true ? 'red' : 'green'),
             ]),
-            TombolUtama(
+            if (alasan == null) const Catatan('Rincian sakit dan suratnya hanya dibuka wali asrama dan Kesantrian.') else TombolUtama(
               key: const Key('izin-cetak'),
               teks: sk ? 'Lihat surat skorsing' : 'Lihat dan unduh surat izin',
               ikon: Icons.description_outlined,
@@ -315,6 +340,7 @@ class LayarPengajuanIzin extends StatefulWidget {
 
 class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
   String tab = 'menunggu';
+  final sebab = <Object?, String>{};
   static const _jenis = {'Perpulangan': 'Pulang', 'Keluar': 'Keluar', 'Jenguk': 'Jenguk'};
   static const _status = {'menunggu': ('Menunggu', 'gold'), 'disetujui': ('Disetujui', 'green'), 'ditolak': ('Belum disetujui', 'red')};
 
@@ -325,7 +351,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
     await simpan(context, () => Simpan.sekali('i', {'aju': a['id'], 'status': status}, (izin) async {
       if (surat) {
         await Simpan.tulis('izin', izin, {
-          'santri': a['santri'], 'jenis': a['jenis'] == 'Keluar' ? 'Keluar' : 'Perpulangan', 'alasan': a['alasan'] ?? '', 'keluar': a['keluar'], 'kembali': a['kembali'],
+          'santri': a['santri'], 'jenis': a['jenis'] == 'Keluar' ? 'Keluar' : 'Perpulangan', 'sebab': sebab[a['id']] ?? 'biasa', 'alasan': a['alasan'] ?? '', 'keluar': a['keluar'], 'kembali': a['kembali'],
           'penjemput': ada(a['penjemput']) ? a['penjemput'] : (ada(s['ayah']) && a['jenis'] != 'Keluar' ? 'Bapak ${s['ayah']} (ayah)' : ''), 'status': 'aktif', 'oleh': saya, 'ts': _kini(), 'aju': a['id'],
         });
       }
@@ -372,6 +398,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
                     if (tumpuk.isNotEmpty) Text('Santri ini masih punya izin yang berlaku sampai ${L.fmtDT(tumpuk.first['kembali'])}.', style: const TextStyle(fontSize: 13, color: Warna.merah)),
                     const SizedBox(height: 10),
                     if (bisa) ...[
+                      if (!jenguk) ...[PilihSebab(pendek: true, nilai: sebab[a['id']] ?? 'biasa', pilih: (v) => setState(() => sebab[a['id']] = v)), const SizedBox(height: 12)],
                       TombolUtama(teks: jenguk ? 'Setujui' : 'Setujui & buat surat izin', ketuk: () => _putus(a, 'disetujui')),
                       const SizedBox(height: 8),
                       TombolUtama(teks: 'Belum disetujui', ikon: null, garis: true, ketuk: () => _tolak(a)),
@@ -442,7 +469,7 @@ class LayarHistoriSantri extends StatelessWidget {
             Kartu(anak: [DeretAngka([('Poin', bp == null ? '—' : '${poinSantri(sid)}', null, bp != null && poinSantri(sid) > 0 ? 'red' : null), ('Izin', '${iz.length}', null, null), ('Terlambat', '${iz.where((i) => i['telat'] == true || L.terlambat(i)).length}', null, null)])]),
             Kartu(judul: 'Perizinan', anak: [
               if (iz.isEmpty) const Keadaan('Belum ada izin.'),
-              for (final i in iz) BarisDaftar(judul: '${i['jenis']} · ${i['alasan'] ?? ''}', ket: '${L.fmtDT(i['keluar'])} sampai ${L.fmtDT(i['kembali'])}', kanan: _pilIzin(i), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
+              for (final i in iz) BarisDaftar(judul: '${i['jenis']} · ${L.karenaSurat(i)}', ket: '${L.fmtDT(i['keluar'])} sampai ${L.fmtDT(i['kembali'])}', kanan: _pilIzin(i), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
             ]),
             if (bp != null)
               Kartu(judul: 'Pelanggaran (BAP)', anak: [

@@ -39,7 +39,7 @@ Tertinggal? tertinggal(Dok s) {
   for (final t in hari) {
     final st = [for (final se in L.sesiHari(t, p)) L.statusHalaqah(s, t, se)], o = [for (final r in L.setoranSantri(s['id'])) if (r['tanggal'] == t) r];
     final z = [for (final r in o) if (r['jenis'] == 'ziyadah') r];
-    if (!st.contains('H') && z.isEmpty && !o.any((r) => r['jenis'] == 'murojaah')) continue;
+    if (!st.contains('H') && !st.contains('T') && z.isEmpty && !o.any((r) => r['jenis'] == 'murojaah')) continue;
     ulang += z.where((r) => r['lulus'] != true).length;
     if (z.isEmpty) tanpaZ++;
   }

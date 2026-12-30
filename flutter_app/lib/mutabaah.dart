@@ -2,6 +2,7 @@
 import 'absen.dart';
 import 'beranda.dart';
 import 'data_web.dart';
+import 'kehadiran.dart';
 
 const rapelHari = 7;
 const alasanTidakDinilaiPilihan = ['Wali asrama sakit', 'Wali asrama izin/pulang', 'Kegiatan pondok', 'Lainnya'];
@@ -43,15 +44,41 @@ List<(String, int)> ibadahHari(String tgl, String? pondok, Map<String, Dok> kale
 }
 
 /// Butir yang terisi dari absen halaqah: true hadir, false tidak, null belum diabsen.
-Map<int, bool?> mutOtomatis(String sid, String? halaqah, String tgl, Map<String, Dok> absenHalaqah) => {
+/// [status] = status absen santri itu pada sebuah sesi, [diabsen] = halaqahnya sudah diabsen.
+Map<int, bool?> mutOtomatis(String? Function(String sesi) status, bool Function(String sesi) diabsen) => {
       for (final e in ibadahDariHalaqah.entries)
-        e.key: () {
-          final d = absenHalaqah['${halaqah}_${tgl}_${e.value}'];
-          final v = (d?['status'] as Map?)?[sid];
-          if (v != null) return v == 'H';
-          return d != null ? false : null;
-        }()
+        e.key: switch (status(e.value)) { 'H' || 'T' => true, null => diabsen(e.value) ? false : null, _ => false }
     };
+
+/// Perkiraan jam tiap butir, hanya untuk hari berangkat dan hari kembali santri yang izin pulang.
+const _jamButir = {0: '03.30', 1: '04.30', 2: '04.45', 4: '07.00', 5: '08.00', 7: '12.00', 8: '12.10', 9: '12.20', 10: '15.30', 11: '18.15', 12: '18.30', 13: '19.30', 14: '19.45', 15: '20.00', 16: '05.30', 17: '17.00', 18: '20.00', 19: '12.00'};
+Dok? suratButirPada(SuratIzin z, Object? sid, String tgl, int i, String Function(String) jamSesi) =>
+    z.pada(sid, tgl, ibadahDariHalaqah[i] == null ? _jamButir[i] ?? '12.00' : jamSesi(ibadahDariHalaqah[i]!));
+Dok? suratPenuhPada(SuratIzin z, Object? sid, String tgl) {
+  final a = z.pada(sid, tgl, '03.30');
+  return a != null && z.pada(sid, tgl, '20.30') != null ? a : null;
+}
+
+typedef ButirNilai = ({String nama, int i, double nilai, String? absen});
+
+/// Benar-benar dikerjakan (izin punya bobot, tetapi santrinya tidak hadir).
+bool terlaksana(ButirNilai x) => x.nilai > 0 && x.absen != 'I' && x.absen != 'S';
+
+/// Nilai tiap butir ibadah satu catatan (nilaiIbadah di web). Sejak [absenMulai] butir halaqah dibaca langsung dari absen halaqah, jadi
+/// absen yang menyusul atau dikoreksi ikut terbaca; sesi yang lupa diabsen dan tidak dicentang tidak masuk. Butir yang jamnya tertutup
+/// surat izin tidak dihitung, kecuali halaqah yang mengikuti absennya.
+List<ButirNilai> nilaiButir(Object? sid, String tgl, Dok? d, {required List<(String, int)> butir, required SuratIzin surat, required String Function(String) jamSesi, required String? Function(String) status}) {
+  final isi = {for (final x in (d?['ibadah'] as List?) ?? const []) if (x is num) x.toInt()}, baru = tgl.compareTo(absenMulai) >= 0;
+  final o = <ButirNilai>[];
+  for (final (nama, i) in butir) {
+    final sesi = baru ? ibadahDariHalaqah[i] : null, tutup = suratButirPada(surat, sid, tgl, i, jamSesi) != null;
+    if ((tutup || d == null) && (sesi == null || !tutup)) continue;
+    final v = sesi == null ? null : status(sesi);
+    final b = v != null ? bobotAbsen(v, tgl) : isi.contains(i) && !tutup ? 1.0 : sesi != null ? null : 0.0;
+    if (b != null) o.add((nama: nama, i: i, nilai: b, absen: v));
+  }
+  return o;
+}
 
 /// Alasan hari asrama tidak dinilai (tanda manual, atau wali asrama izin); null = dinilai.
 ({bool manual, String alasan, String ket})? mutTidakDinilai(Dok asrama, String tgl, Map<String, Dok> mutLibur, Iterable<Dok> izinGuru) {

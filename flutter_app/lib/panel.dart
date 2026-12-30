@@ -1,5 +1,8 @@
 // Pilihan periode dan kartu rekap per aspek (usePeriode di src/s_rekap.js, Panel di src/s_rekapmodul.js).
 
+import 'aturan_nilai.dart';
+import 'lembar_rincian.dart';
+import 'asal_nilai.dart';
 import 'alat_layar.dart';
 import 'data.dart';
 import 'gaya.dart';
@@ -95,14 +98,15 @@ class PilihPeriode extends StatelessWidget {
 String nadaPersen(num? v) => v == null ? 'muted' : v >= 90 ? 'green' : v >= 75 ? 'blue' : v >= 60 ? 'gold' : 'red';
 String teksPersen(num? v) => v == null ? '—' : '$v%';
 
-typedef BarisPanel = ({String nama, String sub, num? nilai, String v, String? nada});
-BarisPanel bp(Object? nama, String sub, num? nilai, String v, [String? nada]) => (nama: '$nama', sub: sub, nilai: nilai, v: v, nada: nada);
+typedef BarisPanel = ({String nama, String sub, num? nilai, String v, String? nada, AsalNilai? asal});
+BarisPanel bp(Object? nama, String sub, num? nilai, String v, [String? nada, AsalNilai? asal]) => (nama: '$nama', sub: sub, nilai: nilai, v: v, nada: nada, asal: asal);
 
-const catatanHadir = 'Kehadiran = hadir dibagi sesi/pertemuan yang sudah diabsen; yang belum diabsen tidak dihitung. "Data belum lengkap" = kurang dari 80% sesi/pertemuan sudah diabsen.';
+final catatanHadir = '$ketHadir "Data belum lengkap" = kurang dari 80% sesi/pertemuan sudah diabsen.';
 
 /// Satu aspek rekap: angka besar dan daftar berbatang, terbesar dulu.
 class PanelRekap extends StatefulWidget {
-  const PanelRekap({super.key, required this.ikon, required this.judul, this.ket, this.besar, this.nadaBesar, this.baris, this.persen = false, this.catatan, this.kosong, this.batas = 10, this.nada = 'green'});
+  const PanelRekap({super.key, required this.ikon, required this.judul, this.ket, this.besar, this.nadaBesar, this.baris, this.persen = false, this.catatan, this.kosong, this.batas = 10, this.nada = 'green', this.asal});
+  final AsalNilai? asal; // angka besarnya bisa diketuk untuk melihat isinya
   final IconData ikon;
   final String judul;
   final String? ket, besar, nadaBesar, catatan, kosong;
@@ -128,7 +132,10 @@ class _PanelRekapState extends State<PanelRekap> {
     final tampil = semua || urut.length <= w.batas ? urut : urut.take(w.batas).toList();
     final (dasar, teks, _) = warnaNada(w.nada);
     return Kartu(anak: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      InkWell(
+        onTap: w.asal == null || w.besar == null ? null : () => bukaRincian(context, w.asal!),
+        borderRadius: BorderRadius.circular(12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(width: 38, height: 38, decoration: BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(12)), child: Icon(w.ikon, size: 20, color: teks)),
         const SizedBox(width: 12),
         Expanded(
@@ -142,14 +149,18 @@ class _PanelRekapState extends State<PanelRekap> {
           constraints: const BoxConstraints(maxWidth: 110),
           child: Text(w.besar ?? 'Belum ada data', textAlign: TextAlign.right, style: TextStyle(fontSize: w.besar == null ? 12.5 : 20, fontWeight: FontWeight.w700, color: w.besar == null ? Warna.redup : warnaNada(w.nadaBesar ?? 'green').$2)),
         ),
-      ]),
+        if (w.asal != null && w.besar != null) const TandaAsal(),
+      ])),
       if (w.baris != null)
         if (rows.isEmpty || !berisi)
           Padding(padding: const EdgeInsets.only(top: 10), child: Text(w.kosong ?? 'Belum ada data pada periode ini.', style: const TextStyle(fontSize: 13, color: Warna.redup)))
         else ...[
           const SizedBox(height: 8),
           for (final (i, r) in tampil.indexed)
-            Padding(
+            InkWell(
+              onTap: r.asal == null || r.nilai == null ? null : () => bukaRincian(context, r.asal!),
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(width: 24, child: Text(r.nilai == null ? '–' : '${i + 1}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Warna.redup))),
@@ -164,8 +175,9 @@ class _PanelRekapState extends State<PanelRekap> {
                     if (r.nilai != null) Batang(r.nilai! / maks * 100, nada: r.nada ?? (w.persen ? nadaPersen(r.nilai) : w.nada)),
                   ]),
                 ),
+                if (r.asal != null && r.nilai != null) const Icon(Icons.chevron_right, size: 18, color: Warna.redup),
               ]),
-            ),
+            )),
           if (urut.length > w.batas) Center(child: TextButton(onPressed: () => setState(() => semua = !semua), child: Text(semua ? 'Ringkas' : 'Lihat semua (${urut.length})'))),
         ],
       if (w.catatan != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(w.catatan!, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup))),

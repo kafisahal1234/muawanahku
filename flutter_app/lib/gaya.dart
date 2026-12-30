@@ -1,4 +1,6 @@
 // Warna dan bagian tampilan yang dipakai bersama, ukurannya mengikuti gaya aplikasi web.
+import 'layar_cara_nilai.dart';
+import 'cara_nilai_web.dart';
 import 'catat.dart' show TandaMenu;
 import 'dart:math';
 
@@ -185,6 +187,7 @@ Widget _tanya(BuildContext context, String kunci) {
             Text(judul, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             for (final t in isi) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $t')),
+            if (layarCara.contains(kunci)) const TombolCaraNilai(key: Key('ke-cara-nilai'), tutup: true),
           ]),
         ),
       ),
@@ -376,6 +379,7 @@ const _nada = {
   'blue': (Wl(0xFFE6EEFC), Wt(0xFF17468F), Wg(0xFFC9D9F6)),
   'gold': (Wl(0xFFFBEFD5), Wt(0xFF6E4700), Wg(0xFFF0DCAC)),
   'red': (Wl(0xFFFCE4E0), Wt(0xFF8F2018), Wg(0xFFF4C4BC)),
+  'purple': (Wl(0xFFEDE6FB), Wt(0xFF4B2E93), Wg(0xFFD9CBF5)),
   'muted': (Wl(0xFFE7ECE9), redup, Wg(0xFFD3DCD7)),
 };
 

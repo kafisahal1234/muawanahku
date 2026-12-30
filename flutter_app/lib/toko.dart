@@ -149,6 +149,8 @@ class Toko extends ChangeNotifier {
       }
       return;
     }
+    // absen dan Mutaba'ah selalu dibaca bersama surat izinnya, supaya angkanya sama di semua layar
+    if (nama.any(const {'absenHalaqah', 'absenKelas', 'mutabaah'}.contains)) nama = {...nama, 'izin'};
     final dulu = [for (final n in nama) if (!_perSantri.contains(n)) n], nanti = [for (final n in nama) if (_perSantri.contains(n)) n];
     await Future.wait([for (final n in {...dulu, if (nanti.isNotEmpty) ...const ['santriEdit', 'halaqahEdit', 'asramaEdit', 'staffEdit']}) _satu(n)]);
     await Future.wait([for (final n in nanti) _satu(n)]);

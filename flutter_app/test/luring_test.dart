@@ -339,7 +339,7 @@ void main() {
   });
 
   testWidgets('absen tanpa sinyal: tersimpan di HP, statusnya tampil, bisa dilihat dan dibuang', (t) async {
-    final h = Halaqah(id: 'hq', nama: 'Halaqah Contoh', idGuru: 'ustadz-a', tanggal: DateTime.utc(2026, 12, 30), sesi: const ['Shubuh'], alasanLibur: '', izin: const {}, santri: const [Santri('s1', 'Santri Satu', '7A'), Santri('s2', 'Santri Dua', '7A')]);
+    final h = Halaqah(id: 'hq', nama: 'Halaqah Contoh', idGuru: 'ustadz-a', tanggal: DateTime.utc(2026, 12, 30), sesi: const ['Shubuh'], alasanLibur: '', surat: SuratIzin.kosong, santri: const [Santri('s1', 'Santri Satu', '7A'), Santri('s2', 'Santri Dua', '7A')]);
     await Antrean.tutup();
     await Antrean.buka('ustadz-a', kirim);
     putus = true;

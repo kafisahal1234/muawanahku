@@ -1,5 +1,7 @@
 // Hari Ini (pimpinan): keadaan pondok hari ini, yang perlu ditindak paling atas (src/hari_ini.js). Hanya membaca data.
 
+import 'lembar_rincian.dart';
+import 'asal_nilai.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -18,7 +20,7 @@ import 'material.dart';
 import 'sehat.dart';
 import 'tema.dart';
 
-typedef KeadaanHari = ({bool perlu, String judul, String angka, String ket, Widget? tujuan});
+typedef KeadaanHari = ({bool perlu, String judul, String angka, String ket, Widget? tujuan, AsalNilai? asal});
 
 /// Pondok yang dilihat akun pimpinan ini.
 List<String> pondokPimpinan() {
@@ -44,31 +46,25 @@ String statusJam(Dok j, String t) {
 List<KeadaanHari> keadaanHariIni(List<String> pd) {
   final tgl = L.today(), w = DateTime.fromMillisecondsSinceEpoch(L.kini(), isUtc: true).add(const Duration(hours: 7)), kini = w.hour * 60 + w.minute, out = <KeadaanHari>[];
   final jam = {...setelanBawaan, ...?(L.kalender['setelan']?['jamHalaqah'] as Map?)}, l = {for (final s in L.daftarSantri) if (pd.contains(L.pondokSantriDok(s))) s['id']: s};
-  void tambah(bool perlu, String t, Object n, String s, [Widget? go]) => out.add((perlu: perlu, judul: t, angka: '$n', ket: s, tujuan: go));
+  void tambah(bool perlu, String t, Object n, String s, [Widget? go, AsalNilai? asal]) => out.add((perlu: perlu, judul: t, angka: '$n', ket: s, tujuan: go, asal: asal));
   String nm(Object? id) => panggilan(l[id]!);
   // halaqah yang sesinya sudah mulai
-  var hadir = 0, tercatat = 0, wajib = 0, kosong = 0;
+  var wajib = 0, kosong = 0;
   final belum = <String, List<String>>{};
   for (final h in L.daftarHalaqah) {
-    if (!pd.contains(h['pondok']) && !L.santriHalaqahId(h['id']).any((s) => l.containsKey(s['id']))) continue;
+    if (!pd.contains(L.pondokHalaqahDok(h)) && !L.santriHalaqahId(h['id']).any((s) => l.containsKey(s['id']))) continue;
     for (final se in L.sesiJalan(tgl, L.pondokHalaqahDok(h))) {
       if (_menit(jam[se]) > kini) continue;
       wajib++;
-      final d = L.get('absenHalaqah', '${h['id']}_${tgl}_$se');
-      if (d == null) {
+      if (L.get('absenHalaqah', '${h['id']}_${tgl}_$se') == null) {
         kosong++;
         (belum[L.pendek(h['guru'])] ??= []).add(se);
-        continue;
-      }
-      for (final e in ((d['status'] as Map?) ?? const {}).entries) {
-        if (!l.containsKey(e.key)) continue;
-        tercatat++;
-        if (e.value == 'H') hadir++;
       }
     }
   }
+  final hd = L.hadirHari(tgl, l.values);
   if (kosong > 0) tambah(true, 'Absen halaqah belum diisi', kosong, _sebut(belum.entries.map((e) => '${e.key} (${e.value.join(', ')})')), const LayarKinerja());
-  if (tercatat > 0) tambah(false, 'Kehadiran halaqah', '${persen(hadir, tercatat)}%', '$hadir dari $tercatat absen tercatat hadir, ${wajib - kosong} dari $wajib absen terisi');
+  if (hd.pct != null) tambah(false, 'Kehadiran halaqah', '${hd.pct}%', '${hd.h + hd.t} dari ${hd.tot} absen tercatat hadir, ${wajib - kosong} dari $wajib absen terisi', null, AsalNilai('halaqah', L.periodeRange('harian', tgl), list: [...l.values], hari: true));
   // kelas yang sudah mulai
   final jd = [for (final j in L.jadwalPada(tgl)) if (pd.contains(pondokKelas('${j['kelas']}')) && _menit(jamBawaan[j['jam']]?.$2) <= kini) j], kb = [for (final j in jd) if (statusJam(j, tgl) != 'Lengkap') j];
   if (kb.isNotEmpty) {
@@ -176,7 +172,7 @@ class _Baris extends StatelessWidget {
   Widget build(BuildContext context) {
     final (dasar, warna, _) = warnaNada(x.perlu ? 'red' : 'green');
     return InkWell(
-      onTap: x.tujuan == null ? null : () => buka<void>(context, x.tujuan!),
+      onTap: x.asal != null ? () => bukaRincian(context, x.asal!) : x.tujuan == null ? null : () => buka<void>(context, x.tujuan!),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -195,7 +191,7 @@ class _Baris extends StatelessWidget {
               Text(x.ket, style: const TextStyle(fontSize: 12.5, height: 1.35, color: Warna.redup)),
             ]),
           ),
-          if (x.tujuan != null) const Icon(Icons.chevron_right, size: 20, color: Warna.redup),
+          if (x.tujuan != null || x.asal != null) const Icon(Icons.chevron_right, size: 20, color: Warna.redup),
         ]),
       ),
     );

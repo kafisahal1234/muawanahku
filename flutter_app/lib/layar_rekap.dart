@@ -1,5 +1,6 @@
 // Rekap per modul: Tahfidz, Mapel, Asrama, dan Kesantrian (src/s_rekapmodul.js).
 
+import 'asal_nilai.dart';
 import 'absen.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -168,14 +169,14 @@ class LayarRekapTahfidz extends StatelessWidget {
     final menunggu = iq.where((s) => L.tahsinStatus(s)?.siapUjian ?? false).length;
     return [
       PanelRekap(
-        ikon: Icons.groups_outlined, judul: 'Kehadiran santri', persen: true, besar: kh == null ? null : '$kh%', nadaBesar: nadaPersen(kh), catatan: catatanHadir,
+        ikon: Icons.groups_outlined, judul: 'Kehadiran santri', persen: true, besar: kh == null ? null : '$kh%', nadaBesar: nadaPersen(kh), catatan: catatanHadir, asal: AsalNilai('halaqah', rg, list: [for (final o in d) o.s]),
         ket: absenGuru == null ? 'Absen guru belum ada' : L.lengkapAbsen(isiAll, sesiAll).teks,
         baris: per((s) {
           final k = L.kehadiranHalaqah(s['id'], rg);
-          return bp(s['nama'], 'Kelas ${s['kelas']}${k.sesi > 0 ? ' · ${L.lengkapAbsen(k.tot, k.sesi).pendek}' : ''}', k.pct, teksPersen(k.pct));
+          return bp(s['nama'], 'Kelas ${s['kelas']}${k.tot > 0 ? ' · ${k.teks('halaqah')}' : ''}${k.sesi > 0 ? ' · ${L.lengkapAbsen(k.tot, k.sesi).pendek}' : ''}', k.pct, teksPersen(k.pct), null, AsalNilai('halaqah', rg, sid: s['id']));
         }, semua, (h, a) {
           final v = rata([for (final o in a) L.kehadiranHalaqah(o.s['id'], rg).pct]), k = L.kinerjaHalaqah(h['id'], rg);
-          return bp(h['nama'], '${subH(h)}${k.sesi > 0 ? ' · ${L.lengkapAbsen(k.isi, k.sesi).pendek}' : ''}', v, teksPersen(v));
+          return bp(h['nama'], '${subH(h)}${k.sesi > 0 ? ' · ${L.lengkapAbsen(k.isi, k.sesi).pendek}' : ''}', v, teksPersen(v), null, AsalNilai('halaqah', rg, list: [for (final o in a) o.s]));
         }),
       ),
       if (!satu)
@@ -287,7 +288,7 @@ class LayarRekapMapel extends StatelessWidget {
   List<Widget> _isi(Rentang rg) {
     final ps = _pasang;
     if (ps.isEmpty) return const [Keadaan('Akun ini belum mengajar mapel.')];
-    if (ps.length == 1) return _satu(_dataKelas(ps.first.$1, ps.first.$2, rg));
+    if (ps.length == 1) return _satu(_dataKelas(ps.first.$1, ps.first.$2, rg), rg);
     final semua = [for (final (m, k) in ps) _dataKelas(m, k, rg)];
     String nm(_Kelas x) => '${_nm(x.mp)} · Kelas ${x.k}';
     String sub(_Kelas x) => '${x.guru.isEmpty ? '—' : L.pendek(x.guru)} · ${x.d.length} santri';
@@ -308,7 +309,7 @@ class LayarRekapMapel extends StatelessWidget {
         ],
       ),
       PanelRekap(ikon: Icons.groups_outlined, judul: 'Kehadiran santri', ket: 'Rata-rata per mapel dan kelas', persen: true, besar: kh == null ? null : '$kh%', nadaBesar: nadaPersen(kh), catatan: catatanHadir, baris: [
-        for (final x in semua) bp(nm(x), '${sub(x)}${x.kj.sesi > 0 ? ' · ${L.lengkapAbsen(x.kj.absen, x.kj.sesi).pendek}' : ''}', x.kh, teksPersen(x.kh))
+        for (final x in semua) bp(nm(x), '${sub(x)}${x.kj.sesi > 0 ? ' · ${L.lengkapAbsen(x.kj.absen, x.kj.sesi).pendek}' : ''}', x.kh, teksPersen(x.kh), null, AsalNilai('kelas', rg, list: [for (final o in x.d) o.s], mapel: x.mp))
       ]),
       PanelRekap(ikon: Icons.fact_check_outlined, nada: 'blue', judul: 'Pertemuan terlaksana', ket: '$terl dari $ses pertemuan sudah diabsen', persen: true, besar: persen(terl, ses) == null ? null : '${persen(terl, ses)}%', nadaBesar: nadaPersen(persen(terl, ses)), baris: [
         for (final x in semua) bp(nm(x), sub(x), x.kj.pct, teksPersen(x.kj.pct))
@@ -321,11 +322,11 @@ class LayarRekapMapel extends StatelessWidget {
     ];
   }
 
-  List<Widget> _satu(_Kelas x) {
+  List<Widget> _satu(_Kelas x, Rentang rg) {
     final belum = x.d.length - x.naAda, lk = L.lengkapAbsen(x.kj.absen, x.kj.sesi, 'pertemuan').teks, rp = rata([for (final o in x.d) o.pj]);
     return [
-      PanelRekap(ikon: Icons.groups_outlined, judul: 'Kehadiran santri', ket: 'Rata-rata kelas${lk.isEmpty ? '' : ' · $lk'}', persen: true, besar: x.kh == null ? null : '${x.kh}%', nadaBesar: nadaPersen(x.kh), catatan: catatanHadir, batas: 40, baris: [
-        for (final o in x.d) bp(o.s['nama'], o.kh.sesi > 0 ? L.lengkapAbsen(o.kh.tot, o.kh.sesi, 'pertemuan').teks : '', o.kh.pct, teksPersen(o.kh.pct))
+      PanelRekap(ikon: Icons.groups_outlined, judul: 'Kehadiran santri', ket: 'Rata-rata kelas${lk.isEmpty ? '' : ' · $lk'}', persen: true, besar: x.kh == null ? null : '${x.kh}%', nadaBesar: nadaPersen(x.kh), catatan: catatanHadir, batas: 40, asal: AsalNilai('kelas', rg, list: [for (final o in x.d) o.s], mapel: x.mp), baris: [
+        for (final o in x.d) bp(o.s['nama'], o.kh.sesi > 0 ? '${L.lengkapAbsen(o.kh.tot, o.kh.sesi, 'pertemuan').teks}${o.kh.tot > o.kh.h ? ' · ${o.kh.teks('pertemuan')}' : ''}' : '', o.kh.pct, teksPersen(o.kh.pct), null, AsalNilai('kelas', rg, sid: o.s['id'], mapel: x.mp))
       ]),
       PanelRekap(ikon: Icons.fact_check_outlined, nada: 'blue', judul: 'Pertemuan terlaksana', ket: '${x.kj.absen} dari ${x.kj.sesi} pertemuan sudah diabsen', besar: x.kj.pct == null ? null : '${x.kj.pct}%', nadaBesar: nadaPersen(x.kj.pct)),
       PanelRekap(ikon: Icons.edit_note, nada: 'blue', judul: 'Jurnal mengajar terisi', ket: '${x.kj.jurnal} dari ${x.kj.sesi} pertemuan ada materinya', besar: x.kj.pctJ == null ? null : '${x.kj.pctJ}%', nadaBesar: nadaPersen(x.kj.pctJ)),
@@ -365,12 +366,17 @@ class LayarRekapAsrama extends StatelessWidget {
           final isi = _jml(ku, (k) => k.isi), tgt = _jml(ku, (k) => k.target), pc = persen(isi, tgt);
           final libur = _jml(asr, (a) => L.hariAktifDalam(rg, 'mutabaah', '${a['pondok']}').where((t) => L.asramaTidakDinilai(a, t)).length);
           String subA(Dok a) => '${L.pendek(a['musyrif'])} · Pondok ${a['pondok']} · ${L.santriAsrama(a['id']).length} santri';
-          String subS(Dok s) => 'Kelas ${s['kelas']}${L.izinAktif(s['id']).isNotEmpty ? ' · sedang izin' : ''}';
+          String kurang(Dok s) {
+            final m = L.mutPersen(s, rg);
+            return L.mutKurang((hari: m.hari, isi: m.isi));
+          }
+
+          String subS(Dok s) => 'Kelas ${s['kelas']}${L.izinAktif(s['id']).isNotEmpty ? ' · sedang izin' : ''}${kurang(s)}';
           PanelRekap satuPanel(IconData ik, String nada, String judul, String ket, int? Function(Dok) f) {
             final v = rata([for (final s in semua) f(s)]);
-            return PanelRekap(ikon: ik, nada: nada, judul: judul, ket: ket, persen: true, besar: v == null ? null : '$v%', nadaBesar: nadaPersen(v), batas: 30, baris: satu
-                ? [for (final s in semua) bp(s['nama'], subS(s), f(s), teksPersen(f(s)))]
-                : [for (final a in asr) () { final r = rata([for (final s in L.santriAsrama(a['id'])) f(s)]); return bp('Asrama ${a['nama']}', subA(a), r, teksPersen(r)); }()]);
+            return PanelRekap(ikon: ik, nada: nada, judul: judul, ket: ket, persen: true, besar: v == null ? null : '$v%', nadaBesar: nadaPersen(v), batas: 30, asal: AsalNilai('mut', rg, list: semua), baris: satu
+                ? [for (final s in semua) bp(s['nama'], subS(s), f(s), teksPersen(f(s)), null, AsalNilai('mut', rg, sid: s['id']))]
+                : [for (final a in asr) () { final r = rata([for (final s in L.santriAsrama(a['id'])) f(s)]); return bp('Asrama ${a['nama']}', subA(a), r, teksPersen(r), null, AsalNilai('mut', rg, list: L.santriAsrama(a['id']))); }()]);
           }
 
           return [

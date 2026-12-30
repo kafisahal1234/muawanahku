@@ -57,6 +57,7 @@ import 'layar_wali.dart';
 import 'infaq_kabar.dart' show LayarInfaq;
 import 'maktabah.dart';
 import 'material.dart';
+import 'layar_cara_nilai.dart';
 import 'menu.dart';
 import 'quran_meta.dart';
 import 'tamu.dart';
@@ -107,6 +108,7 @@ List<_Hal> _halaman() {
   return [
     ('Profil saya', 'biodata foto profil', 'Akun', () => const LayarProfilSaya(), staf),
     ('Ganti kata sandi', 'password sandi username keamanan', 'Akun', () => const LayarKeamanan(), staf),
+    ('Cara nilai dihitung', 'penjelasan aturan bobot kehadiran izin sakit terlambat alpa mutabaah rapor ranking', 'Bantuan', () => const LayarCaraNilai(), semua),
     ('Kotak notifikasi', 'riwayat pemberitahuan pengingat lonceng', 'Beranda', () => const LayarKotak(), semua),
     ('Tanda tangan', 'ttd paraf', 'Akun', () => const LayarTtd(), () => !p.wali && punyaTtd),
     ('Riwayat input saya', 'koreksi salah isi ubah hapus', 'Akun', () => const LayarRiwayatSaya(), staf),

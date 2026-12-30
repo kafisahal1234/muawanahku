@@ -1,6 +1,8 @@
 // Isi Beranda staf: angka merah di menu dan kartu "Tugas hari ini", mengikuti tilesFor() dan daftarTugas() di src/s_home.js.
 import 'absen.dart';
+import 'kehadiran.dart';
 import 'data_web.dart';
+import 'mutabaah.dart' show suratPenuhPada;
 import 'tahfidz.dart';
 
 class Tugas {
@@ -31,6 +33,7 @@ class BahanBeranda {
   List<Dok> halaqah = const [], asrama = const [];
   Map<String, Dok> santri = {}, staf = {}, kalender = {}, setoran = {}, absenHalaqah = {}, absenKelas = {}, izinGuru = {}, izin = {}, jadwal = {}, sakit = {}, mutLibur = {}, mutabaah = {}, motd = {}, cekSehat = {}, dataAwal = {};
   Dok? khidmah;
+  late final surat = SuratIzin(izin);
 }
 
 String _d2(int x) => x.toString().padLeft(2, '0');
@@ -168,7 +171,9 @@ IsiBeranda susunBeranda(BahanBeranda b) {
     if (n > 0) lencana[menu] = n;
   }
 
-  String jamSetel(String sesi) => '${(b.kalender['setelan']?['jamHalaqah'] as Map?)?[sesi] ?? setelanBawaan[sesi]}';
+  String jamSetel(String sesi) => jamSesiDi(b.kalender, sesi);
+  // santri yang sedang pulang tidak ditagih setoran
+  bool pulang(Dok s) => b.surat.pada(s['id'], tgl, '${_d2(b.kini.hour)}.${_d2(b.kini.minute)}') != null;
   final santri = [
     for (final e in b.santri.entries)
       if (e.value['hapus'] != true) {...e.value, 'id': e.key}
@@ -206,7 +211,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
     for (final se in sesi) {
       out.add(Tugas('Absen halaqah $se', '${l.length} santri', jamSetel(se), ok: b.absenHalaqah.containsKey('${hq['id']}_${tgl}_$se'), tujuan: 'absen:$se'));
     }
-    final belum = l.where((s) => !sudahZiyadah(s)).length;
+    final belum = l.where((s) => !sudahZiyadah(s) && !pulang(s)).length;
     if (sesi.isNotEmpty && _hari(tgl) != 6) {
       out.add(Tugas('Setoran ziyadah', belum > 0 ? '${l.length - belum} dari ${l.length} santri sudah setor' : 'Semua ${l.length} santri sudah setor', jamSetel('Dhuha'), ok: belum == 0, tujuan: 'ziyadah'));
     }
@@ -242,7 +247,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
         out.add(Tugas('Absen halaqah $se', ket, jamSetel(se), ok: b.absenHalaqah.containsKey('${h['id']}_${tgl}_$se'), tujuan: 'gantiabsen:${h['id']}:$se'));
       }
       if (sesi.isNotEmpty && _hari(tgl) != 6) {
-        final belum = l.where((s) => !sudahZiyadah(s)).length;
+        final belum = l.where((s) => !sudahZiyadah(s) && !pulang(s)).length;
         out.add(Tugas('Halaqah ${namaStaf(i['guru'])}', '$ket · ${l.length - belum} dari ${l.length} santri sudah setor', jamSetel('Dhuha'), ok: belum == 0, tujuan: 'gantihalaqah:${h['id']}'));
       }
     }
@@ -262,7 +267,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
     final ids = {for (final s in l) s['id']};
     final izinAsrama = aktif.where((i) => ids.contains(i['santri'])).toList();
     final izinSantri = {for (final i in izinAsrama) i['santri']};
-    bool terisi(Dok s) => b.mutabaah.containsKey('${s['id']}_$tgl') || tidakDinilai || izinSantri.contains(s['id']) || sakit(s['id']);
+    bool terisi(Dok s) => b.mutabaah.containsKey('${s['id']}_$tgl') || tidakDinilai || izinSantri.contains(s['id']) || suratPenuhPada(b.surat, s['id'], tgl) != null || sakit(s['id']);
     final aktifMut = mutabaahAktif(tgl, pondok, b.kalender);
     if (aktifMut) {
       final belum = l.where((s) => !terisi(s)).length;
@@ -333,9 +338,11 @@ IsiBeranda susunBeranda(BahanBeranda b) {
     final n = aktif.where((i) => terlambat(i) && diPondok(i['santri'], pk)).length;
     out.add(Tugas(n > 0 ? '$n santri belum kembali' : 'Izin santri', n > 0 ? 'Izin melewati batas waktu' : 'Tidak ada yang terlambat kembali', '98.00', ok: n == 0, tujuan: r.contains('mudir') ? 'Pantauan Santri' : 'Kesantrian'));
   }
-  if ((r.contains('wadir_tahfidz') || r.contains('mudir')) && adaHalaqah(tgl, mpT?.first, b.kalender)) {
-    final sesi = namaSesiSekarang(tgl, b.kini.hour, b.kalender);
-    final bl = [for (final h in b.halaqah) if ((mpT == null || mpT.contains(pondokHalaqah(h, b.asrama))) && !b.absenHalaqah.containsKey('${h['id']}_${tgl}_$sesi')) h];
+  // halaqah yang libur (juga bila hanya satu pondok) tidak ditagih
+  final sesiKini = namaSesiSekarang(tgl, b.kini.hour, b.kalender);
+  final berjalan = [for (final h in b.halaqah) if ((mpT == null || mpT.contains(pondokHalaqah(h, b.asrama))) && sesiAktif(_utc(tgl), pondokHalaqah(h, b.asrama), b.kalender).sesi.contains(sesiKini)) h];
+  if ((r.contains('wadir_tahfidz') || r.contains('mudir')) && berjalan.isNotEmpty) {
+    final sesi = sesiKini, bl = [for (final h in berjalan) if (!b.absenHalaqah.containsKey('${h['id']}_${tgl}_$sesi')) h];
     final nama = bl.take(3).map((h) => namaStaf(h['guru'])).join(' · ') + (bl.length > 3 ? ' …' : '');
     out.add(Tugas(bl.isNotEmpty ? '${bl.length} guru tahfidz belum absen $sesi' : 'Absen halaqah $sesi', nama.isEmpty ? 'Semua guru sudah absen' : nama, '98.00', ok: bl.isEmpty, tujuan: 'Kinerja tahfidz'));
   }
@@ -343,7 +350,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   if (r.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) && r.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'].contains)) {
     final pd = {...mp, if (r.contains('wadir_kesantrian') && (b.pondok ?? '').isNotEmpty) b.pondok};
     final mulai = '${b.kalender['setelan']?['mulaiPakai'] ?? setelanBawaan['mulaiPakai']}';
-    final alpa = <(Dok, int)>[];
+    final alpa = <(Dok, int)>[], jadwalId = {for (final j in gabungMaster(jadwalBawaan, b.jadwal)) '${j['id']}': j};
     for (final s in santri) {
       if (!(r.contains('wadir_tahfidz') || r.contains('wadir_kurikulum') || pd.contains(pondokSantri(s)) || (asr != null && s['asrama'] == asr['id']))) continue;
       var n = 0;
@@ -351,9 +358,9 @@ IsiBeranda susunBeranda(BahanBeranda b) {
       for (var i = 0; i < 21 && t.compareTo(mulai) >= 0; i++, t = tambahHari(t, -1)) {
         final hid = halaqahSantri(s);
         final v = [
-          for (final se in sesiAktif(_utc(t), pondokSantri(s), b.kalender).sesi) (b.absenHalaqah['${hid}_${t}_$se']?['status'] as Map?)?[s['id']],
+          for (final se in sesiAktif(_utc(t), pondokSantri(s), b.kalender).sesi) b.surat.status(b.absenHalaqah['${hid}_${t}_$se'], s['id'], t, jamSetel(se)),
           for (final d in b.absenKelas.values)
-            if (d['tanggal'] == t) (d['status'] as Map?)?[s['id']],
+            if (d['tanggal'] == t) b.surat.status(d, s['id'], t, jamBawaan[jadwalId['${d['jadwal']}']?['jam']]?.$1 ?? '10.15'),
         ].whereType<String>().toList();
         if (v.isEmpty) continue;
         if (v.every((x) => x == 'A')) {

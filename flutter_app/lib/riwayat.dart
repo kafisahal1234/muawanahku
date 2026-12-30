@@ -3,6 +3,7 @@
 import 'absen.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
+import 'baris_absen.dart';
 import 'beranda.dart' show pondokSantri;
 import 'data.dart';
 import 'data_web.dart';
@@ -184,7 +185,7 @@ String namaPelaku(Object? o) => '$o'.startsWith('w:') ? 'Wali ${_nama('$o'.subst
 const _namaKolom = {
   'nama': 'Nama', 'panggilan': 'Panggilan', 'nis': 'NIS', 'lahir': 'Tanggal lahir', 'hpWali': 'No. WA wali', 'kelas': 'Kelas', 'asrama': 'Asrama', 'halaqah': 'Halaqah', 'ayah': 'Ayah', 'ibu': 'Ibu', 'musyrif': 'Wali asrama', 'guru': 'Guru', 'roles': 'Peran', 'username': 'Username', 'pendek': 'Nama pendek', 'ajar': 'Mapel yang diajar', 'pondok': 'Pondok', 'mudirPondok': 'Mudir pondok', 'hapus': 'Dihapus', 'nonaktif': 'Dinonaktifkan', 'email': 'Email',
   'tanggal': 'Tanggal', 'jenis': 'Jenis', 'juz': 'Juz', 'baris': 'Baris', 'nilai': 'Nilai', 'lulus': 'Lulus', 'salah': 'Kesalahan', 'sebelum': 'Baris sebelum', 'sesudah': 'Baris sesudah', 'halDari': 'Dari halaman', 'halSampai': 'Sampai halaman', 'status': 'Kehadiran', 'materi': 'Materi', 'target': 'Target', 'catatan': 'Catatan', 'teks': 'Catatan', 'sesi': 'Sesi', 'jilid': 'Jilid', 'dari': 'Dari', 'sampai': 'Sampai', 'tingkat': 'Tingkat', 'posisi': 'Posisi', 'selesai': 'Juz selesai', 'aktif': 'Juz berjalan', 'awalSemHal': 'Hafalan awal semester (hal)',
-  'pts': 'Nilai UTS', 'pas': 'Nilai UAS', 'projekNilai': 'Nilai projek', 'projekList': 'Daftar projek', 'aspek': 'Aspek', 'mapel': 'Mapel', 'ibadah': 'Ibadah', 'adab': 'Adab', 'waktu': 'Waktu', 'mulai': 'Mulai', 'selesaiTgl': 'Selesai', 'keluar': 'Keluar', 'kembali': 'Kembali', 'kembaliAktual': 'Kembali sebenarnya', 'telat': 'Terlambat', 'keperluan': 'Keperluan', 'alasan': 'Alasan', 'penjemput': 'Penjemput', 'pelanggaran': 'Pelanggaran', 'pelanggaranNama': 'Pelanggaran', 'poin': 'Poin', 'tindakan': 'Tindakan', 'kronologi': 'Kronologi',
+  'pts': 'Nilai UTS', 'pas': 'Nilai UAS', 'projekNilai': 'Nilai projek', 'projekList': 'Daftar projek', 'aspek': 'Aspek', 'mapel': 'Mapel', 'ibadah': 'Ibadah', 'adab': 'Adab', 'waktu': 'Waktu', 'mulai': 'Mulai', 'selesaiTgl': 'Selesai', 'keluar': 'Keluar', 'kembali': 'Kembali', 'kembaliAktual': 'Kembali sebenarnya', 'telat': 'Terlambat', 'keperluan': 'Keperluan', 'sebab': 'Karena', 'surat': 'Dari surat izin', 'alasan': 'Alasan', 'penjemput': 'Penjemput', 'pelanggaran': 'Pelanggaran', 'pelanggaranNama': 'Pelanggaran', 'poin': 'Poin', 'tindakan': 'Tindakan', 'kronologi': 'Kronologi',
   'judul': 'Judul', 'isi': 'Isi', 'link': 'Tautan', 'lanjut': 'Melanjutkan ke', 'kota': 'Kota', 'hp': 'No. HP', 'hafalan': 'Hafalan', 'alamat': 'Alamat', 'hari': 'Hari', 'jam': 'Jam', 'untuk': 'Untuk', 'kategori': 'Kategori', 'jamHalaqah': 'Jam halaqah', 'jamMutabaah': "Jam mutaba'ah", 'kbmTunda': 'Jeda pengingat KBM', 'hijriAwal': 'Awal bulan Hijriah', 'ganjilMulai': 'Ganjil mulai', 'ganjilSelesai': 'Ganjil selesai', 'genapMulai': 'Genap mulai', 'genapSelesai': 'Genap selesai', 'mid': 'Tengah semester', 'smt': 'Akhir semester', 'privatKabar': 'Sembunyi dari wali',
 };
 String _rapi(String k) {
@@ -276,12 +277,27 @@ class LayarUbahAbsen extends StatefulWidget {
   const LayarUbahAbsen({super.key, required this.col, required this.id});
   final String col, id;
 
+  /// Yang ditulis hanya santri yang diubah: terlambat = H + tanda telat, dan tanda surat izin dilepas karena kini isian ustadz.
+  static Map<String, dynamic> ubahan(Dok d, Map<String, String> isi, Map<String, String> awal) {
+    final st = <String, String>{}, telat = <String, bool>{}, surat = <String, bool>{};
+    bool punya(String k, String sid) => ![null, false].contains((d[k] as Map?)?[sid]);
+    for (final e in isi.entries) {
+      if (awal[e.key] == e.value) continue;
+      st[e.key] = e.value == 'T' ? 'H' : e.value;
+      if (e.value == 'T' || punya('telat', e.key)) telat[e.key] = e.value == 'T';
+      if (punya('surat', e.key)) surat[e.key] = false;
+    }
+    return {if (st.isNotEmpty) 'status': st, if (telat.isNotEmpty) 'telat': telat, if (surat.isNotEmpty) 'surat': surat};
+  }
+
   @override
   State<LayarUbahAbsen> createState() => _LayarUbahAbsenState();
 }
 
 class _LayarUbahAbsenState extends State<LayarUbahAbsen> {
   Map<String, String>? status;
+  Map<String, String> awal = {};
+
   String materi = '';
 
   Dok? get r => Toko.i.dok(widget.col, widget.id);
@@ -296,7 +312,7 @@ class _LayarUbahAbsenState extends State<LayarUbahAbsen> {
   Widget build(BuildContext context) => LayarData(
         judul: widget.col == 'absenHalaqah' ? 'Koreksi Absen Halaqah' : 'Koreksi Absen Kelas',
         bantuan: widget.col == 'absenHalaqah' ? 'absenHalaqah' : 'absenKelas',
-        kol: [...kolInduk, widget.col],
+        kol: [...kolInduk, 'izin', 'jadwal', widget.col],
         sub: () => r == null ? '' : entriRiwayat(widget.col, r!).det.split(' · Jurnal').first,
         kunciIsi: const Key('ubah-absen'),
         aksi: () => r == null
@@ -304,8 +320,8 @@ class _LayarUbahAbsenState extends State<LayarUbahAbsen> {
             : TombolUtama(
                 teks: 'Simpan koreksi',
                 ketuk: () async {
-                  final isi = {
-                    'status': status,
+                  final d = r!, isi = <String, dynamic>{
+                    ...LayarUbahAbsen.ubahan(d, status!, awal),
                     if (widget.col == 'absenKelas') 'materi': materi.trim(),
                     'diubah': {'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch},
                   };
@@ -316,42 +332,18 @@ class _LayarUbahAbsenState extends State<LayarUbahAbsen> {
         isi: (context) {
           final d = r;
           if (d == null) return const [Keadaan('Data ini sudah tidak ada.')];
-          final l = _santri(d), lama = (d['status'] as Map?) ?? const {};
+          final l = _santri(d), hq = widget.col == 'absenHalaqah', t = '${d['tanggal']}', opsi = opsiAbsen(t);
+          final jam = hq ? L.jamSesi('${d['sesi'] ?? widget.id.split('_').last}') : L.jamJadwal(d['jadwal'], t);
           if (status == null) {
-            status = {for (final s in l) if (lama[s['id']] != null) '${s['id']}': '${lama[s['id']]}'};
+            awal = {for (final s in l) if (L.surat.isian(d, s['id']) case final v?) '${s['id']}': v};
+            status = {...awal};
             materi = '${d['materi'] ?? ''}';
           }
           return [
             Kartu(judul: '${l.length} santri', anak: [
-              Wrap(spacing: 6, children: [for (final (k, n) in const [('H', 'green'), ('S', 'blue'), ('I', 'gold'), ('A', 'red')]) Pil('${namaStatus[k]} ${status!.values.where((v) => v == k).length}', nada: n)]),
+              HitungAbsen([for (final s in l) statusSurat(L.surat.pada(s['id'], t, jam)) ?? status!['${s['id']}']], opsi),
               for (final s in l)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(children: [
-                    Expanded(child: Text('${s['nama']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
-                    for (final (k, n) in const [('H', 'green'), ('S', 'blue'), ('I', 'gold'), ('A', 'red')])
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: Semantics(
-                          selected: status!['${s['id']}'] == k,
-                          label: namaStatus[k],
-                          child: InkWell(
-                            key: Key('ubah-${s['id']}-$k'),
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => setState(() => status!['${s['id']}'] = k),
-                            child: AnimatedContainer(
-                              duration: gerak(context, 150),
-                              width: 40,
-                              height: 42,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Warna.kartu, borderRadius: BorderRadius.circular(12), border: Border.all(color: status!['${s['id']}'] == k ? warnaNada(n).$2 : Warna.rel)),
-                              child: Text(k, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: status!['${s['id']}'] == k ? Colors.white : Warna.tinta)),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ]),
-                ),
+                BarisAbsen(awalan: 'ubah-', id: '${s['id']}', nama: '${s['nama']}', nilai: statusSurat(L.surat.pada(s['id'], t, jam)) ?? status!['${s['id']}'], opsi: opsi, kunci: ketSurat(L.surat.pada(s['id'], t, jam)), ubah: (v) => setState(() => status!['${s['id']}'] = v)),
             ]),
             if (widget.col == 'absenKelas') Kartu(judul: 'Jurnal mengajar', anak: [IsianTeks(label: 'Materi', nilai: materi, baris: 3, ubah: (v) => materi = v)]),
             const Catatan('Perubahan ini tercatat di riwayat perubahan.'),

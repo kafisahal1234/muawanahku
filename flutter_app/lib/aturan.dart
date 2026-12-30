@@ -25,24 +25,6 @@ String fmtAngka(num v, [int desimal = 1]) {
 typedef Rentang = ({String dari, String sampai, String label});
 typedef Semester = ({String nama, String mulai, String mid, String selesai});
 
-class Hadir {
-  int h = 0, s = 0, i = 0, a = 0, sesi = 0, hari = 0;
-  int get tot => h + s + i + a;
-  int? get pct => tot == 0 ? null : persen(h, tot);
-  void tambah(String v) {
-    switch (v) {
-      case 'H':
-        h++;
-      case 'S':
-        s++;
-      case 'I':
-        i++;
-      case 'A':
-        a++;
-    }
-  }
-}
-
 typedef Nilai = ({num? pj, num? uts, num? uas, int? pas, int? rataAspek, int? hadir, int? akhir, Map<int, num?> aspek});
 
 class Tahsin {
@@ -111,14 +93,7 @@ abstract final class L {
   }
 
   /// milidetik dari angka, ISO, atau "YYYY-MM-DDTHH:mm" (jam pondok)
-  static int? waktu(Object? x) {
-    if (x is num) return x.toInt();
-    final t = _s(x);
-    if (t.isEmpty) return null;
-    final d = DateTime.tryParse(t);
-    if (d == null) return null;
-    return d.isUtc ? d.millisecondsSinceEpoch : DateTime.utc(d.year, d.month, d.day, d.hour, d.minute, d.second).millisecondsSinceEpoch - 7 * 3600000;
-  }
+  static int? waktu(Object? x) => waktuMs(x);
 
   static DateTime _wib(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).add(const Duration(hours: 7));
   static String tglWib(Object? x) {
@@ -345,10 +320,15 @@ abstract final class L {
   static Dok? pengampu(String mapel, String kelas) => daftarStaf.where((s) => ajar(s).contains((mapel, kelas))).firstOrNull;
   static String teksJam(Object? id) => jamBawaan[id] == null ? '' : '${jamBawaan[id]!.$2}–${jamSelesai[id]}';
 
-  static String? _statusDi(Dok? d, Object? sid) {
-    final v = (d?['status'] as Map?)?[sid];
-    return ada(v) ? '$v' : null;
-  }
+  // ---------------- surat izin & status absen (lib/kehadiran.dart) ----------------
+  static SuratIzin get surat => _ingat('surat', () => SuratIzin(_t['izin']));
+  static String jamSesi(String se) => jamSesiDi(kalender, se);
+  static String get jamKini => fmtJam(kini());
+  /// Jam mulai pelajaran sebuah jadwal; jadwal yang sudah tidak ada: jam kini (hari ini) atau jam pelajaran pertama.
+  static String jamJadwal(Object? jid, String t) => jamBawaan[_jadwalId['$jid']?['jam']]?.$1 ?? (t.compareTo(today()) >= 0 ? jamKini : '10.15');
+  static Map<String, Dok> get _jadwalId => _ingat('jid', () => {for (final j in jadwalSemua) '${j['id']}': j});
+  /// Santri sedang di luar pondok menurut surat izin saat ini.
+  static Dok? suratKini(Object? sid) => surat.pada(sid, today(), jamKini);
 
   static Map<String, List<Dok>> get _absenHalaqahTgl => _ingat('ihq', () {
         final m = <String, List<Dok>>{};
@@ -359,23 +339,28 @@ abstract final class L {
         }
         return m;
       });
-  static String? statusHalaqah(Dok s, String t, String se) {
-    final v = _statusDi(get('absenHalaqah', '${s['halaqah']}_${t}_$se'), s['id']);
-    if (v != null) return v;
-    for (final d in _absenHalaqahTgl['$t|$se'] ?? const <Dok>[]) {
-      final x = _statusDi(d, s['id']);
-      if (x != null) return x;
+  /// Dokumen absen yang memuat santri itu: halaqahnya sekarang, halaqah lamanya, atau (belum ada isiannya) halaqahnya sekarang.
+  static Dok? absenSesi(Dok s, String t, String se) {
+    final d = get('absenHalaqah', '${s['halaqah']}_${t}_$se');
+    if (ada((d?['status'] as Map?)?[s['id']])) return d;
+    for (final x in _absenHalaqahTgl['$t|$se'] ?? const <Dok>[]) {
+      if (ada((x['status'] as Map?)?[s['id']])) return x;
     }
-    return null;
+    return d;
   }
 
-  static Map<String, List<(String, String, String)>> get _absenKelasSantri => _ingat('ikl', () {
-        final m = <String, List<(String, String, String)>>{};
+  /// H, T, S, I, A, atau null = belum diabsen. Surat izin menang atas isian ustadz.
+  static String? statusHalaqah(Dok s, String t, String se) => surat.status(absenSesi(s, t, se), s['id'], t, jamSesi(se));
+  static String? statusKelas(Object? sid, Dok j, String t) => surat.status(get('absenKelas', '${j['id']}_$t'), sid, t, jamBawaan[j['jam']]?.$1 ?? '12.00');
+
+  /// Pertemuan kelas yang memuat santri itu: (jadwal, tanggal, dokumen).
+  static Map<String, List<(String, String, Dok)>> get _absenKelasSantri => _ingat('ikl', () {
+        final m = <String, List<(String, String, Dok)>>{};
         for (final d in all('absenKelas')) {
           final id = '${d['id']}';
           final t = _s(d['tanggal'] ?? id.substring(max(0, id.length - 10))), j = _s(d['jadwal'] ?? id.substring(0, max(0, id.length - 11)));
-          for (final e in ((d['status'] as Map?) ?? const {}).entries) {
-            if (ada(e.value)) (m['${e.key}'] ??= []).add((j, t, '${e.value}'));
+          for (final k in ((d['status'] as Map?) ?? const {}).keys) {
+            (m['$k'] ??= []).add((j, t, d));
           }
         }
         return m;
@@ -391,12 +376,23 @@ abstract final class L {
       for (final t in hari) {
         for (final se in sesiHari(t, p)) {
           c.sesi++;
-          final v = statusHalaqah(s, t, se);
-          if (v != null) c.tambah(v);
+          if (statusHalaqah(s, t, se) case final v?) c.tambah(v, t);
         }
       }
       return c;
     });
+  }
+
+  /// Kehadiran halaqah satu hari untuk sekelompok santri (kartu "hari ini" pimpinan).
+  static Hadir hadirHari(String t, Iterable<Dok> l) {
+    final c = Hadir();
+    for (final s in l) {
+      for (final se in sesiJalan(t, pondokSantri(s))) {
+        c.sesi++;
+        if (statusHalaqah(s, t, se) case final v?) c.tambah(v, t);
+      }
+    }
+    return c;
   }
 
   static Hadir kehadiranKelas(Object? sid, [String? mapel, Rentang? rg0]) {
@@ -404,24 +400,29 @@ abstract final class L {
     return _ingat('kk|$sid|$mapel|${rg.dari}|${rg.sampai}', () {
       final c = Hadir(), s = santri(sid);
       if (s == null) return c;
+      void hitung(String? v, String t) {
+        c.sesi++;
+        if (v != null) c.tambah(v, t);
+      }
+
       for (final t in hariAktifDalam(rg, 'kbm')) {
         for (final j in jadwalPada(t)) {
-          if (j['kelas'] != s['kelas'] || (mapel != null && j['mapel'] != mapel)) continue;
-          c.sesi++;
-          final v = _statusDi(get('absenKelas', '${j['id']}_$t'), sid);
-          if (v != null) c.tambah(v);
+          if (j['kelas'] == s['kelas'] && (mapel == null || j['mapel'] == mapel)) hitung(statusKelas(sid, j, t), t);
         }
       }
-      final r = rentangHitung(rg), jd = {for (final j in jadwalSemua) '${j['id']}': j};
-      for (final (jid, t, v) in _absenKelasSantri['$sid'] ?? const <(String, String, String)>[]) {
-        final j = jd[jid];
+      final r = rentangHitung(rg);
+      for (final (jid, t, d) in _absenKelasSantri['$sid'] ?? const <(String, String, Dok)>[]) {
+        final j = _jadwalId[jid];
         if (j == null || j['kelas'] == s['kelas'] || (mapel != null && j['mapel'] != mapel) || !dalam(t, r) || !hariAktif(t, 'kbm')) continue;
-        c.sesi++;
-        c.tambah(v);
+        hitung(surat.status(d, sid, t, jamBawaan[j['jam']]?.$1 ?? '12.00'), t);
       }
       return c;
     });
   }
+
+  /// Beberapa mapel sekaligus: semua pertemuan dijumlah dulu, baru dibagi. Periode lama: rata-rata persen tiap mapel.
+  static int? pctGabung(Iterable<Hadir> l, Rentang rg) => hitunganBaru(rg.sampai) ? Hadir.jumlah(l).pct : rata([for (final k in l) k.pct]);
+  static int? hadirMapel(Object? sid, Iterable<String> ids, Rentang rg) => pctGabung([for (final m in ids) kehadiranKelas(sid, m, rg)], rg);
 
   static ({int sesi, int isi, int? pct}) kinerjaHalaqah(Object? hid, Rentang rg) => _ingat('kinh|$hid|${rg.dari}|${rg.sampai}', () {
         final p = pondokHalaqahDok(halaqah(hid));
@@ -472,11 +473,12 @@ abstract final class L {
                   ? (h: 'C', t: 'Cukup', nada: 'gold')
                   : (h: 'D', t: 'Perlu bimbingan', nada: 'red');
 
+  /// Kelas yang belum pernah diabsen: bagian kehadiran tidak dihitung (50% dan 35% dibagi 85%). Semester lama tetap dianggap hadir 100.
   static ({int? pas, int? rataAspek, int? akhir}) rumusNilai({Object? pj, Object? uts, Object? uas, Iterable<Object?> aspek = const [], int? hadir}) {
     final x = [angka(pj), angka(uts), angka(uas)];
     final pas = x.any((v) => v != null) ? bulat((x[0] ?? 0) * 0.3 + (x[1] ?? 0) * 0.3 + (x[2] ?? 0) * 0.4) : null;
-    final ra = rata(aspek);
-    return (pas: pas, rataAspek: ra, akhir: pas != null && ra != null ? bulat(pas * 0.5 + ra * 0.35 + (hadir ?? 100) * 0.15) : null);
+    final ra = rata(aspek), tanpa = hadir == null && hitunganBaru(rgSemester.sampai);
+    return (pas: pas, rataAspek: ra, akhir: pas != null && ra != null ? bulat((pas * 0.5 + ra * 0.35 + (tanpa ? 0 : hadir ?? 100) * 0.15) / (tanpa ? 1 - 0.15 : 1)) : null);
   }
 
   /// Nilai dari kelas lama (santri pindah kelas): {projek, pts, pas, aspek}.
@@ -733,8 +735,8 @@ abstract final class L {
 
   static ({int n, String? dari}) alpaBeruntun(Dok s, [int batas = 21]) {
     final kelas = <String, List<String>>{};
-    for (final (_, t, v) in _absenKelasSantri['${s['id']}'] ?? const <(String, String, String)>[]) {
-      (kelas[t] ??= []).add(v);
+    for (final (jid, t, d) in _absenKelasSantri['${s['id']}'] ?? const <(String, String, Dok)>[]) {
+      if (surat.status(d, s['id'], t, jamJadwal(jid, t)) case final v?) (kelas[t] ??= []).add(v);
     }
     var n = 0;
     String? dari;
@@ -849,6 +851,24 @@ abstract final class L {
 
   // ---------------- kesantrian ----------------
   static List<Dok> izinAktif([Object? sid]) => [for (final i in all('izin')) if (i['status'] == 'aktif' && (sid == null || i['santri'] == sid)) i];
+  /// "Sakit apa" pada surat izin sakit hanya terbaca wali asrama santri itu, Kesantrian, Mudir, Admin, penulisnya, dan orang tuanya.
+  /// null = akun ini cukup melihat kata "Sakit".
+  static String? alasanSurat(Dok i) {
+    final al = _s(i['alasan']), u = Data.aktif;
+    if (i['sebab'] != 'sakit') return al;
+    if (u == null) return null;
+    if (u.wali) return 'w_${i['santri']}' == u.id ? al : null;
+    final a = asrama(santri(i['santri'])?['asrama']);
+    return i['oleh'] == u.id || a?['musyrif'] == u.id || u.peran.any(const {'admin', 'mudir', 'wadir_kesantrian'}.contains) ? al : null;
+  }
+
+  /// "Sakit: demam", "Izin biasa: acara keluarga", atau alasannya saja pada surat lama.
+  static String karenaSurat(Dok i) {
+    if (i['jenis'] == 'Skorsing') return ada(i['alasan']) ? '${i['alasan']}' : 'Skorsing';
+    final al = alasanSurat(i) ?? '', k = i['sebab'] == 'sakit' ? 'Sakit' : ada(i['sebab']) ? 'Izin biasa' : '';
+    return k.isEmpty ? (al.isEmpty ? 'Izin' : al) : al.isEmpty ? k : '$k: $al';
+  }
+
   static bool terlambat(Dok i) => i['status'] == 'aktif' && (waktu(i['kembali']) ?? 1 << 52) < kini();
   static ({int n, int telat, List<Dok> list}) izinDalam(Object? sid, Rentang rg) {
     final r = rentangHitung(rg), l = [for (final i in all('izin')) if (i['santri'] == sid && i['jenis'] != 'Skorsing' && dalam(tglWib(i['keluar']), r)) i];
@@ -893,6 +913,7 @@ abstract final class L {
     final a = asrama(s['asrama']);
     final b = a == null ? null : mutTidakDinilai(a, t, _t['mutLibur'], all('izinGuru'));
     if (b != null) return b.alasan;
+    if (suratPenuh(s, t) case final i?) return ketSurat(i);
     return izinPadaTgl(s['id'], t) ? 'Santri sedang izin' : null;
   }
 
@@ -902,32 +923,56 @@ abstract final class L {
       });
   static List<(String, int)> ibadah(String t, String? p, [Dok? d]) => _ingat('ib|$t|$p|${malamBerlaku(t, d)}', () => ibadahHari(t, p, kalender, catatan: d));
 
-  static ({int? ibadah, int? adab, int hari, int isi, int kosong, int dikecualikan, int menyusul}) mutPersen(Dok s, [Rentang? rg0]) {
+  /// Surat yang menutup jam sebuah butir (butir halaqah = jam sesinya).
+  static Dok? suratButir(Dok s, String t, int i) => suratButirPada(surat, s['id'], t, i, jamSesi);
+  /// Pulang sehari penuh: tidak perlu diisi.
+  static Dok? suratPenuh(Dok s, String t) => suratPenuhPada(surat, s['id'], t);
+
+  /// Nilai tiap butir ibadah satu hari: (nama, indeks, nilai 0..1, status absen halaqah). [d] null = hari pulang yang tidak diisi.
+  static List<ButirNilai> nilaiIbadah(Dok s, String t, Dok? d) =>
+      nilaiButir(s['id'], t, d, butir: ibadah(t, pondokSantri(s), d), surat: surat, jamSesi: jamSesi, status: (se) => statusHalaqah(s, t, se));
+
+  static ({int? ibadah, int? adab, int hari, int isi, int kosong, int dikecualikan, int menyusul, double potong, (double, int) nIbadah, (int, int) nAdab}) mutPersen(Dok s, [Rentang? rg0]) {
     final rg = rg0 ?? rgSemester;
     return _ingat('mp|${s['id']}|${rg.dari}|${rg.sampai}', () {
       final h = hariMutSantri(s, rg);
-      if (h.dinilai.isEmpty) return (ibadah: null, adab: null, hari: 0, isi: 0, kosong: 0, dikecualikan: h.semua.length, menyusul: 0);
-      var ib = 0, ad = 0, isi = 0, sus = 0, nIb = 0;
-      for (final t in h.dinilai) {
-        final d = get('mutabaah', '${s['id']}_$t');
-        if (d == null) continue;
+      if (h.dinilai.isEmpty) return (ibadah: null, adab: null, hari: 0, isi: 0, kosong: 0, dikecualikan: h.semua.length, menyusul: 0, potong: 1.0, nIbadah: (0.0, 0), nAdab: (0, 0));
+      var ib = 0.0, ad = 0, isi = 0, sus = 0, nIb = 0, nAd = 0;
+      // halaqah sudah dinilai di Kehadiran halaqah: tidak ikut persen Ibadah sejak aturan baru
+      void tambah(String t, Dok? d) {
+        for (final x in nilaiIbadah(s, t, d)) {
+          if (t.compareTo(absenMulai) >= 0 && ibadahDariHalaqah.containsKey(x.i)) continue;
+          nIb++;
+          ib += x.nilai;
+        }
+      }
+
+      for (final t in h.semua) {
+        final d = get('mutabaah', '${s['id']}_$t'), penuh = suratPenuh(s, t) != null;
+        if (d == null) {
+          if (penuh) tambah(t, null);
+          continue;
+        }
         isi++;
         if (d['menyusul'] == true) sus++;
-        final b = {for (final x in ibadah(t, pondokSantri(s), d)) x.$2};
-        nIb += b.length;
-        ib += ((d['ibadah'] as List?) ?? const []).where((x) => b.contains(_i(x, -1))).length;
-        ad += ((d['adab'] as List?) ?? const []).length;
+        tambah(t, d);
+        if (!penuh) {
+          ad += ((d['adab'] as List?) ?? const []).length;
+          nAd += butirAdab.length;
+        }
       }
-      var pi = isi == 0 ? null : persen(ib, nIb), pa = isi == 0 ? null : persen(ad, isi * butirAdab.length);
-      final rasio = isi / h.dinilai.length;
-      if (pi != null && rasio < 0.8) {
-        final f = max(0.6, rasio / 0.8);
-        pi = bulat(pi * f);
-        pa = bulat((pa ?? 0) * f);
+      var pi = isi == 0 ? null : persen(ib, nIb), pa = isi == 0 ? null : persen(ad, nAd);
+      final rasio = isi / h.dinilai.length, f = rasio < 0.8 && !hitunganBaru(rg.sampai) ? max(0.6, rasio / 0.8) : 1.0;
+      if (f < 1) {
+        if (pi != null) pi = bulat(pi * f);
+        if (pa != null) pa = bulat(pa * f);
       }
-      return (ibadah: pi, adab: pa, hari: h.dinilai.length, isi: isi, kosong: h.dinilai.length - isi, dikecualikan: h.semua.length - h.dinilai.length, menyusul: sus);
+      return (ibadah: pi, adab: pa, hari: h.dinilai.length, isi: isi, kosong: h.dinilai.length - isi, dikecualikan: h.semua.length - h.dinilai.length, menyusul: sus, potong: f, nIbadah: (ib, nIb), nAdab: (ad, nAd));
     });
   }
+
+  /// Musyrif mengisi kurang dari 80% hari: ditulis di samping nilai, nilainya sendiri tidak dikurangi.
+  static String mutKurang(({int hari, int isi}) m) => m.hari > 0 && m.isi / m.hari < 0.8 ? ' · data belum lengkap' : '';
 
   static ({int target, int isi, int? pct, int menyusul, int dikecualikan}) kinerjaMut(Object? aid, Rentang rg) => _ingat('kmut|$aid|${rg.dari}|${rg.sampai}', () {
         var isi = 0, target = 0, sus = 0, dik = 0;
@@ -947,16 +992,22 @@ abstract final class L {
       });
   /// Capaian tiap butir mutaba'ah, dari hari yang terisi saja.
   static ({int hari, int isi, List<int?> ibadah, List<int?> adab}) mutPerButir(Dok s, Rentang rg) => _ingat('mb|${s['id']}|${rg.dari}|${rg.sampai}', () {
-        final hari = hariMutSantri(s, rg).dinilai, p = pondokSantri(s);
-        final docs = [for (final t in hari) if (get('mutabaah', '${s['id']}_$t') case final d?) (t, d)];
-        List<int?> f(String k, int n) => [
-              for (var i = 0; i < n; i++)
-                () {
-                  final ds = k == 'ibadah' ? [for (final x in docs) if (ibadah(x.$1, p, x.$2).any((b) => b.$2 == i)) x] : docs;
-                  return ds.isEmpty ? null : persen(ds.where((x) => ((x.$2[k] as List?) ?? const []).any((y) => _i(y, -1) == i)).length, ds.length);
-                }()
-            ];
-        return (hari: hari.length, isi: docs.length, ibadah: f('ibadah', butirIbadah.length), adab: f('adab', butirAdab.length));
+        final h = hariMutSantri(s, rg);
+        final docs = [for (final t in h.dinilai) if (get('mutabaah', '${s['id']}_$t') case final d?) (t, d)];
+        final jl = [for (final _ in butirIbadah) [0.0, 0.0]];
+        for (final (t, d) in <(String, Dok?)>[...docs, if (docs.isNotEmpty) for (final t in h.semua) if (get('mutabaah', '${s['id']}_$t') == null && suratPenuh(s, t) != null) (t, null)]) {
+          for (final x in nilaiIbadah(s, t, d)) {
+            jl[x.i][0] += x.nilai;
+            jl[x.i][1]++;
+          }
+        }
+        final da = [for (final (t, d) in docs) if (suratPenuh(s, t) == null) d];
+        return (
+          hari: h.dinilai.length,
+          isi: docs.length,
+          ibadah: [for (final x in jl) persen(x[0], x[1])],
+          adab: [for (var i = 0; i < butirAdab.length; i++) persen(da.where((d) => ((d['adab'] as List?) ?? const []).any((y) => _i(y, -1) == i)).length, da.length)],
+        );
       });
 
   static ({String h, String t, String nada}) predikatMut(num? v) => v == null

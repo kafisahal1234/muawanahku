@@ -51,13 +51,14 @@ class LayarPengelolaan extends StatelessWidget {
           final hq = [for (final h in L.daftarHalaqah) if (mp == null || L.pondokHalaqahDok(h) == null || mp.contains(L.pondokHalaqahDok(h))) h];
           bool dalam(Object? sid) => mp == null || (L.santri(sid) != null && mp.contains(L.pondokSantriDok(L.santri(sid)!)));
           final h = [for (final s in L.daftarSantri) if (dalam(s['id'])) L.hafal(s)], avg = h.isEmpty ? 0.0 : h.fold(0.0, (a, x) => a + L.juzPosisi(x)) / h.length;
-          final sudah = hq.where((x) => L.get('absenHalaqah', '${x['id']}_${t}_$sesi') != null).length, siap = h.where((x) => x.siapTasmi).length;
+          final jalan = [for (final x in hq) if (L.sesiJalan(t, L.pondokHalaqahDok(x)).contains(sesi)) x]; // halaqah yang libur tidak ikut dihitung
+          final sudah = jalan.where((x) => L.get('absenHalaqah', '${x['id']}_${t}_$sesi') != null).length, siap = h.where((x) => x.siapTasmi).length;
           final gagal = L.all('setoran').where((r) => r['tanggal'] == t && _gagal(r) && dalam(r['santri'])).length;
           void ke(Widget w) => buka<void>(context, w);
           return [
             Kartu(anak: [
               DeretAngka([
-                L.adaHalaqahPada(t) ? ('Absen $sesi', '$sudah/${hq.length}', 'halaqah', sudah < hq.length ? 'gold' : null) : ('Halaqah', 'Libur', L.libur(t).isEmpty ? (L.hariDari(t) == 0 ? 'Ahad' : 'hari ini') : L.namaLibur(t, L.libur(t).first), null),
+                jalan.isNotEmpty ? ('Absen $sesi', '$sudah/${jalan.length}', 'halaqah', sudah < jalan.length ? 'gold' : null) : ('Halaqah', 'Libur', L.libur(t).isEmpty ? (L.hariDari(t) == 0 ? 'Ahad' : 'hari ini') : L.namaLibur(t, L.libur(t).first), null),
                 ('Rata hafalan', fmtAngka(avg), 'juz', null),
                 ("Siap tasmi'", '$siap', null, 'gold'),
               ]),

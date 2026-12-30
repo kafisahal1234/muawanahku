@@ -53,7 +53,7 @@ void main() {
 
     testWidgets('Lembar absen muat di $lebar dengan huruf $huruf', (t) async {
       final h = Halaqah(
-          id: 'h', nama: 'Halaqah', idGuru: 'g', tanggal: kini, sesi: const ['Shubuh'], alasanLibur: '', izin: const {'b'},
+          id: 'h', nama: 'Halaqah', idGuru: 'g', tanggal: kini, sesi: const ['Shubuh'], alasanLibur: '', surat: SuratIzin({'z': {'santri': 'b', 'status': 'aktif', 'keluar': '2026-12-20T08:00:00+07:00'}}),
           santri: [const Santri('a', 'Muhammad Abdurrahman Contoh Panjang', '8'), const Santri('b', 'Fulan Dua', '8')]);
       await pasang(t, lebar, huruf, Align(alignment: Alignment.bottomCenter, child: LembarAbsen(h: h, sesi: 'Shubuh')));
       expect(t.takeException(), isNull);

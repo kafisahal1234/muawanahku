@@ -53,6 +53,7 @@ class _LayarAsramaState extends State<LayarAsrama> {
     final tgl = ymd(Data.sekarang());
     final ids = {for (final s in a.santri) s.id};
     final izin = a.izin.values.where((i) => i['status'] == 'aktif' && ids.contains(i['santri'])).length;
+    final luar = [for (final i in a.izin.values) if (i['status'] == 'aktif' && ids.contains(i['santri']) && (L.waktu(i['keluar']) ?? 0) <= L.kini()) i];
     final mut = a.santri.where((s) => a.mutabaah.containsKey('${s.id}_$tgl')).length;
     final k = hitungCeklis(a, tgl);
     final wadir = Data.aktif!.peran.contains('wadir_kesantrian');
@@ -75,6 +76,16 @@ class _LayarAsramaState extends State<LayarAsrama> {
           Ubin(label: 'Rekap Asrama', ikon: 'chart', warna: 'purple', ketuk: () => _buka(LayarRekapAsrama(asrama: a.id))),
         ]),
       ]),
+      if (luar.isNotEmpty)
+        Kartu(judul: 'Sedang di luar pondok (${luar.length})', anak: [
+          for (final i in luar)
+            BarisDaftar(
+              judul: a.santri.firstWhere((s) => s.id == i['santri']).nama,
+              ket: 'Kembali ${L.fmtDT(i['kembali'])}',
+              kanan: Pil(ketSurat(i), nada: i['sebab'] == 'sakit' ? 'blue' : 'gold'),
+              ketuk: () => _buka(LayarIzinCatatan(asrama: a)),
+            ),
+        ]),
     ];
   }
 
@@ -136,6 +147,22 @@ class _LayarIzinCatatanState extends State<LayarIzinCatatan> {
         ]),
       );
 
+  /// Kapan pulang, rencana kembali, karena apa, dan statusnya.
+  Widget _izin(String nama, Map<String, dynamic> i) {
+    final aktif = i['status'] == 'aktif', keluar = i['jenis'] == 'Keluar', telat = aktif && L.terlambat(i);
+    final (t, n) = !aktif ? ('Sudah kembali', 'green') : (L.waktu(i['keluar']) ?? 0) > L.kini() ? ('Belum berangkat', 'gold') : telat ? ('Lewat batas kembali', 'red') : (keluar ? 'Masih keluar' : 'Masih pulang', 'gold');
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Expanded(child: Text(nama, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))), const SizedBox(width: 8), Pil(t, nada: n)]),
+        BarisNilai(keluar ? 'Keluar' : 'Pulang', L.fmtDT(i['keluar'])),
+        BarisNilai(aktif ? 'Rencana kembali' : 'Kembali', L.fmtDT(aktif || !ada(i['kembaliAktual']) ? i['kembali'] : i['kembaliAktual'])),
+        BarisNilai('Karena', L.karenaSurat(i)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = widget.asrama;
@@ -146,14 +173,13 @@ class _LayarIzinCatatanState extends State<LayarIzinCatatan> {
     final catatan = [for (final i in (bap ?? {}).values) if (nama.containsKey(i['santri'])) i]..sort((x, y) => ts(y) - ts(x));
     return Scaffold(
       body: Column(children: [
-        Kepala(judul: 'Izin & Catatan', bantuan: 'izinCatatan', sub: 'Asrama ${a.nama} · hanya melihat'),
+        Kepala(judul: 'Izin & Catatan', bantuan: 'izinCatatan', sub: 'Asrama ${a.nama} · dari Kesantrian, hanya melihat'),
         Expanded(
           child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
             Kartu(judul: 'Perizinan', anak: [
               if (izin.isEmpty) const Text('Belum ada izin.', style: TextStyle(color: Warna.redup)),
               for (final i in izin.take(60))
-                _baris(nama[i['santri']]!, '${i['jenis'] ?? 'Izin'} · ${waktu(i['keluar'])} → ${waktu(i['kembali'])}',
-                    Pil(i['status'] == 'aktif' ? 'Sedang izin' : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'muted')),
+                _izin(nama[i['santri']]!, i),
             ]),
             Kartu(judul: 'Pelanggaran (BAP)', anak: [
               if (bap == null) const Center(child: CircularProgressIndicator()) else if (catatan.isEmpty) const Text('Belum ada BAP.', style: TextStyle(color: Warna.redup)),

@@ -4,12 +4,17 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/absen.dart';
+import 'package:muawanahqu/asal_nilai.dart';
+import 'package:muawanahqu/aturan_nilai.dart';
 import 'package:muawanahqu/beranda.dart' show butirCeklis;
+import 'package:muawanahqu/cara_nilai_web.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/data_web.dart' show butirAdab;
 import 'package:muawanahqu/evaluasi.dart';
 import 'package:muawanahqu/jejak.dart';
 import 'package:muawanahqu/kinerja.dart';
 import 'package:muawanahqu/laporan.dart';
+import 'package:muawanahqu/layar_kurikulum.dart' show NilaiRanking, bobotRanking, nilaiRanking, susunRanking;
 import 'package:muawanahqu/layar_santri.dart' show lencanaSantri;
 import 'package:muawanahqu/pantau.dart';
 import 'package:muawanahqu/rencana.dart';
@@ -32,7 +37,8 @@ void main() {
     'semester': () => L.periodeRange('semester'),
     'lalu': () => L.periodeRange('semester', '2026-12-01'),
   };
-  List<Object?> kh(Hadir c) => [c.h, c.s, c.i, c.a, c.sesi, c.pct];
+  num bul(num x) => (x * 1000000).round() / 1000000;
+  List<Object?> kh(Hadir c, [int? sesi]) => [c.h, c.t, c.s, c.i, c.a, sesi ?? c.sesi, c.bagi, bul(c.dapat), c.pct, c.cukup, c.teks('halaqah')];
 
   test('kalender, semester, dan target sama dengan web', () {
     sama([L.kodeSemester(), L.akhiranSemester(), L.labelSemester()], h['kode'], 'kode semester');
@@ -114,7 +120,10 @@ void main() {
         sama(kh(L.kehadiranKelas(e.key, null, r)), o['kl'], 'kelas $apa');
         sama([td.zBaris, td.zHari, td.zSetor, td.muro, td.muroHal, td.muroNilai, td.manzil, td.tasmiLulus, td.tasmiUji, td.tahsin, td.tahsinHal], o['td'], 'tahfidz $apa');
         sama([hd.baris, hd.setor, hd.hari], o['hd'], 'hafalan $apa');
-        sama([mp.ibadah, mp.adab, mp.hari, mp.isi, mp.dikecualikan, mp.menyusul], o['mp'], 'mutabaah $apa');
+        sama([mp.ibadah, mp.adab, mp.hari, mp.isi, mp.dikecualikan, mp.menyusul, bul(mp.potong), [bul(mp.nIbadah.$1), mp.nIbadah.$2], [mp.nAdab.$1, mp.nAdab.$2], L.mutKurang((hari: mp.hari, isi: mp.isi))], o['mp'], 'mutabaah $apa');
+        final pb = L.mutPerButir(s, r);
+        sama([pb.hari, pb.isi, pb.ibadah, pb.adab], o['pb'], 'per butir $apa');
+        sama(L.hadirMapel(e.key, L.mapelKelas('${s['kelas']}'), r), o['hm'], 'gabungan mapel $apa');
         sama([iz.n, iz.telat], o['iz'], 'izin $apa');
         sama([pl.ringan, pl.sedang, pl.berat, pl.poinRingan, pl.poinSB], o['pl'], 'pelanggaran $apa');
       }
@@ -173,6 +182,97 @@ void main() {
       sama([x.total, x.dasar, x.lalu, x.poros, x.otomatis], [o['total'], o['dasar'], o['lalu'], o['poros'], o['otomatis']], 'kinerja ${e.key}');
     }
     sama([for (final x in daftarTerbit()) [x.id, x.judul, x.label, x.terbit]], h['terbit'], 'terbit');
+  });
+
+  test('Terlambat, surat izin, dan butir ibadah tiap hari sama dengan web', () {
+    final ids = (h['santri'] as Map).keys.toList();
+    for (final e in (h['status'] as Map).entries) {
+      final t = e.key as String;
+      sama([
+        for (final id in ids)
+          [
+            for (final se in sesiHalaqah) L.statusHalaqah(L.santri(id)!, t, se), //
+            [for (final j in L.jadwalPada(t)) if (j['kelas'] == L.santri(id)!['kelas']) L.statusKelas(id, j, t)],
+            L.suratPenuh(L.santri(id)!, t) != null,
+            [for (final x in L.nilaiIbadah(L.santri(id)!, t, L.get('mutabaah', '${id}_$t'))) [x.nama, x.i, x.nilai]],
+          ]
+      ], e.value, 'status $t');
+      sama(kh(L.hadirHari(t, L.daftarSantri), 0), (h['hadirHari'] as Map)[t], 'hari ini $t');
+    }
+  });
+
+  test('isi rincian nilai sama dengan web', () {
+    Object? r(IsiAsal x, [bool mut = false]) => {
+          'nilai': x.nilai, //
+          'baris': [for (final (a, b, c, d) in x.baris) [a, b, c, d]],
+          'cara': x.cara,
+          if (mut) 'butir': [for (final (t, l) in x.butir) [t, [for (final (n, v) in l) [n, v]]]],
+        };
+    for (final e in (h['rincian'] as Map).entries) {
+      for (final q in rg.entries) {
+        final o = (e.value as Map)[q.key] as List, p = q.value();
+        sama(r(isiAsal(AsalNilai('halaqah', p, sid: e.key))), o[0], 'rincian halaqah ${e.key} ${q.key}');
+        sama(r(isiAsal(AsalNilai('kelas', p, sid: e.key))), o[1], 'rincian kelas ${e.key} ${q.key}');
+        sama(r(isiAsal(AsalNilai('mut', p, sid: e.key)), true), o[2], 'rincian mutabaah ${e.key} ${q.key}');
+      }
+    }
+  });
+
+  test('halaman cara nilai memakai bobot yang sama dengan hitungannya', () {
+    for (final (t, v, _) in daftarNilaiCara.take(5)) {
+      final k = namaStatus.entries.firstWhere((e) => e.value == t).key;
+      expect(v, bobotStatus[k] == null ? 'tidak dihitung' : '${nilaiStatus(k)}');
+    }
+    expect(bagianCara['guru_tahfidz']!.$2.first.$3, contains('93%'));
+    expect(ketHadir, contains('terlambat 80, izin 50, sakit tidak dihitung, alpa 0'));
+  });
+
+  test('Ranking Prestasi sama dengan web', () {
+    for (final (k, mid) in [('mid', true), ('smt', false)]) {
+      final r = susunRanking([for (final s in L.daftarSantri) nilaiRanking(s, mid)]);
+      List<Object?> b(NilaiRanking x, int? no) => [x.s['id'], [for (final (i, _, _) in bobotRanking) x.k[i] == null ? null : bul(x.k[i]!)], x.bagianMut == null ? null : [for (final y in x.bagianMut!) [y.$1, y.$2]], x.poin, x.kurang, x.belum, x.total, no];
+      sama([[for (final (no, x) in r.ok) b(x, no)], [for (final x in r.belum) b(x, null)]], (h['ranking'] as Map)[k], 'ranking $k');
+    }
+  });
+
+  // hitungan-kehadiran.md bagian 10: masukan dan hasil yang sama untuk web dan aplikasi HP
+  test('contoh hitungan kehadiran bagian 10', () {
+    Hadir k(Map<String, int> n, [String t = '2027-01-11']) {
+      final c = Hadir();
+      for (final e in n.entries) {
+        for (var i = 0; i < e.value; i++) {
+          c.tambah(e.key, t);
+        }
+      }
+      return c;
+    }
+
+    expect(k({'H': 40, 'T': 3, 'I': 2, 'S': 1}).pct, 96);
+    expect(k({'H': 55, 'I': 6}).pct, 95);
+    expect(k({'H': 55, 'S': 6}).pct, 100);
+    expect(k({'H': 55, 'T': 6}).pct, 98);
+    expect(k({'H': 55, 'A': 6}).pct, 90);
+    expect(k({'H': 2, 'T': 1}).pct, 93);
+    expect(k({'S': 5}).pct, isNull);
+    expect(k({'H': 7, 'I': 3}, '2026-12-30').pct, 70);
+    expect((k({'H': 6, 'S': 9}).cukup, k({'H': 8, 'S': 8}).cukup), (false, true));
+    expect(Hadir.jumlah([k({'H': 9, 'A': 1}), k({'H': 1, 'A': 1})]).pct, 83);
+
+    // 7 dan 8: surat Selasa 07.30 sampai dicatat kembali Jumat 06.00; Ibadah dan Adab pekan itu tetap 100
+    final d = jsonDecode(jsonEncode(j['data'])) as Map;
+    final id = (h['santri'] as Map).keys.first as String, hq = (d['santriEdit'] as Map)[id]['halaqah'];
+    for (final (sebab, pct, cukup) in [('biasa', 70, true), ('sakit', 100, false)]) {
+      final hari = [for (var i = 0; i < 5; i++) L.addDays('2027-02-08', i)];
+      L.tglUji = '2027-02-12';
+      d['kalender'] = {'setelan': (d['kalender'] as Map)['setelan']};
+      d['absenHalaqah'] = {for (final t in hari) for (final se in sesiHalaqah) '${hq}_${t}_$se': {'halaqah': hq, 'tanggal': t, 'sesi': se, 'status': {id: 'H'}}};
+      d['izin'] = {'x': {'santri': id, 'jenis': 'Perpulangan', 'sebab': sebab, 'status': 'kembali', 'keluar': '2027-02-09T00:30:00.000Z', 'kembali': '2027-02-11T23:00:00.000Z', 'kembaliAktual': '2027-02-11T23:00:00.000Z'}};
+      d['mutabaah'] = {for (final t in hari) if (t != '2027-02-10' && t != '2027-02-11') '${id}_$t': {'santri': id, 'tanggal': t, 'butir': 21, 'ibadah': [for (var i = 0; i < 21; i++) i], 'adab': [for (var i = 0; i < butirAdab.length; i++) i]}};
+      Toko.i.isiUji({for (final e in d.entries) '${e.key}': {for (final x in (e.value as Map).entries) '${x.key}': (x.value as Map).cast<String, dynamic>()}});
+      const Rentang r = (dari: '2027-02-08', sampai: '2027-02-12', label: '');
+      final x = L.kehadiranHalaqah(id, r), m = L.mutPersen(L.santri(id)!, r);
+      expect((x.pct, x.cukup, x.h, x.tot, m.ibadah, m.adab), (pct, cukup, 6, 15, 100, 100), reason: sebab);
+    }
   });
 
   test('catatan perubahan: kolom teknis dibuang, isi bertingkat diuraikan', () {

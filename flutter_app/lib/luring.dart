@@ -229,7 +229,7 @@ abstract final class Luring {
           final p = putusAbsen(ada, x.data);
           if (x.jenis != 'absen' || p == PutusAbsen.sama) return null;
           if (p == PutusAbsen.lain) return 'Absen ini sudah diisi lebih dulu oleh ustadz lain atau lewat web.';
-          t.update(ref, {'status': x.data['status'], 'diubah': {'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}});
+          t.update(ref, {'status': x.data['status'], for (final k in const ['telat', 'surat']) if (x.data[k] != null || ada[k] != null) k: x.data[k] ?? const <String, dynamic>{}, 'diubah': {'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}});
           return null;
         }
         t.set(ref, x.data);
@@ -253,8 +253,12 @@ enum PutusAbsen { sama, koreksi, lain }
 
 PutusAbsen putusAbsen(Dok ada, Dok kirim) {
   if (ada['guru'] != kirim['guru'] || (ada['ts'] as num?)?.toInt() != (kirim['ts'] as num?)?.toInt()) return PutusAbsen.lain;
-  final a = (ada['status'] as Map?) ?? const {}, b = (kirim['status'] as Map?) ?? const {};
-  return a.length == b.length && b.entries.every((e) => a[e.key] == e.value) ? PutusAbsen.sama : PutusAbsen.koreksi;
+  bool sama(String k) {
+    final a = (ada[k] as Map?) ?? const {}, b = (kirim[k] as Map?) ?? const {};
+    return a.length == b.length && b.entries.every((e) => a[e.key] == e.value);
+  }
+
+  return const ['status', 'telat', 'surat'].every(sama) ? PutusAbsen.sama : PutusAbsen.koreksi;
 }
 
 /// Setoran diperiksa terhadap keadaan santri di server. null = boleh disimpan.

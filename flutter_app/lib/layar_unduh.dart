@@ -117,11 +117,11 @@ List<DataUnduh> daftarUnduh(LingkupUnduh k) => [
         (
           kunci: 'hadir', ikon: Icons.event_available_outlined, judul: 'Kehadiran santri', ket: 'Persentase halaqah dan kelas', berkala: true, //
           isi: (k, rg, _) => [
-                BagianTabel('Kehadiran', const [..._k3, 'Halaqah: hadir', 'Sakit', 'Izin', 'Alpa', 'Kehadiran halaqah', 'Kehadiran kelas'], [
+                BagianTabel('Kehadiran', const [..._k3, 'Halaqah: hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa', 'Kehadiran halaqah', 'Kehadiran kelas'], [
                   for (final s in _santri(k.pb))
                     () {
                       final h = L.kehadiranHalaqah(s['id'], rg), c = L.kehadiranKelas(s['id'], null, rg);
-                      return <Object?>[..._id3(s), h.h, h.s, h.i, h.a, _p(h.pct), _p(c.pct)];
+                      return <Object?>[..._id3(s), h.h, h.t, h.s, h.i, h.a, _p(h.pct), _p(c.pct)];
                     }()
                 ])
               ],
@@ -166,7 +166,7 @@ List<DataUnduh> daftarUnduh(LingkupUnduh k) => [
             final bp = [for (final b in L.all('bap')) if (punya['${b['santri']}'] != null && dlm('${b['tanggal']}')) b]..sort((a, b) => '${a['tanggal']}'.compareTo('${b['tanggal']}'));
             return [
               BagianTabel('Izin', const [..._k3, 'Jenis', 'Keluar', 'Rencana kembali', 'Kembali', 'Terlambat', 'Keperluan'], [
-                for (final i in iz) [..._id3(punya['${i['santri']}']!), i['jenis'], jam(i['keluar']), jam(i['kembali']), jam(i['kembaliAktual']), i['telat'] == true ? 'Ya' : '', ada(i['keperluan']) ? i['keperluan'] : i['alasan']]
+                for (final i in iz) [..._id3(punya['${i['santri']}']!), i['jenis'], jam(i['keluar']), jam(i['kembali']), jam(i['kembaliAktual']), i['telat'] == true ? 'Ya' : '', ada(i['keperluan']) ? i['keperluan'] : L.karenaSurat(i)]
               ]),
               BagianTabel('Pelanggaran', const ['Tanggal', ..._k3, 'Pelanggaran', 'Tingkat', 'Poin', 'Tindakan'], [
                 for (final b in bp) [b['tanggal'], ..._id3(punya['${b['santri']}']!), b['pelanggaranNama'], b['tingkat'], b['poin'], if (b['tindakan'] case final List t) t.join(', ') else b['tindakan']]

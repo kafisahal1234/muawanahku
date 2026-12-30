@@ -175,7 +175,7 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
         Text(mid ? 'Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM ${L.kkmNilai}.' : 'PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM ${L.kkmNilai}.', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
       ]),
       Kartu(judul: "C. Mutaba'ah ibadah dan adab", anak: [
-        BarisNilai('Ibadah (${butirRapor(L.mutPerButir(s, rg).ibadah).length} butir)', mut(mp.ibadah)),
+        BarisNilai('Ibadah (${butirRapor(L.mutPerButir(s, rg).ibadah).length - (hitunganBaru(rg.sampai) ? ibadahDariHalaqah.length : 0)} butir)', mut(mp.ibadah)),
         BarisNilai('Adab (${butirAdab.length} butir)', mut(mp.adab)),
         if (!mid)
           () {

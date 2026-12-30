@@ -1,5 +1,7 @@
 // Halaman satu santri: hafalan, kehadiran, nilai, dan catatan, dengan tombol kabar ke wali
 // (SantriDetail di src/s_santri.js, KontakWali di src/s_wa.js, src/lencana.js, src/simak.js, KartuPantau).
+import 'lembar_rincian.dart';
+import 'asal_nilai.dart';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -355,15 +357,20 @@ class _LayarSantriState extends State<LayarSantri> {
   }
 
   Widget _hadir(Dok s) {
-    final rg = L.periodeRange(periode), kh = L.kehadiranHalaqah(s['id'], rg), kk = L.kehadiranKelas(s['id'], null, rg), m = L.mutPersen(s, rg);
+    final rg = L.periodeRange(periode), kh = L.kehadiranHalaqah(s['id'], rg), kk = L.kehadiranKelas(s['id'], null, rg), m = L.mutPersen(s, rg), wali = Data.aktif?.wali ?? false;
+    String sub(Hadir k) {
+      final lain = k.tot > k.h ? ' · ${k.teks().replaceFirst(RegExp(r'^dari \d+ sesi(, | · )'), '')}' : '';
+      return k.sesi == 0 ? 'belum ada hari aktif' : wali ? '${k.sesi} sesi${k.kosong > 0 ? ' · ${k.kosong} belum diabsen' : ''}$lain' : '${L.lengkapAbsen(k.tot, k.sesi).teks}$lain';
+    }
+
     return Kartu(judul: "Kehadiran & mutaba'ah", anak: [
       DeretPilih<String>(isi: const [('pekanan', 'Pekan'), ('bulanan', 'Bulan'), ('mid', 'Mid'), ('semester', 'Semester'), ('tahunan', 'Tahun')], nilai: periode, pilih: (v) => setState(() => periode = v)),
       const SizedBox(height: 6),
       Text(rg.label, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
       const SizedBox(height: 12),
-      BarisNilai('Halaqah', '${teksPersen(kh.pct)}\n${kh.sesi == 0 ? 'belum ada hari aktif' : L.lengkapAbsen(kh.tot, kh.sesi).teks}'),
-      BarisNilai('Kelas', '${teksPersen(kk.pct)}\n${kk.sesi == 0 ? 'belum ada hari aktif' : L.lengkapAbsen(kk.tot, kk.sesi, 'pertemuan').teks}'),
-      BarisNilai("Mutaba'ah", '${m.ibadah == null ? '—' : '${((m.ibadah! + (m.adab ?? m.ibadah!)) / 2).round()}%'}\n${m.hari == 0 ? 'belum ada hari aktif' : 'diinput ${m.isi}/${m.hari} hari'}'),
+      BarisNilai('Halaqah', '${teksPersen(kh.pct)}\n${sub(kh)}', ketuk: kh.tot == 0 ? null : () => bukaRincian(context, AsalNilai('halaqah', rg, sid: s['id']))),
+      BarisNilai('Kelas', '${teksPersen(kk.pct)}\n${sub(kk)}', ketuk: kk.tot == 0 ? null : () => bukaRincian(context, AsalNilai('kelas', rg, sid: s['id']))),
+      BarisNilai("Mutaba'ah", '${m.ibadah == null ? '—' : '${((m.ibadah! + (m.adab ?? m.ibadah!)) / 2).round()}%'}\n${m.hari == 0 ? 'belum ada hari aktif' : 'diinput ${m.isi}/${m.hari} hari${wali ? '' : L.mutKurang((hari: m.hari, isi: m.isi))}'}', ketuk: m.isi == 0 ? null : () => bukaRincian(context, AsalNilai('mut', rg, sid: s['id']))),
     ]);
   }
 
@@ -385,7 +392,7 @@ class _LayarSantriState extends State<LayarSantri> {
       Kartu(judul: 'Izin & catatan', kanan: boleh ? Pil('${poinSantri(s['id'])} poin', nada: poinSantri(s['id']) > 0 ? 'red' : 'green') : null, anak: [
         if (!boleh) const Text('Catatan pelanggaran hanya bisa dibuka para Wadir dan wali asrama santri ini.', style: TextStyle(fontSize: 12.5, color: Warna.redup)),
         if (iz.isEmpty && bp.isEmpty) const Keadaan('Tidak ada izin atau catatan pelanggaran.', ikon: Icons.check),
-        for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${i['alasan'] ?? ''}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
+        for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${L.karenaSurat(i)}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
         for (final b in bp) BarisDaftar(judul: namaPelanggaran(b), ket: '${L.fmtTgl('${b['tanggal']}')} · ${b['tingkat'] ?? ''}', ikon: Icons.assignment_outlined, kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
       ]),
     ];
