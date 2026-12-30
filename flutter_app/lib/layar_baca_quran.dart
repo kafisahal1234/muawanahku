@@ -7,6 +7,7 @@ import 'layar_quran.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'mushaf.dart';
 import 'murottal.dart';
@@ -159,7 +160,7 @@ Future<void> aksiAyat(BuildContext context, Ayat x, {VoidCallback? lihatTerjemah
 }
 
 // ---------- per halaman ----------
-class LayarQuranHalaman extends StatefulWidget {
+class LayarQuranHalaman extends StatefulWidget implements GeserSendiri {
   const LayarQuranHalaman({super.key, this.s = 1, this.a = 1});
   final int s, a;
   @override
@@ -395,7 +396,7 @@ class _LayarQuranAyatState extends State<LayarQuranAyat> {
           ukuran: () => lembar<void>(context, 'Ukuran huruf', (_, __) => const [PilihUkuran(halaman: false)]),
           ikonLain: Icons.menu_book_outlined,
           labelLain: 'Tampilan per halaman',
-          lain: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => LayarQuranHalaman(s: s, a: kini))),
+          lain: () => Navigator.of(context).pushReplacement(RuteLayar<void>(LayarQuranHalaman(s: s, a: kini))),
         ),
         bawah: (context, w) => BarMurottal(mulai: (s, kini), w: w),
         isi: (context, w) {

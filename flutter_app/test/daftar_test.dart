@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_test.dart' show jalan, tampil;
 
 const Daftar _penuh = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
+const Daftar _kosong = (appIdAndroid: '', appIdIos: '', kunciAndroid: '', kunciIos: '', googleServer: '', googleIos: '', pushIos: false, ai: false);
 
 class _Tiruan implements SaluranPush {
   bool boleh = true;
@@ -71,7 +72,7 @@ void main() {
   });
 
   test('belum didaftarkan: tidak ada yang diminta atau ditulis', () async {
-    Pendaftaran.uji = null;
+    Pendaftaran.uji = _kosong;
     await Push.mulai();
     expect(s.minta, 0);
     expect(server, isEmpty);

@@ -178,48 +178,47 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
     final belajar = AturKitab.targetBelajar(k) > 0 && h.selesai.isNotEmpty, dibaca = belajar && h.selesai.every((n) => AturKitab.sudahDibaca(k, n));
     final bag = dibaca ? BagianKitab.dari(asli).where((b) => h.selesai.contains(b.hal.last.n) && b.hal.every((x) => AturKitab.sudahDibaca(k, x.n))).firstOrNull : null;
     final catat = AturKitab.catatan(k, i), garis = AturKitab.pena(k, i), tanda = AturKitab.ditandai(k, i);
+    // selebar buku cetak di tablet, tidak melebar sampai tepi layar
+    final lebar = MediaQuery.sizeOf(context).width, tepi = lebar > 780 ? (lebar - 760) / 2 : 6.0, dalam = lebar >= 600 ? 40.0 : 18.0;
     return Container(
       key: Key('hal-$i'),
-      margin: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      decoration: BoxDecoration(color: w.gelap ? const Color(0xFF1E1E1E) : Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: w.garis)),
+      margin: EdgeInsets.fromLTRB(tepi, 5, tepi, 5),
+      decoration: BoxDecoration(color: w.gelap ? const Color(0xFF1E1E1E) : Colors.white, boxShadow: w.gelap ? null : const [BoxShadow(color: Color(0x1F0B3A2A), blurRadius: 5, offset: Offset(0, 1))]),
       child: Stack(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+          padding: EdgeInsets.fromLTRB(dalam, 4, dalam, 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              IconButton(tooltip: 'Laporkan salah ketik', visualDensity: VisualDensity.compact, onPressed: () => _lapor(i), icon: Icon(Icons.flag_outlined, size: 20, color: w.redup)),
-              Expanded(
-                child: Text(
-                  tanpaHarakat(h.kepala.isNotEmpty ? h.kepala : h.babAr.isNotEmpty ? h.babAr : h.bab),
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontFamily: 'Naskh', fontSize: 14, color: w.redup),
+            // kepala halaman seperti cetakan: nama kitab di kanan, bab di kiri, lalu garis
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.garis))),
+              child: Row(textDirection: TextDirection.rtl, children: [
+                Flexible(flex: 0, child: kepalaKecil(tanpaHarakat(m!.ar), w)),
+                const SizedBox(width: 14),
+                Expanded(child: kepalaKecil(tanpaHarakat(h.kepala.isNotEmpty ? h.kepala : h.babAr.isNotEmpty ? h.babAr : h.bab), w, ujung: true)),
+                IconButton(
+                  key: Key('tanda-$i'),
+                  tooltip: tanda ? 'Hapus tanda halaman' : 'Tandai halaman',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    AturKitab.gantiTanda(k, i);
+                    pesan(context, tanda ? 'Tanda dihapus' : 'Halaman ditandai');
+                  },
+                  icon: Icon(tanda ? Icons.bookmark : Icons.bookmark_outline, size: 22, color: tanda ? WarnaQuran.emas : w.redup),
                 ),
-              ),
-              IconButton(
-                key: Key('tanda-$i'),
-                tooltip: tanda ? 'Hapus tanda halaman' : 'Tandai halaman',
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  AturKitab.gantiTanda(k, i);
-                  pesan(context, tanda ? 'Tanda dihapus' : 'Halaman ditandai');
-                },
-                icon: Icon(tanda ? Icons.bookmark : Icons.bookmark_outline, size: 22, color: tanda ? WarnaQuran.emas : w.redup),
-              ),
-            ]),
+              ]),
+            ),
             if (!h.lanjutan) _judul(h, w, tr, hk, uk),
             if (tr)
               for (final t in h.pengantar) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(t, style: TextStyle(fontSize: 14.5, height: 1.55, color: w.redup))),
             for (final (j, b) in h.blok.indexed) ...[
               if (h.kepalaDi(j, asli) case final u?) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 _judul(u, w, tr, hk, uk),
                 if (tr)
                   for (final t in u.pengantar) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(t, style: TextStyle(fontSize: 14.5, height: 1.55, color: w.redup))),
-              ],
+              ] else if (j > 0 && b.bait == null && b.arab.startsWith('(') && !b.arab.startsWith('(('))
+                GarisPutus(w.garis),
               _blok(b, i, j, w, tr, hk, uk, coret),
             ],
             if (tr && !h.polos) Padding(padding: const EdgeInsets.only(top: 12), child: Text(labelTerjemahAI, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.45, color: w.redup))),
@@ -244,7 +243,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
                   ),
                 ),
               ),
-            Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(angkaArab(h.cetak > 0 ? h.cetak : i + 1), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Naskh', fontSize: 15, color: w.redup))),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text.rich(TextSpan(children: [const TextSpan(text: '-  '), TextSpan(text: angkaArab(h.cetak > 0 ? h.cetak : i + 1), style: const TextStyle(fontFamily: 'Naskh', fontSize: 16)), const TextSpan(text: '  -')]), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: w.redup))),
             if (alat.isEmpty) ...[
               Row(children: [
                 if (!h.polos) Expanded(child: FilledButton.tonal(key: Key('terjemah-$i'), onPressed: () => _terjemah(i, !tr), child: Text(tr ? 'Teks Arab saja' : 'Terjemahkan'))),
@@ -268,6 +267,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
                 if (h.surah > 0) TextButton(onPressed: () => bukaBacaan(context, h.surah), child: const Text("Baca di Al-Qur'an")),
                 if (h.surah > 0) TextButton(onPressed: () => buka(context, LayarTafsirAyat(s: h.surah)), child: const Text('Tafsir Kemenag')),
                 TextButton(key: Key('catat-$i'), onPressed: () => _tulisCatatan(i), child: Text(catat.isEmpty ? 'Tulis catatan' : 'Ubah catatan')),
+                TextButton(key: Key('lapor-$i'), onPressed: () => _lapor(i), child: const Text('Laporkan salah ketik')),
               ]),
             ],
           ]),
@@ -306,35 +306,29 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
     if (r.tamat || r.hariIni.length == r.target) pesan(context, r.tamat ? 'Alhamdulillah, seluruh kitab sudah dibaca' : 'Target hari ini selesai');
   }
 
+  /// Judul bab dan fasal diapit dua garis tipis yang memudar di ujungnya, seperti kitab cetak.
   Widget _judul(HalamanKitab h, WarnaQuran w, bool tr, bool hk, double uk) {
-    Widget ar(String t, Color c) => Text(hk ? t : tanpaHarakat(t), textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: AturKitab.fontArab, fontSize: 21 * uk, height: 1.7, fontWeight: FontWeight.w700, color: c));
-    Widget id(String t, Color c) => Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, height: 1.4, fontWeight: FontWeight.w700, color: c));
-    final tampilId = tr || h.polos;
+    Widget ar(String t, Color c, [double besar = 21]) => Text(hk ? t : tanpaHarakat(t), textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: AturKitab.fontArab, fontSize: besar * uk, height: 1.6, fontWeight: FontWeight.w700, color: c));
+    Widget id(String t, Color c) => Padding(padding: const EdgeInsets.only(top: 2, bottom: 4), child: Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.4, fontWeight: FontWeight.w600, color: c)));
+    final tampilId = tr || h.polos, emas = w.gelap ? const Color(0xFFE2C79A) : const Color(0xFF7A5A1E);
     if (h.jenis.isNotEmpty && (h.awalBab || h.jenis == 'tutup')) {
       final a = h.judulAr.isNotEmpty ? h.judulAr : h.babAr, umum = RegExp(r'^(pembukaan|penutup|muqaddimah|mukadimah)$', caseSensitive: false).hasMatch(h.judul);
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(children: [
-          Text(h.jenis == 'buka' ? 'Pembukaan' : 'Penutup', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaQuran.emas)),
-          if (a.isNotEmpty) ar(a, w.sorot),
-          if (tampilId && !umum) id(h.judul, w.tinta),
-        ]),
-      );
+      return JudulBergaris([
+        Text(h.jenis == 'buka' ? 'Pembukaan' : 'Penutup', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaQuran.emas)),
+        if (a.isNotEmpty) ar(a, emas),
+        if (tampilId && !umum) id(h.judul, w.tinta),
+      ]);
     }
-    final sama = h.bab == h.judul, arSama = tanpaHarakat(h.judulAr) == tanpaHarakat(h.babAr), pita = h.awalBab && (h.babAr.isNotEmpty || tampilId);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (pita)
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(color: m?.warna, borderRadius: BorderRadius.circular(12)),
-          child: Column(children: [if (h.babAr.isNotEmpty) ar(h.babAr, Colors.white), if (tampilId) id(h.bab, Colors.white)]),
-        ),
-      if (!(pita && sama)) ...[
-        if (h.judulAr.isNotEmpty && !(h.awalBab && h.babAr.isNotEmpty && arSama)) ar(h.judulAr, w.tinta),
+    final sama = h.bab == h.judul, arSama = tanpaHarakat(h.judulAr) == tanpaHarakat(h.babAr), bab = h.awalBab && (h.babAr.isNotEmpty || tampilId);
+    final fasal = [
+      if (!(bab && sama)) ...[
+        if (h.judulAr.isNotEmpty && !(h.awalBab && h.babAr.isNotEmpty && arSama)) ar(h.judulAr, emas),
         if (tampilId) id(h.judul, w.tinta),
       ],
-      const SizedBox(height: 6),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (bab) JudulBergaris(ganda: true, [if (h.babAr.isNotEmpty) ar(h.babAr, w.gelap ? const Color(0xFF7FD9B4) : WarnaQuran.hijau, 25), if (tampilId) id(h.bab, w.tinta)]),
+      if (fasal.isNotEmpty) JudulBergaris(fasal),
     ]);
   }
 
@@ -345,6 +339,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
           w: w,
           ukuran: besar ?? ukuran,
           harakat: hk,
+          tebal: b.matan,
           stabilo: st,
           rata: rata,
           rujuk: _rujuk == j && i == _halRujuk ? (0, 1 << 20) : null,
@@ -410,7 +405,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
       ));
     }
     final isi = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: anak);
-    return b.matan ? Container(margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: w.isi, borderRadius: BorderRadius.circular(12)), child: isi) : isi;
+    return b.matan ? Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: isi) : isi;
   }
 
   Widget _bawah(BuildContext context, WarnaQuran w) {
@@ -421,8 +416,17 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
         decoration: BoxDecoration(color: w.kepala, border: Border(top: BorderSide(color: w.garis))),
         padding: EdgeInsets.fromLTRB(6, 2, 6, 2 + bawah),
         child: Row(children: [
-          IconButton(key: const Key('alat-stabilo'), tooltip: 'Stabilo', onPressed: () => _pilihAlat('stabilo'), icon: Icon(Icons.border_color_outlined, color: w.tinta)),
-          IconButton(key: const Key('alat-pena'), tooltip: 'Pena', onPressed: () => _pilihAlat('pena'), icon: Icon(Icons.draw_outlined, color: w.tinta)),
+          SizedBox(
+            width: 96,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              heightFactor: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: IconButton.filled(key: const Key('alat-pena'), tooltip: 'Coret dengan pena', onPressed: () => _pilihAlat('pena'), style: IconButton.styleFrom(fixedSize: const Size(48, 48), backgroundColor: WarnaQuran.hijau, foregroundColor: Colors.white), icon: const Icon(Icons.draw_outlined, size: 23)),
+              ),
+            ),
+          ),
           Expanded(child: Text(_cubit != null ? 'Huruf ${_cubit!.toInt()}%' : posisi, textAlign: TextAlign.center, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: w.redup))),
           IconButton(tooltip: 'Perkecil huruf', onPressed: uk <= 70 ? null : () => AturKitab.atur({'uk': (uk - 20).clamp(70, 240)}), icon: const Text('A-', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
           IconButton(key: const Key('huruf-besar'), tooltip: 'Perbesar huruf', onPressed: uk >= 240 ? null : () => AturKitab.atur({'uk': (uk + 20).clamp(70, 240)}), icon: const Text('A+', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700))),
@@ -491,8 +495,12 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
         judul: m?.judul ?? 'Kitab',
         pemuat: _muat,
         sudah: () => false,
+        sub: hal.isEmpty ? null : '${hal.length} halaman',
+        gantiTema: false,
         aksi: [
+          IconButton(key: const Key('alat-stabilo'), tooltip: 'Stabilo', visualDensity: VisualDensity.compact, onPressed: () => hal.isEmpty ? null : alat == 'stabilo' ? setState(() => alat = '') : _pilihAlat('stabilo'), icon: const Icon(Icons.border_color_outlined)),
           IconButton(
+            visualDensity: VisualDensity.compact,
             key: const Key('cari-kitab'),
             tooltip: 'Cari di kitab ini',
             onPressed: () async {
@@ -502,8 +510,9 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             },
             icon: const Icon(Icons.search),
           ),
-          Builder(builder: (context) => IconButton(key: const Key('atur-kitab'), tooltip: 'Pengaturan baca', onPressed: () => aturBaca(context), icon: const Icon(Icons.text_fields))),
+          Builder(builder: (context) => IconButton(visualDensity: VisualDensity.compact, key: const Key('atur-kitab'), tooltip: 'Pengaturan baca', onPressed: () => aturBaca(context), icon: const Icon(Icons.text_fields))),
           IconButton(
+            visualDensity: VisualDensity.compact,
             key: const Key('isi-kitab'),
             tooltip: 'Daftar isi',
             onPressed: () async {
@@ -540,6 +549,57 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
         ),
         bawah: _bawah,
       );
+}
+
+Widget kepalaKecil(String t, WarnaQuran w, {bool ujung = false}) => Text(t, textAlign: ujung ? TextAlign.left : TextAlign.right, textDirection: TextDirection.rtl, maxLines: 1, overflow: TextOverflow.ellipsis, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: 13, color: w.redup));
+
+/// Isi judul di antara dua garis emas yang memudar ke tepi. [ganda] untuk awal kitab atau bab: garis kedua yang lebih tipis.
+class JudulBergaris extends StatelessWidget {
+  const JudulBergaris(this.anak, {super.key, this.ganda = false});
+  final List<Widget> anak;
+  final bool ganda;
+
+  static Widget _garis(double tebal) => Container(
+        height: tebal,
+        decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0x00B98F3E), Color(0xFFB98F3E), Color(0xFFB98F3E), Color(0x00B98F3E)], stops: [0, .18, .82, 1])),
+      );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _garis(1.6),
+          if (ganda) Padding(padding: const EdgeInsets.only(top: 3), child: _garis(.7)),
+          const SizedBox(height: 7),
+          ...anak,
+          const SizedBox(height: 7),
+          if (ganda) Padding(padding: const EdgeInsets.only(bottom: 3), child: _garis(.7)),
+          _garis(1.6),
+        ]),
+      );
+}
+
+/// Pemisah antarbagian: garis putus-putus tipis.
+class GarisPutus extends StatelessWidget {
+  const GarisPutus(this.warna, {super.key});
+  final Color warna;
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: CustomPaint(size: const Size(double.infinity, 1), painter: _Putus(warna)));
+}
+
+class _Putus extends CustomPainter {
+  const _Putus(this.warna);
+  final Color warna;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cat = Paint()..color = warna;
+    for (var x = 0.0; x < size.width; x += 7) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 4, 1), cat);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Putus lama) => lama.warna != warna;
 }
 
 /// Bagian depan seperti buku cetak: sampul, halaman judul, kata pengantar, daftar isi.

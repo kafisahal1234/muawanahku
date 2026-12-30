@@ -29,7 +29,7 @@ abstract final class Pendaftaran {
 
   /// Uji otomatis di emulator tidak boleh membuat alamat notifikasi di Firebase yang sebenarnya.
   static const _emulator = String.fromEnvironment('EMULATOR') != '';
-  static bool get terdaftar => uji != null || (appId.isNotEmpty && !_emulator);
+  static bool get terdaftar => appId.isNotEmpty && (uji != null || !_emulator);
 
   static bool get push => terdaftar && (!_ios || kini.pushIos);
   static bool get google => terdaftar && kini.googleServer.isNotEmpty && (!_ios || kini.googleIos.isNotEmpty);

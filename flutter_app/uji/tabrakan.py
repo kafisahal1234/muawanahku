@@ -15,9 +15,9 @@ def topeng(t, fs, luas):
     if k not in bentuk:
         u = max(1, round(fs * S))
         f = huruf.setdefault(u, ImageFont.truetype(F, u, layout_engine=ImageFont.Layout.RAQM))
-        w = int(f.getlength(t, direction='rtl', features=['ss01'] if luas else None)) + 4 * u
+        w = int(f.getlength(t, direction='rtl', features=['ss01'] if luas == 1 else None)) + 4 * u
         im = Image.new('L', (w, 5 * u))
-        ImageDraw.Draw(im).text((w - 2 * u, 3 * u), t, fill=255, font=f, direction='rtl', features=['ss01'] if luas else None, anchor='rs')
+        ImageDraw.Draw(im).text((w - 2 * u, 3 * u), t, fill=255, font=f, direction='rtl', features=['ss01'] if luas == 1 else None, anchor='rs')
         im = im.resize((w, round(5 * u * 1.12)))
         a = np.asarray(im) > 150
         ys, xs = np.where(a)
@@ -33,7 +33,7 @@ for p, baris in data.items():
     for b in baris:
         dasar = int(((b['n'] + 1.5) * b['tb']) * S)
         for x, w, t, luas in b['k']:
-            if t: m = topeng(t, b['fs'], luas)
+            if t: m = topeng(t, b['fs'] * (.74 if luas == 2 else 1), luas)  # 2 = tanda waqaf, ditulis lebih kecil
             else:  # nomor ayat: lingkaran di tengah tempatnya
                 r = int(w * .43 * S); y, z = np.ogrid[-r:r + 1, -r:r + 1]; m = (y * y + z * z <= r * r, -int(w * S / 2) - r, -int(b['fs'] * .3 * S) - r)
             if m is None: continue

@@ -9,6 +9,7 @@ import 'layar_baca_quran.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'gaya.dart' show atasKepala;
 import 'ikon.dart' show LukisGaris;
@@ -37,12 +38,12 @@ class KepalaBelajar extends StatelessWidget {
         child: IconTheme.merge(
           data: const IconThemeData(color: Colors.white, size: 22),
           child: Row(children: [
-            Material(
+            KembaliDekat(child: Material(
               color: const Color(0x24FFFFFF),
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(key: const Key('kembali'), onTap: () => Navigator.of(context).maybePop(), child: const SizedBox(width: 42, height: 42, child: Icon(Icons.chevron_left, size: 24, semanticLabel: 'Kembali'))),
-            ),
+            )),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -208,6 +209,8 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
               extensions: [GayaRuang(pilihanHijau: belajar)],
               chipTheme: widget.gaya.isEmpty ? null : temaPil(gelap: gelap, dasar: w.isi, garis: w.garis, tinta: w.tinta, sudut: 11),
               filledButtonTheme: widget.gaya.isEmpty ? null : FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: gelap ? const Color(0xFF1A7A55) : WarnaQuran.hijau, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
+              // lembar pengaturan mengikuti warna layar bacanya, bukan warna aplikasi
+              textTheme: tema.textTheme.apply(bodyColor: w.tinta, displayColor: w.tinta),
               dividerColor: w.garis,
               dividerTheme: DividerThemeData(color: w.garis, space: 1, thickness: 1),
               iconTheme: IconThemeData(color: w.tinta),
@@ -264,7 +267,7 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
 class TombolKembali extends StatelessWidget {
   const TombolKembali({super.key});
   @override
-  Widget build(BuildContext context) => IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.chevron_left, size: 28));
+  Widget build(BuildContext context) => KembaliDekat(child: IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.chevron_left, size: 28)));
 }
 
 /// Tanda sedang mengambil isi dari internet (hanya pertama kali).

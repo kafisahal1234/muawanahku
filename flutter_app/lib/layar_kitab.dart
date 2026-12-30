@@ -18,9 +18,10 @@ import 'terkait.dart';
 const catatanKitab = 'Teks kitab dari cetakan lama yang bebas hak cipta. Terjemah dan penjelasan disusun dengan bantuan AI, perlu dicek kembali. Bila ragu dalam amalan, tanyakan guru.';
 
 class KerangkaKitab extends StatelessWidget {
-  const KerangkaKitab({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah, this.sub});
+  const KerangkaKitab({super.key, required this.judul, required this.isi, this.aksi = const [], this.bawah, this.pemuat, this.sudah, this.sub, this.gantiTema = true});
   final String judul;
   final String? sub;
+  final bool gantiTema; // tombol Gelap/Terang di kepala
   final List<Widget> aksi;
   final Widget Function(BuildContext, WarnaQuran) isi;
   final Widget? Function(BuildContext, WarnaQuran)? bawah;
@@ -28,7 +29,7 @@ class KerangkaKitab extends StatelessWidget {
   final bool Function()? sudah;
 
   @override
-  Widget build(BuildContext context) => KerangkaQuran(gaya: 'belajar', sub: sub, aksiTema: AturKitab.gantiTema, judul: judul, pemuat: pemuat ?? Maktabah.muat, sudah: sudah ?? () => Maktabah.siap, tema: () => AturKitab.tema, dengar: AturKitab.berubah, aksi: aksi, isi: isi, bawah: bawah);
+  Widget build(BuildContext context) => KerangkaQuran(gaya: 'belajar', sub: sub, aksiTema: gantiTema ? AturKitab.gantiTema : null, judul: judul, pemuat: pemuat ?? Maktabah.muat, sudah: sudah ?? () => Maktabah.siap, tema: () => AturKitab.tema, dengar: AturKitab.berubah, aksi: aksi, isi: isi, bawah: bawah);
 }
 
 class KotakCariKitab extends StatefulWidget {

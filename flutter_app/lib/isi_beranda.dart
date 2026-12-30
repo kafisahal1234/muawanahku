@@ -1,4 +1,6 @@
 // Menu, Tugas hari ini, Laporan, bilah tugas, dan tab bawah Beranda (rancangan HP).
+import 'dart:math' show max;
+
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'beranda.dart';
@@ -26,32 +28,38 @@ const gayaJudulBagian = TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWei
 
 TextStyle judulBagian(BuildContext context) => Nuansa.tamu(context) ? gayaJudulBagian.copyWith(color: WarnaTamu.tinta) : gayaJudulBagian;
 
-class BagianMenu extends StatelessWidget {
-  const BagianMenu({super.key, required this.tampil, required this.angka, required this.ketuk, this.atur});
-  final List<Menu> tampil;
-  final int Function(Menu) angka;
-  final void Function(Menu) ketuk;
-  final VoidCallback? atur;
+/// Tablet dan layar lebar: 15 menu + Lainnya dalam dua baris, sama dengan web di PC. HP: 7 + Lainnya.
+bool layarLebar(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
+int maksMenu(BuildContext context, int jumlah) => layarLebar(context) ? (jumlah <= 16 ? jumlah : 15) : (jumlah <= 8 ? jumlah : 7);
 
-  Widget _ubin(Menu m, bool tamu) {
-    final n = angka(m);
+/// Satu ikon menu dengan namanya. [melayang]: di atas latar gelap folder "Lainnya".
+class UbinMenu extends StatelessWidget {
+  const UbinMenu(this.m, {super.key, required this.n, required this.tamu, required this.ketuk, this.melayang = false});
+  final Menu m;
+  final int n;
+  final bool tamu, melayang;
+  final VoidCallback ketuk;
+
+  @override
+  Widget build(BuildContext context) {
+    final kotak = !tamu || melayang;
     return Semantics(
       button: true,
       label: n > 0 ? '${m.label}, $n perlu dikerjakan' : m.label,
       excludeSemantics: true,
-      onTap: () => ketuk(m),
+      onTap: ketuk,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => ketuk(m),
+        onTap: ketuk,
         child: Column(children: [
           Stack(clipBehavior: Clip.none, children: [
             // tamu: ikon besar tanpa kotak warna, sama dengan web
             Container(
-              width: tamu ? 52 : 56,
-              height: tamu ? 50 : 56,
+              width: kotak ? 56 : 52,
+              height: kotak ? 56 : 50,
               alignment: Alignment.center,
-              decoration: tamu ? null : BoxDecoration(color: Tema.gelap ? Color.lerp(Color(warnaMuda[m.warna]!), Colors.black, .18) : Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
-              child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: tamu ? 44 : 34, height: tamu ? 44 : 34),
+              decoration: !kotak ? null : BoxDecoration(color: Tema.gelap ? Color.lerp(Color(warnaMuda[m.warna]!), Colors.black, .18) : Color(warnaMuda[m.warna]!), borderRadius: BorderRadius.circular(18)),
+              child: SvgPicture.string(ikonSvg['${m.ikon}:${m.warna}']!, width: kotak ? 34 : 44, height: kotak ? 34 : 44),
             ),
             if (n > 0)
               Positioned(
@@ -69,11 +77,19 @@ class BagianMenu extends StatelessWidget {
           ]),
           SizedBox(height: tamu ? 4 : 6),
           Text(m.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: tamu ? 12.5 : 13, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: tamu ? -.25 : -.156, color: tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13))),
+              style: TextStyle(fontSize: tamu ? 12.5 : 13, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: tamu ? -.25 : -.156, color: melayang ? Colors.white : tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13))),
         ]),
       ),
     );
   }
+}
+
+class BagianMenu extends StatelessWidget {
+  const BagianMenu({super.key, required this.tampil, required this.angka, required this.ketuk, this.atur});
+  final List<Menu> tampil;
+  final int Function(Menu) angka;
+  final void Function(Menu) ketuk;
+  final VoidCallback? atur;
 
   @override
   Widget build(BuildContext context) {
@@ -100,8 +116,8 @@ class BagianMenu extends StatelessWidget {
           SizedBox(height: tamu ? 10 : 2),
           LayoutBuilder(builder: (context, batas) {
             // huruf sangat besar: 3 kolom agar label tidak terpotong
-            final kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : 4;
-            return Wrap(runSpacing: tamu ? 18 : 16, children: [for (final m in tampil) SizedBox(width: batas.maxWidth / kolom, child: _ubin(m, tamu))]);
+            final n = tampil.length, kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : !layarLebar(context) ? 4 : n <= 8 ? max(n, 4) : (n / 2).ceil();
+            return Wrap(runSpacing: tamu ? 18 : 16, children: [for (final m in tampil) SizedBox(width: batas.maxWidth / kolom, child: UbinMenu(m, n: angka(m), tamu: tamu, ketuk: () => ketuk(m)))]);
           }),
         ]),
       );

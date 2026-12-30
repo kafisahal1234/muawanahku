@@ -60,6 +60,7 @@ import 'lembar_absen.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'menu.dart';
+import 'menu_lainnya.dart';
 import 'antrean.dart';
 import 'bagian.dart' show pesan;
 import 'layar_antrean.dart';
@@ -81,7 +82,6 @@ class LayarUtama extends StatefulWidget {
 
 class _LayarUtamaState extends State<LayarUtama> {
   String tab = 'Beranda';
-  bool semua = false;
 
 
   IsiBeranda? isi;
@@ -158,7 +158,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   /// 7 menu + "Lainnya"; urutannya bisa diatur, sama dengan menuBeranda() di web.
   List<Menu> get _utama {
     final semua = widget.p.menu;
-    final maks = semua.length <= 8 ? semua.length : 7;
+    final maks = maksMenu(context, semua.length);
     final pilih = [for (final l in urutan ?? const <String>[]) ...semua.where((m) => m.label == l)];
     return (pilih.isEmpty ? semua : pilih).take(maks).toList();
   }
@@ -403,6 +403,7 @@ class _LayarUtamaState extends State<LayarUtama> {
               ),
             ),
           ),
+          if (beranda) const Positioned(left: 0, right: 0, top: 0, child: LatarJam()),
           Positioned(left: 0, right: 0, top: 0, child: BilahRingkas(
               tampil: beranda && ringkasKepala,
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
@@ -437,7 +438,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   List<Widget> _beranda(Pengguna p) {
     final utama = _utama;
     final lain = [for (final m in p.menu) if (!utama.contains(m)) m];
-    final ringkas = lain.isNotEmpty && !semua;
+    final ringkas = lain.isNotEmpty;
     final tampil = ringkas ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain];
     int satu(Menu m) => m.label == 'Laporan' ? _laporanBaru.length : isi?.lencana[m.label] ?? 0;
     int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + satu(x)) : satu(m);
@@ -452,7 +453,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       BagianMenu(
         tampil: tampil,
         angka: angka,
-        ketuk: (m) => m.label == 'Lainnya' ? setState(() => semua = true) : _buka(m.label),
+        ketuk: (m) => m.label == 'Lainnya' ? bukaLainnya(context, menu: lain, angka: satu, ketuk: (x) => _buka(x.label)) : _buka(m.label),
         atur: _atur,
       ),
       pemisahBagian,
