@@ -7,7 +7,11 @@ import 'data_web.dart';
 import 'evaluasi.dart' show mapelNama;
 import 'gaya.dart';
 import 'kesantrian.dart' show ajuanIzin, aksesBap, panggilan;
-import 'layar_kesantrian.dart' show LayarPengajuanIzin, LayarRekapIzin;
+import 'layar_kesantrian.dart' show LayarPengajuanIzin, LayarRekapIzin, LayarRekapPelanggaran;
+import 'layar_kinerja.dart' show LayarKinerja;
+import 'layar_kurikulum.dart' show LayarKurikulum, LayarRekapIzinGuru;
+import 'layar_pantauan.dart' show LayarPantauan;
+import 'layar_santri.dart' show LayarAlpa;
 import 'layar_sehat.dart' show LayarCekSehat;
 import 'layar_laporan.dart' show kolEvaluasi;
 import 'material.dart';
@@ -63,12 +67,12 @@ List<KeadaanHari> keadaanHariIni(List<String> pd) {
       }
     }
   }
-  if (kosong > 0) tambah(true, 'Absen halaqah belum diisi', kosong, _sebut(belum.entries.map((e) => '${e.key} (${e.value.join(', ')})')));
+  if (kosong > 0) tambah(true, 'Absen halaqah belum diisi', kosong, _sebut(belum.entries.map((e) => '${e.key} (${e.value.join(', ')})')), const LayarKinerja());
   if (tercatat > 0) tambah(false, 'Kehadiran halaqah', '${persen(hadir, tercatat)}%', '$hadir dari $tercatat absen tercatat hadir, ${wajib - kosong} dari $wajib absen terisi');
   // kelas yang sudah mulai
   final jd = [for (final j in L.jadwalPada(tgl)) if (pd.contains(pondokKelas('${j['kelas']}')) && _menit(jamBawaan[j['jam']]?.$2) <= kini) j], kb = [for (final j in jd) if (statusJam(j, tgl) != 'Lengkap') j];
   if (kb.isNotEmpty) {
-    tambah(true, 'Kelas belum lengkap', kb.length, _sebut(kb.map((j) => '${mapelNama('${j['mapel']}')} ${j['kelas']} (${statusJam(j, tgl).toLowerCase()})'), 2));
+    tambah(true, 'Kelas belum lengkap', kb.length, _sebut(kb.map((j) => '${mapelNama('${j['mapel']}')} ${j['kelas']} (${statusJam(j, tgl).toLowerCase()})'), 2), LayarKurikulum(pantauSaja: !L.peranSaya.contains('wadir_kurikulum')));
   } else if (jd.isNotEmpty) {
     tambah(false, 'Kelas', jd.length, 'Semua absen dan jurnal lengkap');
   }
@@ -81,12 +85,12 @@ List<KeadaanHari> keadaanHariIni(List<String> pd) {
   }
   if (biasa.isNotEmpty) tambah(false, 'Sedang izin di luar', biasa.length, _sebut(biasa.map((i) => nm(i['santri']))), const LayarRekapIzin());
   final al = [for (final s in l.values) if (L.alpaBeruntun(s) case final a when a.n >= 2) (s: s, n: a.n)]..sort((a, b) => b.n != a.n ? b.n - a.n : '${a.s['nama']}'.compareTo('${b.s['nama']}'));
-  if (al.isNotEmpty) tambah(true, 'Alpa berturut-turut', al.length, _sebut(al.map((x) => '${panggilan(x.s)} ${x.n} hari')));
+  if (al.isNotEmpty) tambah(true, 'Alpa berturut-turut', al.length, _sebut(al.map((x) => '${panggilan(x.s)} ${x.n} hari')), const LayarAlpa());
   if (bolehLihatSehat) {
     final b = bulanIni(), rs = rekapSehat([for (final s in santriSehat()) if (l.containsKey(s['id'])) s], b), merah = [for (final x in rs.ditandai) if (x.nada == 'merah') x], kuning = [for (final x in rs.ditandai) if (x.nada != 'merah') x];
     final total = rs.baris.length, sisa = L.hariAntara(tgl, akhirBulan(b));
-    if (merah.isNotEmpty) tambah(true, 'Cek kesehatan: perlu diperiksa tenaga kesehatan', merah.length, _sebut(merah.map((x) => panggilan(x.s))), const LayarCekSehat());
-    if (kuning.isNotEmpty) tambah(false, 'Cek kesehatan: perlu dicek ulang', kuning.length, _sebut(kuning.map((x) => panggilan(x.s))), const LayarCekSehat());
+    if (merah.isNotEmpty) tambah(true, 'Cek kesehatan: perlu diperiksa tenaga kesehatan', merah.length, _sebut(merah.map((x) => panggilan(x.s))), const LayarCekSehat(tab: 'rekap'));
+    if (kuning.isNotEmpty) tambah(false, 'Cek kesehatan: perlu dicek ulang', kuning.length, _sebut(kuning.map((x) => panggilan(x.s))), const LayarCekSehat(tab: 'rekap'));
     if (total > 0 && rs.belum.isNotEmpty && sisa <= 5) {
       tambah(true, 'Cek kesehatan ${labelBulan(b)} belum lengkap', rs.belum.length, '${rs.dicek.length} dari $total santri sudah dicek, ${sisa > 0 ? '$sisa hari lagi' : 'hari terakhir'}', const LayarCekSehat());
     } else if (total > 0 && rs.dicek.isNotEmpty) {
@@ -98,17 +102,17 @@ List<KeadaanHari> keadaanHariIni(List<String> pd) {
   }
   if (aksesBap) {
     final bap = [for (final b in L.all('bap')) if (b['tanggal'] == tgl && l.containsKey(b['santri'])) b];
-    if (bap.isNotEmpty) tambah(true, 'Pelanggaran hari ini', bap.length, _sebut(bap.map((b) => nm(b['santri']))));
+    if (bap.isNotEmpty) tambah(true, 'Pelanggaran hari ini', bap.length, _sebut(bap.map((b) => nm(b['santri']))), const LayarRekapPelanggaran());
   } else {
     final r = bapRentang(pd, tgl, tgl), n = r.ringan + r.sedang + r.berat;
-    if (n > 0) tambah(true, 'Pelanggaran hari ini', n, 'Rinciannya di Wadir Kesantrian');
+    if (n > 0) tambah(true, 'Pelanggaran hari ini', n, 'Rinciannya di Wadir Kesantrian', const LayarPantauan());
   }
   // ustadz
   final ig = [for (final i in L.all('izinGuru')) if (i['tanggal'] == tgl) i], guruHari = {for (final j in L.jadwalPada(tgl)) j['guru']};
   bool tanpa(Dok i) => !ada(i['pengganti']) && (guruHari.contains(i['guru']) || (L.halaqahDari(i['guru']) != null && L.sesiJalan(tgl, L.halaqahDari(i['guru'])!['pondok'] as String?).isNotEmpty));
   final a = ig.where(tanpa), b = ig.where((i) => !tanpa(i));
-  if (a.isNotEmpty) tambah(true, 'Ustadz izin tanpa pengganti', a.length, _sebut(a.map((i) => L.pendek(i['guru']))));
-  if (b.isNotEmpty) tambah(false, 'Ustadz izin', b.length, _sebut(b.map((i) => '${L.pendek(i['guru'])}${ada(i['pengganti']) ? ' diganti ${L.pendek(i['pengganti'])}' : ''}')));
+  if (a.isNotEmpty) tambah(true, 'Ustadz izin tanpa pengganti', a.length, _sebut(a.map((i) => L.pendek(i['guru']))), const LayarRekapIzinGuru());
+  if (b.isNotEmpty) tambah(false, 'Ustadz izin', b.length, _sebut(b.map((i) => '${L.pendek(i['guru'])}${ada(i['pengganti']) ? ' diganti ${L.pendek(i['pengganti'])}' : ''}')), const LayarRekapIzinGuru());
   // hafalan
   final st = [for (final x in L.all('setoran')) if (x['tanggal'] == tgl && l.containsKey(x['santri']) && x['lulus'] == true) x], z = st.where((x) => x['jenis'] == 'ziyadah'), ts = st.where((x) => x['jenis'] == 'tasmi');
   if (z.isNotEmpty) tambah(false, 'Setoran hafalan baru', {for (final x in z) x['santri']}.length, 'Santri, seluruhnya ${L.fmtHal(z.fold(0, (n, x) => n + L.barisBaruSetoran(x)) / 15)}');

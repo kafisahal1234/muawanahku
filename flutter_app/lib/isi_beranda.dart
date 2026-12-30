@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'beranda.dart';
 import 'data_web.dart';
 import 'ikon.dart' show LukisGaris;
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
@@ -430,7 +431,7 @@ class TabBawah extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(color: aktif == t ? (tamu ? WarnaTamu.u : Warna.aktif) : Colors.transparent, borderRadius: BorderRadius.circular(15)),
                             child: Stack(clipBehavior: Clip.none, children: [
-                              ikonGarisSvg(_ikon[t]!, tamu ? 23 : 24, aktif == t ? (tamu ? Colors.white : Warna.hijau) : redup),
+                              Memantul(ya: aktif == t, child: ikonGarisSvg(_ikon[t]!, tamu ? 23 : 24, aktif == t ? (tamu ? Colors.white : Warna.hijau) : redup)),
                               if (t == titik)
                                 Positioned(
                                   top: -4,

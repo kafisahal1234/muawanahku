@@ -9,6 +9,7 @@ import 'sambungan.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'kembali.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'tema.dart';
 
@@ -94,7 +95,7 @@ class _LayarDataState extends State<LayarData> {
               if (siap) BarStatus(widget.kol),
               Expanded(
                 child: !siap && galat.isEmpty
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const KerangkaMuat()
                     : geser(RefreshIndicator(
                         color: Warna.hijau,
                         onRefresh: _tarik,
@@ -177,7 +178,10 @@ Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? be
   final masuk = Antrean.masuk;
   try {
     await f();
-    if (context.mounted && berhasil != null) pesan(context, kabarSimpan(berhasil, masuk));
+    if (context.mounted && berhasil != null) {
+      pesan(context, kabarSimpan(berhasil, masuk));
+      if (Antrean.masuk == masuk) tandaBerhasil(context); // yang baru masuk antrean belum terkirim, jadi belum diberi centang
+    }
     return true;
   } catch (e) {
     debugPrint('simpan: $e');

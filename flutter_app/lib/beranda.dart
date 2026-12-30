@@ -5,7 +5,7 @@ import 'tahfidz.dart';
 
 class Tugas {
   Tugas(this.t, this.s, this.jam, {this.ok = false, this.info = false, required this.tujuan});
-  final String t, s, jam, tujuan; // tujuan: absen:<sesi> | ziyadah | tasmi | <nama layar> | ganti…: tugas ustadz yang digantikan
+  final String t, s, jam, tujuan; // tujuan: absen:<sesi> | ziyadah | tasmi | <nama layar> | kelas:<jadwal>:<kelas>:<mapel> | ganti…: tugas ustadz yang digantikan
   final bool ok, info;
 }
 
@@ -225,7 +225,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   if (r.contains('guru_mapel')) {
     for (final j in jadwal.where((j) => j['guru'] == b.id)) {
       final k = keadaan(j);
-      out.add(Tugas(namaKelas(j), k == 'Lengkap' ? 'Absen & jurnal terisi' : k, jamBawaan[j['jam']]!.$2, ok: k == 'Lengkap', tujuan: 'Absen kelas'));
+      out.add(Tugas(namaKelas(j), k == 'Lengkap' ? 'Absen & jurnal terisi' : k, jamBawaan[j['jam']]!.$2, ok: k == 'Lengkap', tujuan: 'kelas:${j['id']}:${j['kelas']}:${j['mapel']}'));
     }
   }
 

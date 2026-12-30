@@ -5,6 +5,7 @@ import 'absen.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_koreksi.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'rencana.dart';
 import 'tahfidz.dart';
@@ -89,7 +90,7 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
           const BarStatus(kolTahfidz),
           Expanded(
             child: memuat
-                ? const Center(child: CircularProgressIndicator())
+                ? const KerangkaMuat()
                 : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: galat.isNotEmpty ? [Kartu(anak: [Text(galat)])] : isi()),
           ),
         ]),

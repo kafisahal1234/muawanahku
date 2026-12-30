@@ -5,6 +5,7 @@ import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/coretan_kitab.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
+import 'package:muawanahqu/jejak_kitab.dart';
 import 'package:muawanahqu/layar_fiqih.dart';
 import 'package:muawanahqu/maktabah.dart';
 import 'package:muawanahqu/tanya.dart';
@@ -76,9 +77,17 @@ void main() {
     await jalan(t);
     expect(find.byKey(Key('soal-${s.id}')), findsWidgets);
     await t.tap(find.byKey(const Key('kirim-tanya')));
-    await jalan(t);
-    await jalan(t);
+    for (var i = 0; i < 12 && find.byKey(const Key('jejak-kitab')).evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 40));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
     expect(find.text('Tanya Kitab'), findsOneWidget);
+    // kitabnya terbuka dulu dengan bagian yang menjadi jawabannya, lalu jawabannya tampil
+    expect(find.byKey(const Key('jejak-kitab')), findsOneWidget);
+    expect(find.byKey(const Key('jawaban-lengkap')), findsNothing);
+    await t.pump(JejakKitab.lama);
+    await jalan(t);
+    expect(find.byKey(const Key('jejak-kitab')), findsNothing);
     expect(Fiqih.pertanyaan.first, (s.tanya, s.id));
     await t.dragUntilVisible(find.byKey(const Key('jawaban-lengkap')), find.byType(ListView).last, const Offset(0, -260));
     await t.ensureVisible(find.byKey(const Key('jawaban-lengkap')));
@@ -96,6 +105,8 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await tampil(t, const LayarTanyaKitab(awal: 'xqzzy'));
     await jalan(t);
+    await t.pump(JejakKitab.lama);
+    await jalan(t);
     expect(find.textContaining('Belum ada jawabannya'), findsOneWidget);
     // riwayat: hapus satu, buka lagi yang pertama
     await t.tap(find.byKey(const Key('tanya-riwayat')));
@@ -105,6 +116,8 @@ void main() {
     expect(Fiqih.pertanyaan.map((x) => x.$1), [s.tanya]);
     await t.tap(find.byKey(Key('riwayat-${s.tanya}')));
     await jalan(t);
+    await jalan(t);
+    await t.pump(JejakKitab.lama);
     await jalan(t);
     expect(find.byType(JawabanBertab), findsOneWidget);
     Fiqih.hapusPertanyaan();

@@ -110,7 +110,7 @@ class _LayarPanduanTajwidState extends State<LayarPanduanTajwid> {
 
   Widget _dalil(DalilTajwid d, WarnaQuran w) {
     final f = _bab['${d.kitab}/${d.bab}'], buka_ = f != null && _terbuka.contains(d);
-    void keKitab() => buka<void>(context, LayarFasalKitab(k: d.kitab, n: d.bab));
+    void keKitab() => buka<void>(context, LayarFasalKitab(k: d.kitab, n: d.bab, bait: d.awal, sampai: d.akhir));
     Widget baris(String t, String sub, IconData ikon, VoidCallback f, {Key? kunci, IconData? awal}) => InkWell(
           key: kunci,
           onTap: f,

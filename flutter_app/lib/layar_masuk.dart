@@ -359,7 +359,8 @@ class _SapaState extends State<_Sapa> {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 500),
+        duration: gerak(context, 500),
+        transitionBuilder: (anak, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .3), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOut)), child: anak)),
         child: Text(_teks[i], key: ValueKey(i), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w700)),
       );
 }

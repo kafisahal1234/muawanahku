@@ -15,6 +15,7 @@ import 'layar_quran.dart';
 import 'material.dart';
 import 'quran.dart';
 import 'tema.dart';
+import 'rujukan.dart';
 
 const pengingatKitab = 'Bukan fatwa. Jika ada yang keliru atau belum jelas, silakan tanyakan kepada orang yang lebih paham.';
 
@@ -531,7 +532,7 @@ class IsiBacaan extends StatelessWidget {
           title: const Text('Buka di kitabnya', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           subtitle: Text(teksDari(kitab['bab'])),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => bukaKitab(context, '${kitab['id']}', n: (kitab['fasal'] as num).toInt(), blok: (kitab['blok'] as num?)?.toInt() ?? 0),
+          onTap: () => bukaKitab(context, '${kitab['id']}', n: (kitab['fasal'] as num).toInt(), blok: (kitab['blok'] as num?)?.toInt(), terbuka: [(kitab['fasal'] as num).toInt()], kutip: Kutipan(ar: teksDari(it['arab']).isNotEmpty ? teksDari(it['arab']) : teksDari(lengkap?['ar']), tr: teksDari(it['arti']))),
         ),
       if (baca.isNotEmpty) ...[
         const SizedBox(height: 14),

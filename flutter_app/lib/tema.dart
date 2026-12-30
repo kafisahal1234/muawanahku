@@ -1,5 +1,5 @@
 // Warna dan tema terpusat (Material 3). Nilai warna mengikuti rancangan Beranda HP; mode gelap mengikuti rumus tools/buat_gelap.py di web.
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'kembali.dart' show PindahLayar;
 import 'package:flutter/material.dart';
 
 import 'hp.dart';
@@ -178,9 +178,9 @@ ThemeData temaAplikasi([bool gelap = false]) {
   final tema = ThemeData(
     useMaterial3: true,
     // geser dari tepi kiri = kembali, juga di Android bertombol tiga
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: CupertinoPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()}),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: PindahLayar(), TargetPlatform.iOS: PindahLayar()}),
     fontFamily: 'Inter',
-    fontFamilyFallback: const ['Naskh'],
+    fontFamilyFallback: const ['Naskh', 'LPMQ', 'Inter'],
     colorScheme: skema,
     scaffoldBackgroundColor: gelap ? const Color(0xFF272F2A) : const Color(0xFFF3F6F4),
     textTheme: TextTheme(bodyMedium: TextStyle(color: gelap ? const Color(0xFFE3EDE7) : const Color(0xFF0E1A13), fontSize: 15.5)),

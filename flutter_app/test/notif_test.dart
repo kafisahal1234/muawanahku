@@ -9,7 +9,7 @@ import 'package:muawanahqu/layar_kalender.dart';
 import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_notif.dart';
 import 'package:muawanahqu/layar_profil.dart';
-import 'package:muawanahqu/layar_wali.dart';
+import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quran_test.dart' show jalan, tampil;
@@ -98,7 +98,7 @@ void main() {
     masuk('w_s1', const []);
     expect(layarNotif(l[2]), isNull, reason: 'wali tidak membuka laporan pondok');
     expect(layarNotif(l[3]), isA<LayarKalender>());
-    expect(layarNotif({'k': 'izk:a', 'b': jsonEncode({'s': 'izinView', 'p': {'id': 'a'}})}), isA<LayarIzinWali>());
+    expect(layarNotif({'k': 'izk:a', 'b': jsonEncode({'s': 'izinView', 'p': {'id': 'a'}})}), isA<LayarIzinSantri>(), reason: 'langsung ke surat izinnya');
     expect(layarNotif({'k': 'x', 'b': jsonEncode({'s': 'santri', 'p': {'sid': 's2'}})}), isNull);
     expect(barisIsi('Izin aktif: 2 · Belum diabsen: 1 sesi. Setoran 40'), [('Izin aktif', '2'), ('Belum diabsen', '1 sesi'), ('', 'Setoran 40')]);
   });

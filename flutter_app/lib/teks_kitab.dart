@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 
 import 'maktabah.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 
@@ -224,7 +225,7 @@ class _LapisPenaState extends State<LapisPena> {
           void tambah(Offset p) => widget.hapus != null
               ? _hapus(p, lebar)
               : setState(() => kini = (c: widget.warna, w: widget.tebal, lebar: lebar, titik: [...?kini?.titik, (p.dx, p.dy)]));
-          return GestureDetector(
+          return TanpaGeserKembali(child: GestureDetector(
             key: const Key('lapis-pena'),
             behavior: HitTestBehavior.opaque,
             dragStartBehavior: DragStartBehavior.down,
@@ -239,7 +240,7 @@ class _LapisPenaState extends State<LapisPena> {
               if (g != null) widget.simpan?.call(g);
             },
             child: gambar,
-          );
+          ));
         },
       );
 }

@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 import 'alat_layar.dart';
 import 'berkas.dart';
 import 'hp.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'murottal.dart';
 import 'tema.dart';
@@ -554,13 +555,13 @@ Future<void> aturSuaraKuis(BuildContext context) => lembar<void>(context, 'Suara
             Row(children: [
               const Text('Pelan', style: TextStyle(fontSize: 13, color: Warna.redup)),
               Expanded(
-                child: Slider(
+                child: TanpaGeserKembali(child: Slider(
                   value: SuaraKuis.volume(v),
                   divisions: 20,
                   semanticFormatterCallback: (x) => '${(x * 100).round()} persen',
                   onChanged: (x) => set(() => SuaraKuis.atur({v: x})),
                   onChangeEnd: (_) => k == 'bicara' ? SuaraKuis.sorak('benar') : k == 'efek' ? SuaraKuis.bunyi('bintang') : null,
-                ),
+                )),
               ),
               SizedBox(width: 44, child: Text('${(SuaraKuis.volume(v) * 100).round()}%', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700))),
             ]),

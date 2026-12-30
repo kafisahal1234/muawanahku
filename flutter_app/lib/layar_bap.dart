@@ -13,6 +13,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_cetak.dart';
 import 'kesantrian.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'memori.dart';
 import 'pilih_santri.dart';
@@ -268,7 +269,7 @@ class _TandaTanganState extends State<TandaTangan> {
             child: LayoutBuilder(builder: (context, b) {
               ukuran = b.biggest;
               // Pengenal gerak "eager": goresan tidak direbut guliran layar
-              return RawGestureDetector(
+              return TanpaGeserKembali(child: RawGestureDetector(
                 gestures: {
                   _GeserSegera: GestureRecognizerFactoryWithHandlers<_GeserSegera>(_GeserSegera.new, (g) {
                     g
@@ -290,7 +291,7 @@ class _TandaTanganState extends State<TandaTangan> {
                   if (lama.isNotEmpty) gambarSimpan(lama, label: 'Tanda tangan ${widget.label}'),
                   CustomPaint(painter: _LukisTtd([...garisTtd], _lukis)),
                 ]),
-              );
+              ));
             }),
           ),
         ]),

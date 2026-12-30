@@ -18,9 +18,12 @@ import 'material.dart';
 import 'quran.dart' show WarnaQuran;
 
 class LayarFasalKitab extends StatefulWidget {
-  const LayarFasalKitab({super.key, required this.k, required this.n});
+  const LayarFasalKitab({super.key, required this.k, required this.n, this.bait = 0, this.sampai = 0});
   final String k;
   final int n;
+
+  /// Bait yang dituju: langsung digulir ke sana dan ditandai.
+  final int bait, sampai;
   @override
   State<LayarFasalKitab> createState() => _LayarFasalKitabState();
 }
@@ -29,6 +32,18 @@ class _LayarFasalKitabState extends State<LayarFasalKitab> {
   Map? d;
   late int n = widget.n;
   final gulir = ScrollController();
+  final _kunciBait = GlobalKey();
+  bool _sudahKeBait = false;
+
+  bool _dituju(Map x) => n == widget.n && widget.bait > 0 && (x['no'] as num) >= widget.bait && (x['no'] as num) <= (widget.sampai > 0 ? widget.sampai : widget.bait);
+
+  void _keBait() {
+    if (_sudahKeBait || widget.bait <= 0) return;
+    _sudahKeBait = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_kunciBait.currentContext case final c?) Scrollable.ensureVisible(c, alignment: .15);
+    });
+  }
 
   @override
   void dispose() {
@@ -74,11 +89,13 @@ class _LayarFasalKitabState extends State<LayarFasalKitab> {
         isi: (context, w) {
           final l = fasal, i = l.indexWhere((x) => x['n'] == n);
           if (i < 0) return Padding(padding: const EdgeInsets.all(20), child: Text('Fasal ini sedang disusun.', style: TextStyle(color: w.redup)));
-          return ListView(
+          _keBait();
+          // semua bait digambar sekaligus supaya bait yang dituju bisa langsung digulir; satu fasal paling banyak belasan kotak
+          return SingleChildScrollView(
             key: ValueKey('fasal-$n'),
             controller: gulir,
             padding: EdgeInsets.fromLTRB(14, 8, 14, 24 + MediaQuery.paddingOf(context).bottom),
-            children: _isi(context, w, l, i),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _isi(context, w, l, i)),
           );
         },
       );
@@ -89,10 +106,11 @@ class _LayarFasalKitabState extends State<LayarFasalKitab> {
     Widget ar(Object? t, {double besar = 24, TextAlign rata = TextAlign.start, Color? warna}) =>
         Text('$t', textDirection: TextDirection.rtl, textAlign: rata, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: AturKitab.fontArab, fontSize: besar * uk, height: 1.9, color: warna ?? w.tinta));
     Widget teks(Object? t) => Text('$t', style: TextStyle(fontSize: 15, height: 1.6, color: w.tinta));
-    Widget kotak(String judul, List<Widget> anak, {IconData? ikon, Color? alas}) => Container(
+    Widget kotak(String judul, List<Widget> anak, {IconData? ikon, Color? alas, Key? kunci, bool dituju = false}) => Container(
+          key: kunci,
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: alas ?? w.isi, borderRadius: BorderRadius.circular(16), border: Border.all(color: w.garis)),
+          decoration: BoxDecoration(color: alas ?? w.isi, borderRadius: BorderRadius.circular(16), border: dituju ? Border.all(color: const Color(0xFFF2C14E), width: 2.5) : Border.all(color: w.garis)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               if (ikon != null) ...[Icon(ikon, size: 18, color: w.sorot), const SizedBox(width: 8)],
@@ -118,7 +136,7 @@ class _LayarFasalKitabState extends State<LayarFasalKitab> {
         ]),
       for (final x in daftar('jelas')) kotak('${x[0]}', [teks(x[1])]),
       for (final x in f['bait'] as List)
-        kotak('Bait ${(x as Map)['no']}', [
+        kotak('Bait ${(x as Map)['no']}', kunci: _dituju(x) && x['no'] == widget.bait ? _kunciBait : null, dituju: _dituju(x), [
           ar((x['a'] as List)[0], rata: TextAlign.center),
           ar((x['a'] as List)[1], rata: TextAlign.center),
           const SizedBox(height: 6),

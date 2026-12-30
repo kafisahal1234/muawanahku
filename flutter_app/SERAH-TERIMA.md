@@ -75,8 +75,30 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 - **Kepala dan tepi bawah layar** (30 Des 2026 22.13, Samsung S26 FE tiga tombol): semua kepala lewat `Kepala`/`KepalaBelajar` (isi 6 di bawah bilah status, panah kembali tanpa lingkaran dengan area sentuh 48). Isi, lembar bawah, dan tab tidak boleh tertutup tombol HP: `lib/bawah_hp.dart` mengganti `Scaffold` dan `showModalBottomSheet`, daftar yang digulir menambah `ruangBawah(context)`. Tingginya diambil dari HP, bukan angka tetap. Uji: `test/bawah_hp_test.dart`. Memeriksa semua layar: jalankan `test/gambar_layar.dart` dengan `ATAS=36 BAWAH=48` (tiga tombol) atau `BAWAH=20` (geser), lalu cari tulisan `TERTUTUP`. Belum dicoba di HP asli.
 - **Kapsul infaq** (`lib/kabar_infaq.dart`, pilihan Kafi 30 Des 2026): 3 infaq terbaru yang umurnya paling lama 7 hari, tiga kapsul kaca buram terpisah di atas menu bawah, tampil bersamaan 7 detik (tinggi 28, huruf 13; ukuran 24 terlalu kecil bagi Kafi), sekali tiap aplikasi dibuka, tanpa X. Bunyinya "Nama infaq Rp…". Digeser menutup semuanya, ditekan membuka Infaq.
 - **"Lainnya"** di Beranda = folder melayang (`lib/menu_lainnya.dart`), tetap terbuka sesudah kembali dari menunya. **Kembali**: geser dari tepi kiri, dan tombol di tepi kiri pada tablet (`lib/kembali.dart`).
+- **Tujuan tombol** (30 Des 2026 23.39, "kayak di web itu loh"): tombol selalu sampai ke isinya, bukan ke menu umum. Membuka kitab: `bukaKitab(..., n, blok, terbuka, kutip: Kutipan(ar, tr, tepat, no))`; `lib/rujukan.dart` (padanan `tanda_rujuk.js`) mencari kata yang dikutip, memberi stabilo, dan menggulir ke sana. Fasal: `LayarFasalKitab(bait, sampai)`. Laporan: `LayarSatuLaporan`. Notifikasi: `layarNotif`. Uji: `test/tujuan_test.dart`.
+- **Animasi**: `lib/gerak_tampil.dart` (kerangka muat, centang berhasil), `lib/jejak_kitab.dart` (kitab dibuka saat mencari jawaban), `JamLangit` di `lib/kebun.dart` (awan, bintang, lebah, kupu-kupu di Games). Semuanya berhenti bila animasi HP dimatikan. Kembali dengan geser: `PindahLayar` dan `GeserKembali` (tepi 48 px) di `lib/kembali.dart`; layar yang memakai geseran mendatar sampai tepi dibungkus `TanpaGeserKembali`.
+- **Infaq** ada di menu semua akun (tamu di Beranda; ustadz dan wali di Lainnya bila Beranda penuh). **Nilai ujian rapor**: `KisiNilai`, 3 kolom di HP, juz dulu lalu surah.
+- **Patokan pemilik (30 Des 2026 23.45): tampilan boleh sedikit berbeda dengan web, fungsi tidak boleh.** Pemeriksaan fungsi menu demi menu untuk tiap jenis akun menyusul; hasilnya ditulis di bagian "Perbedaan fungsi dengan web".
 - **Halaman kitab** (`lib/layar_baca_kitab.dart`): judul diapit dua garis (`JudulBergaris`), tanpa bingkai; stabilo di atas, coret di kiri bawah.
 - **Suara Games** sudah dibetulkan di kode, belum didengar di HP sungguhan.
+
+## Perbedaan fungsi dengan web (30 Des 2026)
+
+| Bagian | Dulu di HP | Keadaan |
+|---|---|---|
+| Hari ini: Ayat, Doa, Kalam | membuka menu umum | sudah betul |
+| Rujukan kitab di Fiqih dan Tanya Kitab | halaman kitab tanpa stabilo | sudah betul |
+| Dzikir: Buka di kitabnya | tidak menunjuk kata yang dikutip | sudah betul |
+| Sumber di Games, film, dan praktik | kitab tanpa terjemah; Safinah bukan fasalnya | sudah betul |
+| Panduan tajwid: Buka di kitabnya | babnya, bukan baitnya | sudah betul |
+| Kartu Laporan di Beranda | daftar laporan | sudah betul |
+| Tugas absen kelas | menu mapel | sudah betul |
+| Notifikasi absen, setoran, kelas, kabar, story, sholat, izin, BAP | menu umum atau tidak ada tujuan | sudah betul |
+| Laporan Hari Ini (pimpinan) | beberapa baris tidak bisa ditekan | sudah betul |
+| Cari: pengumuman | daftar pengumuman | sudah betul |
+| Tindak lanjut | hanya santri; ustadz tidak punya tautan | sudah betul |
+| Notifikasi saat aplikasi tertutup, masuk dengan Google, Asisten AI | belum menyala | menunggu keputusan Kafi (perlu Firebase) |
+| Menu lain, tiap jenis akun | | sedang diperiksa |
 
 ## Aman saat sinyal buruk (30 Des 2026, permintaan Kafi)
 - **Simpanan Firestore tetap mati** (`persistenceEnabled: false`) karena ia menyimpan semua yang dibaca, termasuk BAP dan kesehatan. Gantinya `lib/simpanan.dart`: hanya koleksi dan kolom di `Simpanan.kolom` yang tertulis di HP. Isi sensitif (BAP, kesehatan, sakit, alasan izin, dan lainnya di `Simpanan.terkunci`) boleh disimpan sejak 30 Des 2026 (Kafi: "BAP dan kesehatan gpp di unduh juga"), tetapi hanya terenkripsi (ChaCha20-Poly1305, kunci di Keystore atau Keychain lewat `flutter_secure_storage`), hanya bila aturan database mengizinkan akunnya membaca, dibuang saat peran berubah, dan kuncinya diganti saat keluar akun. Tanpa kunci, isi itu tidak disimpan. **Jangan** menambah akun, infaq, atau riwayat perubahan ke daftar itu.

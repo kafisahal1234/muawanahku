@@ -5,6 +5,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_setoran.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'waktu.dart';
 import 'layar_izin_guru.dart';
@@ -477,7 +478,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
         const BarStatus(['staffEdit', 'santriEdit', 'halaqahEdit', 'kalender', 'izin', 'absenHalaqah']),
         Expanded(
           child: memuat
-              ? const Center(child: CircularProgressIndicator())
+              ? const KerangkaMuat()
               : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     pesan(galat, ulang: true)

@@ -16,6 +16,11 @@ import 'layar_video.dart';
 import 'material.dart';
 import 'memori.dart';
 import 'tema.dart';
+import 'alat_layar.dart' show buka;
+import 'layar_baca_kitab.dart' show bukaKitab;
+import 'layar_baca_quran.dart' show LayarQuranAyat;
+import 'layar_dzikir.dart' show LayarBacaDzikir;
+import 'rujukan.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
 const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -25,8 +30,7 @@ BoxDecoration _kotak() => BoxDecoration(color: Warna.kartu, borderRadius: Border
 /// "Hari ini": Ayat, Doa, dan Kalam masing-masing selebar penuh; bisa digeser atau diketuk tabnya.
 /// Tingginya mengikuti isi yang sedang tampil, jadi tidak ada ruang kosong di bawah (web 20.10).
 class KartuHariIni extends StatefulWidget {
-  const KartuHariIni({super.key, required this.buka});
-  final void Function(String) buka;
+  const KartuHariIni({super.key});
 
   @override
   State<KartuHariIni> createState() => _KartuHariIniState();
@@ -60,6 +64,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
   }
 
   void _pilih(int i) {
+    if (!_geser.hasClients) return; // isinya belum termuat
     if (MediaQuery.disableAnimationsOf(context)) {
       _geser.jumpToPage(i);
     } else {
@@ -146,12 +151,13 @@ class _KartuHariIniState extends State<KartuHariIni> {
         );
     Widget isi(String s) => Text(s, style: TextStyle(fontSize: tamu ? 14.5 : 14, height: tamu ? 1.6 : 1.55, color: tinta));
     Widget sumber(String s) => Padding(padding: const EdgeInsets.only(top: 8), child: Text(s, style: TextStyle(fontSize: 12.5, height: 1.4, color: tamu ? WarnaTamu.redup : const Wt(0xFF3E4C44))));
-    Widget tombol(String teks, String layar, String judulBagi, String teksBagi) => Padding(
+    Widget tombol(String teks, VoidCallback ketuk, String judulBagi, String teksBagi) => Padding(
           padding: EdgeInsets.only(top: tamu ? 12 : 14),
           child: Row(children: [
             Expanded(
               child: FilledButton.icon(
-                onPressed: () => widget.buka(layar),
+                key: Key('hari-ini-buka-$i'),
+                onPressed: ketuk,
                 style: FilledButton.styleFrom(backgroundColor: dasarTombol, foregroundColor: aksen, minimumSize: const Size.fromHeight(42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 icon: ikonGarisSvg('buka', 17, aksen),
                 label: Text(teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, letterSpacing: 0, fontWeight: FontWeight.w700)),
@@ -180,7 +186,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
         arab('${x[3]}', 'LPMQ'),
         isi('${x[4]}'),
         sumber('$label · Terjemah Kemenag'),
-        tombol('Baca di Al-Qur\'an', 'Al-Qur\'an', 'Bagikan ayat', '${x[3]}\n\n"${x[4]}"\n($label)\n\n$dari'),
+        tombol('Baca di Al-Qur\'an', () => buka<void>(context, LayarQuranAyat(s: s, a: a)), 'Bagikan ayat', '${x[3]}\n\n"${x[4]}"\n($label)\n\n$dari'),
       ];
     }
     if (i == 1) {
@@ -190,7 +196,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
         arab('${x[4]}', 'Naskh'),
         isi('${x[6]}'),
         sumber('${x[7]}'),
-        tombol('Buka bacaannya', 'Dzikir & Doa', 'Bagikan doa', '${x[3]}\n\n${x[4]}\n\n${x[5]}\n\nArtinya: "${x[6]}"\n(${x[7]})\n\n$dari'),
+        tombol('Buka bacaannya', () => buka<void>(context, LayarBacaDzikir(k: '${x[0]}', s: '${x[1] ?? ''}', i: (x[2] as num).toInt())), 'Bagikan doa', '${x[3]}\n\n${x[4]}\n\n${x[5]}\n\nArtinya: "${x[6]}"\n(${x[7]})\n\n$dari'),
       ];
     }
     final x = pilih('kalam', 47);
@@ -198,7 +204,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
       arab('${x[3]}', 'Naskh'),
       isi('${x[4]}'),
       sumber('${x[5]} · ${x[6]}. Terjemah disusun dengan bantuan AI.'),
-      tombol('Baca di kitabnya', 'Fiqih & Kitab', 'Bagikan kalam', '${x[3]}\n\n"${x[4]}"\n(${x[5]}, ${x[6]})\n\n$dari'),
+      tombol('Baca di kitabnya', () => bukaKitab(context, '${x[0]}', n: (x[1] as num).toInt(), blok: (x[2] as num?)?.toInt(), terbuka: [(x[1] as num).toInt()], kutip: Kutipan(ar: '${x[3]}', tr: '${x[4]}')), 'Bagikan kalam', '${x[3]}\n\n"${x[4]}"\n(${x[5]}, ${x[6]})\n\n$dari'),
     ];
   }
 }

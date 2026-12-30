@@ -16,7 +16,7 @@ export async function isiFiqih({ akar, muat, json, tulis }) {
   for (const m of KITAB) { if (m.src === "paket") { const x = Object.values(await muat("kitab_" + m.k)); kitab[m.k] = x.find(y => y && y.id === m.k) || x[0]; } else if (m.src === "teks") kitab[m.k] = json(`aset_kitab/${m.teks}.json`); }
   const isi = { kitab, dzikir }, halaman = {}, hal = k => (halaman[k] = halaman[k] || halamanDari(kitabById(k), k === "arbain" ? dzikir : kitab[k]));
   const kutip = d => ({ sb: kitabById(d.k).judul, jd: d.judul, k: d.k, n: d.n, b: d.b, ar: d.ar, tr: d.tr, ...(d.sumber ? { sumber: d.sumber } : {}) });
-  const ruj = (l, id) => (l || []).map(r => { const e = keEbook(r); if (!e) return null; const t = TEPAT[`${id}|${r[0]}|${r[1]}`]; return { sb: e.sb, jd: e.jd || "", k: e.k, n: t ? t[0] : e.n }; }).filter(Boolean);
+  const ruj = (l, id) => (l || []).map(r => { const e = keEbook(r); if (!e) return null; const t = TEPAT[`${id}|${r[0]}|${r[1]}`]; return { sb: e.sb, jd: e.jd || "", k: e.k, n: t ? t[0] : e.n, ...(t ? { p: t[1] } : {}) }; }).filter(Boolean);
   // tabel di dalam src/fiqih.js yang tidak diekspor
   const f = baca("fiqih.js"), ambil = (nama, akhir) => { const a = f.indexOf(`const ${nama} = `) + `const ${nama} = `.length, z = f.indexOf(akhir, a); return f.slice(a, z + 1); };
   const { RENTANG_KASYIFAH } = await muat("kasyifah_peta"), KSF = (b, a) => (RENTANG_KASYIFAH[b] ? [["kasyifah", "Kasyifatus Saja", a || RENTANG_KASYIFAH[b][0], RENTANG_KASYIFAH[b][1]]] : []);
