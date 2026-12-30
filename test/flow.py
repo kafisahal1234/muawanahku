@@ -24,6 +24,7 @@ async def tile(pg, label):
 async def keUtama(pg):
     # navigasi bawah hanya tampil di layar utama; kembali dulu bila sedang di layar lanjutan
     for _ in range(10):
+        if await pg.locator(".fm").count(): await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300) # folder "Lainnya" terbuka lagi saat kembali
         if await pg.locator(".bnav").count(): return
         b = pg.locator(".sub-h .back")
         if not await b.count(): return

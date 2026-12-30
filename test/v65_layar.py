@@ -19,7 +19,7 @@ async def masuk(pg, u):
         await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(4000); return
     await pg.fill("input[autocomplete=username]", u); await pg.fill("input[type=password]", u + "-uji"); await pg.click("button[type=submit]"); await pg.wait_for_timeout(3500)
 async def menu(pg, label):
-    await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(400)
     await pg.evaluate(f"[...document.querySelectorAll('.tile')].find(x=>x.querySelector('.tile-lb').textContent.trim()==={label!r}).click()"); await pg.wait_for_timeout(700)
 async def main():
     async with async_playwright() as p:

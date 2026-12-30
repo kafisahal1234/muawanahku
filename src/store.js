@@ -1,5 +1,5 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, dengarDoc, HAPUS } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, bersihkanSimpanan, tertundaBersih, tundaBersih, dengarDoc, HAPUS } from "./cloud.js";
 export { HAPUS };
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
   "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "cekSehat", "tindakLanjut", "rapat", "silabus", "rekapPimpinan"];
@@ -336,6 +336,7 @@ const tungguDb = async (ms = 20000) => { for (let i = 0; i < ms / 250 && !(S.mod
 // Dipakai saat masuk: buat sesi di server (ditolak bila sandi/kode salah), lalu muat data pondok
 export async function masukSesi(data) {
   if (!(await tungguDb())) throw Object.assign(new Error("Belum tersambung ke database pondok. Periksa internet lalu coba lagi."), { code: "offline" });
+  if (tertundaBersih() && !(S.antrean > 0) && await sudahTerkirim()) await bersihkanSimpanan(); // v24.7 akun sebelumnya keluar saat luring
   await tulisSesi(data); tandaiBersih(false);
   S.sesi = data; S.perluMasuk = false; S.sesiHabis = false; dengar(data.jenis); emit();
   await tungguSiap();
@@ -353,7 +354,8 @@ export const sebelumKeluar = new Set(); // dijalankan selagi sesi masih sah (mis
 export async function keluarSesi() {
   if (!S.cloud) return;
   for (const f of sebelumKeluar) { try { await Promise.race([f(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } }
-  const sisa = S.antrean > 0 || !(await sudahTerkirim()); berhentiDengar(); await hapusSesi(); if (!sisa) tandaiBersih(true);
+  const sisa = S.antrean > 0 || !(await sudahTerkirim()); berhentiDengar(); await hapusSesi(); hapusKerangka();
+  if (sisa) tundaBersih(); else if (!(await bersihkanSimpanan())) tandaiBersih(true);
   S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; S.data.dm = {}; S.ready = true; emit();
 }
 export const pakaiSesi = () => S.mode === "db" && !!S.cloud;

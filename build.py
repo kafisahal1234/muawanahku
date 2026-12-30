@@ -125,7 +125,7 @@ const jenisTetap = p => { const m = p.match(TETAP); return m ? m[1] + "." + m[2]
 function simpan(req, res) { if (!res || !res.ok || res.type === "opaque") return res; const k = res.clone(); caches.open(C).then(async c => {
   await c.put(req, k);
   const u = new URL(req.url); if (TETAP.test(u.pathname)) { const j = jenisTetap(u.pathname); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (p !== u.pathname && jenisTetap(p) === j) c.delete(r); }); }
-  if (/\/kitab\/\w+\.json$/.test(u.pathname)) (await c.keys()).forEach(r => { const l = new URL(r.url); if (l.pathname === u.pathname && l.search !== u.search) c.delete(r); }); // kitab besar: versi lama dibuang
+  if (/\/(kitab|tafsir|quran|dzikir)\/[\w.]+$/.test(u.pathname)) (await c.keys()).forEach(r => { const l = new URL(r.url); if (l.pathname === u.pathname && l.search !== u.search) c.delete(r); }); // kitab besar: versi lama dibuang
 }); return res; }
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
