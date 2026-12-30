@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.2", tgl: "30 Des 2026", penting: false,
+    staf: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP: pemutar murottal, Muat kabar sebelumnya, dan Simpan tanda tangan."],
+    wali: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP, misalnya pemutar murottal dan Muat kabar sebelumnya."] },
   { v: "v25.1", tgl: "30 Des 2026", penting: false,
     staf: ["Kapsul infaq sedikit lebih besar dan tampil 7 detik, supaya lebih mudah dibaca."],
     wali: ["Kapsul infaq sedikit lebih besar dan tampil 7 detik, supaya lebih mudah dibaca."] },
