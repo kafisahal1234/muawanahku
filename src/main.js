@@ -75,6 +75,7 @@ import * as AI from "./s_ai.js";
 import * as AS from "./s_asisten.js";
 import * as PG from "./s_pengetahuan.js";
 import { NotifRinci } from "./notif_rinci.js";
+import { RincianHost } from "./rincian_nilai.js";
 import * as HB from "./s_hafalanbulan.js";
 import * as TT from "./s_ttd.js";
 import * as TS from "./s_tahsin.js";
@@ -350,7 +351,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? (perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null) : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${ToastHost} /><${KunciAplikasi} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? (perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null) : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${RincianHost} /><${ToastHost} /><${KunciAplikasi} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.

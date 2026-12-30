@@ -811,9 +811,9 @@ export const suratKini = sid => suratPada(sid, today(), jamKini());
 export const statusTampil = (d, l, tgl, jam) => { const o = semuaStatus(d); l.forEach(s => { const i = suratPada(s.id, tgl, jam); if (i) o[s.id] = statusSurat(i); }); return o; };
 // satu rumus untuk pekan, bulan, dan semester: jumlah bobot dibagi pertemuan yang diabsen pada rentang itu, langsung dari catatan harian (bukan rata-rata pekan/bulan)
 export function hitungAbsen(l) { // l = [[status, tanggal]]
-  const c = { H: 0, T: 0, S: 0, I: 0, A: 0 }; let tot = 0, dapat = 0, bagi = 0;
-  l.forEach(([v, t]) => { if (!v || c[v] == null) return; c[v]++; tot++; const b = bobotAbsen(v, t); if (b != null) { dapat += b; bagi++; } });
-  return { ...c, tot, bagi, dapat, pct: bagi ? pct(dapat, bagi) : null }; // tot = pertemuan yang diabsen; bagi = yang masuk hitungan
+  const c = { H: 0, T: 0, S: 0, I: 0, A: 0 }; let tot = 0, dapat = 0, bagi = 0, lama = 0;
+  l.forEach(([v, t]) => { if (!v || c[v] == null) return; c[v]++; tot++; if (t < ABSEN_MULAI) lama++; const b = bobotAbsen(v, t); if (b != null) { dapat += b; bagi++; } });
+  return { ...c, tot, bagi, dapat, lama, pct: bagi ? pct(dapat, bagi) : null }; // tot = pertemuan yang diabsen; bagi = yang masuk hitungan
 }
 // periode yang memakai hitungan baru untuk cara merata-rata dan nilai mapel (bobot tiap hari sendiri menurut tanggalnya). Semester ganjil 2026/2027 dan sebelumnya tetap.
 export const hitunganBaru = rg => rg.sampai >= ABSEN_MULAI;
@@ -1082,7 +1082,7 @@ export const butirRapor = nilai => URUT_IB.filter(i => i !== IB_MALAM || nilai[i
 // halaqah. Butirnya tetap tampil dan punya nilai sendiri (mutPerButir). `ibadahHq` = persen dengan butir halaqah, hanya untuk Ranking yang tidak punya bagian kehadiran halaqah.
 const luarHalaqah = t => x => t < ABSEN_MULAI || !IB_HQ.some(h => h[1] === x[1]);
 export function mutPersen(sid, rg = rgSemester()) {
-  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
+  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, ibadahHq: null, potong: 1, nIbadah: [0, 0], nAdab: [0, 0], hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
   let ib = 0, ibH = 0, ad = 0, isi = 0, menyusul = 0, nIb = 0, nH = 0, nAd = 0;
   const sn = santriById(sid), tambah = (t, l) => { l.forEach(x => { nH++; ibH += x[2]; }); l.filter(luarHalaqah(t)).forEach(x => { nIb++; ib += x[2]; }); };
   semua.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; tambah(t, nilaiIbadah(sn, t, d)); if (!suratPenuh(sn, t)) { ad += (d.adab || []).length; nAd += DATA.adab.length; } }
@@ -1091,9 +1091,10 @@ export function mutPersen(sid, rg = rgSemester()) {
   // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
   // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6)
   const rasioIsi = hari.length ? isi / hari.length : 1;
-  if (rasioIsi < 0.8) { const f = Math.max(0.6, rasioIsi / 0.8), k = v => (v == null ? null : Math.round(v * f)); ibadah = k(ibadah); adab = k(adab); ibadahHq = k(ibadahHq); }
-  return { ibadah, adab, ibadahHq, hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
+  const f = rasioIsi < 0.8 ? Math.max(0.6, rasioIsi / 0.8) : 1; if (f < 1) { const k = v => (v == null ? null : Math.round(v * f)); ibadah = k(ibadah); adab = k(adab); ibadahHq = k(ibadahHq); }
+  return { ibadah, adab, ibadahHq, potong: f, nIbadah: [ib, nIb], nAdab: [ad, nAd], hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
 }
+export const DATA_ADAB = DATA.adab;
 export function predikatMut(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada data", c: "muted" };
   if (v >= 90) return { h: "A", t: "Istimewa", c: "green" };

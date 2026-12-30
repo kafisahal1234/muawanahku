@@ -16,6 +16,7 @@ import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import * as KH from "./s_khidmah.js";
 import { tugasKinerja } from "./kinerja.js";
 import * as TSH from "./s_tahsin.js";
@@ -218,14 +219,14 @@ function Summary({ st }) {
   if (yayasanSaja(st)) {
     const ss = L.santriList(); const hd = L.hadirHari(tgl);
     const luar = L.izinAktif().length;
-    return html`<${Card} title="Ringkasan pondok" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Santri" value=${ss.length} sub="Pondok 29 & 21" /><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" /><${Stat} label="Di luar pondok" value=${luar} sub="saat ini" tone=${luar ? "gold" : ""} /></div></${Card}>`;
+    return html`<${Card} title="Ringkasan pondok" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Santri" value=${ss.length} sub="Pondok 29 & 21" /><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" go=${hd.tot ? () => bukaRincian({ j: "halaqah", list: ss, hari: true }, L.periodeRange("harian", tgl)) : null} /><${Stat} label="Di luar pondok" value=${luar} sub="saat ini" tone=${luar ? "gold" : ""} /></div></${Card}>`;
   }
   if (r.includes("mudir")) {
     const mp = L.mudirPondok(st), diP = sid => { const s = L.santriById(sid); return !!s && mp.includes(L.pondokOfSantri(s)); }, ss = L.santriList().filter(s => mp.includes(L.pondokOfSantri(s)));
     const hd = L.hadirHari(tgl, s => diP(s.id));
     const avg = ss.length ? ss.reduce((x, s) => x + L.hafalan(s).jumlah, 0) / ss.length : 0;
     const wk = L.weekStart(tgl), pel = aksesBap() ? all("bap").filter(b => b.tanggal >= wk && diP(b.santri)).length : bapRentang(mp, { dari: wk, sampai: tgl }).n; // v19.9
-    return html`<${Card} title=${mp.length === 1 ? "Ringkasan Pondok " + mp[0] : "Ringkasan pondok"} right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" /><${Stat} label="Rata hafalan" value=${avg.toFixed(1).replace(".", ",")} sub="juz" /><${Stat} label="Pelanggaran" value=${pel} sub="pekan ini" tone=${pel ? "red" : ""} /></div></${Card}>`;
+    return html`<${Card} title=${mp.length === 1 ? "Ringkasan Pondok " + mp[0] : "Ringkasan pondok"} right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" go=${hd.tot ? () => bukaRincian({ j: "halaqah", list: ss, hari: true }, L.periodeRange("harian", tgl)) : null} /><${Stat} label="Rata hafalan" value=${avg.toFixed(1).replace(".", ",")} sub="juz" /><${Stat} label="Pelanggaran" value=${pel} sub="pekan ini" tone=${pel ? "red" : ""} /></div></${Card}>`;
   }
   if (r.includes("wadir_tahfidz")) {
     const jalan = L.halaqahBerjalan(tgl, sesi).length, sudah = jalan - L.halaqahBelum(tgl, sesi).length, siap = L.santriList().filter(s => L.hafalan(s).siapTasmi).length;

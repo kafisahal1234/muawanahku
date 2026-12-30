@@ -9,6 +9,7 @@ const S_KAL = () => S.data.kalender;
 import { DATA } from "./data.js";
 import { LIBUR_NASIONAL } from "./libur.js";
 import * as L from "./logic.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { me } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
 import { unduh, docHtml, esc } from "./s_system.js";
@@ -320,8 +321,8 @@ export function ringkasRekapWali(s, rg) {
     : min != null && min < 75 ? { nada: "biru", t: `Perkembangan ${nama} cukup baik, masih bisa ditingkatkan.` } : { nada: "hijau", t: `Alhamdulillah, perkembangan ${nama} baik.` };
   const baris = [
     ["book", "Hafalan", hf.baris ? `Bertambah ${(hf.baris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} halaman` : "Belum ada hafalan baru", `Total ${L.fmtJumlah(h)} · target semester ${c.juz.toLocaleString("id-ID")}/${c.target} juz`],
-    ["users", "Kehadiran", kata(hadir) || "Belum ada data", hadir == null ? "" : "Halaqah & kelas"],
-    ["moon", "Ibadah & adab", kata(ibadah) || "Belum ada data", ""],
+    ["users", "Kehadiran", kata(hadir) || "Belum ada data", hadir == null ? "" : "Halaqah & kelas", hadir == null ? null : ["halaqah", "kelas"]],
+    ["moon", "Ibadah & adab", kata(ibadah) || "Belum ada data", "", ibadah == null ? null : "mut"],
     ["door", "Izin keluar", iz ? `${iz} kali` : "Tidak ada", ""],
   ];
   return { nama, v, baris, catatan, kosong };
@@ -331,7 +332,7 @@ export function RekapWaliIsi({ s }) {
   const { nama, v, baris, catatan } = ringkasRekapWali(s, rg);
   return html`<div class="wrap wl-wrap wr-wrap">${p.bar}
       <p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "chat"} s=${18} /><span>${v.t}</span></p>
-      <div class="wr-list">${baris.map(([ic, t, isi, ket]) => html`<div class="wr-row"><span class="wr-ic"><${Icon} n=${ic} s=${20} /></span><span class="wr-t"><small>${t}</small><b>${isi}</b>${ket ? html`<em>${ket}</em>` : null}</span></div>`)}</div>
+      <div class="wr-list">${baris.map(([ic, t, isi, ket, j]) => { const T = j ? "button" : "div"; return html`<${T} type=${j ? "button" : undefined} onClick=${j ? () => bukaRincian({ j, sid: s.id }, rg) : undefined} class=${"wr-row" + (j ? " bisa" : "")}><span class="wr-ic"><${Icon} n=${ic} s=${20} /></span><span class="wr-t"><small>${t}</small><b>${isi}</b>${ket ? html`<em>${ket}</em>` : null}</span>${j ? html`<${Icon} n="right" s=${18} />` : null}</${T}>`; })}</div>
       ${catatan ? html`<p class="wr-cat"><${Icon} n="chat" s=${16} /> Ada catatan dari pengasuhan pada periode ini. Silakan tanyakan langsung kepada wali asrama agar penjelasannya lengkap.</p>` : null}
       <button type="button" class="wr-tanya" onClick=${() => nav.go("kontakUstadz")}><${Icon} n="chat" s=${20} /><span><b>Tanya ustadz</b><small>Penjelasan lengkap perkembangan ${nama}</small></span><${Icon} n="right" s=${18} /></button>
       <p class="fab-note">Rekap ini ringkasan. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.</p></div>`;

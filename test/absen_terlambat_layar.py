@@ -1,6 +1,6 @@
 # v25.3 status Terlambat, surat izin yang mengisi absen dan Mutaba'ah, menu Izin & Catatan, tampilan wali. Harus "TELAT SALAH 0".
 # Server dist :8765, data contoh → test/out/telat_*.png
-import asyncio
+import asyncio, sys
 from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/index.html"; SALAH = []; K = "muawanahku_demo_v1"
@@ -14,7 +14,8 @@ async def masuk(g, u, tema):
     if await ganti.count(): await ganti.first.click(); await g.wait_for_timeout(300)
     await g.fill("input[autocomplete=username]", u); await g.fill("input[type=password]", u + "123"); await g.click("button[type=submit]"); await g.wait_for_timeout(2600)
 async def satu(b, n, w, h, tema):
-    c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce"); g = await c.new_page(); g.on("pageerror", lambda e: cek(False, n + " galat " + str(e)[:200]))
+    c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", timezone_id="Asia/Jakarta"); g = await c.new_page(); g.on("pageerror", lambda e: cek(False, n + " galat " + str(e)[:200]))
+    await c.route("**/manifest.webmanifest?jam=*", lambda r: r.abort()) # jam server = hari ini, uji memakai 11 Januari 2027
     await g.clock.set_fixed_time("2027-01-11T20:40:00+07:00"); await g.goto(URL); await g.wait_for_timeout(500)
     await g.evaluate(f"()=>{{const d=JSON.parse(localStorage.getItem('{K}')||'{{}}');d.absenHalaqah={{}};d.mutabaah={{}};d.kalender={{...(d.kalender||{{}}),setelan:{{...((d.kalender||{{}}).setelan||{{}}),mulaiPakai:'2026-12-01'}}}};localStorage.setItem('{K}',JSON.stringify(d))}}")
     data = lambda: g.evaluate(f"JSON.parse(localStorage.getItem('{K}')).absenHalaqah"); foto = lambda f: g.screenshot(path=str(OUT / f"telat_{n}_{f}.png"))
@@ -52,8 +53,32 @@ async def satu(b, n, w, h, tema):
     await masuk(g, "habib", tema); await g.evaluate("__nav.go('izinView',{id:Object.entries(JSON.parse(localStorage.getItem('muawanahku_demo_v1')).izin).find(x=>x[1].sebab==='sakit')[0]})"); await g.wait_for_timeout(500); t = await g.locator(".scr").last.inner_text(); cek("Sakit" in t and "Demam" not in t, n + " guru lain hanya melihat Sakit")
     await g.evaluate("__nav.go('bapView',{id:'tidak-ada'})"); await g.wait_for_timeout(400); cek("Data tidak ditemukan" in await g.locator(".scr").last.inner_text(), n + " BAP tanpa hak: pesan rapi")
     cek(await g.evaluate("document.documentElement.scrollWidth<=innerWidth"), n + " tidak bergeser"); await c.close()
+# nilai yang bisa diketuk (src/rincian_nilai.js): guru, pimpinan, Yayasan, orang tua. Data: 4 pekan absen dan Mutaba'ah buatan
+ISI = """k=>{const d=JSON.parse(localStorage.getItem(k)||'{}');d.absenHalaqah={};d.absenKelas={};d.mutabaah={};d.izin={};d.kalender={setelan:{mulaiPakai:'2026-12-01',ganjilMulai:'2026-07-13',ganjilSelesai:'2026-12-19',genapMulai:'2027-01-04',genapMid:'2027-03-06',genapSelesai:'2027-06-19'}};
+ const h={};Object.entries(d.santriEdit).forEach(([i,s])=>{if(s.halaqah)(h[s.halaqah]=h[s.halaqah]||[]).push(i)});const P='HHHTHHIHHSHHAHHHH';let n=0;
+ for(let t=new Date('2027-02-01T05:00:00Z');t<new Date('2027-02-27T00:00:00Z');t=new Date(+t+864e5)){const y=t.toISOString().slice(0,10),w=t.getUTCDay();if(!w)continue;
+  Object.entries(h).forEach(([q,l],a)=>(w==6?['Shubuh']:['Shubuh','Dhuha','Malam']).forEach(se=>{const st={},te={};l.forEach((s,j)=>{const v=P[(n+++j*3)%P.length];st[s]=v==='T'?'H':v;if(v==='T')te[s]=true});d.absenHalaqah[q+'_'+y+'_'+se]={halaqah:q,tanggal:y,sesi:se,status:st,telat:te,guru:'ugi',ts:1}}));
+  if(w<6)Object.values(h).flat().forEach((s,j)=>{const g=(j+t.getUTCDate())%9;d.mutabaah[s+'_'+y]={santri:s,tanggal:y,butir:21,ibadah:[...Array(21).keys()].filter(x=>x%9!==g),adab:[...Array(15).keys()].filter(x=>x!==g)}})}
+ localStorage.setItem(k,JSON.stringify(d));return h}"""
+async def rinci(b, n, w, h, tema):
+    c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", timezone_id="Asia/Jakarta"); g = await c.new_page(); g.on("pageerror", lambda e: cek(False, n + " galat " + str(e)[:200]))
+    await c.route("**/manifest.webmanifest?jam=*", lambda r: r.abort()); await g.clock.set_fixed_time("2027-02-26T20:40:00+07:00"); await g.goto(URL); await g.wait_for_timeout(500); hq = await g.evaluate(ISI, K)
+    foto = lambda f: g.screenshot(path=str(OUT / f"telat_{n}_r_{f}.png")); isi = lambda: g.locator(".rcn").inner_text()
+    async def tutup(): await g.keyboard.press("Escape"); await g.wait_for_timeout(400)
+    async def ketuk(l, wajib, apa, f=None):
+        cek(await l.count() > 0, f"{n} {apa}: ada yang bisa diketuk")
+        if not await l.count(): return
+        angka = (await l.first.inner_text()); await l.first.scroll_into_view_if_needed(); await l.first.click(); await g.wait_for_timeout(500); t = await isi(); cek(all(x in t for x in wajib), f"{n} {apa}: {t[:260]!r}"); f and await foto(f); return angka, t
+    await masuk(g, "ugi", tema); sid = await g.evaluate(f"Object.entries(JSON.parse(localStorage.getItem('{K}')).santriEdit).find(([k,v])=>v.asrama==='a2'&&v.halaqah)[0]")
+    await g.evaluate(f"__nav.go('santri',{{sid:'{sid}',tab:'hadir'}})"); await g.wait_for_timeout(600); await foto("santri"); a, t = await ketuk(g.locator("button.stat"), ["Hadir", "Terlambat", "nilai 80", "nilai 50", "tidak dihitung", "dibagi"], "guru, satu santri", "satu"); cek(a.split("\n")[1] in t, n + " angka sama dengan kartunya"); await tutup()
+    await ketuk(g.locator("button.stat").nth(2) if await g.locator("button.stat").count() > 2 else g.locator("button.stat").nth(1), ["Ibadah", "Adab", "Hari yang diisi", "belum penuh", "tidak dihitung lagi di Ibadah"], "guru, Mutaba'ah", "mut"); await tutup()
+    await g.evaluate("__nav.go('rekapTahfidz')"); await g.wait_for_timeout(1200); await foto("rekap"); a, t = await ketuk(g.locator("button.evx-t.bisa"), ["Rata-rata dari nilai", "Per santri"], "rekap halaqah", "grup"); cek(a.split("\n")[1] in t, n + " angka rekap sama"); await g.locator(".rcn-s button").first.click(); await g.wait_for_timeout(300); cek("Semua santri" in await isi() and "dibagi" in await isi(), n + " daftar santri membuka rinciannya"); await tutup()
+    await masuk(g, "syamsul", tema); await foto("mudir"); await g.evaluate("__nav.go('hariIni')"); await g.wait_for_timeout(900); await ketuk(g.locator("li button", has_text="Kehadiran halaqah"), ["Hadir", "dibagi"], "Mudir, hari ini", "hariini"); await tutup()
+    await g.evaluate("t=>{localStorage.setItem('mk_user',JSON.stringify({kind:'wali',id:t}))}", sid); await g.goto(URL); await g.wait_for_timeout(2600); await ketuk(g.locator(".ka-r"), ["Hadir", "nilai 100"], "orang tua, Beranda", "wali"); await tutup()
+    await g.evaluate("__nav.setTab('ananda')"); await g.wait_for_timeout(900); await foto("ananda"); await ketuk(g.locator("button.aht-k"), ["Hadir", "dibagi"], "orang tua, tab Ananda"); await tutup(); await ketuk(g.locator("button.wr-row").first, ["Kehadiran halaqah", "Kehadiran kelas"], "orang tua, rekap", "waliRekap"); await tutup()
+    cek(await g.evaluate("document.documentElement.scrollWidth<=innerWidth"), n + " tidak bergeser"); await c.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); await asyncio.gather(*[satu(b, *x) for x in [("hp", 390, 844, "terang"), ("kecil", 340, 700, "terang"), ("hp_gelap", 390, 844, "gelap"), ("pc", 1280, 860, "terang")]]); await b.close()
+        b = await p.chromium.launch(); bg = sys.argv[1:] or ["absen", "rinci"]; await asyncio.gather(*[satu(b, *x) for x in ["absen" in bg and y for y in [("hp", 390, 844, "terang"), ("kecil", 340, 700, "terang"), ("hp_gelap", 390, 844, "gelap"), ("pc", 1280, 860, "terang")]] if x], *[rinci(b, *x) for x in ([("hp", 390, 844, "terang"), ("hp_gelap", 390, 844, "gelap"), ("pc", 1280, 860, "terang")] if "rinci" in bg else [])]); await b.close()
     print("TELAT SALAH", len(SALAH), SALAH)
 asyncio.run(main())

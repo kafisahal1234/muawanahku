@@ -111,7 +111,7 @@ export function evTahfidz(list, rg, { jenis = "bulanan", judul = "Tahfidz", lalu
   const kin = hqs.map(h => L.kinerjaHalaqah(h, rg)), absenGuru = pct(jml(kin, k => k.isi), jml(kin, k => k.sesi)), lkKh = L.lengkapAbsen(kin, "sesi");
   const ev = { kunci: "tahfidz", judul, ikon: "book", kosong: !d.some(o => o.hadir || o.kh.tot),
     ringkas: [
-      { k: "kh", label: "Kehadiran halaqah", v: kh, teks: P(kh), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(kh) },
+      { k: "kh", label: "Kehadiran halaqah", rcn: { j: "halaqah", list, rg }, v: kh, teks: P(kh), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(kh) },
       q.length ? { k: "zi", label: "Ziyadah", v: Math.round(baris / 15 * 10) / 10, teks: hal(baris), satLalu: " hal", ket: `${capai}/${q.length} santri capai target` , nada: q.length && capai / q.length >= 0.75 ? "hijau" : capai ? "emas" : "merah" } : null,
       q.length ? { k: "tz", label: "Tidak setor ziyadah", v: tz, teks: `${tz}×`, satLalu: "×", naikBaik: false, ket: "hari hadir tanpa ziyadah", nada: tz ? "merah" : "hijau" } : null,
       q.length ? { k: "mu", label: "Murojaah", v: muro, teks: `${muro} hal`, satLalu: " hal", ket: `${tm}× hari tanpa murojaah`, nada: "biru" } : null,
@@ -176,8 +176,8 @@ export function evAsrama(list, rg, { judul = "Mutaba'ah asrama", asrama = null }
   const hariIsi = jml(d, o => o.m.isi), seringAll = Object.entries(luput).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const ev = { kunci: "asrama", judul, ikon: "moon", kosong: !hariIsi,
     ringkas: [
-      { k: "ib", label: "Ibadah", v: ib, teks: P(ib), sat: "%", nada: nadaPct(ib) },
-      { k: "ad", label: "Adab", v: ad, teks: P(ad), sat: "%", nada: nadaPct(ad) },
+      { k: "ib", label: "Ibadah", rcn: { j: "mut", list, rg }, v: ib, teks: P(ib), sat: "%", nada: nadaPct(ib) },
+      { k: "ad", label: "Adab", rcn: { j: "mut", list, rg }, v: ad, teks: P(ad), sat: "%", nada: nadaPct(ad) },
       { k: "mt", label: "Mutaba'ah terisi", v: terisi, teks: P(terisi), sat: "%", nada: nadaPct(terisi) },
     ], kesimpulan: [], perhatian: [], baik: [] };
   d.forEach(o => {
@@ -284,8 +284,8 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   per.forEach(p => p.ss.forEach(s => { const kh = khDari(s.id, p.mp), na = nilai ? L.nilaiAkhir(s.id, p.mp) : null, key = p.mp + "|" + p.k;
     // v19.8 hanya nilai yang LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung "di bawah KKM"; sisanya "belum lengkap"
     const lengkap = !!na && L.nilaiLengkap(s.id, p.mp);
-    let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], belum: [], pj: [] }));
-    if (kh.A) { o.alpa.push([namaMp(p.mp), kh.A]); o.pj.push(p.g); } if (kh.pct != null) o.kh.push(kh);
+    let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, mps: [], alpa: [], kh: [], bawah: [], belum: [], pj: [] }));
+    o.mps.push(p.mp); if (kh.A) { o.alpa.push([namaMp(p.mp), kh.A]); o.pj.push(p.g); } if (kh.pct != null) o.kh.push(kh);
     if (lengkap && na.akhir != null && na.akhir < L.KKM) { o.bawah.push([namaMp(p.mp), na.akhir]); o.pj.push(p.g); tambah(bawahPair, key); }
     if (na && !lengkap) { o.belum.push(namaMp(p.mp)); tambah(belumPair, key); } }));
   const sesi = jml(per, p => p.kj.sesi), absen = jml(per, p => p.kj.absen), jur = jml(per, p => p.kj.jurnal);
@@ -294,7 +294,7 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
   const tglSil = [rg.sampai, L.today()].sort()[0], sl = ringkasSilabus(pairs, tglSil), slDari = new Map(sl.rows.map(r => [r.mapel + "|" + r.kelas, r.p])); // kemajuan silabus sampai akhir periode
   const ev = { kunci: "mapel", judul, ikon: "clipboard", kosong: !absen, silabus: { pairs, tgl: tglSil },
     ringkas: [
-      { k: "kh", label: "Kehadiran kelas", v: khAll, teks: P(khAll), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(khAll) },
+      { k: "kh", label: "Kehadiran kelas", rcn: { j: "kelas", list: [...santri.values()].map(o => o.s), mapel: Object.fromEntries([...santri.values()].map(o => [o.s.id, o.mps])), rg }, v: khAll, teks: P(khAll), sat: "%", ket: lkKh.teks || undefined, nada: nadaPct(khAll) },
       { k: "tl", label: "Pertemuan terlaksana", v: pct(absen, sesi), teks: P(pct(absen, sesi)), sat: "%", ket: `${absen} dari ${sesi}`, nada: nadaPct(pct(absen, sesi)) },
       { k: "ju", label: "Jurnal terisi", v: pct(jur, sesi), teks: P(pct(jur, sesi)), sat: "%", nada: nadaPct(pct(jur, sesi)) },
       sl.pct != null ? { k: "sl", label: "Materi sesuai silabus", v: sl.pct, teks: P(sl.pct), sat: "%", ket: sl.telat ? `${sl.telat} materi tertinggal` : `${sl.rencana} materi tepat waktu`, nada: nadaPct(sl.pct) } : null,
@@ -391,9 +391,9 @@ export function evAnanda(s, rg, { jenis = "pekanan" } = {}) {
   const ev = { kunci: "ananda", judul: "Perkembangan ananda", ikon: "heart", kosong: !t.hadir && !m.m.isi && !kk.tot,
     ringkas: [
       { k: "zi", label: "Hafalan baru", v: Math.round(t.x.zBaris / 15 * 10) / 10, teks: t.iq ? "Iqro'" : hal(t.x.zBaris), satLalu: " hal", ket: t.iq ? "" : `target ${L.fmtHal(t.tg / 15)}`, nada: t.capai ? "hijau" : "emas" },
-      { k: "kh", label: "Hadir halaqah", v: t.kh.pct, teks: P(t.kh.pct), sat: "%", nada: nadaPct(t.kh.pct) },
-      { k: "ib", label: "Ibadah", v: m.m.ibadah, teks: P(m.m.ibadah), sat: "%", nada: nadaPct(m.m.ibadah) },
-      { k: "kk", label: "Hadir kelas", v: kk.pct, teks: P(kk.pct), sat: "%", nada: nadaPct(kk.pct) },
+      { k: "kh", label: "Hadir halaqah", rcn: { j: "halaqah", sid: s.id, rg }, v: t.kh.pct, teks: P(t.kh.pct), sat: "%", nada: nadaPct(t.kh.pct) },
+      { k: "ib", label: "Ibadah", rcn: { j: "mut", sid: s.id, rg }, v: m.m.ibadah, teks: P(m.m.ibadah), sat: "%", nada: nadaPct(m.m.ibadah) },
+      { k: "kk", label: "Hadir kelas", rcn: { j: "kelas", sid: s.id, rg }, v: kk.pct, teks: P(kk.pct), sat: "%", nada: nadaPct(kk.pct) },
     ], kesimpulan: [], perhatian: [], baik: [] };
   const nm = s.panggilan || s.nama.split(" ")[0], K = ev.kesimpulan;
   if (ev.kosong) K.push("Belum ada catatan pada periode ini.");

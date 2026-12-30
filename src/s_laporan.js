@@ -8,6 +8,7 @@ import { unduhPdf, tabelKePdf } from "./pdf.js";
 import { selisihTeks, selisihBaik, JENIS_LABEL } from "./evaluasi.js";
 import { daftarTerbit, cariLaporan, susunLaporan, belumDibaca, sudahDibaca, tandaiDibaca, bolehLaporan, teksLaporan, JENIS_IKON, JADWAL_TEKS, jadwalBerikut, KELOMPOK } from "./laporan.js";
 import { Banding } from "./s_yayasan.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { aiAda } from "./ai.js";
 import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj, bolehRapat } from "./tindak_lanjut.js";
 
@@ -20,9 +21,10 @@ const rentang = rg => { const rh = L.rentangHitung(rg); return rh.kosong ? rg.la
 export function Angka({ r, laluLabel }) {
   const baik = selisihBaik(r), teks = selisihTeks(r, laluLabel);
   const d = r.lalu != null && r.v != null ? Math.round((r.v - r.lalu) * 10) / 10 : null;
-  return html`<div class=${"evx-t " + (r.nada || "")}><small>${r.label}</small><b>${r.teks}</b>
+  const go = r.rcn && r.v != null ? () => bukaRincian(r.rcn, r.rcn.rg, r.rcn.mapel) : null, T = go ? "button" : "div";
+  return html`<${T} type=${go ? "button" : undefined} onClick=${go || undefined} class=${"evx-t " + (r.nada || "") + (go ? " bisa" : "")}><small>${r.label}${go ? html`<${Icon} n="info" s=${13} />` : null}</small><b>${r.teks}</b>
     ${d != null ? html`<em class=${d === 0 ? "sama" : baik ? "naik" : "turun"} title=${teks} aria-label=${teks}>${d === 0 ? "= tetap" : `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString("id-ID")}${r.sat === "%" ? " poin" : r.satLalu || ""}`}</em>` : r.ket ? html`<span class="evx-ket">${r.ket}</span>` : null}
-    ${d != null && r.ket ? html`<span class="evx-ket">${r.ket}</span>` : null}</div>`;
+    ${d != null && r.ket ? html`<span class="evx-ket">${r.ket}</span>` : null}</${T}>`;
 }
 // tl = konteksTL(ev): baris "perlu tindak lanjut" memuat status + PJ; ketuk → lembar tindak lanjut (staf). Yayasan: hanya jumlah selesai di kepala daftar (daftar tetap seperti biasa).
 export function Daftar({ judul, nada, items, isi, link, awal = 4, tl }) {

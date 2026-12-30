@@ -9,6 +9,7 @@ import * as L from "./logic.js";
 import { usePeriode } from "./s_rekap.js";
 import { kontakUntukSantri, bukaWaWali } from "./s_wa.js";
 import { FotoAv } from "./common.js";
+import { bukaRincian } from "./rincian_nilai.js";
 import { TombolDataLama } from "./s_santri.js";
 
 // ---------- kata yang mudah dipahami ----------
@@ -95,10 +96,10 @@ export function AnandaPekanIni({ s }) {
     <header class="aht-h"><b>${nm} pekan ini</b><small>${r.kosong ? rg.label.replace("Pekan ", "") : `${tg(r.dari)} – ${tg(r.sampai)}`}</small></header>
     <div class=${"aht-kondisi " + kondisi.w}><span class="aht-ic"><${Icon} n=${kondisi.ic} s=${20} /></span><span><b>${kondisi.t}</b><small>${kondisi.k}</small></span></div>
     ${[halaqah, setoran, kelas, ibadah].every(y => y.w === "mut") ? null : html`<div class="aht-grid">
-      <${Kotak} ic="users" lab="Halaqah" x=${halaqah} />
+      <${Kotak} ic="users" lab="Halaqah" x=${halaqah} go=${kh.tot ? () => bukaRincian({ j: "halaqah", sid: s.id }, rg) : null} />
       <${Kotak} ic="bookopen" lab="Setoran" x=${setoran} go=${() => nav.setTab("hafalan")} />
-      <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} />
-      <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} />
+      <${Kotak} ic="layers" lab="Masuk kelas" x=${kelas} go=${kk.tot ? () => bukaRincian({ j: "kelas", sid: s.id }, rg) : null} />
+      <${Kotak} ic="moon" lab="Ibadah & adab" x=${ibadah} go=${mp.isi ? () => bukaRincian({ j: "mut", sid: s.id }, rg) : null} />
     </div>`}</section>`;
 }
 
@@ -108,7 +109,7 @@ export function KartuAnanda({ s }) {
   const h = L.hafalan(s), iq = L.santriIqra(s), t = L.tahsinStatus(s), iz = L.izinAktif(s.id)[0], a = L.asramaAman(s.asrama), hal = Math.floor(h.baris / 15);
   const rg = L.periodeRange("bulanan"), kh = L.kehadiranHalaqah(s.id, rg).pct, mp = L.mutPersen(s.id, rg), mut = mp.ibadah == null ? null : Math.round((mp.ibadah + mp.adab) / 2);
   const x = L.tahfidzDalam(s.id, rg), pl = L.pelanggaranDalam(s.id, rg), jmlPl = pl.ringan + pl.sedang + pl.berat;
-  const Isi = ({ lab, v, k }) => html`<div><dt>${lab}</dt>${v == null ? html`<dd class="kosong">Belum ada catatan</dd>` : html`<dd>${v}${k ? html`<em class=${k[1]}>${k[0]}</em>` : null}</dd>`}</div>`;
+  const Isi = ({ lab, v, k, go }) => html`<div><dt>${lab}</dt>${v == null ? html`<dd class="kosong">Belum ada catatan</dd>` : html`<dd>${go ? html`<button type="button" class="ka-r" onClick=${go} aria-label=${`${lab} ${v}, lihat rinciannya`}>${v}<${Icon} n="info" s=${14} /></button>` : v}${k ? html`<em class=${k[1]}>${k[0]}</em>` : null}</dd>`}</div>`;
   const hanyaIqra = iq && h.jumlah === 0, jilid = (t && Number(t.jilid)) || 0;
   return html`<section class="ka" aria-label="Ringkasan ananda">
     <button type="button" class="ka-atas" onClick=${() => nav.setTab("ananda")}><${FotoAv} src=${(get("profil", "s_" + s.id) || {}).foto} nama=${s.nama} size=${52} />
@@ -120,8 +121,8 @@ export function KartuAnanda({ s }) {
       : html`<span class="ka-hf-t"><b>${h.khatam ? "Khatam 30 juz" : `${h.selesai.length} juz${hal ? ` ${hal} halaman` : ""}`}</b><span>${h.khatam ? "" : `Sekarang Juz ${h.aktif}`}</span></span>
         <span class="ka-pita" aria-hidden="true">${DATA.urutanJuz.map(j => { const kini = !h.khatam && j === h.aktif; return html`<i class=${h.selesai.includes(j) ? "ok" : kini ? "kini" : ""} style=${kini ? `--isi:${Math.round((h.baris / h.total) * 100)}%` : ""}></i>`; })}</span>`}</button>
     <p class="ka-bln">${rg.label}</p>
-    <dl><${Isi} lab="Hadir halaqah" v=${kh == null ? null : kh + "%"} k=${kata(kh)} />
-      <${Isi} lab="Ibadah & adab" v=${mut == null ? null : mut + "%"} k=${kata(mut)} />
+    <dl><${Isi} lab="Hadir halaqah" v=${kh == null ? null : kh + "%"} k=${kata(kh)} go=${() => bukaRincian({ j: "halaqah", sid: s.id }, rg)} />
+      <${Isi} lab="Ibadah & adab" v=${mut == null ? null : mut + "%"} k=${kata(mut)} go=${() => bukaRincian({ j: "mut", sid: s.id }, rg)} />
       ${iq ? html`<${Isi} lab="Tahsin" v=${x.tahsinHal ? `${x.tahsinHal} halaman` : null} />` : html`<${Isi} lab="Hafalan baru" v=${x.zBaris ? `${(x.zBaris / 15).toLocaleString("id-ID", { maximumFractionDigits: 1 })} halaman` : null} />`}
       <${Isi} lab="Kedisiplinan" v=${jmlPl ? `${jmlPl} catatan` : "Baik"} /></dl></section>`;
 }
@@ -179,9 +180,10 @@ export function LinimasaSetoran({ s }) {
 }
 
 // ---------- PERKEMBANGAN (menu Ananda) ----------
-function Baris({ lab, nilai, pct, k, ket }) {
-  return html`<div class="wl-b"><div class="wl-b-h"><span>${lab}</span><b>${nilai}</b>${k ? html`<em class=${k[1]}>${k[0]}</em>` : null}</div>
-    ${pct != null ? html`<span class="wl-bar"><i class=${k ? k[1] : "hijau"} style=${`width:${Math.max(2, Math.min(100, pct))}%`}></i></span>` : null}${ket ? html`<small>${ket}</small>` : null}</div>`;
+function Baris({ lab, nilai, pct, k, ket, go }) {
+  const T = go && pct != null ? "button" : "div";
+  return html`<${T} type=${T === "button" ? "button" : undefined} onClick=${T === "button" ? go : undefined} class=${"wl-b" + (T === "button" ? " bisa" : "")}><div class="wl-b-h"><span>${lab}${T === "button" ? html`<${Icon} n="info" s=${14} />` : null}</span><b>${nilai}</b>${k ? html`<em class=${k[1]}>${k[0]}</em>` : null}</div>
+    ${pct != null ? html`<span class="wl-bar"><i class=${k ? k[1] : "hijau"} style=${`width:${Math.max(2, Math.min(100, pct))}%`}></i></span>` : null}${ket ? html`<small>${ket}</small>` : null}</${T}>`;
 }
 export function Perkembangan({ s }) {
   const p = usePeriode("bulanan"), rg = p.rg;
@@ -190,11 +192,11 @@ export function Perkembangan({ s }) {
   const iq = L.santriIqra(s);
   return html`<div class="wl-per">${p.bar}</div>
     <section class="wl-card"><header class="wl-h"><div><small>Kehadiran</small><b>Disiplin hadir</b></div><span class="wl-hic hijau"><${Icon} n="users" s=${18} /></span></header>
-      <${Baris} lab="Halaqah tahfidz" nilai=${kh == null ? "–" : kh + "%"} pct=${kh} k=${kata(kh)} ket=${L.teksAbsen(khl, "halaqah") || null} />
-      <${Baris} lab="Kelas (pelajaran sekolah)" nilai=${kk == null ? "–" : kk + "%"} pct=${kk} k=${kata(kk)} ket=${L.teksAbsen(kkl, "pertemuan") || null} /></section>
+      <${Baris} go=${() => bukaRincian({ j: "halaqah", sid: s.id }, rg)} lab="Halaqah tahfidz" nilai=${kh == null ? "–" : kh + "%"} pct=${kh} k=${kata(kh)} ket=${L.teksAbsen(khl, "halaqah") || null} />
+      <${Baris} go=${() => bukaRincian({ j: "kelas", sid: s.id }, rg)} lab="Kelas (pelajaran sekolah)" nilai=${kk == null ? "–" : kk + "%"} pct=${kk} k=${kata(kk)} ket=${L.teksAbsen(kkl, "pertemuan") || null} /></section>
     <section class="wl-card"><header class="wl-h"><div><small>Di asrama</small><b>Ibadah & adab</b></div><span class="wl-hic ungu"><${Icon} n="moon" s=${18} /></span></header>
-      <${Baris} lab="Ibadah" nilai=${mp.ibadah == null ? "–" : mp.ibadah + "%"} pct=${mp.ibadah} k=${kata(mp.ibadah)} ket="Shalat berjamaah, tilawah, dzikir, dan ibadah harian lainnya" />
-      <${Baris} lab="Adab" nilai=${mp.adab == null ? "–" : mp.adab + "%"} pct=${mp.adab} k=${kata(mp.adab)} ket="Sopan santun, kerapian, dan kebersihan" /></section>
+      <${Baris} go=${() => bukaRincian({ j: "mut", sid: s.id }, rg)} lab="Ibadah" nilai=${mp.ibadah == null ? "–" : mp.ibadah + "%"} pct=${mp.ibadah} k=${kata(mp.ibadah)} ket="Shalat berjamaah, tilawah, dzikir, dan ibadah harian lainnya" />
+      <${Baris} go=${() => bukaRincian({ j: "mut", sid: s.id }, rg)} lab="Adab" nilai=${mp.adab == null ? "–" : mp.adab + "%"} pct=${mp.adab} k=${kata(mp.adab)} ket="Sopan santun, kerapian, dan kebersihan" /></section>
     <section class="wl-card"><header class="wl-h"><div><small>Al-Qur'an</small><b>${iq ? "Tahsin & hafalan" : "Hafalan"}</b></div><span class="wl-hic biru"><${Icon} n="bookopen" s=${18} /></span></header>
       ${iq ? html`<${Baris} lab="Belajar membaca (Iqro')" nilai=${`${x.tahsinHal} halaman`} k=${x.tahsinHal ? ["Berjalan", "hijau"] : ["Belum ada", "mut"]} ket=${`${x.tahsin} kali membaca di depan ustadz`} />` : null}
       ${!iq || x.zBaris ? html`<${Baris} lab="Hafalan baru" nilai=${x.zBaris ? L.fmtBaris(x.zBaris) : "–"} pct=${tgtBaris ? Math.round((x.zBaris / tgtBaris) * 100) : null} k=${x.zBaris >= tgtBaris ? ["Target tercapai", "hijau"] : x.zBaris ? ["Belum target", "emas"] : ["Belum ada", "mut"]} ket=${`Target ${L.fmtHal(L.targetHal(p.jenis))} untuk periode ini`} />` : null}
