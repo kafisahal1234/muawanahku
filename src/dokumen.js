@@ -1,37 +1,37 @@
 // v6.5 Arsip Dokumen Pondok (keputusan pengguna): semua ustadz/staf membaca semua dokumen; wali hanya dokumen "Untuk santri & wali"
 // (mis. aturan santri) — SOP guru dll. tidak terlihat. Dikelola Admin & pimpinan (Mudir, para Wadir). Asisten AI ikut membaca isi teksnya.
 // mk_dokumen/<id> { judul ≤150, kategori, untuk: "staf"|"semua", isi (teks ≤60000), namaFile?, ukuran?, oleh, ts }
-// mk_dokumenFile/<id> { file: "data:application/pdf;base64,…" (≤ ±690 KB berkas), untuk } — diunduh hanya saat dibuka (tanpa Storage).
-import { useState, useEffect, useRef } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, SearchBox, Confirm, Seg, Kerangka, TILE } from "./ui.js";
+// v24.10: dokumen baru disimpan sebagai EBOOK (teks saja, src/dok_ebook.js); dokumen PDF lama diubah sendiri saat dibuka. Berkas lamanya tidak dihapus.
+// mk_dokumenFile/<id> (dokumen lama saja) { file: "data:application/pdf;base64,…" (≤ ±690 KB berkas), untuk } — diunduh hanya saat dibuka (tanpa Storage).
+import { useState, useEffect, useRef, useMemo } from "preact/hooks";
+import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, SearchBox, Confirm, Kerangka, TILE } from "./ui.js";
 import { S, all, get, put, del, toast, uid, bacaSekali, tulisLangsung, hapusLangsung } from "./store.js";
-import { bacaBerkas, muatPDF } from "./berkas.js";
+import { muatPDF } from "./berkas.js";
+import { berkasKeEbook, teksPdf, bagiIsi, susunBlok, daftarIsi, MAKS_ISI } from "./dok_ebook.js";
 import { me } from "./common.js";
 
-export const KATEGORI = ["Aturan santri", "SOP & panduan ustadz", "Kurikulum", "Surat keputusan", "Formulir", "Lainnya"];
+export const KATEGORI = ["AD/ART", "Aturan santri", "SOP & panduan ustadz", "Kurikulum", "Surat keputusan", "Formulir", "Lainnya"];
 const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"];
-const MAKS_FILE = 690000; // byte berkas asli → ±920 KB base64 (batas dokumen database 1 MB)
 export const bolehKelola = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const wali = () => nav.user && nav.user.kind === "wali";
 // daftar dokumen yang boleh dibaca akun ini (wali: hanya "semua")
 export const dokumenTerlihat = (jenis = wali() ? "wali" : "staff") => all("dokumen").filter(d => jenis !== "wali" || d.untuk === "semua").sort((a, b) => (b.ts || 0) - (a.ts || 0));
-const ukuranTeks = n => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
-const keDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Berkas gagal dibaca.")); r.readAsDataURL(f); });
 
 // v7.1 (keputusan pengguna): Dokumen Pondok dibaca langsung seperti halaman informasi — tanpa unduh berkas
-const GAYA = { "Aturan santri": ["shield", "coral"], "SOP & panduan ustadz": ["clipboard", "blue"], Kurikulum: ["book", "emerald"], "Surat keputusan": ["pen", "gold"], Formulir: ["checksq", "teal"], Lainnya: ["bookopen", "slate"] };
-const cuplik = d => { const t = (d.isi || "").replace(/\s+/g, " ").trim(); return t ? (t.length > 130 ? t.slice(0, 130).replace(/\s\S*$/, "") + "…" : t) : "Ketuk untuk membaca"; };
+const GAYA = { "AD/ART": ["bookopen", "emerald"], "Aturan santri": ["shield", "coral"], "SOP & panduan ustadz": ["clipboard", "blue"], Kurikulum: ["book", "emerald"], "Surat keputusan": ["pen", "gold"], Formulir: ["checksq", "teal"], Lainnya: ["bookopen", "slate"] };
+const cuplik = d => { const t = (d.isi || "").replace(/^#+ /gm, "").replace(/\s+/g, " ").trim(); return t ? (t.length > 130 ? t.slice(0, 130).replace(/\s\S*$/, "") + "…" : t) : "Ketuk untuk membaca"; };
 const tglTeks = ts => { try { return new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }); } catch (e) { return ""; } };
 
 export function Dokumen() {
   useApp();
   const [q, setQ] = useState(""), [kat, setKat] = useState(""), [form, setForm] = useState(null), kelola = bolehKelola();
+  useEffect(() => { if (kelola) ubahSemua(); }, [kelola, all("dokumen").length]);
   const k = q.trim().toLowerCase(), semua = dokumenTerlihat();
   const l = semua.filter(d => (!kat || d.kategori === kat) && (!k || `${d.judul} ${d.kategori} ${d.isi || ""}`.toLowerCase().includes(k)));
   const ada = KATEGORI.filter(c => semua.some(d => d.kategori === c));
   return html`<${SubHeader} title="Info Pondok" sub=${wali() ? "Aturan & informasi untuk santri dan wali" : "Aturan, SOP & informasi pondok"} />
     <div class="wrap">
-      ${kelola ? html`<${Btn} onClick=${() => setForm({ judul: "", kategori: KATEGORI[0], untuk: "staf", isi: "" })}><${Icon} n="plus" s=${18} /> Tambah dokumen</${Btn}><div class="mt12"></div>` : null}
+      ${kelola ? html`<${Btn} onClick=${() => setForm({ judul: "", kategori: "Aturan santri", untuk: "staf", isi: "" })}><${Icon} n="plus" s=${18} /> Tambah dokumen</${Btn}><div class="mt12"></div>` : null}
       <${SearchBox} value=${q} onInput=${setQ} ph="Cari informasi pondok" />
       ${ada.length > 1 ? html`<div class="dk-kat" role="group" aria-label="Kategori"><button type="button" class=${!kat ? "on" : ""} onClick=${() => setKat("")}>Semua</button>${ada.map(c => html`<button type="button" class=${kat === c ? "on" : ""} onClick=${() => setKat(c)}>${c}</button>`)}</div>` : null}
       ${l.length ? html`<div class="dk2-list">${l.map(d => { const [ic, wr] = GAYA[d.kategori] || GAYA.Lainnya;
@@ -44,66 +44,84 @@ export function Dokumen() {
     ${form ? html`<${FormDokumen} awal=${form} onClose=${() => setForm(null)} />` : null}`;
 }
 
+// ---------- dokumen PDF lama → ebook, berjalan sendiri ----------
+// Teksnya dibaca di HP; akun pengelola menyimpannya untuk semua (halaman hasil pindai disalin AI, hanya oleh akun pengelola).
+const _ebook = new Map();
+export function ebookDari(d) {
+  const k = d.id + ":" + d.ts;
+  if (!_ebook.has(k)) _ebook.set(k, (async () => {
+    const kelola = bolehKelola(), r = await teksPdf(await dataPdf(d.id), { ai: kelola });
+    if (!r.teks || r.kurang.length) return ""; // belum utuh: jangan disimpan, tampilkan halamannya
+    const kini = get("dokumen", d.id);
+    if (kelola && r.teks.length <= MAKS_ISI && kini && !(kini.isi || "").trim() && kini.ts === d.ts)
+      await put("dokumen", d.id, { judul: d.judul, kategori: d.kategori, untuk: d.untuk, isi: r.teks, namaFile: d.namaFile, ukuran: d.ukuran || 0, oleh: me().id, ts: d.ts });
+    return r.teks;
+  })().catch(e => { console.warn("ebookDari", e); setTimeout(() => _ebook.delete(k), 60000); return ""; }));
+  return _ebook.get(k);
+}
+let _jalan = false;
+async function ubahSemua() {
+  if (_jalan) return; _jalan = true;
+  try { for (const d of all("dokumen").filter(x => x.namaFile && !(x.isi || "").trim())) await ebookDari(d); } finally { _jalan = false; }
+}
+
 function FormDokumen({ awal, onClose }) {
   const [f, setF] = useState(awal), [berkas, setBerkas] = useState(null), [sibuk, setSibuk] = useState(""), set = (k, v) => setF({ ...f, [k]: v });
   const pilihBerkas = async e => {
     const x = e.target.files && e.target.files[0]; e.target.value = ""; if (!x) return;
-    if (!/pdf$/i.test(x.name) && x.type !== "application/pdf") return toast("Pilih berkas PDF.", "err");
-    if (x.size > MAKS_FILE) return toast(`Berkas ${ukuranTeks(x.size)}, maksimal ±${ukuranTeks(MAKS_FILE)}. Perkecil dulu PDF-nya (mis. lewat ilovepdf.com → Compress).`, "err");
-    setSibuk("Membaca isi PDF…");
-    try { const b = await bacaBerkas(x), teks = (b.teks || "").replace(/\n--- Halaman \d+ ---\n/g, "\n\n").trim().slice(0, 60000);
-      setBerkas(x); setF(v => ({ ...v, judul: v.judul || x.name.replace(/\.pdf$/i, ""), isi: v.isi || teks }));
-      if (!teks) toast("PDF berupa gambar (hasil pindai). Isi teks tidak terbaca, ketik ringkasannya di kolom isi agar bisa dicari & dibaca Asisten AI.");
-    } catch (er) { toast(er.message || "PDF gagal dibaca.", "err"); }
+    setSibuk("Membaca berkas…");
+    try {
+      const r = await berkasKeEbook(x, setSibuk);
+      if (!r.teks) throw new Error("Isi berkas tidak terbaca. Coba berkas Word aslinya, atau ketik isinya di kolom isi.");
+      setBerkas({ nama: x.name, ...r });
+      setF(v => ({ ...v, judul: v.judul || x.name.replace(/\.\w+$/, "").replace(/_+/g, " ").slice(0, 150), isi: r.teks, kategori: !v.id && /anggaran\s+(dasar|rumah\s+tangga)/i.test(r.teks.slice(0, 1500)) ? "AD/ART" : v.kategori }));
+      if (r.kurang.length) toast(`Halaman ${r.kurang.join(", ")} berupa gambar dan belum terbaca. Lengkapi di kolom isi, atau pilih berkasnya lagi saat internet lancar.`, "err");
+    } catch (er) { toast(er.message || "Berkas gagal dibaca.", "err"); }
     setSibuk("");
   };
   const simpan = async () => {
-    const judul = (f.judul || "").trim().slice(0, 150), isi = (f.isi || "").slice(0, 60000);
-    if (!judul) return toast("Isi judul dokumen.", "err"); if (!isi.trim() && !berkas && !f.namaFile) return toast("Isi teks dokumen atau pilih berkas PDF.", "err");
+    const judul = (f.judul || "").trim().slice(0, 150), isi = (f.isi || "").trim();
+    if (!judul) return toast("Isi judul dokumen.", "err"); if (!isi && !f.namaFile) return toast("Pilih berkas atau tulis isinya.", "err");
     setSibuk("Menyimpan…");
     try {
-      const id = f.id || uid("dk"), d = { judul, kategori: f.kategori, untuk: f.untuk === "semua" ? "semua" : "staf", isi, oleh: me().id, ts: Date.now() };
-      if (berkas) { d.namaFile = berkas.name.slice(0, 120); d.ukuran = berkas.size; const isiFile = { file: await keDataUrl(berkas), untuk: d.untuk };
-        if (S.mode === "db") await tulisLangsung("dokumenFile", id, isiFile); else await put("dokumenFile", id, isiFile); }
-      else if (f.namaFile) { d.namaFile = f.namaFile; d.ukuran = f.ukuran || 0;
-        if (f.id && f.untuk !== awal.untuk && S.mode === "db") { const lama = await bacaSekali("dokumenFile", id); if (lama) await tulisLangsung("dokumenFile", id, { file: lama.file, untuk: d.untuk }); } }
-      if (await put("dokumen", id, d)) { toast("Dokumen disimpan"); onClose(); }
+      const l = bagiIsi(isi), ts = Date.now(), untuk = f.untuk === "semua" ? "semua" : "staf"; let ok = true;
+      for (let i = l.length - 1; i >= 0 && ok; i--) { // bagian 1 disimpan terakhir = paling atas di daftar
+        const id = i === 0 && f.id ? f.id : uid("dk"), d = { judul: l.length > 1 ? `${judul.slice(0, 135)} (bagian ${i + 1})` : judul, kategori: f.kategori, untuk, isi: l[i], oleh: me().id, ts: ts + l.length - i };
+        if (i === 0 && f.id && f.namaFile) { d.namaFile = f.namaFile; d.ukuran = f.ukuran || 0;
+          if (untuk !== awal.untuk && S.mode === "db") { const lama = await bacaSekali("dokumenFile", id); if (lama) await tulisLangsung("dokumenFile", id, { file: lama.file, untuk }); } }
+        ok = await put("dokumen", id, d);
+      }
+      if (ok) { toast(l.length > 1 ? `Tersimpan menjadi ${l.length} bagian` : "Dokumen disimpan"); onClose(); }
     } catch (er) { toast(er && er.code === "permission-denied" ? "Ditolak server. Pastikan aturan database terbaru sudah di-Publish." : (er.message || "Gagal menyimpan."), "err"); }
     setSibuk("");
   };
+  const ket = berkas ? `Sudah menjadi ebook${berkas.pindai ? `. ${berkas.pindai} halaman hasil pindai disalin AI, periksa lagi isinya` : ""}` : "PDF atau Word, langsung diubah menjadi ebook";
   return html`<${Sheet} open=${true} title=${f.id ? "Ubah dokumen" : "Dokumen baru"} onClose=${onClose}>
-    <label class="dk-unggah"><input type="file" accept="application/pdf,.pdf" onChange=${pilihBerkas} hidden /><${Icon} n="file" s=${20} /><span><b>${berkas ? berkas.name : f.namaFile ? f.namaFile : "Pilih berkas PDF (boleh kosong)"}</b><small>${berkas ? ukuranTeks(berkas.size) + " · isi teks dibaca otomatis" : `Maks. ±${ukuranTeks(MAKS_FILE)}`}</small></span></label>
-    <${Field} label="Judul"><input value=${f.judul} maxlength="150" placeholder="Mis. Tata Tertib Santri 2026/2027" onInput=${e => set("judul", e.target.value)} /></${Field}>
-    <${Field} label="Kategori"><select value=${f.kategori} onChange=${e => set("kategori", e.target.value)}>${KATEGORI.map(c => html`<option>${c}</option>`)}</select></${Field}>
-    <${Field} label="Siapa yang bisa membaca"><select value=${f.untuk} onChange=${e => set("untuk", e.target.value)}><option value="staf">Khusus ustadz & staf</option><option value="semua">Ustadz, staf, santri & wali</option></select></${Field}>
-    <${Field} label="Isi teks" hint="Dipakai untuk pencarian dan dibaca Asisten AI."><textarea rows="8" maxlength="60000" value=${f.isi} onInput=${e => set("isi", e.target.value)}></textarea></${Field}>
+    <label class="dk-unggah"><input type="file" accept=".pdf,.docx,.txt,application/pdf" onChange=${pilihBerkas} disabled=${!!sibuk} hidden /><${Icon} n="file" s=${20} /><span><b>${berkas ? berkas.nama : f.id ? "Ganti isi dari berkas" : "Pilih berkas"}</b><small role="status">${sibuk || ket}</small></span></label>
+    <${Field} label="Judul"><input class="in" value=${f.judul} maxlength="150" placeholder="Mis. AD/ART Pondok, Tata Tertib Santri" onInput=${e => set("judul", e.target.value)} /></${Field}>
+    <${Field} label="Kategori"><select class="in" value=${f.kategori} onChange=${e => set("kategori", e.target.value)}>${KATEGORI.map(c => html`<option value=${c}>${c}</option>`)}</select></${Field}>
+    <${Field} label="Siapa yang bisa membaca"><select class="in" value=${f.untuk} onChange=${e => set("untuk", e.target.value)}><option value="staf">Khusus ustadz & staf</option><option value="semua">Ustadz, staf, santri & wali</option></select></${Field}>
+    <${Field} label="Isi" hint="Bab dan Pasal di awal baris otomatis menjadi judul dan daftar isi."><textarea class="in" rows="8" value=${f.isi} onInput=${e => set("isi", e.target.value)}></textarea></${Field}>
     <${Btn} disabled=${!!sibuk} onClick=${simpan}>${sibuk || "Simpan"}</${Btn}></${Sheet}>`;
 }
 
 export function DokumenBaca({ id }) {
   useApp();
-  const d = get("dokumen", id), [hapus, setHapus] = useState(false), [ubah, setUbah] = useState(false), [sibuk, setSibuk] = useState(false), kelola = bolehKelola();
-  const [mode, setMode] = useState("teks");
-  if (!d || (wali() && d.untuk !== "semua")) return html`<${SubHeader} title="Informasi" /><div class="wrap"><${Card}><${Empty} t="Informasi tidak ditemukan." icon="bookopen" /></${Card}></div>`;
-  const simpanPdf = async () => {
-    setSibuk(true);
-    try { const u8 = await dataPdf(d.id), u = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
-      const a = document.createElement("a"); a.href = u; a.download = d.namaFile || d.judul + ".pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-    } catch (e) { toast(e.message || "Berkas gagal disimpan.", "err"); }
-    setSibuk(false);
-  };
-  // v10.1: bacaan teks dulu (ringan); berkas aslinya baru diunduh bila "Tampilan asli" dipilih
-  const adaHal = !!d.namaFile, adaTeks = !!(d.isi || "").trim(), lihatHal = adaHal && (!adaTeks || mode === "hal");
-  const kanan = [adaHal ? html`<button type="button" class="sub-tanya" aria-label="Simpan PDF ke HP" disabled=${sibuk} onClick=${simpanPdf}><${Icon} n="download" s=${18} /></button>` : null,
-    kelola ? html`<button type="button" class="sub-tanya" aria-label="Ubah" onClick=${() => setUbah(true)}><${Icon} n="edit" s=${18} /></button>` : null].filter(Boolean);
-  return html`<${SubHeader} title=${d.kategori} right=${kanan.length ? kanan : null} />
+  const d = get("dokumen", id), [hapus, setHapus] = useState(false), [ubah, setUbah] = useState(false), kelola = bolehKelola();
+  const [asli, setAsli] = useState(false), [baca, setBaca] = useState(null); // baca: null = sedang disiapkan
+  const boleh = !!d && (!wali() || d.untuk === "semua"), adaTeks = boleh && !!(d.isi || "").trim(), adaHal = boleh && !!d.namaFile;
+  useEffect(() => { if (adaTeks || !adaHal) return; let hidup = true; setBaca(null); ebookDari(d).then(t => { if (hidup) setBaca(t); }); return () => { hidup = false; }; }, [id, adaTeks, adaHal]);
+  if (!boleh) return html`<${SubHeader} title="Informasi" /><div class="wrap"><${Card}><${Empty} t="Informasi tidak ditemukan." icon="bookopen" /></${Card}></div>`;
+  const isi = adaTeks ? d.isi : baca;
+  const kanan = kelola ? html`<button type="button" class="sub-tanya" aria-label="Ubah" onClick=${() => setUbah(true)}><${Icon} n="edit" s=${18} /></button>` : null;
+  return html`<${SubHeader} title=${d.kategori} right=${kanan} />
     <div class="wrap dk2-baca">
       <h1 class="dk2-judul">${d.judul}</h1>
       <p class="dk2-meta">${d.ts ? "Diperbarui " + tglTeks(d.ts) : ""}${!wali() ? (d.untuk === "semua" ? " · Untuk ustadz, staf & wali" : " · Khusus ustadz & staf") : ""}</p>
-      ${adaHal && adaTeks ? html`<div class="dk2-seg"><${Seg} small items=${[["teks", "Bacaan"], ["hal", "Tampilan asli"]]} value=${mode} onChange=${setMode} /></div>` : null}
-      ${lihatHal ? html`<${HalamanPdf} id=${d.id} />` : adaTeks ? html`<article class="dk2-isi"><${IsiRapi} t=${d.isi} /></article>` : null}
+      ${isi && !asli ? html`<${IsiEbook} t=${isi} />` : isi === null && adaHal ? html`<article class="dk2-isi" aria-busy="true"><p class="dk2-meta">Menyiapkan ebook…</p><${Kerangka} jenis="teks" n=${3} /></article>` : adaHal ? html`<${HalamanPdf} id=${d.id} />` : null}
+      ${kelola && adaHal && isi ? html`<button type="button" class="link dk2-asli" onClick=${() => setAsli(!asli)}>${asli ? "Kembali ke ebook" : "Cocokkan dengan berkas asli"}</button>` : null}
       ${kelola ? html`<button type="button" class="link dk-hapus" onClick=${() => setHapus(true)}>Hapus</button>` : null}</div>
-    ${ubah ? html`<${FormDokumen} awal=${d} onClose=${() => setUbah(false)} />` : null}
+    ${ubah ? html`<${FormDokumen} awal=${{ ...d, isi: isi || "" }} onClose=${() => setUbah(false)} />` : null}
     <${Confirm} open=${hapus} title="Hapus informasi ini?" text=${d.judul} yes="Hapus" danger onYes=${async () => { setHapus(false); if (d.namaFile) { if (S.mode === "db") await hapusLangsung("dokumenFile", d.id); else await del("dokumenFile", d.id); } await del("dokumen", d.id); toast("Dihapus"); nav.back(); }} onNo=${() => setHapus(false)} />`;
 }
 
@@ -146,22 +164,15 @@ function SatuHalaman({ doc, i, r, n }) {
   return html`<div ref=${el} class=${"dk2-pg" + (src ? "" : " kosong")} style=${`aspect-ratio:1/${rr}`}>${src ? html`<img src=${src} alt=${`Halaman ${i} dari ${n}`} decoding="async" />` : null}</div>`;
 }
 
-// teks dirapikan: judul, butir, nomor, paragraf (baris pecah dari PDF disambung)
-function IsiRapi({ t }) {
-  const blok = []; let para = null;
-  const tutup = () => { if (para) { blok.push(["p", para]); para = null; } };
-  for (const mentah of String(t).replace(/\r/g, "").split("\n")) {
-    const b = mentah.trim();
-    if (!b) { tutup(); continue; }
-    let m;
-    if ((m = b.match(/^[-•*●▪◦–]\s+(.*)/))) { tutup(); blok.push(["li", m[1]]); continue; }
-    if ((m = b.match(/^(\d{1,2}|[a-zA-Z])[.)]\s+(.*)/)) && (/\d/.test(m[1]) || b.length < 200)) { tutup(); blok.push(["ol", m[2], m[1]]); continue; }
-    const huruf = b.replace(/[^A-Za-z]/g, "");
-    if (b.length <= 80 && !/[.,;]$/.test(b) && ((huruf.length >= 3 && huruf === huruf.toUpperCase()) || /:$/.test(b) || /^(BAB|Bab|Pasal|Bagian)\s+([IVXLC]+|\d+|[A-Z])\b/.test(b))) { tutup(); blok.push(["h", b.replace(/:$/, "")]); continue; }
-    if (para && !/[.:;!?"”)]$/.test(para)) para += " " + b; else { tutup(); para = b; }
-  }
-  tutup();
-  return blok.map(([k, x, no]) => k === "h" ? html`<h3>${x}</h3>` : k === "li" ? html`<p class="dk2-li">${x}</p>` : k === "ol" ? html`<p class="dk2-ol"><span>${no}.</span>${x}</p>` : html`<p>${x}</p>`);
+// ebook: daftar isi (bab & pasal) + bacaan. Susunannya dari dok_ebook.js, kata-katanya tidak diubah
+function IsiEbook({ t }) {
+  const [blok, isi] = useMemo(() => { const b = susunBlok(t); return [b, daftarIsi(b)]; }, [t]), el = useRef(null), [buka, setBuka] = useState(false);
+  const ke = i => { const x = el.current && el.current.querySelector(`[data-i="${i}"]`); if (x) x.scrollIntoView({ block: "start" }); };
+  const BLOK = { hm: "h2", h: "h3" };
+  return html`<div ref=${el}>
+    ${isi.length ? html`<section class=${"dk2-toc" + (buka ? " on" : "")}><button type="button" class="dk2-toc-k" aria-expanded=${buka} onClick=${() => setBuka(!buka)}><${Icon} n="list" s=${19} /><b>Daftar isi</b><small>${isi.length} judul</small><${Icon} n="right" s=${17} /></button>
+      ${buka ? html`<div>${isi.map(x => html`<button type="button" key=${x.i} class=${x.utama ? "utama" : ""} onClick=${() => ke(x.i)}><b>${x.t}</b>${x.s ? html`<span>${x.s}</span>` : null}</button>`)}</div>` : null}</section>` : null}
+    <article class="dk2-isi">${blok.map(([k, x, no], i) => BLOK[k] ? html`<${BLOK[k]} data-i=${i}>${x}</${BLOK[k]}>` : k === "js" ? html`<p class="dk2-js">${x}</p>` : k === "li" ? html`<p class="dk2-li">${x}</p>` : k === "ol" ? html`<p class=${"dk2-ol" + (no.length > 2 ? " lebar" : "")}><span>${no}</span>${x}</p>` : html`<p>${x}</p>`)}</article></div>`;
 }
 
 // untuk Asisten AI: daftar & isi dokumen yang boleh dibaca akun ini

@@ -48,6 +48,8 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
 | Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
+| Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
+| Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>123`, admin `admin123` / `contoh123`.
@@ -105,7 +107,7 @@ Tafsir Jalalain juz 1 sampai 29 **dilewati** sampai pemilik memintanya.
 
 ### PDF bawaan menjadi ebook
 - Buku dan kitab bawaan aplikasi berupa **bacaan teks**, bukan PDF atau foto, supaya ringan. **Jangan menambah PDF bawaan baru.**
-- **Tetap PDF**: rapor, surat, laporan, piagam, dan unduhan yang dibuat aplikasi. PDF yang diunggah orang (Info Pondok) tidak dihapus tanpa bertanya.
+- **Tetap PDF**: rapor, surat, laporan, piagam, dan unduhan yang dibuat aplikasi. Dokumen Info Pondok (AD/ART, SOP, aturan) disimpan sebagai ebook, hanya teksnya (`src/dok_ebook.js`); berkas PDF lamanya tidak dihapus tanpa bertanya. Tidak ada tombol menambah buku PDF.
 - Urutannya: teks tampil di produksi dulu, baru PDF lamanya dihapus lewat `tools/buku/hapus.json`.
 - Halaman latihan buku Iqro' cetakan (KH As'ad Humam) tidak disalin (hak cipta). Ebook Tajwid dan Iqro' ditulis dengan kalimat sendiri di `src/ebook_*.js`.
 - Al-Bajuri sudah dibaca mesin dari fotonya; jangan membaca ulang. Memakai layanan berbayar atau berjatah untuk kitab lain perlu izin pemilik.
@@ -176,11 +178,12 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur); "Lainnya" terbuka melayang gaya folder iPhone (`src/menu_folder.js`). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf, wali, dan tamu **mengambang** (jangan dibuat rata lagi), tengah = Kabar.
 - Tamu: tab Beranda, Al-Qur'an, Kabar (tengah), Pondok, Pengaturan, dengan tab bawah **mengambang**. **Menu tetap di Beranda, 2 baris seperti akun lain** (HP 7 menu + Lainnya), termasuk Al-Qur'an walau sudah punya tab, dan tidak dibagi ke tab lain; kotak cari di bawah Menu. Masuk wali/ustadz di tab Pondok; tab Pengaturan hanya pengaturan tamu dan akun Google, tiap baris harus berfungsi. Warna toska emas (`--tb-*` di `src/polish.css`).
 - Infaq (`src/infaq.js`): menu dan banner di Beranda (selalu tampil, tanpa tombol tutup, dengan pembatas dari Menu), pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak. Semua jalan masuk ke **halaman pembuka** (tujuan, tombol, riwayat), baru ke isian nominal; yang pembayarannya belum selesai langsung ke langkah bayar. Tujuannya khusus pengembangan aplikasi, bukan sosial. Kabar Terbaru (`src/infaq_kabar.js`) = laporan masuk per bulan dan rincian pemakaian yang ditulis Admin; angkanya tidak boleh dikarang.
-- Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai pemberitahuan kecil yang muncul sebentar dan berulang dengan jeda, bukan baris tetap di Beranda.
+- Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Admin; jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Admin; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai **3 kapsul kecil terpisah** yang transparan di atas tab bawah (`KapsulInfaq`, pilihan pemilik 30 Des 2026): "Nama infaq Rp…", tiga terbaru yang umurnya paling lama 7 hari, tampil bersamaan sekali tiap aplikasi dibuka, hilang 7 detik, tanpa tombol X, digeser untuk menutup, ditekan membuka Infaq.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
 - **Layar tidak boleh bergeser ke samping, berkedip, atau meloncat.** Animasi hanya `transform` dan `opacity`, hormati `prefers-reduced-motion`. Jangan memasang `will-change` pada elemen yang berulang banyak, `overscroll-behavior: contain` dua arah di dalam penggeser mendatar, atau `overflow-x: hidden` pada `.app`.
-- Tombol kembali di kiri bawah untuk layar sentuh (`src/kembali_bawah.js`), selalu mundur satu langkah.
+- Tombol kembali di kiri bawah untuk layar sentuh (`src/kembali_bawah.js`), selalu mundur satu langkah. Pendampingnya geser dari tepi kiri (permintaan pemilik 30 Des 2026): hanya tanda panah yang mengikuti jari, layar tidak ikut bergeser dan tidak disalin.
+- **Tab yang mengganti isi layar bisa digeser kiri-kanan** (`src/geser_isi.js`, aturannya sama dengan aplikasi HP) dan berhenti tepat di tempatnya. `role="tablist"` dan `<Seg>` di dalam `SubHeader` ikut sendiri; `<Seg geser="ya">` untuk tab di tubuh layar; isian formulir ditandai `diam`/`data-diam`. Kartu selebar layar memakai `.gsr-rak`, bukan gulir browser. Tidak digeser: tab bawah utama, formulir, lembar.
 - Semua bacaan terunduh sendiri di belakang layar (`src/bekal.js`), **kecuali murottal** yang diunduh manual. Berkas bacaan baru yang besar didaftarkan di `daftarBekal`. Keluar akun wajib menghapus salinan data pondok di browser.
 - Huruf ayat tetap LPMQ. **Kerapian semua halaman mengikuti NU Online** (baris rata, tanda waqaf kecil dan rapat di akhir kata); teks dan jenis tanda waqaf tetap Mushaf Kemenag.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
@@ -188,7 +191,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
-- Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab dan geser kembali dari tepi; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
+- Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab **bawah utama**; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
 - Mewajibkan akun Google untuk siapa pun (dibatalkan pemilik 29 Des 2026: merepotkan).
 - Wali membuat sandi sendiri, wajib ganti sandi awal, kunci akun karena salah sandi, perkiraan khatam, syahriah atau tabungan, satu akun banyak anak.
 - Rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.

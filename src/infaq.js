@@ -1,7 +1,7 @@
 // Infaq pengembangan aplikasi (sukarela) lewat QRIS statis milik MuawanahQu (GoPay Merchant). Gambarnya aset_tamu/qris-infaq.png, dipotong dari kartu asli tanpa mengubah kodenya.
 // Uang masuk langsung ke pemilik QRIS dan aplikasi tidak mengetahuinya: pemberi mengirim konfirmasi (nama dan nomor HP boleh kosong), Admin mencocokkannya di infaq_admin.js.
 // Tampil untuk ustadz, wali, dan tamu (permintaan pengguna 25 Des 2026); tidak di aplikasi toko (aturan pembayaran Google Play dan App Store).
-import { useState, useEffect } from "preact/hooks";
+import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Btn, Section, Empty, Sheet, Field, Kerangka, Logo, inisial } from "./ui.js";
 import { S, all, put, toast, uid, segarkanTampilan } from "./store.js";
 import { waNomor } from "./logic.js";
@@ -101,29 +101,38 @@ function pemberi() {
   if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; _siap = false; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { _siap = true; if (e || !d) return segarkanTampilan(); S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
 }
-const kapan = ts => { const h = Math.floor((Date.now() + 252e5) / 864e5) - Math.floor((ts + 252e5) / 864e5); return h <= 0 ? "Hari ini" : h === 1 ? "Kemarin" : h <= 30 ? h + " hari lalu" : Math.floor(h / 30) + " bulan lalu"; };
-// Pemberitahuan kecil di halaman tab: muncul sebentar lalu hilang, paling banyak 3 infaq terbaru per putaran, diulang setelah jeda (permintaan pengguna 26 Des 2026: "bukan permanen", "bukan sekali doang"). Belum ada infaq = tidak muncul.
-const LAMA = 5500, SELA = 900, JEDA = 180e3; let putaran = 0, ditutup = false; // ditutup: sampai aplikasi dibuka lagi
-function PitaPemberi() {
-  useApp(); const [x, setX] = useState(null), [buka, setBuka] = useState(false), [ulang, setUlang] = useState(0), l = S.ready && infaqTampil() ? pemberi() : [], ada = l.length > 0, aktif = ada && !nav.top && !ditutup && !buka;
+// Kapsul kecil di atas tab bawah (pilihan pemilik 30 Des 2026): paling banyak 3 infaq terbaru, tampil bersamaan sebagai kapsul terpisah begitu aplikasi dibuka, hilang sendiri 7 detik,
+// tanpa tombol X. Digeser = semuanya ditutup, ditekan = halaman Infaq. Hanya infaq yang umurnya paling lama 7 hari sejak didonasikan, sekali tiap aplikasi dibuka.
+const LAMA = 7000, BANYAK = 3, PEKAN = 7 * 864e5; let sudahTampil = false, geserTadi = false; // geserTadi: klik yang menyusul geseran pendek tidak membuka halaman
+const sepekan = () => pemberi().filter(y => Date.now() - y.ts <= PEKAN).slice(0, BANYAK);
+const tenang = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+function KapsulInfaq() {
+  useApp(); const [l, setL] = useState([]), el = useRef(null), jari = useRef(null), waktu = useRef(0), tampil = l.length > 0, boleh = !nav.top && !nav.splash, siap = boleh && !sudahTampil && S.ready && infaqTampil() && sepekan().length > 0;
   useEffect(() => {
-    if (!aktif) return; let w, i = 0; const jeda = window.__ujiJeda || JEDA;
-    const tampil = () => {
-      const y = all("infaqTampil").sort((a, b) => b.ts - a.ts)[i]; if (!y || i > 2) return setUlang(n => n + 1);
-      if (document.hidden || document.querySelector(".sheet-bg,.pd-bg")) { w = setTimeout(tampil, 5000); return; }
-      putaran = Date.now(); i++; setX(y); w = setTimeout(() => { setX(null); w = setTimeout(tampil, SELA); }, LAMA);
-    };
-    w = setTimeout(tampil, Math.max(3500, putaran ? putaran + jeda - Date.now() : 0)); return () => { clearTimeout(w); setX(null); };
-  }, [aktif, ulang]);
-  return html`${x && aktif ? html`<div class="inf-pita" key=${x.id} role="status"><button type="button" class="inf-baru" onClick=${() => setBuka(true)}><span class="inf-hati"><${Icon} n="heart" s=${18} /></span><span class="inf-kt"><b data-asli>${x.nama} berinfaq ${rp(x.jml)}</b><small>${kapan(x.ts)}. Jazakumullahu khairan</small></span></button><button type="button" class="inf-x" aria-label="Tutup" onClick=${() => { ditutup = true; setX(null); }}><${Icon} n="x" s=${18} /></button></div>` : null}
-    ${buka ? html`<${Sheet} open=${true} title="Infaq terbaru" onClose=${() => setBuka(false)}><div class="inf-orang">${l.slice(0, 50).map(y => html`<div key=${y.id}><span><b data-asli>${y.nama}</b><small>${kapan(y.ts)}</small></span><b>${rp(y.jml)}</b></div>`)}</div><${Btn} onClick=${() => { setBuka(false); nav.go("infaq"); }}>Ikut berinfaq</${Btn}></${Sheet}>` : null}`;
+    if (!siap) return; let w;
+    const mulai = () => { if (document.hidden || document.querySelector(".sheet-bg,.pd-bg,.fm")) { w = setTimeout(mulai, 1500); return; } sudahTampil = true; setL(sepekan()); };
+    w = setTimeout(mulai, 700); return () => clearTimeout(w);
+  }, [siap]);
+  // mengecil dan memudar, atau meneruskan arah geseran jari
+  const tutup = arah => { clearTimeout(waktu.current); const e = el.current, k = () => setL([]); if (!e || !e.animate || tenang()) return k();
+    const a = e.animate([{ transform: e.style.transform || "none", opacity: 1 }, { transform: arah ? `translate3d(${arah[0]}px,${arah[1]}px,0)` : "scale(.82)", opacity: 0 }], { duration: arah ? 180 : 260, easing: arah ? "ease-out" : "cubic-bezier(.4,0,1,1)", fill: "forwards" }); a.onfinish = k; setTimeout(k, 400); };
+  const hitung = () => { clearTimeout(waktu.current); waktu.current = setTimeout(() => tutup(), LAMA); };
+  useEffect(() => { if (!tampil) return; hitung(); return () => clearTimeout(waktu.current); }, [tampil]);
+  useEffect(() => { if (tampil && !boleh) setL([]); }, [boleh]);
+  if (!tampil || !boleh) return null;
+  const turun = e => { jari.current = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, geser: false }; clearTimeout(waktu.current); };
+  const gerak = e => { const g = jari.current; if (!g) return; g.dx = e.clientX - g.x; g.dy = Math.max(0, e.clientY - g.y); if (!g.geser && Math.hypot(g.dx, g.dy) > 8) { g.geser = true; try { el.current.setPointerCapture(e.pointerId); } catch (z) { } } if (g.geser) el.current.style.transform = `translate3d(${g.dx}px,${g.dy}px,0)`; };
+  const lepas = e => { const g = jari.current; jari.current = null; if (!g) return; if (g.geser) { geserTadi = true; setTimeout(() => { geserTadi = false; }, 60); }
+    if (e.type === "pointerup" && Math.max(Math.abs(g.dx), g.dy) > 44) return tutup(Math.abs(g.dx) > g.dy ? [Math.sign(g.dx) * 260, 0] : [0, 90]); el.current.style.transform = ""; hitung(); };
+  return html`<div class="inf-kapsul" role="status" data-tanpa-tarik><div ref=${el} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${lepas} onPointerCancel=${lepas}>
+    ${l.map(x => html`<button type="button" key=${x.id} onClick=${() => { if (geserTadi) return; setL([]); nav.go("infaq"); }}><i aria-hidden="true"><${Icon} n="heart" s=${12} /></i><b data-asli>${x.nama}</b><span>infaq</span><em>${rp(x.jml)}</em></button>`)}</div></div>`;
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
 const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "").split(":"); return h === ymdWib() ? Number(n) || 0 : 0; } catch (e) { return MAKS; } };
 // menu tamu memisahkan Fiqih dan Kitab (`maktabah`)
 const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
 const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
-export const LembarInfaq = () => html`<${PitaPemberi} /><${Ajakan} />`;
+export const LembarInfaq = () => html`<${KapsulInfaq} /><${Ajakan} />`;
 function Ajakan() {
   useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && (MENU.includes(t.screen) || (t.screen === "maktabah" && tamu() && nav.depth === 1)) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
   useEffect(() => {

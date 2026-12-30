@@ -123,7 +123,7 @@ export function Khidmah({ tgl: t0, gid: g0 }) {
   const grup = KHIDMAH.map(gr => ({ gr, units: h.units.filter(u => u.g.id === gr.id) })).filter(x => x.units.length);
   return html`<${SubHeader} title="Ceklis Musyrif" sub=${`${milik ? "" : g.pendek + " · "}${a ? "Asrama " + a.nama + " · " : ""}${L.fmtTgl(tgl)}`} />
     <div class="wrap">
-      ${milik ? html`<div class="kh-hari" role="tablist" aria-label="Pilih hari">${hariIsi.slice().reverse().map(t => { const x = hasilKhidmah(gid, t), d = get("khidmah", khKey(gid, t));
+      ${milik ? html`<div class="kh-hari" role="tablist" data-diam aria-label="Pilih hari">${hariIsi.slice().reverse().map(t => { const x = hasilKhidmah(gid, t), d = get("khidmah", khKey(gid, t));
         return html`<button type="button" role="tab" aria-selected=${t === tgl} class=${(t === tgl ? "on " : "") + (x.pct >= 100 ? "penuh" : d ? "isi" : "kosong")} onClick=${() => t !== tgl && nav.replace("khidmah", { tgl: t, gid })}>
           <small>${t === L.today() ? "Hari ini" : L.fmtShort(t)}</small><b>${x.pct == null ? "—" : x.pct + "%"}</b><i>${x.pct >= 100 ? "Lengkap" : d ? "Tersimpan" : t === L.today() ? "Belum diisi" : "Belum diisi"}</i></button>`; })}</div>` : null}
       ${boleh && (simpanOk || (doc && doc.ubah)) ? html`<div class="kh-ok" role="status"><${Icon} n="check" s=${15} w=${3} />Tersimpan${(simpanOk || doc.ubah) ? " · pukul " + L.fmtJam(simpanOk || doc.ubah) : ""}${tgl < L.today() ? " · menyusul" : ""}</div>` : null}

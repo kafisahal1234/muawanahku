@@ -54,7 +54,7 @@ export function DaftarAkun({ tab: tab0 }) {
   const urutStaf = (a, b) => URUT_PERAN.indexOf([...(a.roles || [])].sort((x, y) => URUT_PERAN.indexOf(x) - URUT_PERAN.indexOf(y))[0]) - URUT_PERAN.indexOf([...(b.roles || [])].sort((x, y) => URUT_PERAN.indexOf(x) - URUT_PERAN.indexOf(y))[0]) || a.nama.localeCompare(b.nama);
   return html`<${SubHeader} title="Daftar Akun" sub="Lihat saja · ubah data lewat Data Master" />
     <div class="wrap akun-wrap">
-      <${Seg} items=${[["guru", `Guru & Pengurus (${L.staffAktif().length})`], ["wali", `Wali Santri (${L.santriList().length})`]]} value=${tab} onChange=${t => { setTab(t); setQ(""); }} />
+      <${Seg} geser="ya" items=${[["guru", `Guru & Pengurus (${L.staffAktif().length})`], ["wali", `Wali Santri (${L.santriList().length})`]]} value=${tab} onChange=${t => { setTab(t); setQ(""); }} />
       <label class="akun-cari"><${Icon} n="search" s=${18} c="#7F948A" /><input class="in" type="search" placeholder=${tab === "guru" ? "Cari nama atau jabatan" : "Cari nama santri, NIS, atau orang tua"} value=${q} onInput=${e => setQ(e.target.value)} /></label>
       ${tab === "guru"
         ? (gStaf.length ? gStaf.map(g => html`<p class="akun-sec">${g.nama}${g.ket ? html` <span>· ${g.ket}</span>` : null}</p>
