@@ -532,6 +532,17 @@ void main() {
         await potret(t, 'ayat-$h$g', const LayarQuranAyat(s: 2, a: 1), gelap: gelap, gulir: const [500]);
       }
     });
+    testWidgets('ebook$g', (t) async {
+      final isi = '${((jsonDecode(File('test/acuan_ebook.json').readAsStringSync()) as Map)['pdf'] as Map)['teks']}';
+      Toko.i.isiUji({'log': {}, 'dokumenFile': {}, 'dokumen': {'d1': {'judul': 'AD ART Contoh', 'kategori': 'AD/ART', 'untuk': 'semua', 'isi': isi, 'ts': 1798600000000}, 'd2': {'judul': 'Tata tertib contoh', 'kategori': 'Aturan santri', 'untuk': 'semua', 'isi': '# Tata tertib\n1. Rapi', 'ts': 1798500000000}}});
+      Data.aktif = _staf(d, 'khanza');
+      await potret(t, 'ebook-daftar$g', const LayarDokumen(), gelap: gelap);
+      await potret(t, 'ebook-ubah$g', const LayarUbahDokumen(), gelap: gelap);
+      await potret(t, 'ebook$g', const LayarBacaDokumen(id: 'd1'), gelap: gelap, gulir: const [600]);
+      await potret(t, 'ebook-isi$g', const LayarBacaDokumen(id: 'd1'), gelap: gelap, siapkan: () => t.tap(find.byKey(const Key('ebook-isi'))));
+      await potret(t, 'fiqih-kitab$g', const LayarFiqih(tab: 2), gelap: gelap, gulir: const [600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600]);
+    });
+
     testWidgets('masuk-google$g', (t) async {
       Pendaftaran.uji = (appIdAndroid: 'a', appIdIos: 'i', kunciAndroid: 'k', kunciIos: 'k', googleServer: 's', googleIos: 'g', pushIos: true, ai: true);
       Data.aktif = _staf(d, 'yudistira');

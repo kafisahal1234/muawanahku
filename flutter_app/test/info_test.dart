@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
+import 'package:muawanahqu/ebook.dart';
 import 'package:muawanahqu/layar_info.dart';
 import 'package:muawanahqu/layar_pdf.dart';
 import 'package:muawanahqu/layar_saran.dart';
@@ -49,8 +50,8 @@ void main() {
   });
 
   test('teks dokumen dirapikan seperti web', () {
-    expect(isiRapi('BAB I KETENTUAN\nSantri wajib hadir\ntepat waktu.\nSanksi:\n1. Teguran\n- Catatan'), [
-      ('h', 'BAB I KETENTUAN', ''), ('p', 'Santri wajib hadir tepat waktu.', ''), ('h', 'Sanksi', ''), ('ol', 'Teguran', '1'), ('li', 'Catatan', ''), //
+    expect(susunBlok('BAB I KETENTUAN\nSantri wajib hadir\ntepat waktu.\nSanksi:\n1. Teguran\n- Catatan'), [
+      ('hm', 'BAB I KETENTUAN', ''), ('p', 'Santri wajib hadir tepat waktu.', ''), ('h', 'Sanksi', ''), ('ol', 'Teguran', '1.'), ('li', 'Catatan', ''), //
     ]);
   });
 
@@ -129,23 +130,24 @@ void main() {
   });
 
   testWidgets('dokumen PDF dan poster tamu ditambahkan dari HP', (t) async {
-    addTearDown(() => PilihBerkas.uji = null);
+    addTearDown(() => PilihBerkas.uji = teksPdfUji = null);
+    teksPdfUji = (_) async => (teks: 'Jadwal piket kamar contoh.', kurang: const <int>[]);
     var isi = Uint8List.fromList(utf8.encode('bukan pdf'));
     PilihBerkas.uji = (_) async => (nama: 'Jadwal piket.pdf', jalur: '', isi: isi);
     masuk('khanza', peran: ['admin']);
     await tampil(t, const LayarUbahDokumen(), ukuran: tinggi);
-    await t.tap(find.byKey(const Key('pdf-dokumen')));
+    await t.tap(find.byKey(const Key('berkas-dokumen')));
     await jalan(t);
     expect(find.text('Jadwal piket.pdf'), findsNothing);
     isi = Uint8List.fromList(utf8.encode('%PDF-1.4 contoh'));
-    await t.tap(find.byKey(const Key('pdf-dokumen')));
+    await t.tap(find.byKey(const Key('berkas-dokumen')));
     await jalan(t);
     expect(find.text('Jadwal piket.pdf'), findsOneWidget);
     await t.tap(find.byKey(const Key('simpan-dokumen')));
     await jalan(t);
     final d = L.all('dokumen').firstWhere((x) => x['judul'] == 'Jadwal piket');
-    expect((d['namaFile'], d['ukuran'], d['isi']), ('Jadwal piket.pdf', isi.length, ''));
-    expect(L.get('dokumenFile', '${d['id']}')!['file'], 'data:application/pdf;base64,${base64Encode(isi)}');
+    expect((d['namaFile'], d['isi']), (null, 'Jadwal piket kamar contoh.')); // hanya teksnya yang disimpan
+    expect(L.all('dokumenFile'), isEmpty);
 
     await t.pumpWidget(const SizedBox());
     await tampil(t, const LayarPosterTamu(), ukuran: tinggi);

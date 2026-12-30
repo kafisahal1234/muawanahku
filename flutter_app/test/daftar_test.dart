@@ -196,7 +196,7 @@ void main() {
       expect(t.takeException(), isNull);
     }
     await t.pumpWidget(const SizedBox());
-    Pendaftaran.uji = null;
+    Pendaftaran.uji = _kosong;
     await tampil(t, layar(), ukuran: const Size(360, 780));
     expect(find.byKey(const Key('google')), findsNothing);
   });

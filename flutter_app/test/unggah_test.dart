@@ -1,4 +1,4 @@
-// Unggahan ke penyimpanan pondok: bentuk kirimannya (server tiruan di komputer ini), video story, dan tambah PDF buku.
+// Unggahan ke penyimpanan pondok: bentuk kirimannya (server tiruan di komputer ini), video story.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,10 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/hp.dart';
-import 'package:muawanahqu/layar_pdf.dart';
 import 'package:muawanahqu/layar_story_video.dart';
 import 'package:muawanahqu/pilih_berkas.dart';
-import 'package:muawanahqu/quran.dart' show WarnaQuran;
 import 'package:muawanahqu/tema.dart';
 import 'package:muawanahqu/unggah.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,7 +66,7 @@ void main() {
       kirim.clear();
       Unggah.uji = (a, b, c) async { kirim.add((a, b, c)); return 'https://firebasestorage.googleapis.com/v0/b/x/o/${Uri.encodeComponent(a)}?alt=media&token=t'; };
     });
-    tearDown(() { Unggah.uji = null; sampulUji = null; PilihBerkas.uji = null; });
+    tearDown(() { Unggah.uji = null; PilihBerkas.uji = null; });
 
     Future<void> tampil(WidgetTester t, Widget w) async {
       t.view.physicalSize = const Size(360, 900);
@@ -102,37 +100,6 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('dasar'), findsOneWidget);
       expect(t.takeException(), isNull);
-    });
-
-    testWidgets('tambah PDF: langsung terunggah sesudah dipilih, setelan lain tidak berubah', (t) async {
-      final f = File('${folder.path}/Kitab_Contoh.pdf')..writeAsStringSync('%PDF-1.4 contoh');
-      final lama = {...?L.get('kalender', 'setelan')};
-      PilihBerkas.uji = (_) async => (nama: 'Kitab_Contoh.pdf', jalur: f.path, isi: f.readAsBytesSync());
-      sampulUji = (_) async => (hal: 7, gambar: base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
-      masuk(['admin']);
-      await tampil(t, Scaffold(body: ListView(children: [RakBukuPdf(menu: 'fiqih', w: WarnaQuran.terang)])));
-      await t.tap(find.byKey(const Key('tambah-buku-fiqih')));
-      await tunggu(t, () => daftarBukuPdf('fiqih').any((b) => b.judul == 'Kitab Contoh'));
-      final b = daftarBukuPdf('fiqih').singleWhere((b) => b.judul == 'Kitab Contoh');
-      expect([b.hal, kirim.map((x) => x.$2).toList()], [7, ['application/pdf', 'image/jpeg']]);
-      final kini = {...L.get('kalender', 'setelan')!};
-      for (final k in lama.keys.where((k) => k != 'bukuPdf')) {
-        expect(kini[k], lama[k], reason: k);
-      }
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(Key('atur-buku-${b.id}')));
-      await t.pumpAndSettle();
-      await t.enterText(find.descendant(of: find.byKey(const Key('judul-buku')), matching: find.byType(TextField)), 'Judul baru');
-      await t.pump();
-      await t.tap(find.text('Simpan judul'));
-      await t.pumpAndSettle();
-      expect(daftarBukuPdf('fiqih').singleWhere((x) => x.id == b.id).judul, 'Judul baru');
-    });
-
-    testWidgets('yang bukan pengelola tidak melihat tombol tambah', (t) async {
-      masuk(['guru_halaqah']);
-      await tampil(t, Scaffold(body: ListView(children: [RakBukuPdf(menu: 'fiqih', w: WarnaQuran.terang)])));
-      expect(find.byKey(const Key('tambah-buku-fiqih')), findsNothing);
     });
   });
 }

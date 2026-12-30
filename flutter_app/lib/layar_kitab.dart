@@ -203,7 +203,8 @@ class KartuKitab extends StatelessWidget {
 }
 
 class BarisKitab extends StatelessWidget {
-  const BarisKitab(this.m, {super.key, required this.w, this.sub, this.ketuk, this.besar = false});
+  const BarisKitab(this.m, {super.key, required this.w, this.sub, this.ketuk, this.besar = false, this.barisSub = 2});
+  final int barisSub; // paling banyak baris keterangan
   final bool besar; // sampul besar dengan ringkasan isi, seperti di rak bidang web
   final Kitab m;
   final WarnaQuran w;
@@ -222,7 +223,7 @@ class BarisKitab extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(m.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: w.tinta)),
-                Text(sub ?? [Maktabah.namaPengarang(m.pengarang), if (_status[m.status] case final s?) s].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
+                Text(sub ?? [Maktabah.namaPengarang(m.pengarang), if (_status[m.status] case final s?) s].join(' · '), maxLines: barisSub, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
                 if (besar && m.isi.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(m.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.45, color: w.tinta.withValues(alpha: .85)))),
               ]),
             ),

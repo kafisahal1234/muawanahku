@@ -1,14 +1,20 @@
 // Info Pondok (src/dokumen.js), Pengumuman (src/s_admin.js), dan Data Alumni (src/alumni.js).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:image_picker/image_picker.dart';
 
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart' show GagalMuat;
+import 'daftar_lompat.dart';
 import 'data.dart';
+import 'ebook.dart';
 import 'gaya.dart';
+import 'gerak_tampil.dart' show KerangkaMuat;
+import 'impor.dart' show GagalBaca, teksWord;
 import 'jpeg.dart';
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show gambarSimpan;
@@ -71,8 +77,9 @@ class _Saring extends StatelessWidget {
 }
 
 // ================= INFO PONDOK =================
-const kategoriDokumen = ['Aturan santri', 'SOP & panduan ustadz', 'Kurikulum', 'Surat keputusan', 'Formulir', 'Lainnya'];
+const kategoriDokumen = ['AD/ART', 'Aturan santri', 'SOP & panduan ustadz', 'Kurikulum', 'Surat keputusan', 'Formulir', 'Lainnya'];
 const _gayaDokumen = <String, (IconData, String)>{
+  'AD/ART': (Icons.menu_book_outlined, 'green'),
   'Aturan santri': (Icons.shield_outlined, 'red'),
   'SOP & panduan ustadz': (Icons.assignment_outlined, 'blue'),
   'Kurikulum': (Icons.menu_book_outlined, 'green'),
@@ -86,54 +93,48 @@ bool get bolehKelolaDokumen => !_wali && L.peranSaya.any(const ['admin', 'mudir'
 List<Dok> dokumenTerlihat() => [for (final d in L.all('dokumen')) if (!_wali || d['untuk'] == 'semua') d]..sort(_baruDulu);
 
 String cuplikDokumen(Dok d) {
-  final t = '${d['isi'] ?? ''}'.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final t = '${d['isi'] ?? ''}'.replaceAll(RegExp(r'^#+ ', multiLine: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
   return t.isEmpty ? 'Ketuk untuk membaca' : (t.length > 130 ? '${t.substring(0, 130).replaceFirst(RegExp(r'\s\S*$'), '')}…' : t);
 }
 
-/// Teks dirapikan menjadi judul (h), butir (li), nomor (ol), dan paragraf (p); baris pecah dari PDF disambung (IsiRapi di web).
-List<(String, String, String)> isiRapi(String teks) {
-  final blok = <(String, String, String)>[];
-  String? para;
-  void tutup() {
-    if (para != null) blok.add(('p', para!, ''));
-    para = null;
-  }
+/// Berkas asli dokumen lama, diunduh hanya saat diperlukan; tiga yang terakhir diingat.
+final _berkasAsli = <String, Future<Uint8List>>{};
+Future<Uint8List> _asli(String id) {
+  if (_berkasAsli.length > 3) _berkasAsli.remove(_berkasAsli.keys.first);
+  return _berkasAsli[id] ??= () async {
+    try {
+      final f = await Data.satu('dokumenFile', id), t = '${f?['file'] ?? ''}', i = t.indexOf('base64,');
+      if (i < 0) throw const GagalMuat('Berkasnya belum bisa dimuat. Periksa internet lalu coba lagi.');
+      return base64Decode(t.substring(i + 7));
+    } catch (_) {
+      unawaited(Future(() => _berkasAsli.remove(id)));
+      rethrow;
+    }
+  }();
+}
 
-  for (final mentah in teks.replaceAll('\r', '').split('\n')) {
-    final b = mentah.trim();
-    if (b.isEmpty) {
-      tutup();
-      continue;
+bool _adaIsi(Dok d) => '${d['isi'] ?? ''}'.trim().isNotEmpty;
+
+/// Dokumen PDF lama menjadi ebook (ebookDari di src/dokumen.js). Akun pengelola menyimpan teksnya untuk semua, berkas aslinya tidak
+/// dihapus. Kosong = belum utuh terbaca (mis. hasil pindai), jadi yang dibuka berkas aslinya.
+final _ebook = <String, Future<String>>{};
+Future<String> ebookDari(Dok d, BacaTeksPdfState pembaca) {
+  final id = '${d['id']}', k = '$id:${d['ts']}';
+  return _ebook[k] ??= () async {
+    try {
+      final r = await pembaca.baca(await _asli(id));
+      if (r.teks.isEmpty || r.kurang.isNotEmpty) return '';
+      final kini = L.get('dokumen', id);
+      if (bolehKelolaDokumen && r.teks.length <= maksIsiDokumen && kini != null && !_adaIsi(kini) && kini['ts'] == d['ts']) {
+        await Simpan.tulis('dokumen', id, {'judul': d['judul'], 'kategori': d['kategori'], 'untuk': d['untuk'], 'isi': r.teks, 'namaFile': d['namaFile'], 'ukuran': d['ukuran'] ?? 0, 'oleh': Data.aktif!.id, 'ts': d['ts']}, ket: 'Dokumen ${d['judul']}');
+      }
+      return r.teks;
+    } catch (x) {
+      debugPrint('ebook: ${x.runtimeType}');
+      unawaited(Future(() => _ebook.remove(k))); // boleh dicoba lagi saat dibuka berikutnya
+      return '';
     }
-    final butir = RegExp(r'^[-•*●▪◦–]\s+(.*)').firstMatch(b);
-    if (butir != null) {
-      tutup();
-      blok.add(('li', butir[1]!, ''));
-      continue;
-    }
-    final no = RegExp(r'^(\d{1,2}|[a-zA-Z])[.)]\s+(.*)').firstMatch(b);
-    if (no != null && (RegExp(r'\d').hasMatch(no[1]!) || b.length < 200)) {
-      tutup();
-      blok.add(('ol', no[2]!, no[1]!));
-      continue;
-    }
-    final huruf = b.replaceAll(RegExp('[^A-Za-z]'), '');
-    if (b.length <= 80 &&
-        !RegExp(r'[.,;]$').hasMatch(b) &&
-        ((huruf.length >= 3 && huruf == huruf.toUpperCase()) || b.endsWith(':') || RegExp(r'^(BAB|Bab|Pasal|Bagian)\s+([IVXLC]+|\d+|[A-Z])\b').hasMatch(b))) {
-      tutup();
-      blok.add(('h', b.replaceFirst(RegExp(r':$'), ''), ''));
-      continue;
-    }
-    if (para != null && !RegExp('[.:;!?"”)]\$').hasMatch(para!)) {
-      para = '$para $b';
-    } else {
-      tutup();
-      para = b;
-    }
-  }
-  tutup();
-  return blok;
+  }();
 }
 
 class LayarDokumen extends StatefulWidget {
@@ -145,14 +146,33 @@ class LayarDokumen extends StatefulWidget {
 
 class _LayarDokumenState extends State<LayarDokumen> {
   String q = '', kat = '';
+  final _pembaca = GlobalKey<BacaTeksPdfState>();
+  final _dicoba = <String>{};
+  bool _jalan = false;
+
+  /// PDF lama diubah sendiri menjadi ebook, satu per satu, selama pengelola membuka daftar ini.
+  Future<void> _ubahSemua() async {
+    if (_jalan || !bolehKelolaDokumen) return;
+    _jalan = true;
+    try {
+      for (final d in L.all('dokumen').where((x) => ada(x['namaFile']) && !_adaIsi(x) && _dicoba.add('${x['id']}')).toList()) {
+        final p = _pembaca.currentState;
+        if (p == null || !mounted) return;
+        await ebookDari(d, p);
+      }
+    } finally {
+      _jalan = false;
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => LayarData(
+  Widget build(BuildContext context) => BacaTeksPdf(key: _pembaca, child: LayarData(
         judul: 'Info Pondok',
         bantuan: 'dokumen',
         sub: () => _wali ? 'Aturan dan informasi untuk santri dan wali' : 'Aturan, SOP, dan informasi pondok',
         kol: const ['dokumen'],
         isi: (context) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _ubahSemua());
           final semua = dokumenTerlihat(), k = q.trim().toLowerCase(), ada_ = [for (final c in kategoriDokumen) if (semua.any((d) => d['kategori'] == c)) c];
           final l = [for (final d in semua) if ((kat.isEmpty || d['kategori'] == kat) && (k.isEmpty || '${d['judul']} ${d['kategori']} ${d['isi'] ?? ''}'.toLowerCase().contains(k))) d];
           return [
@@ -166,7 +186,7 @@ class _LayarDokumenState extends State<LayarDokumen> {
             if (!_wali) const Catatan('Yang bertanda "juga untuk wali" terlihat di akun wali.'),
           ];
         },
-      );
+      ));
 }
 
 class _KartuDokumen extends StatelessWidget {
@@ -208,60 +228,168 @@ class _KartuDokumen extends StatelessWidget {
   }
 }
 
-class LayarBacaDokumen extends StatelessWidget {
+class LayarBacaDokumen extends StatefulWidget {
   const LayarBacaDokumen({super.key, required this.id});
   final String id;
 
-  /// Berkas asli, diunduh hanya saat dibuka.
-  Future<Uint8List> _asli() async {
-    final f = await Data.satu('dokumenFile', id), t = '${f?['file'] ?? ''}', i = t.indexOf('base64,');
-    if (i < 0) throw const GagalMuat('Berkasnya belum bisa dimuat. Periksa internet lalu coba lagi.');
-    return base64Decode(t.substring(i + 7));
+  @override
+  State<LayarBacaDokumen> createState() => _LayarBacaDokumenState();
+}
+
+class _LayarBacaDokumenState extends State<LayarBacaDokumen> {
+  final _pembaca = GlobalKey<BacaTeksPdfState>(), _lompat = PengaturLompat();
+  String? _terbaca; // teks dari PDF lama; null = sedang disiapkan
+  bool _minta = false, _bukaIsi = false;
+  String _teks = '';
+  List<Blok> _blok = const [];
+  List<IsiDaftar> _isi = const [];
+
+  Future<void> _siapkan(Dok d) async {
+    final t = await ebookDari(d, _pembaca.currentState!);
+    if (mounted) setState(() => _terbaca = t);
+  }
+
+  Future<void> _hapus(Dok d) async {
+    if (!await tanya(context, 'Hapus informasi ini?', '${d['judul']}', 'Hapus') || !mounted) return;
+    final ok = await simpan(context, () async {
+      if (ada(d['namaFile'])) await Simpan.buang('dokumenFile', widget.id);
+      await Simpan.hapus('dokumen', widget.id, ket: 'Dokumen ${d['judul']}');
+    }, 'Dihapus');
+    if (ok && mounted) Navigator.pop(context);
   }
 
   @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Informasi',
-        sub: () => '${L.get('dokumen', id)?['kategori'] ?? ''}',
-        kol: const ['dokumen'],
-        kanan: bolehKelolaDokumen ? IconButton(tooltip: 'Ubah', color: Colors.white, icon: const Icon(Icons.edit_outlined), onPressed: () => buka<void>(context, LayarUbahDokumen(id: id))) : null,
-        isi: (context) {
-          final d = L.get('dokumen', id);
-          if (d == null || (_wali && d['untuk'] != 'semua')) return const [Keadaan('Informasi tidak ditemukan.', ikon: Icons.menu_book_outlined)];
-          const isi = TextStyle(fontSize: 15.5, height: 1.65);
-          return [
-            Kartu(anak: [
-              Text('${d['judul']}', style: const TextStyle(fontSize: 20, height: 1.35, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text('${d['ts'] != null ? 'Diperbarui ${L.fmtTgl(L.tglWib(d['ts']), false)}' : ''}${!_wali ? (d['untuk'] == 'semua' ? ' · Untuk ustadz, staf, dan wali' : ' · Khusus ustadz dan staf') : ''}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-              const SizedBox(height: 6),
-              for (final (k, t, n) in isiRapi('${d['isi'] ?? ''}'))
-                switch (k) {
-                  'h' => Padding(padding: const EdgeInsets.only(top: 16), child: Text(t, style: const TextStyle(fontSize: 16.5, height: 1.4, fontWeight: FontWeight.w700, color: Warna.hijau))),
-                  'li' || 'ol' => Padding(padding: const EdgeInsets.only(top: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [ConstrainedBox(constraints: const BoxConstraints(minWidth: 24), child: Text(k == 'li' ? '•' : '$n.', style: isi.copyWith(color: Warna.hijau, fontWeight: FontWeight.w700))), Expanded(child: Text(t, style: isi))])),
-                  _ => Padding(padding: const EdgeInsets.only(top: 10), child: Text(t, style: isi)),
-                },
-            ]),
-            if (ada(d['namaFile'])) ...[TombolUtama(teks: 'Buka berkas PDF', ikon: Icons.picture_as_pdf_outlined, garis: true, ketuk: () => buka<void>(context, LayarPdf(judul: '${d['judul']}', isi: _asli, namaBerkas: '${d['namaFile']}'))), const SizedBox(height: 10)],
-            if (bolehKelolaDokumen)
-              TombolUtama(
-                key: const Key('hapus-dokumen'),
-                teks: 'Hapus',
-                ikon: Icons.delete_outline,
-                garis: true,
-                merah: true,
-                ketuk: () async {
-                  if (!await tanya(context, 'Hapus informasi ini?', '${d['judul']}', 'Hapus') || !context.mounted) return;
-                  final ok = await simpan(context, () async {
-                    if (ada(d['namaFile'])) await Simpan.buang('dokumenFile', id);
-                    await Simpan.hapus('dokumen', id, ket: 'Dokumen ${d['judul']}');
-                  }, 'Dihapus');
-                  if (ok && context.mounted) Navigator.pop(context);
-                },
+  Widget build(BuildContext context) => BacaTeksPdf(
+        key: _pembaca,
+        child: LayarData(
+          judul: 'Info Pondok',
+          sub: () => '${L.get('dokumen', widget.id)?['kategori'] ?? ''}',
+          kol: const ['dokumen'],
+          kanan: bolehKelolaDokumen ? IconButton(tooltip: 'Ubah', color: Colors.white, icon: const Icon(Icons.edit_outlined), onPressed: () => buka<void>(context, LayarUbahDokumen(id: widget.id))) : null,
+          isi: (_) => const [Keadaan('Informasi tidak ditemukan.', ikon: Icons.menu_book_outlined)],
+          penuh: (context) {
+            final d = L.get('dokumen', widget.id);
+            if (d == null || (_wali && d['untuk'] != 'semua')) return null;
+            final berkas = ada(d['namaFile']);
+            if (!_adaIsi(d) && berkas && !_minta) {
+              _minta = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) => _siapkan(d));
+            }
+            final t = _adaIsi(d) ? '${d['isi']}' : berkas ? _terbaca : '';
+            if ((t ?? '') != _teks) {
+              _teks = t ?? '';
+              _blok = susunBlok(_teks);
+              _isi = daftarIsiEbook(_blok);
+            }
+            return ColoredBox(
+              color: Warna.kartu,
+              child: DaftarLompat(
+                jumlah: _blok.isEmpty ? 1 : _blok.length,
+                dariKepala: true,
+                pengatur: _lompat,
+                kepala: _kepala(d),
+                bangun: (c, i) => _blok.isNotEmpty
+                    ? BarisEbook(_blok[i], sebelum: i == 0 ? '' : _blok[i - 1].$1)
+                    : t == null
+                        ? const Column(children: [Catatan('Menyiapkan ebook…'), SizedBox(height: 320, child: KerangkaMuat())])
+                        : const SizedBox(),
+                kaki: _kaki(d, berkas, t),
               ),
-          ];
-        },
+            );
+          },
+        ),
       );
+
+  Widget _kepala(Dok d) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('${d['judul']}', style: const TextStyle(fontSize: 23, height: 1.25, letterSpacing: -.2, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text('${d['ts'] != null ? 'Diperbarui ${L.fmtTgl(L.tglWib(d['ts']), false)}' : ''}${!_wali ? (d['untuk'] == 'semua' ? ' · Untuk ustadz, staf, dan wali' : ' · Khusus ustadz dan staf') : ''}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+          if (_isi.isNotEmpty) ...[const SizedBox(height: 14), _daftarIsi()],
+          const SizedBox(height: 8),
+        ]),
+      );
+
+  Widget _daftarIsi() => Material(
+        color: Warna.kartu,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: garis)),
+        clipBehavior: Clip.antiAlias,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(
+            expanded: _bukaIsi,
+            child: InkWell(
+              key: const Key('ebook-isi'),
+              onTap: () => setState(() => _bukaIsi = !_bukaIsi),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                child: Row(children: [
+                  const Icon(Icons.format_list_bulleted, size: 20, color: Warna.hijau),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('Daftar isi', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+                  Text('${_isi.length} judul', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
+                  const SizedBox(width: 6),
+                  AnimatedRotation(turns: _bukaIsi ? .25 : 0, duration: gerak(context, 180), child: const Icon(Icons.chevron_right, size: 20, color: Warna.redup)),
+                ]),
+              ),
+            ),
+          ),
+          if (_bukaIsi) ...[
+            const Divider(height: 1, color: garis),
+            for (final x in _isi)
+              InkWell(
+                key: Key('ebook-ke-${x.i}'),
+                onTap: () => _lompat.ke(x.i),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(x.utama ? 16 : 32, 11, 16, 11),
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: x.t, style: TextStyle(fontWeight: x.utama ? FontWeight.w800 : FontWeight.w600, color: x.utama ? Warna.hijau : null)),
+                    if (x.s.isNotEmpty) TextSpan(text: '  ${x.s}', style: const TextStyle(color: Warna.redup)),
+                  ]), style: const TextStyle(fontSize: 14.5, height: 1.4)),
+                ),
+              ),
+            const SizedBox(height: 6),
+          ],
+        ]),
+      );
+
+  Widget _kaki(Dok d, bool berkas, String? t) => Padding(
+        padding: EdgeInsets.fromLTRB(18, 20, 18, 28 + ruangBawah(context)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (berkas && t != null && (t.isEmpty || bolehKelolaDokumen)) ...[
+            if (t.isEmpty) const Padding(padding: EdgeInsets.only(bottom: 12), child: Catatan('Dokumen ini masih berupa gambar halaman.')),
+            TombolUtama(teks: t.isEmpty ? 'Buka halamannya' : 'Cocokkan dengan berkas asli', ikon: Icons.picture_as_pdf_outlined, garis: true, ketuk: () => buka<void>(context, LayarPdf(judul: '${d['judul']}', isi: () => _asli(widget.id), namaBerkas: '${d['namaFile']}'))),
+            const SizedBox(height: 10),
+          ],
+          if (bolehKelolaDokumen) TombolUtama(key: const Key('hapus-dokumen'), teks: 'Hapus', ikon: Icons.delete_outline, garis: true, merah: true, ketuk: () => _hapus(d)),
+        ]),
+      );
+}
+
+/// Satu bagian bacaan ebook (.dk2-isi di web).
+class BarisEbook extends StatelessWidget {
+  const BarisEbook(this.b, {super.key, this.sebelum = ''});
+  final Blok b;
+  final String sebelum; // jenis bagian di atasnya
+
+  @override
+  Widget build(BuildContext context) {
+    final (k, t, no) = b;
+    const isi = TextStyle(fontSize: 16, height: 1.7);
+    Widget bernomor(String tanda, double lebar) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ConstrainedBox(constraints: BoxConstraints(minWidth: lebar), child: Text(tanda, style: isi.copyWith(color: Warna.hijau, fontWeight: FontWeight.w700))),
+          Expanded(child: Text(t, style: isi)),
+        ]);
+    final (double atas, double bawah, Widget w) = switch (k) {
+      'hm' => (sebelum.isEmpty ? 4.0 : 26.0, 6.0, Semantics(header: true, child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, height: 1.3, fontWeight: FontWeight.w800, color: Warna.hijau)))),
+      'h' => (sebelum.isEmpty ? 2.0 : 16.0, 8.0, Semantics(header: true, child: Text(t, style: const TextStyle(fontSize: 16.5, height: 1.35, fontWeight: FontWeight.w800, color: Warna.hijau)))),
+      'js' => (0.0, sebelum == 'hm' ? 16.0 : 10.0, Text(t, textAlign: sebelum == 'hm' ? TextAlign.center : null, style: isi.copyWith(height: 1.45, fontWeight: FontWeight.w700))),
+      'li' => (0.0, 8.0, bernomor('•', 24)),
+      'ol' => (0.0, 8.0, bernomor(no, no.length > 2 ? 36 : 26)),
+      _ => (0.0, 12.0, Text(t, style: isi)),
+    };
+    return Padding(padding: EdgeInsets.fromLTRB(18, atas, 18, bawah), child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 780), child: SizedBox(width: double.infinity, child: w))));
+  }
 }
 
 class LayarUbahDokumen extends StatefulWidget {
@@ -274,74 +402,105 @@ class LayarUbahDokumen extends StatefulWidget {
 
 class _LayarUbahDokumenState extends State<LayarUbahDokumen> {
   late final Dok? e = widget.id == null ? null : L.get('dokumen', widget.id!);
-  late String judul = '${e?['judul'] ?? ''}', kategori = '${e?['kategori'] ?? kategoriDokumen.first}', untuk = e?['untuk'] == 'semua' ? 'semua' : 'staf', isi = '${e?['isi'] ?? ''}';
+  late String judul = '${e?['judul'] ?? ''}', kategori = '${e?['kategori'] ?? 'Aturan santri'}', untuk = e?['untuk'] == 'semua' ? 'semua' : 'staf', isi = '${e?['isi'] ?? ''}';
 
-  BerkasPilihan? pdf;
-  int isian = 0; // menggambar ulang kotak isian sesudah judul terisi sendiri dari nama berkas
+  final _pembaca = GlobalKey<BacaTeksPdfState>();
+  String berkas = '', tahap = ''; // nama berkas yang sudah menjadi ebook, dan keterangan selama membacanya
+  List<int> kurang = const [];
 
-  Future<void> _pilihPdf() async {
+  void _keterangan(String t) {
+    if (mounted) setState(() => tahap = t);
+  }
+
+  Future<void> _pilih() async {
+    if (tahap.isNotEmpty) return;
     try {
-      final b = await PilihBerkas.ambil('pdf');
+      final b = await PilihBerkas.ambil('dokumen');
       if (b == null || !mounted) return;
-      if (b.isi.length < 5 || String.fromCharCodes(b.isi.take(4)) != '%PDF') return pesan(context, 'Pilih berkas PDF.');
-      if (b.isi.length > maksPdf) return pesan(context, 'Berkas ${ukuranTeks(b.isi.length)}, paling besar ${ukuranTeks(maksPdf)}. Perkecil dulu PDF-nya.');
+      if (b.isi.length > maksDokumen) return pesan(context, 'Berkas ${ukuranTeks(b.isi.length)}, paling besar 25 MB.');
+      _keterangan('Membaca berkas…');
+      final ext = b.nama.split('.').last.toLowerCase(), pdf = b.isi.length > 4 && String.fromCharCodes(b.isi.take(4)) == '%PDF';
+      final TeksPdf r;
+      if (pdf) {
+        r = await _pembaca.currentState!.baca(b.isi, tahap: _keterangan);
+      } else if (ext == 'docx') {
+        _keterangan('Membaca isi Word…');
+        r = (teks: await compute(teksWord, b.isi), kurang: const <int>[]);
+      } else if (ext == 'txt') {
+        r = (teks: utf8.decode(b.isi, allowMalformed: true).replaceFirst('\uFEFF', '').trim(), kurang: const <int>[]);
+      } else {
+        throw const GagalBaca('Pilih berkas PDF atau Word (.docx).');
+      }
+      if (!mounted) return;
+      if (r.teks.isEmpty) throw GagalBaca(r.kurang.isEmpty ? 'Isi berkas tidak terbaca. Coba berkas Word aslinya, atau ketik isinya di kolom isi.' : 'PDF ini hasil pindai, jadi tulisannya tidak terbaca di HP. Pakai berkas Word aslinya, atau tambahkan lewat web.');
       setState(() {
-        pdf = b;
+        berkas = b.nama;
+        kurang = r.kurang;
+        isi = r.teks;
         if (judul.trim().isEmpty) {
-          judul = b.nama.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '');
-          isian++;
+          final n = b.nama.replaceFirst(RegExp(r'\.\w+$'), '').replaceAll(RegExp('_+'), ' ').trim();
+          judul = n.length > 150 ? n.substring(0, 150) : n;
         }
+        if (widget.id == null && RegExp(r'anggaran\s+(dasar|rumah\s+tangga)', caseSensitive: false).hasMatch(r.teks.substring(0, r.teks.length > 1500 ? 1500 : r.teks.length))) kategori = 'AD/ART';
       });
     } catch (x) {
-      debugPrint('pilih pdf: $x');
-      if (mounted) pesan(context, 'Berkas tidak bisa dibaca.');
+      debugPrint('pilih dokumen: ${x.runtimeType}');
+      if (mounted) pesan(context, x is GagalBaca ? x.pesan : x is GagalMuat ? x.pesan : 'Berkas tidak bisa dibaca.');
+    } finally {
+      _keterangan('');
     }
   }
 
-  late final _nomor = idBaru('dk'); // tetap sama bila Simpan diulang
+  final _nomor = <String>[]; // nomor tiap bagian, tetap sama bila Simpan diulang
 
   Future<void> _simpan() async {
-    if (judul.trim().isEmpty) return pesan(context, 'Isi judul dokumen.');
-    if (isi.trim().isEmpty && !ada(e?['namaFile']) && pdf == null) return pesan(context, 'Isi teks dokumen atau pilih berkas PDF.');
-    final id = widget.id ?? _nomor, b = pdf;
+    final j = judul.trim(), t = isi.trim(), lama = ada(e?['namaFile']);
+    if (tahap.isNotEmpty) return pesan(context, 'Tunggu sampai berkasnya selesai dibaca.');
+    if (j.isEmpty) return pesan(context, 'Isi judul dokumen.');
+    if (t.isEmpty && !lama) return pesan(context, 'Pilih berkas atau tulis isinya.');
+    final bagian = bagiIsi(t), ts = _kini();
+    while (_nomor.length < bagian.length) {
+      _nomor.add(idBaru('dk'));
+    }
     final ok = await simpan(context, () async {
-      // berkas PDF ikut hak baca yang sama dengan keterangannya
-      if (b != null) {
-        await Simpan.tulis('dokumenFile', id, {'file': 'data:application/pdf;base64,${base64Encode(b.isi)}', 'untuk': untuk});
-      } else if (ada(e?['namaFile']) && untuk != e?['untuk']) {
-        await Simpan.tulis('dokumenFile', id, {'untuk': untuk}, gabung: true);
+      // bagian 1 disimpan terakhir, jadi paling atas di daftar
+      for (var i = bagian.length - 1; i >= 0; i--) {
+        final asal = i == 0 && widget.id != null, nama = bagian.length > 1 ? '${j.length > 135 ? j.substring(0, 135) : j} (bagian ${i + 1})' : j;
+        if (asal && lama && untuk != e?['untuk']) await Simpan.tulis('dokumenFile', widget.id!, {'untuk': untuk}, gabung: true); // berkas lamanya ikut hak baca yang sama
+        await Simpan.tulis('dokumen', asal ? widget.id! : _nomor[i], {'judul': nama, 'kategori': kategori, 'untuk': untuk, 'isi': bagian[i], if (asal && lama) ...{'namaFile': e!['namaFile'], 'ukuran': e!['ukuran'] ?? 0}, 'oleh': Data.aktif!.id, 'ts': ts + bagian.length - 1 - i}, ket: 'Dokumen $nama');
       }
-      await Simpan.tulis('dokumen', id, {'judul': judul.trim(), 'kategori': kategori, 'untuk': untuk, 'isi': isi, if (b != null) ...{'namaFile': b.nama.length > 120 ? b.nama.substring(0, 120) : b.nama, 'ukuran': b.isi.length} else if (ada(e?['namaFile'])) ...{'namaFile': e!['namaFile'], 'ukuran': e!['ukuran'] ?? 0}, 'oleh': Data.aktif!.id, 'ts': _kini()}, ket: 'Dokumen ${judul.trim()}');
-    }, 'Dokumen disimpan');
+    }, bagian.length > 1 ? 'Tersimpan menjadi ${bagian.length} bagian' : 'Dokumen disimpan');
     if (ok && mounted) Navigator.pop(context);
   }
 
   @override
-  Widget build(BuildContext context) => LayarData(
+  Widget build(BuildContext context) => BacaTeksPdf(key: _pembaca, child: LayarData(
         judul: widget.id == null ? 'Dokumen baru' : 'Ubah dokumen',
         kol: const ['dokumen'],
-        aksi: () => TombolUtama(key: const Key('simpan-dokumen'), teks: 'Simpan', ketuk: _simpan),
+        aksi: () => !bolehKelolaDokumen ? null : TombolUtama(key: const Key('simpan-dokumen'), teks: 'Simpan', ketuk: _simpan),
         isi: (context) => !bolehKelolaDokumen
             ? const [Keadaan('Dikelola Admin dan pimpinan.', ikon: Icons.lock_outline)]
             : [
                 Kartu(anak: [
                   BarisDaftar(
-                    key: const Key('pdf-dokumen'),
-                    judul: pdf?.nama ?? (ada(e?['namaFile']) ? '${e!['namaFile']}' : 'Pilih berkas PDF'),
-                    ket: pdf != null ? '${ukuranTeks(pdf!.isi.length)}, belum disimpan' : ada(e?['namaFile']) ? 'Ketuk untuk mengganti berkasnya' : 'Boleh kosong. Paling besar ${ukuranTeks(maksPdf)}.',
-                    ikon: Icons.picture_as_pdf_outlined,
-                    ketuk: _pilihPdf,
+                    key: const Key('berkas-dokumen'),
+                    judul: berkas.isNotEmpty ? berkas : widget.id != null ? 'Ganti isi dari berkas' : 'Pilih berkas',
+                    ket: tahap.isNotEmpty ? tahap : berkas.isNotEmpty ? 'Sudah menjadi ebook' : 'PDF atau Word, langsung diubah menjadi ebook',
+                    ikon: Icons.upload_file_outlined,
+                    kanan: tahap.isEmpty ? null : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4)),
+                    panah: tahap.isEmpty,
+                    ketuk: _pilih,
                   ),
+                  if (kurang.isNotEmpty) Perhatian('Halaman ${kurang.join(', ')} berupa gambar dan belum terbaca. Lengkapi di kolom Isi.'),
                 ]),
-                Kartu(key: ValueKey(isian), anak: [
-                  IsianTeks(key: const Key('judul-dokumen'), label: 'Judul', nilai: judul, maks: 150, contoh: 'Mis. Tata Tertib Santri 2026/2027', ubah: (v) => judul = v),
+                Kartu(anak: [
+                  IsianTeks(key: const Key('judul-dokumen'), label: 'Judul', nilai: judul, maks: 150, contoh: 'Mis. AD/ART Pondok, Tata Tertib Santri', ubah: (v) => judul = v),
                   IsianPilihan(label: 'Kategori', nilai: kategori, isi: [for (final c in kategoriDokumen) (c, c, '')], pilih: (v) => setState(() => kategori = v)),
                   IsianPilihan(label: 'Siapa yang bisa membaca', nilai: untuk, isi: const [('staf', 'Khusus ustadz dan staf', ''), ('semua', 'Ustadz, staf, santri, dan wali', '')], pilih: (v) => setState(() => untuk = v)),
-                  IsianTeks(key: const Key('isi-dokumen'), label: 'Isi teks', nilai: isi, baris: 10, maks: 60000, petunjuk: 'Baris berawalan tanda hubung atau nomor tampil sebagai daftar.', ubah: (v) => isi = v),
+                  IsianTeks(key: const Key('isi-dokumen'), label: 'Isi', nilai: isi, baris: 10, petunjuk: 'Bab dan Pasal di awal baris otomatis menjadi judul dan daftar isi.', ubah: (v) => isi = v),
                 ]),
-                const Catatan('Isi teks dipakai untuk pencarian. Kalau dokumennya hanya PDF, tulis ringkasannya di Isi teks.'),
               ],
-      );
+      ));
 }
 
 // ================= PENGUMUMAN =================

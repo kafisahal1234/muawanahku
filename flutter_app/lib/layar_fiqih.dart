@@ -392,7 +392,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
 
   void _tanya(String t) => buka(context, LayarTanyaKitab(awal: t));
 
-  Widget _beranda(WarnaQuran w) {
+  Widget _beranda(BuildContext context, WarnaQuran w) {
     final n = q.trim(), kunci = normLatin(n);
     final kitab = n.length < 3 ? const <Kitab>[] : [for (final m in Maktabah.kitab) if (normLatin('${m.judul} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)}').contains(kunci)) m].take(4).toList();
     final ist = n.length < 3 ? const <MapEntry<String, (String, String)>>[] : [for (final e in Fiqih.istilah.entries) if (normLatin(e.value.$1).contains(kunci)) e].take(6).toList();
@@ -436,7 +436,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
     ]);
   }
 
-  Widget _topik(WarnaQuran w) => ListView(key: const PageStorageKey('fq-topik'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah(context)), children: [
+  Widget _topik(BuildContext context, WarnaQuran w) => ListView(key: const PageStorageKey('fq-topik'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah(context)), children: [
         for (final (j, l) in Fiqih.kelompok) ...[
           labelFiqih(j, w),
           wadahFiqih(w, [
@@ -457,21 +457,17 @@ class _LayarFiqihState extends State<LayarFiqih> {
         Row(children: [const TitikMazhab(), const SizedBox(width: 10), Expanded(child: Text('Empat warna: Hanafi, Maliki, Syafi\'i, Hanbali. Bila tampil, berarti ulama berbeda pendapat.', style: TextStyle(height: 1.5, color: w.tinta)))]),
       ]);
 
-  Widget _kitab(WarnaQuran w) => ListView(key: const PageStorageKey('fq-kitab'), padding: EdgeInsets.fromLTRB(12, 18, 12, _bawah(context)), children: [
+  // bukan ListView: isinya sedikit tetapi yang pertama sangat panjang, jadi taksiran tingginya meleset jauh
+  Widget _kitab(BuildContext context, WarnaQuran w) => SingleChildScrollView(key: const PageStorageKey('fq-kitab'), padding: EdgeInsets.fromLTRB(12, 18, 12, _bawah(context)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         IsiMaktabah(w: w),
+        if (Fiqih.peran.isNotEmpty) ...[
+          labelFiqih('Kitab Fiqih', w),
+          wadahFiqih(w, [for (final (k, t) in Fiqih.peran) if (Maktabah.cari(k) case final m?) BarisKitab(m, w: w, sub: t, barisSub: 6)]),
+        ],
         RakBukuPdf(menu: 'fiqih', w: w, judul: 'Kitab berupa foto'),
-        labelFiqih('Peran tiap kitab', w),
-        for (final (j, t, c) in Fiqih.peran)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(width: 10, height: 10, margin: const EdgeInsets.only(top: 6, right: 12), decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-              Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '$j. ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: t)]), style: TextStyle(fontSize: 14, height: 1.5, color: w.tinta))),
-            ]),
-          ),
-      ]);
+      ]));
 
-  Widget _simpan(WarnaQuran w) {
+  Widget _simpan(BuildContext context, WarnaQuran w) {
     final s = Fiqih.simpanan, r = Fiqih.riwayat, t = Fiqih.pertanyaan;
     Widget kosong(String x) => Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(x, style: TextStyle(height: 1.5, color: w.redup)));
     return ListView(key: const PageStorageKey('fq-simpan'), padding: EdgeInsets.fromLTRB(12, 0, 12, _bawah(context)), children: [
@@ -511,7 +507,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
           await Fiqih.muat();
           unawaited(Tanya.muat().catchError((Object e) => debugPrint('tanya: $e')));
         },
-        isi: (context, w) => GeserTab(ke: tab, banyak: 4, pindah: (i) => setState(() => _tab = tab = i), child: switch (tab) { 1 => _topik(w), 2 => _kitab(w), 3 => _simpan(w), _ => _beranda(w) }),
+        isi: (context, w) => GeserTab(ke: tab, banyak: 4, pindah: (i) => setState(() => _tab = tab = i), child: switch (tab) { 1 => _topik(context, w), 2 => _kitab(context, w), 3 => _simpan(context, w), _ => _beranda(context, w) }),
         sub: [
           "Mazhab Syafi'i",
           if (Fiqih.siap) '${Fiqih.soal.length} pertanyaan dari ${Fiqih.kelompok.fold(0, (a, x) => a + x.$2.length)} topik' else '',
