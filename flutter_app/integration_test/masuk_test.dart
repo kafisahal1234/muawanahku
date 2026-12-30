@@ -1,5 +1,6 @@
 // Masuk sungguhan ke emulator Firebase yang memakai firestore.rules pondok dan data fiktif (test/contoh/seed.json).
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,6 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:muawanahqu/antrean.dart';
+import 'package:muawanahqu/simpanan.dart';
+import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/bekal.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/data_web.dart' show halaqahBawaan;
 import 'package:muawanahqu/layar_absen.dart';
@@ -731,11 +735,26 @@ void main() {
     final simpanan = Directory('${(await getApplicationCacheDirectory()).path}/pondok');
     await bagian('isi simpanan', () async {
       await Future<void>.delayed(const Duration(seconds: 4));
-      final teks = [for (final f in simpanan.listSync(recursive: true).whereType<File>()) f.readAsStringSync()].join();
+      // data pondok disalin sendiri di belakang layar, juga BAP (terkunci) karena akun ini wali asrama
+      for (var i = 0; i < 600 && !(Simpanan.ada('bap@toko') && Simpanan.ada('cekSehat@toko')); i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      for (final k in ['setoran@toko', 'mutabaah@toko', 'jadwal', 'bap@toko', 'cekSehat@toko']) {
+        expect(Simpanan.ada(k), isTrue, reason: k);
+      }
+      final teks = [for (final f in simpanan.listSync(recursive: true).whereType<File>()) latin1.decode(f.readAsBytesSync())].join();
       expect(teks, isNotEmpty);
       for (final k in ['pelanggaran', 'kronologi', 'keluhan', 'tdSis']) {
         expect(teks, isNot(contains('"$k"')), reason: k);
       }
+    });
+    await bagian('isi luring', () async {
+      for (var i = 0; i < 2400 && !Bekal.lengkap; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      debugPrint('BEKAL ${Bekal.status.value}');
+      expect(Bekal.lengkap, isTrue);
+      expect(await Berkas.ada('tafsir/18.json'), isTrue);
     });
     await keluar(t);
     if (simpanan.existsSync()) gagal.add('simpanan masih ada sesudah keluar');

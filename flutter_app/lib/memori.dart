@@ -2,9 +2,11 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
+import 'berkas.dart';
 import 'material.dart';
 
 abstract final class Memori {
@@ -35,6 +37,29 @@ abstract final class Memori {
 ImageProvider gambarPas(BuildContext context, ImageProvider g, double sisi) {
   final p = (sisi * MediaQuery.devicePixelRatioOf(context) * 1.8).round();
   return ResizeImage(g, width: p, height: p, policy: ResizeImagePolicy.fit);
+}
+
+/// Gambar dari situs pondok yang tersimpan di HP (diunduh sendiri di belakang layar), misalnya 'artikel/c1.webp'.
+@immutable
+class FotoSitus extends ImageProvider<FotoSitus> {
+  const FotoSitus(this.alamat);
+  final String alamat;
+
+  @override
+  Future<FotoSitus> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(FotoSitus key, ImageDecoderCallback decode) => MultiFrameImageStreamCompleter(codec: _buka(decode), scale: 1, debugLabel: alamat);
+
+  Future<ui.Codec> _buka(ImageDecoderCallback decode) async {
+    final f = await Berkas.gambar(alamat);
+    return decode(await ui.ImmutableBuffer.fromUint8List(await f.readAsBytes()));
+  }
+
+  @override
+  bool operator ==(Object other) => other is FotoSitus && other.alamat == alamat;
+  @override
+  int get hashCode => alamat.hashCode;
 }
 
 final _bita = LinkedHashMap<String, Uint8List>();

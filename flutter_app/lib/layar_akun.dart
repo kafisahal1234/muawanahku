@@ -3,6 +3,7 @@
 import 'alat_layar.dart';
 import 'antrean.dart';
 import 'bagian.dart';
+import 'bekal.dart';
 import 'berkas.dart';
 import 'data.dart';
 import 'data_web.dart';
@@ -665,7 +666,22 @@ class _LayarPenyimpananState extends State<LayarPenyimpanan> {
               Text(ukuranMb(isi! + suara!), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Warna.hijau)),
               const Text('bisa dikosongkan', style: TextStyle(fontSize: 14, color: Warna.redup)),
               const SizedBox(height: 10),
-              BarisDaftar(ikon: Icons.menu_book_outlined, judul: 'Isi yang pernah dibuka', ket: "Al-Qur'an, tafsir, kitab, dan pelajaran", kanan: Text(isi == 0 ? 'Kosong' : ukuranMb(isi!)), ketuk: isi == 0 ? null : () => _hapus('Hapus isi yang tersimpan?', 'Isinya diunduh lagi saat menunya dibuka, dan itu membutuhkan internet.', Berkas.kosongkan)),
+              BarisDaftar(ikon: Icons.menu_book_outlined, judul: 'Isi aplikasi', ket: "Al-Qur'an, tafsir, kitab, pelajaran, dan suara Games", kanan: Text(isi == 0 ? 'Kosong' : ukuranMb(isi!)), ketuk: isi == 0 ? null : () => _hapus('Hapus isi yang tersimpan?', 'Tanpa isi ini, menunya hanya bisa dibuka bila ada internet.', Bekal.kosongkan)),
+              ValueListenableBuilder(
+                valueListenable: Bekal.status,
+                builder: (context, x, _) => x.jeda
+                    ? BarisDaftar(ikon: Icons.download_outlined, judul: 'Unduh lagi isi aplikasi', ket: 'Supaya semua menu bisa dipakai tanpa internet', ketuk: Bekal.lanjutkan)
+                    : BarisDaftar(
+                        ikon: Bekal.lengkap ? Icons.check_circle_outline : Icons.download_outlined,
+                        judul: Bekal.lengkap ? 'Siap dipakai tanpa internet' : 'Menyiapkan isi tanpa internet',
+                        ket: x.penuh
+                            ? 'Ruang HP penuh. Kosongkan sebagian, lalu buka aplikasi lagi.'
+                            : Bekal.lengkap
+                                ? 'Semua isi sudah ada di HP, kecuali murottal'
+                                : x.total == 0
+                                    ? 'Berjalan sendiri saat ada internet'
+                                    : '${ukuranMb(x.selesai)} dari ${ukuranMb(x.total)}, berjalan sendiri'),
+              ),
               BarisDaftar(ikon: Icons.volume_up_outlined, judul: 'Suara murottal', ket: 'Ayat yang disimpan untuk didengar tanpa internet', kanan: Text(suara == 0 ? 'Kosong' : ukuranMb(suara!)), ketuk: suara == 0 ? null : () => _hapus('Hapus suara murottal?', 'Suaranya harus disimpan lagi agar bisa didengar tanpa internet.', () async {
                     for (final q in daftarQori) {
                       if (SuaraHp.hitung(q.id).n > 0) await SuaraHp.hapus(q.id);
