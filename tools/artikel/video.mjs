@@ -64,6 +64,14 @@ export const CHANNEL = [
   { id: "nawawi", nama: "Ma'had Imam An-Nawawi", ch: "UCIPbHLRQZN45NVA8bFYCXbA", tolak: /jami'?u?d? ?durus|nahwu|nahw|shorof|sharaf|balaghah|bahasa arab|mufradat|maf'?ul/i },
   { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A", bebas: 1, k: "fiqih" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
+  // v24.4 (permintaan pemilik 30 Des 2026); id dibaca dari halaman @OemarMitaSyameela
+  { id: "oemarmita", nama: "Ustadz Oemar Mita", ch: "UC1d7pppA3ObXUSx6a9E5JlQ", bebas: 1, live: 1, jaga: 20, ekor: /oemar mita/i,
+    tolak: /highlight|(online|one day) class|kelas online|navees|pendaftaran/i }, // promosi kelas dan iklan tidak diambil
+  // v24.5 (permintaan pemilik: Ustadz Fatih Karim, tema keluarga untuk wali). Beliau tidak punya channel pribadi resmi; ini channel
+  // resmi lembaganya. Hanya video keluarga atau yang menyebut beliau. panjang = daftar unggahan tanpa Shorts; jaga = lihat gabung()
+  { id: "fatihkarim", nama: "Ustadz Fatih Karim · Cinta Quran TV", ch: "UCs1aI4XMNUGmle3JKEF1gRA", bebas: 1, live: 1, panjang: 1, jaga: 20,
+    harus: new RegExp(TEMA.source + "|suami|istri|nikah|rumah tangga|fatih karim|\\bufk\\b"), ekor: /fatih karim|cinta quran tv/i,
+    tolak: /launching|ground ?breaking|press conference|wisuda|\bproduk\b|penc.bul/i },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://login.muawanahqu.com)" };
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
@@ -119,8 +127,8 @@ async function api(jalur, q) {
 }
 const detik = d => { const m = String(d || "").match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || []; return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0); };
 // hasil API dibentuk sama dengan entri RSS agar saringan di bawah tetap satu
-async function ambilApi(ch) {
-  const pl = await api("playlistItems", { part: "contentDetails", playlistId: "UU" + ch.slice(2), maxResults: 30 });
+async function ambilApi(ch, panjang) {
+  const pl = await api("playlistItems", { part: "contentDetails", playlistId: (panjang ? "UULF" : "UU") + ch.slice(2), maxResults: 30 });
   const ids = (pl.items || []).map(x => x.contentDetails.videoId);
   if (!ids.length) return [];
   const v = await api("videos", { part: "snippet,contentDetails,statistics,liveStreamingDetails", id: ids.join(","), maxResults: 50 });
@@ -154,7 +162,7 @@ async function ambilRss(ch) {
 }
 async function ambilChannel(c, log) {
   if (await pastikanApi(log)) {
-    try { return { l: await ambilApi(c.ch), lewat: "api" }; } catch (e) { log(`${c.id}: ${e.message}`); }
+    try { return { l: await ambilApi(c.ch, c.panjang), lewat: "api" }; } catch (e) { log(`${c.id}: ${e.message}`); }
   }
   const x = await ambilRss(c.ch);
   return Array.isArray(x) ? { l: x, lewat: "rss" } : { gagal: x.gagal };
@@ -207,7 +215,8 @@ export function gabung(lama, baru, now = Date.now()) {
   const sudah = new Set();
   return [...peta.values()].filter(x => x.t > now - ((CHANNEL.find(c => c.id === x.s) || {}).hari || HARI) * 864e5).sort((a, b) => b.t - a.t)
     .filter(x => { const k = x.s.replace(/2$/, "") + "|" + x.j.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); if (sudah.has(k)) return false; sudah.add(k); return true; })
-    .filter((x, n, a) => x.k === "tajwid" ? a.filter(y => y.k === "tajwid").indexOf(x) < MAKS_TAJ : a.filter(y => y.k !== "tajwid").indexOf(x) < MAKS);
+    // jaga: sejumlah video terbaru channel itu tetap tersimpan walau di luar MAKS (channel yang jarang mengunggah tidak tergeser)
+    .filter((x, n, a) => a.filter(y => y.s === x.s).indexOf(x) < ((CHANNEL.find(c => c.id === x.s) || {}).jaga || 0) || x.k === "tajwid" ? a.filter(y => y.k === "tajwid").indexOf(x) < MAKS_TAJ : a.filter(y => y.k !== "tajwid").indexOf(x) < MAKS);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
