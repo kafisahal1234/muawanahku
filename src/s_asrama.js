@@ -18,7 +18,7 @@ export function Motd({ tgl: t0, waktu: w0, ubah }) {
   if (lt) return html`<${LiburTutup} title="Absen MOTD" sub=${`Pondok ${pondok} · ${L.fmtShort(tgl)}`} lb=${lt} />`;
   const isi = k => L.ASRAMA.some(a => a.pondok === pondok && get("motd", L.motdKey(a.id, tgl, k)));
   return html`<${SubHeader} title=${ubah ? "Koreksi Absen MOTD" : "Absen MOTD"} sub=${`Pondok ${pondok} · semua asrama · ${L.fmtShort(tgl)}`}>
-    <${Seg} small items=${L.WAKTU.map(([k, l]) => [k, (isi(k) ? "✓ " : "") + l])} value=${w} onChange=${setW} /></${SubHeader}><${MotdList} key=${w + tgl} w=${w} pondok=${pondok} mine=${mine.id} tgl=${tgl} ubah=${ubah} />`;
+    <${Seg} diam small items=${L.WAKTU.map(([k, l]) => [k, (isi(k) ? "✓ " : "") + l])} value=${w} onChange=${setW} /></${SubHeader}><${MotdList} key=${w + tgl} w=${w} pondok=${pondok} mine=${mine.id} tgl=${tgl} ubah=${ubah} />`;
 }
 function MotdList({ w, pondok, mine, tgl, ubah }) {
   useApp();

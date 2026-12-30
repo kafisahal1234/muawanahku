@@ -52,7 +52,6 @@ function popLayar(dariKode) {
   const pPergi = TR.adaGeser() || (!dariKode && SAFARI_BIASA) || !TR.bolehGerak() ? null : true; // v6.45 tanpa salinan layar
   pindah("back", () => { N.dir = "back"; N.stack.pop(); nemit(); TR.mundur(pPergi, y); });
 }
-export const potretBawah = () => (N.stack.length > 1 ? N.stack[N.stack.length - 2].potret : N.akarPotret) || null;
 export function TahanKembali({ onBack }) { useTahanKembali(onBack); return null; }
 function nemit() { N.ver++; nsubs.forEach(f => f(N.ver)); }
 // Transisi antar layar: View Transitions API (Chrome/Edge, Safari 18+) — layar baru menggeser masuk, tombol kembali menggeser keluar.
@@ -319,8 +318,9 @@ export function Tunda({ tinggi = 240, children }) {
   }, [ok]);
   return ok ? children : html`<div ref=${r} class="tunda" style=${`min-height:${tinggi}px`} aria-hidden="true"></div>`;
 }
-export function Seg({ items, value, onChange, small }) {
-  return html`<div class=${"seg " + (small ? "small" : "")}>${items.map(([k, lab]) => html`<button type="button" aria-pressed=${k === value} class=${k === value ? "on" : ""} onClick=${() => onChange(k)}>${lab}</button>`)}</div>`;
+// geser: tab di tubuh layar yang isinya boleh digeser kiri-kanan; diam: tab di kepala layar yang isinya formulir, jangan digeser (geser_isi.js)
+export function Seg({ items, value, onChange, small, geser, diam }) {
+  return html`<div class=${"seg " + (small ? "small" : "")} data-geser=${geser || null} data-diam=${diam ? "" : null}>${items.map(([k, lab]) => html`<button type="button" aria-pressed=${k === value} class=${k === value ? "on" : ""} onClick=${() => onChange(k)}>${lab}</button>`)}</div>`;
 }
 export function Stepper({ value, onChange, min = 0, max = 999, step = 1, label }) {
   const v = value === "" ? "" : Number(value);
