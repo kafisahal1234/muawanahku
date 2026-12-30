@@ -24,8 +24,8 @@ String _mapel(String id) => mapelBawaan[id] ?? id;
 String _rentang(String a, String b) => a.substring(0, 7) == b.substring(0, 7) ? '${int.parse(a.substring(8))}–${L.fmtShort(b)}' : '${L.fmtShort(a)} – ${L.fmtShort(b)}';
 Color _warna(String nada) => warnaNada(nada).$2;
 
-Widget _pilihSemester(String nilai, void Function(String) pilih) =>
-    DeretPilih<String>(diKepala: true, isi: const [('ganjil', 'Semester Ganjil'), ('genap', 'Semester Genap')], nilai: nilai, pilih: pilih);
+Widget _pilihSemester(String nilai, void Function(String) pilih, {bool tetap = false}) =>
+    DeretPilih<String>(diKepala: true, tetap: tetap, isi: const [('ganjil', 'Semester Ganjil'), ('genap', 'Semester Genap')], nilai: nilai, pilih: pilih);
 
 /// Baris ringkas kemajuan satu kelas: dipakai di Mapel, Jurnal, Papan Kelengkapan, dan daftar silabus.
 class KartuProgres extends StatelessWidget {
@@ -392,7 +392,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
         bawah: () => _pilihSemester(smt, (v) => setState(() {
               smt = v;
               semua = false;
-            })),
+            }), tetap: true),
         aksi: _aksi,
         isi: _isi,
       );

@@ -94,7 +94,7 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
         sub: () => '${L.santri(widget.sid)?['nama'] ?? ''}',
         kunciIsi: const Key('rapor-santri'),
         bawah: () => Column(mainAxisSize: MainAxisSize.min, children: [
-          DeretPilih<String>(diKepala: true, isi: const [('mid', 'Tengah semester'), ('smt', 'Akhir semester')], nilai: periode, pilih: (v) => setState(() => periode = v)),
+          DeretPilih<String>(diKepala: true, tetap: true, isi: const [('mid', 'Tengah semester'), ('smt', 'Akhir semester')], nilai: periode, pilih: (v) => setState(() => periode = v)),
           if (L.today().compareTo(L.st('genapMulai')) >= 0) DeretPilih<bool>(diKepala: true, isi: const [(false, 'Genap'), (true, 'Ganjil')], nilai: lalu, pilih: (v) => setState(() => lalu = v)),
         ]),
         isi: (context) {

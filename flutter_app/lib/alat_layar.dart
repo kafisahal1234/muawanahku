@@ -86,8 +86,8 @@ class _LayarDataState extends State<LayarData> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Toko.i,
         builder: (context, _) {
-          final aksi = siap ? widget.aksi?.call() : null, bawah = siap ? widget.bawah?.call() : null, deret = DeretPilih.di(bawah);
-          Widget geser(Widget w) => deret == null ? w : deret.isiGeser(w);
+          final aksi = siap ? widget.aksi?.call() : null, bawah = siap ? widget.bawah?.call() : null, deret = DeretPilih.di(bawah), bisa = deret != null && !deret.tetap;
+          Widget geser(Widget w) => bisa ? deret.isiGeser(w) : w;
           return Scaffold(
             body: Column(children: [
               Kepala(judul: widget.judul, sub: siap ? widget.sub?.call() : null, bantuan: widget.bantuan, kanan: widget.kanan, bawah: bawah),
@@ -188,7 +188,8 @@ Future<bool> simpan(BuildContext context, Future<void> Function() f, [String? be
 
 /// Deret pilihan sama lebar (Seg di web). [diKepala] = di atas dasar hijau.
 class DeretPilih<T> extends StatelessWidget {
-  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false, this.lencana = const {}, this.geser = false});
+  const DeretPilih({super.key, required this.isi, required this.nilai, required this.pilih, this.diKepala = false, this.lencana = const {}, this.geser = false, this.tetap = false});
+  final bool tetap; // di kepala layar tetapi isinya formulir: tidak digeser, supaya isian tidak berpindah tanpa sengaja (sama dengan web)
   final bool geser; // di badan layar: pilihan ini mengganti isi di bawahnya, jadi isinya bisa digeser
   final List<(T, String)> isi;
   final Map<T, int> lencana; // angka merah, mis. yang belum diisi

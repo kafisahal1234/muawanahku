@@ -221,6 +221,7 @@ class _LayarNilaiMapelState extends State<LayarNilaiMapel> {
           final ids = [for (final s in santri) '${s['id']}'];
           return DeretPilih(
             diKepala: true,
+            tetap: true,
             nilai: tab,
             pilih: (v) => setState(() {
               tab = v;
