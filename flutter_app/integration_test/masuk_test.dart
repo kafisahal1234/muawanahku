@@ -35,6 +35,7 @@ import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/main.dart' as app;
+import 'package:muawanahqu/sambutan.dart';
 import 'package:muawanahqu/tamu.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:path_provider/path_provider.dart';
@@ -45,7 +46,7 @@ void main() {
   Future<void> tunggu(WidgetTester t, Finder f) async {
     for (var i = 0; i < 300; i++) {
       await t.pump(const Duration(milliseconds: 100));
-      if (f.evaluate().isNotEmpty) return;
+      if (f.evaluate().isNotEmpty && find.byType(Sambutan).evaluate().isEmpty) return; // animasi sambutan menutup layar sampai selesai
     }
     fail('tidak muncul: $f');
   }

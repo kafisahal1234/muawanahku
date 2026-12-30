@@ -1,10 +1,11 @@
 
+import 'dart:async';
+
 import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'bekal.dart';
 import 'catat.dart';
 import 'data.dart';
-import 'gaya.dart';
 import 'google_masuk.dart';
 import 'hp.dart';
 import 'layar.dart';
@@ -22,6 +23,7 @@ import 'pemutar_video.dart';
 import 'push.dart';
 import 'sambungan.dart';
 import 'tamu.dart' show KabarTamu;
+import 'sambutan.dart';
 import 'tema.dart';
 
 Future<void> main() async {
@@ -56,6 +58,17 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   Pengguna? pengguna;
   String galat = '';
 
+  /// Animasi sambutan yang sedang tampil: 'buka' saat aplikasi dibuka, 'masuk' sesudah masuk akun, null = tidak ada.
+  String? sambutan = 'buka';
+  bool bolehIsi = false; // layar di belakang sambutan baru dibangun sesudah gerakannya selesai
+  Completer<void>? _gerakMasuk;
+
+  void _sambutanDiam() {
+    _gerakMasuk?.complete();
+    _gerakMasuk = null;
+    if (mounted && !bolehIsi) setState(() => bolehIsi = true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -88,6 +101,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     final x = Push.diketuk.value;
     if (x == null || pengguna == null || memuat || !mounted) return;
     Push.diketuk.value = null;
+    if (sambutan == 'buka') setState(() { sambutan = null; bolehIsi = true; }); // yang dituju notifikasinya, bukan pembukanya
     WidgetsBinding.instance.addPostFrameCallback((_) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => layarNotif(x) ?? LayarRinciNotif(x: x))));
   }
 
@@ -178,6 +192,11 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       final p = await cara();
       if (mounted) setState(() => berhasil = true);
       await Future<void>.delayed(const Duration(milliseconds: 750)); // santrinya sempat tertawa
+      if (mounted) {
+        final c = _gerakMasuk = Completer<void>();
+        setState(() => sambutan = 'masuk');
+        await c.future;
+      }
       pengguna = p;
       diMasuk = false;
       await Hp.tulis(_pernah, '1');
@@ -209,14 +228,28 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
         valueListenable: AturHuruf.nilai,
         builder: (context, _, __) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * AturHuruf.kali)),
-          child: LapisKunci(keluar: _keluar, child: LapisVideo(child: anak!, buka: (v) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => LayarTonton(v: v))))),
+          child: Stack(children: [
+            LapisKunci(keluar: _keluar, child: LapisVideo(child: anak!, buka: (v) => _navigasi.currentState?.push(MaterialPageRoute<void>(builder: (_) => LayarTonton(v: v))))),
+            if (sambutan != null)
+              Positioned.fill(
+                child: Sambutan(key: ValueKey(sambutan), masuk: sambutan == 'masuk', siap: sambutan == 'masuk' ? pengguna != null : !memuat && bolehIsi, gerakHabis: _sambutanDiam, habis: () => setState(() => sambutan = null)),
+              ),
+          ]),
         ),
       ),
       title: 'MuawanahQu',
       debugShowCheckedModeBanner: false,
       theme: temaAplikasi(Tema.gelap),
-      home: memuat
-          ? Scaffold(backgroundColor: hijau, body: const Center(child: CircularProgressIndicator(color: emas)))
+      // tamu ⇄ layar masuk ⇄ akun: berganti dengan memudar, tidak meloncat
+      home: AnimatedSwitcher(
+        duration: Duration(milliseconds: WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations || sambutan != null ? 0 : 240),
+        child: KeyedSubtree(key: ValueKey(memuat || !bolehIsi ? 'latar' : p ?? diMasuk), child: _rumah(p)),
+      ),
+    );
+  }
+
+  Widget _rumah(Pengguna? p) => memuat || !bolehIsi
+          ? Scaffold(backgroundColor: latarSambutan)
           : p == null
               ? diMasuk
                   ? LayarMasuk(
@@ -229,7 +262,5 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
                             galat = '';
                           }))
                   : PengingatSholat(child: LayarUtamaTamu(masuk: () => setState(() => diMasuk = true)))
-              : PengingatSholat(child: LayarUtama(key: ValueKey(p), p: p, keluar: _keluar)),
-    );
-  }
+              : PengingatSholat(child: LayarUtama(key: ValueKey(p), p: p, keluar: _keluar));
 }
