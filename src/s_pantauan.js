@@ -2,7 +2,7 @@
 // Isi: siapa yang sedang di luar pondok (pulang/izin/skorsing), riwayat izin, pelanggaran (BAP) rinci, dan poin tertinggi.
 // Mudir umum melihat semua pondok; Mudir pondok tertentu (mis. Pondok 21) hanya pondoknya.
 import { useState } from "preact/hooks";
-import { html, useApp, Icon, SubHeader, Seg } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Seg } from "./ui.js";
 import { all } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -57,7 +57,7 @@ export function PantauanSantri() {
           return html`<div class=${"pt-row" + (t ? " telat" : "")}><div class="pt-top"><b>${s.nama}</b><span class=${"pill " + (t ? "red" : i.jenis === "Skorsing" ? "red" : "gold")}>${t ? `Terlambat ${lamaHari(i.kembali, new Date(L.kini()))} hari` : i.jenis}</span></div>
             <small>${identitas(s)}</small>
             <div class="pt-det"><span><em>Keluar</em>${L.fmtDT(i.keluar)}</span><span><em>Batas kembali</em>${L.fmtDT(i.kembali)}</span></div>
-            ${i.alasan ? html`<p class="pt-ket">${i.jenis !== "Skorsing" && t ? i.jenis + " · " : ""}${i.alasan}</p>` : null}</div>`; })}</div>`
+            ${i.alasan ? html`<p class="pt-ket">${i.jenis !== "Skorsing" && t ? i.jenis + " · " : ""}${L.karenaSurat(i, nav.user)}</p>` : null}</div>`; })}</div>`
           : html`<${Kosong} t="Semua santri sedang di pondok." />`}</${Kotak}>
 
       ${p.bar}

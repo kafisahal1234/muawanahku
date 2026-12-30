@@ -95,7 +95,7 @@ export function RekapTahfidz({ hid }) {
     <div class="wrap rp-wrap">${p.bar}
       <${EvalRekap} kunci=${p.jenis + p.rg.dari + 1} buat=${() => denganLalu(x => evTahfidz(semua, x, { jenis: p.jenis, kinerjaHalaqah: hqs.map(h => h.id) }), p.jenis, p.rg)} />
       <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket=${absenGuru == null ? "Absen guru belum ada" : lkAll.teks} besar=${r.kh == null ? null : r.kh + "%"} besarNada=${nada(r.kh)} persen
-        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: `${subS(o)}${o.x.kh.sesi ? " · " + L.lengkapAbsen(o.x.kh).pendek : ""}`, nilai: o.x.kh.pct, v: P(o.x.kh.pct) }))
+        rows=${satu ? d.map(o => ({ nama: o.s.nama, sub: `${subS(o)}${o.x.kh.tot ? " · " + L.teksAbsen(o.x.kh, "halaqah") : ""}${o.x.kh.sesi ? " · " + L.lengkapAbsen(o.x.kh).pendek : ""}`, nilai: o.x.kh.pct, v: P(o.x.kh.pct) }))
           : perH((dd, k) => ({ nilai: rata(dd.map(o => o.x.kh.pct)) })).map(x => ({ nama: x.h.nama, sub: `${subH(x.h, x.dd)}${x.k.sesi ? " · " + L.lengkapAbsen(x.k).pendek : ""}`, nilai: x.nilai, v: P(x.nilai) }))}
         catatan=${CAT_HADIR} />
       ${!satu ? html`<${Panel} ic="checksq" warna="biru" judul="Absen guru terisi" ket="Sesi halaqah yang sudah diabsen" besar=${absenGuru == null ? null : absenGuru + "%"} besarNada=${nada(absenGuru)} persen
@@ -144,7 +144,7 @@ export function RekapMapel({ mapel, kelas, modul }) {
       <div class="wrap rp-wrap">${p.bar}
         <${EvalRekap} kunci=${p.jenis + p.rg.dari + 2} buat=${() => denganLalu(x => evMapel([[mp, k]], x, { nilai: true }), p.jenis, p.rg)} />
         <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket=${`Rata-rata kelas${x.lk.teks ? " · " + x.lk.teks : ""}`} besar=${x.kh == null ? null : x.kh + "%"} besarNada=${nada(x.kh)} persen
-          rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.kh.sesi ? L.lengkapAbsen(o.kh, "pertemuan").teks : "", nilai: o.kh.pct, v: P(o.kh.pct) }))} catatan=${CAT_HADIR}
+          rows=${x.d.map(o => ({ nama: o.s.nama, sub: o.kh.sesi ? L.lengkapAbsen(o.kh, "pertemuan").teks + (o.kh.T + o.kh.I + o.kh.S + o.kh.A ? " · " + L.teksAbsen(o.kh, "pertemuan") : "") : "", nilai: o.kh.pct, v: P(o.kh.pct) }))} catatan=${CAT_HADIR}
         />
         <${Panel} ic="checksq" warna="biru" judul="Pertemuan terlaksana" ket=${`${x.kj.absen} dari ${x.kj.sesi} pertemuan sudah diabsen`} besar=${x.kj.pct == null ? null : x.kj.pct + "%"} besarNada=${nada(x.kj.pct)} />
         <${Panel} ic="edit" warna="ungu" judul="Jurnal mengajar terisi" ket=${`${x.kj.jurnal} dari ${x.kj.sesi} pertemuan ada materinya`} besar=${x.kj.pctJ == null ? null : x.kj.pctJ + "%"} besarNada=${nada(x.kj.pctJ)} />

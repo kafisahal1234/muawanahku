@@ -33,6 +33,8 @@ export function nilaiRanking(s, jenis) {
   const pel = r.kosong ? [] : all("bap").filter(b => b.santri === s.id && b.tanggal >= r.dari && b.tanggal <= r.sampai && tingkatPel(b) && tingkatPel(b) !== "Ringan");
   const poin = pel.reduce((n, b) => n + (Number(b.poin) || 0), 0), kurang = Math.min(5, poin / 10);
   const k = { th, uj, cp, mp, mt }, belum = BOBOT.filter(([id]) => k[id] == null).map(([, t]) => t);
+  // v25.3 lebih dari separuh pertemuannya sakit: nilainya belum mewakili, tidak ikut peringkat
+  if (rg.sampai >= L.ABSEN_MULAI && ![L.kehadiranHalaqah(s.id, rg), L.kehadiranKelas(s.id, null, rg)].every(L.dataCukup)) belum.push("Data kehadiran belum cukup");
   const total = belum.length ? null : Math.max(0, BOBOT.reduce((n, [id, , w]) => n + (k[id] * w) / 100, 0) - kurang);
   return { s, k, poin, kurang, belum, total: total == null ? null : Math.round(total * 10) / 10 }; // dibulatkan 1 desimal: yang tampil sama = peringkat sama
 }

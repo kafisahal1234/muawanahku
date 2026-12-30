@@ -10,8 +10,14 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v25.3", tgl: "31 Des 2026", penting: true,
-    staf: ["Mutaba'ah Ibadah kini memuat Halaqah Malam, sesudah Ba'diyah Isya. Terisi sendiri dari absen halaqah malam, sama seperti Halaqah Shubuh dan Dhuha.", "Absen halaqah punya pilihan baru: T (Terlambat). Izin cukup lisan, tanpa surat. Terlambat dan izin tetap mengurangi nilai, tetapi lebih ringan daripada alpa, dan jumlah terlambat tampil di rekap.", "Butir halaqah di Mutaba'ah kini mengikuti absen halaqah, walau absennya baru diisi sesudah Mutaba'ah disimpan.", "Semua ini dihitung mulai 31 Desember 2026. Nilai hari-hari sebelumnya tidak berubah.", "Kartu Rencana pekan ini tidak lagi tampil di Input Ziyadah.", "Ceklis Musyrif, bagian Shalat berjamaah: cukup Takbiratul ihram bersama imam, kini lengkap dengan Shubuh.", "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."],
-    wali: ["Catatan ibadah harian ananda kini memuat Halaqah Malam, mulai 31 Desember 2026.", "Bila ananda terlambat datang ke halaqah, keterangannya kini tertulis di kehadiran.", "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."] },
+    staf: ["Mutaba'ah Ibadah kini memuat Halaqah Malam, sesudah Ba'diyah Isya. Terisi sendiri dari absen halaqah malam, dihitung mulai 31 Desember 2026.",
+      "Mulai 4 Januari 2027, absen halaqah dan absen kelas punya pilihan baru: T (Terlambat). Izin cukup lisan. Terlambat dan izin mengurangi nilai lebih ringan daripada alpa, sakit tidak dihitung. Nilai semester ganjil tidak berubah.",
+      "Surat izin dari Kesantrian mengisi sendiri absen halaqah, absen kelas, dan Mutaba'ah santri itu, sampai dicatat kembali. Ustadz tidak perlu mengisi apa pun.",
+      "Menu Izin & Catatan di Asrama Saya kini menuliskan kapan pulang, rencana kembali, karena apa, dan statusnya.",
+      "Kartu Rencana pekan ini tidak lagi tampil di Input Ziyadah.", "Ceklis Musyrif, bagian Shalat berjamaah: cukup Takbiratul ihram bersama imam, kini lengkap dengan Shubuh.",
+      "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."],
+    wali: ["Catatan ibadah harian ananda kini memuat Halaqah Malam, mulai 31 Desember 2026.", "Mulai 4 Januari 2027, di samping nilai kehadiran tertulis jumlah pertemuannya, juga bila ananda terlambat, izin, atau sakit. Sakit tidak mengurangi nilai.",
+      "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."] },
   { v: "v25.2", tgl: "30 Des 2026", penting: false,
     staf: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP: pemutar murottal, Muat kabar sebelumnya, dan Simpan tanda tangan."],
     wali: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP, misalnya pemutar murottal dan Muat kabar sebelumnya."] },

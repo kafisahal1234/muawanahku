@@ -87,7 +87,7 @@ function blokAsrama(asr, r) {
 }
 function blokKesantrian(santriOk, r) {
   const ok = i => { const s = L.santriById(i.santri); return s && santriOk(s); };
-  const aktif = L.izinAktif().filter(ok).map(i => `${L.santriAman(i.santri).nama} (${i.jenis}, keluar ${L.fmtDT(i.keluar)}, kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? ", TERLAMBAT belum kembali" : ""}${i.alasan ? ", alasan: " + i.alasan : ""})`);
+  const aktif = L.izinAktif().filter(ok).map(i => `${L.santriAman(i.santri).nama} (${i.jenis}, keluar ${L.fmtDT(i.keluar)}, kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? ", TERLAMBAT belum kembali" : ""}${i.alasan ? ", alasan: " + L.karenaSurat(i, nav.user) : ""})`);
   const izBl = all("izin").filter(i => ok(i) && dalam(tglIso(i.keluar), r.bl)), jenis = {}; izBl.forEach(i => (jenis[i.jenis] = (jenis[i.jenis] || 0) + 1));
   const bap = all("bap").filter(b => ok(b) && dalam(b.tanggal, r.bl)).sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || "")).map(b => `${L.fmtShort(b.tanggal)} ${L.santriAman(b.santri).nama}: ${b.pelanggaranNama || b.pelanggaran} (${b.tingkat || "-"}, ${b.poin || 0} poin, tindakan ${(b.tindakan && b.tindakan.jenis) || "-"})`);
   const poin = L.santriList().filter(santriOk).map(s => [s, L.poinSantri(s.id).total]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([s, p]) => `${s.nama} ${p}`);

@@ -72,7 +72,7 @@ function FormAju({ s, kes, kirimWa, onClose }) {
 // ---------- STAF: daftar pengajuan ----------
 export function IzinAjuan() {
   useApp();
-  const st = me(), [tab, setTab] = useState("menunggu"), [tolak, setTolak] = useState(null), [cat, setCat] = useState("");
+  const st = me(), [tab, setTab] = useState("menunggu"), [tolak, setTolak] = useState(null), [cat, setCat] = useState(""), [sebab, setSebab] = useState({});
   const semua = all("izinAju").filter(a => bolehLihat(L.santriAman(a.santri), st)).sort((a, b) => b.ts - a.ts);
   const l = semua.filter(a => (tab === "menunggu" ? a.status === "menunggu" : a.status !== "menunggu")).slice(0, 60);
   // v19.8: "Setujui" sekali ketuk langsung membuat Surat Izin dari isi pengajuan (jenguk tanpa surat) dan menautkannya ke pengajuan.
@@ -83,7 +83,7 @@ export function IzinAjuan() {
     let izin = "";
     if (status === "disetujui" && a.jenis !== "Jenguk") {
       const s = L.santriAman(a.santri); izin = uid("i");
-      const rec = { santri: a.santri, jenis: a.jenis === "Keluar" ? "Keluar" : "Perpulangan", alasan: a.alasan || "", keluar: new Date(a.keluar).toISOString(), kembali: new Date(a.kembali).toISOString(),
+      const rec = { santri: a.santri, jenis: a.jenis === "Keluar" ? "Keluar" : "Perpulangan", sebab: sebab[a.id] || "biasa", alasan: a.alasan || "", keluar: new Date(a.keluar).toISOString(), kembali: new Date(a.kembali).toISOString(),
         penjemput: a.penjemput || (s.ayah && a.jenis !== "Keluar" ? `Bapak ${s.ayah} (ayah)` : ""), status: "aktif", oleh: st.id, ts: Date.now(), aju: a.id };
       if (!(await put("izin", izin, rec))) return;
     }
@@ -100,6 +100,7 @@ export function IzinAjuan() {
         <div class="kv"><span>Diajukan</span><b>${L.fmtDT(new Date(a.ts).toISOString())}</b></div>
         ${a.putusan ? html`<div class="kv"><span>Dijawab</span><b>${(L.staffById(a.putusan.oleh) || {}).pendek || "—"} · ${L.fmtDT(new Date(a.putusan.ts).toISOString())}${a.putusan.catatan ? ` · ${a.putusan.catatan}` : ""}</b></div>` : null}
         ${a.status === "menunggu" && tumpuk(a).length ? html`<p class="small t-red" style="margin:8px 0 0">Santri ini masih punya izin yang berlaku sampai ${L.fmtDT(tumpuk(a)[0].kembali)}.</p>` : null}
+        ${a.status === "menunggu" && bisa && a.jenis !== "Jenguk" ? html`<div class="mt8"><${Field} label="Karena" hint="Izin biasa mengurangi nilai kehadiran, sakit tidak."><${Seg} diam items=${[["biasa", "Izin biasa"], ["sakit", "Sakit"]]} value=${sebab[a.id] || "biasa"} onChange=${v => setSebab({ ...sebab, [a.id]: v })} /></${Field}></div>` : null}
         ${a.status === "menunggu" && bisa ? html`<div class="btn-row mt8"><${Btn} kind="outline" onClick=${() => { setCat(""); setTolak(a); }}>Belum disetujui</${Btn}><${Btn} icon="check" onClick=${() => putus(a, "disetujui")}>${a.jenis === "Jenguk" ? "Setujui" : "Setujui & buat surat izin"}</${Btn}></div>` : null}
         ${a.status === "menunggu" && !bisa ? html`<p class="small" style="margin:8px 0 0">Diputuskan oleh Wadir Kesantrian / Mudir.</p>` : null}
         ${a.status === "disetujui" && a.jenis !== "Jenguk" && bisa && !a.izin ? html`<div class="mt8"><${Btn} kind="ghost" icon="file" onClick=${() => nav.go("suratIzin", { aju: a.id })}>Buat surat izin saat santri keluar</${Btn}></div>` : null}

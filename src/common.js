@@ -77,7 +77,7 @@ export async function fotoPersegi(file, n = 320) {
 
 // Tampilan setelah absen diisi: ringkasan hanya-baca. Ubah/hapus lewat Riwayat & Koreksi.
 const TONE_ST = { H: "green", S: "blue", I: "gold", A: "red", M: "purple", T: "purple" };
-export function AbsenSelesai({ judul, oleh, ts, st, grup, opts = ["H", "S", "I", "A"], modul, extra, lanjut }) {
+export function AbsenSelesai({ judul, oleh, ts, st, grup, opts = ["H", "S", "I", "A"], modul, extra, lanjut, ket }) {
   const [semua, setSemua] = useState(false);
   const tdk = grup.flatMap(g => g.list.filter(s => st[s.id] && st[s.id] !== "H").map(s => ({ s, g })));
   const pill = k => html`<${Pill} t=${(STATUS[k] || ["—"])[0]} tone=${TONE_ST[k] || "muted"} />`;
@@ -85,7 +85,7 @@ export function AbsenSelesai({ judul, oleh, ts, st, grup, opts = ["H", "S", "I",
     <div class="selesai-card"><span class="sc-ic"><${Icon} n="check" s=${26} c="#fff" w=${3} /></span>
       <div><b>${judul}</b><small>Diisi ${L.staffAman(oleh).pendek} pukul ${L.fmtJam(ts)}</small></div></div>
     <${Card}><${Counts} st=${st} opts=${opts} />
-      ${tdk.length ? html`<div class="grp">Tidak hadir / catatan (${tdk.length})</div><div class="list">${tdk.map(({ s, g }) => html`<${Row} name=${s.nama} sub=${grup.length > 1 ? g.nama : null} right=${pill(st[s.id])} />`)}</div>`
+      ${tdk.length ? html`<div class="grp">Tidak hadir / catatan (${tdk.length})</div><div class="list">${tdk.map(({ s, g }) => html`<${Row} name=${s.nama} sub=${(ket && ket(s)) || (grup.length > 1 ? g.nama : null)} right=${pill(st[s.id])} />`)}</div>`
         : html`<p class="small center" style="margin:12px 0 4px">Semua santri hadir.</p>`}
       <button type="button" class="link mt8" onClick=${() => setSemua(!semua)}>${semua ? "Sembunyikan daftar lengkap" : "Lihat semua santri"}</button>
       ${semua ? grup.map(g => html`${grup.length > 1 ? html`<div class="grp">${g.nama}</div>` : null}<div class="list">${g.list.map(s => html`<${Row} name=${s.nama} right=${pill(st[s.id])} />`)}</div>`) : null}</${Card}>

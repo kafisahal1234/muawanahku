@@ -58,15 +58,15 @@ const SEMUA_ST = [["H", "Hadir"], ["T", "Terlambat"], ["S", "Sakit"], ["I", "Izi
 export function LembarAbsen({ sesi, onClose }) {
   useApp();
   const tgl = useRef(L.today()).current, STATUS = SEMUA_ST.filter(x => L.opsiAbsen(tgl).includes(x[0])), a = L.halaqahOf(me().id), list = a ? L.santriHalaqah(a.id) : [], sudah = a && get("absenHalaqah", L.halaqahKey(a.id, tgl, sesi));
-  const awal = useRef(null); if (!awal.current) awal.current = Object.fromEntries(list.map(s => [s.id, L.absenAwal(s.id, tgl)]));
+  const jam = L.jamSesi(sesi), surat = s => L.suratPada(s.id, tgl, jam), awal = useRef(null); if (!awal.current) awal.current = Object.fromEntries(list.map(s => [s.id, L.absenAwal(s.id, tgl, jam)]));
   const [st, setSt] = useState(awal.current), [sibuk, setSibuk] = useState(false);
-  const isi = s => st[s.id] || L.absenAwal(s.id, tgl), rekap = STATUS.map(([k, t]) => [list.filter(s => isi(s) === k).length, t]).filter(x => x[0]).map(x => `${x[0]} ${x[1].toLowerCase()}`).join(", ");
+  const isi = s => st[s.id] || L.absenAwal(s.id, tgl, jam), rekap = STATUS.map(([k, t]) => [list.filter(s => isi(s) === k).length, t]).filter(x => x[0]).map(x => `${x[0]} ${x[1].toLowerCase()}`).join(", ");
   const simpan = async () => { if (sibuk) return; setSibuk(true); const ok = await simpanAbsenHalaqah({ a, tgl, sesi, list, st: Object.fromEntries(list.map(s => [s.id, isi(s)])), awal: awal.current });
     if (ok) { toast(`Absen ${sesi} tersimpan`); onClose(); } else setSibuk(false); }; // gagal: lembar tetap terbuka, isian tidak hilang
   if (sudah && !sibuk) return html`<${Sheet} open=${true} title=${`Absen halaqah ${sesi}`} onClose=${onClose}><p class="bb-ab-k">${`Absen ${sesi} sudah diisi`}</p>
     <button type="button" class="btn primary full" onClick=${() => { onClose(); nav.go("absenHalaqah", { sesi }); }}>Buka</button></${Sheet}>`;
   return html`<${Sheet} open=${true} title=${`Absen halaqah ${sesi}`} onClose=${onClose}><p class="bb-ab-k">${STATUS.length > 4 ? "Ketuk hanya santri yang terlambat (T) atau tidak hadir" : "Ketuk hanya santri yang tidak hadir"}</p>
-    <ul class=${"bb-ab" + (STATUS.length > 4 ? " o5" : "")}>${list.map(s => { const v = isi(s), ket = L.absenKet(s.id, tgl); return html`<li key=${s.id}><span class="bb-ab-n"><b>${s.nama}</b><small class=${"s-" + v}>${NAMA[v]}${ket && v !== "H" ? html`<span> · ${ket}</span>` : null}</small></span>
+    <ul class=${"bb-ab" + (STATUS.length > 4 ? " o5" : "")}>${list.map(s => { const v = isi(s), ket = L.absenKet(s.id, tgl, jam), kc = L.ketSurat(surat(s)); if (kc) return html`<li key=${s.id}><span class="bb-ab-n"><b>${s.nama}</b><small class=${"s-" + v}>${kc}</small></span><span class="ab9-k"><${Icon} n="lock" s=${15} />Terisi sendiri</span></li>`; return html`<li key=${s.id}><span class="bb-ab-n"><b>${s.nama}</b><small class=${"s-" + v}>${NAMA[v]}${ket && v !== "H" ? html`<span> · ${ket}</span>` : null}</small></span>
       <span class="bb-ab-s" role="group" aria-label=${"Kehadiran " + s.nama}>${STATUS.map(([k, t]) => html`<button type="button" class=${v === k ? "on s-" + k : ""} aria-pressed=${v === k} aria-label=${t} onClick=${() => setSt({ ...st, [s.id]: k })}>${k}</button>`)}</span></li>`; })}</ul>
     <div class="bb-ab-kaki"><button type="button" class="btn primary full" disabled=${sibuk || !list.length} onClick=${simpan}>${sibuk ? "Menyimpan…" : `Simpan · ${rekap}`}</button></div></${Sheet}>`;
 }
