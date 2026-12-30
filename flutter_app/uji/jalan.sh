@@ -18,4 +18,10 @@ trap 'pkill -f "adb logcat" 2>/dev/null || true; kill $POTRET ${ISI:-} 2>/dev/nu
 # Isi berat dibaca dari hasil bangunan ini (bukan dari prarilis), supaya yang diuji sama dengan yang akan diunggah.
 python3 -m http.server 8099 --bind 0.0.0.0 -d ../isi-hp >/dev/null 2>&1 &
 ISI=$!
+# Uji memakai proyek tiruan. Berkas pendaftaran Android menyebut proyek pondok dan menang atas pilihan di lib/data.dart.
+F=android/app/src/main/res/values/firebase.xml
+if [ -f "$F" ]; then
+  sed -i 's#\(name="project_id"[^>]*>\)[^<]*#\1demo-mq#' "$F"
+  grep -q '>demo-mq<' "$F"
+fi
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/masuk_test.dart --dart-define=EMULATOR=10.0.2.2 --dart-define=ASAL_HP=http://10.0.2.2:8099/
