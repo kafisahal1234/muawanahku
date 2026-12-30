@@ -101,9 +101,9 @@ function pemberi() {
   if (S.cloud && _untuk !== k) { if (_dengar) _dengar(); _untuk = k; _siap = false; S.data.infaqTampil = {}; _dengar = dengarTerbaru("infaqTampil", "ts", 50, (d, e) => { _siap = true; if (e || !d) return segarkanTampilan(); S.data.infaqTampil = Object.fromEntries(d.map(x => [x.id, x])); segarkanTampilan(); }); }
   return all("infaqTampil").sort((a, b) => b.ts - a.ts);
 }
-// Kapsul kecil di atas tab bawah (pilihan pemilik 30 Des 2026): paling banyak 3 infaq terbaru, tampil bersamaan sebagai kapsul terpisah begitu aplikasi dibuka, hilang sendiri 5 detik,
+// Kapsul kecil di atas tab bawah (pilihan pemilik 30 Des 2026): paling banyak 3 infaq terbaru, tampil bersamaan sebagai kapsul terpisah begitu aplikasi dibuka, hilang sendiri 7 detik,
 // tanpa tombol X. Digeser = semuanya ditutup, ditekan = halaman Infaq. Hanya infaq yang umurnya paling lama 7 hari sejak didonasikan, sekali tiap aplikasi dibuka.
-const LAMA = 5000, BANYAK = 3, PEKAN = 7 * 864e5; let sudahTampil = false, geserTadi = false; // geserTadi: klik yang menyusul geseran pendek tidak membuka halaman
+const LAMA = 7000, BANYAK = 3, PEKAN = 7 * 864e5; let sudahTampil = false, geserTadi = false; // geserTadi: klik yang menyusul geseran pendek tidak membuka halaman
 const sepekan = () => pemberi().filter(y => Date.now() - y.ts <= PEKAN).slice(0, BANYAK);
 const tenang = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 function KapsulInfaq() {
@@ -125,7 +125,7 @@ function KapsulInfaq() {
   const lepas = e => { const g = jari.current; jari.current = null; if (!g) return; if (g.geser) { geserTadi = true; setTimeout(() => { geserTadi = false; }, 60); }
     if (e.type === "pointerup" && Math.max(Math.abs(g.dx), g.dy) > 44) return tutup(Math.abs(g.dx) > g.dy ? [Math.sign(g.dx) * 260, 0] : [0, 90]); el.current.style.transform = ""; hitung(); };
   return html`<div class="inf-kapsul" role="status" data-tanpa-tarik><div ref=${el} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${lepas} onPointerCancel=${lepas}>
-    ${l.map(x => html`<button type="button" key=${x.id} onClick=${() => { if (geserTadi) return; setL([]); nav.go("infaq"); }}><i aria-hidden="true"><${Icon} n="heart" s=${10} /></i><b data-asli>${x.nama}</b><span>infaq</span><em>${rp(x.jml)}</em></button>`)}</div></div>`;
+    ${l.map(x => html`<button type="button" key=${x.id} onClick=${() => { if (geserTadi) return; setL([]); nav.go("infaq"); }}><i aria-hidden="true"><${Icon} n="heart" s=${12} /></i><b data-asli>${x.nama}</b><span>infaq</span><em>${rp(x.jml)}</em></button>`)}</div></div>`;
 }
 const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangkat ini: "2026-12-25:2"
 const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "").split(":"); return h === ymdWib() ? Number(n) || 0 : 0; } catch (e) { return MAKS; } };
