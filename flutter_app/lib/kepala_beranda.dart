@@ -169,7 +169,8 @@ class _BilahRingkasState extends State<BilahRingkas> {
                       child: Row(children: [
                         Image.asset('assets/lambang.webp', height: 23),
                         const SizedBox(width: 8),
-                        const Expanded(child: Text('Kampung Qur\'an Al Muawanah', maxLines: 2, style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Wt(0xFF0A5148)))),
+                        // "Al" selalu bersama "Muawanah" (permintaan Kafi 30 Des 2026); di layar sempit mengecil, bukan terpotong
+                        const Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Kampung Qur\'an\nAl Muawanah', style: TextStyle(fontSize: 13.5, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: -0.27, color: Wt(0xFF0A5148))))),
                         const SizedBox(width: 8),
                         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Text('${s.nama} ${s.jam} ${namaZona(lokasiSholat.zona)}', style: const TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: Wt(0xFF17222D), fontFeatures: angka)),
