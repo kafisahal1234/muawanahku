@@ -68,7 +68,7 @@ async def main():
         await unggah("tanpa_garis.pdf"); cek(await baris() == 4 and "tanpa garis" in await isi(), "PDF tabel tanpa garis"); await unggah("garis_kotak.pdf"); cek(await baris() == 4 and "Shalat Jama' dan Qashar" in await isi(), "PDF bergaris tipis, bab digabung")
         cek(not KIRIM, f"tidak ada yang dikirim {KIRIM[:3]}")
         # bukan pengampu: tidak bisa mengunggah
-        await masuk(pg, "ugi"); await ke("silabusUnggah", "{mapel:'bing',kelas:'7',smt:'genap'}"); cek("guru pengampunya" in await isi(), "bukan pengampu")
+        await masuk(pg, "ugi"); await ke("silabusUnggah", "{mapel:'bing',kelas:'7',smt:'genap'}"); await pg.wait_for_timeout(1500); cek("guru pengampunya" in await isi() and await pg.locator(".scr input[type=file]").count() == 0, "bukan pengampu")
         # jurnal: pilih, tulis sendiri, atau keduanya; materi lama tidak hilang
         await pg.evaluate("""()=>{const K='muawanahku_demo_v1',d=JSON.parse(localStorage.getItem(K)),st={};Object.keys(d.santriEdit).forEach(k=>st[k]='H');const b=(id,bab,materi)=>({id,bab,materi,tujuan:'',jp:1,pekan:''});
           d.silabus['2026-2027_genap_bing_7']={mapel:'bing',kelas:'7',tp:'2026-2027',smt:'genap',v:2,status:'disetujui',oleh:'khanza',ts:1,butir:[b('a','Unit 1 Greeting','Salam dan perkenalan'),b('b','Unit 1 Greeting','Praktik percakapan'),b('c','Unit 2 My Family','Anggota keluarga')]};
