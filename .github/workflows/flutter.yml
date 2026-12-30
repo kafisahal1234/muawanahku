@@ -204,7 +204,7 @@ jobs:
           if gh release view flutter-uji >/dev/null 2>&1; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/flutter-uji" -f sha="$SHA" -F force=true >/dev/null
             node flutter_app/uji/isi.mjs isi-hp >/dev/null
-            gh release upload flutter-uji apk/*.apk isi-hp/*.json.gz isi-hp/*.bin --clobber
+            bash flutter_app/uji/unggah_rilis.sh isi-hp/*.json.gz isi-hp/*.bin apk/*.apk
             gh release edit flutter-uji --prerelease --latest=false --notes-file catatan.md
           else
             gh release create flutter-uji apk/*.apk --target "$SHA" --prerelease --latest=false --title "MuawanahQu Flutter (APK uji)" --notes-file catatan.md
