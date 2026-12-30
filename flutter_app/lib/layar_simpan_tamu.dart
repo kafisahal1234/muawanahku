@@ -76,33 +76,3 @@ Future<bool> hapusDataTamu(BuildContext context) async {
     return false;
   }
 }
-
-/// Ajakan di Beranda tamu, bisa ditutup 30 hari.
-class AjakSimpanTamu extends StatelessWidget {
-  const AjakSimpanTamu({super.key});
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: SimpanTamu.berubah,
-        builder: (context, _, __) => !SimpanTamu.ajak
-            ? const SizedBox.shrink()
-            : Container(
-                key: const Key('ajak-simpan'),
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
-                decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
-                child: Row(children: [
-                  logoGoogle(26),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Masuk dengan Google', style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
-                      Text('Kemajuan Anda tetap ada saat ganti HP', style: TextStyle(fontSize: 13, height: 1.35, color: WarnaTamu.redup)),
-                    ]),
-                  ),
-                  TextButton(key: const Key('ajak-simpan-masuk'), onPressed: () => lembarSimpanTamu(context), child: const Text('Masuk')),
-                  const IconButton(tooltip: 'Tutup', onPressed: SimpanTamu.tutupAjakan, icon: Icon(Icons.close, size: 20, color: Warna.redup)),
-                ]),
-              ),
-      );
-}

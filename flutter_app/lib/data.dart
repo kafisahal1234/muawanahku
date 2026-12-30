@@ -193,16 +193,6 @@ class Data {
     return p;
   }
 
-  /// Sesi yang baru ditulis server (masuk dengan Google): dibaca seperti saat aplikasi dibuka.
-  static Future<Pengguna> masukSesiServer() async {
-    final p = await _sesiServer();
-    if (p == null) throw GagalMasuk('Belum berhasil masuk. Coba lagi, atau pakai kata sandi.');
-    await Hp.siap();
-    await Hp.tulis(_tundaKeluar, null);
-    await Luring.buka(p);
-    return p;
-  }
-
   /// Potongan sidik sandi yang sedang dipakai, hanya untuk mengetahui "kata sandi sudah berganti".
   static String tandaSandi = '';
   static void _catatSandi(Object? h) => tandaSandi = h is String && h.length >= 12 ? h.substring(0, 12) : '';

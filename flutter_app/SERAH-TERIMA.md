@@ -35,7 +35,7 @@ Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu);
 
 **Lembar cetak A4 memakai kode web apa adanya.** `uji/cetak.mjs` menyatukan `src/surat.js`, `s_rapor.js`, `laporan_ananda.js`, `piagam.js`, `pdf.js`, dan `word.js` menjadi `isi-hp/cetak*.json.gz` (juga `lk_cetak.js` untuk lembar kerja dan `pdf_jawab.js` untuk jawaban Tanya Kitab; diunduh HP saat lembar pertama dibuka). `lib/layar_cetak.dart` membukanya di WebView tertutup, mengirim data santri yang dicetak saja, lalu menerima PDF/Word-nya. Bila fungsi web itu berubah nama, `cetak.mjs` berhenti dengan pesan "kode web berubah". Uji emulator membaca isi berat dari hasil bangunan sendiri (`ASAL_HP`), bukan dari prarilis.
 
-**Tergantung Firebase** (`PENDAFTARAN.md`): notifikasi saat aplikasi tertutup (`push.dart`, menunggu pengirimnya di `main`), masuk dengan Google (`google_masuk.dart`, `layar_google.dart`, menyala sejak 31 Des 2026), dan yang tetap mati: Asisten AI (`ai.dart` mesin, `ai_alat.dart` pembaca data menurut hak akun, `ai_konteks.dart` bekal, `obrolan.dart` percakapan, `layar_asisten.dart`, `teks_ai.dart`). Sakelarnya `Pendaftaran` di `lib/pendaftaran.dart`; dalam uji diisi lewat `Pendaftaran.uji`.
+**Tergantung Firebase** (`PENDAFTARAN.md`): notifikasi saat aplikasi tertutup (`push.dart`, menunggu pengirimnya di `main`), akun Google (`google_masuk.dart`, `layar_google.dart`: hanya di menu Akun dan Pengaturan tamu, TIDAK di layar masuk, keputusan Kafi 31 Des 2026; menyala sejak 31 Des 2026), dan yang tetap mati: Asisten AI (`ai.dart` mesin, `ai_alat.dart` pembaca data menurut hak akun, `ai_konteks.dart` bekal, `obrolan.dart` percakapan, `layar_asisten.dart`, `teks_ai.dart`). Sakelarnya `Pendaftaran` di `lib/pendaftaran.dart`; dalam uji diisi lewat `Pendaftaran.uji`.
 - Percakapan AI yang membaca pelanggaran, izin, biodata, atau laporan tidak ditulis ke HP (`bacaanRahasia`), dan semua riwayatnya terhapus saat keluar akun. Alat baru yang membaca data seperti itu wajib masuk `_alatRahasia`.
 - Tanya Kitab di HP tetap tanpa AI. Foto dan berkas belum bisa dilampirkan ke Asisten AI (di web juga sudah dilepas).
 
@@ -102,7 +102,7 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
 | Laporan Hari Ini (pimpinan) | beberapa baris tidak bisa ditekan | sudah betul |
 | Cari: pengumuman | daftar pengumuman | sudah betul |
 | Tindak lanjut | hanya santri; ustadz tidak punya tautan | sudah betul |
-| Masuk dengan Google | belum menyala | menyala 31 Des 2026, belum dicoba di HP sungguhan |
+| Akun Google di menu Akun | belum menyala | menyala 31 Des 2026; tautannya tercatat saja, masuk tetap dengan kata sandi (keputusan Kafi) |
 | Notifikasi saat aplikasi tertutup | belum menyala | pengirimnya terpasang di server 31 Des 2026 05.04 (PR #313; mengembalikan: revert commit `bcd05dcb` di `main`), belum dicoba di HP sungguhan |
 | Tamu: Masuk dengan Google, kemajuan tersimpan, hapus data saya | hanya nama di HP ini | sudah betul (`lib/tamu_simpan.dart`; dokumen `mk_tamuSimpan` sama dengan web, bentuk simpanan diubah di `bentukWeb`/`bentukHp`), belum dicoba di HP sungguhan |
 | Asisten AI dan AI di Tanya Kitab | tidak ada | dilewati dulu (keputusan Kafi) |

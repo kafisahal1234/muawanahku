@@ -6,7 +6,7 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 - `muawanahqu-toko-1.0.0-<nomor>.aab`, dibuat alur "berkas-toko" (`.github/workflows/flutter.yml`) pada setiap uji penuh: bertanda tangan kunci tetap, nama "MuawanahQu", nomor naik sendiri.
 - Target API 36 (syarat Google sejak 31 Agustus 2026), HP paling lama Android 7.
 - Nama paket `com.muawanahqu.app.asli` sudah terdaftar di Firebase. **Tidak bisa diganti sesudah terbit.** `com.muawanahqu.app` lebih rapi, tetapi perlu pendaftaran baru di Firebase (izin Kafi) lalu diuji ulang.
-- Sesudah unggahan pertama, Google menandatangani ulang: SHA-1 dan SHA-256 "App signing key" di Play Console ditambahkan ke Firebase (izin Kafi). Tanpa itu masuk dengan Google gagal di versi toko.
+- Sesudah unggahan pertama, Google menandatangani ulang: SHA-1 dan SHA-256 "App signing key" di Play Console ditambahkan ke Firebase (izin Kafi). Tanpa itu akun Google (menu Akun dan Pengaturan tamu) gagal di versi toko.
 
 ## Akun pribadi: yang wajib
 1. Uji tertutup dulu: 12 orang ikut terus 14 hari berturut-turut (akun dibuat sesudah 13 November 2023), baru boleh minta rilis. Google menanyakan masukan penguji dan apa yang diperbaiki, jadi catat masukannya.

@@ -209,7 +209,7 @@ class GagalSimpanTamu implements Exception {
 }
 
 abstract final class SimpanTamu {
-  static const _k = 'mq:tamu-akun', _tutup = 'mq:tamu-tutup', _hari = 86400000;
+  static const _k = 'mq:tamu-akun';
   static final berubah = ValueNotifier(0);
 
   @visibleForTesting
@@ -221,13 +221,6 @@ abstract final class SimpanTamu {
   static bool get ada => Google.ada;
   static bool get tertaut => Hp.teks(_k) != null;
   static String get email => tertaut ? '${Hp.peta(_k)['email'] ?? ''}' : '';
-
-  /// Ajakan di Beranda, bisa ditutup 30 hari.
-  static bool get ajak => ada && !tertaut && (int.tryParse(Hp.teks(_tutup) ?? '') ?? 0) <= _kini - 30 * _hari;
-  static Future<void> tutupAjakan() async {
-    await Hp.tulis(_tutup, '$_kini');
-    berubah.value++;
-  }
 
   static Simpanan _kumpul() {
     var h = bentukWeb(Hp.semua());
@@ -296,10 +289,10 @@ abstract final class SimpanTamu {
     }
   }
 
-  /// [bukti] kosong = pilihan akun Google dibuka dulu. Hasil: kalimat untuk ditampilkan.
-  static Future<String> masuk({String? bukti}) => _coba(() async {
+  /// Hasil: kalimat untuk ditampilkan.
+  static Future<String> masuk() => _coba(() async {
         await _g.siap();
-        await _g.masuk(bukti ?? await Google.bukti());
+        await _g.masuk(await Google.bukti());
         final baru = await _sinkron();
         unawaited(NamaTamu.kirim(segera: true));
         berubah.value++;

@@ -86,14 +86,6 @@ Future<bool?> _lembarNama(BuildContext context, {bool ubah = false}) {
             if (c.mounted) Navigator.pop(c, true);
           },
         ),
-        if (!ubah && SimpanTamu.ada && !SimpanTamu.tertaut)
-          TextButton(
-            key: const Key('nama-tamu-google'),
-            onPressed: () async {
-              if (await lembarSimpanTamu(c) && c.mounted && NamaTamu.nama.isNotEmpty) Navigator.pop(c, true);
-            },
-            child: const Text('Masuk dengan Google'),
-          ),
         if (ubah && NamaTamu.nama.isNotEmpty)
           TextButton(
             key: const Key('hapus-data-tamu'),
@@ -305,7 +297,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),
-          const AjakSimpanTamu(),
           ColoredBox(color: WarnaTamu.muda, child: const KartuHariIni()),
       if (hari.isNotEmpty) ...[
         _judul('Sering ditanyakan', 'Tanya sendiri', () => _buka('Tanya Kitab')),

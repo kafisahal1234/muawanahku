@@ -7,6 +7,6 @@
 
 **Sengaja beda dari web:** akun Admin hanya memegang administrasi, tanpa menu Wadir. Susunan menu mengikuti web v21.4.
 
-**Baru 31 Desember:** Info Pondok menjadi ebook, daftar Kitab Fiqih langsung membuka kitabnya, baris terbawah tidak tertutup menu, masuk dengan Google (tautkan dulu di menu Akun), pantauan aplikasi untuk Admin, lencana ke WhatsApp, nilai jawaban Tanya Kitab.
+**Baru 31 Desember:** Info Pondok menjadi ebook, daftar Kitab Fiqih langsung membuka kitabnya, baris terbawah tidak tertutup menu, Halaqah Malam di Mutaba'ah, Ceklis Musyrif shalat berjamaah dirapikan, kartu rencana dilepas dari Input Ziyadah, notifikasi saat aplikasi tertutup, akun Google di menu Akun, tamu bisa menyimpan kemajuannya dengan akun Google di Pengaturan, pantauan aplikasi untuk Admin, lencana ke WhatsApp, nilai jawaban Tanya Kitab.
 
 **Belum ada:** jawaban AI. Tanya Kitab menjawab dari bank soal dan kitab.
