@@ -133,6 +133,11 @@ export function gantiButir(lama, baru) {
   const sisa = [...lama];
   return baru.map(b => { const i = sisa.findIndex(x => polos(x.materi) === polos(b.materi)); if (i < 0) return b; const [x] = sisa.splice(i, 1); return { ...b, id: x.id, ...(x.selesai ? { selesai: x.selesai } : {}) }; });
 }
+// unggah berkas: materi yang sudah ada di silabus tidak ditambahkan dua kali
+export const materiBaru = (lama, baru) => { const ada = new Set(lama.map(b => polos(b.bab) + "|" + polos(b.materi))); return baru.filter(b => !ada.has(polos(b.bab) + "|" + polos(b.materi))); };
+// materi yang sudah tercatat di jurnal tetapi tidak ada di daftar pengganti (kemajuannya tidak terhitung lagi)
+export const kemajuanHilang = (lama, baru, pernah) => { const n = baru.map(b => polos(b.materi)); return lama.filter(b => { const i = n.indexOf(polos(b.materi)); if (i >= 0) { n.splice(i, 1); return false; } return pernah.has(b.id); }); };
+export const samaMateri = (a, b) => !!polos(a) && polos(a) === polos(b);
 // salinan untuk kelas lain: id baru, tanpa tanda selesai; pekan hanya ikut bila semesternya sama
 export const salinButir = (butir, samaSmt) => butir.map(b => ({ id: uid("b"), bab: b.bab || "", materi: b.materi, tujuan: b.tujuan || "", jp: b.jp || 1, pekan: samaSmt ? b.pekan || "" : "" }));
 // silabus mapel yang sama di kelas atau semester lain, yang ada isinya

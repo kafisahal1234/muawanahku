@@ -46,6 +46,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `ringkas_menu` |
+| Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
@@ -164,6 +165,11 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Mutaba'ah yang terisi kurang dari 80% dipotong otomatis. Bobot Ranking Prestasi: total hafalan 15, ujian tahfidz 15, target semester 15, mapel 40, mutaba'ah 15, dikurangi pelanggaran.
 - Rapor: isi di tengah (tepi kiri = kanan 77px, lebar 640px), garis hitam tipis, PDF vektor, Word harus sama dengan PDF. Tanda tangan hitam lewat `L.ttdOf`; stempel = logo asli pondok, otomatis di kolom Mudir. Semua keluaran selalu Bahasa Indonesia.
 - Rekap hanya Bulanan, Tengah semester, dan Semester; kehadiran selalu persen; data kosong = "Belum ada data". Kinerja ustadz dihitung otomatis dari isian, tanpa penilaian atasan.
+
+**Silabus dan jurnal** (31 Des 2026)
+- Silabus boleh diunggah dari Word, Excel, atau PDF (`src/silabus_berkas.js`, `silabus_baca.js`, `silabus_unggah.js`): dibaca di perangkat, **tanpa AI**, berkasnya **tidak disimpan**, dan selalu diperiksa guru sebelum masuk. JP tidak diubah menjadi pertemuan tanpa jawaban guru; yang tidak dikenali ditandai, bukan ditebak.
+- Jurnal: pilih dari silabus, tulis sendiri, atau keduanya. Tulisan sendiri tidak menambah kemajuan silabus kecuali namanya sama, dan itu diberitahukan.
+- Orang tua hanya melihat garis besar (nama bab per mapel, `src/tema_pekan.js`), sekali sepekan sesudah pekannya selesai, dan hanya bila dinyalakan Wadir Kurikulum. Jangan menampilkan tulisan guru, tanggal, ketercapaian, atau ketertinggalan.
 
 **Games Islami**
 - Empat mode Balita, Anak-anak, Remaja, Dewasa. Pembagian umurnya tidak ditulis dan tidak ditanyakan. Balita dan Anak-anak: isinya beragam, bukan hanya agama.
