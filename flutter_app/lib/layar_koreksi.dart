@@ -2,6 +2,7 @@
 
 import 'data.dart';
 import 'gaya.dart';
+import 'layar_antrean.dart';
 import 'koreksi.dart';
 import 'layar_setoran.dart';
 import 'absen.dart';
@@ -53,6 +54,7 @@ class RiwayatSetoran extends StatelessWidget {
 
 /// Lembar "Koreksi data" untuk satu setoran.
 Future<void> bukaKoreksi(BuildContext context, SantriHafalan s, Dok r, {required String idGuru, required String namaGuru}) async {
+  if (r['_antre'] == true) return LayarAntrean.buka(context); // belum sampai ke server, jadi belum bisa dikoreksi
   final jenis = '${r['jenis']}';
   final judul = '${_jenis[jenis] ?? jenis} · ${s.santri.nama}';
   final det = '${jenis == 'ziyadah' ? '${r['baris']} baris' : jenis == 'murojaah' ? 'Juz ${r['juz']} hal. ${r['halDari']}–${r['halSampai']}' : 'Juz ${r['juz']}'} · nilai ${r['nilai']}${r['lulus'] == true ? '' : ' · ulang'}';

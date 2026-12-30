@@ -14,7 +14,6 @@ import 'layar_kabar.dart' show lembarLapor, unduhGambar;
 import 'layar_profil.dart' show FotoAkun;
 import 'layar_situs.dart' show waktuRelatif;
 import 'material.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 
 class BarisStory extends StatelessWidget {
@@ -383,7 +382,7 @@ Future<void> _lembarSorotan(BuildContext context, Dok x) {
               // foto story yang tersimpan sebagai berkas dihapus server sesudah 2 hari, jadi sorotan memakai salinannya sendiri
               if (foto.startsWith('https://')) foto = 'data:image/jpeg;base64,${base64Encode(await unduhGambar(foto))}';
               final t = '${x['teks'] ?? ''}';
-              await Simpan.tulis('sorotan', idBaru('so'), {'foto': foto, 'teks': t.length > 200 ? t.substring(0, 200) : t, 'judul': j, 'oleh': KabarData.saya, 'ts': DateTime.now().millisecondsSinceEpoch});
+              await Simpan.baru('sorotan', 'so', {'foto': foto, 'teks': t.length > 200 ? t.substring(0, 200) : t, 'judul': j, 'oleh': KabarData.saya, 'ts': DateTime.now().millisecondsSinceEpoch});
             });
             if (ok && c.mounted) Navigator.pop(c);
             if (ok && context.mounted) pesan(context, 'Disimpan ke Sorotan profil pondok');

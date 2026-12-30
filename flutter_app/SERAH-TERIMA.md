@@ -51,13 +51,23 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
    - **Selesai juga:** akun wali semua layar (`lib/gaya_wali.dart`), kotak isian, tombol, petunjuk (`Petunjuk`, `KotakKunci`), kartu evaluasi, setoran, dan mutaba'ah.
    - **Sudah (30 Des pagi, belum ikut uji penuh):** rincian santri, progres, peringkat, target, izin guru, nilai, jadwal, papan, Data Master, Data Santri, akun guru, kenaikan kelas, pengumuman, surat izin, BAP, cek kesehatan, tahsin, rekap pelanggaran, profil. Video, Artikel, Games, Fiqih, Dzikir, ringkasan wali sudah dibandingkan dan hanya beda kecil.
    - **Belum:** isi rapor (di web pratinjau PDF, di HP angka per bagian: sengaja, lebih ringan). Riwayat di Tanya Kitab dan "Bagikan gambar" di ringkasan wali sudah ada.
-   - Penyimpanan luring, antrean kiriman, dan pencegah catatan dobel dikerjakan di cabang `claude/project-thread-xesdrh`. Sebelum digabung, jangan mengubah `data*.dart`, `toko.dart`, `main.dart`, `layar.dart`, `layar_absen.dart`, `layar_setoran.dart`, serta `LayarData` dan `simpan` di `alat_layar.dart`. Uji penuh berikutnya dijalankan sekali sesudah keduanya bergabung.
+   - Luring, antrean, dan pencegah catatan dobel sudah ditulis (lihat bagian "Aman saat sinyal buruk"), belum ikut uji penuh.
    - Rekap Pelanggaran: `KartuEvaluasi` bisa menulis nama santri, jadi Mudir dan Yayasan (`!aksesBap`) tetap memakai kartu angka. Dijaga tes "hak lihat".
    - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web masih terhitung (`src/`), belum diubah.
 2. **Alat banding gambar:** `GAMBAR=/tmp/g flutter test --no-pub test/gambar_layar.dart --name '^tahfidz(-gelap)?$'` memotret layar HP di komputer dengan data contoh. Komponen bersama yang menentukan rupa: `gaya.dart` (`Kartu`, `BarisBergaris`), `alat_layar.dart` (`DeretAngka`, `BarisDaftar`, `PilihPil`), `bagian.dart` (`Ubin`).
    Kamus: `uji/isi_bahasa.mjs` membuat `assets/bahasa.json` dari `src/bahasa_*.js`; `lib/kamus_bahasa.dart` isi dan pencarian, `lib/layar_bahasa.dart` layarnya (sengaja memakai `Text` bawaan karena isinya tidak ikut bahasa menu).
 3. **Notifikasi saat aplikasi tertutup**, **masuk dengan Google**, **Asisten AI**: semuanya menyentuh pengaturan Firebase, jadi minta izin Kafi dulu. Notifikasi iPhone juga perlu Apple Developer Program.
 4. Perbaiki yang ditemukan Kafi saat mencoba, lalu daftar "Belum ada" yang lain.
+
+## Aman saat sinyal buruk (30 Des 2026, permintaan Kafi)
+- **Simpanan Firestore tetap mati** (`persistenceEnabled: false`) karena ia menyimpan semua yang dibaca, termasuk BAP dan kesehatan. Gantinya `lib/simpanan.dart`: hanya koleksi dan kolom di `Simpanan.kolom` yang tertulis di HP. **Jangan** menambah BAP, kesehatan, cek sehat, nilai, akun, atau riwayat perubahan ke daftar itu.
+- `lib/antrean.dart`: absen halaqah dan setoran (termasuk lewati tasmi') ditulis ke HP dulu, baru dikirim, dengan nomor yang tetap. `lib/luring.dart` membaca dengan cadangan simpanan, mengirim antrean, dan membuka akun tanpa internet (paling lama 14 hari sejak terakhir tersambung). `lib/sambungan.dart`: tahu putus atau pulih dari hasil baca dan kirim. `lib/layar_antrean.dart`: `BarStatus` dan daftar isian belum terkirim.
+- Isian luring **tidak pernah menimpa** milik orang lain. Sebelum masuk, setoran diperiksa ulang terhadap data server (`alasanTolak`), absen dengan `putusAbsen`; yang tidak cocok menjadi "perlu dicek".
+- Semua penulisan lewat `Data.tulis` (transaksi). **Jangan** memakai `set()`, `delete()`, atau `batch.commit()` langsung: saat sinyal putus kirimannya tertahan di memori lalu masuk diam-diam sesudah layar berkata gagal.
+- Catatan baru: `Simpan.baru(kol, awalan, isi)` atau `Simpan.sekali(awalan, isi, (id) ...)`. **Jangan** memanggil `idBaru()` di dalam tombol Simpan, karena menekan ulang membuat catatan kedua.
+- Selain absen halaqah dan setoran, menyimpan tetap perlu internet. `Simpan.tulis` menolak bila datanya masih dari simpanan (`BelumTersambung`).
+- Keluar akun (pilihan Kafi): salinan data dihapus, isian yang belum terkirim tetap di HP dan terkirim saat akun itu masuk lagi, tanpa peringatan. Akun yang dinonaktifkan: semuanya dihapus.
+- Uji: `test/luring_test.dart`, dan bagian "luring" serta "isi simpanan" di `integration_test/masuk_test.dart` (memutus jaringan Firestore di emulator).
 
 ## Kecepatan dan memori (aturan membuat fitur)
 - Daftar panjang: isi `LayarData` dan `badan` mapel otomatis dipotong `kartuTerpotong` (gaya.dart) sehingga ListView hanya membuat yang terlihat. `Kartu` berisi lebih dari 20 baris di dalam Column tumbuh sedikit demi sedikit (`_Tumbuh`).

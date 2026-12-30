@@ -11,6 +11,8 @@ import 'tahfidz.dart';
 import 'waktu.dart';
 import 'tema.dart';
 import 'alat_layar.dart';
+import 'layar_antrean.dart';
+import 'sambungan.dart';
 
 const judulSetor = {'ziyadah': 'Ziyadah', 'murojaah': 'Murojaah', 'manzil': 'Manzil', 'tasmi': 'Tasmi\''};
 
@@ -50,6 +52,9 @@ class Baris extends StatelessWidget implements BarisBergaris {
   Widget build(BuildContext context) => BarisDaftar(judul: nama, ket: sub, kanan: kanan, ketuk: ketuk);
 }
 
+/// Koleksi yang tampil di layar tahfidz, untuk keterangan umur datanya.
+const kolTahfidz = ['staffEdit', 'santriEdit', 'halaqahEdit', 'kalender', 'izin', 'setoran', 'dataAwal', 'tahsinAwal', 'absenHalaqah', 'rencana', 'target'];
+
 /// Dasar layar yang memuat data tahfidz halaqah.
 mixin _Muat<W extends StatefulWidget> on State<W> {
   Tahfidz? t;
@@ -81,6 +86,7 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
   Widget kerangka(String judul, String? sub, List<Widget> Function() isi, {Widget? bawahKepala, Widget? tombol, String? bantuan}) => Scaffold(
         body: Column(children: [
           Kepala(judul: judul, sub: sub, bawah: bawahKepala, bantuan: bantuan),
+          const BarStatus(kolTahfidz),
           Expanded(
             child: memuat
                 ? const Center(child: CircularProgressIndicator())
@@ -106,6 +112,22 @@ class _DaftarSetorState extends State<DaftarSetor> with _Muat<DaftarSetor> {
   String get idGuru => widget.idGuru;
   @override
   String? get halaqah => widget.halaqah;
+
+  @override
+  void initState() {
+    super.initState();
+    Sambungan.pulih.addListener(_ulang);
+  }
+
+  @override
+  void dispose() {
+    Sambungan.pulih.removeListener(_ulang);
+    super.dispose();
+  }
+
+  void _ulang() {
+    if (mounted) muat();
+  }
 
   Future<void> _buka(SantriHafalan s, {int? juz, String? pekan}) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -478,32 +500,46 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         ),
       ];
 
-  Future<void> _simpan(String awalan, Map<String, dynamic> isi, bool Function(Hafalan, List<Dok>) boleh, String pesan) async {
-    setState(() => menyimpan = true);
-    final tampil = ScaffoldMessenger.of(context);
-    var hasil = pesan;
-    var tutup = false;
-    try {
-      tutup = await Data.simpanSetoran(s!, awalan, {
+  /// Nomor catatan dibuat sekali saat formulir dibuka: menekan Simpan berulang tetap satu setoran.
+  late final nomor = idBaru(const {'ziyadah': 'z', 'murojaah': 'm', 'manzil': 'n', 'tasmi': 't'}[widget.jenis] ?? 's');
+  late final nomorLewati = idBaru('lt');
+
+  Future<void> _simpan(Map<String, dynamic> isi, String pesan) => _kirim(nomor, pesan, () => Data.simpanSetoran(s!, nomor, {
         ...isi,
         'salah': salah,
         if (salah > 0 && salahJenis.isNotEmpty) 'salahJenis': [...salahJenis],
         'nilai': nilaiDari(salah),
         'lulus': nilaiDari(salah) >= kkm,
         'guru': widget.idGuru,
-      }, boleh);
-      if (!tutup) {
-        hasil = 'Data santri ini sudah berubah (mungkin diisi lewat web). Isian Anda tidak disimpan.';
-        await muat();
-      }
+      }, '${judulSetor[isi['jenis']]} · ${s!.santri.nama}${isi['baris'] != null ? ' · ${isi['baris']} baris' : ''}'));
+
+  Future<void> _kirim(String id, String pesan, Future<HasilKirim> Function() f) async {
+    if (menyimpan) return;
+    setState(() => menyimpan = true);
+    final tampil = ScaffoldMessenger.of(context);
+    HasilKirim? r;
+    try {
+      r = await f();
     } catch (e) {
       debugPrint('$e');
-      hasil = 'Belum tersimpan. Periksa internet lalu coba lagi.';
     }
     if (!mounted) return;
+    final alasan = alasanIsian(id);
+    if (r == HasilKirim.bentrok || r == HasilKirim.ditolak) {
+      Antrean.buangNomor(id);
+      await muat();
+      if (!mounted) return;
+    }
     setState(() => menyimpan = false);
-    tampil.showSnackBar(SnackBar(content: Text(hasil), behavior: SnackBarBehavior.floating));
-    if (tutup) Navigator.of(context).pop();
+    tampil
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(switch (r) {
+        HasilKirim.terkirim => pesan,
+        HasilKirim.antre => '$pesan $teksAntre',
+        HasilKirim.bentrok || HasilKirim.ditolak => '$alasan Isian Anda tidak disimpan.',
+        null => 'Belum tersimpan. Coba lagi.',
+      })));
+    if (r == HasilKirim.terkirim || r == HasilKirim.antre) Navigator.of(context).pop();
   }
 
   Future<void> _ubah(Map<String, dynamic> isi, String ket, String pesan) async {
@@ -540,19 +576,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
     final ya = await tanyaYa(context, 'Lewati tasmi\' Juz $z?',
         'Santri bisa lanjut ziyadah Juz ${nx ?? 'berikutnya'}. Juz $z tetap tercatat "belum tasmi\'" dan bisa ditasmi\' kapan saja dari menu Tasmi\'.', 'Ya, lewati dulu');
     if (!ya || !mounted) return;
-    final tampil = ScaffoldMessenger.of(context);
-    var tutup = false;
-    var hasil = 'Juz $z dilewati dulu';
-    try {
-      tutup = await Data.lewatiTasmi(x, hariIni, widget.idGuru, 'Lewati tasmi\' ${x.santri.nama} Juz $z');
-      if (!tutup) hasil = 'Data santri ini sudah berubah. Buka lagi layarnya.';
-    } catch (e) {
-      debugPrint('$e');
-      hasil = 'Belum tersimpan. Periksa internet lalu coba lagi.';
-    }
-    if (!mounted) return;
-    tampil.showSnackBar(SnackBar(content: Text(hasil), behavior: SnackBarBehavior.floating));
-    if (tutup) Navigator.of(context).pop();
+    await _kirim(nomorLewati, 'Juz $z dilewati dulu.', () => Data.lewatiTasmi(x, nomorLewati, hariIni, widget.idGuru, 'Lewati tasmi\' ${x.santri.nama} Juz $z'));
   }
 
   /// Koreksi dibuka dari riwayat, lalu data dibaca ulang.
@@ -626,9 +650,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
         return;
       }
       await _simpan(
-        'z',
         {'jenis': 'ziyadah', 'tanggal': tgl, 'sesi': sesi, 'juz': h.aktif, 'sebelum': h.baris, 'sesudah': lulus ? h.baris + n : h.baris, 'baris': n, if (susul) 'susulan': true, if (susul) 'oleh': widget.idGuru},
-        (baru, daftar) => baru.aktif == h.aktif && baru.baris == h.baris && kunciZiyadah(baru, daftar, tgl, hariIni) == null,
         !lulus ? 'Nilai ${nilaiDari(salah)}, di bawah KKM. Tercatat belum lulus.' : h.baris + n >= h.total ? 'Juz ${h.aktif} selesai! Nama santri masuk menu Tasmi\'.' : 'Tersimpan. Posisi baru ${posLabel(h.aktif, h.baris + n)}',
       );
     }
@@ -727,7 +749,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             child: _tombol('Simpan murojaah', () {
               final isi = {'jenis': 'murojaah', 'tanggal': ed?['tanggal'] ?? hariIni, 'sesi': ed?['sesi'] ?? sesi, 'juz': z, 'halDari': d, 'halSampai': sp};
               final pesan = lulus ? 'Murojaah tersimpan' : 'Nilai ${nilaiDari(salah)}, ulang murojaah';
-              ed != null ? _ubah(isi, 'Koreksi murojaah ${x.santri.nama}', pesan) : _simpan('m', isi, (_, __) => true, pesan);
+              ed != null ? _ubah(isi, 'Koreksi murojaah ${x.santri.nama}', pesan) : _simpan(isi, pesan);
             }),
           ),
         ],
@@ -761,8 +783,8 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
       ],
       tombol: m == null || m.lulus
           ? null
-          : _tombol('Simpan manzil', () => _simpan('n', {'jenis': 'manzil', 'tanggal': hariIni, 'pekan': wk, 'juz': m.juz, 'dari': m.dari, 'sampai': m.sampai},
-              (_, daftar) => manzilPekan(daftar, wk)?.lulus == false, lulus ? 'Manzil lulus, ziyadah pekan depan terbuka' : 'Nilai ${nilaiDari(salah)}, manzil diulang')),
+          : _tombol('Simpan manzil', () => _simpan({'jenis': 'manzil', 'tanggal': hariIni, 'pekan': wk, 'juz': m.juz, 'dari': m.dari, 'sampai': m.sampai},
+              lulus ? 'Manzil lulus, ziyadah pekan depan terbuka' : 'Nilai ${nilaiDari(salah)}, manzil diulang')),
     );
   }
 
@@ -802,8 +824,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
           ? null
           : _tombol('Simpan nilai tasmi\'', () => ed != null
               ? _ubah({'jenis': 'tasmi', 'tanggal': ed!['tanggal'], 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text}, 'Koreksi tasmi\' ${x.santri.nama} Juz $z', 'Koreksi tasmi\' tersimpan')
-              : _simpan('t', {'jenis': 'tasmi', 'tanggal': hariIni, 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text},
-              (baru, _) => (baru.siapTasmi && baru.aktif == z) || baru.belumTasmi.contains(z),
+              : _simpan({'jenis': 'tasmi', 'tanggal': hariIni, 'juz': z, 'penguji': penguji.text, 'catatan': catatan.text},
               lulus ? (susulan ? 'Lulus! Tasmi\' Juz $z tercatat' : nx != null ? 'Lulus! Lanjut ke Juz $nx' : 'Lulus! Khatam 30 juz') : 'Nilai ${nilaiDari(salah)}, tasmi\' diulang')),
     );
   }

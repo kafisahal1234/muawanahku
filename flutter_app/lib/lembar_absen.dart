@@ -28,8 +28,8 @@ class _LembarAbsenState extends State<LembarAbsen> {
       galat = '';
     });
     try {
-      final baru = await Data.simpanAbsen(widget.h, widget.sesi, Map.of(status));
-      if (mounted) Navigator.of(context).pop(baru);
+      final hasil = await Data.simpanAbsen(widget.h, widget.sesi, Map.of(status));
+      if (mounted) Navigator.of(context).pop(hasil);
     } catch (e) {
       debugPrint('$e');
       if (mounted) {

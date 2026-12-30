@@ -515,12 +515,13 @@ class _LayarInfaqAdminState extends State<LayarInfaqAdmin> {
   Future<void> _ubah(BuildContext layar, Dok? x) {
     final f = {...?x}, baru = x == null, bukti = x?['bukti'] == true ? Data.satu('infaqBukti', '${x!['id']}') : null;
     var tgl = baru ? L.today() : L.tglWib(x['ts']), jml = baru ? '' : '${angka(x['jml'])?.toInt() ?? ''}';
+    final nomor = idBaru('inf');
     return lembar<void>(layar, baru ? 'Catat infaq' : (ada(x['nama']) ? '${x['nama']}' : _tanpaNama), (c, set) {
       Future<void> simpanInfaq(String status, String berhasil) async {
         final n = int.tryParse(jml.replaceAll(RegExp(r'\D'), '')) ?? 0, hp = '${f['hp'] ?? ''}'.trim();
         if (n <= 0) return pesan(layar, 'Isi jumlahnya dulu.');
         if (hp.isNotEmpty && waNomor(hp).isEmpty) return pesan(layar, 'Nomor HP belum benar. Contoh: 0812 3456 7890');
-        final id = baru ? idBaru('inf') : '${x['id']}', ts = !baru && L.tglWib(x['ts']) == tgl ? x['ts'] : DateTime.parse('${tgl}T12:00:00+07:00').millisecondsSinceEpoch;
+        final id = baru ? nomor : '${x['id']}', ts = !baru && L.tglWib(x['ts']) == tgl ? x['ts'] : DateTime.parse('${tgl}T12:00:00+07:00').millisecondsSinceEpoch;
         final d = <String, dynamic>{'nama': '${f['nama'] ?? ''}'.trim(), 'sembunyi': f['sembunyi'] == true, 'email': '${f['email'] ?? ''}'.trim(), 'hp': hp, 'ket': '${f['ket'] ?? ''}'.trim(), 'jml': n, 'ts': ts, 'peran': f['peran'] ?? 'admin', 'status': status, if (x?['bukti'] == true) 'bukti': true, if (x?['baca'] != null) 'baca': x!['baca']};
         final ok = await simpan(layar, () async {
           await Simpan.tulis('infaq', id, d);

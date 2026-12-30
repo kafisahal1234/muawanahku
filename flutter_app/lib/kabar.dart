@@ -6,7 +6,6 @@ import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'akun_wali.dart' show lahirSantri;
 import 'data.dart';
 import 'hp.dart';
-import 'tahfidz.dart' show idBaru;
 import 'waktu.dart';
 
 /// Koleksi yang diikuti selama Kabar terbuka.
@@ -242,7 +241,7 @@ abstract final class KabarData {
           : tolakKasar(t);
   static String? tolakKasar(String t) => kataKasar(t) ? 'Ada kata yang tidak pantas. Ubah dulu kalimatnya.' : null;
   static Future<void> kirimKomentar(String id, String teks, String? balas) =>
-      Simpan.tulis('kabarKomen', idBaru('k'), {'kabar': id, 'oleh': saya, 'teks': teks, 'ts': DateTime.now().millisecondsSinceEpoch, if (balas != null) 'balas': balas});
+      Simpan.baru('kabarKomen', 'k', {'kabar': id, 'oleh': saya, 'teks': teks, 'ts': DateTime.now().millisecondsSinceEpoch, if (balas != null) 'balas': balas});
 
   // ---------- disembunyikan dan lapor ----------
   static final _hp = <String, List<String>>{};
@@ -304,15 +303,17 @@ abstract final class KabarData {
 
   static Future<void> bagikanStory(String foto, String teks, String untuk, List<String> santri) {
     final ts = DateTime.now().millisecondsSinceEpoch, habis = ts + _sehari;
-    return Simpan.tulis('story', idBaru('st'), {'oleh': saya, 'foto': foto, 'teks': teks.length > 200 ? teks.substring(0, 200) : teks, 'untuk': untuk, 'ts': ts, 'exp': habis, ..._hapus(habis + 3600000), if (santri.isNotEmpty) 'santri': santri});
+    return Simpan.baru('story', 'st', {'oleh': saya, 'foto': foto, 'teks': teks.length > 200 ? teks.substring(0, 200) : teks, 'untuk': untuk, 'ts': ts, 'exp': habis, ..._hapus(habis + 3600000), if (santri.isNotEmpty) 'santri': santri});
   }
 
   static Future<void> bagikanAlbum(List<String> foto, String teks, List<String> santri) async {
-    final id = idBaru('al'), ts = DateTime.now().millisecondsSinceEpoch, t = teks.trim();
-    for (final (i, f) in foto.indexed) {
-      await Simpan.tulis('albumFoto', '${id}_$i', {'album': id, 'i': i, 'foto': f, 'ts': ts});
-    }
-    await Simpan.tulis('album', id, {'oleh': saya, 'teks': t.length > 2200 ? t.substring(0, 2200) : t, 'n': foto.length, 'ts': ts, if (santri.isNotEmpty) 'santri': santri});
+    final ts = DateTime.now().millisecondsSinceEpoch, t = teks.trim();
+    await Simpan.sekali('al', [t, santri, foto], (id) async {
+      for (final (i, f) in foto.indexed) {
+        await Simpan.tulis('albumFoto', '${id}_$i', {'album': id, 'i': i, 'foto': f, 'ts': ts});
+      }
+      await Simpan.tulis('album', id, {'oleh': saya, 'teks': t.length > 2200 ? t.substring(0, 2200) : t, 'n': foto.length, 'ts': ts, if (santri.isNotEmpty) 'santri': santri});
+    });
   }
 
   static final _album = <String, Future<List<String>>>{};

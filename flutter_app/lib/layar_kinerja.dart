@@ -9,7 +9,6 @@ import 'gaya.dart';
 import 'kinerja.dart';
 import 'layar_laporan.dart' show HitungBertahap;
 import 'material.dart';
-import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'kuis.dart';
 
@@ -297,7 +296,7 @@ class _Rincian extends StatelessWidget {
                 teks: 'Kirim Jazakallah khairan',
                 ikon: Icons.favorite,
                 ketuk: () async {
-                  final ok = await simpan(context, () => Simpan.tulis('kinerjaApresiasi', idBaru('kja'), {'ke': r.g['id'], 'dari': Data.aktif!.id, 'p': p, 'teks': teks.trim(), 'ts': DateTime.now().millisecondsSinceEpoch}), 'Apresiasi terkirim ke ${L.pendek(r.g['id'])}');
+                  final ok = await simpan(context, () => Simpan.baru('kinerjaApresiasi', 'kja', {'ke': r.g['id'], 'dari': Data.aktif!.id, 'p': p, 'teks': teks.trim(), 'ts': DateTime.now().millisecondsSinceEpoch}), 'Apresiasi terkirim ke ${L.pendek(r.g['id'])}');
                   if (ok && c.mounted) Navigator.pop(c);
                 },
               ),

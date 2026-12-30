@@ -89,6 +89,8 @@ class _LayarFormBapState extends State<LayarFormBap> {
     }
   }
 
+  late final _nomor = idBaru('b'), _nomorIzin = idBaru('i'); // tetap sama bila Simpan diulang
+
   Future<void> _simpan(String jt) async {
     final s = L.santri(santri), p = jenis, r = e, saya = Data.aktif!.id, kini = DateTime.now().millisecondsSinceEpoch;
     if (s == null) return pesan(context, 'Pilih santrinya dulu.');
@@ -96,7 +98,7 @@ class _LayarFormBapState extends State<LayarFormBap> {
     if (kronologi.trim().isEmpty) return pesan(context, 'Tulis kronologinya dulu.');
     final t = {'jenis': jt, if (jt == 'skorsing') 'hari': hari, if (jt == 'skorsing' || jt == 'kembali') 'mulai': mulai};
     if (!await tanya(context, r != null ? 'Simpan perubahan BAP?' : 'Simpan BAP?', '${s['nama']}: ${p.$2} (${p.$4} poin). Tindakan: ${namaTindakan(t)}.', 'Simpan') || !mounted) return;
-    final id = widget.edit ?? idBaru('b'), lama = [for (final i in L.all('izin')) if (i['bap'] == id) i];
+    final id = widget.edit ?? _nomor, lama = [for (final i in L.all('izin')) if (i['bap'] == id) i];
     final isi = <String, dynamic>{
       'santri': santri, 'tanggal': tanggal, 'tempat': tempat.trim(), 'pelanggaran': p.$1, 'pelanggaranNama': p.$2, 'tingkat': p.$3, 'poin': p.$4, 'kronologi': kronologi.trim(), 'saksi': saksi.trim(), 'sanksi': sanksi.trim(),
       'foto': foto, 'ttdSantri': ttdSantri, 'ttdPetugas': ttdPetugas, 'tindakan': t,
@@ -107,7 +109,7 @@ class _LayarFormBapState extends State<LayarFormBap> {
       // skorsing otomatis tampil di daftar izin, Catat Kembali, dan akun wali; ikut berubah atau hilang saat BAP dikoreksi
       if (jt == 'skorsing') {
         final iz = {'santri': santri, 'jenis': 'Skorsing', 'alasan': 'Skorsing $hari hari · ${p.$2}', 'keluar': keIso('${mulai}T${wibKini().substring(11)}'), 'kembali': selesaiSkorsing(mulai, hari), 'penjemput': ada(s['ayah']) ? 'Bapak ${s['ayah']} (ayah)' : 'Wali santri', 'bap': id};
-        await (lama.isNotEmpty ? Simpan.tulis('izin', '${lama.first['id']}', iz, gabung: true, ket: 'Skorsing ${s['nama']}') : Simpan.tulis('izin', idBaru('i'), {...iz, 'status': 'aktif', 'oleh': saya, 'ts': kini + 1}));
+        await (lama.isNotEmpty ? Simpan.tulis('izin', '${lama.first['id']}', iz, gabung: true, ket: 'Skorsing ${s['nama']}') : Simpan.tulis('izin', _nomorIzin, {...iz, 'status': 'aktif', 'oleh': saya, 'ts': kini + 1}));
       } else {
         for (final i in lama) {
           await Simpan.hapus('izin', '${i['id']}', ket: 'Status skorsing (tindakan BAP diubah)');

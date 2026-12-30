@@ -513,7 +513,7 @@ class KartuSimak extends StatelessWidget {
           PilihPil<String>(isi: const [('Ayah', 'Ayah'), ('Bunda', 'Bunda'), ('Keluarga', 'Keluarga')], nilai: penyimak, pilih: (v) => set(() => penyimak = v)),
           IsianTeks(label: 'Catatan untuk ustadz (boleh kosong)', nilai: '', baris: 2, maks: 300, contoh: 'Misalnya: lancar, tapi sering lupa di awal halaman 5', ubah: (v) => cat = v),
           TombolUtama(key: const Key('simpan-simak'), teks: 'Simpan catatan simak', ketuk: () async {
-            final ok = await simpan(context, () => Simpan.tulis('simakRumah', idBaru('sr'), {'santri': s['id'], 'oleh': 'w_${s['id']}', 'tanggal': L.today(), 'juz': juz, 'dari': min(dari, sampai), 'sampai': max(dari, sampai), 'hasil': hasil, 'penyimak': penyimak, 'catatan': cat.trim(), 'ts': L.kini()}), 'Catatan simak tersimpan, ustadz bisa melihatnya');
+            final ok = await simpan(context, () => Simpan.baru('simakRumah', 'sr', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'tanggal': L.today(), 'juz': juz, 'dari': min(dari, sampai), 'sampai': max(dari, sampai), 'hasil': hasil, 'penyimak': penyimak, 'catatan': cat.trim(), 'ts': L.kini()}), 'Catatan simak tersimpan, ustadz bisa melihatnya');
             if (ok && c.mounted) Navigator.pop(c);
           }),
         ]);
@@ -955,7 +955,7 @@ class _LayarFormAjuState extends State<LayarFormAju> {
     if (!jenguk && kembali <= keluar) return pesan(context, 'Tanggal kembali harus setelah tanggal pulang.');
     String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toIso8601String();
     final jemput = jenguk ? '' : penjemput.trim();
-    final ok = await simpan(context, () => Simpan.tulis('izinAju', idBaru('a'), {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': iso(keluar), 'kembali': iso(kembali), 'alasan': alasan.trim(), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Pengajuan terkirim. Jawabannya tampil di menu Izin.');
+    final ok = await simpan(context, () => Simpan.baru('izinAju', 'a', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': iso(keluar), 'kembali': iso(kembali), 'alasan': alasan.trim(), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Pengajuan terkirim. Jawabannya tampil di menu Izin.');
     if (!ok || !mounted) return;
     // kembali ke daftar dulu, baru WhatsApp dibuka: sepulangnya dari WhatsApp pengajuannya langsung terlihat
     final nav = Navigator.of(context)..pop();
@@ -1182,7 +1182,7 @@ class _LayarSaranState extends State<LayarSaran> {
   Future<void> _kirim() async {
     if (kat.isEmpty) return pesan(context, 'Pilih dulu saran ini tentang apa.');
     if (teks.trim().length < 5) return pesan(context, 'Tulis sarannya dulu.');
-    final ok = await simpan(context, () => Simpan.tulis('saran', idBaru('sr'), {'santri': idAnanda, 'oleh': 'w_$idAnanda', 'kat': kat, 'teks': teks.trim(), 'ts': DateTime.now().millisecondsSinceEpoch, 'status': 'baru'}), 'Saran terkirim ke pimpinan pondok');
+    final ok = await simpan(context, () => Simpan.baru('saran', 'sr', {'santri': idAnanda, 'oleh': 'w_$idAnanda', 'kat': kat, 'teks': teks.trim(), 'ts': DateTime.now().millisecondsSinceEpoch, 'status': 'baru'}), 'Saran terkirim ke pimpinan pondok');
     if (ok && mounted) {
       setState(() {
         kat = teks = '';

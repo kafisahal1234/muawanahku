@@ -125,6 +125,8 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
     if (e != null && ada(e['kembaliAktual'])) tiba = dariIso(e['kembaliAktual']);
   }
 
+  late final _nomor = idBaru('i'); // tetap sama bila Simpan diulang
+
   Future<void> _simpan(BuildContext context) async {
     final s = L.santri(santri);
     if (s == null) return pesan(context, 'Pilih santrinya dulu.');
@@ -140,7 +142,7 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
       if (await simpan(context, () => Simpan.tulis('izin', widget.edit!, isi, gabung: true, ket: 'Surat izin ${s['nama']}'), 'Surat izin diperbarui') && context.mounted) Navigator.pop(context);
       return;
     }
-    final id = idBaru('i');
+    final id = _nomor;
     final ok = await simpan(context, () async {
       await Simpan.tulis('izin', id, {...isi, 'status': 'aktif', 'oleh': Data.aktif!.id, 'ts': _kini()});
       if (widget.aju != null) await Simpan.tulis('izinAju', widget.aju!, {'izin': id}, gabung: true);
@@ -318,8 +320,8 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
   Future<void> _putus(Dok a, String status, [String catatan = '']) async {
     final kini = L.get('izinAju', '${a['id']}');
     if (kini == null || kini['status'] != 'menunggu') return pesan(context, 'Pengajuan ini sudah dijawab.');
-    final s = L.santri(a['santri'])!, surat = status == 'disetujui' && a['jenis'] != 'Jenguk', izin = idBaru('i'), saya = Data.aktif!.id;
-    await simpan(context, () async {
+    final s = L.santri(a['santri'])!, surat = status == 'disetujui' && a['jenis'] != 'Jenguk', saya = Data.aktif!.id;
+    await simpan(context, () => Simpan.sekali('i', {'aju': a['id'], 'status': status}, (izin) async {
       if (surat) {
         await Simpan.tulis('izin', izin, {
           'santri': a['santri'], 'jenis': a['jenis'] == 'Keluar' ? 'Keluar' : 'Perpulangan', 'alasan': a['alasan'] ?? '', 'keluar': a['keluar'], 'kembali': a['kembali'],
@@ -327,7 +329,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
         });
       }
       await Simpan.tulis('izinAju', '${a['id']}', {'status': status, 'putusan': {'oleh': saya, 'ts': _kini(), if (catatan.isNotEmpty) 'catatan': catatan}, if (surat) 'izin': izin}, gabung: true);
-    }, status == 'disetujui' ? (surat ? 'Disetujui · surat izin dibuat, wali mendapat kabar' : 'Disetujui · wali mendapat kabar') : 'Jawaban terkirim ke wali');
+    }), status == 'disetujui' ? (surat ? 'Disetujui · surat izin dibuat, wali mendapat kabar' : 'Disetujui · wali mendapat kabar') : 'Jawaban terkirim ke wali');
   }
 
   Future<void> _tolak(Dok a) {

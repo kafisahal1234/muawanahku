@@ -59,6 +59,10 @@ import 'lembar_absen.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'menu.dart';
+import 'antrean.dart';
+import 'bagian.dart' show pesan;
+import 'layar_antrean.dart';
+import 'sambungan.dart';
 
 
 
@@ -98,7 +102,20 @@ class _LayarUtamaState extends State<LayarUtama> {
       ..addListener(_segar)
       ..muat();
     _muatBeranda();
+    Sambungan.pulih.addListener(_muatBeranda);
+    Antrean.terkirim.addListener(_kabarTerkirim);
   }
+
+  /// Isian yang sempat menunggu sinyal sudah sampai.
+  void _kabarTerkirim() {
+    final n = Antrean.terkirim.value - terkirim;
+    terkirim = Antrean.terkirim.value;
+    if (!mounted || n < 1) return;
+    pesan(context, '$n isian yang menunggu sudah terkirim');
+    _muatBeranda();
+  }
+
+  int terkirim = Antrean.terkirim.value;
 
   void _segar() {
     if (mounted) setState(() {});
@@ -270,8 +287,9 @@ class _LayarUtamaState extends State<LayarUtama> {
       if (!mounted) return;
       if (h == null || !h.sesi.contains(sesi) || h.santri.isEmpty || await Data.absenTersimpan(h, sesi) != null) return layar();
       if (!mounted) return;
-      final baru = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, builder: (_) => LembarAbsen(h: h, sesi: sesi));
-      if (baru == null || !mounted) return;
+      final hasil = await showModalBottomSheet<HasilKirim>(context: context, isScrollControlled: true, builder: (_) => LembarAbsen(h: h, sesi: sesi));
+      if (hasil == null || !mounted) return;
+      final baru = hasil == HasilKirim.terkirim || hasil == HasilKirim.antre, teks = pesanAbsen(h, sesi, hasil);
       if (baru) HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
@@ -280,7 +298,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           content: Row(children: [
             Icon(baru ? Icons.check_circle : Icons.info_outline, color: const Color(0xFFF7D78C)),
             const SizedBox(width: 10),
-            Expanded(child: Text(baru ? 'Absen $sesi tersimpan' : 'Absen $sesi sudah diisi lebih dulu. Isian Anda tidak disimpan.')),
+            Expanded(child: Text(teks)),
           ]),
           action: SnackBarAction(label: 'Lihat', onPressed: layar),
           persist: false,
@@ -341,6 +359,8 @@ class _LayarUtamaState extends State<LayarUtama> {
   @override
   void dispose() {
     BacaLaporan.i.removeListener(_segar);
+    Sambungan.pulih.removeListener(_muatBeranda);
+    Antrean.terkirim.removeListener(_kabarTerkirim);
     gulir.dispose();
     super.dispose();
   }
@@ -447,6 +467,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
         ],
       ] else ...[
+        const BarStatus(['staffEdit', 'santriEdit', 'halaqahEdit', 'kalender', 'izin', 'setoran', 'absenHalaqah', 'absenKelas', 'mutabaah'], tepi: EdgeInsets.fromLTRB(16, 12, 16, 0)),
         pemisahBagian,
         if (isi != null && isi!.tugas.isNotEmpty) ...[
           BagianTugas(

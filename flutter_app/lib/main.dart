@@ -1,4 +1,5 @@
 
+import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'data.dart';
 import 'gaya.dart';
@@ -14,6 +15,7 @@ import 'layar_video.dart';
 import 'material.dart';
 import 'memori.dart';
 import 'pemutar_video.dart';
+import 'sambungan.dart';
 import 'tamu.dart' show KabarTamu;
 import 'tema.dart';
 
@@ -53,7 +55,33 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     Tema.pilihan.addListener(_tema);
     Bahasa.kini.addListener(_bahasa);
     Tema.gelap = Tema.hitung(WidgetsBinding.instance.platformDispatcher.platformBrightness);
+    Luring.akunBerubah = _akunBerubah;
     _lanjutkan();
+  }
+
+  /// Hasil pemeriksaan ulang sesudah sambungan pulih: akun dikeluarkan (null) atau perannya berubah.
+  void _akunBerubah(Pengguna? baru) {
+    if (!mounted || pengguna == null) return;
+    PemutarVideo.tutup();
+    Toko.i.tutup();
+    _navigasi.currentState?.popUntil((r) => r.isFirst);
+    setState(() {
+      pengguna = baru;
+      if (baru == null) {
+        diMasuk = true;
+        galat = 'Akun ini sudah dikeluarkan dari server. Silakan masuk lagi.';
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || pengguna == null) return;
+    if (Sambungan.putus.value) {
+      Sambungan.coba();
+    } else if (Antrean.menunggu > 0) {
+      Antrean.kirimSemua();
+    }
   }
 
   @override

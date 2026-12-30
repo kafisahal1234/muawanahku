@@ -1,5 +1,6 @@
 // Masuk sungguhan ke emulator Firebase yang memakai firestore.rules pondok dan data fiktif (test/contoh/seed.json).
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/main.dart' as app;
 import 'package:muawanahqu/tamu.dart';
 import 'package:muawanahqu/tema.dart';
+import 'package:path_provider/path_provider.dart';
 
 void main() {
   final ikat = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -681,7 +683,44 @@ void main() {
     await bagian('salinan tamu', () async {
       await db.collection('mk_publik').doc('uji-tamu').set({'id': 'uji-tamu', 'waktu': kini, 'tipe': 'pengumuman', 'label': 'Pengumuman', 'rubrik': 'Informasi Pondok', 'judul': 'Kabar contoh untuk tamu', 'isi': 'Isi contoh.', 'pengumuman': true, 'nSuka': 0});
     });
+    // Tanpa internet: akun tetap terbuka, absen masuk antrean, lalu terkirim sekali saat tersambung lagi.
+    await bagian('luring', () async {
+      final h = (await Data.muatHalaqah('yudistira'))!, sesi = h.sesi.last, ref = db.collection('mk_absenHalaqah').doc('${h.id}_2027-01-11_$sesi');
+      expect((await ref.get(server)).exists, isFalse, reason: sesi);
+      await db.disableNetwork();
+      final tunda = Data.simpanAbsen(h, sesi, {for (final s in h.santri) s.id: 'H'});
+      for (var i = 0; i < 90; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(await tunda, HasilKirim.antre);
+      await tunggu(t, find.byKey(const Key('bar-status')));
+      await gambar(t, '18-luring-beranda');
+      expect((await Data.muatHalaqah('yudistira'))!.santri.length, h.santri.length);
+      expect((await Data.absenTersimpan(h, sesi))!.menunggu, isTrue);
+      expect((await Data.lanjutkan())!.id, 'yudistira');
+      await t.tap(find.byKey(const Key('bar-status')));
+      await tunggu(t, find.text('Kirim sekarang'));
+      await gambar(t, '18b-luring-antrean');
+      await db.enableNetwork();
+      await t.tap(find.text('Kirim sekarang'));
+      await tunggu(t, find.text('Semua isian sudah terkirim.'));
+      final d = (await ref.get(server)).data()!;
+      expect(d.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'guru', 'ts'});
+      await kembali(t);
+      await tunggu(t, find.byKey(const Key('nama')));
+    });
+    // Yang tertulis di HP hanya yang boleh, dan hilang sesudah keluar akun.
+    final simpanan = Directory('${(await getApplicationCacheDirectory()).path}/pondok');
+    await bagian('isi simpanan', () async {
+      await Future<void>.delayed(const Duration(seconds: 4));
+      final teks = [for (final f in simpanan.listSync(recursive: true).whereType<File>()) f.readAsStringSync()].join();
+      expect(teks, isNotEmpty);
+      for (final k in ['pelanggaran', 'kronologi', 'keluhan', 'tdSis']) {
+        expect(teks, isNot(contains('"$k"')), reason: k);
+      }
+    });
     await keluar(t);
+    if (simpanan.existsSync()) gagal.add('simpanan masih ada sesudah keluar');
 
     // Mudir hanya menerima rekapan: rincian BAP dan kesehatan ditolak database, layarnya tetap terbuka tanpa nama santri.
     await isi(t, 'syamsul', 'syamsul-uji');

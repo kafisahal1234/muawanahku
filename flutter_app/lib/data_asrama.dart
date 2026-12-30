@@ -96,21 +96,19 @@ class DataAsrama {
         return true;
       }));
     }
-    final batch = Data._db.batch()..set(ref, rec);
-    _catat(batch, 'ubah', 'mutabaah', ref.id, "Mutaba'ah ${s.nama} $tgl", s, lama);
-    await Data._tunggu(batch.commit());
+    final log = _catatan('ubah', 'mutabaah', ref.id, "Mutaba'ah ${s.nama} $tgl", s, lama), rl = Data._db.collection('mk_log').doc(idBaru('l'));
+    await Data.tulis((t) => t..set(ref, rec)..set(rl, log));
     return true;
   }
 
   static Future<void> hapusMutabaah(Santri s, String tgl, Dok lama) async {
     final ref = Data._db.collection('mk_mutabaah').doc('${s.id}_$tgl');
-    final batch = Data._db.batch()..delete(ref);
-    _catat(batch, 'hapus', 'mutabaah', ref.id, "Mutaba'ah ${s.nama} $tgl", s, lama);
-    await Data._tunggu(batch.commit());
+    final log = _catatan('hapus', 'mutabaah', ref.id, "Mutaba'ah ${s.nama} $tgl", s, lama), rl = Data._db.collection('mk_log').doc(idBaru('l'));
+    await Data.tulis((t) => t..delete(ref)..set(rl, log));
   }
 
-  static void _catat(WriteBatch batch, String aksi, String col, String id, String ket, Santri s, Dok lama) {
-    batch.set(Data._db.collection('mk_log').doc(idBaru('l')), {
+  static Map<String, dynamic> _catatan(String aksi, String col, String id, String ket, Santri s, Dok lama) {
+    return {
       'aksi': aksi,
       'col': col,
       'id': id,
@@ -123,22 +121,19 @@ class DataAsrama {
       if (aksi == 'hapus') 'data': salinanHapus(lama),
       'oleh': Data.aktif!.id,
       'ts': DateTime.now().millisecondsSinceEpoch,
-    });
+    };
   }
 
-  static Future<void> tandaiTidakDinilai(String asrama, String tgl, String alasan, String ket) => Data._tunggu(Data._db
-      .collection('mk_mutLibur')
-      .doc('${asrama}_$tgl')
-      .set({'asrama': asrama, 'tanggal': tgl, 'alasan': alasan, 'ket': ket, 'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+  static Future<void> tandaiTidakDinilai(String asrama, String tgl, String alasan, String ket) => Data.tulis((t) => t.set(Data._db.collection('mk_mutLibur').doc('${asrama}_$tgl'), {'asrama': asrama, 'tanggal': tgl, 'alasan': alasan, 'ket': ket, 'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
 
-  static Future<void> batalTidakDinilai(String asrama, String tgl) => Data._tunggu(Data._db.collection('mk_mutLibur').doc('${asrama}_$tgl').delete());
+  static Future<void> batalTidakDinilai(String asrama, String tgl) => Data.tulis((t) => t.delete(Data._db.collection('mk_mutLibur').doc('${asrama}_$tgl')));
 
   /// Ceklis tersimpan otomatis setiap dicentang.
   static Future<Dok> simpanCeklis(String asrama, String tgl, List<String> cek, Dok? lama, {required bool menyusul}) async {
     final kini = DateTime.now().millisecondsSinceEpoch;
     final saya = Data.aktif!.id;
     final rec = <String, dynamic>{'musyrif': saya, 'asrama': asrama, 'tanggal': tgl, 'cek': cek, 'ts': lama?['ts'] ?? kini, 'ubah': kini, if (menyusul) 'menyusul': true};
-    await Data._tunggu(Data._db.collection('mk_khidmah').doc('${saya}_$tgl').set(rec));
+    await Data.tulis((t) => t.set(Data._db.collection('mk_khidmah').doc('${saya}_$tgl'), rec));
     return rec;
   }
 }
