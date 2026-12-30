@@ -276,13 +276,18 @@ class _LayarProfilSayaState extends State<LayarProfilSaya> {
               final n = _bio.where((b) => ada(pr[b.$1])).length, a = L.asramaDari(s['id']), h = L.daftarHalaqah.where((h) => h['guru'] == s['id']).firstOrNull;
               return [
                 Kartu(anak: [
-                  Center(child: FotoAkun(id: '${s['id']}', nama: '${s['nama']}', ukuran: 96, lihat: true, foto: pr['foto'] as String?)),
-                  TombolFoto(id: '${s['id']}', foto: ada(pr['foto']), selesai: () => setState(() => ke++)),
-                  Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text(jabatanStaf(s).join(', '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup)),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Column(children: [
+                      FotoAkun(id: '${s['id']}', nama: '${s['nama']}', ukuran: 96, lihat: true, foto: pr['foto'] as String?),
+                      TombolFoto(id: '${s['id']}', foto: ada(pr['foto']), selesai: () => setState(() => ke++)),
+                      Text('${s['nama']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(jabatanStaf(s).join(', '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.redup)),
+                    ]),
+                  ),
                   const SizedBox(height: 10),
                   Batang(n / _bio.length * 100),
-                  Text('Biodata terisi $n dari ${_bio.length}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, height: 1.8, color: Warna.redup)),
+                  Text('Biodata terisi $n dari ${_bio.length}', style: const TextStyle(fontSize: 12.5, height: 1.8, color: Warna.redup)),
                 ]),
                 Kartu(judul: 'Identitas', anak: [
                   BarisNilai('Nama lengkap', '${s['nama']}'),

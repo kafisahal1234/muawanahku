@@ -484,8 +484,10 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
           return [
             Kartu(judul: 'Data', anak: [
               IsianTeks(key: const Key('isi-nama'), label: 'Nama lengkap dengan gelar', contoh: 'Ust. Nama Lengkap, S.Pd', nilai: '${d['nama']}', ubah: (v) => isi('nama', v)),
-              IsianTeks(key: const Key('isi-pendek'), label: 'Nama panggilan', contoh: 'Ust. Nama', nilai: '${d['pendek'] ?? ''}', ubah: (v) => isi('pendek', v)),
-              IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
+              DuaKolom(
+                IsianTeks(key: const Key('isi-pendek'), label: 'Nama panggilan', contoh: 'Ust. Nama', nilai: '${d['pendek'] ?? ''}', ubah: (v) => isi('pendek', v)),
+                IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
+              ),
               IsianTeks(key: const Key('isi-hp'), label: 'No. WhatsApp', contoh: '0812 3456 7890', angka: true, petunjuk: 'Yang tampil di akun wali hanya Admin Pondok, Mudir, para Wadir, dan Wali Asrama.', nilai: '${d['hp'] ?? ''}', ubah: (v) => isi('hp', v)),
               if (peran.any(const {'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'}.contains)) SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: const Text('Tampilkan nomor ini di akun wali', style: TextStyle(fontSize: 14)), value: d['tampilWali'] != false, onChanged: (v) => isi('tampilWali', v)),
               IsianTeks(key: const Key('isi-sandi'), label: baru ? 'Kata sandi' : 'Kata sandi baru', petunjuk: baru ? 'Kosongkan untuk memakai sandi bawaan: $_bawaan' : _ganti ? 'Username berubah: bila dikosongkan, sandi menjadi $_bawaan' : 'Kosongkan bila tidak diganti', nilai: sandi, ubah: (v) => setState(() => sandi = v)),
