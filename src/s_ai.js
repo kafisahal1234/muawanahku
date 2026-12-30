@@ -85,7 +85,7 @@ export function dataSantriAI(s) {
     `Total hafalan: ${L.fmtJumlah(h)}${h.khatam ? " (khatam)" : `, sedang menghafal Juz ${h.aktif} (${L.posLabel(h.aktif, h.baris)})`}${h.siapTasmi ? ", siap tasmi'" : ""}`,
     `Hafalan baru semester ini: ${c.juz} dari target ${c.target} juz (${c.pct}%)`,
     `Hafalan baru bulan ini: ${L.fmtBaris(bulan.baris)} dalam ${bulan.hari} hari setor`,
-    `Kehadiran halaqah semester: ${kh.pct == null ? "belum ada data" : kh.pct + "%"} (sakit ${kh.S || 0}, izin ${kh.I || 0}, alpa ${kh.A || 0})`,
+    `Kehadiran halaqah semester: ${kh.pct == null ? "belum ada data" : kh.pct + "%"} (terlambat ${kh.T || 0}, sakit ${kh.S || 0}, izin ${kh.I || 0}, alpa ${kh.A || 0})`,
     `Mutaba'ah ibadah ${mp.ibadah == null ? "-" : mp.ibadah + "%"}, adab ${mp.adab == null ? "-" : mp.adab + "%"}`,
     `Poin pelanggaran: ${po.total}`, nilai.length ? `Nilai mapel: ${nilai.join(", ")}` : "Nilai mapel: belum ada"].join("\n");
 }

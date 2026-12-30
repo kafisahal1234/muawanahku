@@ -1,4 +1,4 @@
-import { BANTUAN_LAYAR } from "./bantuan_layar.js";
+import { BANTUAN_LAYAR, LAYAR_CARA } from "./bantuan_layar.js";
 import { pakaiAkun, baruDisini, simpanPetunjuk } from "./petunjuk_data.js";
 import { h, createContext } from "preact";
 import { keAtas, gulirEl } from "./gulir.js";
@@ -226,14 +226,14 @@ export function SubHeader({ title, sub, right, children }) {
   useEffect(() => { if (baru && nav.top) simpanPetunjuk(layar); }, []); // v8.97 petunjuk pengguna baru: sekali per menu
   return html`<header class=${"sub-h" + (nav.top ? "" : " akar")}><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>${g ? g.t : title}</h1>${sub ? html`<p>${sub}</p>` : null}</div>${right || null}${b ? html`<button type="button" class="sub-tanya" aria-label="Bantuan layar ini" onClick=${() => setTanya(true)}>?</button>` : null}</div>${g ? g.seg : null}${children || null}</header>
     ${baru ? html`<aside class="ptj" aria-label=${"Petunjuk " + b[0]}><p>${b[1][0]}</p><div class="ptj-aksi">${b[1].length > 1 ? html`<button type="button" onClick=${() => setTanya(true)}>Selengkapnya</button>` : null}<button type="button" class="ya" onClick=${() => setBaru(false)}>Mengerti</button></div></aside>` : null}
-    ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul><p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
+    ${b ? html`<${Sheet} open=${tanya} title=${b[0]} onClose=${() => setTanya(false)}><ul class="bl-list">${b[1].map(t => html`<li>${t}</li>`)}</ul>${LAYAR_CARA.has(layar) ? html`<button type="button" class="rcn-more" onClick=${() => { setTanya(false); nav.go("caraNilai"); }}>Cara nilai dihitung<${Icon} n="right" s=${16} /></button>` : null}<p class="small" style="margin:10px 2px 0">Masih bingung? Buka Akun → Bantuan untuk menghubungi Tim IT.</p></${Sheet}>` : null}`;
 }
 // Angka yang "menghitung naik" saat pertama tampil (mengikuti pengaturan kurangi gerakan)
 const KURANGI = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } })();
 // const angkaKe = (p, e) => { const dec = (p.split(",")[1] || "").length, n = Number(p.replace(",", ".")) * e, t = dec ? n.toFixed(dec).replace(".", ",") : String(Math.round(n)); return p.length > 1 && p[0] === "0" && !dec ? t.padStart(p.length, "0") : t; };
 // Angka ditampilkan langsung (animasi hitung dimatikan: membuat tata letak bergetar di HP)
 export function Angka({ v }) { return html`${String(v ?? "")}`; }
-export function Stat({ label, value, sub, tone }) { return html`<div class=${"stat " + (tone || "")}><span>${label}</span><b>${typeof value === "string" || typeof value === "number" ? html`<${Angka} v=${value} />` : value}</b>${sub ? html`<small>${sub}</small>` : null}</div>`; }
+export function Stat({ label, value, sub, tone, go }) { const T = go ? "button" : "div"; return html`<${T} type=${go ? "button" : undefined} onClick=${go || undefined} class=${"stat " + (tone || "") + (go ? " bisa" : "")}><span>${label}${go ? html`<${Icon} n="info" s=${13} />` : null}</span><b>${typeof value === "string" || typeof value === "number" ? html`<${Angka} v=${value} />` : value}</b>${sub ? html`<small>${sub}</small>` : null}</${T}>`; }
 export function Avatar({ name, tone }) {
   const t = (name || "?").replace(/^(Ust\.|Ustdzh\.)\s*/, "").replace(/^(M\.?|Muhammad|Muhamad)\s+/i, "").split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
   return html`<span class=${"av " + (tone || "")}>${t}</span>`;
@@ -247,20 +247,22 @@ export function Btn({ children, onClick, kind = "primary", disabled, full = true
   return html`<button type=${type} class=${`btn ${kind} ${full ? "full" : ""}`} disabled=${disabled} onClick=${onClick}>${icon ? html`<${Icon} n=${icon} s=${19} />` : null}${children}</button>`;
 }
 // v5.48 absen sekali ketuk: semua otomatis Hadir; baris yang diubah ditandai agar mudah dicek
-export const AbsenPetunjuk = () => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri), pilih S / I bila sakit atau izin.</span></p>`;
-export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, t = v.length - h; return `${awal} · ${h} hadir${t ? `, ${t} tidak` : ""}`; };
+export const AbsenPetunjuk = ({ telat }) => html`<p class="absen-pet"><${Icon} n="check" s=${16} /><span>Semua sudah <b>Hadir</b>. Ketuk nama santri yang tidak hadir (atau geser ke kiri)${telat ? ". Pilih T bila terlambat, S sakit, atau I izin; izin cukup lisan" : ", pilih S / I bila sakit atau izin"}.</span></p>`;
+export const labelSimpanAbsen = (st, awal = "Simpan absen") => { const v = Object.values(st), h = v.filter(x => x === "H").length, l = v.filter(x => x === "T").length, t = v.length - h - l; return `${awal} · ${h} hadir${l ? `, ${l} terlambat` : ""}${t ? `, ${t} tidak` : ""}`; };
 // v6.9 absen ramah jempol: ketuk nama = Hadir ⇄ Alpa, geser kanan = Hadir, geser kiri = Alpa, tombol status 44px
 export const inisial = n => String(n || "?").trim().split(/\s+/).filter(x => /^\p{L}/u.test(x)).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
-export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"] }) {
+// kunci (v25.3): status dari surat izin Kesantrian, tidak bisa diubah di sini
+export function AbsenItem({ s, sub, value, onChange, opts = ["H", "S", "I", "A"], kunci }) {
   const isi = useRef(null), g = useRef(null), [geser, setGeser] = useState(0);
   const tidak = opts.includes("A") ? "A" : opts[opts.length - 1], hadir = opts[0];
   const pilih = v => { if (v === value) return; try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } onChange(v); };
-  const turun = e => { if (e.button > 0) return; g.current = { x: e.clientX, y: e.clientY, dx: 0, aktif: false, id: e.pointerId }; };
+  const turun = e => { if (e.button > 0 || kunci) return; g.current = { x: e.clientX, y: e.clientY, dx: 0, aktif: false, id: e.pointerId }; };
   const gerak = e => { const d = g.current; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.aktif) { if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) { if (Math.abs(dy) > 14) g.current = null; return; } d.aktif = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } }
     d.dx = Math.max(-110, Math.min(110, dx)); setGeser(d.dx); };
   const naik = () => { const d = g.current; g.current = null; if (!d || !d.aktif) return; if (d.dx > 70) pilih(hadir); else if (d.dx < -70) pilih(tidak); setGeser(0); isi.current && (isi.current.dataset.lepas = "1"); };
   const st = STATUS[value] || STATUS.H;
+  if (kunci) return html`<div class=${"absen-row ab9 kunci v-" + value}><div class="ab9-isi"><span class="ab9-nm"><span class="ab9-av" aria-hidden="true">${inisial(s.nama)}</span><span class="nm"><b>${s.nama}</b><small><em>${kunci}</em></small></span></span><span class="ab9-k"><${Icon} n="lock" s=${15} />Terisi sendiri</span></div></div>`;
   return html`<div class=${"absen-row ab9 " + (opts.length > 4 ? "o5 " : "") + (value && value !== "H" ? "ubah " : "") + "v-" + (value || "H")} onPointerDown=${turun} onPointerMove=${gerak} onPointerUp=${naik} onPointerCancel=${naik}>
     <span class=${"ab9-bg kanan" + (geser > 70 ? " siap" : "")} aria-hidden="true">${STATUS[hadir][0]}</span><span class=${"ab9-bg kiri" + (geser < -70 ? " siap" : "")} aria-hidden="true">${STATUS[tidak][0]}</span>
     <div class="ab9-isi" ref=${isi} style=${geser ? `transform:translateX(${geser}px);transition:none` : ""}>
@@ -283,7 +285,7 @@ export function GeserBuang({ onBuang, t = "Hapus", children }) {
     <span class="gbg-l" aria-hidden="true"><${Icon} n="trash" s=${19} />${t}</span><div class="gbg-i" ref=${isi}>${children}</div></div>`;
 }
 export function Counts({ st, opts = ["H", "S", "I", "A"] }) {
-  const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple" };
+  const tone = { H: "green", S: "blue", I: "gold", A: "red", M: "purple", T: "purple" };
   return html`<div class="minis">${opts.map(k => html`<${Pill} t=${STATUS[k][0] + " " + Object.values(st).filter(v => v === k).length} tone=${tone[k]} />`)}</div>`;
 }
 export const Hint = ({ children }) => html`<p class="hint">${children}</p>`;
@@ -333,7 +335,7 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, label }
     <button aria-label=${"Tambah " + (label || "")} onClick=${() => set((Number(v) || 0) + step)}><${Icon} n="plus" /></button>
   </div>`;
 }
-export const STATUS = { H: ["Hadir", "st-h"], S: ["Sakit", "st-s"], I: ["Izin", "st-i"], A: ["Alpa", "st-a"], M: ["Masbuq", "st-m"] };
+export const STATUS = { H: ["Hadir", "st-h"], S: ["Sakit", "st-s"], I: ["Izin", "st-i"], A: ["Alpa", "st-a"], M: ["Masbuq", "st-m"], T: ["Terlambat", "st-m"] };
 export function StatusPick({ value, opts = ["H", "S", "I", "A"], onChange, name, locked }) {
   return html`<div class="stpick">${opts.map(k => html`<button aria-label=${STATUS[k][0] + " untuk " + name} aria-pressed=${value === k} disabled=${locked && value !== k}
     class=${value === k ? "on " + STATUS[k][1] : ""} onClick=${() => onChange(k)}>${k}</button>`)}</div>`;

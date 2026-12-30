@@ -40,7 +40,7 @@ function rinciIzin(i) {
   if (!i) return [["Izin", "Data izin tidak ditemukan (mungkin sudah dihapus)"]];
   const s = L.santriAman(i.santri), a = L.asramaById(s.asrama), r = [["Santri", s.nama], ["Kelas", `Kelas ${s.kelas}`]];
   if (a) r.push(["Asrama", a.nama]);
-  r.push(["Jenis izin", i.jenis || "—"]); if (i.alasan) r.push(["Alasan", i.alasan]);
+  r.push(["Jenis izin", i.jenis || "—"]); if (i.alasan) r.push([i.sebab ? "Karena" : "Alasan", L.karenaSurat(i, nav.user)]);
   r.push(["Keluar", L.fmtDT(i.keluar)], ["Batas kembali", L.fmtDT(i.kembali)]);
   if (i.kembaliAktual) r.push(["Kembali", L.fmtDT(i.kembaliAktual)]);
   r.push(["Status", i.status === "kembali" ? (i.telat ? "Sudah kembali (terlambat)" : "Sudah kembali") : L.terlambat(i) ? "Belum kembali, melewati batas" : "Masih izin"]);

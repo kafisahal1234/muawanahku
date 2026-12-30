@@ -3,12 +3,26 @@
 // - Riwayat lengkap: Akun → Yang baru di aplikasi (layar `yangBaru`).
 // Setiap rilis yang terasa bagi pengguna: tambahkan entri PALING ATAS di RIWAYAT.
 //   staf = poin untuk akun ustadz/staf, wali = poin untuk wali (bahasa orang tua; kosongkan bila tidak terasa bagi wali).
+//   cara: true = tombol ke halaman Cara nilai dihitung.
 //   penting: true = lembar muncul; false = hanya dicatat di riwayat.
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.3", tgl: "31 Des 2026", penting: true, cara: true,
+    staf: ["Mulai 4 Januari 2027, kehadiran halaqah dan kelas dihitung dengan satu aturan. Absen punya pilihan baru, T (Terlambat). Terlambat dan izin lebih ringan daripada alpa, sakit tidak dihitung. Nilai semester ganjil tidak berubah.",
+      "Surat izin dari Kesantrian mengisi sendiri absen halaqah, absen kelas, dan Mutaba'ah santri itu sampai dicatat kembali. Kapan pulang, karena apa, dan statusnya tertulis di Asrama Saya, menu Izin & Catatan.",
+      "Ketuk nilai kehadiran atau Mutaba'ah untuk melihat isinya: berapa kali hadir, terlambat, izin, dan sakit.",
+      "Mutaba'ah memuat Halaqah Malam. Butir halaqah mengikuti absen dan dinilai sekali saja, di Kehadiran halaqah. Bila musyrif lupa mengisi, nilai santri tidak dikurangi lagi.",
+      "Halaman masuk hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Akun Google yang sudah ditautkan tetap tersimpan di menu Akun.",
+      "Ranking Prestasi: bagian Mutaba'ah memakai rata-rata Kehadiran halaqah, Ibadah, dan Adab, mulai semester genap.",
+      "Kelas yang belum pernah diabsen tidak lagi dianggap hadir semua di nilai mapel, mulai semester genap. Halaqah yang libur tidak lagi tertulis belum diabsen.",
+      "Kartu Rencana pekan ini tidak lagi tampil di Input Ziyadah.", "Ceklis Musyrif, bagian Shalat berjamaah: cukup Takbiratul ihram bersama imam, kini lengkap dengan Shubuh."],
+    wali: ["Nilai kehadiran serta ibadah dan adab ananda kini bisa diketuk untuk melihat isinya: berapa kali hadir, terlambat, izin, dan sakit.",
+      "Mulai 4 Januari 2027, sakit tidak mengurangi nilai ananda. Izin dan terlambat hanya mengurangi sedikit. Nilai semester ganjil tidak berubah.",
+      "Catatan ibadah harian ananda kini memuat Halaqah Malam.",
+      "Halaman masuk hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Akun Google yang sudah ditautkan tetap tersimpan di menu Akun."] },
   { v: "v25.2", tgl: "30 Des 2026", penting: false,
     staf: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP: pemutar murottal, Muat kabar sebelumnya, dan Simpan tanda tangan."],
     wali: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP, misalnya pemutar murottal dan Muat kabar sebelumnya."] },
@@ -1299,6 +1313,7 @@ export function LembarBaru() {
     <div class="yb-lembar"><span class="yb-ic"><${Icon} n="sparkle" s=${22} /></span>
       <ul class="yb-ul">${isi.map(t => html`<li>${t}</li>`)}</ul>
       <${Btn} onClick=${tutup}>Mengerti</${Btn}>
+      ${daftar.some(r => r.cara) ? html`<button type="button" class="yb-link" onClick=${() => { tutup(); nav.go("caraNilai"); }}>Cara nilai dihitung</button>` : null}
       <button type="button" class="yb-link" onClick=${() => { tutup(); nav.go("yangBaru"); }}>Lihat semua pembaruan</button></div>
   </${Sheet}>`;
 }
@@ -1311,6 +1326,6 @@ export function YangBaru() {
   return html`<${SubHeader} title="Yang baru di aplikasi" sub=${`Versi terpasang ${VERSI}`} />
     <div class="wrap">${daftar.length ? daftar.map((r, i) => html`<section class="card yb-kartu">
       <div class="yb-h"><b class=${"yb-v" + (i === 0 ? " kini" : "")}>${r.v}</b><small>${r.tgl}${i === 0 ? " · terbaru" : ""}</small></div>
-      <ul class="yb-ul">${poin(r, wali).map(t => html`<li>${t}</li>`)}</ul></section>`)
+      <ul class="yb-ul">${poin(r, wali).map(t => html`<li>${t}</li>`)}</ul>${r.cara ? html`<button type="button" class="yb-link" onClick=${() => nav.go("caraNilai")}>Cara nilai dihitung</button>` : null}</section>`)
       : html`<section class="card"><${Empty} t="Belum ada catatan pembaruan." icon="sparkle" /></section>`}</div>`;
 }
