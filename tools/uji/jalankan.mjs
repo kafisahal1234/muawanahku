@@ -16,6 +16,7 @@ const UJI = {
     { nama: "Silabus: semester, pekan Kalender, kemajuan", cmd: ["node", "test/silabus.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Warna dan panduan tajwid", cmd: ["node", "test/tajwid_warna.mjs"], harus: /SALAH 0\b/ },
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Kiriman notifikasi: web tetap, aplikasi HP tampil sendiri", cmd: ["node", "test/notif_kiriman.mjs"], harus: /SALAH 0\b/ },
   ],
   layar: [
     { nama: "Alur utama", cmd: ["python3", "test/flow.py"], env: PY, harus: /ERR \[\]/, ulang: 1 },
