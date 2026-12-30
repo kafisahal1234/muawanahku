@@ -7,8 +7,8 @@ export async function isiPetualang({ akar, muat, tulis }) {
   // tujuan tombol "pelajari": nama layar di HP
   const buka = b => {
     if (!b) return null; const [l, x = {}] = b;
-    if (l === "kitabFasal") return ["kitab", { k: x.k, n: x.n }];
-    if (l === "maktabahBaca") return ["kitab", { k: x.k, n: x.n }];
+    if (l === "kitabFasal") return ["fasal", { k: x.k, n: x.n }];
+    if (l === "maktabahBaca") return ["kitab", { k: x.k, n: x.n, ...(x.pas && x.pas.no ? { no: x.pas.no } : {}) }];
     if (l === "quranAyat") return ["ayat", { s: x.s, a: x.a }];
     if (l === "quran" || l === "sholat") return [l, {}];
     if (l === "dzikirBaca") return x.k === "doa" ? ["doa", { k: x.s, i: x.i }] : ["asma", {}];

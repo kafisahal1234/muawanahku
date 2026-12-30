@@ -66,11 +66,14 @@ import 'package:muawanahqu/layar_artikel.dart';
 import 'package:muawanahqu/layar_baca_kitab.dart';
 import 'package:muawanahqu/maktabah.dart' show AturKitab;
 import 'package:muawanahqu/layar_kuis.dart';
+import 'package:muawanahqu/layar_sambung.dart';
+import 'package:muawanahqu/rujukan.dart';
 import 'package:muawanahqu/layar_masuk.dart';
 import 'package:muawanahqu/layar_tajwid_panduan.dart';
 import 'package:muawanahqu/layar_tamu.dart';
 import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tamu.dart';
+import 'package:muawanahqu/tanya.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,6 +97,7 @@ Map<String, Map<String, Dok>> _contoh() {
       'milad-$i': {'id': 'milad-$i', 'waktu': w - i * 86400000, 'tipe': i == 1 ? 'pengumuman' : 'milad', 'label': 'Milad', 'rubrik': i == 1 ? 'Informasi Pondok' : 'Keluarga Besar', 'judul': i == 1 ? 'Libur semester ganjil' : 'Milad Santri Contoh $i', 'isi': 'Keluarga besar Al Muawanah bersyukur atas bertambahnya usia santri kami. Semoga Allah memberkahi umurnya.', 'nama': 'Santri Contoh $i', 'kelas': '7A', 'nSuka': i, 'suka': ['Ust. Contoh'], 'komen': []},
   };
   d['video'] = {'daftar': {'item': [for (var i = 0; i < 4; i++) {'i': 'contoh$i', 'j': 'Adab menuntut ilmu bagian ${i + 1} untuk santri', 'k': 'hikmah', 'c': 'Channel contoh', 't': w - i * 9999}]}};
+  (d['nilaiTahfidz'] ??= {}).putIfAbsent('t001', () => {'smt': {for (final (i, k) in const ['78', 'j30', '79', '80', '83', '84', '85', 'j29', '86', '87', '88', '89', 'j1', '2', '18', '109'].indexed) k.startsWith('j') ? k : 's:$k': 62 + i * 7 % 38}});
   return d;
 }
 
@@ -106,7 +110,7 @@ Pengguna _staf(Map<String, Map<String, Dok>> d, String id) {
 /// Daftar panjang bertambah saat digulir, jadi diulang sampai benar-benar di ujung.
 bool _belumHabis(WidgetTester t) => t.stateList<ScrollableState>(find.byType(Scrollable)).any((s) => s.position.axis == Axis.vertical && s.position.hasContentDimensions && s.position.maxScrollExtent.isFinite && s.position.pixels < s.position.maxScrollExtent - 1);
 
-Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir = const [], bool gelap = false, Future<void> Function()? siapkan}) async {
+Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir = const [], bool gelap = false, Future<void> Function()? siapkan, bool hidup = false}) async {
   t.view
     ..physicalSize = _ukuran * 2
     ..devicePixelRatio = 2;
@@ -129,10 +133,11 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
   try {
     await t.pumpWidget(RepaintBoundary(
       key: kunci,
-      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true, padding: EdgeInsets.only(top: _atas, bottom: _bawah), viewPadding: EdgeInsets.only(top: _atas, bottom: _bawah)), child: x!), home: w),
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: !hidup, padding: EdgeInsets.only(top: _atas, bottom: _bawah), viewPadding: EdgeInsets.only(top: _atas, bottom: _bawah)), child: x!), home: w),
     ));
-    await diam();
+    if (!hidup) await diam();
     await siapkan?.call();
+    if (hidup) return await simpan(nama);
     // gambar dari aset baru tampil sesudah dibaca sungguhan
     for (final e in find.byType(Image).evaluate().toList()) {
       if ((e.widget as Image).image case final AssetImage a) await t.runAsync(() => precacheImage(a, e));
@@ -430,6 +435,41 @@ void main() {
     }
     testWidgets('kembali$g', (t) async {
       await potret(t, 'kembali$g', Builder(builder: (c) => TextButton(onPressed: () => buka(c, const LayarBacaKitab(k: 'fathulqarib', n: 3)), child: const Text('masuk'))), gelap: gelap, siapkan: () => t.tap(find.text('masuk')));
+    });
+    testWidgets('jejak$g', (t) async {
+      await Fiqih.muat();
+      await Tanya.muat();
+      final s = (await t.runAsync(() async {
+        for (final s in Fiqih.soal.where((s) => s.bab == 'puasa')) {
+          if ((await Fiqih.jawaban(s)).dasar.any((d) => d.ar.isNotEmpty)) return s;
+        }
+        return Fiqih.soal.first;
+      }))!;
+      for (final (n, ms) in const [(1, 450), (2, 1250), (3, 4400)]) {
+        await potret(t, 'jejak$n$g', LayarTanyaKitab(key: ValueKey(n), awal: s.tanya), gelap: gelap, hidup: true, siapkan: () async {
+          for (var i = 0; i < 30 && find.byKey(const Key('jejak-kitab')).evaluate().isEmpty; i++) {
+            await t.pump(const Duration(milliseconds: 20));
+          }
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+          for (var i = 0; i < 20; i++) {
+            await t.pump(Duration(milliseconds: ms ~/ 20));
+            await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+          }
+        });
+      }
+    });
+    testWidgets('stabilo$g', (t) => potret(t, 'stabilo$g', const LayarBacaKitab(k: 'hikam', n: 0, blok: 9, terbuka: [0], kutip: Kutipan(ar: 'الْأَعْمَالُ صُوَرٌ قَائِمَةٌ، وَأَرْوَاحُهَا وُجُوْدُ سِرِّ الْإِخْلَاصِ فِيْهَا.', tr: 'Amal adalah kerangka yang berdiri, sedangkan ruhnya ialah adanya rahasia keikhlasan di dalamnya.')), gelap: gelap));
+    testWidgets('hidup$g', (t) async {
+      for (final (n, w) in [('games', const LayarKuis() as Widget), ('sambung', const LayarSambung(k: '112.0', m: 0))]) {
+        await potret(t, 'hidup-$n$g', w, gelap: gelap, hidup: true, siapkan: () async {
+          for (var i = 0; i < 25; i++) {
+            await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+            await t.pump(const Duration(milliseconds: 200));
+          }
+        });
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 3));
+      }
     });
     testWidgets('ajakan$g', (t) => potret(t, 'ajakan$g', const LayarTajwid(), gelap: gelap, siapkan: () async {
       unawaited(ajakInfaq(t.element(find.byType(LayarTajwid)), wali: false));

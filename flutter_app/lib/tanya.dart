@@ -335,6 +335,12 @@ abstract final class Tanya {
   static final _simpanRapi = <String, String>{};
   static String rapi(String t) => _rapikanFrasa(bersih(t)).replaceAllMapped(_az, (m) => _simpanRapi[m[0]!] ??= _ejaKata(m[0]!).replaceAllMapped(_az, (y) => _gaul[y[0]!] ?? y[0]!));
 
+  /// Kata yang dicari, untuk ditampilkan: kata pertanyaan yang bermakna.
+  static List<String> kataDicari(String q, [int maks = 5]) => {
+        ...RegExp('[\u0621-\u0652]{3,}').allMatches(q).map((m) => m[0]!).take(2),
+        for (final w in perbaiki(q).kata) if (w.length > 2 && !_henti.contains(w) && !_ringan.contains(w)) w,
+      }.take(maks).toList();
+
   // ---------- kata dasar ----------
   static final _suku = RegExp('^[^aiueo]?[aiueo]'), _suku2 = RegExp('^(sy|kh|gh|dh|th|zh|sh|dz|ts|ny|pr|kr|tr|br|kl)[aiueo]');
   static bool _sukuAwal(String x) => _suku.hasMatch(x) || _suku2.hasMatch(x);

@@ -18,8 +18,9 @@ List<(String, String, String)> _bulan() => [for (var i = 0; i < 12; i++) (bulanG
 String _ringkas(Dok r) => 'BB ${fmtSehat(angkaSehat(r['bb']))} kg · TB ${fmtSehat(angkaSehat(r['tb']))} cm · IMT ${fmt1(imtDari(angkaSehat(r['bb']), angkaSehat(r['tb'])))}';
 
 class LayarCekSehat extends StatefulWidget {
-  const LayarCekSehat({super.key, this.asrama});
+  const LayarCekSehat({super.key, this.asrama, this.tab = 'daftar'});
   final String? asrama;
+  final String tab;
 
   @override
   State<LayarCekSehat> createState() => _LayarCekSehatState();
@@ -27,7 +28,8 @@ class LayarCekSehat extends StatefulWidget {
 
 class _LayarCekSehatState extends State<LayarCekSehat> {
   late String asr = widget.asrama ?? 'all';
-  String b = bulanIni(), tab = 'daftar', saring = 'semua';
+  late String tab = widget.tab;
+  String b = bulanIni(), saring = 'semua';
 
   @override
   Widget build(BuildContext context) => LayarData(

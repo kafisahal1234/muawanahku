@@ -1,5 +1,7 @@
 // Gambar Games Islami (src/kebun.js, kuis_papan.js, arena_tangga.js): tiap tema satu tanaman yang disebut dalam Al-Qur'an.
 // Satu level lulus = satu dahan tumbuh, satu bintang = satu buah di dahan itu. Semua gambar buatan sendiri.
+import 'dart:math' show cos, pi;
+
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'kuis.dart';
@@ -217,34 +219,167 @@ const _langit = {
 Color teksLangit(WaktuLangit w) => _langit[w]!.$3;
 
 class Langit extends StatelessWidget {
-  const Langit({super.key, required this.waktu, required this.child});
+  const Langit({super.key, required this.waktu, required this.child, this.tamu = false});
   final WaktuLangit waktu;
   final Widget child;
+
+  /// lebah (dan kupu-kupu di waktu siang) yang terbang melintas
+  final bool tamu;
 
   @override
   Widget build(BuildContext context) {
     final (a, b, _) = _langit[waktu]!;
-    return CustomPaint(painter: _LukisLangit(waktu, a, b, Warna.latar), child: child);
+    final tanah = Warna.latar;
+    return Stack(children: [
+      Positioned.fill(child: JamLangit(lukis: (t) => _LukisLangit(waktu, a, b, tanah, t, tamu && !MediaQuery.disableAnimationsOf(context)))),
+      child,
+    ]);
   }
 }
 
+/// Satu jam untuk semua gerak pemandangan: awan, bintang, dan lebah digambar oleh satu pelukis di lapisannya sendiri,
+/// jadi tombol dan tulisan di atasnya tidak ikut digambar ulang. Berhenti bila animasi HP dimatikan atau layarnya tertutup.
+class JamLangit extends StatefulWidget {
+  const JamLangit({super.key, required this.lukis});
+  final CustomPainter Function(Animation<double> detik) lukis;
+
+  @override
+  State<JamLangit> createState() => _JamLangitState();
+}
+
+class _JamLangitState extends State<JamLangit> with SingleTickerProviderStateMixin {
+  // dalam detik; satu jam sekali berputar, jauh lebih lama dari orang membuka layar ini
+  late final a = AnimationController(vsync: this, upperBound: 3600, duration: const Duration(hours: 1));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? a.stop() : a.repeat();
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(size: Size.infinite, painter: widget.lukis(a)))));
+}
+
+/// Geseran bolak-balik yang halus: 0 sampai [jauh], sekali jalan [detik] detik.
+double ayun(double t, double detik, double jauh) => (1 - cos(t / detik * pi)) / 2 * jauh;
+
+/// Titik di sepanjang jalan terbang: [jalan] berisi (waktu 0..1, x sebagai bagian lebar, y dalam piksel).
+(double, double) _diJalan(List<(double, double, double)> jalan, double p) {
+  for (var i = 1; i < jalan.length; i++) {
+    final (w0, x0, y0) = jalan[i - 1];
+    final (w1, x1, y1) = jalan[i];
+    if (p <= w1) {
+      final k = Curves.easeInOut.transform(((p - w0) / (w1 - w0)).clamp(0, 1));
+      return (x0 + (x1 - x0) * k, y0 + (y1 - y0) * k);
+    }
+  }
+  return (jalan.last.$2, jalan.last.$3);
+}
+
+const _jalanLebah = [(0.0, .06, 0.0), (.12, .2, -26.0), (.25, .33, 10.0), (.38, .35, 16.0), (.5, .58, -30.0), (.64, .78, 4.0), (.76, .78, 12.0), (.88, .42, -38.0), (1.0, .06, 0.0)];
+const _jalanKupu = [(0.0, .84, 0.0), (.2, .64, -34.0), (.42, .4, 20.0), (.6, .12, -18.0), (.8, .5, -46.0), (1.0, .84, 0.0)];
+
+/// Lebah kecil, menghadap ke kanan; [t] detik untuk kepak sayap.
+void lukisLebah(Canvas c, Offset o, double t, {bool kiri = false}) {
+  c
+    ..save()
+    ..translate(o.dx, o.dy + ayun(t, 1.3, 7) - 3.5)
+    ..scale(kiri ? -.8 : .8, .8);
+  final kepak = .55 + .45 * cos(t / .13 * pi).abs(), sayap = Paint()..color = const Color(0xE6E8F5FF), tepi = Paint()
+    ..color = const Color(0xFF9CC4DC)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.2;
+  for (final (x, r) in const [(-3.0, -.35), (4.0, .4)]) {
+    c
+      ..save()
+      ..translate(x, -5)
+      ..rotate(r)
+      ..scale(1, kepak);
+    final p = Rect.fromCenter(center: const Offset(0, -7), width: 9, height: 15);
+    c
+      ..drawOval(p, sayap)
+      ..drawOval(p, tepi)
+      ..restore();
+  }
+  final badan = Path()..addOval(Rect.fromCenter(center: Offset.zero, width: 26, height: 17.2)), gelap = Paint()..color = const Color(0xFF4A3110);
+  c
+    ..drawPath(badan, Paint()..color = const Color(0xFFF6B92C))
+    ..save()
+    ..clipPath(badan)
+    ..drawRect(const Rect.fromLTWH(-6.5, -9, 4.6, 18), gelap)
+    ..drawRect(const Rect.fromLTWH(3, -9, 4.4, 18), gelap)
+    ..restore()
+    ..drawPath(Path()..addPolygon(const [Offset(-12.6, -2), Offset(-16.5, 0), Offset(-12.6, 2)], true), gelap);
+  final garis = Paint()
+    ..color = const Color(0xFF4A3110)
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = 1.7;
+  c
+    ..drawPath(
+        Path()
+          ..moveTo(12, -5)
+          ..quadraticBezierTo(13, -11, 17, -11)
+          ..moveTo(12.6, -3)
+          ..quadraticBezierTo(15.6, -7, 18.6, -6),
+        garis)
+    ..restore();
+}
+
+void _lukisKupu(Canvas c, Offset o, double t, Color w) {
+  c
+    ..save()
+    ..translate(o.dx, o.dy);
+  final kepak = .35 + .65 * cos(t / .34 * pi).abs(), sayap = Paint()..color = w;
+  for (final s in const [-1.0, 1.0]) {
+    c
+      ..save()
+      ..scale(s * kepak, 1)
+      ..drawOval(const Rect.fromLTWH(.5, -8.5, 10, 9), sayap)
+      ..drawOval(const Rect.fromLTWH(.5, -1, 7, 8), sayap)
+      ..restore();
+  }
+  c
+    ..drawLine(
+        const Offset(0, -5),
+        const Offset(0, 6),
+        Paint()
+          ..color = const Color(0xFF3A2A1C)
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.8)
+    ..restore();
+}
+
 class _LukisLangit extends CustomPainter {
-  const _LukisLangit(this.w, this.a, this.b, this.tanah);
+  _LukisLangit(this.w, this.a, this.b, this.tanah, this.t, this.tamu) : super(repaint: t);
   final WaktuLangit w;
   final Color a, b, tanah;
+  final Animation<double> t;
+  final bool tamu;
 
   @override
   void paint(Canvas c, Size z) {
-    c.drawRect(Offset.zero & z, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a, b]).createShader(Offset.zero & z));
+    final d = t.value;
+    c
+      ..clipRect(Offset.zero & z)
+      ..drawRect(Offset.zero & z, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a, b]).createShader(Offset.zero & z));
     final malam = w == WaktuLangit.malam;
     if (malam) {
-      final p = Paint()..color = const Color(0xCCFFFFFF);
+      final p = Paint();
       for (var i = 0; i < 22; i++) {
+        p.color = Colors.white.withValues(alpha: .8 - (i.isEven ? ayun(d + i * .37, 1.4, .5) : 0));
         c.drawCircle(Offset((i * 73 + 21) % z.width, (i * 41 + 13) % (z.height * .7)), i % 4 == 0 ? 1.6 : 1, p);
       }
     }
     final awan = Paint()..color = malam ? const Color(0x1FFFFFFF) : const Color(0xB3FFFFFF);
-    for (final (x, y, s) in [(z.width * .72, z.height * .3, 1.0), (z.width * .12, z.height * .62, .7)]) {
+    for (final (x, y, s) in [(z.width * .72 + ayun(d, 26, 26), z.height * .3, 1.0), (z.width * .12 + ayun(d, 34, 22), z.height * .62, .7)]) {
       c
         ..drawCircle(Offset(x, y), 13 * s, awan)
         ..drawCircle(Offset(x + 17 * s, y - 6 * s), 17 * s, awan)
@@ -261,10 +396,21 @@ class _LukisLangit extends CustomPainter {
           ..lineTo(0, h + 1)
           ..close(),
         Paint()..color = tanah);
+    if (!tamu) return;
+    // lewat di atas bukit, di bawah nama dan tombol, supaya tidak menutupi tulisan
+    final p = (d / 17) % 1;
+    final (x, y) = _diJalan(_jalanLebah, p);
+    final (x2, _) = _diJalan(_jalanLebah, (p + .01) % 1);
+    lukisLebah(c, Offset(l * x + 10, h - 40 + y * .45), d, kiri: x2 < x);
+    if (malam) return;
+    final (kx, ky) = _diJalan(_jalanKupu, (d / 21) % 1);
+    final (kx2, ky2) = _diJalan(_jalanKupu, (d / 28 + .46) % 1);
+    _lukisKupu(c, Offset(l * kx + 8, h - 30 + ky * .4), d, const Color(0xFFE5679A));
+    _lukisKupu(c, Offset(l * kx2 + 8, h * .34 + ky2 * .5), d + .1, const Color(0xFF7C6BE0));
   }
 
   @override
-  bool shouldRepaint(_LukisLangit o) => o.w != w || o.tanah != tanah;
+  bool shouldRepaint(_LukisLangit o) => o.w != w || o.tanah != tanah || o.tamu != tamu;
 }
 
 // ---------- lencana pangkat ----------

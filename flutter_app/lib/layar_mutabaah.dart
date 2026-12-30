@@ -8,6 +8,7 @@ import 'beranda.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
@@ -412,7 +413,7 @@ class _LayarMutabaahState extends State<LayarMutabaah> {
         const BarStatus(['santriEdit', 'mutabaah', 'mutLibur', 'izin', 'kalender', 'absenHalaqah']),
         Expanded(
           child: memuat
-              ? const Center(child: CircularProgressIndicator())
+              ? const KerangkaMuat()
               : ListView(controller: gulir, key: const Key('mut-daftar'), padding: EdgeInsets.fromLTRB(12, 10, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)

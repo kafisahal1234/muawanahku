@@ -30,6 +30,8 @@ import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
+import 'layar_fasal_kitab.dart';
+import 'rujukan.dart';
 
 Color _w(TemaKuis t) => Color(t.w);
 String get putaranKini => putaranKuis(Data.sekarang()).putaran;
@@ -37,13 +39,14 @@ String get putaranKini => putaranKuis(Data.sekarang()).putaran;
 /// Halaman aplikasi yang membahas satu soal.
 void bukaPelajaran(BuildContext context, (String, Map<String, Object>) b) {
   final (j, x) = b;
+  if (j == 'kitab') return bukaKitab(context, x['k'] as String, n: x['n'] as int, terbuka: [x['n'] as int], kutip: Kutipan(no: (x['no'] as num?)?.toInt()));
   buka<void>(
       context,
       switch (j) {
         'ayat' => LayarQuranAyat(s: x['s'] as int, a: x['a'] as int),
         'asma' => const LayarBacaDzikir(k: 'asmaul-husna'),
         'doa' => LayarBacaDzikir(k: 'doa', s: x['k'] as String, i: x['i'] as int),
-        'kitab' => LayarBacaKitab(k: x['k'] as String, n: x['n'] as int),
+        'fasal' => LayarFasalKitab(k: x['k'] as String, n: x['n'] as int),
         'tajwid' => LayarBabTajwid(id: x['id'] as String),
         'quran' => const LayarQuran(),
         'sholat' => const LayarSholat(),
@@ -146,6 +149,7 @@ class _LayarKuisState extends State<LayarKuis> {
           children: [
             Langit(
               waktu: w,
+              tamu: true,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 44),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -12,6 +12,7 @@ import 'layar_izin_guru.dart';
 import 'layar_nilai.dart';
 import 'layar_rekap.dart';
 import 'layar_silabus.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'silabus.dart';
 import 'lembar_absen.dart';
@@ -55,7 +56,7 @@ mixin _Muat<T extends StatefulWidget> on State<T> {
   }
 
   Widget badan(List<Widget> Function(Mapel) isi, {Key? kunci}) => m == null && galat.isEmpty
-      ? const Center(child: CircularProgressIndicator())
+      ? const KerangkaMuat()
       : ListView(key: kunci, padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
           if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat) else ...kartuTerpotong(isi(m!)),
         ]);

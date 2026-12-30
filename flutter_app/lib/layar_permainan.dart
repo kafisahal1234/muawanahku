@@ -14,6 +14,7 @@ import 'kuis.dart';
 import 'layar_baca_quran.dart';
 import 'layar_kuis.dart';
 import 'layar_sambung.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'permainan.dart';
 import 'suara_kuis.dart';
@@ -758,7 +759,7 @@ class _GeserState extends State<_Geser> {
           if (usai)
             const _KartuGeser(isi: Text('Semua kartu sudah dijawab.', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: WarnaDasar.tinta)))
           else
-            GestureDetector(
+            TanpaGeserKembali(child: GestureDetector(
               key: const Key('geser-kartu'),
               onHorizontalDragStart: (_) => setState(() => pegang = true),
               onHorizontalDragUpdate: (d) => setState(() => dx += d.delta.dx),
@@ -780,7 +781,7 @@ class _GeserState extends State<_Geser> {
                 transform: Matrix4.translationValues(x, 0, 0)..rotateZ(x / 22 * pi / 180),
                 child: _KartuGeser(cap: x, isi: _isi(s.soal[i] as SoalGeser)),
               ),
-            ),
+            )),
         ]),
       ),
       isi: [

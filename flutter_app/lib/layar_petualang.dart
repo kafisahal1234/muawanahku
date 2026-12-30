@@ -13,6 +13,7 @@ import 'kuis.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show Goyang, gayaAyatMain;
 import 'layar_tajwid_latih.dart' show LatihRekam;
+import 'kembali.dart';
 import 'material.dart';
 import 'petualang.dart';
 import 'quran.dart';
@@ -831,7 +832,7 @@ class _PilahState extends State<_Pilah> {
             ? const Icon(Icons.check_circle, size: 92, color: benarKuis)
             : Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
                 if (n < u.length - 1) Transform.translate(offset: const Offset(0, 9), child: Transform.scale(scale: .94, child: _kartu(const SizedBox.shrink(), redup: true))),
-                GestureDetector(
+                TanpaGeserKembali(child: GestureDetector(
                   key: const Key('pilah-kartu'),
                   onHorizontalDragStart: (_) => setState(() => pegang = true),
                   onHorizontalDragUpdate: (d) => setState(() => dx += d.delta.dx),
@@ -860,7 +861,7 @@ class _PilahState extends State<_Pilah> {
                           : Text(u[n].$1, key: const Key('langkah-tanya'), textDirection: ar ? TextDirection.rtl : null, textAlign: TextAlign.center, style: ar ? gayaAyatMain.copyWith(fontSize: 64, height: 1.5, color: Warna.tinta) : const TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w800))),
                     ),
                   ),
-                ),
+                )),
               ]),
       ),
       const SizedBox(height: 22),
@@ -1104,7 +1105,7 @@ class _MatahariState extends State<_Matahari> {
       ClipRRect(borderRadius: BorderRadius.circular(24), child: AspectRatio(aspectRatio: 360 / 230, child: Semantics(image: true, label: kabar, child: CustomPaint(painter: _LangitMatahari(p))))),
       const SizedBox(height: 8),
       Text(kabar, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.35, fontWeight: FontWeight.w600)),
-      Slider(key: const Key('matahari'), min: 0, max: 1000, value: p, onChanged: (v) => setState(() => p = v), label: kabar, activeColor: kuningTua),
+      TanpaGeserKembali(child: Slider(key: const Key('matahari'), min: 0, max: 1000, value: p, onChanged: (v) => setState(() => p = v), label: kabar, activeColor: kuningTua)),
       if (jalan) TombolKuis('Ini waktu ${_tanyaWaktu[n]}', key: const Key('matahari-jawab'), ketuk: _jawab),
       if (ket case (final ok, final t)) _akibat(t, ok: ok),
     ]);

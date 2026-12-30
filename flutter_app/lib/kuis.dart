@@ -539,7 +539,7 @@ const soalSelevel = 6;
 SoalKuis _dariBank(Map q, String kunci, Acak r) {
   OpsiKuis pil(String t) => t.startsWith('#') ? OpsiKuis(t: _besar(t.substring(1)), rupa: Rupa(gb: t.substring(1))) : OpsiKuis(t: t);
   final id = '${q['id']}', kf = q['kf'] as List?, k = '${q['k']}', t = '${q['t']}', j = '${q['j'] ?? ''}', s = '${q['s'] ?? ''}', gb = q['gb'] == null ? null : Rupa(gb: '${q['gb']}');
-  final buka = id == 'umum' ? null : kf != null ? ('kitab', <String, Object>{'k': '${kf[0]}', 'n': (kf[1] as num).toInt()}) : ('fiqih', <String, Object>{'id': id});
+  final buka = id == 'umum' ? null : kf != null ? (kf[0] == 'safinah' ? 'fasal' : 'kitab', <String, Object>{'k': '${kf[0]}', 'n': (kf[1] as num).toInt()}) : ('fiqih', <String, Object>{'id': id});
   if (k == 'p') {
     final o = [for (final x in q['o'] as List) '$x'];
     final (:opsi, :benar) = susunOpsi(r, o.first, o.sublist(1));

@@ -6,6 +6,9 @@ import 'package:path_parsing/path_parsing.dart';
 import 'data_web.dart';
 import 'tema.dart';
 
+/// Nama gambar garis yang dipakai sebuah ikon, untuk diuji.
+String? namaIkonGaris(IconData i) => _padanan[i];
+
 /// Ikon Material -> ikon garis web (src/ui.js). Yang tidak ada di sini tetap memakai ikon Material.
 final _padanan = <IconData, String>{
   Icons.chevron_right: 'right', Icons.chevron_right_rounded: 'right', Icons.chevron_left: 'left', Icons.chevron_left_rounded: 'left',
@@ -28,7 +31,7 @@ final _padanan = <IconData, String>{
   Icons.bar_chart: 'chart', Icons.bar_chart_rounded: 'chart', Icons.insert_chart_outlined: 'chart', Icons.visibility_outlined: 'eye', Icons.visibility_off_outlined: 'eyeoff',
   Icons.info_outline: 'info', Icons.calendar_today_outlined: 'calendar', Icons.calendar_month_outlined: 'calendar', Icons.event_outlined: 'calendar', Icons.event_available_outlined: 'calendar',
   Icons.repeat: 'repeat', Icons.logout: 'logout', Icons.layers_outlined: 'layers', Icons.auto_awesome_outlined: 'sparkle', Icons.auto_awesome: 'sparkle',
-  Icons.warning_amber_outlined: 'alert', Icons.warning_amber_rounded: 'alert', Icons.share_outlined: 'external', Icons.ios_share: 'external', Icons.settings_outlined: 'settings',
+  Icons.warning_amber_outlined: 'alert', Icons.warning_amber_rounded: 'alert', Icons.share_outlined: 'share', Icons.ios_share: 'share', Icons.settings_outlined: 'settings',
   Icons.notifications_none: 'bell', Icons.mic_none: 'mic', Icons.mic_none_rounded: 'mic', Icons.mic: 'mic', Icons.work_outline: 'briefcase', Icons.trending_up: 'trend',
   Icons.public: 'globe', Icons.language: 'globe', Icons.grid_view: 'grid', Icons.grid_view_outlined: 'grid', Icons.fingerprint: 'sidik', Icons.copy_outlined: 'copy', Icons.copy: 'copy',
   Icons.tune: 'sliders', Icons.upload_outlined: 'upload', Icons.print_outlined: 'printer', Icons.mail_outline: 'mail', Icons.location_on_outlined: 'pin',

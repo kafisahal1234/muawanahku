@@ -109,7 +109,7 @@ void main() {
       ..physicalSize = const Size(411.4 * 2.625, 900 * 2.625) // lebar HP yang bukan bilangan bulat
       ..devicePixelRatio = 2.625;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(theme: temaAplikasi(false), home: Scaffold(body: ListView(children: [KartuHariIni(buka: (_) {}), const SizedBox(height: 900)]))));
+    await t.pumpWidget(MaterialApp(theme: temaAplikasi(false), home: Scaffold(body: ListView(children: [KartuHariIni(), const SizedBox(height: 900)]))));
     for (var i = 0; i < 10; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
       await t.pump(const Duration(milliseconds: 100));

@@ -8,6 +8,7 @@ import 'layar_ceklis.dart';
 import 'layar_mutabaah.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'mutabaah.dart';
 import 'waktu.dart';
@@ -85,7 +86,7 @@ class _LayarAsramaState extends State<LayarAsrama> {
         Kepala(judul: 'Asrama Saya', bantuan: 'asramaSaya', sub: x == null ? null : 'Asrama ${x.nama} · Pondok ${x.pondok ?? '-'} · ${x.santri.length} santri'),
         Expanded(
           child: memuat
-              ? const Center(child: CircularProgressIndicator())
+              ? const KerangkaMuat()
               : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)

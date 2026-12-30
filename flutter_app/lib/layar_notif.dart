@@ -7,12 +7,16 @@ import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
-import 'laporan.dart' show daftarTerbit;
 import 'layar_info.dart';
 import 'layar_izin_guru.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
-import 'layar_absen.dart' show LayarTahfidz;
+import 'layar_absen.dart' show LayarAbsen;
+import 'layar_kabar.dart' show LayarKabarSatu;
+import 'layar_mapel.dart' show LayarAbsenKelas, LayarJurnal;
+import 'layar_setoran.dart' show DaftarSetor;
+import 'layar_sholat.dart' show LayarSholat;
+import 'layar_story.dart' show LayarStory;
 import 'layar_bap.dart' show LayarBap;
 import 'layar_kinerja.dart';
 import 'layar_kurikulum.dart' show LayarRekapIzinGuru;
@@ -22,7 +26,7 @@ import 'layar_profil.dart' show LayarProfilSantri, LayarProfilStaf;
 import 'layar_santri.dart' show LayarSantri;
 import 'layar_saran.dart';
 import 'layar_situs.dart' show LayarLaporanKonten, LayarPantauanAplikasi;
-import 'layar_wali.dart' show LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
+import 'layar_wali.dart' show LayarAnanda, LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
 import 'material.dart';
 import 'pendaftaran.dart';
 import 'push.dart';
@@ -256,7 +260,8 @@ class _NotifHp extends StatelessWidget {
 Widget? layarNotif(Dok x) {
   final p = Data.aktif!, k = '${x['k'] ?? ''}'.split(':'), jenis = k.first, id = k.length > 1 ? k[1] : '';
   if (p.wali) {
-    if (const {'izb', 'izk', 'izs', 'iz', 'bapw'}.contains(jenis)) return const LayarIzinWali();
+    if (id.isNotEmpty && const {'izb', 'izk', 'izs', 'iz'}.contains(jenis)) return LayarIzinSantri(id: id);
+    if (id.isNotEmpty && jenis == 'bapw') return LayarBap(id: id);
     if (jenis == 'setor' || jenis == 'simak') return const LayarHafalanAnanda();
   } else {
     if (jenis == 'ml' && L.santri(id) != null) return LayarProfilSantri(id: id);
@@ -272,8 +277,18 @@ Widget? layarNotif(Dok x) {
   }
   if (b is! Map) return jenis == 'rh' && !p.wali ? const LayarLaporan() : null;
   final s = '${b['s']}', q = (b['p'] as Map?) ?? const {}, hq = L.halaqahDari(p.id) != null;
+  // sama untuk semua akun: langsung ke postingan atau story yang dikabarkan
+  switch (s) {
+    case 'kabar' when ada(q['id']):
+      return LayarKabarSatu(id: '${q['id']}');
+    case 'story' when ada(q['oleh']):
+      return LayarStory(oleh: '${q['oleh']}');
+    case 'sholat':
+      return const LayarSholat();
+  }
   if (p.wali) {
     return switch (s) {
+      'tab' => switch (q['tab']) { 'hafalan' => const LayarHafalanAnanda(), 'ananda' => const LayarAnanda(), _ => null },
       'kalender' => const LayarKalender(),
       'pengumuman' => const LayarPengumuman(),
       'waliIzin' => const LayarIzinWali(),
@@ -286,7 +301,13 @@ Widget? layarNotif(Dok x) {
   return switch (s) {
     'kalender' => const LayarKalender(),
     'pengumuman' => const LayarPengumuman(),
-    'absenHalaqah' || 'setorList' || 'ziyadah' || 'murojaah' => hq ? LayarTahfidz(idGuru: p.id, namaGuru: p.nama) : null,
+    'absenHalaqah' => hq || ada(q['ganti']) ? LayarAbsen(idGuru: p.id, namaGuru: p.nama, halaqah: ada(q['ganti']) ? '${q['ganti']}' : null, sesiAwal: ada(q['sesi']) ? '${q['sesi']}' : null) : null,
+    'setorList' || 'ziyadah' || 'murojaah' => hq ? DaftarSetor(jenis: s == 'murojaah' || q['jenis'] == 'murojaah' ? 'murojaah' : 'ziyadah', idGuru: p.id, namaGuru: p.nama) : null,
+    'absenKelas' || 'jurnalKelas' when ada(q['jid']) && ada(q['kelas']) && ada(q['mapel']) => () {
+        // hari notifikasinya dikirim, bukan hari ini: jurnal yang dibuka besoknya tetap untuk pertemuan itu
+        final tgl = k.length > 2 && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(k[2]) ? k[2] : L.today(), mapel = '${q['mapel']}', jid = '${q['jid']}', kelas = '${q['kelas']}';
+        return s == 'jurnalKelas' ? LayarJurnal(mapel: mapel, jid: jid, kelas: kelas, tanggal: tgl) : LayarAbsenKelas(mapel: mapel, jid: jid, kelas: kelas, tanggal: tgl);
+      }(),
     'mutabaah' => const LayarMutabaah(),
     'izinAjuan' => const LayarPengajuanIzin(),
     'izinView' => LayarIzinSantri(id: '${q['id']}'),
@@ -296,7 +317,7 @@ Widget? layarNotif(Dok x) {
     'rekapIzinGuru' => const LayarRekapIzinGuru(),
     'izinGuru' => const LayarIzinGuru(),
     'kinerja' => const LayarKinerja(),
-    'laporanBaca' => switch (daftarTerbit().where((l) => l.id == q['id']).firstOrNull) { final l? => LayarBacaLaporan(lap: l), _ => const LayarLaporan() },
+    'laporanBaca' => LayarSatuLaporan(id: '${q['id']}'),
     'laporan' => const LayarLaporan(),
     'saranWali' => const LayarSaranPimpinan(),
     'laporanIsi' => const LayarLaporanKonten(),

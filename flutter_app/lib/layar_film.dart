@@ -18,6 +18,7 @@ import 'layar_video.dart';
 import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
+import 'rujukan.dart';
 
 
 /// Rak film di ruang Film dan cerita. Naskah dan lukisannya diunduh saat rak ini pertama dibuka.
@@ -180,7 +181,7 @@ class _PutarState extends State<_Putar> {
     if (b[1] == 'quranAyat') {
       buka<void>(context, LayarQuranAyat(s: (p['s'] as num).toInt(), a: (p['a'] as num).toInt()));
     } else {
-      buka<void>(context, LayarBacaKitab(k: '${p['k']}', n: (p['n'] as num).toInt()));
+      bukaKitab(context, '${p['k']}', n: (p['n'] as num).toInt(), terbuka: [(p['n'] as num).toInt()], kutip: Kutipan(no: ((p['pas'] as Map?)?['no'] as num?)?.toInt()));
     }
   }
 

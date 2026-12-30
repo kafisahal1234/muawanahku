@@ -9,6 +9,7 @@ import 'bagian_kuis.dart';
 import 'berkas.dart' show GagalMuat;
 import 'data.dart';
 import 'gaya.dart' show atasKepala;
+import 'kebun.dart' show JamLangit, ayun;
 import 'kuis.dart';
 import 'layar_baca_quran.dart';
 import 'layar_kuis.dart' show MuatKuis;
@@ -522,7 +523,7 @@ class _MainState extends State<_Main> {
       lagu: 'main',
       child: Scaffold(
         body: Stack(children: [
-          Positioned.fill(child: CustomPaint(painter: _Langit(m))),
+          Positioned.fill(child: JamLangit(lukis: (t) => _Langit(m, t))),
           Column(children: [
             SizedBox(height: atasKepala(context, 8) + 56, child: KepalaKuis(judul: '${namaSurah(s)}${l.length > 1 ? ', bagian ${i + 1}' : ''}', warna: tepi)),
             Padding(
@@ -679,8 +680,9 @@ String _arab(int n) => '$n'.split('').map((c) => String.fromCharCode(0x0660 + in
 
 /// Pemandangan di belakang permainan: siang (bayangan), malam (hafalan), senja (isi yang hilang).
 class _Langit extends CustomPainter {
-  const _Langit(this.m);
+  _Langit(this.m, this.t) : super(repaint: t);
   final int m;
+  final Animation<double> t;
 
   @override
   void paint(Canvas c, Size z) {
@@ -692,12 +694,12 @@ class _Langit extends CustomPainter {
       c.drawCircle(const Offset(318, 134), 25, Paint()..color = const Color(0xFFFFF3C4));
       c.drawCircle(const Offset(308, 127), 23, Paint()..color = const Color(0xFF233A78));
       for (final (i, (x, y)) in const [(40, 142), (88, 188), (150, 138), (205, 178), (250, 146), (350, 198), (22, 218), (124, 236), (286, 232)].indexed) {
-        c.drawCircle(Offset(x.toDouble(), y.toDouble()), i % 3 == 0 ? 2.9 : 1.9, Paint()..color = const Color(0xFFFFF7D6));
+        c.drawCircle(Offset(x.toDouble(), y.toDouble()), i % 3 == 0 ? 2.9 : 1.9, Paint()..color = const Color(0xFFFFF7D6).withValues(alpha: 1 - ayun(t.value + i * .6, 1.4, .6)));
       }
     } else {
       c.drawCircle(m == 2 ? const Offset(306, 178) : const Offset(326, 140), m == 2 ? 38 : 27, Paint()..color = m == 2 ? const Color(0xFFFFE08A) : const Color(0xFFFFD84D));
-      for (final (x, y, k) in const [(54.0, 156.0, 1.0), (214.0, 138.0, .8), (150.0, 212.0, .7)]) {
-        final w = Paint()..color = Colors.white.withValues(alpha: m == 2 ? .55 : .92);
+      for (final (x0, y, k) in const [(54.0, 156.0, 1.0), (214.0, 138.0, .8), (150.0, 212.0, .7)]) {
+        final x = x0 + ayun(t.value + x0 / 20, 13, 24 * k), w = Paint()..color = Colors.white.withValues(alpha: m == 2 ? .55 : .92);
         for (final (dx, dy, r) in const [(-28.0, 0.0, 13.0), (-6.0, -8.0, 18.0), (18.0, -1.0, 14.0)]) {
           c.drawCircle(Offset(x + dx * k, y + dy * k), r * k, w);
         }

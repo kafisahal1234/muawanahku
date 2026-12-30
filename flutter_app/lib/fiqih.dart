@@ -30,8 +30,8 @@ class SoalFiqih {
   late final teksCari = lipatEjaan('$tanya $sub $ringkas');
 }
 
-typedef RujukKitab = ({String judul, String bagian, String k, int n});
-List<RujukKitab> _ruj(Object? l) => [for (final x in l as List? ?? const []) (judul: _t((x as Map)['sb']), bagian: _t(x['jd']), k: _t(x['k']), n: (x['n'] as num).toInt())];
+typedef RujukKitab = ({String judul, String bagian, String k, int n, String tepat});
+List<RujukKitab> _ruj(Object? l) => [for (final x in l as List? ?? const []) (judul: _t((x as Map)['sb']), bagian: _t(x['jd']), k: _t(x['k']), n: (x['n'] as num).toInt(), tepat: _t(x['p']))];
 
 class TopikFiqih {
   TopikFiqih(Map m)

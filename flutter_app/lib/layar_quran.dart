@@ -11,6 +11,7 @@ import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid_panduan.dart';
 import 'kembali.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'gaya.dart' show atasKepala;
 import 'ikon.dart' show LukisGaris;
@@ -245,7 +246,7 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                           child: galat.isNotEmpty
                               ? Center(child: Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat))
                               : !siap
-                                  ? const MemuatIsi()
+                                  ? KerangkaMuat(gelap: gelap)
                                   : widget.isi(context, w),
                         ),
                       ]),
@@ -739,7 +740,7 @@ class GeserUkuran extends StatelessWidget {
         Text(judul, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         Row(children: [
           IconButton(tooltip: 'Perkecil', onPressed: nilai <= dari ? null : () => ubah((nilai - langkah).clamp(dari, sampai)), icon: const Icon(Icons.remove)),
-          Expanded(child: Slider(value: nilai.clamp(dari, sampai), min: dari, max: sampai, divisions: ((sampai - dari) / langkah).round(), onChanged: ubah)),
+          Expanded(child: TanpaGeserKembali(child: Slider(value: nilai.clamp(dari, sampai), min: dari, max: sampai, divisions: ((sampai - dari) / langkah).round(), onChanged: ubah))),
           IconButton(tooltip: 'Perbesar', onPressed: nilai >= sampai ? null : () => ubah((nilai + langkah).clamp(dari, sampai)), icon: const Icon(Icons.add)),
         ]),
         Text(contoh, textAlign: TextAlign.center, textDirection: arab ? TextDirection.rtl : TextDirection.ltr, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: arab ? 'LPMQ' : null, fontSize: nilai, height: arab ? 1.8 : 1.5)),

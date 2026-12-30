@@ -7,7 +7,7 @@ import 'alat_layar.dart';
 import 'bagian_kuis.dart';
 import 'data.dart';
 import 'kuis.dart';
-import 'layar_baca_kitab.dart';
+import 'layar_fasal_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show Goyang, bukaPermainan, gayaAyatMain;
 import 'layar_petualang.dart' show Pemandu, pengingatSingkat;
@@ -145,7 +145,7 @@ class _ModulState extends State<_Modul> {
         if (dapat > 0) Padding(padding: const EdgeInsets.only(top: 14), child: kabarNaik('Tahap ini selesai: ', '+$dapat poin')),
         if (m.catatan.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(m.catatan, style: const TextStyle(fontSize: 14.5, height: 1.5))),
         Padding(padding: const EdgeInsets.only(top: 14), child: Text('Sumber: Safinatun Najah, fasal ${m.fasal}. $pengingatSingkat', style: const TextStyle(fontSize: 13, height: 1.5, color: Warna.redup))),
-        TextButton(onPressed: () => buka<void>(context, LayarBacaKitab(k: 'safinah', n: m.fasal)), style: TextButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: const Text('Baca fasalnya di kitab')),
+        TextButton(onPressed: () => buka<void>(context, LayarFasalKitab(k: 'safinah', n: m.fasal)), style: TextButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: const Text('Baca fasalnya di kitab')),
       ],
     );
   }

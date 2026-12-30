@@ -15,23 +15,27 @@ import 'layar_quran.dart';
 import 'layar_tafsir.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'maktabah.dart';
+import 'kembali.dart';
 import 'material.dart';
 import 'quran.dart' show WarnaQuran, angkaArab;
+import 'rujukan.dart';
 import 'teks_kitab.dart';
 
 const labelTerjemahAI = 'Terjemahan disusun dengan bantuan AI, bisa keliru. Rujuk teks Arabnya dan tanyakan gurumu.';
 
 /// Membuka kitab [k] di halaman bernomor [n]; tanpa [n] melanjutkan bacaan terakhir atau mulai dari sampul.
-void bukaKitab(BuildContext context, String k, {int? n, List<int> terbuka = const [], int? blok}) {
+/// [kutip] = bagian yang dirujuk: halamannya digulir ke kata itu dan diberi stabilo sementara, seperti di web.
+void bukaKitab(BuildContext context, String k, {int? n, List<int> terbuka = const [], int? blok, Kutipan kutip = const Kutipan()}) {
   final akhir = AturKitab.riwayat.where((x) => x.k == k).firstOrNull;
-  buka(context, LayarBacaKitab(k: k, n: n ?? akhir?.n, terbuka: terbuka, blok: blok));
+  buka(context, LayarBacaKitab(k: k, n: n ?? akhir?.n, terbuka: terbuka, blok: blok, kutip: kutip));
 }
 
 class LayarBacaKitab extends StatefulWidget {
-  const LayarBacaKitab({super.key, required this.k, this.n, this.terbuka = const [], this.blok, this.dariSampul = false});
+  const LayarBacaKitab({super.key, required this.k, this.n, this.terbuka = const [], this.blok, this.kutip = const Kutipan(), this.dariSampul = false});
   final String k;
   final int? n, blok;
   final List<int> terbuka;
+  final Kutipan kutip;
   final bool dariSampul;
   @override
   State<LayarBacaKitab> createState() => _LayarBacaKitabState();
@@ -40,8 +44,8 @@ class LayarBacaKitab extends StatefulWidget {
 class _LayarBacaKitabState extends State<LayarBacaKitab> {
   /// [hal] halaman yang tampil (mengikuti cetakan bila ada), [asli] satuan fasal atau babnya.
   List<HalamanKitab> hal = const [], asli = const [];
-  int? _rujuk;
-  int _halRujuk = 0;
+  ({int i, List<Tanda> l})? _rujuk;
+  final _kunciRujuk = GlobalKey();
   final _lompat = PengaturLompat();
   final _terbuka = <int, bool>{}, _hrk = <int, bool>{};
   final _urung = <(int, int?, Object?)>[];
@@ -83,8 +87,13 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
     if (!siapAwal) {
       siapAwal = true;
       final t = Maktabah.letak(hal, asli, widget.n, widget.blok);
-      kini = _halRujuk = widget.n == null ? 0 : t.i;
-      _rujuk = t.blok;
+      kini = widget.n == null ? 0 : t.i;
+      if (widget.n != null && (widget.blok != null || !widget.kutip.kosong)) _rujuk = cariRujukan(hal, t.i, t.blok, widget.kutip);
+      if (_rujuk case final r?) {
+        kini = r.i;
+        _terbuka[r.i] = true;
+        _keRujukan(0);
+      }
       for (final (j, h) in hal.indexed) {
         if (widget.terbuka.contains(h.n) || h.di.any((u) => widget.terbuka.contains(u.n))) _terbuka[j] = true;
       }
@@ -93,6 +102,17 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
     }
     unawaited(Coretan.buka(widget.k));
   }
+
+  /// Gulir ke kata yang diberi stabilo; halamannya sendiri sudah tampil lebih dulu.
+  void _keRujukan(int coba) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final c = _kunciRujuk.currentContext;
+        if (c == null) {
+          if (coba < 30) _keRujukan(coba + 1);
+          return;
+        }
+        Scrollable.ensureVisible(c, alignment: .22);
+      });
 
   void _ke(int i) {
     _lompat.ke(i);
@@ -335,7 +355,9 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
 
   Widget _blok(BlokKitab b, int i, int j, WarnaQuran w, bool tr, bool hk, double uk, bool coret) {
     final k = widget.k, st = AturKitab.stabilo(k, i, j), ukuran = 22.0 * uk;
+    final ruj = _rujuk != null && _rujuk!.i == i ? _rujuk!.l.where((x) => x.j == j).firstOrNull : null, awalRuj = ruj != null && identical(ruj, _rujuk!.l.first);
     Widget teks(PotongArab p, {TextAlign rata = TextAlign.justify, double? besar}) => TeksKitab(
+          key: awalRuj && ruj.a >= p.mulai && ruj.a < p.mulai + p.kata.length ? _kunciRujuk : null,
           isi: p,
           w: w,
           ukuran: besar ?? ukuran,
@@ -343,7 +365,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
           tebal: b.matan,
           stabilo: st,
           rata: rata,
-          rujuk: _rujuk == j && i == _halRujuk ? (0, 1 << 20) : null,
+          rujuk: ruj == null ? null : (ruj.a, ruj.b),
           warnaGeser: _wS,
           geser: coret && mode == 'pakai'
               ? (a, z) {
@@ -359,9 +381,21 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
                 }
               : null,
         );
-    Widget latin(String t, {String nomor = ''}) => Padding(
+    /// Terjemah; bagian yang dirujuk ikut ditandai.
+    TextSpan arti(String t, int mulai, int n) {
+      final x = ruj == null ? null : tandaTerjemah(t, widget.kutip, ruj, mulai, n);
+      if (x == null) return TextSpan(text: t);
+      final k = kataArab(t);
+      return TextSpan(children: [
+        if (x.$1 > 0) TextSpan(text: '${k.take(x.$1).join(' ')} '),
+        TextSpan(text: k.sublist(x.$1, x.$2 + 1).join(' '), style: const TextStyle(backgroundColor: Color(0xFFFFE27A), color: Color(0xFF111111))),
+        if (x.$2 + 1 < k.length) TextSpan(text: ' ${k.skip(x.$2 + 1).join(' ')}'),
+      ]);
+    }
+
+    Widget latin(String t, {String nomor = '', int mulai = 0, int n = 1}) => Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 10),
-          child: Text.rich(TextSpan(children: [if (nomor.isNotEmpty) TextSpan(text: '$nomor. ', style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: t)]), style: TextStyle(fontSize: (15 * uk).clamp(13, 24), height: 1.6, color: w.tinta)),
+          child: Text.rich(TextSpan(children: [if (nomor.isNotEmpty) TextSpan(text: '$nomor. ', style: const TextStyle(fontWeight: FontWeight.w700)), arti(t, mulai, n)]), style: TextStyle(fontSize: (15 * uk).clamp(13, 24), height: 1.6, color: w.tinta)),
         );
     final anak = <Widget>[if (b.tutup) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(children: [Expanded(child: Divider(color: w.garis)), const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('Penutup kitab', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: WarnaQuran.emas))), Expanded(child: Divider(color: w.garis))]))];
     if (b.bait case final s?) {
@@ -381,16 +415,17 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
           );
         },
       ));
-      if (tr && b.terjemah.isNotEmpty) anak.add(latin(b.terjemah, nomor: b.nomor > 0 ? '${b.nomor}' : ''));
+      if (tr && b.terjemah.isNotEmpty) anak.add(latin(b.terjemah, nomor: b.nomor > 0 ? '${b.nomor}' : '', n: kataArab(b.arab).length));
     } else if (tr && b.terjemah.isNotEmpty) {
       var mulai = 0, dalam = 0;
       for (final (x, (a, t)) in b.pasang.indexed) {
         for (final p in PotongArab.dari(a, mulai: mulai, dalam: dalam, judul: x == 0 ? b.kataJudul : null)) {
           anak.add(teks(p));
         }
-        mulai += kataArab(a).length;
+        final n = kataArab(a).length;
+        if (t.isNotEmpty) anak.add(latin(t, mulai: mulai, n: n));
+        mulai += n;
         dalam = sisaKurung(a, dalam);
-        if (t.isNotEmpty) anak.add(latin(t));
       }
     } else {
       for (final p in PotongArab.dari(b.arab, judul: b.kataJudul)) {
@@ -758,7 +793,7 @@ Future<void> aturBaca(BuildContext context) => lembar<void>(context, 'Pengaturan
         ),
         label('Ukuran huruf'),
         Row(children: [
-          Expanded(child: Slider(value: uk.toDouble(), min: 70, max: 240, divisions: 17, onChanged: (v) => ubah({'uk': v.round()}))),
+          Expanded(child: TanpaGeserKembali(child: Slider(value: uk.toDouble(), min: 70, max: 240, divisions: 17, onChanged: (v) => ubah({'uk': v.round()})))),
           SizedBox(width: 52, child: Text('$uk%', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
         label('Harakat'),

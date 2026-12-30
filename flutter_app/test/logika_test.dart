@@ -38,7 +38,8 @@ void main() {
     final guru = menuStaf(['guru_mapel'], true).map((m) => m.label);
     expect(guru, contains('Rapor'));
     expect(guru, isNot(contains('Data Master')));
-    expect(guru, isNot(contains('Infaq')));
+    expect(guru, contains('Infaq')); // sama dengan web (permintaan Kafi 30 Des 2026)
+    expect(menuWali().map((m) => m.label), contains('Infaq'));
     expect(tabStaf(['wadir_kesantrian', 'guru_tahfidz'], true), ['Beranda', 'Cari', 'Kabar', 'Riwayat', 'Akun']);
   });
 

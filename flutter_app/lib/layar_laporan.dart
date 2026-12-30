@@ -6,11 +6,12 @@ import 'ai.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
+import 'gerak_tampil.dart' show KerangkaMuat;
+import 'layar_profil.dart' show LayarProfilSantri, LayarProfilStaf;
 import 'evaluasi.dart';
 import 'gaya.dart';
 import 'kesantrian.dart' show aksesBap;
 import 'laporan.dart';
-import 'layar_kesantrian.dart' show LayarHistoriSantri;
 import 'layar_asisten.dart';
 import 'layar_rapat.dart';
 import 'material.dart';
@@ -486,7 +487,7 @@ Future<void> lembarTindak(BuildContext context, String periode, String bidang, B
               const Text('Riwayat', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
               for (final r in (d!['riwayat'] as List).reversed.take(5)) Text('${L.fmtDT((r as Map)['ts'])} · ${statusTindak[r['status']]?.$1 ?? 'Belum'} · ${L.pendek(r['oleh'])}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
             ],
-            if (b.jenis == 'santri' && b.id != null) Padding(padding: const EdgeInsets.only(top: 10), child: TextButton.icon(onPressed: () => buka<void>(c, LayarHistoriSantri(sid: b.id!)), icon: const Icon(Icons.person_outline), label: const Text('Buka catatan santri'))),
+            if (b.id != null && (b.jenis == 'santri' || b.jenis == 'guru')) Padding(padding: const EdgeInsets.only(top: 10), child: TextButton.icon(key: const Key('butir-profil'), onPressed: () => buka<void>(c, b.jenis == 'santri' ? LayarProfilSantri(id: b.id!) : LayarProfilStaf(id: b.id!)), icon: const Icon(Icons.person_outline), label: Text(b.jenis == 'santri' ? 'Buka profil santri' : 'Buka profil ustadz'))),
           ]);
 }
 
@@ -734,6 +735,30 @@ class _BarisLaporan extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dari Beranda dan notifikasi: langsung ke isi satu laporan, bukan ke daftarnya. Kalender dimuat dulu karena
+/// laporan yang terbit dihitung darinya; kalau laporannya tidak ada, daftarnya yang dibuka.
+class LayarSatuLaporan extends StatefulWidget {
+  const LayarSatuLaporan({super.key, this.id = '', this.jenis = '', this.label = ''});
+  final String id, jenis, label;
+
+  @override
+  State<LayarSatuLaporan> createState() => _LayarSatuLaporanState();
+}
+
+class _LayarSatuLaporanState extends State<LayarSatuLaporan> {
+  late final _siap = Toko.i.siapkan(const ['kalender']).catchError((Object e) => debugPrint('laporan: $e'));
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<void>(
+        future: _siap,
+        builder: (context, s) {
+          if (s.connectionState != ConnectionState.done) return Scaffold(body: const KerangkaMuat());
+          final x = daftarTerbit().where((l) => widget.id.isNotEmpty ? l.id == widget.id : l.jenis == widget.jenis && l.label == widget.label).firstOrNull;
+          return x == null ? const LayarLaporan() : LayarBacaLaporan(lap: x);
+        },
+      );
 }
 
 // ---------------- baca satu laporan ----------------

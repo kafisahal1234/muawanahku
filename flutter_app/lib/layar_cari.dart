@@ -27,6 +27,7 @@ import 'layar_info.dart';
 import 'layar_izin_guru.dart' show LayarIzinGuru;
 import 'layar_kalender.dart' show LayarKalender;
 import 'layar_kesantrian.dart';
+import 'layar_kabar.dart' show LayarKabarSatu;
 import 'layar_kitab.dart' show LayarInfoKitab;
 import 'layar_kuis.dart';
 import 'layar_kurikulum.dart' show LayarRanking, LayarRekapNilai;
@@ -212,7 +213,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
   bool judulDok(Dok d) => punyaKata('${d['judul']} ${d['kategori']}', kata);
   add('info', 'Kabar & info', [
     for (final d in dok) if (judulDok(d)) HasilCari('${d['judul']}', 'Info Pondok, ${d['kategori']}', ke(() => LayarBacaDokumen(id: '${d['id']}')), ikon: Icons.description_outlined),
-    for (final x in L.all('pengumuman')) if (x['hapus'] != true && punyaKata('${x['judul']} ${x['isi'] ?? ''}', kata)) HasilCari('${x['judul']}', 'Pengumuman, ${L.fmtShort(L.tglWib(x['ts']))}', ke(() => const LayarPengumuman()), ikon: Icons.campaign_outlined),
+    for (final x in L.all('pengumuman')) if (x['hapus'] != true && punyaKata('${x['judul']} ${x['isi'] ?? ''}', kata)) HasilCari('${x['judul']}', 'Pengumuman, ${L.fmtShort(L.tglWib(x['ts']))}', ke(() => LayarKabarSatu(id: 'peng-${x['id']}')), ikon: Icons.campaign_outlined),
     for (final d in [for (final d in dok) if (!judulDok(d) && punyaKata(d['isi'], kata)) d].take(8)) HasilCari('${d['judul']}', 'Disebut di Info Pondok', ke(() => LayarBacaDokumen(id: '${d['id']}')), ikon: Icons.description_outlined),
   ]);
   final ej = ejaanSurah(q), ejs = ejaanSurah(q.replaceFirst(RegExp(r'^\s*(surah|surat|qs)\b\.?', caseSensitive: false), ''));

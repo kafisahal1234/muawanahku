@@ -148,9 +148,7 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
           const SizedBox(height: 8),
           const Text('Nilai ujian per surah dan juz', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final (k, v) in nt) Pil('${k.startsWith('j') ? 'Juz ${k.substring(1)}' : namaSurah[(int.tryParse(k.split(':').last) ?? 1) - 1]} · ${L.predikat(v).h}', nada: L.predikat(v).nada),
-          ]),
+          KisiNilai([for (final (k, v) in nt) (kunci: k, nilai: v)]),
         ],
       ]),
       Kartu(judul: 'B. Mata pelajaran', anak: [
@@ -221,5 +219,64 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
       ),
       const Catatan('PDF untuk dicetak langsung. Word bisa diedit sebelum dicetak. Rapor tidak tampil di akun wali santri.'),
     ];
+  }
+}
+
+/// Nilai ujian per juz dan surah dalam kolom yang lurus: nama di kiri, nilai di kanan. Juz berurutan dulu, lalu surah menurut mushaf.
+/// Lebar semua kotak sama; kolomnya 3 di HP, 4 sampai 5 di tablet, dan 2 bila huruf HP diperbesar.
+class KisiNilai extends StatelessWidget {
+  const KisiNilai(this.isi, {super.key});
+  final List<({String kunci, num nilai})> isi;
+
+  static bool _juz(String k) => k.startsWith('j');
+  static int _no(String k) => int.tryParse(_juz(k) ? k.substring(1) : k.split(':').last) ?? 0;
+  static String nama(String k) => _juz(k) ? 'Juz ${_no(k)}' : namaSurah[(_no(k) - 1).clamp(0, 113)];
+
+  @override
+  Widget build(BuildContext context) {
+    final urut = [...isi]..sort((a, b) => _no(a.kunci).compareTo(_no(b.kunci)));
+    final bagian = [for (final j in const [true, false]) [for (final x in urut) if (_juz(x.kunci) == j) x]].where((l) => l.isNotEmpty).toList();
+    const gaya = TextStyle(fontSize: 12.5, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w600);
+    final skala = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(builder: (context, k) {
+      final dasar = DefaultTextStyle.of(context).style.merge(gaya);
+      double lebar(String t) => (TextPainter(text: TextSpan(text: t, style: dasar), textDirection: TextDirection.ltr, textScaler: skala)..layout()).width;
+      const sela = 6.0, tepi = 9.0;
+      final perlu = [for (final x in urut) lebar(nama(x.kunci))].fold(0.0, (a, b) => a > b ? a : b) + lebar('D') + 5 + tepi * 2 + 3;
+      double kotak(int n) => (k.maxWidth - sela * (n - 1)) / n;
+      // huruf seragam di semua kotak; paling kecil 86 persen, kurang dari itu kolomnya dikurangi
+      var n = k.maxWidth >= 640 ? 5 : k.maxWidth >= 460 ? 4 : 3;
+      while (n > 1 && kotak(n) < perlu * .86) {
+        n--;
+      }
+      final kecil = (kotak(n) / perlu).clamp(.8, 1.0), g = gaya.copyWith(fontSize: 12.5 * kecil);
+      Widget satu(({String kunci, num nilai}) x) {
+        final p = L.predikat(x.nilai);
+        final (alas, warna, garis) = warnaNada(p.nada);
+        return Expanded(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 34),
+            padding: EdgeInsets.symmetric(horizontal: tepi * kecil, vertical: 5),
+            decoration: BoxDecoration(color: alas, borderRadius: BorderRadius.circular(10), border: Border.all(color: garis)),
+            child: Row(children: [
+              Expanded(child: Text(nama(x.kunci), maxLines: 1, softWrap: false, overflow: TextOverflow.visible, style: g.copyWith(color: warna))),
+              const SizedBox(width: 4),
+              Text(p.h, style: g.copyWith(color: warna, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        );
+      }
+
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (b, l) in bagian.indexed)
+          for (var i = 0; i < l.length; i += n)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 && b > 0 ? 8 : 0, bottom: sela),
+              child: Row(children: [
+                for (var j = 0; j < n; j++) ...[if (j > 0) const SizedBox(width: sela), if (i + j < l.length) satu(l[i + j]) else const Expanded(child: SizedBox())],
+              ]),
+            ),
+      ]);
+    });
   }
 }

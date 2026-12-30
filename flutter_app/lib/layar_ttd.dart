@@ -12,6 +12,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_bap.dart' show gambarSimpan;
+import 'kembali.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'ttd.dart';
@@ -231,7 +232,7 @@ class _LayarPadTtdState extends State<LayarPadTtd> {
             Expanded(
               child: LayoutBuilder(builder: (context, b) {
                 area = b.biggest;
-                return Listener(
+                return TanpaGeserKembali(child: Listener(
                   key: const Key('area-ttd'),
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: _turun,
@@ -244,7 +245,7 @@ class _LayarPadTtdState extends State<LayarPadTtd> {
                       Center(child: Text('Tanda tangan di sini${putar ? '\nMiringkan HP ke samping agar lebih leluasa' : ''}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.6, color: Warna.redup))),
                     Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _LukisTtd(gores, versi)))),
                   ]),
-                );
+                ));
               }),
             ),
             Padding(
@@ -354,7 +355,7 @@ class _LayarFotoTtdState extends State<LayarFotoTtd> {
             ),
           ]),
           Kartu(judul: 'Kepekaan tinta', kanan: Pil(peka < .74 ? 'Hanya tinta pekat' : peka > .86 ? 'Ikut goresan tipis' : 'Seimbang'), anak: [
-            Slider(
+            TanpaGeserKembali(child: Slider(
               value: peka,
               min: .6,
               max: .95,
@@ -366,7 +367,7 @@ class _LayarFotoTtdState extends State<LayarFotoTtd> {
                       tunda?.cancel();
                       tunda = Timer(const Duration(milliseconds: 120), _hitung);
                     },
-            ),
+            )),
           ]),
           TombolUtama(teks: 'Foto ulang', ikon: Icons.photo_camera_outlined, garis: true, ketuk: () async => Navigator.pop<Object>(context, 'ulang')),
         ],

@@ -10,6 +10,7 @@ import 'bagian_kuis.dart';
 import 'gi.dart';
 import 'layar_gi.dart';
 import 'layar_permainan.dart' show Goyang;
+import 'kembali.dart';
 import 'material.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
@@ -328,7 +329,7 @@ class _MakanState extends State<_Makan> {
                       SuaraKuis.bunyi('ketuk');
                       setState(() => pilih = pilih == m ? null : m);
                     },
-                    child: Draggable<String>(data: m, feedback: Gb(m, s: 88), childWhenDragging: Opacity(opacity: .3, child: kotak), child: kotak),
+                    child: TanpaGeserKembali(child: Draggable<String>(data: m, feedback: Gb(m, s: 88), childWhenDragging: Opacity(opacity: .3, child: kotak), child: kotak)),
                   ),
                 ),
               ),

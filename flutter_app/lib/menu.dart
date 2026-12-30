@@ -2,6 +2,7 @@
 // Menu hanya penunjuk: hak baca data tetap diputuskan firestore.rules.
 
 import 'data_web.dart';
+import 'infaq.dart' show infaqDiAplikasi;
 import 'pendaftaran.dart';
 
 const namaPeran = {
@@ -70,8 +71,8 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   add('artikelI', 'Artikel Islami', 'teal');
   add('videoI', 'Video Islami', 'teal');
   add('bintang', 'Games Islami', 'gold');
-  // Keputusan pemilik: infaq tidak ada di aplikasi toko. Admin tetap perlu layar data infaq.
-  if (r.contains('admin')) add('hati', 'Infaq', 'coral');
+  // Sama dengan web (permintaan Kafi 30 Des 2026). Versi toko tanpa infaq mematikannya lewat [infaqDiAplikasi]; Admin tetap perlu layar datanya.
+  if (infaqDiAplikasi || r.contains('admin')) add('hati', 'Infaq', 'coral');
   if (r.contains('guru_mapel') && mengajar) add('award', 'Rapor', 'gold');
   if (r.contains('guru_mapel')) {
     const warna = {'fiqih': 'green', 'it': 'blue', 'bing': 'orange', 'karakter': 'purple'};
@@ -89,9 +90,13 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   return [for (final e in urut) e.value];
 }
 
-List<Menu> menuWali() => const [
+List<Menu> menuWali() => [
+      for (final m in _menuWali) if (infaqDiAplikasi || m.label != 'Infaq') m,
+    ];
+
+const _menuWali = [
       Menu('Al-Qur\'an', 'quranI', 'teal'), Menu('Izin', 'pintu', 'orange'), Menu('Games Islami', 'bintang', 'gold'),
-      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
+      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'), Menu('Infaq', 'hati', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
       Menu('Jadwal Sholat', 'jamI', 'teal'), Menu('Tafsir', 'tafsirI', 'teal'), Menu('Artikel', 'artikelI', 'teal'), Menu('Video', 'videoI', 'teal'),
     ];
 

@@ -10,6 +10,7 @@ import 'bagian.dart';
 import 'bagian_kuis.dart' show ribuan;
 import 'data.dart';
 import 'fiqih.dart';
+import 'gerak_tampil.dart';
 import 'gaya.dart';
 import 'infaq.dart';
 import 'infaq_kabar.dart';
@@ -264,7 +265,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),
-          ColoredBox(color: WarnaTamu.muda, child: KartuHariIni(buka: _buka)),
+          ColoredBox(color: WarnaTamu.muda, child: const KartuHariIni()),
       if (hari.isNotEmpty) ...[
         _judul('Sering ditanyakan', 'Tanya sendiri', () => _buka('Tanya Kitab')),
         Padding(
@@ -673,7 +674,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> {
             child: Scaffold(
               backgroundColor: dasar,
               extendBody: true, // isi lewat di belakang tab bawah yang mengambang
-              body: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi),
+              body: PudarGanti(kunci: tab, child: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi)),
               bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const MurottalKecil(),
                 TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih),

@@ -52,12 +52,14 @@ import 'layar_saran.dart';
 import 'layar_sehat.dart';
 import 'layar_setoran.dart';
 import 'layar_sholat.dart';
+import 'layar_situs.dart' show LayarInfaqAdmin;
 import 'layar_tajwid.dart';
 import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
 import 'layar_yayasan.dart';
 import 'lembar_absen.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'menu.dart';
@@ -256,6 +258,9 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarFiqih()));
     } else if (menu == 'Tajwid & Iqra') {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarTajwid()));
+    } else if (menu == 'Infaq') {
+      // Admin langsung ke data pemberi, bukan halaman membayar
+      !widget.p.wali && r.contains('admin') ? _pergi(const LayarInfaqAdmin()) : _infaq();
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
     } else if (menu == 'Video Islami' || menu == 'Video') {
@@ -342,8 +347,9 @@ class _LayarUtamaState extends State<LayarUtama> {
       });
     } else if (t.tujuan == 'Mutaba\'ah') {
       _pergi(const LayarMutabaah());
-    } else if (t.tujuan == 'Absen kelas' && p.ajar.isNotEmpty) {
-      _pergi(LayarMapel(mapel: p.ajar.first.$1));
+    } else if (t.tujuan.startsWith('kelas:')) {
+      final x = t.tujuan.split(':');
+      _pergi(LayarAbsenKelas(mapel: x[3], jid: x[1], kelas: x[2], tanggal: ymd(Data.sekarang())));
     } else if (t.tujuan == 'Ceklis musyrif') {
       _pergi(const LayarCeklis());
     } else if (t.tujuan == 'Alpa berturut-turut') {
@@ -383,7 +389,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       child: Scaffold(
         backgroundColor: Tema.gelap ? const Color(0xFF111B16) : beranda ? Colors.white : const Color(0xFFF3F6F4),
         extendBody: true, // isi lewat di belakang tab bawah yang mengambang
-        body: layarTab != null ? DalamTab(child: KeyedSubtree(key: ValueKey('isi-$tab'), child: layarTab)) : Builder(builder: (context) => Stack(children: [
+        body: PudarGanti(kunci: tab, child: layarTab != null ? DalamTab(child: KeyedSubtree(key: ValueKey('isi-$tab'), child: layarTab)) : Builder(builder: (context) => Stack(children: [
           NotificationListener<ScrollUpdateNotification>(
             onNotification: (n) {
               if (n.metrics.axis != Axis.vertical) return false;
@@ -410,7 +416,7 @@ class _LayarUtamaState extends State<LayarUtama> {
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
             )),
           if (beranda) KabarInfaq(buka: _infaq),
-        ])),
+        ]))),
         bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
           const MurottalKecil(),
@@ -464,7 +470,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         KartuAnanda(keTab: _pilihTab),
         MomenAnanda(sid: p.id.substring(2), nama: p.nama.split(' ').first),
         pemisahBagian,
-        KartuHariIni(buka: _buka),
+        const KartuHariIni(),
         pemisahBagian,
         KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
@@ -492,10 +498,10 @@ class _LayarUtamaState extends State<LayarUtama> {
                 ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Memuat tugas hari ini'))
                 : Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
           ),
-        KartuHariIni(buka: _buka),
+        const KartuHariIni(),
         pemisahBagian,
         KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
-        if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _buka('Laporan')),
+        if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _pergi(LayarSatuLaporan(jenis: _laporanBaru.first.jenis, label: _laporanBaru.first.label))),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),

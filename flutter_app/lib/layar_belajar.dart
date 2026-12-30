@@ -14,6 +14,7 @@ import 'layar_cetak.dart';
 import 'layar_kuis.dart';
 import 'layar_permainan.dart' show gayaAyatMain;
 import 'layar_petualang.dart' show Pemandu, mainkanLangkah, pengingatSingkat;
+import 'kembali.dart';
 import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
@@ -597,7 +598,7 @@ class _PetakKataState extends State<_PetakKata> {
         return Center(
           child: Semantics(
             label: 'Cari kata: ${[for (final l in widget.c.letak) l.k].join(', ')}',
-            child: Listener(
+            child: TanpaGeserKembali(child: Listener(
               key: const Key('petak-kata'),
               onPointerDown: widget.buka ? null : (e) => setState(() => dari = sampai = petak(e.localPosition)),
               onPointerMove: widget.buka
@@ -615,7 +616,7 @@ class _PetakKataState extends State<_PetakKata> {
                 onHorizontalDragStart: widget.buka ? null : (_) {},
                 child: CustomPaint(size: Size.square(s), painter: _LukisPetak(widget.c, widget.w, widget.dapat, widget.buka, dari, sampai, Warna.tinta, const Wl(0xFFF3F6F4))),
               ),
-            ),
+            )),
           ),
         );
       });

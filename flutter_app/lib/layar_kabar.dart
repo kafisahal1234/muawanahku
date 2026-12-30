@@ -18,6 +18,7 @@ import 'layar_buat_story.dart';
 import 'layar_profil.dart' show FotoAkun, KotakCari, LayarProfilSantri, LayarProfilStaf;
 import 'layar_situs.dart' show LayarLaporanKonten, waktuRelatif;
 import 'layar_story.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'poster.dart';
 import 'tema.dart';
@@ -73,7 +74,7 @@ class _GerbangKabarState extends State<GerbangKabar> {
                   ? RefreshIndicator(onRefresh: () => muat(true), child: widget.isi(context))
                   : galat
                       ? ListView(padding: EdgeInsets.fromLTRB(14, 14, 14, 14 + ruangBawah(context)), children: [Keadaan('Kabar belum bisa dimuat. Periksa internet lalu coba lagi.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat)])
-                      : const Center(child: CircularProgressIndicator()),
+                      : const KerangkaMuat(),
             ),
           ]),
         ),
