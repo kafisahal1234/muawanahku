@@ -209,7 +209,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: temaAplikasi(Tema.gelap),
       home: memuat
-          ? const Scaffold(backgroundColor: hijau, body: Center(child: CircularProgressIndicator(color: emas)))
+          ? Scaffold(backgroundColor: hijau, body: const Center(child: CircularProgressIndicator(color: emas)))
           : p == null
               ? diMasuk
                   ? LayarMasuk(

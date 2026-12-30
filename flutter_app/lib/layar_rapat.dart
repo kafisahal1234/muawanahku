@@ -41,7 +41,7 @@ class _LayarRapatState extends State<LayarRapat> {
 
   @override
   Widget build(BuildContext context) {
-    if (!bolehRapat) return const Scaffold(body: Column(children: [Kepala(judul: 'Rapat Evaluasi Bulanan'), Padding(padding: EdgeInsets.all(12), child: Keadaan('Lembar rapat evaluasi untuk Mudir dan Wadir.', ikon: Icons.assignment_outlined))]));
+    if (!bolehRapat) return Scaffold(body: const Column(children: [Kepala(judul: 'Rapat Evaluasi Bulanan'), Padding(padding: EdgeInsets.all(12), child: Keadaan('Lembar rapat evaluasi untuk Mudir dan Wadir.', ikon: Icons.assignment_outlined))]));
     final kini = L.today().substring(0, 7);
     return LayarData(
       judul: 'Rapat Evaluasi Bulanan',

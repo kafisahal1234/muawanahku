@@ -17,13 +17,11 @@ const tinta = Wt(0xFF0E1A13);
 const redup = Wt(0xFF3E4C44);
 const garis = Wg(0xFFD6E1DA);
 
-/// Kepala layar dalam: tombol kembali bulat, judul, keterangan, dan (opsional) deret pilihan.
-/// Jarak isi kepala hijau dari tepi atas. Ruang jam & baterai dipakai sedikit bila cukup tinggi;
-/// tanpa bilah status (mis. emulator layar penuh) memakai jarak [minimal] seperti di web.
+/// Jarak isi kepala layar dari tepi atas: selalu di bawah jam dan baterai dengan ruang kosong (Kafi 30 Des 2026, Samsung S26 FE:
+/// judulnya menempel ke jam). Tanpa bilah status (mis. emulator layar penuh) memakai jarak [minimal] seperti di web.
 double atasKepala(BuildContext context, double minimal) {
   final a = MediaQuery.paddingOf(context).top;
-  final isi = a > 32 ? a - 8 : a + (MediaQuery.sizeOf(context).shortestSide >= 600 ? 8 : 0); // tablet: jangan menempel ke jam dan baterai
-  return isi > minimal ? isi : minimal;
+  return a > 0 ? a + 6 : minimal;
 }
 
 /// Layar yang tampil sebagai tab bawah: judulnya besar dan tanpa tombol kembali, sama dengan web.
@@ -34,6 +32,25 @@ class DalamTab extends InheritedWidget {
   bool updateShouldNotify(DalamTab lama) => false;
 }
 
+/// Panah kembali di kepala layar, sama di semua halaman dalam: tanpa lingkaran supaya ringan dilihat, area sentuhnya tetap 48.
+class TombolKembali extends StatelessWidget {
+  const TombolKembali({super.key});
+
+  @override
+  Widget build(BuildContext context) => KembaliDekat(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkResponse(
+            key: const Key('kembali'),
+            radius: 24,
+            onTap: () => Navigator.of(context).maybePop(),
+            child: const SizedBox(width: 48, height: 48, child: Icon(Icons.chevron_left, color: Colors.white, size: 28, semanticLabel: 'Kembali')),
+          ),
+        ),
+      );
+}
+
+/// Kepala layar dalam: panah kembali, judul, keterangan, dan (opsional) deret pilihan; semuanya sejajar di tengah.
 class Kepala extends StatelessWidget {
   const Kepala({super.key, required this.judul, this.sub, this.bawah, this.bantuan, this.kanan});
   final Widget? kanan;
@@ -49,7 +66,7 @@ class Kepala extends StatelessWidget {
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(4, atasKepala(context, 9), 4, MediaQuery.paddingOf(context).top > 0 ? 2 : 9),
+          padding: EdgeInsets.fromLTRB(4, atasKepala(context, 9), 4, MediaQuery.paddingOf(context).top > 0 ? 6 : 9),
           decoration: const BoxDecoration(
             color: hijau,
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
@@ -57,20 +74,9 @@ class Kepala extends StatelessWidget {
           ),
           child: Column(children: [
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: tab ? 64 : MediaQuery.paddingOf(context).top > 0 ? 46 : 50),
+              constraints: BoxConstraints(minHeight: tab ? 64 : 48),
               child: Row(children: [
-                SizedBox(width: tab ? 20 : 8),
-                if (!tab) KembaliDekat(child: Material(
-                  color: hijauTua,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    key: const Key('kembali'),
-                    customBorder: const CircleBorder(),
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(width: 40, height: 40, child: Icon(Icons.chevron_left, color: Colors.white, size: 24, semanticLabel: 'Kembali')),
-                  ),
-                )),
-                if (!tab) const SizedBox(width: 11),
+                if (tab) const SizedBox(width: 20) else const TombolKembali(),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: tab ? 27 : 19, letterSpacing: tab ? -.54 : -.2, fontWeight: FontWeight.w700, height: tab ? 1.35 : 1.25)),
@@ -80,7 +86,7 @@ class Kepala extends StatelessWidget {
                 ),
                 if (kanan != null) kanan!,
                 if (bantuanLayar.containsKey(bantuan)) _tanya(context, bantuan!),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
               ]),
             ),
             if (bawah != null) bawah!,
@@ -181,12 +187,18 @@ Widget _tanya(BuildContext context, String kunci) {
         ),
       ),
     ),
-    child: Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x29FFFFFF), border: Border.all(color: const Color(0x55FFFFFF))),
-      child: const Text('?', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700), semanticsLabel: 'Bantuan'),
+    child: SizedBox(
+      width: 48,
+      height: 48,
+      child: Center(
+        child: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x8CFFFFFF), width: 1.4)),
+          child: const Text('?', style: TextStyle(color: Colors.white, fontSize: 15, height: 1.1, fontWeight: FontWeight.w700), semanticsLabel: 'Bantuan'),
+        ),
+      ),
     ),
   );
 }

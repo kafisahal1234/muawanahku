@@ -184,7 +184,7 @@ class _IsiAkunState extends State<IsiAkun> {
           ]),
           GrupBaris([BarisMenu(key: const Key('keluar'), ikon: Icons.logout, nada: 'red', judul: 'Keluar', ketuk: _keluar)]),
           const SizedBox(height: 4),
-          const Text("MuawanahQu $versiHp · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.5, color: Warna.redup)),
+          const Text("MuawanahQu $versiHp · Pondok Tahfidz Modern Kampung Qur'an Al\u00A0Muawanah", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.5, color: Warna.redup)),
         ]),
       ),
     ]);

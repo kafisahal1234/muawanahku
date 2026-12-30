@@ -231,7 +231,7 @@ class LayarPilihBelajar extends StatelessWidget {
         judul: 'Belajar kitab tiap hari',
         isi: (context, w) {
           final l = AjakBelajar.bisa();
-          return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 28), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(14, 6, 14, 28 + MediaQuery.paddingOf(context).bottom), children: [
             Text('Pilih satu kitab, tentukan berapa banyak yang dibaca setiap hari, lalu uji pemahaman dengan kuis 5 soal di setiap bagian.', style: TextStyle(height: 1.55, color: w.redup)),
             const SizedBox(height: 14),
             Material(

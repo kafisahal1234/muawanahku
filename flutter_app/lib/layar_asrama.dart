@@ -86,7 +86,7 @@ class _LayarAsramaState extends State<LayarAsrama> {
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
-              : ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+              : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
                   else if (x == null)
@@ -147,7 +147,7 @@ class _LayarIzinCatatanState extends State<LayarIzinCatatan> {
       body: Column(children: [
         Kepala(judul: 'Izin & Catatan', bantuan: 'izinCatatan', sub: 'Asrama ${a.nama} · hanya melihat'),
         Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+          child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
             Kartu(judul: 'Perizinan', anak: [
               if (izin.isEmpty) const Text('Belum ada izin.', style: TextStyle(color: Warna.redup)),
               for (final i in izin.take(60))

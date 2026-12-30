@@ -90,7 +90,7 @@ mixin _Muat<W extends StatefulWidget> on State<W> {
           Expanded(
             child: memuat
                 ? const Center(child: CircularProgressIndicator())
-                : ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: galat.isNotEmpty ? [Kartu(anak: [Text(galat)])] : isi()),
+                : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: galat.isNotEmpty ? [Kartu(anak: [Text(galat)])] : isi()),
           ),
         ]),
         bottomNavigationBar: tombol == null ? null : SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: tombol)),

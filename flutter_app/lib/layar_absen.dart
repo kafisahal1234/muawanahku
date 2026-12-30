@@ -176,7 +176,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
         Kepala(judul: 'Tahfidz', bantuan: 'tahfidz', sub: x == null ? null : '${x.nama} · ${x.santri.length} santri'),
         const BarStatus(kolTahfidz),
         Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+          child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
             if (galat.isNotEmpty) Kartu(anak: [Text(galat), TextButton(onPressed: _muat, child: const Text('Coba lagi'))]),
             if (!memuat && x != null)
               Kartu(anak: [
@@ -478,7 +478,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
         Expanded(
           child: memuat
               ? const Center(child: CircularProgressIndicator())
-              : ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+              : ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
                   if (galat.isNotEmpty)
                     pesan(galat, ulang: true)
                   else if (x == null)

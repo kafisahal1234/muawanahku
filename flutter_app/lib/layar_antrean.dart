@@ -173,7 +173,7 @@ class _LayarAntreanState extends State<LayarAntrean> {
             body: Column(children: [
               Kepala(judul: 'Isian belum terkirim', sub: l.isEmpty ? null : '${l.length} isian di HP ini'),
               Expanded(
-                child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 16), children: [
+                child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
                   if (l.isEmpty)
                     const Keadaan('Semua isian sudah terkirim.', ikon: Icons.check_circle_outline)
                   else ...[

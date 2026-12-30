@@ -690,7 +690,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
                     },
                     itemBuilder: (context, j) {
                       final it = urut[j].it, ulang = ulangDari(it);
-                      return ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 24), children: [
+                      return ListView(padding: EdgeInsets.fromLTRB(18, 12, 18, 24 + ruangBawah(context)), children: [
                         Text(Dzikir.judul(it, widget.k), textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.3, color: w.tinta)),
                         if (ulang > 1) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Dibaca $ulang×', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.emas))),
                         const SizedBox(height: 16),
@@ -867,7 +867,7 @@ class LayarTasbih extends StatelessWidget {
             AturDzikir.aturTasbih({'n': n, 'total': t.total + 1});
           }
 
-          return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 30), children: [
+          return ListView(padding: EdgeInsets.fromLTRB(20, 16, 20, 30 + ruangBawah(context)), children: [
             Center(
               child: Semantics(
                 button: true,

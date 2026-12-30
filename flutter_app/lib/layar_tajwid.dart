@@ -697,7 +697,7 @@ class _LayarBabTajwidState extends State<LayarBabTajwid> {
           // satu bab dibangun utuh supaya bisa melompat ke subbab mana pun
           return SingleChildScrollView(
             controller: gulir,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + ruangBawah(context)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(b.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: gayaArab.copyWith(fontSize: 28, height: 1.9, color: w.sorot)),
               Text('Bab ${b.no}. ${b.ket}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.5, color: w.redup)),

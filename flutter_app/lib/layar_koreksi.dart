@@ -165,7 +165,7 @@ class _LayarRencanaState extends State<LayarRencana> {
       body: Column(children: [
         Kepala(bantuan: 'rencanaIsi', judul: 'Rencana pekan ini', sub: widget.santri.santri.nama),
         Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 12), children: [
+          child: ListView(padding: EdgeInsets.fromLTRB(12, 14, 12, 12 + ruangBawah(context)), children: [
             Kartu(judul: 'Ziyadah pekan ini', anak: [
               const Text('Jumlah baris (15 baris = 1 halaman)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),

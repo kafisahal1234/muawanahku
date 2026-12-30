@@ -93,7 +93,7 @@ class KepalaKuis extends StatelessWidget {
           child: SizedBox(
             height: 52,
             child: Row(children: [
-              IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: kembali ?? () => Navigator.of(context).maybePop(), icon: Icon(Icons.arrow_back, color: warna)),
+              IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: kembali ?? () => Navigator.of(context).maybePop(), icon: Icon(Icons.chevron_left, size: 28, color: warna)),
               Expanded(child: Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: warna))),
               if (kanan != null) kanan!,
               TombolSuaraKuis(warna: warna),

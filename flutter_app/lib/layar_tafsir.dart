@@ -300,7 +300,7 @@ class _LayarCariTafsirState extends State<LayarCariTafsir> {
                       const SizedBox(height: 12),
                       Text('$_sumberTafsir (Tafsir Tahlili & Tafsir Wajiz)', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: w.redup)),
                     ])
-                  : ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+                  : ListView(padding: EdgeInsets.only(bottom: 24 + ruangBawah(context)), children: [
                       if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _cari),
                       if (jalan && tab != 'terjemah') Padding(padding: const EdgeInsets.all(12), child: Text('Menyiapkan tafsir $muat dari 114 surah…', textAlign: TextAlign.center, style: TextStyle(color: w.redup))),
                       for (final (h, t) in hasil)

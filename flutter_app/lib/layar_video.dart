@@ -504,7 +504,7 @@ class _LayarTontonState extends State<LayarTonton> {
                 ),
                 const TempatVideo(),
                 Expanded(
-                  child: ListView(controller: gulir, padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: [
+                  child: ListView(controller: gulir, padding: EdgeInsets.fromLTRB(16, 14, 16, 28 + ruangBawah(context)), children: [
                     if (posisi >= 0) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Bagian ${seri![posisi].n} dari ${seri.length} video', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau))),
                     GestureDetector(onTap: () => setState(() => penuh = !penuh), child: Text(v.judul, key: const Key('judul-video'), maxLines: penuh ? null : 2, overflow: penuh ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w700))),
                     const SizedBox(height: 4),

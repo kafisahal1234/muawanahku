@@ -1,5 +1,6 @@
 // Memotret layar dengan data contoh di komputer (tanpa HP dan tanpa server) untuk dibandingkan dengan web. Tidak ikut uji otomatis.
 // Jalankan: GAMBAR=/tmp/g flutter test test/gambar_layar.dart [--plain-name beranda-tamu]
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -13,6 +14,7 @@ import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
+import 'package:muawanahqu/infaq_kabar.dart';
 import 'package:muawanahqu/kabar_infaq.dart';
 import 'package:muawanahqu/layar.dart';
 import 'package:muawanahqu/layar_asisten.dart';
@@ -75,7 +77,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_test.dart' show dariRepo;
 
 final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
-/// UKURAN=800x1280 untuk tablet.
+/// UKURAN=800x1280 untuk tablet, ATAS=36 untuk ruang jam dan baterai, BAWAH=48 untuk tombol HP
+/// (tiga tombol; 20 = mode geser): layar digulir sampai habis lalu tulisan yang tertutup tombol HP dicetak "TERTUTUP".
+final _atas = double.parse(Platform.environment['ATAS'] ?? '0'), _bawah = double.parse(Platform.environment['BAWAH'] ?? '0');
 final _ukuran = switch (Platform.environment['UKURAN']?.split('x')) { [final l, final t] => Size(double.parse(l), double.parse(t)), _ => const Size(412, 892) };
 
 Map<String, Map<String, Dok>> _contoh() {
@@ -99,6 +103,9 @@ Pengguna _staf(Map<String, Map<String, Dok>> d, String id) {
 }
 
 /// Potret [w]; [gulir] = jarak gulir untuk tiap gambar berikutnya, [siapkan] = ketukan sebelum dipotret.
+/// Daftar panjang bertambah saat digulir, jadi diulang sampai benar-benar di ujung.
+bool _belumHabis(WidgetTester t) => t.stateList<ScrollableState>(find.byType(Scrollable)).any((s) => s.position.axis == Axis.vertical && s.position.hasContentDimensions && s.position.maxScrollExtent.isFinite && s.position.pixels < s.position.maxScrollExtent - 1);
+
 Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir = const [], bool gelap = false, Future<void> Function()? siapkan}) async {
   t.view
     ..physicalSize = _ukuran * 2
@@ -122,7 +129,7 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
   try {
     await t.pumpWidget(RepaintBoundary(
       key: kunci,
-      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true), child: x!), home: w),
+      child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAplikasi(gelap), builder: (_, x) => MediaQuery(data: MediaQueryData(size: _ukuran, devicePixelRatio: 2, disableAnimations: true, padding: EdgeInsets.only(top: _atas, bottom: _bawah), viewPadding: EdgeInsets.only(top: _atas, bottom: _bawah)), child: x!), home: w),
     ));
     await diam();
     await siapkan?.call();
@@ -132,6 +139,21 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
     }
     await diam();
     await simpan(nama);
+    if (_bawah > 0) {
+      for (var i = 0; i < 30 && _belumHabis(t); i++) {
+        for (final s in t.stateList<ScrollableState>(find.byType(Scrollable)).toList()) {
+          if (s.mounted && s.position.axis == Axis.vertical && s.position.hasContentDimensions && s.position.maxScrollExtent.isFinite) s.position.jumpTo(s.position.maxScrollExtent);
+        }
+        await diam(1);
+      }
+      await diam(2);
+      await simpan('$nama-bawah');
+      for (final e in find.byType(RichText).hitTestable().evaluate()) {
+        final o = e.renderObject! as RenderBox, a = o.localToGlobal(Offset.zero), isi = (e.widget as RichText).text.toPlainText().trim();
+        if (isi.isNotEmpty && a.dy + o.size.height > _ukuran.height - _bawah + 1) debugPrint('TERTUTUP $nama: ${isi.length > 50 ? isi.substring(0, 50) : isi}');
+      }
+      return;
+    }
     for (final (i, y) in gulir.indexed) {
       await t.dragFrom(const Offset(200, 600), Offset(0, -y - 18));
       await diam();
@@ -409,6 +431,11 @@ void main() {
     testWidgets('kembali$g', (t) async {
       await potret(t, 'kembali$g', Builder(builder: (c) => TextButton(onPressed: () => buka(c, const LayarBacaKitab(k: 'fathulqarib', n: 3)), child: const Text('masuk'))), gelap: gelap, siapkan: () => t.tap(find.text('masuk')));
     });
+    testWidgets('ajakan$g', (t) => potret(t, 'ajakan$g', const LayarTajwid(), gelap: gelap, siapkan: () async {
+      unawaited(ajakInfaq(t.element(find.byType(LayarTajwid)), wali: false));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+    }));
     testWidgets('kitab-atur', (t) async {
       AturKitab.gantiTema('terang');
       await potret(t, 'kitab-atur$g', const LayarBacaKitab(k: 'safinah', n: 2), gelap: gelap, siapkan: () => t.tap(find.byKey(const Key('atur-kitab'))));
