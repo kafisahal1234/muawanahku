@@ -58,6 +58,7 @@ import { KartuHariIni } from "./hariini.js";
 import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
 import { KartuKuis } from "./kuis.js";
 import { CariHasil } from "./cari.js";
+import { KartuTema } from "./tema_pekan.js";
 import { useMasukGoogle, TombolGoogle, CatatanTaut, LembarGoogle, AjakMasuk } from "./google_akun.js";
 import { tamuDariGoogle } from "./tamu_id.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
@@ -677,7 +678,7 @@ export function WaliHafalan() {
 export function WaliAnanda() {
   useApp(); const s = L.santriById(nav.user.id);
   return html`<div class="sub-h bigt"><div class="sub-row">${nav.top ? html`<button class="back" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>` : null}<div class="sub-t"><h1>Perkembangan Ananda</h1><p>${s.nama} · Kelas ${s.kelas}</p></div></div></div>
-    <div class=${layarLebar() ? "wrap dua-kol wa-kol" : ""}><div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} /><${PrestasiWali} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
+    <div class=${layarLebar() ? "wrap dua-kol wa-kol" : ""}><div class="wrap wl-wrap wl-pekan">${S.ready ? html`<${WL.AnandaPekanIni} s=${s} /><${KartuTema} s=${s} /><${PrestasiWali} s=${s} />` : html`<div class="card"><${Kerangka} n=${3} /></div>`}</div>
     <${RK.RekapWaliIsi} s=${s} /></div>`;
 }
 export function WaliIzin() {
