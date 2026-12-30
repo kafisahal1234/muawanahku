@@ -129,7 +129,7 @@ import { InfaqKabar, InfaqPakai } from "./infaq_kabar.js";
 import { InfaqAdmin } from "./infaq_admin.js";
 import { SidikJari, KunciAplikasi, selaraskanSidik, ingatAkun } from "./sidik.js";
 import { LembarTamu, mulaiTamu } from "./tamu_id.js";
-import { AkunGoogle, selaraskanGoogle, sambungTertunda } from "./google_akun.js";
+import { AkunGoogle, selaraskanGoogle } from "./google_akun.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { AdminGabung } from "./s_gabung_admin.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
@@ -341,7 +341,7 @@ function App() {
   const wali = u.kind === "wali", top = nav.top;
   if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
-  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); sambungTertunda(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
+  if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
   const tabOk = wali || tabStaf(L.staffAman(u.id)).some(x => x[0] === nav.tab);
   const Screen = top ? SCREENS[top.screen] : (wali ? WALI_TABS : STAFF_TABS)[tabOk ? nav.tab : "home"];

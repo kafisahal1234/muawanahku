@@ -76,7 +76,7 @@ export function PemakaianAkun() {
         ${kini.hp.length > 1 ? html`<div class="mt12"><${Btn} kind="danger" onClick=${() => setTanya({ a: kini, hp: kini.hp })}>Keluarkan semua HP</${Btn}></div>` : null}`
         : html`<p class="ph-info">Belum ada HP yang tercatat masuk ke akun ini sejak 22 Desember 2026.</p>`}
       ${kini.google ? html`<div class="pa-hp"><span><b>Akun Google</b><small data-asli>${kini.google}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => setLepas(kini)}>Lepas</${Btn}></div>` : null}</${Sheet}>` : null}
-    <${Confirm} open=${!!lepas} danger title="Lepas akun Google?" text=${lepas ? `Akun ${lepas.nama} tidak bisa lagi masuk dengan ${lepas.google} sampai ditautkan kembali. Kata sandinya tetap berlaku.` : ""} yes="Lepas" onYes=${() => lepasGoogle(lepas)} onNo=${() => setLepas(null)} />
+    <${Confirm} open=${!!lepas} danger title="Lepas akun Google?" text=${lepas ? `${lepas.google} tidak lagi tercatat di akun ${lepas.nama}. Kata sandinya tetap berlaku.` : ""} yes="Lepas" onYes=${() => lepasGoogle(lepas)} onNo=${() => setLepas(null)} />
     <${Confirm} open=${!!tanya} danger title=${tanya && tanya.hp.length > 1 ? "Keluarkan semua HP?" : "Keluarkan HP ini?"} text=${tanya ? `Akun ${tanya.a.nama} akan diminta masuk lagi di ${tanya.hp.length > 1 ? "semua HP itu" : "HP itu"}. Data tidak ada yang hilang.` : ""} yes="Keluarkan" onYes=${() => { const x = tanya; setTanya(null); keluarkan(x.a, x.hp); }} onNo=${() => setTanya(null)} />
   </div>`;
 }

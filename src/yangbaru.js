@@ -10,8 +10,8 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v25.3", tgl: "31 Des 2026", penting: true,
-    staf: ["Mutaba'ah Ibadah kini memuat Halaqah Malam, sesudah Ba'diyah Isya. Terisi sendiri dari absen halaqah malam, sama seperti Halaqah Shubuh dan Dhuha.", "Halaqah Malam dihitung mulai 31 Desember 2026. Nilai hari-hari sebelumnya tidak berubah.", "Kartu Rencana pekan ini tidak lagi tampil di Input Ziyadah.", "Ceklis Musyrif, bagian Shalat berjamaah: cukup Takbiratul ihram bersama imam, kini lengkap dengan Shubuh."],
-    wali: ["Catatan ibadah harian ananda kini memuat Halaqah Malam, mulai 31 Desember 2026."] },
+    staf: ["Mutaba'ah Ibadah kini memuat Halaqah Malam, sesudah Ba'diyah Isya. Terisi sendiri dari absen halaqah malam, sama seperti Halaqah Shubuh dan Dhuha.", "Halaqah Malam dihitung mulai 31 Desember 2026. Nilai hari-hari sebelumnya tidak berubah.", "Kartu Rencana pekan ini tidak lagi tampil di Input Ziyadah.", "Ceklis Musyrif, bagian Shalat berjamaah: cukup Takbiratul ihram bersama imam, kini lengkap dengan Shubuh.", "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."],
+    wali: ["Catatan ibadah harian ananda kini memuat Halaqah Malam, mulai 31 Desember 2026.", "Halaman masuk kini hanya memakai username dan kata sandi dari pondok, atau Face ID dan sidik jari. Tombol Google dilepas; akun Google yang sudah ditautkan tetap tersimpan di menu Akun."] },
   { v: "v25.2", tgl: "30 Des 2026", penting: false,
     staf: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP: pemutar murottal, Muat kabar sebelumnya, dan Simpan tanda tangan."],
     wali: ["Tombol di bagian bawah tidak lagi tertutup navigasi HP, misalnya pemutar murottal dan Muat kabar sebelumnya."] },

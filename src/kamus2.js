@@ -7875,6 +7875,7 @@ export const KAMUS2 = {
 "Face ID & sidik jari": ["Face ID & fingerprint", "بصمة الوجه والإصبع"],
 "Masuk tanpa mengetik kata sandi": ["Sign in without typing a password", "الدخول دون كتابة كلمة المرور"],
 "Akun Google": ["Google account", "حساب جوجل"],
+"Tercatat di akun, bukan untuk masuk": ["Recorded on the account, not for signing in", "مسجّل في الحساب، وليس لتسجيل الدخول"],
 "Masuk dengan Google": ["Sign in with Google", "الدخول بحساب جوجل"],
 "Tautkan akun Google": ["Link Google account", "ربط حساب جوجل"],
 "Ganti akun Google": ["Change Google account", "تغيير حساب جوجل"],
