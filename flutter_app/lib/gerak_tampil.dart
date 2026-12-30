@@ -207,3 +207,31 @@ class _LukisCentang extends CustomPainter {
   @override
   bool shouldRepaint(_LukisCentang o) => false;
 }
+
+/// Membesar mengecil pelan untuk menunjukkan yang dikerjakan sekarang; diam bila gerak HP dimatikan.
+class Denyut extends StatefulWidget {
+  const Denyut({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Denyut> createState() => _DenyutState();
+}
+
+class _DenyutState extends State<Denyut> with SingleTickerProviderStateMixin {
+  late final a = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? a.stop() : a.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(child: ScaleTransition(scale: Tween(begin: 1.0, end: 1.1).animate(CurvedAnimation(parent: a, curve: Curves.easeInOut)), child: widget.child));
+}

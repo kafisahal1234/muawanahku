@@ -7,6 +7,7 @@ import 'data.dart';
 import 'layar_kuis.dart';
 import 'layar_petualang.dart';
 import 'layar_praktik.dart';
+import 'gerak_tampil.dart';
 import 'material.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
@@ -148,7 +149,7 @@ class _TanggaJuaraState extends State<TanggaJuara> {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${x.no}. ${x.macam}', style: const TextStyle(fontSize: 13, color: Warna.redup)), Text(x.nama, style: TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w700, color: bisa ? Warna.tinta : Warna.redup))])),
             const SizedBox(width: 8),
-            if (s) BarisBintang(b, s: 17) else if (kini) CircleAvatar(radius: 18, backgroundColor: w, child: const Icon(Icons.play_arrow_rounded, color: Colors.white)),
+            if (s) BarisBintang(b, s: 17) else if (kini) Denyut(child: CircleAvatar(radius: 18, backgroundColor: w, child: const Icon(Icons.play_arrow_rounded, color: Colors.white))),
           ]),
         ),
       ),
