@@ -285,11 +285,11 @@ function evMapelDi(pairs, rg, { judul = "Mapel & KBM", nilai = false } = {}) {
     // v19.8 hanya nilai yang LENGKAP (projek, UTS, UAS, minimal satu aspek) yang dihitung "di bawah KKM"; sisanya "belum lengkap"
     const lengkap = !!na && L.nilaiLengkap(s.id, p.mp);
     let o = santri.get(s.id); if (!o) santri.set(s.id, (o = { s, alpa: [], kh: [], bawah: [], belum: [], pj: [] }));
-    if (kh.A) { o.alpa.push([namaMp(p.mp), kh.A]); o.pj.push(p.g); } if (kh.pct != null) o.kh.push(kh.pct);
+    if (kh.A) { o.alpa.push([namaMp(p.mp), kh.A]); o.pj.push(p.g); } if (kh.pct != null) o.kh.push(kh);
     if (lengkap && na.akhir != null && na.akhir < L.KKM) { o.bawah.push([namaMp(p.mp), na.akhir]); o.pj.push(p.g); tambah(bawahPair, key); }
     if (na && !lengkap) { o.belum.push(namaMp(p.mp)); tambah(belumPair, key); } }));
   const sesi = jml(per, p => p.kj.sesi), absen = jml(per, p => p.kj.absen), jur = jml(per, p => p.kj.jurnal);
-  const khAll = rata([...santri.values()].map(o => rata(o.kh))), alpa = jml([...santri.values()], o => jml(o.alpa, a => a[1]));
+  const khAll = rata([...santri.values()].map(o => L.pctGabung(o.kh, rg))), alpa = jml([...santri.values()], o => jml(o.alpa, a => a[1]));
   const bawahN = jml([...santri.values()], o => o.bawah.length), belumN = jml([...santri.values()], o => o.belum.length), lkKh = L.lengkapAbsen(per.map(p => p.kj), "pertemuan");
   const tglSil = [rg.sampai, L.today()].sort()[0], sl = ringkasSilabus(pairs, tglSil), slDari = new Map(sl.rows.map(r => [r.mapel + "|" + r.kelas, r.p])); // kemajuan silabus sampai akhir periode
   const ev = { kunci: "mapel", judul, ikon: "clipboard", kosong: !absen, silabus: { pairs, tgl: tglSil },

@@ -80,10 +80,11 @@ export function AbsenHalaqah({ sesi: s0, tgl: t0, ubah }) {
 // v19.8 satu data: dokumen dibaca ulang lalu hanya status santri yang diubah (atau belum ada di dokumen) yang ditulis, digabung per santri —
 // guru dan guru pengganti / dua HP tidak saling menghapus isian
 export function simpanAbsenHalaqah({ a, tgl, sesi, list, st, awal }) {
-  const key = L.halaqahKey(a.id, tgl, sesi), kini = get("absenHalaqah", key), status = {}, telat = {};
-  list.forEach(s => { const v = st[s.id]; if (!v || (v === awal[s.id] && kini && (kini.status || {})[s.id])) return;
-    status[s.id] = v === "T" ? "H" : v; if (v === "T") telat[s.id] = true; else if (kini && kini.telat && kini.telat[s.id]) telat[s.id] = false; }); // v25.3 terlambat: lihat L.statusAbsen
-  const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(Object.keys(telat).length ? { telat } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
+  const key = L.halaqahKey(a.id, tgl, sesi), kini = get("absenHalaqah", key), status = {}, telat = {}, sr = {}, jam = L.jamSesi(sesi);
+  list.forEach(s => { const v = st[s.id]; if (!v || (v === awal[s.id] && L.statusAbsen(kini, s.id))) return;
+    status[s.id] = v === "T" ? "H" : v; if (v === "T") telat[s.id] = true; else if (kini && kini.telat && kini.telat[s.id]) telat[s.id] = false;
+    const i = L.tandaSurat(kini, s.id, v, tgl, jam); if (i) sr[s.id] = i; else if (kini && kini.surat && kini.surat[s.id]) sr[s.id] = false; }); // v25.3 terlambat: lihat L.statusAbsen
+  const rec = { halaqah: a.id, tanggal: tgl, sesi, ...(Object.keys(status).length ? { status } : {}), ...(Object.keys(telat).length ? { telat } : {}), ...(Object.keys(sr).length ? { surat: sr } : {}), ...(kini ? { diubah: { oleh: me().id, ts: Date.now() } } : { guru: me().id, ts: Date.now() }) };
   return put("absenHalaqah", key, rec, { gabung: true });
 }
 function AbsenList({ sesi, a, tgl, ubah }) {

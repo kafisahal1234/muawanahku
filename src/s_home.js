@@ -180,7 +180,7 @@ export function tilesFor(st) {
     add("sehat", "Cek Kesehatan", "emerald", () => nav.go("cekSehat"), (rs.sisaHari <= 7 ? rs.belum : rs.merah.length) || null); }
   if (r.includes("admin")) add("grid", "Data Master", "slate", () => nav.go("dataMaster")); // v9.58: Daftar Akun tidak dobel lagi, ada di Data Master → Akun
   if (r.includes("guru_tahfidz") && hq) {
-    const belum = L.adaHalaqah() && !L.khususManzil() ? L.santriHalaqah(hq.id).filter(s => !L.kunci(s).sudah).length : 0;
+    const belum = L.belumZiyadah(hq).length;
     add("bookopen", r.includes("mudir") || r.includes("wadir_tahfidz") ? "Halaqah Saya" : "Tahfidz", "emerald", () => nav.go("tahfidz"), belum || null);
   }
   if (r.includes("musyrif") && a) {
@@ -216,20 +216,20 @@ function Summary({ st }) {
   // Satu format tanggal untuk seluruh jenis akun dan seluruh cabang ringkasan.
   const tanggalRingkasan = `${L.hariIni()}, ${L.fmtShort(tgl)}`;
   if (yayasanSaja(st)) {
-    const ss = L.santriList(); let h = 0, n = 0; all("absenHalaqah").filter(d => d.tanggal === tgl).forEach(d => Object.values(d.status || {}).forEach(v => { n++; if (v === "H") h++; }));
+    const ss = L.santriList(); const hd = L.hadirHari(tgl);
     const luar = L.izinAktif().length;
-    return html`<${Card} title="Ringkasan pondok" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Santri" value=${ss.length} sub="Pondok 29 & 21" /><${Stat} label="Hadir halaqah" value=${n ? Math.round((h / n) * 100) + "%" : "—"} sub="hari ini" /><${Stat} label="Di luar pondok" value=${luar} sub="saat ini" tone=${luar ? "gold" : ""} /></div></${Card}>`;
+    return html`<${Card} title="Ringkasan pondok" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Santri" value=${ss.length} sub="Pondok 29 & 21" /><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" /><${Stat} label="Di luar pondok" value=${luar} sub="saat ini" tone=${luar ? "gold" : ""} /></div></${Card}>`;
   }
   if (r.includes("mudir")) {
     const mp = L.mudirPondok(st), diP = sid => { const s = L.santriById(sid); return !!s && mp.includes(L.pondokOfSantri(s)); }, ss = L.santriList().filter(s => mp.includes(L.pondokOfSantri(s)));
-    const docs = all("absenHalaqah").filter(d => d.tanggal === tgl); let h = 0, n = 0; docs.forEach(d => Object.entries(d.status).forEach(([sid, v]) => { if (!diP(sid)) return; n++; if (v === "H") h++; }));
+    const hd = L.hadirHari(tgl, s => diP(s.id));
     const avg = ss.length ? ss.reduce((x, s) => x + L.hafalan(s).jumlah, 0) / ss.length : 0;
     const wk = L.weekStart(tgl), pel = aksesBap() ? all("bap").filter(b => b.tanggal >= wk && diP(b.santri)).length : bapRentang(mp, { dari: wk, sampai: tgl }).n; // v19.9
-    return html`<${Card} title=${mp.length === 1 ? "Ringkasan Pondok " + mp[0] : "Ringkasan pondok"} right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Hadir halaqah" value=${n ? Math.round((h / n) * 100) + "%" : "—"} sub="hari ini" /><${Stat} label="Rata hafalan" value=${avg.toFixed(1).replace(".", ",")} sub="juz" /><${Stat} label="Pelanggaran" value=${pel} sub="pekan ini" tone=${pel ? "red" : ""} /></div></${Card}>`;
+    return html`<${Card} title=${mp.length === 1 ? "Ringkasan Pondok " + mp[0] : "Ringkasan pondok"} right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Hadir halaqah" value=${hd.pct == null ? "—" : hd.pct + "%"} sub="hari ini" /><${Stat} label="Rata hafalan" value=${avg.toFixed(1).replace(".", ",")} sub="juz" /><${Stat} label="Pelanggaran" value=${pel} sub="pekan ini" tone=${pel ? "red" : ""} /></div></${Card}>`;
   }
   if (r.includes("wadir_tahfidz")) {
-    const sudah = L.HALAQAH.filter(h => get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi))).length, siap = L.santriList().filter(s => L.hafalan(s).siapTasmi).length;
-    return html`<${Card} title="Tahfidz hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Guru sudah absen" value=${`${sudah}/${L.HALAQAH.length}`} tone=${sudah < L.HALAQAH.length ? "gold" : ""} /><${Stat} label="Siap tasmi'" value=${siap} /><${Stat} label="Setoran" value=${all("setoran").filter(x => x.tanggal === tgl).length} sub="hari ini" /></div></${Card}>`;
+    const jalan = L.halaqahBerjalan(tgl, sesi).length, sudah = jalan - L.halaqahBelum(tgl, sesi).length, siap = L.santriList().filter(s => L.hafalan(s).siapTasmi).length;
+    return html`<${Card} title="Tahfidz hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Guru sudah absen" value=${jalan ? `${sudah}/${jalan}` : "Libur"} tone=${sudah < jalan ? "gold" : ""} /><${Stat} label="Siap tasmi'" value=${siap} /><${Stat} label="Setoran" value=${all("setoran").filter(x => x.tanggal === tgl).length} sub="hari ini" /></div></${Card}>`;
   }
   if (r.includes("wadir_kurikulum") || r.includes("wadir_kesantrian") || r.includes("admin") || r.includes("guru_tahfidz") || r.includes("guru_mapel")) {
     if (r.includes("wadir_kurikulum")) {
@@ -243,7 +243,7 @@ function Summary({ st }) {
     if (r.includes("admin")) return html`<${Card} title="Data pondok" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Santri" value=${L.santriList().length} /><${Stat} label="Asrama" value=${L.ASRAMA.length} /><${Stat} label="Akun guru" value=${L.STAFF.length} /></div></${Card}>`;
     if (r.includes("guru_tahfidz") && L.halaqahOf(st.id)) {
       const a = L.halaqahOf(st.id), list = L.santriHalaqah(a.id), ab = get("absenHalaqah", L.halaqahKey(a.id, tgl, sesi));
-      return html`<${Card} title="Halaqah hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label=${"Absen " + sesi} value=${ab ? "✓" : "Belum"} tone=${ab ? "" : "gold"} /><${Stat} label="Ziyadah" value=${`${list.filter(s => L.ziyadahHari(s.id, tgl).some(x => x.lulus)).length}/${list.length}`} /><${Stat} label="Siap tasmi'" value=${list.filter(s => L.hafalan(s).siapTasmi).length} /></div></${Card}>`;
+      return html`<${Card} title="Halaqah hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats">${ab || L.halaqahBerjalan(tgl, sesi, [a]).length ? html`<${Stat} label=${"Absen " + sesi} value=${ab ? "✓" : "Belum"} tone=${ab ? "" : "gold"} />` : html`<${Stat} label="Halaqah" value="Libur" />`}<${Stat} label="Ziyadah" value=${`${list.filter(s => L.ziyadahHari(s.id, tgl).some(x => x.lulus)).length}/${list.length}`} /><${Stat} label="Siap tasmi'" value=${list.filter(s => L.hafalan(s).siapTasmi).length} /></div></${Card}>`;
     }
     const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id);
     return html`<${Card} title="Hari ini" right=${html`<small class="sum-date">${tanggalRingkasan}</small>`}><div class="stats"><${Stat} label="Jadwal" value=${sl.length} /><${Stat} label="Absen kelas" value=${`${sl.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length}/${sl.length}`} /><${Stat} label="Jurnal" value=${`${sl.filter(j => (get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi).length}/${sl.length}`} /></div></${Card}>`;
@@ -256,7 +256,7 @@ function Summary({ st }) {
 
 function tasksFor(st, pimpinan) {
   const r = st.roles, tgl = L.today(), out = [];
-  if (!pimpinan && r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.adaHalaqah() && !L.khususManzil() ? l.filter(s => !L.kunci(s).sudah).length : 0; const ts = L.liburTotal(tgl, a.pondok) ? 0 : l.filter(s => L.hafalan(s).siapTasmi).length;
+  if (!pimpinan && r.includes("guru_tahfidz") && L.halaqahOf(st.id)) { const a = L.halaqahOf(st.id), l = L.santriHalaqah(a.id); const b = L.belumZiyadah(a).length; const ts = L.liburTotal(tgl, a.pondok) ? 0 : l.filter(s => L.hafalan(s).siapTasmi).length;
     if (b) out.push([`${b} santri belum setor ziyadah`, `Halaqah ${st.pendek} · hari ini`, "coral", () => nav.go("setorList", { jenis: "ziyadah" })]);
     if (ts) out.push([`${ts} santri siap tasmi'`, "Selesai satu juz", "gold", () => nav.go("tasmiList")]); }
   if (!pimpinan && r.includes("guru_mapel")) { const sl = L.jadwalHari(tgl).filter(j => j.guru === st.id && !(get("absenKelas", L.absenKelasKey(j.id, tgl)) || {}).materi);
@@ -268,7 +268,7 @@ function tasksFor(st, pimpinan) {
   if (r.includes("wadir_kesantrian") || r.includes("mudir")) { const mp = L.mudirPondok(st) || [], pk = new Set([...mp, ...(r.includes("wadir_kesantrian") ? [st.pondok] : [])]);
     const l = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return L.terlambat(i) && s && pk.has(L.pondokOfSantri(s)); });
     if (l.length || pimpinan) out.push([l.length ? `${l.length} santri belum kembali` : "Izin santri", l.length ? "Izin melewati batas waktu" : "Tidak ada yang terlambat kembali", "coral", () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok })), !l.length]); }
-  if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.adaHalaqah(tgl, mpT ? mpT[0] : undefined)) { const sesi = L.sesiNow(); const bl = L.HALAQAH.filter(h => (!mpT || mpT.includes(L.pondokHalaqah(h))) && !get("absenHalaqah", L.halaqahKey(h.id, tgl, sesi)));
+  if ((r.includes("wadir_tahfidz") || r.includes("mudir")) && L.halaqahBerjalan(tgl, L.sesiNow(), L.HALAQAH.filter(h => !mpT || mpT.includes(L.pondokHalaqah(h)))).length) { const sesi = L.sesiNow(); const bl = L.halaqahBelum(tgl, sesi, L.HALAQAH.filter(h => !mpT || mpT.includes(L.pondokHalaqah(h))));
     if (bl.length || pimpinan) out.push([bl.length ? `${bl.length} guru tahfidz belum absen ${sesi}` : `Absen halaqah ${sesi}`, bl.slice(0, 3).map(h => (L.staffById(h.guru) || {}).pendek).join(" · ") + (bl.length > 3 ? " …" : "") || "Semua guru sudah absen", "coral", () => nav.go("kinerjaTahfidz"), !bl.length]); }
   // v9.4 alpa berturut-turut (18) & ustadz izin tanpa pengganti (17)
   if (pimpinan && r.some(x => ["mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "musyrif"].includes(x))) { const al = santriAlpa(lingkupAlpa(st));

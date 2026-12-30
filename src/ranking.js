@@ -29,7 +29,7 @@ export function nilaiRanking(s, jenis) {
   const mj = targetTotalJuz(s.kelas), th = mj ? Math.min(100, (L.hafalan(s).jumlah / mj) * 100) : null;
   const ids = (L.mapelKelas(s.kelas) || []).length ? L.mapelKelas(s.kelas) : MAPEL;
   const mp = rata(ids.map(id => { const n = L.nilaiAkhir(s.id, id) || {}; return mid ? n.pts : n.akhir; }));
-  const m = L.mutPersen(s.id, rg), mt = rata([m.ibadah, m.adab]); // v6.72: sudah dipotong proporsional di mutPersen bila data < 80% terisi
+  const m = L.mutPersen(s.id, rg), mt = rata([m.ibadahHq, m.adab]); // v6.72: sudah dipotong proporsional di mutPersen bila data < 80% terisi
   const pel = r.kosong ? [] : all("bap").filter(b => b.santri === s.id && b.tanggal >= r.dari && b.tanggal <= r.sampai && tingkatPel(b) && tingkatPel(b) !== "Ringan");
   const poin = pel.reduce((n, b) => n + (Number(b.poin) || 0), 0), kurang = Math.min(5, poin / 10);
   const k = { th, uj, cp, mp, mt }, belum = BOBOT.filter(([id]) => k[id] == null).map(([, t]) => t);
