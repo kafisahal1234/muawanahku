@@ -35,7 +35,7 @@ const pd = () => { const m = me(), mp = L.mudirPondok(m); return { pondok: m.rol
 const st = (...r) => m => !!m && r.some(x => m.roles.includes(x)), tun = m => !!m && m.roles.includes("wadir_kesantrian");
 const HALAMAN = () => [
   ["Profil saya", "biodata foto profil", "Akun", lgk("profil"), m => !!m], ["Ganti kata sandi", "password sandi username keamanan", "Akun", lgk("keamanan"), m => !!m],
-  ["Notifikasi", "pemberitahuan pengingat lonceng", "Akun", lgk("notifikasi"), 1], ["Kotak notifikasi", "riwayat pemberitahuan", "Beranda", lgk("kotakNotif"), 1],
+  ["Notifikasi", "pemberitahuan pengingat lonceng", "Akun", lgk("notifikasi"), 1], ["Cara nilai dihitung", "penjelasan aturan bobot kehadiran izin sakit terlambat alpa mutabaah rapor ranking", "Bantuan", lgk("caraNilai"), 1], ["Kotak notifikasi", "riwayat pemberitahuan", "Beranda", lgk("kotakNotif"), 1],
   ["Tema gelap dan terang", "mode malam warna tampilan", "Akun", tab("akun"), 1], ["Ukuran huruf", "tulisan besar kecil", "Akun", tab("akun"), 1], ["Bahasa", "english arab language", "Akun", tab("akun"), 1],
   ["Tanda tangan", "ttd paraf", "Akun", lgk("tandaTangan"), m => !!m && m.roles.some(r => L.TTD_ROLES.includes(r))], ["Riwayat input saya", "koreksi salah isi ubah hapus", "Akun", lgk("riwayatSaya"), m => !!m],
   ["Riwayat perubahan data", "siapa mengubah log jejak", "Akun", lgk("logUbah"), 1], ["Unduh ke Excel", "xlsx spreadsheet ekspor data", "Akun", lgk("unduhData"), () => bolehUnduhData()],
@@ -56,7 +56,7 @@ const HALAMAN = () => [
   ["Tasbih digital", "hitung dzikir", "Dzikir & Doa", lgk("tasbih"), 1], ["Belajar kitab tiap hari", "target baca kuis safinah jazariyah maktabah santri", "Fiqih & Kitab", lgk("belajarKitab"), 1], ["Unduh suara murottal", "qori offline", "Al-Qur'an", lgk("quranUnduh"), 1], ["Pengaturan Al-Qur'an", "huruf mushaf tajwid warna", "Al-Qur'an", lgk("quranAtur"), 1],
   ["Infaq pengembangan MuawanahQu", "donasi sedekah qris gopay bantu", "Akun", lgk("infaq"), () => infaqTampil()], ["Hari Ini", "keadaan pondok pimpinan perlu ditindak", "Beranda", lgk("hariIni"), st("mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian")], ["Penyimpanan HP", "ruang memori penuh kosongkan hapus gambar suara", "Akun", lgk("penyimpanan"), "akun"], ["Face ID dan sidik jari", "masuk cepat wajah touch id kunci aplikasi tanpa kata sandi", "Akun", lgk("sidikJari"), "akun"], ["Akun Google", "gmail email tautkan", "Akun", lgk("akunGoogle"), "akun"], ["Bantuan", "panduan cara pakai tim it", "Akun", lgk("bantuan"), "akun"], ["Yang baru di aplikasi", "versi pembaruan", "Akun", lgk("yangBaru"), "akun"], ["Pasang aplikasi", "instal layar utama iphone android", "Info", lgk("pasangAplikasi"), 1], ["Beri penilaian", "ulasan bintang", "Info", lgk("ulasan"), 1], ["Kebijakan privasi", "data pribadi", "Info", lgk("privasi"), 1],
 ];
-const TAMU_TANPA = new Set(["Notifikasi", "Kotak notifikasi", "Bahasa", "Riwayat perubahan data"]);
+const TAMU_TANPA = new Set(["Cara nilai dihitung", "Notifikasi", "Kotak notifikasi", "Bahasa", "Riwayat perubahan data"]);
 
 function kelompok(q, dz) {
   const kata = rapi(q).split(" ").filter(Boolean); if (!kata.length || kata.join("").length < 2) return [];

@@ -1,5 +1,7 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+// v25.3 Cara nilai dihitung
+"Cara nilai dihitung": ["How scores are calculated", "كيف تُحسب الدرجات"],
 // Kamus Bahasa
 "Kamus Bahasa": ["Dictionary", "قاموس اللغات"],
 // v11.1 Arena Ilmu

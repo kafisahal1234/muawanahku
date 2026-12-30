@@ -32,7 +32,7 @@ export function isiMut(sid, rg) {
   return { m, nilai: m.ibadah == null ? null : Math.round((m.ibadah + m.adab) / 2),
     baris: [["Ibadah", m.ibadah == null ? "–" : m.ibadah + "%", m.ibadah == null ? "" : `${ribu(m.nIbadah[0])} dari ${m.nIbadah[1]} dikerjakan`, "hijau"], ["Adab", m.adab == null ? "–" : m.adab + "%", m.adab == null ? "" : `${m.nAdab[0]} dari ${m.nAdab[1]} terpenuhi`, "hijau"],
       ["Hari yang diisi musyrif", m.isi, `dari ${m.hari} hari`, "mut"], ...(m.dikecualikan ? [["Hari izin, sakit, atau berhalangan", m.dikecualikan, "tidak dihitung", "mut"]] : [])],
-    cara: [...(m.potong < 1 ? [`Hari yang diisi kurang dari 80%, jadi nilainya dikurangi ${Math.round((1 - m.potong) * 100)}%.`] : []), ...(baru ? ["Halaqah sudah dinilai di Kehadiran halaqah, jadi tidak dihitung lagi di Ibadah."] : [])],
+    cara: [...(m.potong === 1 && L.mutKurang(m) ? ["Data belum lengkap: musyrif belum mengisi semua hari. Nilainya tidak dikurangi karena itu."] : []), ...(m.potong < 1 ? [`Hari yang diisi kurang dari 80%, jadi nilainya dikurangi ${Math.round((1 - m.potong) * 100)}%.`] : []), ...(baru ? ["Halaqah sudah dinilai di Kehadiran halaqah, jadi tidak dihitung lagi di Ibadah."] : [])],
     butir: [["Ibadah yang belum penuh", kurang(L.butirRapor(b.ibadah).filter(([n]) => !baru || !/^Halaqah/.test(n)))], ["Adab yang belum penuh", kurang(L.DATA_ADAB.map((n, i) => [n, b.adab[i]]))]] };
 }
 
@@ -62,5 +62,6 @@ export function RincianHost() {
   if (!x || !nav.user) return null;
   const sid = x.sid || (s && s.id), nm = sid && nav.user.kind !== "wali" ? (L.santriById(sid) || {}).nama : "", mp = x.j === "kelas" && typeof x.mapel === "string" ? " " + (L.mapelById(x.mapel) || {}).nama : "";
   return html`<${Sheet} open=${true} onClose=${() => setX(null)} title=${(Array.isArray(x.j) ? "Kehadiran" : JUDUL[x.j]) + mp}><div class="rcn">${nm ? html`<p class="rcn-nm">${s ? html`<button type="button" onClick=${() => setS(null)}><${Icon} n="left" s=${16} /> Semua santri</button>` : null}<b>${nm}</b></p>` : null}
-    ${sid ? [].concat(x.j).map(j => html`${Array.isArray(x.j) ? html`<h4 class="rcn-j">${JUDUL[j]}</h4>` : null}<${Satu} key=${j} x=${{ ...x, j, sid }} />`) : html`<${Banyak} x=${x} pilih=${setS} />`}</div></${Sheet}>`;
+    ${sid ? [].concat(x.j).map(j => html`${Array.isArray(x.j) ? html`<h4 class="rcn-j">${JUDUL[j]}</h4>` : null}<${Satu} key=${j} x=${{ ...x, j, sid }} />`) : html`<${Banyak} x=${x} pilih=${setS} />`}
+    <button type="button" class="rcn-more" onClick=${() => { setX(null); nav.go("caraNilai"); }}>Cara nilai dihitung<${Icon} n="right" s=${16} /></button></div></${Sheet}>`;
 }

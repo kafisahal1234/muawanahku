@@ -1079,21 +1079,23 @@ export const ibadahAbsen = (s, tgl) => (tgl < ABSEN_MULAI ? {} : Object.fromEntr
 // butir untuk rapor: [nama, nilai] menurut urutan tampil; Halaqah Malam baru muncul bila sudah ada catatannya di periode itu
 export const butirRapor = nilai => URUT_IB.filter(i => i !== IB_MALAM || nilai[i] != null).map(i => [DATA.ibadah[i], nilai[i]]);
 // v25.3 (pengguna 31 Des 2026: halaqah "nanti hanya sekali"): sejak ABSEN_MULAI persen Ibadah tidak memuat butir halaqah, karena halaqah sudah dinilai di Kehadiran
-// halaqah. Butirnya tetap tampil dan punya nilai sendiri (mutPerButir). `ibadahHq` = persen dengan butir halaqah, hanya untuk Ranking yang tidak punya bagian kehadiran halaqah.
+// halaqah. Butirnya tetap tampil dan punya nilai sendiri (mutPerButir).
 const luarHalaqah = t => x => t < ABSEN_MULAI || !IB_HQ.some(h => h[1] === x[1]);
 export function mutPersen(sid, rg = rgSemester()) {
-  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, ibadahHq: null, potong: 1, nIbadah: [0, 0], nAdab: [0, 0], hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
-  let ib = 0, ibH = 0, ad = 0, isi = 0, menyusul = 0, nIb = 0, nH = 0, nAd = 0;
-  const sn = santriById(sid), tambah = (t, l) => { l.forEach(x => { nH++; ibH += x[2]; }); l.filter(luarHalaqah(t)).forEach(x => { nIb++; ib += x[2]; }); };
+  const { semua, dinilai: hari } = hariMutSantri(sid, rg); if (!hari.length) return { ibadah: null, adab: null, potong: 1, nIbadah: [0, 0], nAdab: [0, 0], hari: 0, isi: 0, kosong: 0, dikecualikan: semua.length, menyusul: 0 };
+  let ib = 0, ad = 0, isi = 0, menyusul = 0, nIb = 0, nAd = 0;
+  const sn = santriById(sid), tambah = (t, l) => l.filter(luarHalaqah(t)).forEach(x => { nIb++; ib += x[2]; });
   semua.forEach(t => { const d = get("mutabaah", mutKey(sid, t)); if (d) { isi++; if (d.menyusul) menyusul++; tambah(t, nilaiIbadah(sn, t, d)); if (!suratPenuh(sn, t)) { ad += (d.adab || []).length; nAd += DATA.adab.length; } }
     else if (suratPenuh(sn, t)) tambah(t, nilaiIbadah(sn, t, null)); }); // hari pulang: halaqah ikut absen, ibadah lain dan adab tidak dihitung
-  let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, nAd) : null, ibadahHq = isi ? pct(ibH, nH) : null;
+  let ibadah = isi ? pct(ib, nIb) : null, adab = isi ? pct(ad, nAd) : null;
   // v6.72 (keputusan pengguna): hari terisi < 80% dari hari yang seharusnya diisi → data kurang lengkap,
-  // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6)
+  // nilai ibadah & adab dipotong proporsional (rasio/0.8), potongan dibatasi maks. 40% (faktor tidak kurang dari 0.6). Sejak ABSEN_MULAI (pengguna 31 Des 2026) tidak dipotong lagi: cukup tanda "data belum lengkap" (mutKurang).
   const rasioIsi = hari.length ? isi / hari.length : 1;
-  const f = rasioIsi < 0.8 ? Math.max(0.6, rasioIsi / 0.8) : 1; if (f < 1) { const k = v => (v == null ? null : Math.round(v * f)); ibadah = k(ibadah); adab = k(adab); ibadahHq = k(ibadahHq); }
-  return { ibadah, adab, ibadahHq, potong: f, nIbadah: [ib, nIb], nAdab: [ad, nAd], hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
+  const f = rasioIsi < 0.8 && !hitunganBaru(rg) ? Math.max(0.6, rasioIsi / 0.8) : 1; if (f < 1) { const k = v => (v == null ? null : Math.round(v * f)); ibadah = k(ibadah); adab = k(adab); }
+  return { ibadah, adab, potong: f, nIbadah: [ib, nIb], nAdab: [ad, nAd], hari: hari.length, isi, kosong: hari.length - isi, dikecualikan: semua.length - hari.length, menyusul };
 }
+// musyrif mengisi kurang dari 80% hari yang seharusnya: " · data belum lengkap" di samping nilai (nilainya sendiri tidak dikurangi)
+export const mutKurang = m => (m && m.hari && m.isi / m.hari < BATAS_LENGKAP ? " · data belum lengkap" : "");
 export const DATA_ADAB = DATA.adab;
 export function predikatMut(v) {
   if (v == null || isNaN(v)) return { h: "—", t: "Belum ada data", c: "muted" };
