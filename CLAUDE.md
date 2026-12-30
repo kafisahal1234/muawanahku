@@ -106,7 +106,7 @@ Tafsir Jalalain juz 1 sampai 29 **dilewati** sampai pemilik memintanya.
 
 ### PDF bawaan menjadi ebook
 - Buku dan kitab bawaan aplikasi berupa **bacaan teks**, bukan PDF atau foto, supaya ringan. **Jangan menambah PDF bawaan baru.**
-- **Tetap PDF**: rapor, surat, laporan, piagam, dan unduhan yang dibuat aplikasi. PDF yang diunggah orang (Info Pondok) tidak dihapus tanpa bertanya.
+- **Tetap PDF**: rapor, surat, laporan, piagam, dan unduhan yang dibuat aplikasi. Dokumen Info Pondok (AD/ART, SOP, aturan) disimpan sebagai ebook, hanya teksnya (`src/dok_ebook.js`); berkas PDF lamanya tidak dihapus tanpa bertanya. Tidak ada tombol menambah buku PDF.
 - Urutannya: teks tampil di produksi dulu, baru PDF lamanya dihapus lewat `tools/buku/hapus.json`.
 - Halaman latihan buku Iqro' cetakan (KH As'ad Humam) tidak disalin (hak cipta). Ebook Tajwid dan Iqro' ditulis dengan kalimat sendiri di `src/ebook_*.js`.
 - Al-Bajuri sudah dibaca mesin dari fotonya; jangan membaca ulang. Memakai layanan berbayar atau berjatah untuk kitab lain perlu izin pemilik.

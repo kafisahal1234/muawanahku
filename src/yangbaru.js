@@ -9,6 +9,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v24.10", tgl: "30 Des 2026", penting: true,
+    staf: ["Info Pondok kini berupa ebook: ringan, bisa dicari, dan ada daftar isi per bab dan pasal.", "Pengelola: Tambah dokumen, pilih berkas PDF atau Word (misalnya AD/ART), lalu Simpan. Berkasnya otomatis menjadi ebook.", "Daftar Kitab Fiqih langsung membuka ebooknya. Rapor, surat, dan laporan tetap PDF.", "Rapor: nomor dan nama surat tidak lagi menempel di garis atau terpotong."],
+    wali: ["Info Pondok kini berupa ebook: ringan, bisa dicari, dan ada daftar isi per bab dan pasal."] },
   { v: "v24.9", tgl: "30 Des 2026", penting: false,
     staf: ["Pemberitahuan infaq kini berupa tiga kapsul kecil di atas menu bawah: tiga infaq terbaru dalam sepekan. Hilang sendiri setelah 5 detik, atau geser untuk menutupnya."],
     wali: ["Pemberitahuan infaq kini berupa tiga kapsul kecil di atas menu bawah: tiga infaq terbaru dalam sepekan. Hilang sendiri setelah 5 detik, atau geser untuk menutupnya."] },
