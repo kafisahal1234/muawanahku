@@ -43,9 +43,10 @@ class Mapel {
 String pondokKelas(String k) => k.startsWith('7') || k.startsWith('8') ? '29' : '21';
 
 class DataMapel {
-  static Future<Map<String, Dok>> _baca(Query<Map<String, dynamic>> q) async {
+  static Future<Map<String, Dok>> _baca(String kol, [Query<Map<String, dynamic>> Function(Query<Map<String, dynamic>>)? saring, bool Function(Dok)? cocok]) async {
     try {
-      return await Data._koleksi(q);
+      final d = await Luring.atauKosong(kol, () => Data._isi(kol, saring, cocok, saring == null ? null : '$kol@mapel'));
+      return Toko.i._uji ? d : Antrean.tempel(kol, d, cocok);
     } on FirebaseException catch (e) {
       if (e.code != 'permission-denied') rethrow;
       debugPrint('mapel: ${e.message}');
@@ -54,17 +55,16 @@ class DataMapel {
   }
 
   static Future<Mapel> muat(String id) async {
-    final db = Data._db;
     final sejak = tambahHari(ymd(Data.sekarang()), -15);
     final isi = await Future.wait([
-      _baca(db.collection('mk_santriEdit')),
-      _baca(db.collection('mk_absenKelas').where('tanggal', isGreaterThanOrEqualTo: sejak)),
-      _baca(db.collection('mk_kalender')),
-      _baca(db.collection('mk_jadwal')),
-      _baca(db.collection('mk_izin')),
-      _baca(db.collection('mk_sakit')),
-      _baca(db.collection('mk_staffEdit')),
-      _baca(db.collection('mk_silabus')),
+      _baca('santriEdit'),
+      _baca('absenKelas', (q) => q.where('tanggal', isGreaterThanOrEqualTo: sejak), (d) => '${d['tanggal']}'.compareTo(sejak) >= 0),
+      _baca('kalender'),
+      _baca('jadwal'),
+      _baca('izin'),
+      _baca('sakit'),
+      _baca('staffEdit'),
+      _baca('silabus'),
     ]);
     return Mapel(id)
       ..santri = isi[0]
@@ -77,44 +77,29 @@ class DataMapel {
       ..silabus = isi[7];
   }
 
-  static DocumentReference<Map<String, dynamic>> _ref(String jid, String tgl) => Data._db.collection('mk_absenKelas').doc('${jid}_$tgl');
-
-  /// Simpan absen kelas. [koreksi] = false: hanya membuat baru (false bila sudah diisi orang lain).
-  static Future<bool> simpanAbsen(String jid, String kelas, String mapel, String tgl, Map<String, String> status, {required bool koreksi, required String ket}) async {
-    final ref = _ref(jid, tgl);
-    final saya = Data.aktif!.id;
-    return Data._tunggu(Data._db.runTransaction<bool>((t) async {
-      final cur = (await t.get(ref)).data();
-      if (cur != null && !koreksi) return false;
-      final kini = DateTime.now().millisecondsSinceEpoch;
-      t.set(ref, {
-        ...?cur,
-        'jadwal': jid,
-        'kelas': kelas,
-        'mapel': mapel,
-        'guru': cur?['guru'] ?? saya,
-        'tanggal': tgl,
-        'status': status,
-        'materi': cur?['materi'] ?? '',
-        'target': cur?['target'] ?? '',
-        'ts': cur?['ts'] ?? kini,
-        if (cur != null) 'diubah': {'oleh': saya, 'ts': kini},
-      });
-      if (cur != null) t.set(Data._db.collection('mk_log').doc(idBaru('l')), _log('absenKelas', ref.id, ket, kelas, cur));
-      return true;
-    }));
+  /// Simpan absen kelas lewat antrean. [lama] null = absen baru, tidak menimpa isian orang lain; diisi = koreksi.
+  static Future<void> simpanAbsen(String jid, String kelas, String mapel, String tgl, Map<String, String> status, {required Dok? lama, required String ket}) async {
+    final saya = Data.aktif!.id, kini = DateTime.now().millisecondsSinceEpoch, id = '${jid}_$tgl';
+    await Luring.isian('absenKelas', id, dasar: lama, judul: ket, log: lama == null ? null : _log('absenKelas', id, ket, kelas, lama), data: {
+      ...?lama,
+      'jadwal': jid,
+      'kelas': kelas,
+      'mapel': mapel,
+      'guru': lama?['guru'] ?? saya,
+      'tanggal': tgl,
+      'status': status,
+      'materi': lama?['materi'] ?? '',
+      'target': lama?['target'] ?? '',
+      'ts': lama?['ts'] ?? kini,
+      if (lama != null) 'diubah': {'oleh': saya, 'ts': kini},
+    });
   }
 
-  /// Jurnal disimpan pada pertemuan yang sama; status absen tidak disentuh.
-  static Future<void> simpanJurnal(String jid, String kelas, String tgl, Map<String, dynamic> isi, {required String ket}) async {
-    final ref = _ref(jid, tgl);
-    await Data._tunggu(Data._db.runTransaction<void>((t) async {
-      final cur = (await t.get(ref)).data();
-      if (cur == null) throw StateError('absen belum diisi');
-      final lama = '${cur['materi'] ?? ''}'.isNotEmpty;
-      t.update(ref, {...isi, if (lama) 'diubah': {'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}});
-      if (lama) t.set(Data._db.collection('mk_log').doc(idBaru('l')), _log('absenKelas', ref.id, ket, kelas, cur));
-    }));
+  /// Jurnal disimpan pada pertemuan yang sama ([cur]); status absen tidak disentuh.
+  static Future<void> simpanJurnal(String jid, String kelas, String tgl, Map<String, dynamic> isi, {required Dok cur, required String ket}) async {
+    final id = '${jid}_$tgl', lama = '${cur['materi'] ?? ''}'.isNotEmpty;
+    await Luring.isian('absenKelas', id, dasar: cur, judul: ket, log: lama ? _log('absenKelas', id, ket, kelas, cur) : null,
+        data: {...cur, ...isi, if (lama) 'diubah': {'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}});
   }
 
   static Map<String, dynamic> _log(String col, String id, String ket, String kelas, Dok lama) => {
