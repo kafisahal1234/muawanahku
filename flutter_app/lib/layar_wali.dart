@@ -2,7 +2,9 @@
 // kontak ustadz, saran, dan survei (src/s_wali.js, izin_aju.js, simak.js, ringkas_bulan.js, saran.js, s_wa.js, s_profil.js).
 // Bahasanya sehari-hari untuk orang tua; akun wali hanya membaca catatan milik ananda.
 import 'dart:math';
+import 'dart:ui' show ImageByteFormat;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'akun_wali.dart';
@@ -15,6 +17,7 @@ import 'gaya_wali.dart';
 import 'ikon.dart' show LukisGaris;
 import 'layar_cetak.dart';
 import 'hp.dart';
+import 'karya.dart' show kirimBerkas, namaBerkas;
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show LayarBap;
 import 'layar_kesantrian.dart' show LayarIzinSantri;
@@ -132,7 +135,7 @@ Widget _vonis(RingkasWali r) {
   );
 }
 
-List<Widget> _isiRingkas(BuildContext context, Dok s, RingkasWali r) => [
+List<Widget> _isiRingkas(BuildContext context, Dok s, RingkasWali r, {bool tanya = true}) => [
       _vonis(r),
       Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -167,7 +170,7 @@ List<Widget> _isiRingkas(BuildContext context, Dok s, RingkasWali r) => [
             Expanded(child: Text('Ada catatan dari pengasuhan pada periode ini. Silakan tanyakan langsung kepada wali asrama agar penjelasannya lengkap.', style: TextStyle(fontSize: 13.5, height: 1.5, color: Wt(0xFF6B4A00)))),
           ]),
         ),
-      Padding(
+      if (tanya) Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
           color: Warna.kepala,
@@ -698,6 +701,28 @@ class _LayarAnandaState extends State<LayarAnanda> {
       );
 }
 
+/// Isi gambar yang dibagikan: nama ananda, bulan, dan ringkasannya.
+class GambarRingkas extends StatelessWidget {
+  const GambarRingkas({super.key, required this.s, required this.r, required this.bulan});
+  final Dok s;
+  final RingkasWali r;
+  final String bulan;
+
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          color: Warna.kepala,
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${s['nama']}', style: const TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text('Ringkasan $bulan', style: const TextStyle(fontSize: 14, height: 1.5, fontWeight: FontWeight.w600, color: Color(0xFFD5EADF))),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 0), child: Column(children: _isiRingkas(context, s, r, tanya: false))),
+        const Padding(padding: EdgeInsets.fromLTRB(14, 0, 14, 16), child: Text("MuawanahQu · Kampung Qur'an Al Muawanah", textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Warna.redup))),
+      ]);
+}
+
 class LayarRingkasBulan extends StatefulWidget {
   const LayarRingkasBulan({super.key});
   @override
@@ -711,6 +736,41 @@ class _LayarRingkasBulanState extends State<LayarRingkasBulan> {
   void initState() {
     super.initState();
     Hp.tulis('mq:ringkas-lihat:$idAnanda', ref.substring(0, 7));
+  }
+
+  bool sibuk = false;
+
+  /// Ringkasan digambar di luar layar lalu dikirim sebagai satu gambar.
+  Future<void> _gambar(BuildContext tombol, Dok s, RingkasWali r, String bulan) async {
+    if (sibuk) return;
+    sibuk = true;
+    final kunci = GlobalKey();
+    final lapis = OverlayEntry(
+      builder: (_) => Positioned(
+        left: -4000,
+        top: 0,
+        width: 400,
+        child: RepaintBoundary(
+          key: kunci,
+          child: Material(
+            color: Warna.latar,
+            child: MediaQuery.withNoTextScaling(child: GambarRingkas(s: s, r: r, bulan: bulan)),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(lapis);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final g = await (kunci.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 2.5), b = await g.toByteData(format: ImageByteFormat.png);
+      g.dispose();
+      if (tombol.mounted) await kirimBerkas(tombol, b!.buffer.asUint8List(), 'Ringkasan ${namaBerkas('${s['nama']} $bulan')}.png', 'image/png');
+    } catch (_) {
+      if (mounted) pesan(context, 'Gambar belum bisa dibuat. Coba lagi.');
+    } finally {
+      lapis.remove();
+      sibuk = false;
+    }
   }
 
   @override
@@ -733,7 +793,10 @@ class _LayarRingkasBulanState extends State<LayarRingkasBulan> {
               }),
             if (!r.kosong) ...[
               const SizedBox(height: 10),
+              Builder(builder: (c) => TombolUtama(key: const Key('ringkas-gambar'), teks: 'Bagikan gambar', ikon: Icons.image_outlined, garis: true, ketuk: () => _gambar(c, s, r, rg.label))),
+              const SizedBox(height: 10),
               TombolUtama(key: const Key('ringkas-pdf'), teks: 'Unduh laporan PDF', ikon: Icons.download_rounded, garis: true, ketuk: () async => bukaCetak(context, 'Laporan ananda', Cetakan.ananda(['${s['id']}'], ref), sub: '${s['nama']}, ${rg.label}')),
+              const SizedBox(height: 10),
             ],
             const Catatan('Ringkasan terbit tiap tanggal 1 untuk bulan sebelumnya. Nilai UTS, UAS, dan rapor dibagikan saat pembagian rapor.'),
           ];

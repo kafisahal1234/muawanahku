@@ -185,6 +185,12 @@ abstract final class Fiqih {
     berubah.value++;
   }
 
+  /// Menghapus satu pertanyaan, atau semuanya bila [q] kosong.
+  static void hapusPertanyaan([String? q]) {
+    Hp.tulis(_kunciTanya, {'l': [if (q != null) for (final x in pertanyaan) if (x.$1 != q) [x.$1, x.$2]]});
+    berubah.value++;
+  }
+
   static bool get sudahPaham => Hp.teks('mq:paham-bukan-fatwa:${Coretan.pelaku}') == '1';
   static Future<void> paham() async {
     final j = Hp.tulis('mq:paham-bukan-fatwa:${Coretan.pelaku}', '1');
