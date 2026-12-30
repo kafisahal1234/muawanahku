@@ -994,4 +994,4 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 
 **v24.3 (30 Des 2026)**, tasmi' yang dilewati (`lewatiTasmi`, tanpa nilai dan tanpa `lulus`) tidak lagi terhitung di menu dan halaman Di bawah KKM (`src/s_wadir.js`; disetujui pemilik). Hitungannya satu: `L.dibawahKkm`. Uji: `test/titik_hafalan.mjs`.
 
-**v24.4 (30 Des 2026)**, channel **Ustadz Oemar Mita** (`oemarmita`, @OemarMitaSyameela, UC1d7pppA3ObXUSx6a9E5JlQ; permintaan pemilik) ditambahkan ke `CHANNEL` di `tools/artikel/video.mjs` serta `SUMBER_V` dan `WARNA_CH` di `src/video.js`. Saringannya sama dengan channel ustadz lain: Shorts, siaran yang sedang tayang, dan promosi tidak diambil.
+**v24.4 (30 Des 2026)**, channel **Ustadz Oemar Mita** (`oemarmita`, @OemarMitaSyameela, UC1d7pppA3ObXUSx6a9E5JlQ; permintaan pemilik) ditambahkan ke `CHANNEL` di `tools/artikel/video.mjs` serta `SUMBER_V` dan `WARNA_CH` di `src/video.js`. Saringannya sama dengan channel ustadz lain: Shorts, siaran yang sedang tayang, promosi kelas, dan iklan tidak diambil.

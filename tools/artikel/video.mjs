@@ -65,7 +65,8 @@ export const CHANNEL = [
   { id: "tjfiqih", nama: "Tanya Jawab Fiqih Syafi'i", ch: "UCSR2noeXmYob-SHD46h3h4A", bebas: 1, k: "fiqih" },
   { id: "khalid", nama: "Ustadz Khalid Basalamah", ch: "UCJHC3VbFsp7kJ2NxPGltwiw", bebas: 1, live: 1, ekor: /khalid basalamah/i },
   // v24.4 (permintaan pemilik 30 Des 2026); id dibaca dari halaman @OemarMitaSyameela
-  { id: "oemarmita", nama: "Ustadz Oemar Mita", ch: "UC1d7pppA3ObXUSx6a9E5JlQ", bebas: 1, live: 1, ekor: /oemar mita/i },
+  { id: "oemarmita", nama: "Ustadz Oemar Mita", ch: "UC1d7pppA3ObXUSx6a9E5JlQ", bebas: 1, live: 1, ekor: /oemar mita/i,
+    tolak: /highlight|(online|one day) class|kelas online|navees|pendaftaran/i }, // promosi kelas dan iklan tidak diambil
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://login.muawanahqu.com)" };
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
