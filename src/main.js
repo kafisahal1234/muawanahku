@@ -31,6 +31,8 @@ import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
+import { KembaliBawah, perluKembaliBawah } from "./kembali_bawah.js";
+import { pasangBekal } from "./bekal.js";
 import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali, perbaruiSesi } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
 import { selaraskanKodeWali, selaraskanRingkas, pasangKodeSantri, tandaiStatusStaf } from "./cloud.js";
@@ -82,7 +84,6 @@ import "./rekap_pimpinan.js"; // v19.9 rekap angka untuk Mudir & Yayasan (dituli
 import * as NT from "./notif.js";
 import { siapkanStempel } from "./stempel.js";
 import { lengkapiFotoPoster } from "./potong.js";
-import { daftarPaket } from "./paket.js";
 import * as PB from "./publik.js";
 import { selaraskanRaporPublik } from "./rapor_publik.js";
 import * as LI from "./lapor_isi.js";
@@ -319,7 +320,7 @@ function App() {
     const key = bolehTop ? top.screen + JSON.stringify(top.params) + nav.depth : "tab-" + nav.tab;
     if (bolehTop && top.screen === "masuk") return html`<div class="app nonav tamu"><${HM.Login} /><${ToastHost} /></div>`;
     return html`<div class=${"app tamu" + (bolehTop ? " sub" : "")}>${layarLebar() ? html`<${PB.SisiTamu} />` : null}${nav.splash ? html`<${Splash} />` : null}<div class=${"scr dir-" + nav.dir} key=${key}><${Boundary}>${Screen ? html`<${Screen} ...${bolehTop ? top.params : {}} />` : null}</${Boundary}></div>
-      ${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${VD.PemutarGlobal} tab=${!bolehTop} /><${SH.PengingatSholat} /><${LembarTamu} /><${LembarInfaq} /><${ToastHost} /></div>`;
+      ${bolehTop && perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null}${!online ? html`<${TandaLuring} n=${0} />` : null}<${PilPembaruan} />${bolehTop ? null : html`<${PB.TamuNav} />`}<${VD.PemutarGlobal} tab=${!bolehTop} /><${SH.PengingatSholat} /><${LembarTamu} /><${LembarInfaq} /><${ToastHost} /></div>`;
   }
   const sesiBeda = u && S.sesi && ((u.kind === "staff") !== (S.sesi.jenis === "staff") || (S.sesi.sid && u.kind === "staff" && S.sesi.sid !== u.id));
   if (u && (S.perluMasuk || S.sesiHabis || sesiBeda)) {
@@ -348,7 +349,7 @@ function App() {
     ${S.terputus && !online ? html`<${TandaLuring} n=${S.antrean} />` : S.terputus ? html`<div class="sync-bar" role="alert"><span><b>Belum tersambung ke database pondok.</b> ${S.antrean ? `${S.antrean} input tersimpan sementara di HP, dikirim otomatis saat tersambung.` : "Data yang tampil mungkin belum terbaru."}</span><button type="button" onClick=${() => sambungUlang()} disabled=${S.menyambung}>${S.menyambung ? "Menyambung…" : "Coba lagi"}</button></div>`
       : !online ? html`<${TandaLuring} n=${S.antrean} />`
       : !S.ready ? html`<div class="loadpill kecil tunda" role="status">Menyambungkan data…</div>`
-      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? null : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${ToastHost} /><${KunciAplikasi} /></div>`;
+      : S.antrean ? html`<div class="loadpill kecil" role="status">Mengirim ${S.antrean} input…</div>` : null}<${PilPembaruan} />${top ? (perluKembaliBawah(top.screen) ? html`<${KembaliBawah} key=${"k" + key} />` : null) : html`<${BottomNav} wali=${wali} />`}<${VD.PemutarGlobal} tab=${!top} /><${SH.PengingatSholat} /><${KB.ProfilKabarHost} /><${Panduan} /><${PetunjukApung} /><${LembarBaru} /><${LembarInfaq} /><${ToastHost} /><${KunciAplikasi} /></div>`;
 }
 // iOS (mode aplikasi/PWA): setelah keyboard ditutup, tinggi layar kadang tidak kembali sehingga navigasi bawah
 // (position:fixed) ikut terangkat ke tengah layar. Paksa browser menghitung ulang tata letak setelah keyboard tertutup.
@@ -384,14 +385,8 @@ try {
   NT.pasangBukaNotif(SCREENS); setTimeout(() => { NT.otomatisPush(); NT.mulaiKotak(); }, 4000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { NT.otomatisPush(); NT.mulaiKotak(); } });
   if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
   pasangPembaruan(); // v5.89: cek versi baru berkala → perbarui sendiri saat aman + pemberitahuan
-  // v5.60: siapkan pembuat PDF & Word di HP saat sinyal ada & HP sedang luang → unduh rapor/surat tetap bisa tanpa internet
-  if ("serviceWorker" in navigator && location.protocol === "https:") setTimeout(() => { const c = navigator.connection || {};
-    if (navigator.onLine === false || c.saveData || /(^|-)2g$/.test(c.effectiveType || "")) return;
-    // v5.63: juga mushaf Al-Qur'an (teks, letak baris, huruf, terjemah) & Dzikir → bisa dibuka pertama kali walau tanpa sinyal
-    const quran = !c.effectiveType || c.effectiveType === "4g" ? ["arab.json", "baris.json", "lpmq.woff2", "terjemah.json", "catatan.json"].map(f => "quran/" + f + "?v=" + __ASETV__).concat(["dzikir/dzikir.json?v=" + __ASETV__, "dzikir/kitab.json?v=" + __ASETV__]) : [];
-    // v8.68: mulai 10 detik setelah dibuka (dulu 25), Al-Qur'an & dzikir didahulukan, satu per satu, dan yang sudah tersimpan di HP dilewati
-    const jalan = async () => { for (const u of [...quran, ...daftarPaket().filter(f => !/^kamus/.test(f) || bahasa() !== "id"), "vendor/pdfkit.js", "vendor/docxkit.js"]) { try { if (!(await caches.match(u))) { await (await fetch(u)).arrayBuffer(); await new Promise(r => setTimeout(r, 600)); } } catch (e) { if (navigator.onLine === false) return; } } };
-    (window.requestIdleCallback || (f => setTimeout(f, 0)))(jalan); }, 10000);
+  if ((navigator.deviceMemory || 8) <= 3) document.documentElement.classList.add("hp-ringan"); // v24.7 HP ber-RAM kecil: tanpa efek kabur
+  pasangBekal(); // v5.60, v24.7: semua bacaan disimpan sendiri di belakang layar supaya bisa dibuka tanpa sinyal (bekal.js)
 } catch (e) { }
 terapkanTema(); terapkanUkuran(); terapkanBahasa(); try { pasangTarik(); } catch (e) { } /* v6.49: geser kembali dari tepi kiri DIHAPUS (keputusan pengguna) */ try { pasangZoom(); } catch (e) { } try { pasangHitung(); } catch (e) { }
 // v5.88: pindah otomatis tampilan HP ⇄ PC saat ukuran jendela/perangkat berubah (menu Beranda & panel samping ikut)

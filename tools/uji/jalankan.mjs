@@ -31,6 +31,7 @@ const UJI = {
     { nama: "Tarik untuk memperbarui: daftar ya, isian tidak", cmd: ["python3", "test/tarik_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },
     { nama: "Kamus Bahasa: cari, ruang, kata, latihan, kembali", cmd: ["python3", "test/kamus_layar.py"], env: PY, harus: /KAMUS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Judul kitab, folder Lainnya, kembali, suara kuis, unduh sendiri", cmd: ["python3", "test/baca_layar.py"], env: PY, harus: /BACA SALAH 0\b/, ulang: 1, server: true },
   ],
 };
 const jalan = u => new Promise(res => {

@@ -9,7 +9,7 @@ async def main(w=390, h=844):
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": w, "height": h})
         await pg.goto(URL); await pg.wait_for_timeout(500); await _demo.masuk(pg, "kaafi")
         await pg.evaluate("localStorage.setItem('mq:quran', JSON.stringify({mode:'halaman'}))")
-        await pg.locator(".home-menu-more").click(); await pg.wait_for_timeout(400)
+        await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(400)
         await pg.locator(".tile:has(.tile-lb:text-is(\"Al-Qur'an\"))").first.click(); await pg.wait_for_timeout(1500)
         await pg.locator(".qr-row").first.click(); await pg.wait_for_timeout(2500)
         hasil = await pg.evaluate("""async () => { const el = document.querySelector('.qr-pager'), out = [], tunggu = t => new Promise(r => setTimeout(r, t));

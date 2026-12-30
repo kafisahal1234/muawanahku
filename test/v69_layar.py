@@ -24,7 +24,7 @@ async def main():
             await masuk(pg, "kaafi")
             row = pg.locator(".tg-row", has_text="Absen halaqah")
             if await row.count(): await row.first.click()
-            else: await pg.evaluate("document.querySelector('.home-menu-more')?.click()"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.textContent.includes('Absen'))?.click()")
+            else: await pg.evaluate("__nav.go('semuaMenu')"); await pg.wait_for_timeout(300); await pg.evaluate("[...document.querySelectorAll('.tile')].find(x=>x.textContent.includes('Absen'))?.click()")
             await pg.wait_for_timeout(900)
             if await pg.locator(".ab9").count():
                 await pg.locator(".ab9-nm").nth(1).click(); await pg.wait_for_timeout(200)
