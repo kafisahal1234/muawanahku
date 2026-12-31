@@ -365,7 +365,8 @@ class KartuLaporan extends StatelessWidget {
       );
 }
 
-/// Bilah tetap di atas tab: tugas yang sekarang perlu dikerjakan.
+/// Bilah tetap di atas tab: tugas yang sekarang perlu dikerjakan. Tidak ada yang perlu dikerjakan = tidak ada bilah;
+/// kabar bahwa semuanya beres sudah tertulis di judul "Tugas hari ini" (Kafi, 1 Jan 2027).
 class BilahTugas extends StatelessWidget {
   const BilahTugas({super.key, required this.tugas, required this.kini, required this.ketuk});
   final List<Tugas> tugas;
@@ -375,27 +376,23 @@ class BilahTugas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tugasBerikut(tugas);
-    final beres = !tugas.any((x) => !x.info && !x.ok);
-    if (t == null && !beres) return const SizedBox.shrink();
-    final sudah = t != null && menitJam(t.jam) <= kini.hour * 60 + kini.minute;
+    if (t == null) return const SizedBox.shrink();
+    final sudah = menitJam(t.jam) <= kini.hour * 60 + kini.minute;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
       child: Container(
         key: const Key('bilah-tugas'),
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.fromLTRB(16, 8, 9, 8),
-        decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0E4A31) : WarnaDasar.dok, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x80062819), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -10)]),
+        decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0E4A31) : WarnaDasar.dok, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x40FFFFFF)), boxShadow: const [BoxShadow(color: Color(0x80062819), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -10)]),
         child: Row(children: [
           Expanded(
-            child: t == null
-                ? const Text('Semua tugas beres', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700))
-                : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text('${sudah ? 'Sekarang' : 'Berikutnya'} · ${t.jam}', style: const TextStyle(color: Warna.teksEmas, fontSize: 12.5, fontWeight: FontWeight.w600)),
                     Text(t.t, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
                   ]),
           ),
-          if (t != null) ...[
-            const SizedBox(width: 10),
+          const SizedBox(width: 10),
             FilledButton(
               key: const Key('bilah-aksi'),
               onPressed: () => ketuk(t),
@@ -407,7 +404,6 @@ class BilahTugas extends StatelessWidget {
               ),
               child: Text(t.tujuan.startsWith('absen:') ? 'Absen' : 'Buka', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             ),
-          ],
         ]),
       ),
     );

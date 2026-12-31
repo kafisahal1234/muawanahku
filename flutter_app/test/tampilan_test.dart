@@ -63,6 +63,17 @@ void main() {
     });
   }
 
+  testWidgets('bilah tugas hanya tampil bila ada yang perlu dikerjakan', (t) async {
+    for (final (l, ada) in [
+      ([Tugas('Cek kesehatan', '0 dari 10', '99.99', info: true, tujuan: 'x')], 0),
+      ([Tugas('Absen', '', '05.15', ok: true, tujuan: 'x')], 0),
+      ([Tugas('Absen', '', '05.15', tujuan: 'x')], 1),
+    ]) {
+      await pasang(t, 360, 1, BilahTugas(tugas: l, kini: kini, ketuk: (_) {}));
+      expect(find.byKey(const Key('bilah-tugas')), findsNWidgets(ada));
+    }
+  });
+
   for (final huruf in const [1.0, 1.3]) {
     testWidgets('bayangan tugas setinggi tugasnya, huruf $huruf', (t) async {
       final l = [for (final (i, j) in const ['05.15', '08.45', '13.00', '21.00'].indexed) Tugas('Tugas $i', 'Keterangan', j, tujuan: '$i')];
