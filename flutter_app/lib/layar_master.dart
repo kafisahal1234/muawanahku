@@ -581,7 +581,7 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
               IsianTeks(key: const Key('isi-nama'), label: 'Nama lengkap dengan gelar', contoh: 'Ust. Nama Lengkap, S.Pd', nilai: '${d['nama']}', ubah: (v) => isi('nama', v)),
               DuaKolom(
                 IsianTeks(key: const Key('isi-pendek'), label: 'Nama panggilan', contoh: 'Ust. Nama', nilai: '${d['pendek'] ?? ''}', ubah: (v) => isi('pendek', v)),
-                if (_kunci) BarisNilai('Username', _un) else IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
+                _kunci ? BarisNilai('Username', _un) : IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
               ),
               IsianTeks(key: const Key('isi-hp'), label: 'No. WhatsApp', contoh: '0812 3456 7890', angka: true, petunjuk: 'Yang tampil di akun wali hanya Admin Pondok, Mudir, para Wadir, dan Wali Asrama.', nilai: '${d['hp'] ?? ''}', ubah: (v) => isi('hp', v)),
               if (peran.any(const {'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'}.contains)) SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: const Text('Tampilkan nomor ini di akun wali', style: TextStyle(fontSize: 14)), value: d['tampilWali'] != false, onChanged: (v) => isi('tampilWali', v)),

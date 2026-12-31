@@ -2666,5 +2666,81 @@
 "Belum ada, hanya pemberitahuan": [
 "Not set, notification only",
 "غير متوفر، إشعار فقط"
+],
+"Tertulis Hamba Allah. Nama asli hanya dilihat pengelola aplikasi.": [
+"Shown as Hamba Allah. Only the app managers see the real name.",
+"يظهر باسم عبد الله. الاسم الحقيقي يراه مسؤولو التطبيق فقط."
+],
+"Hanya dilihat pengelola aplikasi.": [
+"Only the app managers see this.",
+"يراه مسؤولو التطبيق فقط."
+],
+"Unggah buktinya agar lebih cepat diterima. Hanya dilihat pengelola aplikasi.": [
+"Upload the proof so it is accepted sooner. Only the app managers see it.",
+"ارفع الإثبات ليُقبل أسرع. يراه مسؤولو التطبيق فقط."
+],
+"Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat pengelola aplikasi.": [
+"Your name and email are kept in the guest list, which only the app managers see.",
+"يُحفظ اسمك وبريدك في قائمة الزوار، ولا يراها إلا مسؤولو التطبيق."
+],
+"Pilih ustadz atau channel": [
+"Choose a teacher or channel",
+"اختر أستاذًا أو قناة"
+],
+"Semua channel": [
+"All channels",
+"كل القنوات"
+],
+"Ustadz dan ustadzah": [
+"Teachers",
+"الأساتذة والأستاذات"
+],
+"Pondok, lembaga, dan kelas": [
+"Schools, institutions, and classes",
+"المعاهد والمؤسسات والدروس"
+],
+"Tampilkan semua channel": [
+"Show all channels",
+"عرض كل القنوات"
+],
+"Belum ada video dari channel ini di bagian ini.": [
+"No videos from this channel in this section yet.",
+"لا توجد مقاطع من هذه القناة في هذا القسم بعد."
+],
+"Akun Server": [
+"Server account",
+"حساب الخادم"
+],
+"Akun Admin": [
+"Admin accounts",
+"حسابات المدير"
+],
+"Suara Adzan": [
+"Adhan sound",
+"صوت الأذان"
+],
+"Koreksi Kitab": [
+"Book corrections",
+"تصحيحات الكتب"
+],
+"Buat Akun Server": [
+"Create the Server account",
+"إنشاء حساب الخادم"
+],
+"Tambah akun Admin": [
+"Add an Admin account",
+"إضافة حساب مدير"
+],
+"Server dan Admin": [
+"Server and Admin",
+"الخادم والمدير"
+],
+"Halaman ini hanya untuk Akun Server.": [
+"This page is only for the Server account.",
+"هذه الصفحة لحساب الخادم فقط."
+],
+"Ketik nama menu, kabar, atau info pondok.": [
+"Type the name of a menu, news, or school info.",
+"اكتب اسم قائمة أو خبر أو معلومة عن المعهد."
 ]
 }
