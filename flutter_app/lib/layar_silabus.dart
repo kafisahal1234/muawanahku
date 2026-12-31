@@ -9,10 +9,13 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'jejak.dart' show samaIsi;
 import 'kesantrian.dart' show bukaWa, waNomor;
+import 'layar_silabus_unggah.dart';
 import 'material.dart';
+import 'pilih_berkas.dart';
 import 'silabus.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'tema_pekan.dart' show SakelarTema;
 
 const kolSilabus = ['santriEdit', 'staffEdit', 'kalender', 'jadwal', 'silabus', 'absenKelas'];
 
@@ -111,6 +114,7 @@ class _LayarSilabusState extends State<LayarSilabus> {
                 const SizedBox(height: 12),
                 const Catatan('Persen = materi yang sudah tuntas. Merah = tertinggal dari rencana. Ketuk kotak untuk membuka silabusnya.'),
               ]),
+            if (widget.mapel == null && L.peranSaya.contains('wadir_kurikulum')) const SakelarTema(),
             if (saya.isEmpty && pantau.isEmpty) const Keadaan('Belum ada mapel yang Anda ampu atau pantau.', ikon: Icons.description_outlined),
           ];
         },
@@ -197,6 +201,7 @@ class LayarSilabusEdit extends StatefulWidget {
 class _LayarSilabusEditState extends State<LayarSilabusEdit> {
   late String smt = widget.smt ?? smtKerja();
   bool semua = false; // pekan lama yang sudah tuntas ikut tampil
+  bool baruMasuk = false; // baru kembali dari unggah: sebutkan langkah berikutnya
   String get mapel => widget.mapel;
   String get kelas => widget.kelas;
   String get id => silabusId(mapel, kelas, smt);
@@ -317,7 +322,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
         return [
           if (l.isEmpty) Keadaan('Belum ada silabus ${_mapel(mapel)} di kelas lain.', ikon: Icons.description_outlined) else Catatan('Materinya disalin ke $nama. Setelah itu bisa diubah tanpa memengaruhi kelas asalnya.'),
           for (final s in l)
-            _MulaiDari(Icons.description_outlined, 'Kelas ${s['kelas']}, semester ${semesterInfo('${s['smt']}').nama}', '${butirDari(s).length} materi, tahun ajaran ${'${s['tp'] ?? ''}'.replaceAll('-', '/')}', () async {
+            MulaiDari(Icons.description_outlined, 'Kelas ${s['kelas']}, semester ${semesterInfo('${s['smt']}').nama}', '${butirDari(s).length} materi, tahun ajaran ${'${s['tp'] ?? ''}'.replaceAll('-', '/')}', () async {
               final b = butirDari(s);
               if (await _simpan('${b.length} materi disalin dari kelas ${s['kelas']}', ubah: (x) => [...x, ...salinButir(b, s['smt'] == smt)]) && c.mounted) Navigator.pop(c);
             }, key: Key('salin-${s['kelas']}-${s['smt']}')),
@@ -330,10 +335,27 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
           f();
         };
     return [
-      _MulaiDari(Icons.edit_outlined, 'Ketik satu per satu', 'Tulis materi, jumlah pertemuan, dan tujuannya', lalu(_butir), key: const Key('cara-ketik')),
-      _MulaiDari(Icons.content_paste, 'Tempel dari Excel atau Word', 'Satu baris menjadi satu materi', lalu(_tempel), key: const Key('cara-tempel')),
-      _MulaiDari(Icons.layers_outlined, 'Salin dari kelas lain', 'Silabus ${_mapel(mapel)} yang sudah ada', lalu(_salin), key: const Key('cara-salin')),
+      MulaiDari(Icons.upload_file_outlined, 'Unggah berkas silabus', 'Word, Excel, atau PDF. Isinya dibaca, lalu Anda periksa dulu.', lalu(_unggah), key: const Key('cara-unggah')),
+      MulaiDari(Icons.edit_outlined, 'Ketik satu per satu', 'Tulis materi, jumlah pertemuan, dan tujuannya', lalu(_butir), key: const Key('cara-ketik')),
+      MulaiDari(Icons.content_paste, 'Tempel dari Excel atau Word', 'Satu baris menjadi satu materi', lalu(_tempel), key: const Key('cara-tempel')),
+      MulaiDari(Icons.layers_outlined, 'Salin dari kelas lain', 'Silabus ${_mapel(mapel)} yang sudah ada', lalu(_salin), key: const Key('cara-salin')),
     ];
+  }
+
+  /// Berkas langsung dipilih di sini, lalu dibaca dan diperiksa di layar berikutnya.
+  Future<void> _unggah() async {
+    try {
+      final f = await PilihBerkas.ambil('silabus');
+      if (f == null || !mounted) return;
+      final h = await buka<String>(context, LayarSilabusUnggah(mapel: mapel, kelas: kelas, smt: smt, berkas: f));
+      if (!mounted) return;
+      if (h == 'masuk') setState(() => baruMasuk = true);
+      if (h == 'ketik') _butir();
+      if (h == 'tempel') _tempel();
+    } catch (e) {
+      debugPrint('pilih silabus: $e');
+      if (mounted) pesan(context, 'Berkasnya belum bisa dibuka. Coba pilih lagi.');
+    }
   }
 
   void _revisi() {
@@ -391,7 +413,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
         sub: () => guruPasangan(mapel, kelas) == null ? 'Belum ada pengampu' : L.pendek(guruPasangan(mapel, kelas)!['id']),
         bawah: () => _pilihSemester(smt, (v) => setState(() {
               smt = v;
-              semua = false;
+              semua = baruMasuk = false;
             }), tetap: true),
         aksi: _aksi,
         isi: _isi,
@@ -409,6 +431,18 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
       _ => '${acc == null ? '' : 'Disetujui ${L.pendek(acc['oleh'])}, ${L.fmtTgl(L.tglWib(acc['ts']), false)}. '}Pilih materinya saat mengisi jurnal, kemajuannya terhitung sendiri.',
     };
     return [
+      if (baruMasuk && bt.isNotEmpty && sendiri && (p.status == 'draf' || p.status == 'revisi'))
+        Container(
+          key: const Key('silabus-lanjut'),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: warnaNada('green').$1, borderRadius: BorderRadius.circular(16)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.check_circle_outline, size: 21, color: _warna('green')),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Materinya sudah masuk. Langkah berikutnya: ${setuju ? 'setujui silabusnya' : 'ajukan ke Wadir Kurikulum'} lewat tombol di bawah.', style: const TextStyle(fontSize: 14.5, height: 1.5, fontWeight: FontWeight.w600))),
+          ]),
+        ),
       if (bt.isNotEmpty) _PitaSemester(p),
       if (!pertama || bt.isNotEmpty)
         Padding(
@@ -446,7 +480,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
               if (pertama) ...[
                 const SizedBox(height: 14),
                 for (final (i, (j, t)) in [
-                  ('Masukkan materinya', 'Cukup judul materi satu semester. Bab dan tujuan boleh kosong.'),
+                  ('Masukkan materinya', 'Unggah berkas silabus yang sudah ada, atau ketik judul materinya. Bab dan tujuan boleh kosong.'),
                   ('Periksa pekannya', 'Ketuk materi yang butuh lebih dari 1 pertemuan, lalu ubah jumlahnya.'),
                   (setuju ? 'Setujui silabusnya' : 'Ajukan ke Wadir Kurikulum', 'Setelah disetujui, tinggal pilih materinya saat mengisi jurnal.'),
                 ].indexed)
@@ -485,7 +519,7 @@ class _LayarSilabusEditState extends State<LayarSilabusEdit> {
           ]),
         ),
         if (p.jp > p.temu) Perhatian('Materi membutuhkan ${p.jp} pertemuan, padahal hanya ada ${p.temu}. Gabungkan atau kurangi sebagian.'),
-        if (p.luar >= 2) Perhatian('${p.luar} jurnal berisi materi yang tidak ada di silabus, jadi belum ikut dihitung.'),
+        if (p.luar >= 2) Perhatian('${p.luar} jurnal berisi materi yang tidak ada di silabus, jadi tidak ikut dihitung di sini. Tidak apa-apa bila memang variasi atau tambahan.'),
         ..._garisWaktu(p),
         if (boleh && bt.any((b) => ada(b['pekan'])))
           TextButton(key: const Key('bagi-ulang'), onPressed: () => _simpan('Pekan dibagi ulang menurut Kalender', ubah: (l) => [for (final b in l) {...b, 'pekan': ''}]), child: const Text('Bagi ulang semua pekan otomatis')),
@@ -627,8 +661,8 @@ class _Bulat extends StatelessWidget {
       );
 }
 
-class _MulaiDari extends StatelessWidget {
-  const _MulaiDari(this.ikon, this.judul, this.ket, this.ketuk, {super.key});
+class MulaiDari extends StatelessWidget {
+  const MulaiDari(this.ikon, this.judul, this.ket, this.ketuk, {super.key});
   final IconData ikon;
   final String judul, ket;
   final VoidCallback ketuk;
