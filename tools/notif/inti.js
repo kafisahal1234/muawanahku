@@ -20,7 +20,7 @@ const pendekMapel = mp => (L.mapelById(mp) || { nama: mp }).nama;
 export function perluSantri(now) {
   const st = L.setelan(), n = sekarang(now), mt = menit(st.jamMutabaah);
   const zy = menit(st.jamHalaqah.Dhuha) + 75;
-  return (mt != null && dalam(n, mt - 5, mt + 130)) || dalam(n, menit("20.45"), menit("22.00")) || dalam(n, menit("06.00"), menit("06.45")) || dalam(n, zy, zy + 40) || L.izinAktif().some(L.terlambat);
+  return (mt != null && dalam(n, mt - 5, mt + 130)) || dalam(n, menit("20.45"), menit("22.00")) || dalam(n, menit("06.00"), menit("06.45")) || dalam(n, zy, zy + 40) || L.izinAktif().some(L.lewatBatas);
 }
 export const jendelaKinerja = now => { const n = sekarang(now), T = L.today();
   return { nilai: false }; }; // v8.31 penilaian manual dihapus
@@ -83,10 +83,10 @@ export function acara(now = new Date()) {
       kedua ? `Masih ada ${belum} santri yang mutaba'ahnya belum diisi hari ini.` : `Saatnya mengisi mutaba'ah. ${belum} santri belum diisi hari ini.`, { s: "mutabaah" });
   });
   // 4) Santri melewati batas izin (sekali per izin)
-  L.izinAktif().filter(L.terlambat).forEach(i => {
+  L.izinAktif().filter(L.lewatBatas).forEach(i => {
     const s = L.santriById(i.santri); if (!s) return; const p = L.pondokOfSantri(s), a = L.asramaById(s.asrama);
     const ke = L.STAFF.filter(g => (a && a.musyrif === g.id) || ((g.roles || []).includes("wadir_kesantrian") && (!g.pondok || g.pondok === p)) || ((L.mudirPondok(g) || []).includes(p))).map(g => ({ jenis: "staff", uid: g.id }));
-    if (ke.length) tambah(`iz:${i.id}`, "izin", ke, "Santri belum kembali", `${s.nama} (Kelas ${s.kelas}${a ? ", Asrama " + a.nama : ""}) melewati batas izin ${L.fmtDT(i.kembali)}.`, { s: "izinView", p: { id: i.id } });
+    if (ke.length) tambah(`iz:${i.id}${(i.perpanjang || []).length ? ":" + i.perpanjang.length : ""}`, "izin", ke, "Santri belum dicatat kembali", `${s.nama} (Kelas ${s.kelas}${a ? ", Asrama " + a.nama : ""}), batas izin ${L.fmtDT(i.kembali)}. Bila sudah tiba, mohon dicatat di Catat Kembali.`, { s: "izinView", p: { id: i.id } });
   });
   // 5) Pengumuman baru (6 jam terakhir)
   // v6.33: notifikasi pesan (DM) dihapus bersama fitur pesan di Kabar

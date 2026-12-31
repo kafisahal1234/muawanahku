@@ -130,7 +130,7 @@ export function suratIzin(i) {
     + `<p>Yang bertanda tangan di bawah ini, Wakil Mudir Bidang Kesantrian Kampung Qur'an Al Muawanah, memberikan izin ${keluar ? "keluar pondok" : "pulang"} kepada santri berikut:</p>
 <div class="form">${grp("Data santri")}${row("Nama santri", `<b>${esc(s.nama)}</b>`)}${row("Kelas / asrama", `${esc(s.kelas)} · ${esc(a.nama)}`)}
 ${grp("Rincian izin")}${row(keluar ? "Keperluan" : "Alasan", esc(i.alasan))}${row(keluar ? "Pendamping" : "Penjemput", esc(i.penjemput || "—"))}
-${row(keluar ? "Keluar" : "Pulang", waktu(i.keluar))}${row("Batas kembali", `<b>${waktu(i.kembali)}</b>`, "hl")}</div>
+${row(keluar ? "Keluar" : "Pulang", waktu(i.keluar))}${row("Batas kembali", `<b>${waktu(i.kembali)}</b>`, "hl")}${(i.perpanjang || []).length ? row("Semula", `${waktu(i.perpanjang[0].dari)} (waktu ditambah)`) : ""}</div>
 <div class="kt">Ketentuan</div>${ket(keluar
       ? ["Kembali ke pondok paling lambat pada batas waktu yang tertulis.", "Melapor kepada wali asrama saat berangkat.", "Berpakaian rapi, menjaga adab, dan tidak mampir ke tempat lain di luar keperluan.", "Tidak membawa masuk HP atau barang yang dilarang pondok."]
       : ["Santri kembali ke pondok paling lambat pada batas waktu yang tertulis, diantar wali.", "Bila sakit atau ada halangan, wali mengabari wali asrama sebelum batas kembali.", "Santri menjaga sholat berjamaah dan murojaah minimal 1 halaman setiap hari di rumah."])}
