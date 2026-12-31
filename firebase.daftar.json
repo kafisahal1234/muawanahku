@@ -1,0 +1,6 @@
+{
+  "hosting": [
+    { "site": "daftarsma-muawanahqu", "public": "dist-daftar/sma", "trailingSlash": false, "headers": [{ "source": "/**", "headers": [{ "key": "X-Frame-Options", "value": "DENY" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }, { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }] },
+    { "site": "daftarsmp-muawanahqu", "public": "dist-daftar/smp", "trailingSlash": false, "headers": [{ "source": "/**", "headers": [{ "key": "X-Frame-Options", "value": "DENY" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }, { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }] }
+  ]
+}

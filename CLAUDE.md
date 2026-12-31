@@ -45,9 +45,11 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Tajwid, ebook | `tajwid_layar`, `ebook_layar`, `node tools/ebook/cek.mjs` |
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
+| Poster tamu, slogan | `poster_sama` (POSTER SALAH 0) |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
+| Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Navigasi bawah mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
@@ -138,6 +140,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/kamus_bahasa.js`, `src/bahasa_*.js` | menu Kamus Bahasa (paket `bahasa`, digambar di shadow root); kata di `bahasa_kata.js` |
 | `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
+| `src/psb_data.js`, `src/daftar/`, `src/psb_admin.js` | pendaftaran santri baru: isian dan biaya, situs SMA dan SMP (`dist-daftar/`), layar Admin. Data pendaftar hanya untuk Admin dan Akun Server, dan tidak boleh lewat AI jalur gratis |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
 | `tools/notif/`, `functions/` | pengirim notifikasi dan fungsi server |
 | `android/`, `ios/` | pembungkus aplikasi toko (`ios/PANDUAN.md`) |
@@ -148,7 +151,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 
 **Akun dan peran**
 - Aplikasi internal tanpa pendaftaran; akun santri dan wali dibuat pondok. Wali **tidak boleh** mengganti kata sandi sendiri. Rumus sandi awal tidak ditulis di layar mana pun. **Tidak ada tombol Google di layar masuk** (permintaan pemilik 31 Des 2026): akun pondok menautkan Google di menu Akun (`src/google_akun.js`), tamu di Pengaturan, keduanya pilihan; masuk selalu dengan username dan kata sandi pondok, atau Face ID dan sidik jari.
-- Peran: Akun Server, Admin, Yayasan, Mudir (umum atau satu pondok), Wadir Tahfidz, Kurikulum, dan Kesantrian, Wali Asrama (= musyrif), Guru Halaqah, Guru Mapel, Wali santri. Satu akun bisa banyak peran. **Akun Server dan Admin terpisah** (permintaan pemilik 31 Des 2026, menggantikan 28 Des): Akun Server dipegang pemilik dan mengatur isi aplikasi, infaq, pantauan aplikasi, dan akun Admin; Admin dipegang admin pondok dan **hanya mengurus akun dan data santri** (termasuk kelas, asrama, impor, unduh, akhir tahun, alumni), ditambah pengumuman, saran dan survei wali, serta Info Pondok. Kalender di Wadir Kurikulum, pengaturan halaqah di Wadir Tahfidz (Mudir juga bisa). Pemantauan dan evaluasi di Mudir dan Wadir masing-masing. Keduanya tanpa menu umum (Al-Qur'an, kitab, games, dan lainnya); yang merangkap mendapat menu dari peran rangkapnya. Pembagian berlaku sejak Akun Server pertama kali masuk (`mk_server/aktif`); sebelumnya Admin memegang semuanya. Pakai `L.bolehKonten`, `L.adminAkunSaja`, `L.hanyaPengurus`, `kelolaKonten()`, dan `konten()` di `firestore.rules`; jangan memeriksa peran `admin` langsung untuk isi aplikasi. Sandi Server hilang: hapus `mk_server/aktif` di Firebase Console, lalu Admin bisa menggantinya. Penanda tangan tetap pejabat aslinya. Wadir = Wakil Mudir.
+- Peran: Akun Server, Admin, Yayasan, Mudir (umum atau satu pondok), Wadir Tahfidz, Kurikulum, dan Kesantrian, Wali Asrama (= musyrif), Guru Halaqah, Guru Mapel, Wali santri. Satu akun bisa banyak peran. **Akun Server dan Admin terpisah** (permintaan pemilik 31 Des 2026, menggantikan 28 Des): Akun Server dipegang pemilik dan mengatur isi aplikasi, infaq, pantauan aplikasi, riwayat perubahan, laporan konten, dan akun Admin (seluruh grup "Tamu & aplikasi"); Admin dipegang admin pondok dan **hanya mengurus akun dan data santri** (termasuk kelas, asrama, impor, unduh, akhir tahun, alumni), ditambah pengumuman, saran dan survei wali, serta Info Pondok. Kalender di Wadir Kurikulum, pengaturan halaqah di Wadir Tahfidz (Mudir juga bisa). Pemantauan dan evaluasi di Mudir dan Wadir masing-masing. Keduanya tanpa menu umum (Al-Qur'an, kitab, games, dan lainnya); yang merangkap mendapat menu dari peran rangkapnya. Pembagian berlaku sejak Akun Server pertama kali masuk (`mk_server/aktif`); sebelumnya Admin memegang semuanya. Pakai `L.bolehKonten`, `L.adminAkunSaja`, `L.hanyaPengurus`, `kelolaKonten()`, dan `konten()` di `firestore.rules`; jangan memeriksa peran `admin` langsung untuk isi aplikasi. Sandi Server hilang: hapus `mk_server/aktif` di Firebase Console, lalu Admin bisa menggantinya. Penanda tangan tetap pejabat aslinya. Wadir = Wakil Mudir.
 - Wali hanya melihat data anaknya, dengan bahasa orang tua, tanpa kronologi pelanggaran. Menghubungi ustadz lewat WhatsApp. Kinerja guru dan rincian BAP hanya pimpinan.
 - Tamu langsung ke Beranda tamu tanpa akun; tidak membaca database pondok, tidak memakai AI.
 - Asisten AI hanya staf (15 pertanyaan per hari, bersama Tanya Kitab); Tanya Kitab juga untuk wali (5 per hari).
