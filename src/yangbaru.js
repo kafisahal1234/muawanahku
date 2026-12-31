@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.4", tgl: "31 Des 2026", penting: false,
+    staf: ["Setelah Akun Server aktif, semua menu Tamu & aplikasi hanya ada di Akun Server, termasuk Riwayat perubahan dan Laporan konten. Mudir dan Wadir tetap bisa melihat riwayat sesuai tugasnya."],
+    wali: [] },
   { v: "v26.3", tgl: "31 Des 2026", penting: false,
     staf: ["Aplikasi lebih lancar saat dibuka. Data yang sudah ada di HP langsung tampil, juga saat sinyal lemah atau tanpa sinyal.",
       "Unduhan kitab di belakang layar menunggu sampai aplikasi sedang tidak dipakai, dan versi baru diunduh sampai selesai dulu sebelum dipasang."],
