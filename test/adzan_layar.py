@@ -12,7 +12,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for n, w, h, tema in [("hp", 390, 844, "terang"), ("gelap", 390, 844, "gelap"), ("pc", 1280, 860, "terang")]:
-            c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce"); await c.add_init_script(f"localStorage.setItem('mk_tema','{tema}')")
+            c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce"); await c.add_init_script(f"try{{localStorage.setItem('mk_tema','{tema}')}}catch(e){{}}"); await c.route("**/manifest.webmanifest?jam=*", lambda r: r.abort()) # jam server asli jangan menimpa jam uji
             g = await c.new_page(); g.on("pageerror", lambda e: cek(False, "galat " + str(e)[:200])); foto = lambda f: g.screenshot(path=str(OUT / f"adzan_{n}_{f}.png"), full_page=True)
             await g.clock.set_fixed_time("2026-12-31T09:00:00+07:00")
             async def akun(k, u): await g.goto("about:blank"); await g.goto(URL); await g.evaluate("([k,u])=>localStorage.setItem('mk_user',JSON.stringify({kind:k,id:u}))", [k, u]); await g.goto("about:blank"); await g.goto(URL); await g.wait_for_timeout(2500)
