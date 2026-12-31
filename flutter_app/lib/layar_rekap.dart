@@ -463,7 +463,7 @@ class LayarRekapKesantrian extends StatelessWidget {
         bantuan: 'rekapKesantrian',
         fokus: 'asrama',
         evaluasi: () => _asr.isEmpty ? null : (rg) => evKesantrian([for (final a in _asr) ...L.santriAsrama(a['id'])], rg),
-        kol: const [..._induk, 'izin', 'bap', 'kesehatan', 'rekapPimpinan'],
+        kol: const [..._induk, 'izin', 'bap', 'rekapPimpinan'],
         unduh: (p) => _asr.isEmpty
             ? null
             : UnduhRekap(

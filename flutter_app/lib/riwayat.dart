@@ -193,6 +193,9 @@ String _rapi(String k) {
   return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
 }
 
+/// Rincian sakit di catatan perubahan surat izin tidak ditampilkan di aplikasi HP.
+bool _izinSakit(Dok x, String v) => (x['data'] as Map?)?['sebab'] == 'sakit' || RegExp(r'^sakit\s*:', caseSensitive: false).hasMatch(v) || ((x['beda'] as List?) ?? const []).any((b) => (b as Map)['k'] == 'sebab' && (b['a'] == 'sakit' || b['b'] == 'sakit'));
+
 /// Satu perubahan dalam bahasa sehari-hari (bacaBeda).
 ({String label, String dari, String ke}) bacaBeda(Dok x, Map b) {
   var k = '${b['k']}', dpn = '';
@@ -216,6 +219,7 @@ String _rapi(String k) {
   String nilai(Object? v0) {
     final v = '${v0 ?? ''}';
     if (v.isEmpty) return 'kosong';
+    if (akhir == 'alasan' && col.startsWith('izin') && _izinSakit(x, v)) return 'Sakit';
     if (akhir == 'asrama') return '${L.asrama(v)?['nama'] ?? v}';
     if (akhir == 'halaqah') return '${L.halaqah(v)?['nama'] ?? v}';
     if (akhir == 'musyrif' || akhir == 'guru') return L.staf(v) == null ? v : L.pendek(v);
