@@ -31,8 +31,9 @@ import 'material.dart';
 import 'murottal.dart';
 import 'riwayat.dart';
 import 'tema.dart';
+import 'pembaruan.dart';
 
-const versiHp = 'HP 1.0', peranTtd = {'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'};
+const versiHp = Pembaruan.nomorIni == 0 ? 'HP 1.0' : 'HP 1.0.${Pembaruan.nomorIni}', peranTtd = {'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'};
 const _kolSaya = ['staffEdit', 'asramaEdit', 'halaqahEdit', 'santriEdit'];
 Dok? get _saya => L.staf(Data.aktif!.id);
 

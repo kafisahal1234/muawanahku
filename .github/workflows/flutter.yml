@@ -62,7 +62,7 @@ jobs:
           # kunci hanya ada di langkah ini dan dihapus lagi sesudahnya; tanpa rahasia (mis. PR dari luar) memakai kunci coba
           if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
           unset KUNCI
-          cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol && ls -l build/app/outputs/flutter-apk/*.apk
+          cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol --build-name "1.0.$GITHUB_RUN_NUMBER" --build-number "$GITHUB_RUN_NUMBER" --dart-define=NOMOR_HP="$GITHUB_RUN_NUMBER" && ls -l build/app/outputs/flutter-apk/*.apk
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -E "SHA-(1|256)"
       - uses: actions/upload-artifact@v4
         with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
@@ -119,7 +119,7 @@ jobs:
         run: |
           if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
           unset KUNCI
-          cd flutter_app && flutter build appbundle --release --obfuscate --split-debug-info=build/simbol --build-name "$VERSI" --build-number "$NOMOR"
+          cd flutter_app && flutter build appbundle --release --obfuscate --split-debug-info=build/simbol --build-name "$VERSI" --build-number "$NOMOR" --dart-define=NOMOR_HP="$NOMOR" --dart-define=TOKO_HP=true
           cp build/app/outputs/bundle/release/app-release.aab "../muawanahqu-toko-$VERSI-$NOMOR.aab" && ls -l ../*.aab
           keytool -printcert -jarfile "../muawanahqu-toko-$VERSI-$NOMOR.aab" | grep -E "SHA1|SHA256"
       - uses: actions/upload-artifact@v4
@@ -205,6 +205,8 @@ jobs:
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/flutter-uji" -f sha="$SHA" -F force=true >/dev/null
             node flutter_app/uji/isi.mjs isi-hp >/dev/null
             bash flutter_app/uji/unggah_rilis.sh isi-hp/*.json.gz isi-hp/*.bin apk/*.apk
+            # paling akhir, supaya kabar "Versi baru siap" di HP baru muncul sesudah APK-nya ada (lib/pembaruan.dart)
+            echo "{\"nomor\":$GITHUB_RUN_NUMBER}" > versi.json && bash flutter_app/uji/unggah_rilis.sh versi.json
             gh release edit flutter-uji --prerelease --latest=false --notes-file catatan.md
           else
             gh release create flutter-uji apk/*.apk --target "$SHA" --prerelease --latest=false --title "MuawanahQu Flutter (APK uji)" --notes-file catatan.md
