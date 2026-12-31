@@ -113,18 +113,38 @@ _d.line([(48, 30), (48, 82)], fill=(0, 0, 0, 0), width=4); _d.ellipse((41, 6, 55
 _b.save("dist/badge-96.png")
 open("dist/sw.js", "w").write("""// Service worker: utamakan jaringan (selalu versi terbaru), cadangan cache saat offline
 const C = "mk-v18", FB = "mk-firebase-v1", HURUF = "mk-huruf-v1", BERKAS = "mk-berkas-v1", GBR = "mk-gambar-v1";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(PRA.slice(0, 2).concat(["./", "./index.html", "./icon-192.png"])).then(() => Promise.all(PRA.slice(2).map(f => c.match(f).then(a => a || c.add(f)).catch(() => {})))))); });
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(PRA.slice(0, 2).concat(["./icon-192.png"])).then(() => fetch(new Request("./index.html", { cache: "no-store" }))).then(async r => { if (!r.ok) throw new Error("indeks"); const t = await r.text(); if (await adaApp(c, t)) await simpanIndeks(c, t); }).then(() => Promise.all(PRA.slice(2).map(f => c.match(f).then(a => a || c.add(f)).catch(() => {})))))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
-// Halaman (index.html, ±5 KB) tetap dari jaringan dulu agar selalu versi terbaru, tapi bila sinyal lambat (> 3,5 detik) pakai simpanan HP.
+// Halaman muka: lihat bukaIndeks.
 const TETAP = /\/(app|dok|kamus|poster|harian|kuis|kitab|hadits|ihya|terkait|ebook|bahasa)\.[0-9a-f]{10}\.(js|css)$/;
 // v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
+// v26.3: hanya berkas kecil. Kitab, hadits, dan Ihya' (±40 MB) diunduh bekal.js saat aplikasi sedang tidak dipakai.
 const PRA = __PRA__;
+// v26.3 halaman muka: versi baru hanya dipakai bila berkas app-nya sudah ada di HP. Bila belum, versi di HP dibuka seketika dan
+// yang baru menyusul (service worker baru + pembaruan.js), jadi sinyal lemah tidak menahan layar pembuka.
+const APP = /app\\.[0-9a-f]{10}\\.(?:js|css)/g, HTML = { headers: { "content-type": "text/html; charset=utf-8" } };
+async function adaApp(c, t) { const l = [...new Set(t.match(APP) || [])]; if (!l.length) return false; for (const f of l) if (!(await c.match("./" + f))) return false; return true; }
+async function simpanIndeks(c, t) {
+  await c.put("./index.html", new Response(t, HTML)); await c.put("./", new Response(t, HTML));
+  for (const r of await c.keys()) { const p = new URL(r.url).pathname, m = p.match(/\\/(app\\.[0-9a-f]{10}\\.(?:js|css))$/); if (m && !t.includes(m[1])) await c.delete(r); }
+}
+async function bukaIndeks(beri) {
+  const c = await caches.open(C), h = (await c.match("./index.html")) || (await c.match("./")), lama = h ? await h.text() : "", layak = !!lama && await adaApp(c, lama);
+  const pakaiLama = () => beri(new Response(lama, HTML));
+  if (layak) setTimeout(pakaiLama, navigator.onLine === false ? 0 : 900);
+  try {
+    const r = await fetch("./index.html", { cache: "no-store" }); if (!r.ok) { if (lama) pakaiLama(); else beri(r); return; }
+    const t = await r.text(), siap = await adaApp(c, t);
+    if (layak && !siap) { pakaiLama(); return; }
+    beri(new Response(t, HTML)); await simpanIndeks(c, t);
+  } catch (e) { if (lama) pakaiLama(); else beri(Response.error()); }
+}
 // jenis berkas berhash = nama + akhiran (app.js, app.css, harian.js, …) — versi lama jenis yang SAMA saja yang dibuang
 const jenisTetap = p => { const m = p.match(TETAP); return m ? m[1] + "." + m[2] : ""; };
 function simpan(req, res) { if (!res || !res.ok || res.type === "opaque") return res; const k = res.clone(); caches.open(C).then(async c => {
   await c.put(req, k);
-  const u = new URL(req.url); if (TETAP.test(u.pathname)) { const j = jenisTetap(u.pathname); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (p !== u.pathname && jenisTetap(p) === j) c.delete(r); }); }
+  const u = new URL(req.url); if (TETAP.test(u.pathname) && !/^app\\./.test(jenisTetap(u.pathname))) { const j = jenisTetap(u.pathname); (await c.keys()).forEach(r => { const p = new URL(r.url).pathname; if (p !== u.pathname && jenisTetap(p) === j) c.delete(r); }); }
   if (/\/(kitab|tafsir|quran|dzikir)\/[\w.]+$/.test(u.pathname)) (await c.keys()).forEach(r => { const l = new URL(r.url); if (l.pathname === u.pathname && l.search !== u.search) c.delete(r); }); // kitab besar: versi lama dibuang
 }); return res; }
 self.addEventListener("fetch", e => {
@@ -156,6 +176,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => simpan(e.request, r)))); return;
   }
   const nav = e.request.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname);
+  if (/\\/(index\\.html)?$/.test(u.pathname)) { let beri; const p = new Promise(r => { beri = r; }); e.waitUntil(bukaIndeks(beri)); e.respondWith(p); return; }
   if (nav) {
     e.respondWith(new Promise(selesai => {
       let beres = false; const pakai = r => { if (!beres && r) { beres = true; selesai(r); } };
@@ -164,7 +185,11 @@ self.addEventListener("fetch", e => {
       setTimeout(() => caches.match(e.request).then(r => r || caches.match("./index.html")).then(pakai), navigator.onLine === false ? 0 : 1500);
     })); return;
   }
-  e.respondWith(fetch(e.request).then(r => simpan(e.request, r)).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+  // v26.3 berkas lain: jaringan dulu, tetapi sinyal yang menggantung tidak ditunggu lebih dari 2,5 detik bila simpanannya ada
+  e.respondWith(new Promise(ok => {
+    const simpanan = () => caches.match(e.request), t = setTimeout(() => simpanan().then(r => r && ok(r)), navigator.onLine === false ? 0 : 2500);
+    fetch(e.request).then(r => { clearTimeout(t); ok(simpan(e.request, r)); }, () => simpanan().then(r => r || caches.match("./index.html")).then(r => ok(r || Response.error())));
+  }));
 });
 // Notifikasi (FCM web push): tampilkan, lalu buka layar yang dituju saat diketuk
 // lencana angka di ikon aplikasi: dihitung di sini saat notifikasi datang, disetel ulang oleh aplikasi saat dibuka
@@ -196,7 +221,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./" + PAKET["kitab"], "./" + PAKET["hadits"], "./" + PAKET["ihya"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3619267472675755" crossorigin="anonymous"></script><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

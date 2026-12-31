@@ -10,6 +10,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.3", tgl: "31 Des 2026", penting: false,
+    staf: ["Aplikasi lebih lancar saat dibuka. Data yang sudah ada di HP langsung tampil, juga saat sinyal lemah atau tanpa sinyal.",
+      "Unduhan kitab di belakang layar menunggu sampai aplikasi sedang tidak dipakai, dan versi baru diunduh sampai selesai dulu sebelum dipasang."],
+    wali: ["Aplikasi lebih lancar saat dibuka. Data yang sudah ada di HP langsung tampil, juga saat sinyal lemah atau tanpa sinyal.",
+      "Unduhan kitab di belakang layar menunggu sampai aplikasi sedang tidak dipakai, dan versi baru diunduh sampai selesai dulu sebelum dipasang."] },
   { v: "v26.2", tgl: "31 Des 2026", penting: false,
     staf: ["Video Islami bertambah, sampai 500 video dari lebih banyak ustadz dan lembaga. Setiap channel mendapat bagiannya, jadi yang jarang mengunggah tetap tampil.",
       "Video ringkas didahulukan dan lamanya tertulis di sampul. Siaran langsung dan video lebih dari 1 jam dibatasi.",

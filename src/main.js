@@ -101,7 +101,7 @@ import { APP_LOGO } from "./logo_app.js";
 import { FotoAv, fotoUser, LEBAR_MQ, layarLebar } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
-let _posterOto = false; let _ttdVer = -1;
+let _posterOto = false; let _ttdVer = -1, _ttdT = 0;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
 import { pasangPakai } from "./pakai.js";
 import { PantauanAplikasi } from "./pantauan_aplikasi.js";
@@ -350,7 +350,7 @@ function App() {
   const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div><${KunciAplikasi} /></div>`;
   const wali = u.kind === "wali", top = nav.top;
-  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
+  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; clearTimeout(_ttdT); _ttdT = setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
   if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang

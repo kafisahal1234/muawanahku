@@ -29,6 +29,7 @@ const UJI = {
   layar: [
     { nama: "Alur utama", cmd: ["python3", "test/flow.py"], env: PY, harus: /ERR \[\]/, ulang: 1 },
     { nama: "Buka tanpa internet", cmd: ["python3", "test/sw_luring.py"], harus: /tampil tanpa internet: True/, ulang: 1, server: true },
+    { nama: "Sinyal lemah dan versi baru yang belum terunduh", cmd: ["python3", "test/sinyal_lemah.py"], env: PY, harus: /LEMAH SALAH 0\b/, ulang: 1 },
     { nama: "Kuis: tab, pemain, Sambung Ayat", cmd: ["python3", "test/kuis_cepat.py"], env: PY, harus: /KUIS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Petualangan: langkah sampai hasil", cmd: ["python3", "test/petualang_layar.py", "390", "peta.wudhu", "peta.waktu", "peta.huruf", "cerita.pesan", "pilah.hidup"], env: PY, harus: /MASALAH 0\b/, ulang: 1, server: true },
     { nama: "Games Islami: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
