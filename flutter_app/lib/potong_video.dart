@@ -261,14 +261,15 @@ class _LayarPotongVideoState extends State<LayarPotongVideo> {
 
   Widget _film(BuildContext context) => LayoutBuilder(builder: (context, k) {
         const tinggi = 58.0, pegang = 44.0;
-        final lebar = k.maxWidth, px = lebar / p.tampak;
+        const tepi = pegang / 2; // garis di ujung film tetap utuh daerah sentuhnya
+        final lebar = k.maxWidth - pegang, px = lebar / p.tampak;
         final ubin = lebar / 8, jarak = ubin / px; // satu gambar tiap 1/8 lebar layar
         final dari = (p.awal / jarak).floor(), sampai = min(((p.awal + p.tampak) / jarak).ceil(), (widget.durasi / jarak).ceil());
         final nomor = [for (var i = dari; i < sampai; i++) i];
         if (nomor.any((i) => !_gambar.containsKey(i))) WidgetsBinding.instance.addPostFrameCallback((_) => _muatGambar(nomor, jarak));
         final x1 = (p.mulai - p.awal) * px, x2 = (p.akhir - p.awal) * px;
         Widget gagang(String kunci, String label, double x, void Function(double) ubah, double Function() nilai) => Positioned(
-              left: x - pegang / 2,
+              left: x, // tengahnya di tepi + x
               top: 0,
               width: pegang,
               height: tinggi,
@@ -305,6 +306,8 @@ class _LayarPotongVideoState extends State<LayarPotongVideo> {
           height: tinggi,
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(
+              left: tepi,
+              right: tepi,
               child: GestureDetector(
                 key: const Key('film'),
                 behavior: HitTestBehavior.opaque,
@@ -329,7 +332,7 @@ class _LayarPotongVideoState extends State<LayarPotongVideo> {
               ),
             ),
             Positioned(
-              left: x1,
+              left: tepi + x1,
               top: 0,
               width: max(0, x2 - x1),
               height: tinggi,
@@ -339,7 +342,7 @@ class _LayarPotongVideoState extends State<LayarPotongVideo> {
               ValueListenableBuilder(
                 valueListenable: v!,
                 builder: (_, n, __) => Positioned(
-                  left: ((n.position.inMilliseconds / 1000).clamp(p.mulai, p.akhir) - p.awal) * px - 1.5,
+                  left: tepi + ((n.position.inMilliseconds / 1000).clamp(p.mulai, p.akhir) - p.awal) * px - 1.5,
                   top: -3,
                   width: 3,
                   height: tinggi + 6,
@@ -400,13 +403,13 @@ class _LayarPotongVideoState extends State<LayarPotongVideo> {
                         ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(38, 14, 38, 14),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Column(children: [
-                    Row(children: [
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 22), child: Row(children: [
                       Text(_jam(p.mulai), style: kecil),
                       Expanded(child: Text('${p.lama.toStringAsFixed(1).replaceAll('.', ',')} detik dipilih', key: const Key('lama-potong'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))),
                       Text(_jam(p.akhir), style: kecil),
-                    ]),
+                    ])),
                     const SizedBox(height: 10),
                     IgnorePointer(ignoring: sibuk, child: _film(context)),
                     const SizedBox(height: 10),

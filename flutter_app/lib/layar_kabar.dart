@@ -603,7 +603,6 @@ class _LembarKomentarState extends State<LembarKomentar> {
               b('Balas', () {
                 setState(() {
                   balas = (induk: induk, nama: p.nama);
-                  terbuka[induk] = true;
                   _c.text = '@${p.nama} ';
                   _c.selection = TextSelection.collapsed(offset: _c.text.length);
                 });
@@ -649,15 +648,15 @@ class _LembarKomentarState extends State<LembarKomentar> {
                     for (final c in induk) ...[
                       _satu(c, '${c['id']}'),
                       if ([for (final a in semua) if (a['balas'] == c['id']) a] case final anak when anak.isNotEmpty) ...[
-                        if (anak.length > 2)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 46),
-                              child: TextButton(onPressed: () => setState(() => terbuka['${c['id']}'] = !(terbuka['${c['id']}'] ?? false)), child: Text(terbuka['${c['id']}'] ?? false ? 'Sembunyikan balasan' : 'Lihat ${anak.length} balasan')),
-                            ),
+                        // balasan tertutup dulu; tombolnya pindah ke bawah balasan sesudah dibuka
+                        if (terbuka['${c['id']}'] ?? false) for (final a in anak) _satu(a, '${c['id']}', kecil: true),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 46),
+                            child: TextButton(key: Key('balasan-${c['id']}'), onPressed: () => setState(() => terbuka['${c['id']}'] = !(terbuka['${c['id']}'] ?? false)), child: Text(terbuka['${c['id']}'] ?? false ? 'Sembunyikan balasan' : 'Lihat ${anak.length} balasan lainnya')),
                           ),
-                        if (terbuka['${c['id']}'] ?? anak.length <= 2) for (final a in anak) _satu(a, '${c['id']}', kecil: true),
+                        ),
                       ],
                     ],
                   ]);
