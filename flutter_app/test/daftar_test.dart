@@ -134,6 +134,10 @@ void main() {
   testWidgets('layar notifikasi menampilkan keadaan HP ini', (t) async {
     await Push.mulai();
     await tampil(t, const LayarKotak(), ukuran: const Size(360, 1200));
+    expect(find.text('Notifikasi HP menyala'), findsNothing);
+    await t.tap(find.byKey(const Key('atur-notif'))); // satu pintu: pengaturannya dari lonceng
+    await jalan(t);
+    expect(find.text('Pengingat masuk waktu'), findsOneWidget);
     expect(find.text('Notifikasi HP menyala'), findsOneWidget);
     await t.tap(find.byKey(const Key('notif-hp')));
     await jalan(t);
