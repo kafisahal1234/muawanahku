@@ -424,7 +424,7 @@ class JawabanKuis extends StatelessWidget {
                     ? Text(o.t, style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w800))
                     : Row(children: [
                         Expanded(child: Text(o.t, style: const TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w600))),
-                        if (o.ark != null) Text(o.ark!, textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: ['Naskh'], fontSize: 22, height: 1.6, color: Warna.redup)),
+                        if (o.ark != null) Flexible(child: Text(o.ark!, textDirection: TextDirection.rtl, style: const TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: ['Naskh'], fontSize: 22, height: 1.6, color: Warna.redup))),
                       ]),
       );
     }

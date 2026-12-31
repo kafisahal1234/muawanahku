@@ -34,6 +34,8 @@ void main() {
   }
 
   Future<void> ketuk(WidgetTester t, Finder f) async {
+    // soal yang panjang (doa): pilihannya di bawah layar, digulir dulu seperti pengguna
+    if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 200, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
     await t.ensureVisible(f);
     await t.pump(const Duration(milliseconds: 100));
     await t.tap(f);
@@ -137,19 +139,24 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('Kuis bersama: lima soal, skor tersimpan, tidak bisa diulang', (t) async {
-    final pt = putaranKuis(Data.sekarang()).putaran, soal = soalBersama(pt);
-    await tampil(t, const LayarKuisBersama());
-    await tenang(t);
-    await ketuk(t, find.byKey(const Key('bersama-mulai')));
-    for (final q in soal) {
-      await jawab(t, q);
-      await ketuk(t, find.byKey(const Key('kuis-lanjut')));
-    }
-    expect(KuisBersama.hasil(pt)?.skor, 5);
-    expect(find.text('5/5'), findsOneWidget);
-    expect(find.byKey(const Key('bersama-mulai')), findsNothing);
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 5));
-  });
+  // soalnya berganti menurut tanggal: 1/1 doa panjang, 11/1 dan 15/1 nama Allah yang panjang
+  for (final tgl in [DateTime.utc(2027, 1, 1, 5), DateTime.utc(2027, 1, 11, 5), DateTime.utc(2027, 1, 15, 5)]) {
+    testWidgets('Kuis bersama ${tgl.day}/${tgl.month}: lima soal, skor tersimpan, tidak bisa diulang', (t) async {
+      Data.jamUji = tgl;
+      addTearDown(() => Data.jamUji = null);
+      final pt = putaranKuis(Data.sekarang()).putaran, soal = soalBersama(pt);
+      await tampil(t, const LayarKuisBersama());
+      await tenang(t);
+      await ketuk(t, find.byKey(const Key('bersama-mulai')));
+      for (final q in soal) {
+        await jawab(t, q);
+        await ketuk(t, find.byKey(const Key('kuis-lanjut')));
+      }
+      expect(KuisBersama.hasil(pt)?.skor, 5);
+      expect(find.text('5/5'), findsOneWidget);
+      expect(find.byKey(const Key('bersama-mulai')), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 5));
+    });
+  }
 }
