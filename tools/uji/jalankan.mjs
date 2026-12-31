@@ -14,6 +14,7 @@ const UJI = {
     { nama: "Coretan kitab dua HP", cmd: ["node", "test/coretan_gabung.mjs"], harus: /SALAH 0\b/ },
     { nama: "Daftar Maktabah lengkap", cmd: ["node", "test/maktabah_daftar.mjs"], harus: /HILANG 0\b/ },
     { nama: "Bank tanya jawab", cmd: ["node", "tools/bank/cek.mjs"], harus: /GALAT 0\b/ },
+    { nama: "Kuis kitab memakai soal Kuis Islami", cmd: ["node", "test/kuis_kitab.mjs"], harus: /SALAH 0\b/ },
     { nama: "Halaman kitab mengikuti cetakan", cmd: ["node", "test/halaman_cetak.mjs"], harus: /SALAH 0\b/ },
     { nama: "Cek kesehatan: IMT WHO, tanda, rekap", cmd: ["node", "test/cek_sehat.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Rekap Mudir & Yayasan tanpa rincian", cmd: ["node", "test/rekap_pimpinan.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },

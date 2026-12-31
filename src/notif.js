@@ -171,7 +171,7 @@ export function AjakNotif() {
     <button type="button" class="an-x" aria-label="Nanti saja" onClick=${sembunyi}><${Icon} n="x" s=${16} /></button></div>`;
 }
 
-// ---------- layar Notifikasi (Akun → Notifikasi) ----------
+// ---------- pengaturan notifikasi (lonceng → tombol gerigi; satu pintu, tidak ada di menu Akun) ----------
 const JUDUL = { aktif: ["Notifikasi aktif", "HP ini menerima semua pengingat dan info untuk akun yang sedang masuk. Ganti akun pun tetap aktif."], mati: ["Notifikasi belum aktif", "Izinkan sekali saja. Setelah itu HP ini otomatis tersambung ke akun mana pun yang sedang masuk, selama izin di pengaturan HP tidak dimatikan."],
   diblokir: ["Notifikasi diblokir", "Izin notifikasi untuk aplikasi ini ditolak. Buka pengaturan browser/HP → Notifikasi → izinkan MuawanahQu, lalu kembali ke sini."],
   "app-ios": ["Info pondok ada di lonceng", "Di aplikasi iPhone, info pondok dibaca dari lonceng di Beranda dan belum muncul di layar HP. Adzan tetap berbunyi walau aplikasi ditutup. Aturnya di Jadwal Sholat."],
@@ -185,7 +185,7 @@ export function Notifikasi() {
   const admin = !wali() && ((me() || {}).roles || []).includes("admin"), [j, k] = JUDUL[st] || JUDUL.mati, s0 = L.setelan();
   const jalan = async f => { setSibuk(true); try { await f(); } catch (e) { toast(e.message || "Gagal.", "err"); } setSibuk(false); setSt(statusPush()); };
   const simpanKunci = () => jalan(async () => { if (await put("kalender", "setelan", { ...((S.data.kalender || {}).setelan || {}), vapid: kunci.trim() })) toast("Kunci Web Push disimpan"); });
-  return html`<${SubHeader} title="Notifikasi" sub="Pengingat & info terbaru di HP" />
+  return html`<${SubHeader} title="Pengaturan notifikasi" sub="Pengingat & info terbaru di HP" />
     <div class="wrap nt-wrap">
       <div class=${"nt-status " + st}><span class="nt-ic"><${Icon} n="bell" s=${24} /></span><div><b>${j}</b><p>${k}</p></div></div>
       ${st === "mati" ? html`<${Btn} icon="bell" disabled=${sibuk} onClick=${() => jalan(async () => { await aktifkan(); toast("Notifikasi aktif"); })}>${sibuk ? "Mengaktifkan…" : "Aktifkan notifikasi di HP ini"}</${Btn}>` : null}
