@@ -11,7 +11,7 @@
 
 **Sama dengan web v25.4 dan v25.5:** pengajuan izin wali dengan pesan yang tersusun ke WhatsApp Kesantrian pondok ananda, unggah silabus dari Word, Excel, atau PDF, jurnal dengan pilihan silabus dan tulisan sendiri, dan garis besar pelajaran sepekan untuk orang tua (awalnya mati). Tampilan dirapikan: kata tidak terpotong, daftar tugas tidak mendorong kartu lain, layar memudar saat dimuat.
 
-**Baru di link ini:** video story bisa dipotong di aplikasi: pilih video sepanjang apa pun, tarik garis kuning untuk memilih bagian paling lama 30 detik, dan video yang besar dikecilkan sendiri. Sebelumnya: kotak hijau "Semua tugas beres" di atas navigasi dihilangkan, dan navigasi bawah tidak lagi membesar dan mengecil berulang saat digulir.
+**Baru di link ini:** video story bisa dipotong di aplikasi: pilih video sepanjang apa pun, tarik garis kuning untuk memilih bagian paling lama 30 detik, dan video yang besar dikecilkan sendiri. Balasan komentar di Kabar tertutup dulu dan dibuka dengan "Lihat balasan lainnya". Sebelumnya: kotak hijau "Semua tugas beres" di atas navigasi dihilangkan, dan navigasi bawah tidak lagi membesar dan mengecil berulang saat digulir.
 
 **Sama dengan web v26.10:** Pendaftar Santri Baru untuk Admin (isian, bukti transfer, langkah cek bayar sampai diterima, pesan WhatsApp orang tua, Excel), tombol Daftar SMA dan Daftar SMP untuk tamu, saringan di Kabar (wali juga mendapat Ananda), daftar Poster tamu yang sama persis dengan yang dilihat tamu, Slogan yang lebih ringkas, serta Riwayat perubahan dan Laporan konten khusus Akun Server. Bukti transfer tidak dibaca AI di HP; hasil bacaan dari web tetap tampil.
 
