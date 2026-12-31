@@ -4,7 +4,8 @@ const PROYEK = "muawanahku-15687", DASAR = `projects/${PROYEK}/databases/(defaul
 export const ALAMAT = `https://firestore.googleapis.com/v1/${DASAR}:commit`;
 const nilai = v => (typeof v === "number" ? { integerValue: String(Math.round(v)) } : Array.isArray(v) ? { arrayValue: { values: v.map(nilai) } } : { stringValue: String(v) });
 const tulis = (kol, id, d) => ({ update: { name: `${DASAR}/mk_${kol}/${id}`, fields: Object.fromEntries(Object.entries(d).map(([k, v]) => [k, nilai(v)])) }, currentDocument: { exists: false } });
-export const idBaru = () => { const h = "abcdefghjkmnpqrstuvwxyz23456789", a = crypto.getRandomValues(new Uint8Array(20)); return [...a].map(x => h[x % h.length]).join(""); };
+// 32 huruf dan angka: tiap huruf berpeluang sama
+export const idBaru = () => { const h = "abcdefghijkmnpqrstuvwxyz23456789", a = crypto.getRandomValues(new Uint8Array(20)); return [...a].map(x => h[x & 31]).join(""); };
 export const susun = (id, d, berkas) => ({ writes: [tulis("pendaftar", id, { ...d, berkas: Object.keys(berkas), status: "baru" }), ...Object.entries(berkas).map(([k, isi]) => tulis("pendaftarBerkas", `${id}_${k}`, { isi, ts: d.ts }))] });
 export async function kirim(id, d, berkas) {
   const batas = new AbortController(), w = setTimeout(() => batas.abort(), 90000); let r;
