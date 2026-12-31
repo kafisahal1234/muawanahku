@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.7", tgl: "31 Des 2026", penting: false,
+    staf: ["Admin punya menu Pendaftar Santri Baru di Data Master untuk isian, berkas, dan bukti transfer dari formulir pendaftaran SMA dan SMP. Formulirnya sedang disiapkan dan belum dibuka untuk umum."],
+    wali: [] },
   { v: "v26.6", tgl: "31 Des 2026", penting: false,
     staf: ["Poster & Slogan: daftar poster di pengaturan sekarang sama dengan yang dilihat tamu, lengkap dengan gambarnya dan urutannya.",
       "Slogan lama yang sudah tidak dipakai dihilangkan dari pengaturan."],

@@ -1,24 +1,14 @@
 // v8.81 (keputusan pengguna 22 Des 2026): dua poster PSB 2027/2028 milik pondok disusun ulang jadi slide mendatar yang bergerak di Beranda tamu.
 // Santri & tulisan kuas dipotong dari poster aslinya (aset_tamu/santri.webp, kuas.webp) tanpa diubah. Huruf judul Anton (SIL OFL).
-// Gelombang yang sedang dibuka & sisa hari dihitung sendiri dari tanggal. TAHUN DEPAN: cukup ganti isi PSB di bawah ini.
+// Gelombang yang sedang dibuka & sisa hari dihitung sendiri dari tanggal. TAHUN DEPAN: cukup ganti isi PSB di psb_data.js.
 import { useState } from "preact/hooks";
 import { html, Icon, TahanKembali } from "./ui.js";
 import * as L from "./logic.js";
+import { PSB, statusGelombang } from "./psb_data.js";
 
-export const PSB = {
-  tahun: "2027/2028", tingkat: "SMP & SMA", tayangSampai: "2027-06-30",
-  web: "https://kampungquran-almuawanah.github.io/Penerimaan-Santri-Baru/", // website PSB sementara (tautan di bio IG): biaya, program, daftar lewat WhatsApp
-  dibuat: Date.parse("2026-12-22T19:00:00+07:00"), // poster PSB Admin yang lebih baru dari ini menggantikan slide bawaan; yang lebih lama disembunyikan (jangan dobel)
-  gelombang: [{ n: 1, a: "2026-10-01", z: "2026-12-31", t: ["1 Okt – 31 Des", "2026"] }, { n: 2, a: "2027-01-01", z: "2027-03-31", t: ["1 Jan – 31 Mar", "2027"] }, { n: 3, a: "2027-04-01", z: "", t: ["Mulai 1 April", "2027"], ket: "sampai kuota terpenuhi" }],
-};
+export { PSB };
 export const psbTayang = () => L.today() <= PSB.tayangSampai;
-const beda = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-export function statusPsb() {
-  const t = L.today(), g = PSB.gelombang.find(x => t >= x.a && (!x.z || t <= x.z)), nx = PSB.gelombang.find(x => x.a > t);
-  if (!g) return { kini: 0, teks: nx ? `Gelombang ${nx.n} dibuka ${beda(t, nx.a)} hari lagi` : "Pendaftaran ditutup" };
-  const s = g.z ? beda(t, g.z) : -1;
-  return { kini: g.n, teks: s < 0 ? `Gelombang ${g.n} dibuka, kuota terbatas` : s === 0 ? `Gelombang ${g.n} ditutup hari ini` : `Gelombang ${g.n} ditutup ${s} hari lagi` };
-}
+export const statusPsb = () => statusGelombang(L.today());
 export const SlidePsb = () => html`<span class="psb"><i class="psb-atap"></i>
   <b class="psb-j"><span>Penerimaan</span><span>Santri Baru</span></b><img class="psb-kuas" src="tamu/kuas.webp?v=1" alt="" />
   <img class="psb-santri" src="tamu/santri.webp?v=1" alt="Dua santri membawa mushaf dan laptop" />
