@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'berkas.dart';
-import 'data.dart';
+import 'data.dart' show ada;
 import 'gaya.dart';
 import 'hp.dart';
 import 'material.dart';
@@ -46,15 +46,18 @@ abstract final class Adzan {
   static bool punya(String jenis) => rekaman[jenis] is Map;
   static bool get ada => _hp && rekaman.isNotEmpty;
 
+  static bool _tamu = true; // bukan Data.aktif: isinya tertinggal sesudah akun keluar
+
   /// HP ini memberi tahu waktu sholat sendiri. Tamu selalu, karena tidak mendapat kiriman server; akun begitu Admin memilih adzannya
   /// (sebelum itu kiriman server yang memberi tahu, supaya tidak dua kali).
-  static bool get nyala => _hp && pengingatSholat && (Data.aktif == null || ada);
+  static bool get nyala => _hp && pengingatSholat && (_tamu || ada);
   static bool untuk(String k) => nyala && punya(jenisUntuk(k));
 
   static Future<File> berkas(String jenis) async => File('${(await Berkas.folder('adzan')).path}/$jenis');
 
   /// Sesudah layar pertama tergambar dan tiap akun berganti: jadwal 60 hari dipasang, lalu rekaman pilihan Admin dicocokkan.
-  static Future<void> siap() async {
+  static Future<void> siap({bool tamu = true}) async {
+    _tamu = tamu;
     if (!_hp) return;
     await pasang();
     await segarkan();

@@ -43,6 +43,8 @@ void main() {
       if (m.method == 'coba') return keadaan['suara'];
       return null;
     });
+    await Adzan.siap(); // mulai sebagai tamu
+    panggil.clear();
   });
   tearDown(() {
     Adzan.uji = false;
@@ -86,8 +88,7 @@ void main() {
   });
 
   test('akun: kiriman server yang memberi tahu sampai Admin memilih adzan, sesudah itu HP sendiri', () async {
-    Data.aktif = akun(['guru_tahfidz']);
-    await Adzan.siap();
+    await Adzan.siap(tamu: false);
     expect((Adzan.nyala, jadwalAkhir()), (false, ''));
     awan['biasa'] = isiAwan("Ustadz Ma'ruf", 1);
     await Adzan.segarkan();
@@ -106,6 +107,9 @@ void main() {
     awan.clear();
     await Adzan.segarkan();
     expect((Adzan.ada, Adzan.nyala, jadwalAkhir()), (false, false, ''));
+    await Adzan.siap(); // akun keluar, HP menjadi tamu lagi
+    expect(Adzan.nyala, isTrue);
+    expect(ketPengingat(), 'Diberi tahu walau aplikasi ditutup');
   });
 
   test('tanpa internet rekaman lama tetap dipakai', () async {

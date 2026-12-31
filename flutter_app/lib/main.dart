@@ -112,7 +112,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   void _sesudahMasuk() {
     BekalData.mulai();
     _bukaNotif();
-    Adzan.siap(); // jadwal tamu berganti menjadi jadwal akun
+    Adzan.siap(tamu: false); // jadwal tamu berganti menjadi jadwal akun
     Push.mulai();
     Google.sesudahMasuk();
   }
