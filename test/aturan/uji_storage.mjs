@@ -43,6 +43,16 @@ await cek("admin unggah album", assertSucceeds(uploadBytes(ref(ad, "album/x_0.jp
 await cek("admin unggah video Beranda", assertSucceeds(uploadBytes(ref(ad, "slide/s_1.mp4"), jpg, m(null, "video/mp4"))));
 await cek("staf unggah video Beranda ditolak", assertFails(uploadBytes(ref(st, "slide/s_2.mp4"), jpg, m(null, "video/mp4"))));
 await cek("folder lain ditolak", assertFails(uploadBytes(ref(ad, "lain/x.jpg"), jpg, m())));
+const mp3 = { contentType: "audio/mpeg", customMetadata: { nama: "Contoh", oleh: "admin" } }, luar = env.unauthenticatedContext().storage();
+await cek("admin memilih adzan", assertSucceeds(uploadBytes(ref(ad, "adzan/subuh"), jpg, mp3)));
+await cek("admin mengganti adzan", assertSucceeds(uploadBytes(ref(ad, "adzan/subuh"), jpg, mp3)));
+await cek("tamu mendengar adzan tanpa akun", assertSucceeds(getBytes(ref(luar, "adzan/subuh"))));
+await cek("staf mengganti adzan ditolak", assertFails(uploadBytes(ref(st, "adzan/subuh"), jpg, mp3)));
+await cek("tamu mengganti adzan ditolak", assertFails(uploadBytes(ref(luar, "adzan/biasa"), jpg, mp3)));
+await cek("adzan bukan suara ditolak", assertFails(uploadBytes(ref(ad, "adzan/biasa"), jpg, m())));
+await cek("nama lain di folder adzan ditolak", assertFails(uploadBytes(ref(ad, "adzan/lain"), jpg, mp3)));
+await cek("staf mengosongkan adzan ditolak", assertFails(deleteObject(ref(st, "adzan/subuh"))));
+await cek("admin mengosongkan adzan", assertSucceeds(deleteObject(ref(ad, "adzan/subuh"))));
 await cek("wali hapus story ditolak", assertFails(deleteObject(ref(wl, "story/a.jpg"))));
 await cek("admin hapus story orang lain", assertSucceeds(deleteObject(ref(ad, "story/a.jpg"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

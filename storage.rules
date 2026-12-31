@@ -55,6 +55,13 @@ service firebase.storage {
       allow update: if false;
       allow delete: if pengelolaBuku();
     }
+    // v25.8 suara adzan (adzan/subuh dan adzan/biasa): dipilih Admin, berlaku untuk semua akun dan tamu, jadi dibaca siapa saja
+    match /adzan/{f} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if admin() && f in ['subuh', 'biasa'] && request.resource.contentType in ['audio/mpeg', 'audio/mp4'] && request.resource.size <= 6 * 1024 * 1024;
+      allow delete: if admin();
+    }
     // selain folder di atas: tertutup
     match /{semua=**} {
       allow read, write: if false;

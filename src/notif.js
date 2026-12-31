@@ -16,7 +16,7 @@ const wali = () => nav.user && nav.user.kind === "wali";
 export const vapid = () => String(L.setelan().vapid || "").trim();
 
 export function kategori() {
-  if (wali()) return [["harian", "Kabar setoran & harian ananda", "Langsung saat ananda setor hafalan, ringkasan setiap malam, dan ringkasan bulanan tiap tanggal 1"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
+  if (wali()) return [["harian", "Kabar setoran & harian ananda", "Langsung saat ananda setor hafalan baru; murojaah, manzil, dan kehadiran dirangkum setiap malam; ringkasan bulanan tiap tanggal 1"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
     ["tasmi", "Kabar Pondok", "Foto ananda yang ditandai ustadz, tasmi' lulus, selesai juz, foto kegiatan & story baru, Barakallah dan komentar untuk kabar ananda, balasan komentar Anda"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
   const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "Saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
   const hq = L.HALAQAH.some(h => h.guru === m.id), asr = L.ASRAMA.some(a => a.musyrif === m.id), mp = (m.ajar || []).length || L.jadwalAll().some(j => j.guru === m.id);
