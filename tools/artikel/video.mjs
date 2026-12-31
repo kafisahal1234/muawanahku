@@ -12,7 +12,9 @@ const UJI = process.argv.includes("--uji");
 const HARI = 180, TAJ_HARI = 1500, MAKS_TAJ = 160;
 // v26.2 (pemilik: "bukan yang live2 karena lama, boleh satu dua biji. Maksimalkan yang point2"): tiap channel mendapat jatah sendiri supaya
 // yang jarang mengunggah tidak tergeser; siaran langsung dan rekaman lebih dari 1 jam paling banyak 2 per channel; yang ringkas didahulukan
-const JATAH = 16, JATAH_TAJ = 27, MAKS_LAMA = 2, LAMA = 3600, RINGKAS = 1200, UNGGUL = 30 * 864e5, MIN_SIMPAN = 6, HARI_JARANG = 730;
+const JATAH = 16, JATAH_TAJ = 27, MAKS_LAMA = 2, LAMA = 3600, MAKS_SEDANG = 6, SEDANG = 1800, RINGKAS = 1200, UNGGUL = 30 * 864e5, MIN_SIMPAN = 6, HARI_JARANG = 730;
+// "banyakin lagi sampai 500 jadi gak mengurangi": sesudah jatah tiap channel terpenuhi, sisanya diisi video lain (ringkas dan terbaru dulu)
+const MAKS = 500, MAKS_CH = 45;
 // v8.39 dibuang: Ayo Tahsin (ternyata toko), Ahsan TV (id salah), Aisar & Ayman (feed kosong)
 // judul berbahasa Arab (Syaikh Ayman Suwaid)
 const TAJ_AR = /تجويد|مخارج|مخرج|صفات|إدغام|ادغام|إخفاء|اخفاء|إقلاب|إظهار|الغنة|غنة|القلقلة|قلقلة|التفخيم|الترقيق|الوقف|النون الساكنة|الميم الساكنة|المدود|أحكام|تلاوة|الحروف|حرف /;
@@ -81,7 +83,7 @@ const UA = { "user-agent": "Mozilla/5.0 (compatible; MuawanahQu/1.0; +https://lo
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
 const urai = s => String(s || "").replace(/&(#?\w+);/g, (m, n) => ENT[n] ?? (n[0] === "#" ? String.fromCodePoint(+n.slice(1)) : m)).replace(/\s+/g, " ").trim();
 // siaran langsung / rekaman live (panjang berjam-jam), cuplikan acara, dan promosi tidak diambil
-const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|halal ?bihalal|harlah|khitan|khataman|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi|siaran ulang|book ?fair|\bgowes\b|\brihlah\b|hadirilah|festival|peresmian|\bseason \d/i;
+const BUANG_V = /\blive\b|🔴|siaran langsung|livestream|streaming|road to|teaser|trailer|promo|behind the scene|vlog|#shorts|haul\b|halal ?bihalal|harlah|khitan|khataman|milad .*\d{3}|wisuda|pelantikan|rakernas|muktamar|resepsi|siaran ulang|book ?fair|\bgowes\b|\brihlah\b|hadirilah|festival|peresmian|\bseason \d|lyric video|^profil |sayembara|\bprogres\b|peluang wakaf|penganugerahan|real ?time|di panen|salafi-?wahabi|\bisu\b|narasi negatif/i;
 const HANYA_TGL = /^\d{1,2} \p{L}+ \d{4}$|^(tausi\p{L}+|tabligh akbar|ceramah|kuliah\p{L}* dhuha)\b[^?]*(\bdi\b|masjid|msjid|kedah|malaysia)[^?]*$/iu; // judul yang hanya tanggal atau hanya nama acara dan tempat
 // v26.2 kategori khusus video. Potongan yang hanya nama acara atau tempat ("| Maulid Akbar …", "| Masjid Raya …") tidak ikut menentukan.
 const ACARA = /maulid|\bmasjid\b|\bmsjid\b|tabligh|tausi[yah]+h|islamic cent|\bkota\b|kedah|malaysia|united kingdom|\blondon\b|bersama (buya|ustadz|uas)/i;
@@ -255,11 +257,16 @@ export function gabung(lama, baru, now = Date.now()) {
   for (const [g, a] of grup) {
     const c = ch.get(g) || {}, taj = c.k === "tajwid", nilai = x => x.t + ((x.d || LAMA) <= RINGKAS ? UNGGUL : 0);
     const umur = c.hari || HARI, layak = a.filter((x, n) => x.t > now - umur * 864e5 || (n < MIN_SIMPAN && x.t > now - HARI_JARANG * 864e5));
-    let nLama = 0;
-    hasil.push(...layak.sort((x, y) => nilai(y) - nilai(x)).filter(x => !lama1jam(x) || ++nLama <= MAKS_LAMA).slice(0, taj ? JATAH_TAJ : JATAH));
+    let nLama = 0, nSedang = 0; // lebih dari 1 jam atau siaran langsung paling banyak 2, 30 sampai 60 menit paling banyak 6
+    hasil.push(...layak.sort((x, y) => nilai(y) - nilai(x)).filter(x => (lama1jam(x) ? ++nLama <= MAKS_LAMA : (x.d || 0) > SEDANG ? ++nSedang <= MAKS_SEDANG : true)).slice(0, taj ? JATAH_TAJ : JATAH));
   }
-  hasil.sort((a, b) => b.t - a.t);
-  let nTaj = 0; return hasil.filter(x => (ch.get(x.s) || {}).k !== "tajwid" || ++nTaj <= MAKS_TAJ);
+  const taj = x => (ch.get(x.s) || {}).k === "tajwid", baruDulu = (a, b) => b.t - a.t;
+  let nTaj = 0; const pakai = hasil.sort(baruDulu).filter(x => !taj(x) || ++nTaj <= MAKS_TAJ);
+  const ada = new Set(pakai.map(x => x.i)), hit = {}; pakai.forEach(x => (hit[induk(x.s)] = (hit[induk(x.s)] || 0) + 1));
+  const urut = x => x.t + ((x.d || LAMA) <= RINGKAS ? UNGGUL : 0);
+  const sisa = [...grup.values()].flat().filter(x => !ada.has(x.i) && !taj(x) && x.t > now - HARI_JARANG * 864e5 && !lama1jam(x) && (x.d || 0) <= SEDANG).sort((a, b) => urut(b) - urut(a));
+  for (const x of sisa) { if (pakai.length >= MAKS) break; const g = induk(x.s); if ((hit[g] || 0) >= MAKS_CH) continue; hit[g] = (hit[g] || 0) + 1; pakai.push(x); }
+  return pakai.sort(baruDulu).slice(0, MAKS);
 }
 // Pilihan Pondok bawaan (tools/artikel/pilihan.json): selalu tersimpan dan bertanda p. Akun Server bisa melepas atau menambah di aplikasi.
 export function tandaiPilihan(item, pilihan) {
