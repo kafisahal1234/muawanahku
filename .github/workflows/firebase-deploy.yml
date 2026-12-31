@@ -89,3 +89,35 @@ jobs:
           done
           echo "::error::Situs yang tayang belum sama dengan hasil build: $beda"
           exit 1
+
+  # Situs pendaftaran santri baru (dist-daftar/): dua situs Hosting sendiri di proyek yang sama, terpisah dari aplikasi
+  # supaya gangguan di sini tidak menahan rilis aplikasi. Situsnya dibuat sekali, sesudah itu hanya diperbarui.
+  situs_pendaftaran:
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: python3 -m pip install --quiet -r requirements.txt
+      - run: python3 build.py
+      - name: Terbitkan
+        env:
+          KUNCI: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/kunci.json
+        run: |
+          printf '%s' "$KUNCI" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          FB="npx --yes firebase-tools@16.0.1 --project muawanahku-15687 --non-interactive"
+          for s in daftarsma-muawanahqu daftarsmp-muawanahqu; do $FB hosting:sites:get "$s" >/dev/null 2>&1 || $FB hosting:sites:create "$s"; done
+          $FB deploy --only hosting --config firebase.daftar.json
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
+      - name: Periksa situs yang tayang
+        run: |
+          for j in sma smp; do
+            for n in $(seq 1 12); do curl -fsS "https://daftar$j-muawanahqu.web.app/?cek=$GITHUB_RUN_ID-$n" -o /tmp/h && cmp -s /tmp/h "dist-daftar/$j/index.html" && echo "baik: $j" && continue 2; sleep 10; done
+            echo "::error::Situs pendaftaran $j belum sama dengan hasil build"; exit 1
+          done

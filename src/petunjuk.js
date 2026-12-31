@@ -31,7 +31,7 @@ const KEL = [
   ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]],
   ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]],
   ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
-  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor"]],
+  ["Admin", "admin", ["dataMaster", "santriAdmin", "pendaftarAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor"]],
   ["Aplikasi", "konten", ["berandaAtur", "sloganAdmin", "aturAdzan", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "pantauanAplikasi", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
