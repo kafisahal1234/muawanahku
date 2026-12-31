@@ -86,7 +86,7 @@ export function acara(now = new Date()) {
   L.izinAktif().filter(L.lewatBatas).forEach(i => {
     const s = L.santriById(i.santri); if (!s) return; const p = L.pondokOfSantri(s), a = L.asramaById(s.asrama);
     const ke = L.STAFF.filter(g => (a && a.musyrif === g.id) || ((g.roles || []).includes("wadir_kesantrian") && (!g.pondok || g.pondok === p)) || ((L.mudirPondok(g) || []).includes(p))).map(g => ({ jenis: "staff", uid: g.id }));
-    if (ke.length) tambah(`iz:${i.id}`, "izin", ke, "Santri belum dicatat kembali", `${s.nama} (Kelas ${s.kelas}${a ? ", Asrama " + a.nama : ""}), batas izin ${L.fmtDT(i.kembali)}. Bila sudah tiba, Kesantrian menekan Sudah kembali.`, { s: "izinView", p: { id: i.id } });
+    if (ke.length) tambah(`iz:${i.id}${(i.perpanjang || []).length ? ":" + i.perpanjang.length : ""}`, "izin", ke, "Santri belum dicatat kembali", `${s.nama} (Kelas ${s.kelas}${a ? ", Asrama " + a.nama : ""}), batas izin ${L.fmtDT(i.kembali)}. Bila sudah tiba, mohon dicatat di Catat Kembali.`, { s: "izinView", p: { id: i.id } });
   });
   // 5) Pengumuman baru (6 jam terakhir)
   // v6.33: notifikasi pesan (DM) dihapus bersama fitur pesan di Kabar
