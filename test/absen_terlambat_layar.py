@@ -66,6 +66,8 @@ async def rinci(b, n, w, h, tema):
     foto = lambda f: g.screenshot(path=str(OUT / f"telat_{n}_r_{f}.png")); isi = lambda: g.locator(".rcn").inner_text()
     async def tutup(): await g.keyboard.press("Escape"); await g.wait_for_timeout(400)
     async def ketuk(l, wajib, apa, f=None):
+        try: await l.first.wait_for(timeout=10000)  # mesin GitHub yang sibuk kadang lebih lambat dari jeda tetapnya
+        except Exception: pass
         cek(await l.count() > 0, f"{n} {apa}: ada yang bisa diketuk")
         if not await l.count(): return
         angka = (await l.first.inner_text()); await l.first.scroll_into_view_if_needed(); await l.first.click(); await g.wait_for_timeout(500); t = await isi(); cek(all(x in t for x in wajib), f"{n} {apa}: {t[:260]!r}"); f and await foto(f); return angka, t
