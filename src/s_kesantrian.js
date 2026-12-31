@@ -60,7 +60,7 @@ export function Kesantrian({ pondok }) {
       ${me().roles.includes("mudir") ? html`<${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" onClick=${() => nav.go("rekapKhidmah", { pondok: p || "all" })} />` : null}
 </div></${Card}>`}
     <${Card} title="Santri sedang izin" right=${html`<${Pill} t=${iz.length + " santri"} tone="gold" />`}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri);
-      return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`
+      return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : L.belumDicatat(i) ? "Belum dicatat kembali" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}></div>`;
 }
 
@@ -134,7 +134,8 @@ export function CatatKembali() {
   useApp();
   const p = pondokSaya(), iz = L.izinAktif().filter(i => inPondok(p, i.santri)).sort((a, b) => new Date(a.kembali) - new Date(b.kembali));
   const [sel, setSel] = useState(null), [jam, setJam] = useState("");
-  const buka = i => { setJam(local(L.sekarangWib())); setSel(i); };
+  // lewat batas tetapi masih dalam kelonggaran: diusulkan tiba tepat waktu; Kesantrian mengubah jamnya bila santri memang datang terlambat
+  const batasJam = i => local(new Date(i.kembali)), buka = i => { setJam(L.belumDicatat(i) ? batasJam(i) : local(L.sekarangWib())); setSel(i); };
   const tiba = jam ? new Date(jam) : null, salahJam = !!(sel && tiba && (isNaN(tiba) || tiba.getTime() < new Date(sel.keluar).getTime() || tiba.getTime() > new Date(local(L.sekarangWib())).getTime() + 10 * 60e3));
   const done = async () => {
     const i0 = sel; setSel(null); const i = get("izin", i0.id); // dibaca ulang: bisa jadi sudah dicatat orang lain
@@ -145,13 +146,13 @@ export function CatatKembali() {
   };
   return html`<${SubHeader} title="Catat Kembali" sub=${`Pondok ${p} · ${iz.length} santri sedang izin`} />
     <div class="wrap"><${Card}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri); return html`<div class="row"><span class=${"av " + (L.terlambat(i) ? "red" : "gold")}>${L.initials(s.nama)}</span>
-      <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => buka(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
+      <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : L.belumDicatat(i) ? " · belum dicatat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => buka(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}>
     <${Sheet} open=${!!sel} title="Catat sudah kembali" onClose=${() => setSel(null)}>${sel ? html`
       <p class="small" style="margin:0 0 8px"><b>${L.santriAman(sel.santri).nama}</b> · ${sel.jenis} · batas kembali ${L.fmtDT(sel.kembali)}</p>
-      <${Field} label="Jam tiba di pondok" hint="Ubah bila santri tiba lebih awal dari saat ini dicatat."><input type="datetime-local" class="in" value=${jam} onInput=${e => setJam(e.target.value)} /></${Field}>
+      <${Field} label="Jam tiba di pondok" hint="Isi jam santri benar-benar tiba, bukan jam Anda mencatat."><input type="datetime-local" class="in" value=${jam} onInput=${e => setJam(e.target.value)} /></${Field}>
       ${salahJam ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(sel.keluar)}) atau setelah saat ini.</p>`
-        : tiba ? html`<p class="small" style="margin:0 0 8px">${telatTiba(sel, tiba.toISOString()) ? "Tercatat terlambat kembali." : "Tepat waktu."}</p>` : null}
+        : tiba ? html`<p class="small" style="margin:0 0 8px">${telatTiba(sel, tiba.toISOString()) ? "Tercatat terlambat kembali." : "Tepat waktu."}${telatTiba(sel, tiba.toISOString()) && L.lewatBatas(sel) ? html` <button type="button" class="link" onClick=${() => setJam(batasJam(sel))}>Tiba tepat waktu</button>` : null}</p>` : null}
       <${Btn} icon="check" disabled=${!tiba || salahJam} onClick=${done}>Catat sudah kembali</${Btn}>` : null}</${Sheet}></div>`;
 }
 
@@ -270,7 +271,7 @@ export function RekapIzin({ pondok, gabung: g }) {
   const [f, setF] = useState("aktif");
   const l = all("izin").filter(i => inPondok(pondok, i.santri) && (f === "semua" || (f === "aktif" ? i.status === "aktif" : i.status !== "aktif"))).sort((a, b) => b.ts - a.ts);
   return html`<${SubHeader} title=${g ? g.t : "Rekap Izin"} sub=${pondok ? "Pondok " + pondok : "Semua pondok"}>${g ? g.seg : null}<${Seg} small items=${[["aktif", "Aktif"], ["selesai", "Selesai"], ["semua", "Semua"]]} value=${f} onChange=${setF} /></${SubHeader}>
-    <div class="wrap"><${Card}>${l.length ? html`<div class="list">${l.map(i => html`<${Row} name=${L.santriAman(i.santri).nama} sub=${`${i.jenis} · ${L.fmtDT(i.keluar)} → ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : "Aktif") : i.telat ? "Kembali telat" : "Kembali"} tone=${i.status === "aktif" ? (L.terlambat(i) ? "red" : "gold") : i.telat ? "red" : "green"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`)}</div>` : html`<${Empty} t="Tidak ada data izin." />`}</${Card}></div>`;
+    <div class="wrap"><${Card}>${l.length ? html`<div class="list">${l.map(i => html`<${Row} name=${L.santriAman(i.santri).nama} sub=${`${i.jenis} · ${L.fmtDT(i.keluar)} → ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : L.belumDicatat(i) ? "Belum dicatat" : "Aktif") : i.telat ? "Kembali telat" : "Kembali"} tone=${i.status === "aktif" ? (L.terlambat(i) ? "red" : "gold") : i.telat ? "red" : "green"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`)}</div>` : html`<${Empty} t="Tidak ada data izin." />`}</${Card}></div>`;
 }
 
 export function RekapPelanggaran({ pondok, gabung: g }) {

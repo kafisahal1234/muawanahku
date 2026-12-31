@@ -216,12 +216,12 @@ export function IzinWali({ s }) {
   return html`
     <section class=${"wl-status " + (aktif ? (L.terlambat(aktif) ? "merah" : "emas") : "hijau")}><span class="wl-s-ic"><${Icon} n=${aktif ? "door" : "home"} s=${24} /></span>
       <div><small>Status ananda</small><b>${aktif ? (aktif.jenis === "Skorsing" ? "Sedang skorsing" : `Sedang izin ${String(aktif.jenis).toLowerCase()}`) : "Ada di pondok"}</b>
-        <em>${aktif ? (L.terlambat(aktif) ? `Seharusnya kembali ${L.fmtDT(aktif.kembali)}` : `Kembali ${L.fmtDT(aktif.kembali)}`) : `${namaS(s)} sedang mengikuti kegiatan pondok`}</em></div></section>
+        <em>${aktif ? (L.terlambat(aktif) ? `Seharusnya kembali ${L.fmtDT(aktif.kembali)}` : L.belumDicatat(aktif) ? `Batas kembali ${L.fmtDT(aktif.kembali)}, menunggu dicatat pondok` : `Kembali ${L.fmtDT(aktif.kembali)}`) : `${namaS(s)} sedang mengikuti kegiatan pondok`}</em></div></section>
     <${AjuanWali} s=${s} kes=${kes} kirimWa=${bukaWaWali} />
     <section class="wl-card"><header class="wl-h"><div><small>Riwayat</small><b>Izin ananda</b></div></header>
       ${iz.length ? html`<div class="wl-list">${iz.map(i => html`<button type="button" class="wl-row" onClick=${() => nav.go("izinView", { id: i.id })}><span class=${"wl-ic " + (i.status === "aktif" ? "emas" : "hijau")}><${Icon} n="door" s=${18} /></span>
           <span class="wl-kt"><b>${i.jenis === "Skorsing" ? "Skorsing" : `Izin ${String(i.jenis).toLowerCase()}`}</b><small>${L.fmtDT(i.keluar)} sampai ${L.fmtDT(i.kembali)}${i.alasan ? " · " + i.alasan : ""}</small></span>
-          <em class=${i.status === "aktif" ? (L.terlambat(i) ? "merah" : "emas") : "hijau"}>${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : "Berlangsung") : "Sudah kembali"}</em></button>`)}</div>`
+          <em class=${i.status === "aktif" ? (L.terlambat(i) ? "merah" : "emas") : "hijau"}>${i.status === "aktif" ? (L.terlambat(i) ? "Terlambat" : L.belumDicatat(i) ? "Menunggu dicatat" : "Berlangsung") : "Sudah kembali"}</em></button>`)}</div>`
         : html`<p class="wl-note" style="margin:2px 0 4px">Belum pernah izin.</p>`}</section>
     <section class="wl-card"><header class="wl-h"><div><small>Kedisiplinan</small><b>${bap.length || mt.length ? `${p.total} poin catatan` : "Alhamdulillah, bersih"}</b></div><span class=${"wl-hic " + (p.total ? "merah" : "hijau")}><${Icon} n="shield" s=${18} /></span></header>
       ${bap.length || mt.length ? html`<div class="wl-list">${bap.map(b => html`<button type="button" class="wl-row" onClick=${() => nav.go("bapView", { id: b.id })}><span class="wl-ic merah"><${Icon} n="clipboard" s=${18} /></span>

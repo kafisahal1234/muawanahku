@@ -78,9 +78,9 @@ export function KontakWali({ s }) {
 export function TombolKabarIzin({ i }) {
   const s = L.santriById(i.santri); if (!s || !me()) return null;
   if (!adaWa(s)) return html`<p class="small mt8">Nomor WA Bunda/Wali belum diisi, jadi kabar izin belum bisa dikirim lewat WhatsApp.</p>`;
-  const telat = L.terlambat(i);
+  const telat = L.lewatBatas(i); // boleh ditanyakan begitu lewat batas, juga selama kelonggaran mencatat
   const teks = i.status !== "aktif" ? pesan.kembali(s, i) : telat ? pesan.telat(s, i) : pesan.izin(s, i);
-  return html`<div class="mt12"><${Btn} kind=${telat ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
+  return html`<div class="mt12"><${Btn} kind=${L.terlambat(i) ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
 }
 export function TombolKabarBap({ b }) {
   const s = L.santriById(b.santri); if (!s || !me() || !adaWa(s) || !bolehBap(s)) return null; // v19.8 hanya pimpinan & wali asrama
