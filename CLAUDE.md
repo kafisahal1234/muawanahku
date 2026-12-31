@@ -46,6 +46,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Poster tamu, slogan | `poster_sama` (POSTER SALAH 0) |
+| Poster milad | `poster_milad.mjs` (MILAD SALAH 0) |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
@@ -197,6 +198,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - **Tab yang mengganti isi layar bisa digeser kiri-kanan** (`src/geser_isi.js`, aturannya sama dengan aplikasi HP) dan berhenti tepat di tempatnya. `role="tablist"` dan `<Seg>` di dalam `SubHeader` ikut sendiri; `<Seg geser="ya">` untuk tab di tubuh layar; isian formulir ditandai `diam`/`data-diam`. Kartu selebar layar memakai `.gsr-rak`, bukan gulir browser. Tidak digeser: tab bawah utama, formulir, lembar.
 - Semua bacaan terunduh sendiri di belakang layar (`src/bekal.js`), **kecuali murottal** yang diunduh manual. Berkas bacaan baru yang besar didaftarkan di `daftarBekal`. Keluar akun wajib menghapus salinan data pondok di browser.
 - Huruf ayat tetap LPMQ. **Kerapian semua halaman mengikuti NU Online** (baris rata, tanda waqaf kecil dan rapat di akhir kata); teks dan jenis tanda waqaf tetap Mushaf Kemenag.
+- **Poster milad santai** (permintaan pemilik 1 Jan 2027): gambar datar cerah dan tulisan tangan, tanpa foto gedung, logo, dan kaki situs/IG/TikTok. Poster Tasmi', Selesai Juz, dan Informasi tetap resmi dan berkaki.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
 - Kamus Bahasa: pencarian kata yang utama, gambar hanya membantu. **Tanpa suara mesin**; tombol Dengar hanya untuk rekaman orang yang disetujui guru. Kata baru ditandai belum diperiksa sampai guru bahasa memeriksanya.
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
