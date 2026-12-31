@@ -793,7 +793,26 @@ class ButirBaca {
       ButirBaca(kunci, bab: bab ?? this.bab, materi: materi ?? this.materi, tujuan: tujuan ?? this.tujuan, jp: jp ?? this.jp, pekan: pekan ?? this.pekan, asli: asli, pasti: pasti, rincian: rincian, pekanAsli: pekanAsli, induk: induk, pecahan: pecahan, tanda: tanda ?? {...this.tanda});
 }
 
-typedef SusunanSilabus = ({List<ButirBaca> butir, List<Lompat> lompat, bool dua, int ganjil, int genap, String smtBerkas, int pekanAda, bool pekanBisa, bool pekanDipakai, bool tanyaJp, String satuan, String contohWaktu, int nPecah});
+typedef SusunanSilabus = ({List<ButirBaca> butir, List<Lompat> lompat, bool dua, int ganjil, int genap, String smtBerkas, int pekanAda, bool pekanBisa, bool pekanDipakai, bool tanyaJp, String satuan, String contohWaktu, int nPecah, List<String> waktu});
+
+/// JP satu pertemuan: yang tertulis di berkas, atau perkiraan dari [lama] satu pertemuan di jadwal (menit). null = guru ditanya.
+({int jp, bool kira})? saranJp(SusunanSilabus s, int? lama) {
+  if (s.satuan != 'jp') return null;
+  final kurung = <int>{}, menit = <int>{};
+  for (final t in s.waktu) {
+    final x = _angka(t).toLowerCase().replaceAll('×', 'x');
+    for (final m in RegExp(r'\d{1,2}\s*x\s*\(\s*(\d{1,2})\s*(?:x|jp|jam)').allMatches(x)) {
+      kurung.add(int.parse(m[1]!));
+    }
+    for (final m in RegExp(r"(\d{2,3})\s*(?:menit|mnt|min\b|'|’)").allMatches(x)) {
+      menit.add(int.parse(m[1]!));
+    }
+  }
+  if (kurung.length == 1 && kurung.first > 0) return (jp: kurung.first, kira: false);
+  if (kurung.length > 1 || lama == null || menit.length > 1) return null;
+  final satu = menit.firstOrNull ?? 40;
+  return satu < 20 ? null : (jp: (lama ~/ satu).clamp(1, 6), kira: true);
+}
 
 SusunanSilabus susunMateriBerkas(IsiSilabus hasil, OpsiSilabus opsi) {
   final lompat = [...hasil.lompat], mentah = <_Mentah>[];
@@ -899,6 +918,7 @@ SusunanSilabus susunMateriBerkas(IsiSilabus hasil, OpsiSilabus opsi) {
     satuan: satuan.contains('jp') ? 'jp' : satuan.contains('angka') ? 'angka' : '',
     contohWaktu: waktu.where((w) => w.s == 'jp' || w.s == 'angka').firstOrNull?.t ?? '',
     nPecah: nPecah,
+    waktu: [for (final w in waktu) if (w.s == 'jp') w.t],
   );
 }
 

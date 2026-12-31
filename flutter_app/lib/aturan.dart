@@ -325,7 +325,7 @@ abstract final class L {
   static String jamSesi(String se) => jamSesiDi(kalender, se);
   static String get jamKini => fmtJam(kini());
   /// Jam mulai pelajaran sebuah jadwal; jadwal yang sudah tidak ada: jam kini (hari ini) atau jam pelajaran pertama.
-  static String jamJadwal(Object? jid, String t) => jamBawaan[_jadwalId['$jid']?['jam']]?.$1 ?? (t.compareTo(today()) >= 0 ? jamKini : '10.15');
+  static String jamJadwal(Object? jid, String t) => jamBawaan[_jadwalId['$jid']?['jam']]?.$2 ?? (t.compareTo(today()) >= 0 ? jamKini : '10.15');
   static Map<String, Dok> get _jadwalId => _ingat('jid', () => {for (final j in jadwalSemua) '${j['id']}': j});
   /// Santri sedang di luar pondok menurut surat izin saat ini.
   static Dok? suratKini(Object? sid) => surat.pada(sid, today(), jamKini);
@@ -351,7 +351,7 @@ abstract final class L {
 
   /// H, T, S, I, A, atau null = belum diabsen. Surat izin menang atas isian ustadz.
   static String? statusHalaqah(Dok s, String t, String se) => surat.status(absenSesi(s, t, se), s['id'], t, jamSesi(se));
-  static String? statusKelas(Object? sid, Dok j, String t) => surat.status(get('absenKelas', '${j['id']}_$t'), sid, t, jamBawaan[j['jam']]?.$1 ?? '12.00');
+  static String? statusKelas(Object? sid, Dok j, String t) => surat.status(get('absenKelas', '${j['id']}_$t'), sid, t, jamBawaan[j['jam']]?.$2 ?? '12.00');
 
   /// Pertemuan kelas yang memuat santri itu: (jadwal, tanggal, dokumen).
   static Map<String, List<(String, String, Dok)>> get _absenKelasSantri => _ingat('ikl', () {
@@ -414,7 +414,7 @@ abstract final class L {
       for (final (jid, t, d) in _absenKelasSantri['$sid'] ?? const <(String, String, Dok)>[]) {
         final j = _jadwalId[jid];
         if (j == null || j['kelas'] == s['kelas'] || (mapel != null && j['mapel'] != mapel) || !dalam(t, r) || !hariAktif(t, 'kbm')) continue;
-        hitung(surat.status(d, sid, t, jamBawaan[j['jam']]?.$1 ?? '12.00'), t);
+        hitung(surat.status(d, sid, t, jamBawaan[j['jam']]?.$2 ?? '12.00'), t);
       }
       return c;
     });

@@ -285,6 +285,28 @@ List<Dok> gantiButir(List<Dok> lama, List<Dok> baru) {
   ];
 }
 
+bool samaMateri(Object? a, Object? b) => _polos(a).isNotEmpty && _polos(a) == _polos(b);
+
+/// Unggah berkas: materi yang sudah ada di silabus tidak ditambahkan dua kali.
+List<Dok> materiBaru(List<Dok> lama, List<Dok> baru) {
+  String k(Dok b) => '${_polos(b['bab'])}|${_polos(b['materi'])}';
+  final ada = {for (final b in lama) k(b)};
+  return [for (final b in baru) if (!ada.contains(k(b))) b];
+}
+
+/// Materi yang sudah tercatat di jurnal tetapi tidak ada di daftar pengganti (kemajuannya tidak terhitung lagi).
+List<Dok> kemajuanHilang(List<Dok> lama, List<Dok> baru, Set<String> pernah) {
+  final n = [for (final b in baru) _polos(b['materi'])];
+  return [for (final b in lama) if (!n.remove(_polos(b['materi'])) && pernah.contains('${b['id']}')) b];
+}
+
+/// Lama satu pertemuan (menit) mapel dan kelas itu di jadwal; null bila tidak ada jadwal atau lamanya berbeda-beda.
+int? lamaPertemuan(String mapel, String kelas) {
+  int? mnt(String? t) => t == null || t.length < 5 ? null : int.parse(t.substring(0, 2)) * 60 + int.parse(t.substring(3, 5));
+  final l = {for (final j in L.jadwalSemua) if (j['mapel'] == mapel && j['kelas'] == kelas) if ((mnt(jamBawaan[j['jam']]?.$2), mnt(jamSelesai[j['jam']])) case (final a?, final b?)) b - a};
+  return l.length == 1 && l.first > 0 ? l.first : null;
+}
+
 /// Salinan untuk kelas lain: id baru, tanpa tanda selesai; pekan hanya ikut bila semesternya sama.
 List<Dok> salinButir(List<Dok> butir, bool samaSmt) =>
     [for (final b in butir) {'id': idBaru('b'), 'bab': b['bab'] ?? '', 'materi': b['materi'], 'tujuan': b['tujuan'] ?? '', 'jp': b['jp'] ?? 1, 'pekan': samaSmt ? b['pekan'] ?? '' : ''}];
