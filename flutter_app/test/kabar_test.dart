@@ -151,7 +151,7 @@ void main() {
       await t.pumpWidget(const SizedBox());
     }
     await t.runAsync(() async {
-      for (final (n, b) in const [('Anton', 'anton'), ('PosterMiring', 'poster-miring'), ('PosterIsi', 'poster-sans')]) {
+      for (final (n, b) in const [('Anton', 'anton'), ('PosterIsi', 'poster-sans')]) {
         await (FontLoader(n)..addFont(Future.value(ByteData.sublistView(File('assets/huruf/$b.ttf').readAsBytesSync())))).load();
       }
       await siapkanPoster();
