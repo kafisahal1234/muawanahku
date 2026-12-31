@@ -25,7 +25,7 @@ import 'layar_situs.dart' show DaftarSekali, LayarLogPerubahan, waktuRelatif;
 import 'layar_ttd.dart';
 import 'layar_unduh.dart';
 import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran, ananda;
-import 'logika.dart' show sidik;
+import 'logika.dart' show sidik, sidikCocok;
 import 'lembar_bahasa.dart';
 import 'material.dart';
 import 'peran.dart';
