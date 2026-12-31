@@ -9746,3 +9746,10 @@ html[data-tema=gelap] .ck-op button,html[data-tema=gelap] .ck-chip button{border
 @media (min-width:1024px){.slb-daftar.dua>.slb-ortu{grid-column:1/-1}}
 /* v25.9: Beranda PC Akun Server dan Admin sering hanya punya kartu Hari ini; jangan menyisakan kolom kosong */
 @media (min-width:900px){.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty){grid-template-columns:minmax(0,1fr)}.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty)>div:nth-child(3){grid-area:1/1}}
+
+/* v25.10 tab bawah mengecil selama digulir, kembali saat berhenti (nav_kecil.js) */
+html .bnav.bnav-wa{transform-origin:50% 100%!important;transition:transform .26s cubic-bezier(.2,.8,.2,1)!important}
+html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
+.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.bb-dok.nav-kecil .bb-bilah,.app.tamu:not(.sub) .qr-lanjut.nav-kecil{transform:translateY(12px) scale(.82)}
+@media (prefers-reduced-motion:reduce){html .bnav.bnav-wa,.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transition:none!important}}
