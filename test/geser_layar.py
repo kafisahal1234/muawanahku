@@ -18,7 +18,7 @@ async def masuk(b, w, h, akun, tema="terang"):
     await c.add_init_script(f"localStorage.setItem('mk_tema','{tema}');localStorage.setItem('mq:adzan','0');localStorage.setItem('mq:bekal','0')"); pg = await c.new_page(); pg._cdp = await c.new_cdp_session(pg)
     pg.on("pageerror", lambda e: cek(False, f"{akun} {w} galat {str(e)[:200]}")); await pg.goto(URL + ("?a=1" if akun == "tamu" else ""))
     if akun != "tamu":
-        await pg.wait_for_selector("input[autocomplete=username]"); await pg.fill("input[autocomplete=username]", akun); await pg.fill("input[type=password]", "admin123" if akun == "admin" else akun + "-uji"); await pg.click("button[type=submit]")
+        await pg.wait_for_selector("input[autocomplete=username]"); await pg.fill("input[autocomplete=username]", akun); await pg.fill("input[type=password]", "contoh123" if akun == "admin123" else akun + "-uji"); await pg.click("button[type=submit]")
     await pg.wait_for_selector(".ubin,.tm", timeout=20000); await pg.wait_for_timeout(4500); return c, pg
 # selisih letak kartu yang tampil dari tempat seharusnya (tengah rak), harus 0
 PAS = "(()=>{const r=document.querySelector('.gsr-rak'),i=[...document.querySelectorAll('.hi-tab button')].findIndex(b=>b.classList.contains('on')),a=r.getBoundingClientRect(),k=r.firstElementChild.children[i].getBoundingClientRect();return [i,Math.abs((k.left+k.right)/2-(a.left+a.right)/2),Math.round(a.height-k.height),r.scrollLeft]})()"
@@ -58,4 +58,4 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); await asyncio.gather(hari(b, 390, 844, "tamu"), hari(b, 390, 844, "syamsul", "gelap")); await asyncio.gather(hari(b, 820, 1180, "syamsul"), hari(b, 360, 740, "tamu", "gelap")); await asyncio.gather(tab(b, 390, 844), tab(b, 820, 1180, "gelap")); await b.close()
     print("GESER SALAH", len(SALAH)); sys.exit(1 if SALAH else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

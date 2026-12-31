@@ -33,6 +33,7 @@ import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, ToastHost, SubHeader, Empty } from "./ui.js";
 import { KembaliBawah, perluKembaliBawah } from "./kembali_bawah.js";
+import { pasangNavKecil } from "./nav_kecil.js";
 import { pasangBekal } from "./bekal.js";
 import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali, perbaruiSesi } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
@@ -383,6 +384,7 @@ try {
       const vv = window.visualViewport, H = vv ? vv.height + vv.offsetTop : window.innerHeight; const jarak = parseFloat(getComputedStyle(bn).bottom) || 0; if (H - bn.getBoundingClientRect().bottom > jarak + 8) rapikan(); /* v5.89: tab bawah gaya WA memang melayang ≥10px */ }, 400); }, { passive: true });
   }
 } catch (e) { }
+try { pasangNavKecil(); } catch (e) { }
 // Rasa aplikasi asli: tanpa zoom cubit/ketuk-ganda, efek sentuh (ripple), service worker di hosting sendiri
 try {
   // cubit-perbesar dikunci di zoom.js (ketuk 3 kali untuk mode perbesar); ketuk-ganda tidak memperbesar (touch-action: manipulation)
