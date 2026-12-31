@@ -62,6 +62,8 @@ import 'layar_yayasan.dart';
 import 'lembar_absen.dart';
 import 'gerak_tampil.dart';
 import 'material.dart';
+import 'bagian_kuis.dart' show Mekar;
+import 'hp.dart';
 import 'tema.dart';
 import 'menu.dart';
 import 'menu_lainnya.dart';
@@ -92,6 +94,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   String galatBeranda = '';
   List<String>? urutan; // susunan menu pilihan pengguna (tersimpan di HP ini)
   bool tugasSemua = false;
+  late final _tugasLalu = int.tryParse(Hp.teks('mq:tugasLalu') ?? '') ?? 4; // untuk menyiapkan tempat "Tugas hari ini" sebelum dibaca
 
   @override
   void initState() {
@@ -151,6 +154,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           isi = x;
           galatBeranda = '';
         });
+        Hp.tulis('mq:tugasLalu', '${x.tugas.length}');
       }
     } catch (e) {
       debugPrint('beranda: $e');
@@ -486,8 +490,23 @@ class _LayarUtamaState extends State<LayarUtama> {
       ] else ...[
         const BarStatus(['staffEdit', 'santriEdit', 'halaqahEdit', 'kalender', 'izin', 'setoran', 'absenHalaqah', 'absenKelas', 'mutabaah'], tepi: EdgeInsets.fromLTRB(16, 12, 16, 0)),
         pemisahBagian,
-        if (isi != null && isi!.tugas.isNotEmpty) ...[
-          BagianTugas(
+        // tempatnya disiapkan sejak awal, lalu tugasnya memudar masuk: kartu di bawahnya tidak terdorong
+        Mekar(
+          child: AnimatedSwitcher(
+            duration: gerak(context, 260),
+            layoutBuilder: (kini, lama) => Stack(alignment: Alignment.topCenter, children: [for (final w in lama) Positioned(top: 0, left: 0, right: 0, child: w), if (kini != null) kini]),
+            child: isi == null
+                ? galatBeranda.isEmpty
+                    ? (_tugasLalu == 0 ? const SizedBox(key: ValueKey('kosong'), width: double.infinity) : Column(key: const ValueKey('bayangan'), children: [BayanganTugas(banyak: _tugasLalu), pemisahBagian]))
+                    : Padding(
+                        key: const ValueKey('galat'),
+                        padding: const EdgeInsets.all(16),
+                        child: Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
+                      )
+                : isi!.tugas.isEmpty
+                    ? const SizedBox(key: ValueKey('kosong'), width: double.infinity)
+                    : Column(key: const ValueKey('isi'), children: [
+                        BagianTugas(
             tugas: isi!.tugas,
             kini: Data.sekarang(),
             semua: tugasSemua,
@@ -495,15 +514,10 @@ class _LayarUtamaState extends State<LayarUtama> {
             ketuk: _tugas,
             keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _buka('Hari Ini') : null,
           ),
-          pemisahBagian,
-        ],
-        if (isi == null)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: galatBeranda.isEmpty
-                ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Memuat tugas hari ini'))
-                : Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
+                        pemisahBagian,
+                      ]),
           ),
+        ),
         const KartuHariIni(),
         pemisahBagian,
         KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),

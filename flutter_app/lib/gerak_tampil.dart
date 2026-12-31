@@ -100,6 +100,28 @@ class _KerangkaMuatState extends State<KerangkaMuat> with SingleTickerProviderSt
       );
 }
 
+/// Bayangan isi di dalam daftar atau kartu selama datanya diambil.
+class BayanganIsi extends StatelessWidget {
+  const BayanganIsi({super.key, this.tinggi = 210});
+  final double tinggi;
+  @override
+  Widget build(BuildContext context) => SizedBox(height: tinggi, child: const KerangkaMuat());
+}
+
+/// Bayangan isi memudar menjadi isinya, tidak berganti mendadak. [isi] baru disusun sesudah siap.
+class GantiHalus extends StatelessWidget {
+  const GantiHalus({super.key, required this.siap, required this.isi});
+  final bool siap;
+  final Widget Function() isi;
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: gerak(context, 200),
+        switchInCurve: Curves.easeOut,
+        layoutBuilder: (kini, lama) => Stack(fit: StackFit.expand, children: [...lama, if (kini != null) kini]),
+        child: KeyedSubtree(key: ValueKey(siap), child: siap ? isi() : const KerangkaMuat()),
+      );
+}
+
 class _LukisKerangka extends CustomPainter {
   _LukisKerangka(this.a, this.gelap) : super(repaint: a);
   final Animation<double> a;

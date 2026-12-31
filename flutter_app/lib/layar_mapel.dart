@@ -55,11 +55,11 @@ mixin _Muat<T extends StatefulWidget> on State<T> {
     if (mounted) muat();
   }
 
-  Widget badan(List<Widget> Function(Mapel) isi, {Key? kunci}) => m == null && galat.isEmpty
-      ? const KerangkaMuat()
-      : ListView(key: kunci, padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
+  Widget badan(List<Widget> Function(Mapel) isi, {Key? kunci}) => GantiHalus(
+      siap: m != null || galat.isNotEmpty,
+      isi: () => ListView(key: kunci, padding: EdgeInsets.fromLTRB(12, 14, 12, 16 + ruangBawah(context)), children: [
           if (galat.isNotEmpty) Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: muat) else ...kartuTerpotong(isi(m!)),
-        ]);
+        ]));
 }
 
 class _Baris extends StatelessWidget {

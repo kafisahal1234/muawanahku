@@ -10,6 +10,7 @@ import 'gerak_tampil.dart';
 import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
+import 'teks_utuh.dart';
 
 Widget ikonGarisSvg(String n, double ukuran, Color warna) => SizedBox.square(dimension: ukuran, child: CustomPaint(painter: LukisGaris(n, warna)));
 
@@ -77,8 +78,8 @@ class UbinMenu extends StatelessWidget {
               ),
           ]),
           SizedBox(height: tamu ? 4 : 6),
-          Text(m.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: tamu ? 12.5 : 13, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: tamu ? -.25 : -.156, color: melayang ? Colors.white : tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13))),
+          TeksUtuh(m.label,
+              gaya: TextStyle(fontSize: tamu ? 12.5 : 13, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: tamu ? -.25 : -.156, color: melayang ? Colors.white : tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13))),
         ]),
       ),
     );
@@ -140,6 +141,41 @@ Tugas? tugasBerikut(List<Tugas> l) {
     if (hasil == null || menitJam(t.jam) < menitJam(hasil.jam)) hasil = t;
   }
   return hasil;
+}
+
+/// Tempat "Tugas hari ini" selama dibaca, setinggi tugas yang terakhir tampil, supaya kartu di bawahnya tidak terdorong.
+class BayanganTugas extends StatelessWidget {
+  const BayanganTugas({super.key, required this.banyak});
+  final int banyak; // jumlah tugas terakhir di HP ini; yang tampil paling banyak 4
+  int get baris => banyak > 4 ? 4 : banyak;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = MediaQuery.textScalerOf(context);
+    Widget balok(double l, double t) => Container(width: l, height: t, decoration: BoxDecoration(color: Warna.garisTipis, borderRadius: BorderRadius.circular(t / 2)));
+    return Semantics(
+      label: 'Memuat tugas hari ini',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(height: s.scale(17) * 1.4, child: Align(alignment: Alignment.centerLeft, child: balok(130, 14))),
+          const SizedBox(height: 10),
+          balok(double.infinity, 5),
+          const SizedBox(height: 6),
+          for (var i = 0; i < baris; i++)
+            SizedBox(
+              height: s.scale(15) * 1.3 + s.scale(12.5) * 1.4 + 17,
+              child: Row(children: [
+                Container(width: 22, height: 22, decoration: const BoxDecoration(color: Warna.garisTipis, shape: BoxShape.circle)),
+                const SizedBox(width: 14),
+                Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [balok(const [150.0, 178.0, 128.0, 160.0][i % 4], 12), const SizedBox(height: 9), balok(const [96.0, 120.0, 84.0, 108.0][i % 4], 10)]),
+              ]),
+            ),
+          if (banyak > 4) const SizedBox(height: 44),
+        ]),
+      ),
+    );
+  }
 }
 
 class BagianTugas extends StatelessWidget {
@@ -411,7 +447,10 @@ class TabBawah extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            child: Row(children: [
+            child: LayoutBuilder(builder: (context, b) {
+              // satu ukuran untuk semua tab, mengikuti nama terpanjang, supaya tidak ada yang keluar tepi
+              final skala = skalaUtuh(context, tab, TextStyle(fontSize: 12, letterSpacing: tamu ? -.12 : 0, fontWeight: FontWeight.w700), b.maxWidth / tab.length - 3, maks: 1.15, sebaris: true);
+              return Row(children: [
               for (final t in tab)
                 Expanded(
                   child: Semantics(
@@ -442,14 +481,15 @@ class TabBawah extends StatelessWidget {
                           ),
                           const SizedBox(height: 1),
                           Text(t, maxLines: 1, softWrap: false, overflow: TextOverflow.visible,
-                              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+                              textScaler: skala,
                               style: TextStyle(fontSize: 12, height: 1.1, letterSpacing: tamu ? -.12 : 0, fontWeight: aktif == t && !tamu ? FontWeight.w700 : FontWeight.w600, color: aktif == t ? nyala : redup)),
                         ]),
                       ),
                     ),
                   ),
                 ),
-            ]),
+              ]);
+            }),
           ),
         ),
       ),

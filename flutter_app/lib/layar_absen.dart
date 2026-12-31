@@ -455,7 +455,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
                   onPressed: menyimpan ? null : _simpan,
                   icon: const Icon(Icons.check, size: 19),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-                  label: Text(labelSimpanAbsen('Simpan absen $sesi', status.values), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+                  label: Text(labelSimpanAbsen('Simpan absen $sesi', status.values), textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),

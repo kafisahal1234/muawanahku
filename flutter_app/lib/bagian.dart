@@ -6,6 +6,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'material.dart';
 import 'tema.dart';
+import 'teks_utuh.dart';
 import 'ikon.dart';
 
 /// Ubin menu (ikon berwarna + label), dipakai di menu dalam.
@@ -51,7 +52,7 @@ class Ubin extends StatelessWidget {
               )),
             ),
             const SizedBox(height: 8),
-            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.22, fontWeight: FontWeight.w700)),
+            TeksUtuh(label, gaya: const TextStyle(fontSize: 13, height: 1.22, fontWeight: FontWeight.w700)),
           ]),
         ),
       );

@@ -15,6 +15,7 @@ import 'pilih_berkas.dart';
 import 'silabus.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
+import 'teks_utuh.dart';
 import 'tema_pekan.dart' show SakelarTema;
 
 const kolSilabus = ['santriEdit', 'staffEdit', 'kalender', 'jadwal', 'silabus', 'absenKelas'];
@@ -141,7 +142,7 @@ class _PetaKelas extends StatelessWidget {
     return Column(children: [
       baris(const Text('Mapel', style: TextStyle(fontSize: 13, color: Warna.redup)), [for (final k in kelas) Text(k, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))]),
       for (final m in mapel)
-        baris(Text(_mapel(m), style: const TextStyle(fontSize: 13.5, height: 1.25)), [
+        baris(TeksUtuh(_mapel(m), rata: TextAlign.start, baris: 3, gaya: const TextStyle(fontSize: 13.5, height: 1.25)), [
           for (final k in kelas)
             if (info.where((p) => p.mapel == m && p.kelas == k).firstOrNull case final x?) _sel(x) else const SizedBox(height: 58),
         ]),

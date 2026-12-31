@@ -21,6 +21,7 @@ import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'silabus.dart';
 import 'tema.dart';
+import 'teks_utuh.dart';
 
 const kolKurikulum = ['staffEdit', 'jadwal', 'kalender', 'absenKelas', 'izinGuru', 'halaqahEdit'];
 const kelasSemua = ['7', '8', '9A', '9B'];
@@ -209,7 +210,7 @@ class _LayarJadwalState extends State<LayarJadwal> {
                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   if (c == null) Text(ubah ? '+' : '–', style: const TextStyle(fontSize: 15, color: Warna.redup)) else ...[
-                    Text(_mapel(c['mapel']), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: teks)),
+                    TeksUtuh(_mapel(c['mapel']), baris: null, gaya: TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: teks)),
                     Text(L.pendek(c['guru']).replaceFirst(RegExp(r'^(Ust\.|Ustdzh\.)\s*'), ''), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.3, color: teks)),
                     if (b) Text('Bentrok', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: teks)),
                   ],
