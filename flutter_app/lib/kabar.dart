@@ -23,9 +23,11 @@ int _baruDulu(Dok a, Dok b) => _t(b).compareTo(_t(a));
 
 class Kabar {
   Kabar({required this.id, required this.tipe, required this.label, required this.rubrik, required this.judul, required this.isi, required this.waktu, this.nama = '', this.ayah = '',
-    this.sid, this.staf, this.juz = '', this.fakta = const [], this.catatan = '', this.poster = '', this.link = '', this.album, this.foto = const [], this.ingat, this.tglLabel = '', this.resmi = false});
-  final String id, tipe, label, rubrik, judul, isi, nama, ayah, juz, catatan, poster, link, tglLabel;
+    this.sid, this.staf, this.juz = '', this.fakta = const [], this.catatan = '', this.poster = '', this.link = '', this.album, this.foto = const [], this.ingat, this.tglLabel = '', this.resmi = false, this.umur = 0, this.jabatan = ''});
+  final String id, tipe, label, rubrik, judul, isi, nama, ayah, juz, catatan, poster, link, tglLabel, jabatan;
   final int waktu;
+  /// Umur di poster milad; 0 = tidak ditampilkan (tamu dan wali santri lain, karena tahun lahir bagian kata sandi wali).
+  final int umur;
   final String? sid, staf, album, ingat;
   final List<(String, String)> fakta;
   final List<String> foto;
@@ -33,6 +35,14 @@ class Kabar {
 
   String? get idFoto => sid != null ? 's_$sid' : staf;
 }
+
+/// Doa milad untuk keterangan kabar, dan untuk ustadz juga di posternya (DOA_MILAD di poster.js).
+const doaMiladDaftar = {
+  'santri': ['Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.', "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", 'Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan.'],
+  'staff': ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin.", "Jazakumullahu khairan atas ilmu dan bimbingannya. Semoga sehat selalu, berkah umurnya, dan istiqamah mendidik para santri. Aamiin.", "Semoga setiap ilmu yang diajarkan menjadi amal jariyah, dan selalu dalam ridha serta lindungan Allah SWT. Aamiin ya Rabbal 'alamin."],
+};
+int jumlahHuruf(String n) => n.runes.fold(0, (a, b) => a + (b > 0xFFFF ? 0xD800 + ((b - 0x10000) >> 10) : b));
+String doaMilad(String jenis, String nama) => doaMiladDaftar[jenis]![jumlahHuruf(nama) % 3];
 
 abstract final class KabarData {
   static List<Dok> _setoran = const [];
@@ -117,24 +127,29 @@ abstract final class KabarData {
     }
 
     final awal = L.tglWib(mulaiKabar), tua = L.addDays(hari, -hariSimpan);
-    void milad(String jenis, String id, String nama, String ayah, String md, [Dok? s]) {
+    void milad(String jenis, String id, String nama, String ayah, String md, {Dok? s, String tahun = '', String jabatan = ''}) {
       for (var y = int.parse(awal.substring(0, 4)); y <= int.parse(hari.substring(0, 4)); y++) {
         final d = '$y-$md', u = DateTime.tryParse('${d}T00:00:00Z');
         if (u == null || ymd(u) != d || d.compareTo(awal) < 0 || d.compareTo(hari) > 0 || d.compareTo(tua) < 0) continue;
-        o.add(Kabar(id: 'milad-$jenis-$id-$d', tipe: 'milad', label: d == hari ? 'Milad hari ini' : 'Milad', rubrik: 'Keluarga Besar', nama: nama, ayah: ayah, sid: s == null ? null : id, staf: s == null ? id : null, waktu: pukul(d, '06:00'),
+        final umur = y - (int.tryParse(tahun) ?? y);
+        o.add(Kabar(id: 'milad-$jenis-$id-$d', umur: umur > 0 && umur < 110 ? umur : 0, jabatan: jabatan, tipe: 'milad', label: d == hari ? 'Milad hari ini' : 'Milad', rubrik: 'Keluarga Besar', nama: nama, ayah: ayah, sid: s == null ? null : id, staf: s == null ? id : null, waktu: pukul(d, '06:00'),
             judul: d == hari ? 'Hari ini milad $nama' : 'Milad $nama',
-            isi: 'Keluarga besar Al Muawanah bersyukur atas bertambahnya usia $nama. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.',
+            isi: 'Barakallahu fii umrik, $nama. ${doaMilad(jenis, nama)}',
             fakta: s == null ? const [] : [if (ada(s['kelas'])) ('Kelas', '${s['kelas']}'), if (L.asrama(s['asrama']) != null) ('Asrama', '${L.asrama(s['asrama'])!['nama']}')]));
       }
     }
 
     for (final s in _santri.values) {
       final md = _milad(s);
-      if (md.isNotEmpty) milad('santri', '${s['id']}', '${s['nama']}', '${s['ayah'] ?? ''}', md, s);
+      final l = '${s['lahir'] ?? ''}', milikSendiri = !wali || Data.aktif?.id == '${s['id']}';
+      if (md.isNotEmpty) milad('santri', '${s['id']}', '${s['nama']}', '${s['ayah'] ?? ''}', md, s: s, tahun: milikSendiri && l.length >= 4 ? l.substring(0, 4) : '');
     }
     for (final g in L.daftarStaf) {
       final t = '${ada(_profil[g['id']]?['tglLahir']) ? _profil[g['id']]!['tglLahir'] : g['tglLahir'] ?? g['lahir'] ?? ''}';
-      if (g['id'] != 'admin' && g['nonaktif'] != true && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(t)) milad('staff', '${g['id']}', '${g['nama']}', '', t.substring(5));
+      if (g['id'] != 'admin' && g['nonaktif'] != true && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(t)) {
+        final p = L.peran(g);
+        milad('staff', '${g['id']}', '${g['nama']}', '', t.substring(5), tahun: t.substring(0, 4), jabatan: L.namaPeran.entries.where((e) => e.key != 'admin' && e.key != 'server' && p.contains(e.key)).firstOrNull?.value ?? '');
+      }
     }
 
     for (final p in L.all('pengumuman')) {

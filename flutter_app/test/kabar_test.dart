@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/hp.dart';
@@ -150,10 +151,20 @@ void main() {
       await t.pumpWidget(const SizedBox());
     }
     await t.runAsync(() async {
+      for (final (n, b) in const [('Anton', 'anton'), ('PosterMiring', 'poster-miring'), ('PosterIsi', 'poster-sans')]) {
+        await (FontLoader(n)..addFont(Future.value(ByteData.sublistView(File('assets/huruf/$b.ttf').readAsBytesSync())))).load();
+      }
       await siapkanPoster();
       final b = await gambarPoster(KabarData.cari('tasmi-a')!), g = (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
       expect((g.width, g.height), (1080, 1350));
+      for (final (i, x) in KabarData.semua.where((x) => x.tipe == 'milad').indexed) {
+        final m = await gambarPoster(x);
+        expect(m.length, greaterThan(20000));
+        if (Platform.environment['GAMBAR_MILAD'] case final ke?) File('$ke/milad-$i.jpg').writeAsBytesSync(m);
+      }
     });
+    expect(barisRata('satu dua tiga empat lima enam', 20), ['satu dua tiga', 'empat lima enam']);
+    expect(inisialMilad('Ust. Contoh Satu, S.Pd'), 'CS');
     expect(pecahBaris('satu dua tiga empat lima', 9, 2), ['satu dua', '…']);
     expect(singkatNama('Muhammad Contoh Nama Panjang'), 'Muhammad Contoh Nama P.');
   });

@@ -180,6 +180,28 @@ const _pengingat = <String, ({String atas, List<String> judul, String arab, List
   'dzpetang': (atas: 'PENGINGAT PETANG', judul: ['DZIKIR', 'PETANG'], arab: 'أَذْكَارُ الْمَسَاءِ', kotak: []),
 };
 
+typedef _WarnaMilad = ({int a, int b, int angka, int aksen, int tinta});
+const _warnaMilad = <_WarnaMilad>[
+  (a: 0xFF0F8F83, b: 0xFF0A5F5A, angka: 0xFF3FB5A6, aksen: 0xFFFFD15C, tinta: 0xFF0A4A46),
+  (a: 0xFF2F6FB5, b: 0xFF173F73, angka: 0xFF6BA3DC, aksen: 0xFFFFC857, tinta: 0xFF14335C),
+  (a: 0xFFE57A4E, b: 0xFFA9432A, angka: 0xFFF6A57F, aksen: 0xFFFFE3A3, tinta: 0xFF7A2C1A),
+];
+const _sage = Color(0xFF6E8B5E), _emasMilad = Color(0xFFE2B21C);
+
+/// Kalimat menjadi baris yang panjangnya hampir sama (barisRata di poster.js).
+List<String> barisRata(String t, int maks) {
+  final n = pecahBaris(t, maks).length;
+  var m = (t.length / n).ceil();
+  while (pecahBaris(t, m).length > n) {
+    m++;
+  }
+  return pecahBaris(t, m);
+}
+
+String inisialMilad(String n) => n.replaceFirst(RegExp(r'^(ust(adz|\.)?|kh\.?|h\.?)\s+', caseSensitive: false), '').replaceFirst(RegExp(r',.*$'), '').split(' ').where((k) => RegExp('^[a-zA-Z]').hasMatch(k)).take(2).map((k) => k[0].toUpperCase()).join();
+
+final _bintang = _baca('M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z');
+
 class _LukisPoster extends CustomPainter {
   _LukisPoster(this.x, this.a, this.f);
   final Kabar x;
@@ -187,7 +209,7 @@ class _LukisPoster extends CustomPainter {
   final _Foto f;
 
   @override
-  bool shouldRepaint(_LukisPoster o) => o.x.id != x.id || o.x.judul != x.judul || o.x.isi != x.isi || o.f != f || o.a != a;
+  bool shouldRepaint(_LukisPoster o) => o.x.id != x.id || o.x.judul != x.judul || o.x.isi != x.isi || o.x.umur != x.umur || o.f != f || o.a != a;
 
   Shader _emas(double y, double t) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _kuning, stops: [0, .45, 1]).createShader(Rect.fromLTWH(0, y - t, _w, t * 1.1));
 
@@ -213,14 +235,137 @@ class _LukisPoster extends CustomPainter {
         _judul(c, 500, 112, min(460, 130 + x.juz.length * 84), [('JUZ ${x.juz}', t)]);
         _bawah(c, 468, const Color(0xFFB58322), const ['Satu juz telah terjaga di dada. Semoga Allah', "mudahkan menuju Tasmi' dan juz berikutnya."], const Color(0xFFF2F8F3));
       case 'milad':
-        _latar(c, .28, const [(0, 0xF7FBF3F6), (.3, 0xC7F3D6C2), (.62, 0x993E8E73), (1, 0xF20B5D3B)]);
-        _arab(c, 'بَارَكَ اللّٰهُ فِيْ عُمْرِكَ', 200, 96, const Color(0xFF7A3E28));
-        _judul(c, 352, 112, 820, const [('SELAMAT ', Color(0xFF0B5D3B)), ('MILAD', null)]);
-        _bawah(c, 380, const Color(0xFF0F7A55), const ['Semoga Allah memberkahi umurnya, menjaga', 'kesehatannya, dan menguatkan langkah kebaikannya.'], const Color(0xFFF2F8F3));
+        x.id.startsWith('milad-staff') ? _miladUstadz(c) : _milad(c);
       default:
         _info(c);
     }
     c.restore();
+  }
+
+  static const _penuh = Rect.fromLTWH(0, 0, _w, _h);
+  static Shader _tegak(List<Color> w, Rect r, [List<double>? di]) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: w, stops: di).createShader(r);
+
+  /// Tulisan Anton di tengah [x], paling lebar [maks].
+  void _anton(Canvas c, String t, double x, double y, double ukuran, Color warna, double maks) => _geser(c, x - _c, () => _tengah(c, t, y, ukuran, warna, huruf: 'Anton', tebal: FontWeight.w400, maks: maks));
+
+  void _geser(Canvas c, double dx, VoidCallback gambar) {
+    c.save();
+    c.translate(dx, 0);
+    gambar();
+    c.restore();
+  }
+
+  void _fotoPenuh(Canvas c, Rect r) {
+    final g = f.foto!, k = max(r.width / g.width, r.height / g.height), l = r.width / k, t = r.height / k;
+    c.drawImageRect(g, Rect.fromLTWH((g.width - l) / 2, 0, l, t), r, Paint()..filterQuality = FilterQuality.medium);
+  }
+
+  void _bayang(Canvas c, Offset p, double rx, double ry, int warna) {
+    c.save();
+    c.translate(p.dx, p.dy);
+    c.scale(rx, ry);
+    c.drawCircle(Offset.zero, 1, Paint()..shader = RadialGradient(colors: [Color(warna), Color(warna & 0xFFFFFF)]).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+    c.restore();
+  }
+
+  /// Poster milad santri (web v27.2): angka umur besar di belakang foto; tanpa umur memakai huruf awal nama.
+  void _milad(Canvas c) {
+    final w = _warnaMilad[jumlahHuruf(x.nama) % _warnaMilad.length], potong = f.foto != null && f.masker != null, ada = f.foto != null, aksen = Color(w.aksen);
+    c.drawRect(_penuh, Paint()..shader = _tegak([Color(w.a), Color(w.b)], _penuh));
+    _tengah(c, 'Selamat milad', 178, 118, Colors.white, huruf: 'PosterMiring', tebal: FontWeight.w400);
+    final besar = x.umur > 0 ? '${x.umur}' : inisialMilad(x.nama);
+    if (besar.isNotEmpty) {
+      final p = _teks([TextSpan(text: besar)], 100, 'Anton', FontWeight.w400), ub = min(ada ? 760.0 : 700.0, 860 / max(.4, p.width / 100)).floorToDouble();
+      p.dispose();
+      _anton(c, besar, _c, ada ? 250 + ub * .86 : 620 + ub * .43, ub, ada ? Color(w.angka) : aksen, 900);
+    }
+    for (final (a, b, s) in const [(96.0, 300.0, 1.0), (984.0, 268.0, 1.3), (956.0, 800.0, .8), (110.0, 740.0, 1.1)]) {
+      c.save();
+      c.translate(a, b);
+      c.scale(s);
+      c.drawPath(_bintang, Paint()..color = aksen);
+      c.restore();
+    }
+    if (potong) {
+      _orang(c, const Rect.fromLTWH(_c - 312, 290, 624, 780));
+      const r = Rect.fromLTWH(0, 880, _w, 470);
+      c.drawRect(r, Paint()..shader = _tegak([Color(w.b & 0xFFFFFF), Color(w.b), Color(w.b)], r, const [0, .4, 1]));
+    } else if (ada) {
+      final r = Rect.fromCircle(center: const Offset(_c, 770), radius: 262);
+      c.drawCircle(r.center, 276, Paint()..color = aksen);
+      c.save();
+      c.clipPath(Path()..addOval(r));
+      _fotoPenuh(c, r);
+      c.restore();
+    }
+    _anton(c, singkatNama(x.nama), _c, 1184, 104, Colors.white, 900);
+    final lb = x.umur > 0 ? 340.0 : 500.0;
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(_c - lb / 2, 1218, lb, 72), const Radius.circular(36)), Paint()..color = aksen);
+    if (x.umur > 0) {
+      _anton(c, 'yang ke-${x.umur}', _c, 1268, 42, Color(w.tinta), 300);
+    } else {
+      _tengah(c, 'Barakallahu fii umrik', 1268, 40, Color(w.tinta), huruf: 'PosterMiring', tebal: FontWeight.w400);
+    }
+  }
+
+  /// Poster milad ustadz (konsep pilihan Kafi 1 Jan 2027): foto keluar dari lengkung emas, judul besar di kanan, doa di kotak bawah.
+  void _miladUstadz(Canvas c) {
+    const x1 = 76.0, x2 = 520.0, y1 = 350.0, y2 = 976.0, r = (x2 - x1) / 2, cx = x1 + r, kn = 1004.0, lb = 456.0, ck = kn - lb / 2;
+    final potong = f.foto != null && f.masker != null;
+    c.drawRect(_penuh, Paint()..color = const Color(0xFFF6F6F2));
+    for (final (a, b, d, e) in const [(150.0, 130.0, 300.0, 150.0), (960.0, 90.0, 260.0, 170.0), (1010.0, 640.0, 200.0, 260.0), (60.0, 820.0, 180.0, 240.0), (520.0, 1240.0, 420.0, 130.0), (990.0, 1210.0, 220.0, 170.0)]) {
+      _bayang(c, Offset(a, b), d, e, 0x175B6652);
+    }
+    for (final (t, y, u, k) in const [('Keluarga Besar', 112.0, 28.0, _sage), ('Al Muawanah', 146.0, 24.0, Color(0xCC6E8B5E))]) {
+      final p = _teks([TextSpan(text: t, style: TextStyle(color: k))], u, 'PosterIsi', FontWeight.w700);
+      p.paint(c, Offset(x1, y - p.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
+      p.dispose();
+    }
+    final lg = a.pondok, kl = min(140 / lg.width, 100 / lg.height);
+    c.drawImageRect(lg, Rect.fromLTWH(0, 0, lg.width.toDouble(), lg.height.toDouble()), Rect.fromLTWH(kn - lg.width * kl, 66 + (100 - lg.height * kl) / 2, lg.width * kl, lg.height * kl), Paint()..filterQuality = FilterQuality.medium);
+    _bayang(c, const Offset(cx, y2 + 4), 235, 24, 0x4D000000);
+    final lengkung = Path()
+      ..moveTo(x1, y2)
+      ..lineTo(x1, y1 + r)
+      ..arcToPoint(const Offset(x2, y1 + r), radius: const Radius.circular(r))
+      ..lineTo(x2, y2)
+      ..close();
+    c.drawPath(lengkung, Paint()..color = _emasMilad);
+    c.save();
+    if (potong) {
+      c.clipPath(Path()
+        ..addPolygon(const [Offset(x1, y2), Offset(x1, y1 + r), Offset(0, y1 + r), Offset.zero, Offset(600, 0), Offset(600, y1 + r), Offset(x2, y1 + r), Offset(x2, y2)], true));
+      _orang(c, const Rect.fromLTWH(cx - 316, y2 - 790, 632, 790));
+    } else if (f.foto != null) {
+      c.clipPath(lengkung);
+      _fotoPenuh(c, const Rect.fromLTRB(x1, y1, x2, y2));
+    } else {
+      _anton(c, inisialMilad(x.nama), cx, 760, 240, Colors.white, 330);
+    }
+    c.restore();
+    _geser(c, ck - _c, () => _arab(c, 'بَارَكَ اللّٰهُ فِيْ عُمْرِكَ', 424, 74, _sage));
+    _anton(c, 'SELAMAT', ck, 592, 134, _sage, 470);
+    _anton(c, 'MILAD', ck, 784, 193, _sage, 470);
+    c.drawRect(const Rect.fromLTWH(kn - lb, 810, lb, 70), Paint()..color = _emasMilad);
+    final n = x.nama.trim(), pn = _teks([TextSpan(text: n)], 100, 'Anton', FontWeight.w400), un = min(46.0, (lb - 40) / max(1, pn.width / 100));
+    pn.dispose();
+    _anton(c, n, ck, 845 + un * .42, un, Colors.white, lb - 30);
+    _geser(c, ck - _c, () => _tengah(c, x.jabatan.isEmpty ? "Kampung Qur'an Al Muawanah" : '${x.jabatan} Al Muawanah', x.umur > 0 ? 912 : 926, x.umur > 0 ? 21 : 26, _sage, maks: lb));
+    if (x.umur > 0) _anton(c, 'yang ke-${x.umur}', ck, 976, 56, _sage, lb);
+    _bayang(c, const Offset(_c, 1258), 400, 22, 0x4D000000);
+    const kotak = Rect.fromLTWH(x1 + 3, 1050, kn - x1 - 6, 204);
+    final rk = RRect.fromRectAndRadius(kotak, const Radius.circular(26));
+    c.drawRRect(rk, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF64825A), Color(0xFF86A172)]).createShader(kotak));
+    c.drawRRect(
+        rk,
+        Paint()
+          ..color = _emasMilad
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 7);
+    final doa = barisRata(doaMilad('staff', x.nama), 49), yd = 1152 - (doa.length - 1) * 22 + 11;
+    for (final (i, t) in doa.indexed) {
+      _tengah(c, '${i == 0 ? '“' : ''}$t${i == doa.length - 1 ? '”' : ''}', yd + i * 44.0, 31, Colors.white, maks: 860);
+    }
   }
 
   void _latar(Canvas c, double jenuh, List<(double, int)> warna, {bool gelap = false}) {
@@ -308,9 +453,9 @@ class _LukisPoster extends CustomPainter {
     isi.dispose();
   }
 
-  void _tengah(Canvas c, String t, double y, double ukuran, Color warna, {String huruf = 'PosterIsi', double renggang = 0, double maks = 1000}) {
+  void _tengah(Canvas c, String t, double y, double ukuran, Color warna, {String huruf = 'PosterIsi', FontWeight tebal = FontWeight.w700, double renggang = 0, double maks = 1000}) {
     if (t.isEmpty) return;
-    final p = _teks([TextSpan(text: t, style: TextStyle(color: warna))], ukuran, huruf, FontWeight.w700, renggang), k = min(1.0, maks / max(1, p.width));
+    final p = _teks([TextSpan(text: t, style: TextStyle(color: warna))], ukuran, huruf, tebal, renggang), k = min(1.0, maks / max(1, p.width));
     c.save();
     c.translate(_c - p.width * k / 2, y - p.computeDistanceToActualBaseline(TextBaseline.alphabetic) * k);
     c.scale(k);
@@ -353,29 +498,30 @@ class _LukisPoster extends CustomPainter {
     _kaki(c, .94);
   }
 
+  /// Foto setengah badan tanpa latar. Masker: terang = tampak (mask SVG memakai kecerahan).
+  void _orang(Canvas c, Rect kotak) {
+    final g = f.foto!, m = f.masker!, q = Paint()..filterQuality = FilterQuality.medium;
+    Rect penuh(ui.Image i) => Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble());
+    c.saveLayer(kotak.inflate(60), Paint());
+    c.drawImageRect(g, penuh(g), kotak, q);
+    c.saveLayer(kotak.inflate(60), Paint()
+      ..blendMode = BlendMode.dstIn
+      ..colorFilter = const ColorFilter.matrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .2126, .7152, .0722, 0, 0]));
+    c.drawImageRect(m, penuh(m), kotak, q);
+    c.restore();
+    c.restore();
+  }
+
   void _fotoOrang(Canvas c, double y0, double y1) {
     final h = y1 - y0, w = h * .8, kotak = Rect.fromLTWH(_c - w / 2, y0, w, h), g = f.foto, q = Paint()..filterQuality = FilterQuality.medium;
-    Rect penuh(ui.Image i) => Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble());
     if (g != null && f.masker != null) {
-      // masker: terang = tampak (mask SVG memakai kecerahan)
-      void orang(Canvas c) {
-        c.saveLayer(kotak.inflate(60), Paint());
-        c.drawImageRect(g, penuh(g), kotak, q);
-        c.saveLayer(kotak.inflate(60), Paint()
-          ..blendMode = BlendMode.dstIn
-          ..colorFilter = const ColorFilter.matrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .2126, .7152, .0722, 0, 0]));
-        c.drawImageRect(f.masker!, penuh(f.masker!), kotak, q);
-        c.restore();
-        c.restore();
-      }
-
       c.saveLayer(kotak.inflate(80), Paint()
         ..imageFilter = ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14)
         ..colorFilter = const ColorFilter.mode(Color(0x4700302A), BlendMode.srcIn));
       c.translate(0, 10);
-      orang(c);
+      _orang(c, kotak);
       c.restore();
-      orang(c);
+      _orang(c, kotak);
       return;
     }
     final r = min(w, h) * .44, p = Offset(_c, y0 + h * .46), bulat = Rect.fromCircle(center: p, radius: r);

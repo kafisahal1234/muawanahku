@@ -72,7 +72,7 @@ node uji/buat_poster.mjs assets/poster
 python3 -c "
 from fontTools.ttLib import TTFont
 import os
-for n in ('poppins','cinzel','sans'):
+for n in ('poppins','cinzel','sans','miring'):
     w='assets/poster/'+n+'.woff2'; f=TTFont(w); f.flavor=None; f.save('assets/huruf/poster-'+n+'.ttf'); os.remove(w)"
 # Noto Naskh Arabic dari repo (sama dengan web). Yang dari Google Fonts pernah hanya berisi huruf Latin sehingga HP memakai huruf Arab bawaannya.
 python3 -c "
