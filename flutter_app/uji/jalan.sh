@@ -25,3 +25,24 @@ if [ -f "$F" ]; then
   grep -q '>demo-mq<' "$F"
 fi
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/masuk_test.dart --dart-define=EMULATOR=10.0.2.2 --dart-define=ASAL_HP=http://10.0.2.2:8099/
+# Suara adzan saat aplikasi tertutup: jadwal 25 detik lagi ditulis ke simpanannya, prosesnya dimatikan, lalu dilihat apakah pemutarnya hidup.
+# Hasilnya hanya dicatat di log (tulisan "ADZAN TERTUTUP"), tidak menggagalkan uji.
+adzan_tertutup() {
+  P=com.muawanahqu.app.asli; K=com.muawanahqu.muawanahqu; adb root >/dev/null; adb wait-for-device; sleep 2
+  adb install -r -g build/app/outputs/flutter-apk/app-debug.apk >/dev/null
+  adb shell appops set $P SCHEDULE_EXACT_ALARM allow; adb shell cmd audio set-ringer-mode NORMAL 2>/dev/null || true
+  W=$(( ($(adb shell date +%s | tr -d '\r') + 25) * 1000 ))
+  printf '<map><string name="jadwal">%s:0:1</string><string name="tempat">Metro, Lampung dan sekitarnya</string></map>' "$W" > /tmp/adzan.xml
+  adb push /tmp/adzan.xml /data/local/tmp/adzan.xml >/dev/null
+  adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cat /data/local/tmp/adzan.xml > shared_prefs/adzan.xml'"
+  adb shell am broadcast --include-stopped-packages -n $P/$K.AdzanPasangUlang; adb shell input keyevent HOME; sleep 2; adb shell am kill $P
+  adb shell pidof $P >/dev/null && echo "ADZAN TERTUTUP: proses masih hidup" || echo "ADZAN TERTUTUP: proses sudah mati"
+  adb shell dumpsys alarm | grep -m3 "$P" || true
+  sleep 32
+  adb shell dumpsys activity services $P | grep -m2 -E "AdzanService|isForeground" && echo "ADZAN TERTUTUP: BERBUNYI" || echo "ADZAN TERTUTUP: TIDAK BERBUNYI"
+  adb shell dumpsys audio | grep -m3 -E "$P|USAGE_NOTIFICATION_RINGTONE" || true
+  adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > ../hasil-asli/adzan-tertutup.png || true; adb shell cmd statusbar collapse
+  adb shell am broadcast -a henti -n $P/$K.AdzanReceiver || true; sleep 2
+  adb shell dumpsys activity services $P | grep -q AdzanService && echo "ADZAN TERTUTUP: belum berhenti" || echo "ADZAN TERTUTUP: berhenti"
+}
+( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"
