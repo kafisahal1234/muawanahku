@@ -35,10 +35,11 @@ export function keadaanHariIni(st, pd) {
   if (kb.length) tambah(true, "Kelas belum lengkap", kb.length, sebut(kb.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas} (${slotStatus(j, tgl)[0].toLowerCase()})`), 2), () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }));
   else if (jd.length) tambah(false, "Kelas", jd.length, "Semua absen dan jurnal lengkap");
   // santri
-  const iz = L.izinAktif().filter(i => ada.has(i.santri)), telat = iz.filter(L.terlambat), nm = i => pgl(ada.get(i.santri)), keIzin = () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok }));
+  const iz = L.izinAktif().filter(i => ada.has(i.santri)), telat = iz.filter(L.terlambat), catat = iz.filter(L.belumDicatat), nm = i => pgl(ada.get(i.santri)), keIzin = () => (r.includes("mudir") ? nav.go("pantauan") : nav.go("kesantrian", { pondok: st.pondok }));
   if (telat.length) tambah(true, "Belum kembali dari izin", telat.length, sebut(telat.map(nm)), keIzin);
+  if (catat.length) tambah(true, "Perlu dicatat kembali", catat.length, sebut(catat.map(nm)), keIzin);
   const aj = ajuanMenunggu(st).filter(a => ada.has(a.santri)); if (aj.length) tambah(true, "Pengajuan izin wali menunggu", aj.length, sebut(aj.map(nm)), () => nav.go("izinAjuan"));
-  const biasa = iz.filter(i => !L.terlambat(i)); if (biasa.length) tambah(false, "Sedang izin di luar", biasa.length, sebut(biasa.map(nm)), keIzin);
+  const biasa = iz.filter(i => !L.lewatBatas(i)); if (biasa.length) tambah(false, "Sedang izin di luar", biasa.length, sebut(biasa.map(nm)), keIzin);
   const al = santriAlpa(l); if (al.length) tambah(true, "Alpa berturut-turut", al.length, sebut(al.map(x => `${pgl(x.s)} ${x.a.n} hari`)), () => nav.go("alpaBeruntun"));
   // v19.8 satu arti "sedang sakit" (L.sakitAktif); > 7 hari tanpa tanda sembuh = perlu ditindak (masih sakit atau sudah sembuh?)
   const bolehSehat = new Set(santriUrusan("kesehatan").map(s => s.id)), skR = [...new Set(all("kesehatan").filter(k => ada.has(k.santri)).map(k => k.santri))].map(id => L.sakitAktif(id, tgl)).filter(Boolean);

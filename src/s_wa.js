@@ -32,6 +32,7 @@ export const pesan = {
   kode: s => `${salam(s)}\n\nBerikut cara masuk aplikasi *MuawanahQu* untuk memantau hafalan, kehadiran, dan kabar ananda ${panggil(s)} di pondok:\n\nUsername: *${L.nisBersih(s.nis) || "-"}*\nKata sandi: *${L.sandiWali(s)}* (nama panggilan + tanggal lahir)\n\nCara masuk:\n1. Buka ${SITUS}\n2. Isi username dan kata sandi di atas, lalu *Masuk*\n\nAgar mudah dibuka lagi, tambahkan ke layar utama HP (Chrome: menu ⋮ → Tambahkan ke layar utama · iPhone: tombol Bagikan → Tambah ke Layar Utama).\nMohon tidak dibagikan ke orang lain.${penutup}`,
   setoran: (s, info) => `${salam(s)}\n\nKami ingin mengabarkan bahwa ananda ${panggil(s)} ${info.terakhir ? `belum menyetorkan hafalan baru sejak ${L.fmtTgl(info.terakhir)}` : "belum menyetorkan hafalan baru"}. Hafalan saat ini: ${info.posisi}.\nMohon doa dan dukungan Ayah/Bunda agar ananda kembali semangat menambah dan menjaga hafalannya.${penutup}`,
   izin: (s, i) => `${salam(s)}\n\nIzin ${String(i.jenis || "").toLowerCase()} ananda ${panggil(s)} sudah dicatat pondok:\n• Alasan: ${i.alasan || "—"}\n• Keluar: ${L.fmtDT(i.keluar)}\n• Kembali paling lambat: *${L.fmtDT(i.kembali)}*\n• ${i.jenis === "Keluar" ? "Pendamping" : "Penjemput"}: ${i.penjemput || "—"}\n\nMohon ananda diantar kembali ke pondok tepat waktu.${penutup}`,
+  tambah: (s, i) => `${salam(s)}\n\nWaktu izin ananda ${panggil(s)} sudah ditambah oleh pondok:\n• Semula: ${L.fmtDT(i.perpanjang[i.perpanjang.length - 1].dari)}\n• Kembali paling lambat: *${L.fmtDT(i.kembali)}*\n\nMohon ananda diantar kembali ke pondok tepat waktu.${penutup}`,
   telat: (s, i) => `${salam(s)}\n\nIzin ananda ${panggil(s)} berakhir pada *${L.fmtDT(i.kembali)}*, namun sampai saat ini ananda belum tercatat kembali di pondok.\nMohon kabar dari Ayah/Bunda mengenai keberadaan ananda dan perkiraan waktu kembali.${penutup}`,
   kembali: (s, i) => `${salam(s)}\n\nAlhamdulillah, ananda ${panggil(s)} sudah kembali ke pondok pada ${L.fmtDT(i.kembaliAktual)}${i.telat ? " (melewati batas waktu izin)" : ""}.${penutup}`,
   // v6.5 ringkasan bulanan (musyrif → wali): sederhana, tanpa rincian
@@ -78,9 +79,9 @@ export function KontakWali({ s }) {
 export function TombolKabarIzin({ i }) {
   const s = L.santriById(i.santri); if (!s || !me()) return null;
   if (!adaWa(s)) return html`<p class="small mt8">Nomor WA Bunda/Wali belum diisi, jadi kabar izin belum bisa dikirim lewat WhatsApp.</p>`;
-  const telat = L.terlambat(i);
-  const teks = i.status !== "aktif" ? pesan.kembali(s, i) : telat ? pesan.telat(s, i) : pesan.izin(s, i);
-  return html`<div class="mt12"><${Btn} kind=${telat ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
+  const telat = L.lewatBatas(i); // boleh ditanyakan begitu lewat batas, juga selama kelonggaran mencatat
+  const teks = i.status !== "aktif" ? pesan.kembali(s, i) : telat ? pesan.telat(s, i) : (i.perpanjang || []).length ? pesan.tambah(s, i) : pesan.izin(s, i);
+  return html`<div class="mt12"><${Btn} kind=${L.terlambat(i) ? "danger" : "outline"} icon="chat" onClick=${() => bukaWaWali(s.hpWali, teks)}>${i.status !== "aktif" ? "Kabari wali: sudah kembali" : telat ? "Tanyakan wali: belum kembali" : (i.perpanjang || []).length ? "Kabari wali: waktu ditambah" : "Kabari wali tentang izin ini"}</${Btn}></div>`;
 }
 export function TombolKabarBap({ b }) {
   const s = L.santriById(b.santri); if (!s || !me() || !adaWa(s) || !bolehBap(s)) return null; // v19.8 hanya pimpinan & wali asrama
