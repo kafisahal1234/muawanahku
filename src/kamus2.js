@@ -8256,4 +8256,10 @@ export const KAMUS2 = {
 "Pena: garis atau coret": ["Pen: underline or mark", "القلم: تسطير أو تعليم"],
 "Perbesar huruf": ["Larger text", "تكبير الخط"],
 "Perkecil huruf": ["Smaller text", "تصغير الخط"],
+"Pengaturan notifikasi": ["Notification settings", "إعدادات الإشعارات"],
+"Suara adzan": ["Adhan sound", "صوت الأذان"],
+"Berbunyi saat masuk waktu selama aplikasi terbuka.": ["Plays at prayer time while the app is open.", "يعمل عند دخول الوقت ما دام التطبيق مفتوحًا."],
+"Dengar adzan": ["Play adhan", "تشغيل الأذان"],
+"Dengar adzan Subuh": ["Play Fajr adhan", "تشغيل أذان الفجر"],
+"Hentikan adzan": ["Stop adhan", "إيقاف الأذان"],
 };

@@ -134,7 +134,7 @@ export const BANTUAN_LAYAR = {
   ulasanAdmin: ["Ulasan pengguna", ["Bintang langsung dihitung; tulisan baru tampil setelah Anda setujui."]],
   laporanIsi: ["Laporan konten", ["Komentar atau story yang dilaporkan pembaca, dikumpulkan per isi.", "Hapus bila memang tidak pantas, atau biarkan tampil bila tidak ada masalah.", "Putuskan paling lambat 24 jam setelah dilaporkan."]],
   laporanGalat: ["Laporan galat", ["Kesalahan aplikasi yang terjadi di HP pengguna, dikelompokkan.", "Salin untuk Tim IT, lalu tandai selesai bila sudah diperbaiki."]],
-  notifikasi: ["Notifikasi", ["Aktifkan supaya pengingat dan kabar masuk ke HP ini.", "iPhone: pasang aplikasi di layar utama dulu."]],
+  notifikasi: ["Pengaturan notifikasi", ["Aktifkan supaya pengingat dan kabar masuk ke HP ini.", "iPhone: pasang aplikasi di layar utama dulu."]],
   pengetahuanAI: ["Pengetahuan AI", ["Tulis informasi pondok yang perlu diketahui Asisten AI."]],
   cariSemua: ["Cari", ["Ketik satu atau dua kata, misalnya \"izin\" atau \"doa safar\".", "Ketuk nama kelompok di atas hasil untuk menyaring."]],
   // menu yang kepalanya tidak memuat tombol "?"
