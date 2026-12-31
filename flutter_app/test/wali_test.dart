@@ -10,6 +10,7 @@ import 'package:muawanahqu/layar_bap.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_wali.dart';
 import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/pesan_izin.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -148,7 +149,7 @@ void main() {
       isi(staf: {'k1': {'nama': 'Ust. Contoh', 'pendek': 'Ust. Contoh', 'roles': ['wadir_kesantrian'], 'pondok': pondok}}, aju: {'santri': sid, 'oleh': 'w_$sid', 'jenis': 'Perpulangan', 'status': 'menunggu', 'keluar': '2027-02-20T03:00:00.000Z', 'kembali': '2027-02-22T10:00:00.000Z', 'alasan': 'Sakit: demam contoh', 'penjemput': '', 'ts': 5});
       Data.aktif = Pengguna(id: 'k1', wali: false, nama: 'Ust. Contoh', keterangan: '', menu: const [], tab: const [], peran: const ['wadir_kesantrian'], pondok: pondok);
       await tampil(t, LayarPengajuanIzin(key: ValueKey(biasa)), ukuran: const Size(400, 3000));
-      expect(find.text('demam contoh'), findsOneWidget);
+      expect((find.textContaining('demam contoh').evaluate().length, find.text('Karena').evaluate().isNotEmpty), (0, true)); // rincian sakit tidak tampil di HP
       if (biasa) await t.tap(find.text('Izin biasa'));
       await jalan(t);
       await t.tap(find.text('Setujui & buat surat izin'));
@@ -170,14 +171,13 @@ void main() {
     expect(find.text('Kirim pengajuan'), findsOneWidget);
     await t.tap(find.text('Sakit'));
     await jalan(t);
-    expect(find.text('Sakit apa'), findsOneWidget);
-    await t.enterText(find.descendant(of: find.byKey(const Key('alasan-izin')), matching: find.byType(EditableText)), 'Demam contoh');
+    expect(find.byKey(const Key('alasan-izin')), findsNothing); // tidak meminta sakit apa
     await t.tap(find.byKey(const Key('kirim-izin')));
     await jalan(t);
     final a = L.all('izinAju').firstWhere((x) => x['id'] != 'a1');
     expect({...a.keys}..remove('id'), {'santri', 'oleh', 'jenis', 'keluar', 'kembali', 'alasan', 'penjemput', 'status', 'ts'});
     expect((a['santri'], a['oleh'], a['jenis'], a['status']), (sid, 'w_$sid', 'Perpulangan', 'menunggu'));
-    expect(a['alasan'], 'Sakit: Demam contoh');
+    expect(('${a['alasan']}'.trim(), bacaAlasan(a['alasan']).sebab), ('Sakit:', 'sakit'));
     expect(a['keluar'], '${L.today()}T01:00:00.000Z'.replaceFirst(L.today(), L.addDays(L.today(), 1)));
     await jalan(t);
     await t.tap(find.byKey(Key('aju-${a['id']}')));

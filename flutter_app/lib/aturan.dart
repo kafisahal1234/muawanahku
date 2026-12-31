@@ -851,18 +851,19 @@ abstract final class L {
 
   // ---------------- kesantrian ----------------
   static List<Dok> izinAktif([Object? sid]) => [for (final i in all('izin')) if (i['status'] == 'aktif' && (sid == null || i['santri'] == sid)) i];
-  /// "Sakit apa" pada surat izin sakit hanya terbaca wali asrama santri itu, Kesantrian, Mudir, Admin, penulisnya, dan orang tuanya.
-  /// null = akun ini cukup melihat kata "Sakit".
-  static String? alasanSurat(Dok i) {
-    final al = _s(i['alasan']), u = Data.aktif;
-    if (i['sebab'] != 'sakit') return al;
-    if (u == null) return null;
-    if (u.wali) return 'w_${i['santri']}' == u.id ? al : null;
-    final a = asrama(santri(i['santri'])?['asrama']);
-    return i['oleh'] == u.id || a?['musyrif'] == u.id || u.peran.any(const {'admin', 'mudir', 'wadir_kesantrian'}.contains) ? al : null;
+  /// Rincian sakit tidak pernah tampil atau diminta di aplikasi HP (pemilik 31 Des 2026 08.04: "catatan kesehatan aja bukan catatan sakit apa dll");
+  /// yang tersimpan dari web tetap utuh dan dibaca di web. null = cukup kata "Sakit".
+  static String? alasanSurat(Dok i) => i['sebab'] == 'sakit' ? null : _s(i['alasan']);
+
+  /// Yang boleh membuka surat izin sakit: wali asrama santri itu, Kesantrian, Mudir, Admin, penulisnya, dan orang tuanya.
+  static bool bolehSurat(Dok i) {
+    final u = Data.aktif;
+    if (i['sebab'] != 'sakit' || u == null) return u != null;
+    if (u.wali) return 'w_${i['santri']}' == u.id;
+    return i['oleh'] == u.id || asrama(santri(i['santri'])?['asrama'])?['musyrif'] == u.id || u.peran.any(const {'admin', 'mudir', 'wadir_kesantrian'}.contains);
   }
 
-  /// "Sakit: demam", "Izin biasa: acara keluarga", atau alasannya saja pada surat lama.
+  /// "Sakit", "Izin biasa: acara keluarga", atau alasannya saja pada surat lama.
   static String karenaSurat(Dok i) {
     if (i['jenis'] == 'Skorsing') return ada(i['alasan']) ? '${i['alasan']}' : 'Skorsing';
     final al = alasanSurat(i) ?? '', k = i['sebab'] == 'sakit' ? 'Sakit' : ada(i['sebab']) ? 'Izin biasa' : '';

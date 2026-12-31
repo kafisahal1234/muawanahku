@@ -141,14 +141,25 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
     santri = '${x['santri']}';
     jenis = '${x['jenis']}' == 'Keluar' ? 'Keluar' : (e != null ? '${e['jenis']}' : 'Perpulangan');
     alasan = '${x['alasan'] ?? ''}';
-    if (e?['sebab'] == 'sakit') sebab = 'sakit';
+    if (e?['sebab'] == 'sakit') {
+      sebab = 'sakit';
+      alasan = '';
+    }
     if (j != null && e == null) {
       final b = bacaAlasan(j['alasan']); // pilihan wali menjadi pilihan awal
       sebab = b.sebab;
-      alasan = b.isi;
+      alasan = b.sebab == 'sakit' ? 'Sakit' : b.isi;
     }
     penjemput = '${x['penjemput'] ?? ''}';
     if (e != null && ada(e['kembaliAktual'])) tiba = dariIso(e['kembaliAktual']);
+  }
+
+  /// Rincian sakit tidak ditulis dari HP. Yang sudah ada dari web dibiarkan: null = kolomnya tidak ikut disimpan.
+  String? _isiAlasan() {
+    if (sebab != 'sakit') return alasan.trim();
+    if (widget.edit != null) return L.get('izin', widget.edit!)?['sebab'] == 'sakit' ? null : 'Sakit';
+    final j = widget.aju == null ? null : bacaAlasan(L.get('izinAju', widget.aju!)?['alasan']);
+    return j?.sebab == 'sakit' ? j!.isi : 'Sakit';
   }
 
   late final _nomor = idBaru('i'); // tetap sama bila Simpan diulang
@@ -156,10 +167,10 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
   Future<void> _simpan(BuildContext context) async {
     final s = L.santri(santri);
     if (s == null) return pesan(context, 'Pilih santrinya dulu.');
-    if (alasan.trim().isEmpty) return pesan(context, sebab == 'sakit' ? 'Tulis sakitnya dulu.' : 'Tulis alasannya dulu.');
+    if (sebab != 'sakit' && alasan.trim().isEmpty) return pesan(context, 'Tulis alasannya dulu.');
     if (kembali.compareTo(keluar) <= 0) return pesan(context, 'Waktu kembali harus sesudah waktu keluar.');
     if (tiba != null && tiba!.compareTo(keluar) < 0) return pesan(context, 'Jam tiba tidak boleh sebelum jam keluar.');
-    final isi = <String, dynamic>{'santri': santri, 'jenis': jenis, 'sebab': sebab, 'alasan': alasan.trim(), 'keluar': keIso(keluar), 'kembali': keIso(kembali), 'penjemput': penjemput.trim()};
+    final isi = <String, dynamic>{'santri': santri, 'jenis': jenis, 'sebab': sebab, if (_isiAlasan() case final String a) 'alasan': a, 'keluar': keIso(keluar), 'kembali': keIso(kembali), 'penjemput': penjemput.trim()};
     if (widget.edit != null) {
       if (tiba != null) isi.addAll({'kembaliAktual': keIso(tiba!), 'telat': telatTiba({'kembali': isi['kembali']}, keIso(tiba!))});
       isi['diubah'] = {'oleh': Data.aktif!.id, 'ts': _kini()};
@@ -206,19 +217,11 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
                 }
               })),
               const SizedBox(height: 14),
-              PilihSebab(key: const Key('sebab'), nilai: sebab, pilih: (v) => setState(() {
-                // alasan izin biasa terbaca semua guru: sakit yang ditulis wali tidak ikut bila diputuskan izin biasa
-                final j = widget.aju == null ? null : L.get('izinAju', widget.aju!)?['alasan'];
-                if (j != null && alasan.trim() == alasanUntukSurat(j, sebab)) alasan = alasanUntukSurat(j, v);
-                sebab = v;
-              })),
-              const SizedBox(height: 14),
-              IsianTeks(
-                key: const Key('alasan'), label: sebab == 'sakit' ? 'Sakit apa' : 'Alasan', nilai: alasan, baris: 2, //
-                contoh: sebab == 'sakit' ? 'Misal: demam, berobat di rumah' : 'Misal: acara keluarga',
-                petunjuk: sebab == 'sakit' ? 'Terbaca wali asrama, Kesantrian, Mudir, dan orang tuanya. Guru lain hanya melihat kata Sakit.' : 'Terbaca juga di menu Asrama milik musyrifnya.',
-                ubah: (v) => alasan = v,
-              ),
+              PilihSebab(key: const Key('sebab'), nilai: sebab, pilih: (v) => setState(() => sebab = v)),
+              if (sebab != 'sakit') ...[
+                const SizedBox(height: 14),
+                IsianTeks(key: const Key('alasan'), label: 'Alasan', nilai: alasan, baris: 2, contoh: 'Misal: acara keluarga', petunjuk: 'Terbaca juga di menu Asrama milik musyrifnya.', ubah: (v) => alasan = v),
+              ],
             ]),
             Kartu(judul: 'Waktu dan penjemput', anak: [
               IsianWaktu(label: 'Keluar', nilai: keluar, ubah: (v) => setState(() => keluar = v)),
@@ -264,7 +267,7 @@ class LayarIzinSantri extends StatelessWidget {
               BarisNilai('Dicatat oleh', L.pendek(i['oleh'])),
               if (!aktif) BarisNilai('Kembali pada', '${L.fmtDT(i['kembaliAktual'])}${i['telat'] == true ? ' · terlambat' : ''}', nada: i['telat'] == true ? 'red' : 'green'),
             ]),
-            if (alasan == null) const Catatan('Rincian sakit dan suratnya hanya dibuka wali asrama dan Kesantrian.') else TombolUtama(
+            if (!L.bolehSurat(i)) const Catatan('Surat izin sakit hanya dibuka wali asrama dan Kesantrian.') else TombolUtama(
               key: const Key('izin-cetak'),
               teks: sk ? 'Lihat surat skorsing' : 'Lihat dan unduh surat izin',
               ikon: Icons.description_outlined,
@@ -380,7 +383,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
                   BarisNilai('Jenis', _jenis[a['jenis']] ?? '${a['jenis']}'),
                   BarisNilai(jenguk ? 'Waktu' : 'Keluar', L.fmtDT(a['keluar'])),
                   if (!jenguk) BarisNilai('Kembali', L.fmtDT(a['kembali'])),
-                  BarisNilai(!jenguk && bacaAlasan(a['alasan']).sebab == 'sakit' ? 'Sakit' : 'Keperluan', jenguk ? '${a['alasan'] ?? ''}' : bacaAlasan(a['alasan']).isi),
+                  if (!jenguk && bacaAlasan(a['alasan']).sebab == 'sakit') const BarisNilai('Karena', 'Sakit') else BarisNilai('Keperluan', '${a['alasan'] ?? ''}'),
                   if (ada(a['penjemput'])) BarisNilai('Penjemput', '${a['penjemput']}'),
                   BarisNilai('Diajukan', L.fmtDT(a['ts'])),
                   if (pu != null) BarisNilai('Dijawab', '${L.pendek(pu['oleh'])} · ${L.fmtDT(pu['ts'])}${ada(pu['catatan']) ? ' · ${pu['catatan']}' : ''}'),

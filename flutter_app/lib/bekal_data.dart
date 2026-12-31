@@ -45,7 +45,7 @@ abstract final class BekalData {
       if (semua || ada(const ['guru_mapel'])) ...['absenKelas', 'nilaiMapel', 'silabus'],
       if (semua || ada(const ['musyrif'])) ...['mutabaah', 'mutLibur', 'khidmah', 'izinAju', 'prestasi', 'raporCatatan', 'absenKelas', 'nilaiMapel'],
       // aturan database menolak yang tidak berhak, dan yang ditolak tidak pernah tersimpan
-      if (ada(const ['wadir_kesantrian', 'musyrif'])) ...['bap', 'kesehatan'],
+      if (ada(const ['wadir_kesantrian', 'musyrif'])) 'bap',
       if (ada(const ['wadir_kesantrian', 'musyrif', 'petugas_kesehatan'])) 'cekSehat',
       if (semua || ada(const ['musyrif', 'petugas_kesehatan'])) 'rekapPimpinan',
       if (semua) ...['tindakLanjut', 'kinerjaApresiasi', 'rapat'],
@@ -69,7 +69,7 @@ abstract final class BekalData {
       }
       if (p.wali || berhenti()) return;
       // yang memang tidak boleh dibaca akun ini dicatat kosong, supaya layar yang memintanya tetap terbuka tanpa internet
-      for (final k in const {'bap', 'kesehatan', 'cekSehat'}.difference(koleksi(p).toSet())) {
+      for (final k in const {'bap', 'cekSehat'}.difference(koleksi(p).toSet())) {
         if (Simpanan.berkas('$k@toko') == null) await Simpanan.simpan('$k@toko', const {});
       }
       // layar yang memakai bacaan tersaring sendiri: dimuat sekali sehari

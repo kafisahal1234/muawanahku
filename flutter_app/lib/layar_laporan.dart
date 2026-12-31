@@ -17,7 +17,6 @@ import 'layar_asisten.dart';
 import 'layar_rapat.dart';
 import 'material.dart';
 import 'pilih_santri.dart' show IsianPilihan;
-import 'sehat.dart' show peranSehat;
 import 'tema.dart';
 import 'unduh.dart';
 
@@ -25,7 +24,6 @@ import 'unduh.dart';
 List<String> kolEvaluasi() => [
       'santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'nilaiMapel', 'silabus', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'khidmah', 'tindakLanjut',
       if (aksesBap) 'bap',
-      if (Data.aktif!.peran.any(peranSehat.contains)) 'kesehatan',
       if (Data.aktif!.peran.any(const ['admin', 'mudir', 'yayasan', 'wadir_kesantrian', 'wadir_tahfidz', 'wadir_kurikulum', 'musyrif'].contains)) 'rekapPimpinan',
     ];
 

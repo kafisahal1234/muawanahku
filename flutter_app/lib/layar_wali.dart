@@ -885,7 +885,7 @@ class LayarIzinWali extends StatelessWidget {
                   nada: (_statusAju[a['status']] ?? _statusAju['menunggu']!).$2,
                   garis: i > 0,
                   judul: '${_jenisAju[a['jenis']] ?? a['jenis']} · ${L.fmtDT(a['keluar'])}',
-                  ket: '${a['alasan']}${ada((a['putusan'] as Map?)?['catatan']) ? ' · Catatan: ${(a['putusan'] as Map)['catatan']}' : ''}${a['status'] == 'menunggu' ? '\nKetuk untuk membatalkan' : ada(a['izin']) ? '\nKetuk untuk melihat surat izin' : ''}',
+                  ket: '${a['jenis'] != 'Jenguk' && bacaAlasan(a['alasan']).sebab == 'sakit' ? 'Sakit' : a['alasan']}${ada((a['putusan'] as Map?)?['catatan']) ? ' · Catatan: ${(a['putusan'] as Map)['catatan']}' : ''}${a['status'] == 'menunggu' ? '\nKetuk untuk membatalkan' : ada(a['izin']) ? '\nKetuk untuk melihat surat izin' : ''}',
                   pil: (_statusAju[a['status']] ?? _statusAju['menunggu']!).$1,
                   nadaPil: (_statusAju[a['status']] ?? _statusAju['menunggu']!).$2,
                   ketuk: ada(a['izin'])
@@ -942,7 +942,7 @@ class _LayarFormAjuState extends State<LayarFormAju> {
   bool get jenguk => jenis == 'Jenguk';
   bool get _skt => sakit && !jenguk;
   bool get _adaWa => widget.kes != null && waNomor(widget.kes!['hp']).isNotEmpty;
-  String get _pesan => pesanAjuan(s, widget.kes, jenis: jenis, sakit: sakit, keluar: _keluar, kembali: _kembali, alasan: alasan, penjemput: penjemput);
+  String get _pesan => pesanAjuan(s, widget.kes, jenis: jenis, sakit: sakit, keluar: _keluar, kembali: _kembali, alasan: _skt ? '' : alasan, penjemput: penjemput);
 
   /// Usulan waktu kembali: izin keluar 3 jam sesudah keluar, pulang 2 hari pukul 17.00. Tidak dipakai lagi begitu wali mengubahnya sendiri.
   late final _pulang = (L.addDays(L.today(), 3), const TimeOfDay(hour: 17, minute: 0));
@@ -982,14 +982,14 @@ class _LayarFormAjuState extends State<LayarFormAju> {
 
   Future<void> _kirim() async {
     if (sibuk) return;
-    if (alasan.trim().isEmpty) return pesan(context, _skt ? 'Tulis sakitnya dulu.' : 'Tulis keperluannya dulu.');
+    if (!_skt && alasan.trim().isEmpty) return pesan(context, 'Tulis keperluannya dulu.');
     if (!jenguk && _kembali.compareTo(_keluar) <= 0) return pesan(context, 'Tanggal kembali harus setelah tanggal pulang.');
     sibuk = true;
     String iso(String w) => DateTime.parse('$w:00+07:00').toUtc().toIso8601String();
     final keluar = iso(_keluar), wa = _adaWa ? _pesan : null, k = widget.kes, jemput = jenguk ? '' : penjemput.trim();
     final ok = await simpan(
         context,
-        () => Simpan.baru('izinAju', 'a', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': keluar, 'kembali': jenguk ? keluar : iso(_kembali), 'alasan': tulisAlasan(_skt, alasan), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}),
+        () => Simpan.baru('izinAju', 'a', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': keluar, 'kembali': jenguk ? keluar : iso(_kembali), 'alasan': tulisAlasan(_skt, _skt ? '' : alasan), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}),
         wa == null ? 'Pengajuan terkirim. Jawabannya tampil di menu Izin ini.' : 'Pengajuan tersimpan. Tekan kirim di WhatsApp.');
     sibuk = false;
     if (!ok || !mounted) return;
@@ -1040,13 +1040,14 @@ class _LayarFormAjuState extends State<LayarFormAju> {
               const Text('Kesantrian yang memastikan saat memeriksa pengajuan.', style: catatanWali),
               const SizedBox(height: 12),
             ],
-            IsianTeks(
+            // rincian sakit tidak diminta di aplikasi HP (pemilik 31 Des 2026)
+            if (!_skt) IsianTeks(
               key: const Key('alasan-izin'),
-              label: _skt ? 'Sakit apa' : 'Keperluan',
+              label: 'Keperluan',
               nilai: alasan,
               baris: 2,
-              maks: batasIsi(_skt),
-              contoh: jenguk ? 'Misal: menjenguk dan mengantar kebutuhan ananda' : _skt ? 'Misal: demam sejak kemarin' : 'Misal: acara keluarga',
+              maks: batasAlasan,
+              contoh: jenguk ? 'Misal: menjenguk dan mengantar kebutuhan ananda' : 'Misal: acara keluarga',
               ubah: (v) => lihat ? setState(() => alasan = v) : alasan = v,
             ),
             if (!jenguk) IsianTeks(label: 'Penjemput', nilai: penjemput, maks: 80, contoh: 'Nama dan hubungan, misal Bapak Hasan (ayah)', ubah: (v) => lihat ? setState(() => penjemput = v) : penjemput = v),

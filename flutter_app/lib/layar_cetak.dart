@@ -47,7 +47,10 @@ class Cetakan {
       for (final k in {...kol})
         k: {
           for (final MapEntry(:key, :value) in Toko.i[k].entries)
-            if (ikut(k, key, value)) key: k.endsWith('Edit') ? ({...value}..remove('foto')) : value,
+            if (ikut(k, key, value))
+              key: k.endsWith('Edit')
+                  ? ({...value}..remove('foto'))
+                  : k == 'izin' && value['sebab'] == 'sakit' ? {...value, 'alasan': 'Sakit'} : value, // rincian sakit tidak ikut dicetak dari HP
         },
     };
   }
