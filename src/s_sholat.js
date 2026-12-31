@@ -78,9 +78,14 @@ export function LokasiSheet({ open, onClose, lokasi, onPilih }) {
   </${Sheet}>`;
 }
 function TogAdzan() {
-  const [on, setOn] = useState(adzanAktif());
+  const [on, setOn] = useState(adzanAktif()), [sr, setSr] = useState(suaraAdzan()), [main, setMain] = useState(false);
+  useEffect(() => hentikanAdzan, []);
+  const dengar = k => { if (main) { hentikanAdzan(); return setMain(false); } setMain(true); putarAdzan(k, () => setMain(false)); };
   return html`<label class="shj-adz"><span><b>Pengingat masuk waktu</b><small>Bunyi + tampilan saat aplikasi terbuka. Notifikasi HP tetap dikirim.</small></span>
-    <input type="checkbox" role="switch" checked=${on} onChange=${e => { setOn(e.target.checked); setAdzan(e.target.checked); }} /></label>`;
+    <input type="checkbox" role="switch" checked=${on} onChange=${e => { setOn(e.target.checked); setAdzan(e.target.checked); }} /></label>
+    ${ADA_ADZAN && on ? html`<label class="shj-adz"><span><b>Suara adzan</b><small>Berbunyi saat masuk waktu selama aplikasi terbuka.</small></span>
+      <input type="checkbox" role="switch" checked=${sr} onChange=${e => { setSr(e.target.checked); setSuaraAdzan(e.target.checked); }} /></label>
+      <div class="btn-row shj-dengar">${main ? html`<${Btn} kind="ghost" onClick=${() => dengar()}>Hentikan adzan</${Btn}>` : html`<${Btn} kind="ghost" onClick=${() => dengar("Zuhur")}>Dengar adzan</${Btn}><${Btn} kind="ghost" onClick=${() => dengar("Subuh")}>Dengar adzan Subuh</${Btn}>`}</div>` : null}`;
 }
 export function JadwalSholat() {
   const [lok, setLok] = useState(bacaLokasi), [geser, setGeser] = useState(0), [pilih, setPilih] = useState(false), [, setT] = useState(0);
@@ -133,8 +138,9 @@ export function KartuSholat({ diam } = {}) {
 }
 
 // ---------- Saat aplikasi terbuka dan masuk waktu sholat: tampilan "Waktu … telah tiba" + bunyi (v5.23) ----------
-// Bunyi = berkas adzan.mp3 bila tersedia di hosting, selain itu nada pengingat lembut (WebAudio).
-// Bisa dimatikan di layar Jadwal Sholat (disimpan di HP).
+// Bunyi = nada pengingat lembut (WebAudio), atau adzan bila "Suara adzan" dinyalakan (awalnya mati, aturannya sama dengan aplikasi HP).
+// Rekamannya aset_suara/adzan/adzan.mp3 dan adzan_subuh.mp3; pilihannya tidak tampil sebelum kedua berkas itu ada (build.py: __ADZAN__). Disimpan di HP.
+const ADA_ADZAN = typeof __ADZAN__ !== "undefined" && __ADZAN__;
 export const adzanAktif = () => { try { return localStorage.getItem("mq:adzan") !== "0"; } catch (e) { return true; } };
 export const setAdzan = v => { try { localStorage.setItem("mq:adzan", v ? "1" : "0"); } catch (e) { } };
 function nada() {
@@ -142,8 +148,15 @@ function nada() {
     [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.05]].forEach(([f, d]) => { const o = C.createOscillator(), g = C.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .05); g.gain.exponentialRampToValueAtTime(.001, t + d + 1.6); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1.7); });
   } catch (e) { }
 }
+const suaraAdzan = () => { try { return localStorage.getItem("mq:suara-adzan-web") === "1"; } catch (e) { return false; } };
+const setSuaraAdzan = v => { try { localStorage.setItem("mq:suara-adzan-web", v ? "1" : "0"); } catch (e) { } if (!v) hentikanAdzan(); };
 let _audio = null;
-function bunyikan() { if (!adzanAktif()) return; try { _audio = new Audio("adzan.mp3"); _audio.play().catch(() => { _audio = null; nada(); }); } catch (e) { nada(); } }
+function hentikanAdzan() { try { _audio && _audio.pause(); } catch (e) { } _audio = null; }
+function putarAdzan(k, selesai) {
+  hentikanAdzan(); const a = _audio = new Audio(`suara/adzan/${k === "Subuh" ? "adzan_subuh" : "adzan"}.mp3?v=${__SUARAV__}`);
+  a.onended = () => selesai && selesai(); return a.play().catch(() => { if (_audio === a) { _audio = null; nada(); } selesai && selesai(); });
+}
+function bunyikan(k) { if (ADA_ADZAN && suaraAdzan()) putarAdzan(k); else nada(); }
 export function PengingatSholat() {
   const [tiba, setTiba] = useState(null);
   useEffect(() => {
@@ -151,13 +164,13 @@ export function PengingatSholat() {
     const cek = () => {
       const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok);
       const k = WAJIB.find(x => n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
-      if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); setTiba({ k, jam: fmtMenit(j[k]).replace(":", ".") }); bunyikan(); }
+      if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); setTiba({ k, jam: `${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)}` }); bunyikan(k); }
     };
     cek(); const t = setInterval(cek, 15000); return () => clearInterval(t);
   }, []);
   if (!tiba) return null;
-  const tutup = () => { try { _audio && _audio.pause(); } catch (e) { } setTiba(null); };
+  const tutup = () => { hentikanAdzan(); setTiba(null); };
   return html`<div class="adz" role="alertdialog" aria-label=${"Waktu " + tiba.k + " telah tiba"} onClick=${tutup}>
-    <div class="adz-k"><span class="adz-ic"><${Icon} n="moon" s=${30} /></span><small>Telah masuk waktu</small><b>${tiba.k}</b><em>${tiba.jam} WIB</em>
-      <p>Mari tunaikan sholat tepat waktu.</p><button type="button" class="adz-b">Tutup</button></div></div>`;
+    <div class="adz-k"><span class="adz-ic"><${Icon} n="moon" s=${30} /></span><small>Telah masuk waktu</small><b>${tiba.k}</b><em>${tiba.jam}</em>
+      <p>Mari tunaikan sholat tepat waktu.</p><button type="button" class="adz-b">${ADA_ADZAN && suaraAdzan() ? "Hentikan adzan" : "Tutup"}</button></div></div>`;
 }

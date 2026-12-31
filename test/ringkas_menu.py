@@ -56,6 +56,13 @@ async def main():
         # Admin: tab Akun tidak mengulang isi Data Master
         c, pg = await buka(b, "admin123"); await pg.evaluate("__nav.setTab('akun')"); await pg.wait_for_timeout(700); l = await isi(pg); print("akun admin", l); await pg.screenshot(path=str(OUT / "ringkas_admin_akun.png"), full_page=True)
         cek(not (set(l) & {"Data Infaq", "Riwayat perubahan data", "Unduh data ke Excel"}), f"akun admin dobel {l}"); cek({"Profil", "Keamanan", "Tema"} <= set(l), f"akun admin hilang {l}"); await ke(pg, "dataMaster"); d = await isi(pg); cek({"Data Infaq", "Impor & Unduh", "Pantauan & Riwayat"} <= set(d), f"Data Master {d}"); await c.close()
+        await c.close()
+        # Notifikasi satu pintu (31 Des 2026): lonceng → tombol gerigi, tidak ada barisnya di tab Akun; suara adzan tersembunyi selama rekamannya belum ada
+        for u in ("syamsul", "admin123"):
+            c, pg = await buka(b, u); await pg.evaluate("__nav.setTab('akun')"); await pg.wait_for_timeout(700); cek("Notifikasi" not in await isi(pg), f"{u}: Notifikasi masih di Akun")
+            await ke(pg, "kotakNotif"); await pg.locator("[aria-label='Pengaturan notifikasi']").click(); await pg.wait_for_timeout(700)
+            cek("Pengaturan notifikasi" in await pg.locator(".sub-h").first.inner_text(), f"{u}: gerigi tidak membuka pengaturan"); await pg.screenshot(path=str(OUT / f"ringkas_{u}_notif.png"), full_page=True)
+            await ke(pg, "sholat"); cek(await pg.locator(".shj-adz").count() == (2 if Path("aset_suara/adzan/adzan.mp3").exists() else 1), f"{u}: pilihan adzan"); await pg.screenshot(path=str(OUT / f"ringkas_{u}_sholat.png"), full_page=True); await c.close()
         await b.close()
     print("RINGKAS SALAH", len(SALAH), SALAH)
 asyncio.run(main())
