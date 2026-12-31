@@ -7,7 +7,7 @@ const umumCara = {true: ("Cara menghitungnya", ["Nilai semua pertemuan dijumlah,
 const penutupCara = {true: "Bila ada angka yang terasa kurang sesuai, silakan tanyakan kepada ustadz lewat menu Tanya ustadz.", false: "Ketuk nilai di rekap atau di data santri untuk melihat asal angkanya."};
 const bagianCara = <String, (String, List<(String, List<String>, String?)>)>{
   "wali": ("Untuk orang tua", [
-    ("Bila ananda sakit", ["Sakit tidak mengurangi nilai. Pulang karena sakit juga tidak."], "10 pertemuan, 2 sakit dan 8 hadir: nilainya tetap 100%."),
+    ("Bila ananda sakit", ["Sakit tidak mengurangi nilai. Pulang karena sakit juga tidak.", "Saat mengajukan izin, pilih Sakit. Kesantrian yang memastikannya."], "10 pertemuan, 2 sakit dan 8 hadir: nilainya tetap 100%."),
     ("Bila ananda izin", ["Izin mengurangi sedikit karena ananda tidak ikut belajar, dan jauh lebih ringan daripada tidak hadir tanpa keterangan.", "Selama izin pulang, ibadah dan adab hariannya tidak dinilai, jadi tidak berkurang."], "10 pertemuan, 1 izin dan 9 hadir: nilainya 95%."),
     ("Bila ananda terlambat", ["Ananda tetap dihitung hadir dengan nilai 80."], "10 pertemuan, 1 terlambat dan 9 hadir: nilainya 98%."),
     ("Libur dan yang belum dicatat", ["Hari libur pondok dan pertemuan yang belum diabsen ustadz tidak dihitung.", "Bila wali asrama belum mengisi Mutaba'ah, nilai ananda tidak berkurang."], null),
@@ -28,7 +28,7 @@ const bagianCara = <String, (String, List<(String, List<String>, String?)>)>{
     ("Bila lupa mengisi", ["Masih bisa diisi menyusul paling lambat 7 hari.", "Nilai santri tidak dikurangi, tetapi tertulis \"data belum lengkap\"."], "Diisi 12 dari 20 hari, semuanya baik: nilainya tetap 100% dengan tulisan \"data belum lengkap\"."),
   ]),
   "wadir_kesantrian": ("Untuk Kesantrian", [
-    ("Surat izin", ["Pilih karena Izin biasa atau Sakit. Begitu disimpan, absen halaqah, absen kelas, dan Mutaba'ah santri itu terisi dan terkunci sendiri, mulai jam keluarnya.", "Izin biasa bernilai 50. Sakit tidak mengurangi nilai. Skorsing dihitung sama dengan izin biasa."], "Keluar Senin pukul 16.00: halaqah Shubuh dan Dhuha hari itu tetap Hadir, yang Malam menjadi Izin."),
+    ("Surat izin", ["Pilih karena Izin biasa atau Sakit. Pada pengajuan orang tua, pilihannya sudah terisi dan bisa diubah. Begitu disimpan, absen halaqah, absen kelas, dan Mutaba'ah santri itu terisi dan terkunci sendiri, mulai jam keluarnya.", "Izin biasa bernilai 50. Sakit tidak mengurangi nilai. Skorsing dihitung sama dengan izin biasa."], "Keluar Senin pukul 16.00: halaqah Shubuh dan Dhuha hari itu tetap Hadir, yang Malam menjadi Izin."),
     ("Catat Kembali", ["Tekan begitu santri tiba, supaya absennya terbuka lagi.", "Selama belum dicatat kembali, santri tetap tertulis izin. Tidak berubah menjadi alpa."], null),
     ("Bila surat salah", ["Surat boleh diubah. Absen yang sudah diisi ustadz tidak terhapus dan berlaku lagi bila suratnya tidak lagi mencakup jam itu."], null),
     ("Siapa yang bisa membaca sakitnya", ["Wali asrama santri itu, Kesantrian, Mudir, Admin, dan orang tuanya. Guru lain hanya melihat kata Sakit."], null),

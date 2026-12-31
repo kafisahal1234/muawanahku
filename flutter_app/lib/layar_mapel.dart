@@ -2,7 +2,7 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
-import 'alat_layar.dart' show Catatan, DenganToko;
+import 'alat_layar.dart' show Catatan, DenganToko, hiasIsian;
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
@@ -17,6 +17,7 @@ import 'material.dart';
 import 'silabus.dart';
 import 'baris_absen.dart';
 import 'tema.dart';
+import 'tema_pekan.dart' show temaDari;
 import 'waktu.dart';
 import 'layar_antrean.dart';
 
@@ -426,11 +427,23 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
     final dipilih = [for (final x in (d['silabus'] as List?) ?? const []) '$x'], capai = (d['capaiPer'] as Map?) ?? const {};
     String isi(Object? a, Object? b) => '${a ?? ''}'.isNotEmpty ? '$a' : '${b ?? ''}'.isNotEmpty ? '$b' : 'tuntas';
     per.addAll({for (final x in dipilih) x: isi(capai[x], d['capai'])});
-    materi.text = dipilih.isEmpty ? '${d['materi'] ?? ''}' : (butir.isEmpty ? '${d['materi'] ?? ''}' : '${d['materiLain'] ?? ''}');
+    materi.text = _awalTulis(d, dipilih);
     target.text = '${d['target'] ?? ''}';
     metode.text = '${d['metode'] ?? ''}';
     catatan.text = '${d['catatanKelas'] ?? ''}';
   }
+
+  /// Tulisan sendiri; materi yang dulu dipilih tetapi sudah tidak ada di silabus pindah ke sini, tidak hilang dari jurnal.
+  String _awalTulis(Dok d, List<String> dipilih) {
+    final b = butir, semua = '${d['materi'] ?? ''}', ids = {for (final x in b) '${x['id']}'};
+    if (dipilih.isEmpty || b.isEmpty) return semua;
+    if (dipilih.every(ids.contains)) return '${d['materiLain'] ?? ''}';
+    final t = [for (final x in b) if (dipilih.contains('${x['id']}')) '${x['materi']}'].fold(semua, (a, x) => a.replaceFirst(x, ''));
+    return t.split(';').map((x) => x.trim()).where((x) => x.isNotEmpty).join('; ');
+  }
+
+  String get _tulis => materi.text.replaceAll(RegExp(r'\s*\n+\s*'), '; ').trim();
+  List<String> _pilihan(List<Dok> b) => b.isEmpty ? per.keys.toList() : [for (final x in b) if (per.containsKey('${x['id']}')) '${x['id']}'];
 
   @override
   void dispose() {
@@ -443,17 +456,18 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
 
   Future<void> _simpan() async {
     final b = butir;
-    final dipilih = b.isEmpty ? per.keys.toList() : [for (final x in b) if (per.containsKey('${x['id']}')) '${x['id']}'];
-    final capaiPer = {for (final x in dipilih) x: per[x]!}, gabung = susunMateri(b, dipilih, materi.text);
-    if (gabung.isEmpty) return pesan(context, b.isEmpty ? 'Materi wajib diisi' : 'Pilih materi dari silabus atau tulis materinya');
+    final dipilih = _pilihan(b), tulis = _tulis;
+    final capaiPer = {for (final x in dipilih) x: per[x]!}, gabung = susunMateri(b, dipilih, tulis);
+    if (gabung.isEmpty) return pesan(context, b.isEmpty ? 'Materi wajib diisi' : 'Pilih dari silabus atau tulis sendiri materinya');
     setState(() => menyimpan = true);
     final masuk = Antrean.masuk;
     try {
       await DataMapel.simpanJurnal(widget.jid, widget.kelas, widget.tanggal, {
         'materi': gabung,
         'target': target.text.trim(),
-        'materiLain': materi.text.trim(),
+        'materiLain': tulis,
         'silabus': dipilih,
+        'tema': temaDari(b, dipilih),
         'capaiPer': capaiPer,
         'capai': ringkasCapai(capaiPer),
         'metode': metode.text.trim(),
@@ -470,6 +484,41 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
         setState(() => menyimpan = false);
       }
     }
+  }
+
+  /// Dua cara yang sejajar: pilih dari silabus, tulis sendiri, atau keduanya.
+  Widget _kartuMateri(Mapel m, List<Dok> b) {
+    final dipilih = _pilihan(b), tulis = _tulis, gabung = susunMateri(b, dipilih, tulis);
+    // yang ditulis sendiri ternyata ada di silabus: diberi tahu, supaya kemajuan silabus tidak berubah diam-diam
+    final kembar = b.where((x) => !dipilih.contains('${x['id']}') && tulis.split(';').any((t) => samaMateri(t, x['materi']))).firstOrNull;
+    const kecil = TextStyle(fontSize: 13, height: 1.45, color: Warna.redup), judul = TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700);
+    return Kartu(judul: 'Materi yang diajarkan', anak: [
+      const Text('Pilih dari silabus, tulis sendiri, atau keduanya.', style: kecil),
+      const SizedBox(height: 12),
+      Row(children: [const Expanded(child: Text('Dari silabus', style: judul)), if (dipilih.isNotEmpty) Text('${dipilih.length} dipilih', style: kecil)]),
+      const SizedBox(height: 8),
+      PilihButir(mapel: m.id, kelas: widget.kelas, tanggal: widget.tanggal, pilih: per, ubah: (v) => setState(() => per..clear()..addAll(v))),
+      const SizedBox(height: 10),
+      const Text('Tulis sendiri', style: judul),
+      const SizedBox(height: 8),
+      TextField(key: const Key('jurnal-materi'), controller: materi, minLines: 2, maxLines: 4, inputFormatters: [LengthLimitingTextInputFormatter(300)], onChanged: (_) => setState(() {}), decoration: hiasIsian('Misal: latihan soal, variasi, atau materi tambahan')),
+      const SizedBox(height: 6),
+      if (kembar == null)
+        const Text('Tercatat di jurnal, tetapi tidak menambah kemajuan silabus.', style: kecil)
+      else ...[
+        Text('“${kembar['materi']}” ada di silabus${dipilih.isEmpty ? ', jadi ikut dihitung tuntas.' : '. Pilih dari silabus supaya ikut dihitung.'}', style: kecil),
+        TextButton(
+          key: const Key('jurnal-pindah'),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          onPressed: () => setState(() {
+            per['${kembar['id']}'] = 'tuntas';
+            materi.text = [for (final t in tulis.split(';')) if (!samaMateri(t, kembar['materi'])) t.trim()].join('; ');
+          }),
+          child: const Text('Pindahkan ke pilihan silabus'),
+        ),
+      ],
+      if (dipilih.isNotEmpty && tulis.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text.rich(TextSpan(text: 'Tercatat: ', children: [TextSpan(text: gabung, style: const TextStyle(fontWeight: FontWeight.w700))]), style: kecil)),
+    ]);
   }
 
   Widget _isian(Key k, TextEditingController c, String label, String contoh, {int baris = 1, int? maks}) => Padding(
@@ -503,14 +552,12 @@ class _LayarJurnalState extends State<LayarJurnal> with _Muat {
               const Catatan('Silabus semester ini belum berisi materi.'),
               if (bolehUbahSilabus(m.id, widget.kelas)) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: silabus, child: const Text('Buat silabus'))),
             ] else
-              Kartu(judul: 'Materi yang diajarkan', anak: [
-                PilihButir(mapel: m.id, kelas: widget.kelas, tanggal: widget.tanggal, pilih: per, ubah: (v) => setState(() => per..clear()..addAll(v))),
-              ]),
+              _kartuMateri(m, b),
           ]);
         },
       ),
       Kartu(judul: 'Jurnal mengajar', anak: [
-        _isian(const Key('jurnal-materi'), materi, b.isEmpty ? 'Materi yang diajarkan' : 'Materi di luar silabus (boleh kosong)', 'Misal: Descriptive text'),
+        if (b.isEmpty) _isian(const Key('jurnal-materi'), materi, 'Materi yang diajarkan', 'Misal: Descriptive text'),
         _isian(const Key('jurnal-target'), target, 'Target untuk siswa', 'Misal: siswa mampu menyusun 1 paragraf', baris: 2),
         _isian(const Key('jurnal-metode'), metode, 'Metode (boleh kosong)', 'Misal: praktik, diskusi', maks: 80),
         _isian(const Key('jurnal-catatan'), catatan, 'Catatan kelas (boleh kosong, tanpa nama santri)', 'Keadaan kelas secara umum', maks: 160),

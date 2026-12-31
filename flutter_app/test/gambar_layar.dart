@@ -62,6 +62,9 @@ import 'package:muawanahqu/layar_saran.dart';
 import 'package:muawanahqu/layar_sehat.dart';
 import 'package:muawanahqu/layar_setoran.dart';
 import 'package:muawanahqu/layar_silabus.dart';
+import 'package:muawanahqu/layar_silabus_unggah.dart';
+import 'package:muawanahqu/silabus.dart';
+import 'package:muawanahqu/tema_pekan.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_tahun.dart';
 import 'package:muawanahqu/layar_wali.dart';
@@ -213,6 +216,10 @@ final _layar = <(String, String?, Widget Function())>[
 final _wali = <(String, Widget Function())>[
   ('hafalan', () => const LayarHafalanAnanda()),
   ('ananda', () => const LayarAnanda()),
+  ('tema', () {
+    Toko.i.isiUji(_dataJurnal());
+    return const LayarAnanda();
+  }),
   ('izin', () => const LayarIzinWali()),
   ('aju', () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: LayarFormAju()))),
   ('ajupesan', () => Scaffold(body: Align(alignment: Alignment.bottomCenter, child: LayarFormAju(kes: L.daftarStaf.where((g) => L.peran(g).contains('wadir_kesantrian')).map((g) => {...g, 'hp': '081200000000'}).first)))),
@@ -223,6 +230,27 @@ final _wali = <(String, Widget Function())>[
   ('saran', () => const LayarSaran()),
   ('bagi', () => Scaffold(body: Align(alignment: Alignment.topCenter, child: GambarRingkas(s: ananda!, r: ringkasWali(ananda!, L.periodeRange('bulanan', bulanLalu())), bulan: 'November 2026')))),
 ];
+
+/// Jurnal yang silabusnya sudah berisi, dan garis besar pekan itu untuk orang tua.
+Map<String, Map<String, Dok>> _dataJurnal() {
+  final j = L.jadwalSemua.firstWhere((j) => j['mapel'] == 'it' && j['kelas'] == '8'), t = pekanSelesai().dari;
+  Dok b(String id, String bab, String m, [int jp = 1]) => {'id': id, 'bab': bab, 'materi': m, 'tujuan': '', 'jp': jp, 'pekan': ''};
+  return {
+    ..._contoh(),
+    'silabus': {silabusId('it', '8', smtKode(t)): {'mapel': 'it', 'kelas': '8', 'tp': tpKode, 'smt': smtKode(t), 'v': 2, 'status': 'disetujui', 'butir': [b('a', 'Bab 1 Pengolah kata', 'Mengatur paragraf', 2), b('b', 'Bab 1 Pengolah kata', 'Menyisipkan tabel'), b('c', 'Bab 2 Pengolah angka', 'Rumus dasar', 2), b('d', 'Bab 2 Pengolah angka', 'Grafik')]}},
+    'absenKelas': {
+      '${j['id']}_$t': {'jadwal': j['id'], 'mapel': 'it', 'kelas': '8', 'tanggal': t, 'guru': 'yudistira', 'status': {for (final s in L.santriKelas('8')) '${s['id']}': 'H'}, 'materi': 'Mengatur paragraf; Latihan soal', 'materiLain': 'Latihan soal', 'silabus': ['a'], 'capaiPer': {'a': 'sebagian'}, 'capai': 'sebagian', 'tema': ['Pengolah kata']},
+      'z_$t': {'mapel': 'fiqih', 'kelas': '8', 'tanggal': t, 'status': {'t001': 'H'}, 'materi': 'x', 'tema': ['Thaharah', 'Shalat berjamaah']},
+    },
+    'kalender': {...?_contoh()['kalender'], 'setelan': {...?L.kalender['setelan'], 'temaWali': true}},
+  };
+}
+
+Widget _jurnal() {
+  final x = _dataJurnal(), d = x['absenKelas']!.values.first;
+  Toko.i.isiUji(x);
+  return LayarJurnal(mapel: 'it', jid: '${d['jadwal']}', kelas: '8', tanggal: '${d['tanggal']}');
+}
 
 /// Layar di dalam menu staf: formulir, rincian, dan daftar (akun, layar).
 final _dalam = <(String, String, Widget Function())>[
@@ -254,6 +282,9 @@ final _dalam = <(String, String, Widget Function())>[
   ('nilaiMapel', 'yudistira', () => const LayarNilaiMapel(mapel: 'it', kelas: '8')),
   ('silabus', 'kaafi', () => const LayarSilabus()),
   ('silabusEdit', 'yudistira', () => const LayarSilabusEdit(mapel: 'it', kelas: '8')),
+  for (final (n, f) in const [('k13', 'k13.docx'), ('kolom', 'kolom_asing.docx'), ('pdf', 'merdeka.pdf'), ('scan', 'scan.pdf')])
+    ('unggah-$n', 'yudistira', () => LayarSilabusUnggah(mapel: 'it', kelas: '8', smt: 'genap', berkas: (nama: f, jalur: '', isi: File('../test/contoh/silabus/$f').readAsBytesSync()))),
+  ('jurnal', 'yudistira', () => _jurnal()),
   ('raporView', 'kaafi', () => const LayarRaporSantri(sid: 't001')),
   ('kurikulum', 'kaafi', () => const LayarKurikulum()),
   ('jadwal', 'kaafi', () => const LayarJadwal()),

@@ -32,6 +32,7 @@ import 'panel.dart';
 import 'sehat.dart';
 import 'tahfidz.dart';
 import 'tema.dart';
+import 'tema_pekan.dart' show KartuTema;
 
 const kolAnanda = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'target', 'tahsin', 'tahsinAwal', 'absenHalaqah', 'absenKelas', 'izin', 'izinGuru', 'mutabaah', 'mutLibur', 'bap', 'prestasi'];
 
@@ -700,6 +701,7 @@ class _LayarAnandaState extends State<LayarAnanda> {
             final pr = [for (final x in L.all('prestasi')) if (x['santri'] == s['id']) x]..sort((a, b) => '${b['tanggal']}'.compareTo('${a['tanggal']}'));
             return [
               ..._pekan(s),
+              KartuTema(sid: s['id']),
               if (pr.isNotEmpty) KartuWali(label: 'Prestasi ananda', judul: '${pr.length} prestasi', anak: [for (final (i, x) in pr.indexed) BarisWali(ikon: 'award', nada: 'gold', garis: i > 0, judul: '${x['capaian']}, ${x['lomba']}', ket: ['Tingkat ${x['tingkat']}', if (ada(x['penyelenggara'])) '${x['penyelenggara']}', L.fmtTgl('${x['tanggal']}')].join(' · '))]),
               PilihPeriode(p: p),
               ..._isiRingkas(context, s, ringkasWali(s, p.rg)),
