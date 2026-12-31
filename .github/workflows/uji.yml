@@ -59,3 +59,19 @@ jobs:
           set -o pipefail
           npm test 2>&1 | tee /tmp/aturan.txt
           grep -qE "gagal 0\b" /tmp/aturan.txt
+      - name: Aturan penyimpanan berkas (emulator)
+        working-directory: test/aturan
+        run: |
+          set -o pipefail
+          npm run test:storage 2>&1 | tee /tmp/storage.txt
+          grep -qE "gagal 0\b" /tmp/storage.txt
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: functions
+      - name: Mesin pengirim notifikasi (emulator)
+        working-directory: test/aturan
+        run: |
+          set -o pipefail
+          mkdir -p ../../functions/lib
+          npm run test:fungsi 2>&1 | tee /tmp/fungsi.txt
+          grep -qE "gagal 0\b" /tmp/fungsi.txt

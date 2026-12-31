@@ -23,7 +23,7 @@ for _p in ["dok", "kamus", "poster", "harian", "kuis", "kitab", "hadits", "ihya"
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
     for _old in glob.glob(f"dist/{_p}.*.js"): _os.remove(_old)
     open(f"dist/{_p}.{_h}.js", "wb").write(_b); _os.remove(f"dist/_p_{_p}.js"); PAKET[_p] = f"{_p}.{_h}.js"
-r = subprocess.run(["npx", "esbuild", "src/main.js", "--define:__PAKET__=" + _json.dumps(PAKET), "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--define:__SUARAV__=\"" + SUARAV + "\"", "--define:__ADZAN__=" + ("true" if all(os.path.isfile("aset_suara/adzan/" + _a + ".mp3") for _a in ("adzan", "adzan_subuh")) else "false"), "--define:__ADEGANV__=\"" + ADEGANV + "\"", "--define:__MUKA__=" + _json.dumps(MUKA), "--outfile=dist/app.js"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+r = subprocess.run(["npx", "esbuild", "src/main.js", "--define:__PAKET__=" + _json.dumps(PAKET), "--bundle", "--format=iife", "--minify", "--target=es2019", "--define:__BUILD__=\"" + BUILD + "\"", "--define:__ASETV__=\"" + ASETV + "\"", "--define:__SUARAV__=\"" + SUARAV + "\"", "--define:__ADEGANV__=\"" + ADEGANV + "\"", "--define:__MUKA__=" + _json.dumps(MUKA), "--outfile=dist/app.js"], capture_output=True, text=True, encoding="utf-8", errors="replace")
 print(r.stdout, r.stderr)
 if r.returncode: sys.exit(1)
 # pustaka pembaca dokumen (dimuat hanya saat dibutuhkan)

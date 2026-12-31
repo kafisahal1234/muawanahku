@@ -57,9 +57,9 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 
 ## Keadaan 31 Des 2026, siang (dilanjutkan di sini atas permintaan Kafi: "Selesaikan ya. Kalo sudah jadi semua baru kiirm link buat download file apk")
 - Web: semua cabang sampai v25.6 sudah masuk `main`, tidak ada yang tertinggal. **v25.7 terbit** 31 Des 2026 siang (PR #318, izin Kafi "Rilis v25.7"): notifikasi satu pintu, kuis kitab memakai soal Kuis Islami lagi, suara adzan disiapkan tetapi tersembunyi. Aplikasi HP sudah sama; gabungkan `main` ke cabang ini saat pekerjaan berikutnya.
-- Notifikasi (31 Des siang): pengirim baru, `storage.rules`, dan web v25.8 ada di PR #319 (cabang `claude/web-v25-8`), **jangan digabung sebelum Kafi mengizinkan**: menggabung langsung memasang ketiganya. Rinciannya di `docs/RIWAYAT.md` cabang itu.
+- **v25.8 terpasang** 31 Des 2026 siang (PR #319, izin Kafi "Rilis v25.8"): web, pengirim notifikasi baru, dan `storage.rules` untuk rekaman adzan. Rinciannya di `docs/RIWAYAT.md`. `main` sudah digabung ke cabang ini. Pemasangan fungsi sekali gagal dengan "Firebase Storage has not been set up", lulus saat diulang tanpa perubahan.
 - APK di link tetap: c4942b7d, uji penuh lulus 31 Des 12.47 WIB (arm64 36,4 MB); adzan berbunyi dengan aplikasi tertutup di emulator memakai nada buatan.
-- Menunggu Kafi: izin PR #319, Cek Kesehatan tetap ada atau tidak di versi toko, dan pindahnya alamat isi `hp/...` ke hosting pondok sebelum versi toko.
+- Menunggu Kafi: rekaman adzan yang dipilih Admin, hasil coba di HP Android asli, Cek Kesehatan tetap ada atau tidak di versi toko, dan pindahnya alamat isi `hp/...` ke hosting pondok sebelum versi toko.
 
 ## Urutan berikutnya
 **Uji penuh terakhir lulus 31 Des 2026, 10.39 WIB (`755b5a2`; Android dan iPhone simulator)**: arm64 36,4 MB, x86_64 38,1 MB; Kafi mencobanya di HP Android sungguhan, tunggu temuannya. Sebelumnya 30 Des 18.40 (`585a654`): arm64 35,0 MB, x86_64 36,6 MB; link tetap sudah berganti. Kafi diminta mencobanya di tablet, termasuk suara Games. Uji penuh sekarang ±17 menit: `cek`, `android`, dan `berkas-toko` berjalan bersamaan. `uji/jalan.sh` mengganti `project_id` di `firebase.xml` menjadi `demo-mq`; tanpa itu uji masuk akun gagal karena berkas pendaftaran Android menang atas `lib/data.dart`.
@@ -183,8 +183,8 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 
 ## Waktu sholat dan suara adzan (31 Des 2026, pilihan Kafi: "Adzan: kosong dulu. Admin yang memilih suaranya, lalu berlaku di semua akun")
 - Rekaman tidak ikut di aplikasi. Admin memilihnya di Data Master > Suara Adzan (`lib/layar_atur_adzan.dart`, web `src/adzan.js`), disimpan di Storage `adzan/subuh` dan `adzan/biasa`, lalu tiap HP mengunduhnya sendiri saat aplikasi dibuka (`Adzan.segarkan`). Tidak ada pilihan per orang; saklarnya hanya Pengingat masuk waktu.
-- **Tempat simpannya butuh `storage.rules` di PR #319, belum dipasang (perlu izin Kafi).** Sebelum itu Admin belum bisa menyimpan, dan semua HP menganggapnya kosong.
-- Tamu: HP memberi tahu waktu sholat sendiri sejak awal, juga saat aplikasi ditutup. Akun: kiriman server yang memberi tahu sampai Admin memilih adzan, sesudah itu HP sendiri. Kolom `adzan` di `mk_pushToken` membuat pengirim baru (PR #319) tidak mengirim dobel.
+- Tempat simpannya (`storage.rules`) sudah terpasang sejak v25.8: hanya Admin yang bisa mengisi, semua orang bisa mendengar.
+- Tamu: HP memberi tahu waktu sholat sendiri sejak awal, juga saat aplikasi ditutup. Akun: kiriman server yang memberi tahu sampai Admin memilih adzan, sesudah itu HP sendiri. Kolom `adzan` di `mk_pushToken` membuat pengirim tidak mengirim dobel.
 - `lib/adzan.dart` menghitung jadwal 60 hari dengan `lib/waktu.dart`, lalu `uji/adzan/Adzan.kt` (disalin `siapkan.sh`) memasang satu alarm, notifikasi, dan pemutarnya. `MainActivity.kt` kita menurunkan `AudioServiceFragmentActivity`.
 - Menghormati senyap, getar, Jangan Ganggu, dan telepon. Tanpa izin alarm tepat, sistem melarang bunyi dari belakang layar: yang muncul hanya notifikasinya.
 - Memeriksa Kotlin tanpa Android SDK: kompilator Kotlin dan `android-all` dari Maven dengan potongan tiruan Flutter.
