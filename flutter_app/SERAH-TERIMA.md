@@ -56,7 +56,7 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 - Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
 
 ## Keadaan 31 Des 2026, siang (dilanjutkan di sini atas permintaan Kafi: "Selesaikan ya. Kalo sudah jadi semua baru kiirm link buat download file apk")
-- Web: semua cabang sampai v25.6 sudah masuk `main`, tidak ada yang tertinggal. PR #318 (draf, `claude/web-v25-7`): notifikasi satu pintu, kuis kitab memakai soal Kuis Islami lagi, suara adzan disiapkan tetapi tersembunyi. **Menunggu izin rilis Kafi.**
+- Web: semua cabang sampai v25.6 sudah masuk `main`, tidak ada yang tertinggal. **v25.7 terbit** 31 Des 2026 siang (PR #318, izin Kafi "Rilis v25.7"): notifikasi satu pintu, kuis kitab memakai soal Kuis Islami lagi, suara adzan disiapkan tetapi tersembunyi. Aplikasi HP sudah sama; gabungkan `main` ke cabang ini saat pekerjaan berikutnya.
 - Menunggu Kafi: rekaman adzan (dua berkas, `adzan.mp3` dan `adzan_subuh.mp3`; di HP `uji/adzan/`, di web `aset_suara/adzan/`), Cek Kesehatan tetap ada atau tidak di versi toko, dan pindahnya alamat isi `hp/...` ke hosting pondok sebelum versi toko.
 
 ## Urutan berikutnya
