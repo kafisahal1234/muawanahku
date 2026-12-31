@@ -54,6 +54,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Navigasi bawah mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
 | Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
+| Potong video story | `potong_video_uji` (POTONG SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>-uji`, admin `admin123` / `contoh123`.
