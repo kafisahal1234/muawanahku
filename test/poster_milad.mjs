@@ -23,7 +23,7 @@ await p.waitForTimeout(500);
 const h = await p.evaluate(() => [...document.querySelectorAll("svg[data-poster]")].map(s => ({ teks: s.textContent, umur: (s.querySelector("[data-umur]") || { dataset: {} }).dataset.umur || "", luar: [...s.querySelectorAll("text")].some(t => { const q = t.getBBox(); return q.x < 40 || q.x + q.width > 1040; }) })));
 cek(h.length === 6, "jumlah poster " + h.length); cek(h.map(x => x.umur).join() === "13,15,,41,28,33", "umur " + h.map(x => x.umur));
 h.forEach((x, i) => { cek(!/muawanah\.|muawanahqu\.com/i.test(x.teks), "kaki masih ada " + i); cek(!x.luar, "tulisan keluar bingkai " + i); });
-cek(h.every((x, i) => /semoga/i.test(x.teks) === i > 2), "doa hanya di poster ustadz");
+cek(h.every(x => /semoga/i.test(x.teks)), "doa di poster"); cek(!h.slice(3).some(x => /Kurikulum Al Muawanah|Kampung Qur/.test(x.teks)), "Al Muawanah di bawah nama ustadz");
 const j = await p.evaluate(() => window.jpg("milad-santri-u0-2026-12-31")); cek(j[0] === 1080 && j[1] === 1350, "ukuran foto unduhan " + j.slice(0, 2));
 fs.mkdirSync("test/out", { recursive: true }); fs.writeFileSync("test/out/milad_unduh.jpg", Buffer.from(j[2].split(",")[1], "base64")); await p.screenshot({ path: "test/out/milad.png" }); await b.close();
 console.log("MILAD SALAH " + salah); process.exit(salah ? 1 : 0);
