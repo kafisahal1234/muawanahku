@@ -114,12 +114,21 @@ export const videoPilihan = () => daftarVideo().filter(v => v.p);
 async function aturSemat(v) {
   const it = V.m.item, ada = it.find(x => x.i === v.i);
   let baru;
-  if (v.p) baru = ada && ada.m ? it.map(x => x.i === v.i ? (({ p, ...r }) => r)(x) : x) : it.filter(x => x.i !== v.i);
+  // pilihan bawaan server (bertanda p di daftar): dilepas dengan salinan p:0 di daftar manual
+  const bawaan = (V.l || []).some(x => x.i === v.i && x.p);
+  if (v.p && bawaan) baru = [{ ...v, p: 0 }, ...it.filter(x => x.i !== v.i)];
+  else if (v.p) baru = ada && ada.m ? it.map(x => x.i === v.i ? (({ p, ...r }) => r)(x) : x) : it.filter(x => x.i !== v.i);
   else baru = ada ? it.map(x => x.i === v.i ? { ...x, p: 1 } : x) : [{ ...v, p: 1 }, ...it];
   await simpanManual({ item: baru, sembunyi: V.m.sembunyi });
   toast(v.p ? "Dilepas dari Pilihan Pondok" : "Masuk Pilihan Pondok", "ok");
 }
 const cocokCari = (v, q) => { const t = `${v.j} ${namaSumber(v)} ${NAMA_KAT[v.k] || ""}`.toLowerCase(); return q.split(/\s+/).filter(Boolean).every(w => t.includes(w)); };
+
+// v26.2 durasi di sudut sampul ("12:34"); video yang belum punya data durasi memakai catatan pernah ditonton
+const lamaV = v => v.d || (posisiVideo(v.i) || {}).d || 0;
+const Durasi = ({ v }) => (lamaV(v) ? html`<span class="vd-dur">${fmtMenit(lamaV(v))}</span>` : null);
+const teksLama = d => { const m = Math.max(1, Math.round(d / 60)); return m < 60 ? m + " menit" : `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ""}`; };
+const panjangV = v => !!v.l || (v.d || 0) > 3600; // siaran langsung atau lebih dari 1 jam
 
 // tanda di atas sampul: bilah kemajuan / sudah ditonton / pilihan pondok
 function TandaSampul({ v }) {
@@ -136,7 +145,7 @@ export const warnaCh = v => WARNA_CH[v.s] && !(v.s === "admin" && v.sn) ? WARNA_
 const baru = v => v.t > Date.now() - 864e5 && !posisiVideo(v.i);
 export function KartuV({ v, lebar }) {
   return html`<button type="button" class=${"vd-k" + (lebar ? " lebar" : "") + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}>
-    <span class="vd-img"><${GambarYT} i=${v.i} /><i class="vd-play"><${Icon} n="play" s=${18} w=${2.6} /></i><${TandaSampul} v=${v} /></span>
+    <span class="vd-img"><${GambarYT} i=${v.i} /><i class="vd-play"><${Icon} n="play" s=${18} w=${2.6} /></i><${Durasi} v=${v} /><${TandaSampul} v=${v} /></span>
     <span class="vd-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}${baru(v) ? html`<span class="ar-baru">Baru</span>` : null}</small><b>${v.j}</b><time>${asalV(v)}</time></span></button>`;
 }
 // Beranda: 10 terbaru tapi maks. 2 per channel dulu, agar satu channel yang rajin unggah tidak memenuhi rak
@@ -151,7 +160,7 @@ export function rakVideoBeranda() {
   const tambah = v => { if (v && !ada.has(v.i)) { ada.add(v.i); hasil.push(v); } };
   lanjutkanVideo().slice(0, 2).forEach(x => tambah(l.find(v => v.i === x.i) || x));
   videoPilihan().slice(0, 4).forEach(tambah);
-  campur(l.filter(v => !sudahDitonton(v.i)), 14).forEach(tambah);
+  campur(l.filter(v => !sudahDitonton(v.i) && !panjangV(v)), 14).forEach(tambah);
   return hasil.slice(0, 12);
 }
 export const videoSedangMuat = () => sedangMuat();
@@ -190,7 +199,7 @@ export function KartuKajian() {
 
 // v8.81 baris ringkas seperti artikel (gambar kecil kiri, judul kanan); kartu lebar hanya di menu Video
 function VideoBaris({ v, akun }) {
-  return html`<button type="button" class=${"tm-vb" + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}><span class="tm-vb-g"><${GambarYT} i=${v.i} /><i><${Icon} n="play" s=${14} w=${2.6} /></i></span>
+  return html`<button type="button" class=${"tm-vb" + (sudahDitonton(v.i) ? " ditonton" : "")} onClick=${() => nav.go("videoTonton", { i: v.i })}><span class="tm-vb-g"><${GambarYT} i=${v.i} />${lamaV(v) ? html`<${Durasi} v=${v} />` : html`<i><${Icon} n="play" s=${14} w=${2.6} /></i>`}</span>
     <span class="tm-vb-t"><small><i class="ar-dot" style=${`background:${warnaKat(v.k)}`}></i>${NAMA_KAT[v.k] || "Kajian"}${akun && baru(v) ? html`<span class="ar-baru">Baru</span>` : null}</small><b>${v.j}</b><time>${asalV(v)}</time></span></button>`;
 }
 // v8.80 Beranda tamu: video & artikel digulir ke bawah, dua tab (keputusan pengguna 22 Des 2026).
@@ -247,20 +256,34 @@ function RakKecil({ judul, ikon, l, aksi }) {
   return html`<section class="vd-rak-s"><div class="vd-rak-h"><${Icon} n=${ikon} s=${17} w=${2.3} /><b>${judul}</b>${aksi || null}</div>
     <div class="vd-rak">${l.map(v => html`<${KartuV} v=${v} key=${v.i} />`)}</div></section>`;
 }
+// v26.2 pilih ustadz atau channel: satu tombol di bawah pencarian, daftarnya di lembar bawah
+const kunciCh = v => (v.s === "admin" ? "sn:" + (v.sn || "") : v.s.replace(/2$/, ""));
+const ORANG = /^(Ustadz|Ustadzah|Buya|Gus|dr\.|Quraish|Uda|Ari|Ambya)(?=\s)/;
+function LembarChannel({ open, onClose, semua, pilih, onPilih }) {
+  if (!open) return null;
+  const m = new Map(); semua.forEach(v => { const k = kunciCh(v), x = m.get(k) || { k, v, n: 0 }; x.n++; m.set(k, x); });
+  const l = [...m.values()].sort((a, b) => namaSumber(a.v).localeCompare(namaSumber(b.v), "id")), grup = [["Ustadz dan ustadzah", l.filter(x => ORANG.test(namaSumber(x.v)))], ["Pondok, lembaga, dan kelas", l.filter(x => !ORANG.test(namaSumber(x.v)))]];
+  return html`<${Sheet} open=${true} title="Pilih ustadz atau channel" onClose=${onClose}><div class="vd-pch">
+    <button type="button" class=${pilih ? "" : "on"} aria-pressed=${!pilih} onClick=${() => onPilih("")}><span class="vd-ch-av kecil" style="background:#0F6B4A" aria-hidden="true"><${Icon} n="users" s=${16} /></span><b>Semua channel</b><small>${semua.length}</small></button>
+    ${grup.map(([t, g]) => (g.length ? html`<h4>${t}</h4>${g.map(x => html`<button type="button" key=${x.k} class=${pilih === x.k ? "on" : ""} aria-pressed=${pilih === x.k} onClick=${() => onPilih(x.k)}><${Avatar} v=${x.v} kecil /><b>${namaSumber(x.v)}</b><small>${x.n} video</small></button>`)}` : null))}</div></${Sheet}>`;
+}
 export function VideoSemua({ k: awal = "" }) {
   useApp(); const lk = useLengket();
-  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(16), [tambah, setTambah] = useState(false), [hapusR, setHapusR] = useState(false);
-  const semua = daftarVideo(), jml = {}; semua.forEach(v => (jml[v.k] = (jml[v.k] || 0) + 1));
+  const [k, setK] = useState(awal), [q, setQ] = useState(""), [n, setN] = useState(16), [tambah, setTambah] = useState(false), [hapusR, setHapusR] = useState(false), [ch, setCh] = useState(""), [bukaCh, setBukaCh] = useState(false);
+  const semua = daftarVideo(), jml = {}, dariCh = ch && semua.find(v => kunciCh(v) === ch); semua.filter(v => !ch || kunciCh(v) === ch).forEach(v => (jml[v.k] = (jml[v.k] || 0) + 1));
   const kunci = q.trim().toLowerCase();
   const sumber = k === "simpan" ? videoTersimpan() : k === "riwayat" ? riwayatVideo().map(x => semua.find(v => v.i === x.i) || x) : semua;
-  const l = sumber.filter(v => (!k || k === "simpan" || k === "riwayat" || v.k === k) && (!kunci || cocokCari(v, kunci))), tampil = l.slice(0, n);
+  const l = sumber.filter(v => (!k || k === "simpan" || k === "riwayat" || v.k === k) && (!ch || kunciCh(v) === ch) && (!kunci || cocokCari(v, kunci))), tampil = l.slice(0, n);
   const ekstra = [...(videoTersimpan().length ? [["simpan", "Tersimpan"]] : []), ...(riwayatVideo().length ? [["riwayat", "Riwayat"]] : [])];
   const chip = [...KAT.filter(([id]) => !id || jml[id] || id === k), ...ekstra];
-  const awalBersih = !k && !kunci, lanjut = awalBersih ? lanjutkanVideo().slice(0, 8).map(x => semua.find(v => v.i === x.i) || x) : [], pilih = awalBersih ? videoPilihan() : [];
-  const kosong = k === "simpan" ? "Belum ada video tersimpan. Ketuk Simpan di bawah video." : k === "riwayat" ? "Belum ada video yang ditonton." : kunci ? `Tidak ada video yang cocok dengan "${q.trim()}".` : "Belum ada video. Video baru diambil otomatis tiap 3 jam.";
+  const awalBersih = !k && !kunci && !ch, lanjut = awalBersih ? lanjutkanVideo().slice(0, 8).map(x => semua.find(v => v.i === x.i) || x) : [], pilih = awalBersih ? videoPilihan() : [];
+  const kosong = k === "simpan" ? "Belum ada video tersimpan. Ketuk Simpan di bawah video." : k === "riwayat" ? "Belum ada video yang ditonton." : kunci ? `Tidak ada video yang cocok dengan "${q.trim()}".` : ch ? "Belum ada video dari channel ini di bagian ini." : "Belum ada video. Video baru diambil otomatis tiap 3 jam.";
   return html`<${SubHeader} title="Video Islami" sub="Dari lembaga Islam resmi" right=${bolehTambahArtikel() ? html`<button type="button" class="sub-ib" aria-label="Tambah video" onClick=${() => setTambah(true)}><${Icon} n="plus" s=${22} /></button>` : null} />
     <div class="wrap ar-wrap">
       <${SearchBox} value=${q} onInput=${v => { setQ(v); setN(16); }} ph="Cari judul, ustadz, atau tema" />
+      <div class="vd-pilih-ch"><button type="button" class=${dariCh ? "on" : ""} onClick=${() => setBukaCh(true)}>${dariCh ? html`<${Avatar} v=${dariCh} kecil /><b>${namaSumber(dariCh)}</b>` : html`<${Icon} n="users" s=${18} /><b>Pilih ustadz atau channel</b>`}<${Icon} n="down" s=${17} /></button>
+        ${ch ? html`<button type="button" class="x" aria-label="Tampilkan semua channel" onClick=${() => { setCh(""); setN(16); }}><${Icon} n="x" s=${18} /></button>` : null}</div>
+      <${LembarChannel} open=${bukaCh} onClose=${() => setBukaCh(false)} semua=${semua} pilih=${ch} onPilih=${x => { setCh(x); setBukaCh(false); setK(""); setQ(""); setN(16); }} />
       <div class="ar-chips lengket" ref=${lk} role="tablist">${chip.map(([id, t]) => html`<button type="button" role="tab" aria-selected=${k === id} class=${k === id ? "on" : ""} onClick=${() => { setK(id); setN(16); window.scrollTo(0, 0); }}>${id && NAMA_KAT[id] ? html`<i class="ar-dot" style=${`background:${warnaKat(id)}`}></i>` : id === "simpan" ? html`<${Icon} n="bookmark" s=${14} />` : id === "riwayat" ? html`<${Icon} n="clock" s=${14} />` : null}${id ? t : "Terbaru"}</button>`)}</div>
       ${sedangMuat() && k !== "simpan" && k !== "riwayat" ? html`<div class="card"><${Kerangka} n=${4} /></div>` : html`
         <${RakKecil} judul="Lanjutkan menonton" ikon="play" l=${lanjut} />
@@ -297,7 +320,7 @@ function KartuYT({ v, nomor, aktif }) {
   const buka = () => nav.top && nav.top.screen === "videoTonton" ? nav.replace("videoTonton", { i: v.i }) : nav.go("videoTonton", { i: v.i });
   const sr = seriVideo(v.i);
   return html`<button type="button" class=${"vd-yt" + (sudahDitonton(v.i) && !aktif ? " ditonton" : "") + (aktif ? " aktif" : "")} onClick=${aktif ? null : buka} aria-current=${aktif ? "true" : null}>
-    <span class="vd-yt-img"><${GambarYT} i=${v.i} besar /><${TandaSampul} v=${v} />${sr && !nomor ? html`<span class="vd-seri-l"><${Icon} n="list" s=${12} w=${2.6} />Seri · ${sr.length} video</span>` : null}</span>
+    <span class="vd-yt-img"><${GambarYT} i=${v.i} besar /><${Durasi} v=${v} /><${TandaSampul} v=${v} />${sr && !nomor ? html`<span class="vd-seri-l"><${Icon} n="list" s=${12} w=${2.6} />Seri · ${sr.length} video</span>` : null}</span>
     <span class="vd-yt-b"><${Avatar} v=${v} kecil />
       <span class="vd-yt-t"><b>${nomor ? html`<em class="vd-no">${aktif ? "Sedang diputar · " : ""}Bagian ${nomor}</em>` : null}${v.j}</b><small>${asalV(v)}${baru(v) ? html` <span class="ar-baru">Baru</span>` : null}</small></span></span></button>`;
 }
@@ -345,7 +368,7 @@ export function VideoTonton({ i }) {
       <div class="vd-info">
         ${sr && posSeri >= 0 ? html`<span class="vd-seri-pil"><${Icon} n="list" s=${13} w=${2.6} />Bagian ${sr[posSeri].n} dari ${sr.length}</span>` : null}
         <button type="button" class=${"vd-judul" + (buka ? " buka" : "")} onClick=${() => setBuka(x => !x)}>${v.j}</button>
-        <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"}${v.t ? " · " + tgl(v.t) : ""}${v.p ? html` · <b class="vd-meta-p">Pilihan Pondok</b>` : null}</p>
+        <p class="vd-meta">${NAMA_KAT[v.k] || "Kajian"}${v.t ? " · " + tgl(v.t) : ""}${lamaV(v) ? " · " + teksLama(lamaV(v)) : ""}${v.p ? html` · <b class="vd-meta-p">Pilihan Pondok</b>` : null}</p>
         <div class="vd-ch"><${Avatar} v=${v} /><span class="vd-ch-n"><b>${namaSumber(v)}</b><small>Channel YouTube</small></span>
           <button type="button" class="vd-ch-b" onClick=${() => setSaring("channel")}>Video lainnya</button></div>
         <${FiqihDariJudul} judul=${v.j} />
