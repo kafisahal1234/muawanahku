@@ -135,10 +135,11 @@ import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { AkunGoogle, selaraskanGoogle } from "./google_akun.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { AdminGabung } from "./s_gabung_admin.js";
+import { AturAdzan } from "./adzan.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
-  sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin,
+  sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin, aturAdzan: AturAdzan,
   pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
