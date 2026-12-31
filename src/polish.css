@@ -9776,7 +9776,7 @@ html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
 .vd-pch button.on{background:rgba(15,107,74,.1)}
 html[data-tema=gelap] .vd-pilih-ch button.on{border-color:#7FE0AE}
 html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}
-/* v26.4 Poster & Slogan: pratinjau poster sama dengan halaman tamu */
+/* v26.5 Poster & Slogan: pratinjau poster sama dengan halaman tamu */
 .ba-h{margin:16px 4px 8px;font-size:14px;font-weight:700;color:var(--mut)}
 .ba-list .ba-pt{margin-bottom:10px}
 .sg-motto{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}

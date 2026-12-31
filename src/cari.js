@@ -20,6 +20,7 @@ import { muatKitab } from "./kitab_baca.js";
 import { KITAB, PENGARANG } from "./maktabah_data.js";
 import { Ikon, adaIkon } from "./ikon.js";
 import { bolehSaran } from "./saran.js";
+import { pengurusKabar } from "./lapor_isi.js";
 import { bolehUnduhData } from "./excel.js";
 import { TEMA, bukaJuara } from "./kuis_level.js";
 
@@ -39,8 +40,8 @@ const HALAMAN = () => [
   ["Pengaturan notifikasi", "pemberitahuan pengingat lonceng", "Lonceng", lgk("notifikasi"), 1], ["Cara nilai dihitung", "penjelasan aturan bobot kehadiran izin sakit terlambat alpa mutabaah rapor ranking", "Bantuan", lgk("caraNilai"), 1], ["Kotak notifikasi", "notifikasi riwayat pemberitahuan", "Beranda", lgk("kotakNotif"), 1],
   ["Tema gelap dan terang", "mode malam warna tampilan", "Akun", tab("akun"), 1], ["Ukuran huruf", "tulisan besar kecil", "Akun", tab("akun"), 1], ["Bahasa", "english arab language", "Akun", tab("akun"), 1],
   ["Tanda tangan", "ttd paraf", "Akun", lgk("tandaTangan"), m => !!m && m.roles.some(r => L.TTD_ROLES.includes(r))], ["Riwayat input saya", "koreksi salah isi ubah hapus", "Akun", lgk("riwayatSaya"), m => !!m],
-  ["Riwayat perubahan data", "siapa mengubah log jejak", "Akun", lgk("logUbah"), 1], ["Unduh ke Excel", "xlsx spreadsheet ekspor data", "Akun", lgk("unduhData"), () => bolehUnduhData()],
-  ["Saran & survei wali", "kotak saran masukan", "Akun", lgk("saranWali"), () => bolehSaran()], ["Laporan konten", "komentar story dilaporkan tidak pantas kasar", "Kabar", lgk("laporanIsi"), () => bolehSaran()], ["Saran untuk pondok", "kotak saran masukan keluhan", "Akun", lgk("saran"), "wali"],
+  ["Riwayat perubahan data", "siapa mengubah log jejak", "Akun", lgk("logUbah"), m => !L.adminAkunSaja(m)], ["Unduh ke Excel", "xlsx spreadsheet ekspor data", "Akun", lgk("unduhData"), () => bolehUnduhData()],
+  ["Saran & survei wali", "kotak saran masukan", "Akun", lgk("saranWali"), () => bolehSaran()], ["Laporan konten", "komentar story dilaporkan tidak pantas kasar", "Kabar", lgk("laporanIsi"), () => pengurusKabar()], ["Saran untuk pondok", "kotak saran masukan keluhan", "Akun", lgk("saran"), "wali"],
   ["Hubungi ustadz", "kontak whatsapp wa nomor mudir wadir musyrif", "Akun", lgk("kontakUstadz"), "wali"], ["Biodata ananda", "profil santri foto", "Akun", lgk("waliProfil"), "wali"], ["Hafalan ananda", "setoran juz lencana simak", "Tab Hafalan", tab("hafalan"), "wali"],
   ["Rekap ananda", "perkembangan kehadiran ibadah adab", "Tab Ananda", tab("ananda"), "wali"], ["Laporan bulanan ananda", "pdf ringkasan bulan", "Ananda", lgk("ringkasBulan"), "wali"], ["Ajukan izin", "pulang keluar jenguk", "Izin", lgk("waliIzin"), "wali"],
   ["Absen halaqah", "hadir terlambat telat sakit izin alpa", "Tahfidz", lgk("absenHalaqah"), st("guru_tahfidz")], ["Setoran ziyadah", "hafalan baru", "Tahfidz", lgk("setorList", { jenis: "ziyadah" }), st("guru_tahfidz")], ["Nilai ujian tahfidz", "mid semester", "Tahfidz", lgk("ujianList"), st("guru_tahfidz")],
