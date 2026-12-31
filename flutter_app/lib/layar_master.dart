@@ -16,6 +16,7 @@ import 'layar_atur_adzan.dart';
 import 'layar_artikel.dart' show LayarArtikel;
 import 'layar_kitab.dart' show LayarKoreksiKitab;
 import 'layar_kurikulum.dart' show kelasSemua;
+import 'layar_pendaftar.dart';
 import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
 import 'layar_pemakaian.dart';
@@ -33,20 +34,18 @@ import 'tema.dart';
 typedef MenuMaster = ({IconData ikon, String nada, String judul, String ket, String cari, List<(String, Widget Function())> isi});
 
 /// Isi aplikasi: dipegang Akun Server begitu akun itu aktif, sebelumnya Admin.
-const _konten = {'Poster tamu', 'Slogan & penyemangat', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pantauan aplikasi'};
+const _konten = {'Poster tamu', 'Slogan', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pantauan aplikasi', 'Riwayat perubahan', 'Laporan konten'};
 
 List<(String, List<MenuMaster>)> menuMaster() {
   final kt = Data.aktif?.konten ?? false, akunSaja = Data.aktif?.akunSaja ?? false;
   return [
-    for (final (j, l) in _menuMaster())
+    for (final (j, l) in _menuMaster(kt))
       if ([
         for (final m in l)
           if ([for (final x in m.isi) if ((kt || !_konten.contains(x.$1)) && !(akunSaja && x.$1 == 'Halaqah')) x] case final isi when isi.isNotEmpty)
-            m.judul == 'Pantauan & Riwayat' && !kt
-                ? (ikon: m.ikon, nada: m.nada, judul: 'Riwayat & Laporan', ket: 'HP yang masuk, riwayat, dan laporan', cari: m.cari, isi: isi)
-                : (ikon: m.ikon, nada: m.nada, judul: m.judul, ket: m.ket, cari: m.cari, isi: isi)
+            (ikon: m.ikon, nada: m.nada, judul: m.judul, ket: m.ket, cari: m.cari, isi: isi)
       ] case final baris when baris.isNotEmpty)
-        (j == 'Tamu & aplikasi' && !kt ? 'Riwayat' : j, baris),
+        (j, baris),
   ];
 }
 
@@ -82,10 +81,12 @@ class LayarPantauServer extends StatelessWidget {
       );
 }
 
-List<(String, List<MenuMaster>)> _menuMaster() => [
+List<(String, List<MenuMaster>)> _menuMaster(bool kt) => [
       ('Santri & akun', [
         (ikon: Icons.group_outlined, nada: 'green', judul: 'Santri', ket: 'Tambah, ubah, dan kode akses wali', cari: 'data santri wali kode kelas pindah keluarkan', isi: [('Santri', () => const LayarSantriAdmin())]),
-        (ikon: Icons.person_outline, nada: 'blue', judul: 'Akun', ket: 'Kelola guru dan daftar semua akun', cari: 'ustadz peran jabatan sandi username wali guru cara masuk', isi: [('Kelola guru', () => const LayarAkunAdmin()), ('Daftar akun', () => const LayarDaftarAkun())]),
+        (ikon: Icons.assignment_ind_outlined, nada: 'gold', judul: 'Pendaftar Santri Baru', ket: 'Isian, bukti transfer, dan berkas', cari: 'psb ppdb pendaftaran formulir calon santri bukti transfer', isi: [('Pendaftar Santri Baru', () => const LayarPendaftar())]),
+        (ikon: Icons.person_outline, nada: 'blue', judul: 'Akun', ket: 'Kelola guru dan daftar semua akun', cari: 'ustadz peran jabatan sandi username wali guru cara masuk', isi: [('Kelola guru', () => const LayarAkunAdmin()), ('Daftar akun', () => const LayarDaftarAkun()), if (!kt) ('Pemakaian akun', () => const LayarPemakaianAkun())]),
+        (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan lainnya', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
         (ikon: Icons.event_repeat_outlined, nada: 'gold', judul: 'Akhir Tahun', ket: 'Naik kelas, tutup tahun, arsip', cari: 'naik lulus akhir tahun ajaran alumni pindah keluar', isi: [('Kenaikan kelas', () => const LayarNaikKelas()), ('Tutup tahun', () => const LayarTutupTahun()), ('Arsip santri', () => const LayarArsip())]),
       ]),
       ('Asrama & hafalan', [
@@ -93,15 +94,14 @@ List<(String, List<MenuMaster>)> _menuMaster() => [
         (ikon: Icons.track_changes, nada: 'green', judul: 'Hafalan', ket: 'Data awal dan target hafalan', cari: 'juz sebelum masuk semester', isi: [('Data awal hafalan', () => const LayarDataAwal()), ('Target hafalan', () => const LayarTargetHafalan())]),
       ]),
       ('Tamu & aplikasi', [
-        (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
+        (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Poster halaman tamu dan slogan', cari: 'banner slide psb beranda motto kalimat motivasi penyemangat kinerja', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan', () => const LayarSlogan())]),
         (ikon: Icons.volume_up_outlined, nada: 'green', judul: 'Suara Adzan', ket: 'Rekaman untuk semua akun', cari: 'azan muadzin rekaman sholat subuh', isi: [('Suara Adzan', () => const LayarAturAdzan())]),
         (ikon: Icons.article_outlined, nada: 'teal', judul: 'Artikel Islami', ket: 'Tambah atau hapus tautan artikel', cari: 'tautan bacaan', isi: [('Artikel Islami', () => const LayarArtikel())]),
         (ikon: Icons.play_circle_outline, nada: 'blue', judul: 'Video Islami', ket: 'Tambah atau sembunyikan video', cari: 'tautan kajian', isi: [('Video Islami', () => const LayarVideo())]),
         (ikon: Icons.flag_outlined, nada: 'gold', judul: 'Koreksi Kitab', ket: 'Laporan salah ketik dari pembaca', cari: 'salah ketik harakat', isi: [('Koreksi Kitab', () => const LayarKoreksiKitab())]),
         (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
-        (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
-        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, HP yang masuk, riwayat', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), ('Pemakaian akun', () => const LayarPemakaianAkun()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
+        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, HP yang masuk, riwayat', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), if (kt) ('Pemakaian akun', () => const LayarPemakaianAkun()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
       ]),
     ];
 

@@ -13,6 +13,7 @@ import 'data.dart';
 import 'gaya.dart';
 import 'infaq.dart' show rupiah;
 import 'infaq_kabar.dart' show LayarInfaqPakai;
+import 'kabar.dart' show KabarData;
 import 'kesantrian.dart' show bukaWa, waNomor;
 import 'layar_bap.dart' show isiGambar;
 import 'layar_info.dart' show ambilGambar;
@@ -20,6 +21,7 @@ import 'layar_profil.dart';
 import 'material.dart';
 import 'peran.dart';
 import 'pilih_berkas.dart';
+import 'poster_tamu.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'riwayat.dart';
 import 'tahfidz.dart' show idBaru;
@@ -86,7 +88,7 @@ const _tipePoster = {'foto': 'Foto pondok', 'poster': 'Poster', 'video': 'Video'
   if (s['aktif'] != true) return ('Dimatikan', 'muted');
   if (ada(s['mulai']) && '${s['mulai']}'.compareTo(t) > 0) return ('Terjadwal', 'blue');
   if (ada(s['akhir']) && '${s['akhir']}'.compareTo(t) < 0) return ('Sudah berakhir', 'gold');
-  return ('Tayang', 'green');
+  return ('Tampil', 'green');
 }
 
 class LayarPosterTamu extends StatelessWidget {
@@ -96,9 +98,9 @@ class LayarPosterTamu extends StatelessWidget {
         for (final k in const ['tipe', 'kecil', 'arab', 'judul', 'ket', 'link', 'tombol', 'foto', 'mode', 'mulai', 'akhir']) k: s[k] ?? (k == 'mode' ? 'pas' : k == 'tipe' ? 'polos' : ''),
         'urut': (angka(s['urut']) ?? 1).toInt(),
         'aktif': s['aktif'] == true,
+        'ts': DateTime.now().millisecondsSinceEpoch,
         ...ubah,
         'oleh': Data.aktif!.id,
-        'ts': DateTime.now().millisecondsSinceEpoch,
       };
 
   /// Gambar JPEG yang dikecilkan, atau video MP4 pendek (kecilkan & bacaVideo di src/beranda_atur.js).
@@ -193,47 +195,86 @@ class LayarPosterTamu extends StatelessWidget {
     });
   }
 
+  static const _bawaan = {
+    'kenali': ('Gedung dan motto pondok', 'Selalu di urutan pertama.'),
+    'psb': ('Penerimaan Santri Baru ${Psb.tahun}', 'Diganti sendiri bila Anda menayangkan poster atau video PSB yang baru.'),
+    'jadwal': ('Jadwal PSB ${Psb.tahun}', 'Gelombang dan sisa hari dihitung sendiri.'),
+  };
+  static const _sebab = {'psb': 'Poster PSB lama, sudah digantikan poster PSB bawaan. Nyalakan untuk memakainya lagi.', 'penuh': 'Paling banyak $maksPoster poster yang tampil.'};
+
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Poster Beranda Tamu',
         bantuan: 'berandaAtur',
         kol: const [..._induk, 'slide'],
+        sub: () => '${susunPoster(L.all('slide').toList()).tampil.length} poster tampil',
         isi: (context) {
-          final l = [...L.all('slide')]..sort((a, b) => (angka(a['urut']) ?? 0) != (angka(b['urut']) ?? 0) ? (angka(a['urut']) ?? 0).compareTo(angka(b['urut']) ?? 0) : (angka(a['ts']) ?? 0).compareTo(angka(b['ts']) ?? 0));
-          Future<void> tukar(int i, int d) => simpan(context, () async {
-                await Simpan.tulis('slide', '${l[i]['id']}', _isi(l[i], {'urut': i + 1 + d}));
-                await Simpan.tulis('slide', '${l[i + d]['id']}', _isi(l[i + d], {'urut': i + 1}));
+          // susunan yang sama dengan halaman tamu, jadi yang terlihat di sini = yang dilihat tamu
+          final db = [...L.all('slide')]..sort(urutPoster), isi = db.where((s) => !posterLama(s)).length, boleh = Data.aktif!.konten;
+          final (:tampil, :lewat) = susunPoster(db);
+          Dok? sebelah(int n, int arah) => n + arah < 0 || n + arah >= tampil.length || tampil[n + arah]['bawaan'] != null ? null : tampil[n + arah];
+          // tukar tempat; ts tidak diubah karena menentukan poster PSB mana yang lebih baru
+          Future<void> tukar(Dok s, Dok t) => simpan(context, () async {
+                final l = [...db], a = l.indexWhere((x) => x['id'] == s['id']), b = l.indexWhere((x) => x['id'] == t['id']);
+                l[a] = db[b];
+                l[b] = db[a];
+                for (final (n, x) in l.indexed) {
+                  if (angka(x['urut']) != n + 1) await Simpan.tulis('slide', '${x['id']}', _isi(x, {'urut': n + 1, 'ts': x['ts'] ?? 0}));
+                }
               }, 'Urutan disimpan');
+          String nama(Dok s) => ada(s['judul']) ? '${s['judul']}' : ada(s['kecil']) ? '${s['kecil']}' : _tipePoster[s['tipe']] ?? 'Poster';
+          String ket(Dok s) => [
+                _tipePoster[s['tipe']] ?? 'Poster',
+                if (ada(s['link'])) 'ada tautan',
+                if (ada(s['mulai']) || ada(s['akhir'])) '${ada(s['mulai']) ? L.fmtTgl('${s['mulai']}', false) : '…'} – ${ada(s['akhir']) ? L.fmtTgl('${s['akhir']}', false) : '…'}',
+              ].join(' · ');
+          Widget aksi(Dok s, int? n, bool nyala) {
+            final naik = n == null ? null : sebelah(n, -1), turun = n == null ? null : sebelah(n, 1);
+            return Row(children: [
+              if (naik != null || turun != null) ...[
+                IconButton(tooltip: 'Naikkan', onPressed: naik == null ? null : () => tukar(s, naik), icon: const Icon(Icons.arrow_upward)),
+                IconButton(tooltip: 'Turunkan', onPressed: turun == null ? null : () => tukar(s, turun), icon: const Icon(Icons.arrow_downward)),
+              ],
+              IconButton(tooltip: 'Ubah', onPressed: () => _ubah(context, s), icon: const Icon(Icons.edit_outlined)),
+              const Spacer(),
+              Switch.adaptive(key: Key('nyala-${s['id']}'), value: nyala, onChanged: (v) => simpan(context, () => Simpan.tulis('slide', '${s['id']}', _isi(s, {'aktif': v})), v ? 'Poster ditayangkan' : 'Poster dimatikan')),
+            ]);
+          }
+
+          const tebal = TextStyle(fontWeight: FontWeight.w700), kecil = TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup);
           return [
-            const Catatan('Poster di sini tampil di halaman web yang dibuka siapa saja tanpa akun, misalnya poster PSB. Beranda ustadz dan wali tidak berubah.'),
-            if (Data.aktif!.konten)
-              l.length >= 5
-                  ? const Catatan('Sudah 5 poster (batas). Hapus atau ubah salah satu untuk menggantinya.')
+            const Catatan('Daftar ini sama dengan yang dilihat siapa saja tanpa akun, urut dari atas. Beranda ustadz dan wali tidak berubah.'),
+            if (boleh)
+              isi >= maksPoster
+                  ? const Catatan('Sudah $maksPoster poster (batas). Hapus atau ubah salah satu untuk menggantinya.')
                   : Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: TombolUtama(
                         key: const Key('tambah-poster'),
                         teks: 'Tambah poster',
                         ikon: Icons.add,
-                        ketuk: () => _ubah(context, {'tipe': 'poster', 'aktif': true, 'urut': l.isEmpty ? 1 : (angka(l.last['urut']) ?? l.length).toInt() + 1}),
+                        ketuk: () => _ubah(context, {'tipe': 'poster', 'aktif': true, 'urut': db.fold<int>(0, (n, s) => switch (angka(s['urut'])?.toInt()) { final int u when u > n => u, _ => n }) + 1}),
                       ),
-                    ),
-            if (l.isEmpty) const Kartu(anak: [Keadaan('Belum ada poster. Tamu melihat poster bawaan: Penerimaan Santri Baru dan Kenali pondok.', ikon: Icons.image_outlined)]),
-            for (final (i, s) in l.indexed)
-              Kartu(anak: [
-                Row(children: [
+                    )
+            else
+              const Catatan('Hanya Admin yang bisa mengubah.'),
+            const LabelBagian('Yang tampil sekarang'),
+            for (final (n, s) in tampil.indexed)
+              Kartu(key: ValueKey('tampil-${s['id']}'), anak: [
+                PratinjauPoster(s, key: ValueKey('${s['id']}-${s['ts']}')),
+                const SizedBox(height: 10),
+                Text('${n + 1}. ${_bawaan[s['bawaan']]?.$1 ?? nama(s)}', style: tebal),
+                if (_bawaan[s['bawaan']] case final b?) ...[Text(b.$2, style: kecil), const SizedBox(height: 6), const Align(alignment: Alignment.centerLeft, child: Pil('Bawaan aplikasi', nada: 'muted'))] else ...[Text(ket(s), style: kecil), if (boleh) aksi(s, n, true)],
+              ]),
+            if (lewat.isNotEmpty) const LabelBagian('Tersimpan, tidak tampil'),
+            for (final (:s, :sebab) in lewat)
+              Kartu(key: ValueKey('lewat-${s['id']}'), anak: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(width: 72, height: 48, clipBehavior: Clip.antiAlias, alignment: Alignment.center, decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(12)), child: s['tipe'] == 'video' ? const Icon(Icons.play_circle_outline, color: Warna.hijau) : switch (gambarFoto(s['foto'] as String?)) { final ImageProvider g => Image(image: g, fit: BoxFit.cover, width: 72, height: 48, errorBuilder: (_, __, ___) => const Icon(Icons.image_outlined, color: Warna.hijau)), _ => const Text('Aa', style: TextStyle(fontWeight: FontWeight.w700, color: Warna.hijau)) }),
                   const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ada(s['judul']) ? '${s['judul']}' : ada(s['kecil']) ? '${s['kecil']}' : _tipePoster[s['tipe']] ?? 'Poster', style: const TextStyle(fontWeight: FontWeight.w700)), Text('${_tipePoster[s['tipe']] ?? ''}${ada(s['link']) ? ' · ada tautan' : ''}', style: const TextStyle(fontSize: 12.5, color: Warna.redup))])),
-                  Pil(statusPoster(s).$1, nada: statusPoster(s).$2),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(nama(s), style: tebal), Text(ket(s), style: kecil), const SizedBox(height: 4), if (sebab == 'status') Pil(statusPoster(s).$1, nada: statusPoster(s).$2) else Text(_sebab[sebab]!, style: kecil)])),
                 ]),
-                Row(children: [
-                  IconButton(tooltip: 'Naikkan', onPressed: i == 0 ? null : () => tukar(i, -1), icon: const Icon(Icons.arrow_upward)),
-                  IconButton(tooltip: 'Turunkan', onPressed: i == l.length - 1 ? null : () => tukar(i, 1), icon: const Icon(Icons.arrow_downward)),
-                  IconButton(tooltip: 'Ubah', onPressed: () => _ubah(context, s), icon: const Icon(Icons.edit_outlined)),
-                  const Spacer(),
-                  Switch.adaptive(value: s['aktif'] == true, onChanged: (v) => simpan(context, () => Simpan.tulis('slide', '${s['id']}', _isi(s, {'aktif': v})), v ? 'Poster ditayangkan' : 'Poster dimatikan')),
-                ]),
+                if (boleh) aksi(s, null, sebab == 'status' && s['aktif'] == true),
               ]),
             const Catatan('Halaman tamu ikut berubah setelah aplikasi web dibuka oleh pengelolanya.'),
           ];
@@ -242,48 +283,42 @@ class LayarPosterTamu extends StatelessWidget {
 }
 
 // ================= SLOGAN =================
-const _jenisSlogan = [('pondok', 'Slogan pondok'), ('dalil', 'Ayat / Hadits'), ('budaya', 'Budaya kerja')], _untukSlogan = [('semua', 'Semua'), ('staf', 'Ustadz'), ('wali', 'Wali santri')];
-const _mottoLama = "Mencetak Generasi Qur'ani yang Berilmu dan Berakhlak", _motto = "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri";
+// Hanya yang memang tampil (web v26.6): motto resmi di poster pertama tamu, dan kalimat budaya kerja di menu Kinerja.
+// Entri lama jenis pondok, dalil, atau untuk wali dibiarkan di database tetapi tidak ditampilkan.
+const mottoPondok = "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri";
 const _sloganAwal = [
-  (_motto, '', 'pondok', 'semua'),
-  ('Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.', 'Budaya Kerja Al Muawanah', 'pondok', 'staf'),
-  ("Sebaik-baik kalian adalah orang yang belajar Al-Qur'an dan mengajarkannya.", 'HR. Bukhari', 'dalil', 'semua'),
-  ('Bekerjalah kamu, maka Allah dan Rasul-Nya serta orang-orang mukmin akan melihat pekerjaanmu itu.', 'QS. At-Taubah: 105', 'dalil', 'staf'),
-  ('Jangan bertanya "ini tugas siapa?" Bertanyalah, "apa yang bisa saya bantu agar tujuan pondok tercapai?"', 'Budaya Kerja', 'budaya', 'staf'),
-  ('Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.', 'Budaya Kerja', 'budaya', 'staf'),
-  ('Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.', 'Budaya Kerja', 'budaya', 'staf'),
-  ('Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.', 'Budaya Kerja', 'budaya', 'staf'),
+  'Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.',
+  'Jangan bertanya "ini tugas siapa?" Bertanyalah, "apa yang bisa saya bantu agar tujuan pondok tercapai?"',
+  'Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.',
+  'Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.',
+  'Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.',
 ];
 
+bool _sloganDipakai(Dok x) => ada(x['t']) && x['j'] == 'budaya' && x['u'] != 'wali';
+List<Dok> _sloganTersimpan() => switch (L.kalender['setelan']?['slogan']) { final List l => [for (final x in l) if (x is Map) x.cast<String, dynamic>()], _ => const [] };
+
 List<Dok> daftarSlogan() {
-  final s = L.get('kalender', 'setelan')?['slogan'];
-  if (s is! List) return [for (final (i, (t, sumber, j, u)) in _sloganAwal.indexed) {'id': 'awal${i + 1}', 't': t, 's': sumber, 'j': j, 'u': u, 'on': true}];
-  return [for (final x in s) if (x is Map) {...x.cast<String, dynamic>(), if (x['t'] == _mottoLama) 't': _motto}];
+  final l = [for (final x in _sloganTersimpan()) if (_sloganDipakai(x)) x];
+  return l.isNotEmpty ? l : [for (final (i, t) in _sloganAwal.indexed) {'id': 'kerja${i + 1}', 't': t, 's': 'Budaya Kerja', 'j': 'budaya', 'u': 'staf', 'on': true}];
 }
 
-/// Satu kalimat per hari bergantian, sama untuk semua akun.
-Dok? sloganHariIni({String untuk = 'umum', String? jenis}) {
-  final l = [for (final x in daftarSlogan()) if (x['on'] != false && ada(x['t']) && (jenis == null || x['j'] == jenis) && (x['u'] == 'semua' || x['u'] == untuk)) x];
+/// Kalimat hari ini di menu Kinerja, bergantian tiap hari; semua disembunyikan = tidak ada.
+Dok? sloganHariIni() {
+  final l = [for (final x in daftarSlogan()) if (x['on'] != false) x];
   return l.isEmpty ? null : l[DateTime.parse('${L.today()}T00:00:00Z').millisecondsSinceEpoch ~/ 864e5 % l.length];
 }
 
 class LayarSlogan extends StatelessWidget {
   const LayarSlogan({super.key});
 
-  Future<bool> _simpan(BuildContext c, List<Dok> l, String pesan) => simpan(c, () => Simpan.tulis('kalender', 'setelan', {'slogan': l}, gabung: true), pesan);
+  Future<bool> _simpan(BuildContext c, List<Dok> l, String pesan) =>
+      simpan(c, () => Simpan.tulis('kalender', 'setelan', {'slogan': [for (final x in _sloganTersimpan()) if (!_sloganDipakai(x)) x, ...l]}, gabung: true), pesan);
 
   Future<void> _form(BuildContext layar, Dok awal) {
     final f = {...awal};
     return lembar<void>(layar, ada(awal['id']) ? 'Ubah kalimat' : 'Tambah kalimat', (c, set) => [
-          IsianTeks(key: const Key('slogan-t'), label: 'Kalimat', baris: 3, maks: 160, contoh: _motto, nilai: '${f['t'] ?? ''}', ubah: (v) => f['t'] = v),
-          IsianTeks(label: 'Sumber (boleh kosong)', maks: 60, contoh: 'QS. At-Taubah: 105', nilai: '${f['s'] ?? ''}', ubah: (v) => f['s'] = v),
-          const Text('Jenis', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          PilihPil<String>(isi: _jenisSlogan, nilai: '${f['j']}', pilih: (v) => set(() => f['j'] = v)),
-          const SizedBox(height: 12),
-          const Text('Tampil untuk', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          PilihPil<String>(isi: _untukSlogan, nilai: '${f['u']}', pilih: (v) => set(() => f['u'] = v)),
+          IsianTeks(key: const Key('slogan-t'), label: 'Kalimat', baris: 3, maks: 160, contoh: 'Contoh: Bekerja sebagai ibadah, bergerak sebagai tim.', nilai: '${f['t'] ?? ''}', ubah: (v) => f['t'] = v),
+          IsianTeks(label: 'Sumber (boleh kosong)', maks: 60, contoh: 'Budaya Kerja', nilai: '${f['s'] ?? ''}', ubah: (v) => f['s'] = v),
           const SizedBox(height: 14),
           TombolUtama(
             key: const Key('slogan-simpan'),
@@ -301,22 +336,21 @@ class LayarSlogan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Slogan & Penyemangat',
+        judul: 'Slogan',
         bantuan: 'sloganAdmin',
-        sub: () => 'Tampil satu kalimat per hari, bergantian',
+        sub: () => 'Yang tampil di aplikasi',
         kol: _induk,
-        aksi: () => TombolUtama(teks: 'Tambah kalimat', ikon: Icons.add, ketuk: () => _form(context, const {'t': '', 's': '', 'j': 'pondok', 'u': 'semua', 'on': true})),
+        aksi: () => TombolUtama(teks: 'Tambah kalimat', ikon: Icons.add, ketuk: () => _form(context, const {'t': '', 's': '', 'j': 'budaya', 'u': 'staf', 'on': true})),
         isi: (context) {
-          final l = daftarSlogan();
-          String lb(List<(String, String)> d, Object? k) => d.where((x) => x.$1 == k).firstOrNull?.$2 ?? '$k';
+          final l = daftarSlogan(), kini = sloganHariIni()?['id'];
           return [
-            Kartu(judul: 'Hari ini tampil', anak: [BarisNilai('Ustadz & staf', '${sloganHariIni(untuk: 'staf')?['t'] ?? '—'}'), BarisNilai('Wali santri', '${sloganHariIni(untuk: 'wali')?['t'] ?? '—'}'), const Text('Muncul di menu Kinerja (budaya kerja).', style: TextStyle(fontSize: 12.5, color: Warna.redup))]),
-            if (l.isEmpty) const Keadaan('Belum ada kalimat. Ketuk Tambah kalimat.', ikon: Icons.star_border),
+            const Kartu(judul: 'Motto pondok', anak: [Text(mottoPondok, style: TextStyle(fontSize: 15, height: 1.45)), SizedBox(height: 6), Text('Tampil di poster pertama halaman tamu.', style: TextStyle(fontSize: 12.5, color: Warna.redup))]),
+            const Kartu(judul: 'Kalimat di menu Kinerja', anak: [Text('Tampil untuk ustadz, satu kalimat per hari bergantian.', style: TextStyle(fontSize: 14, color: Warna.redup))]),
             for (final (i, x) in l.indexed)
               Opacity(
                 opacity: x['on'] == false ? .55 : 1,
                 child: Kartu(anak: [
-                  InkWell(onTap: () => _form(context, x), child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${x['t']}', style: const TextStyle(fontSize: 15, height: 1.45)), const SizedBox(height: 4), Text([if (ada(x['s'])) '${x['s']}', lb(_jenisSlogan, x['j']), 'Untuk ${lb(_untukSlogan, x['u']).toLowerCase()}', if (x['on'] == false) 'Disembunyikan'].join(' · '), style: const TextStyle(fontSize: 12.5, color: Warna.redup))]))),
+                  InkWell(onTap: () => _form(context, x), child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${x['t']}', style: const TextStyle(fontSize: 15, height: 1.45)), const SizedBox(height: 4), Text([if (ada(x['s'])) '${x['s']}', if (x['id'] == kini) 'Tampil hari ini', if (x['on'] == false) 'Disembunyikan'].join(' · '), style: const TextStyle(fontSize: 12.5, color: Warna.redup))]))),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     IconButton(tooltip: 'Naik', onPressed: i == 0 ? null : () => _simpan(context, [...l]..insert(i - 1, l[i])..removeAt(i + 1), 'Urutan disimpan'), icon: const Icon(Icons.arrow_upward, size: 20)),
                     IconButton(tooltip: 'Turun', onPressed: i == l.length - 1 ? null : () => _simpan(context, [...l]..removeAt(i)..insert(i + 1, l[i]), 'Urutan disimpan'), icon: const Icon(Icons.arrow_downward, size: 20)),
@@ -619,7 +653,7 @@ class _LayarLogPerubahanState extends State<LayarLogPerubahan> {
         sub: () => f == 'semua' ? 'Siapa mengubah data apa dan kapan' : 'Yang menyangkut akun ini',
         kol: _induk,
         bawah: () => DeretPilih<String>(diKepala: true, isi: [if (awas) ('semua', 'Semua akun'), ('saya', 'Oleh saya'), ('lain', 'Saya dikoreksi')], nilai: f, pilih: (v) => setState(() { f = v; n = 60; })),
-        isi: (_) => [
+        isi: (_) => Data.aktif!.akunSaja ? const [Keadaan('Riwayat perubahan hanya dibuka Akun Server.', ikon: Icons.lock_outline)] : [
           KotakCari(petunjuk: 'Cari nama santri, ustadz, atau isi data', ubah: (v) => setState(() => q = v)),
           PilihPil<String>(isi: [('', 'Semua data'), for (final e in _bidang.entries) (e.key, e.value.$1)], nilai: bidang, pilih: (v) => setState(() => bidang = v)),
           const SizedBox(height: 12),
@@ -671,8 +705,8 @@ class LayarLaporanKonten extends StatelessWidget {
         bantuan: 'laporanIsi',
         kol: const [..._induk, 'story', 'kabarKomen'],
         isi: (_) => [
-          if (!L.peranSaya.any(const ['server', 'admin', 'mudir'].contains))
-            const Keadaan('Halaman ini khusus Admin dan Mudir.', ikon: Icons.lock_outline)
+          if (!KabarData.pengurus)
+            const Keadaan('Halaman ini khusus Akun Server dan Mudir.', ikon: Icons.lock_outline)
           else
             DaftarSekali(
               muat: () => Data.terbaru('laporIsi', 'ts', 200),

@@ -57,7 +57,9 @@ import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_mutabaah.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
+import 'package:muawanahqu/layar_pendaftar.dart';
 import 'package:muawanahqu/layar_pengelolaan.dart';
+import 'package:muawanahqu/layar_situs.dart' show LayarPosterTamu, LayarSlogan;
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_santri.dart';
 import 'package:muawanahqu/layar_saran.dart';
@@ -88,6 +90,7 @@ import 'package:muawanahqu/tanya.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'pendaftar_test.dart' show contohPendaftar;
 import 'quran_test.dart' show dariRepo;
 
 final folder = Platform.environment['GAMBAR'] ?? '/tmp/gambar';
@@ -192,6 +195,11 @@ Future<void> potret(WidgetTester t, String nama, Widget w, {List<double> gulir =
     await t.pump(const Duration(seconds: 10));
     t.view.reset();
   }
+}
+
+Widget _pendaftar(Widget w) {
+  Toko.i.isiUji({..._contoh(), ...contohPendaftar()});
+  return w;
 }
 
 /// Layar yang dibuka dari menu, lewat akun staf contoh atau tamu (null).
@@ -324,6 +332,10 @@ final _dalam = <(String, String, Widget Function())>[
   ('rekapKesantrian', 'yudistira', () => const LayarRekapKesantrian()),
   ('kalender', 'yudistira', () => const LayarKalender()),
   ('master', 'khanza', () => const LayarMaster()),
+  ('pendaftar', 'khanza', () => _pendaftar(const LayarPendaftar())),
+  ('pendaftar-rinci', 'khanza', () => _pendaftar(const LayarRinciPendaftar(id: 'abcde12345abcde12345'))),
+  ('poster-tamu', 'khanza', () => const LayarPosterTamu()),
+  ('slogan', 'khanza', () => const LayarSlogan()),
   ('pantauan-pengguna', 'khanza', () => const LayarPantauanAplikasi()),
   ('pantauan-galat', 'khanza', () => const LayarPantauanAplikasi(tab: 'galat')),
   ('pantauan-biaya', 'khanza', () => const LayarPantauanAplikasi(tab: 'biaya')),

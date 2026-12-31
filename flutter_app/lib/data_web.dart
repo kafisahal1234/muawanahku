@@ -995,7 +995,7 @@ const halamanMushaf = <List<int>>[
 const bantuanLayar = <String, (String, List<String>)>{
   "rankingPrestasi": ("Ranking Prestasi", ["Nilai peringkat = total hafalan 15% + ujian tahfidz 15% + target hafalan semester 15% + nilai mapel 40% + mutaba'ah 15%. Paling tinggi 100.", "Total hafalan dibandingkan dengan target kelas: Kelas 7 = 10 juz, Kelas 8 = 20 juz, Kelas 9 = 30 juz. Paling tinggi 100%.", "Mulai semester genap, bagian Mutaba'ah = rata-rata Kehadiran halaqah, Ibadah, dan Adab. Semester ganjil tidak berubah.", "Pelanggaran sedang & berat mengurangi nilai: tiap 10 poin −1, paling banyak −5. Pelanggaran ringan tidak dihitung.", "Ketuk nama santri untuk melihat rincian nilainya.", "Santri yang datanya belum lengkap, atau lebih banyak sakit daripada masuk, tampil di bagian bawah dan belum diberi peringkat."]),
   "semuaMenu": ("Semua Menu", ["Beranda memuat 2 baris menu: 7 di HP, 15 di laptop. Sisanya ada di tombol \"Lainnya\" yang terbuka melayang; ketuk bagian kosong untuk menutup.", "Atur: pilih menu untuk Beranda dan urutkan dengan menyeret pegangan ⋮⋮ atau tombol naik/turun."]),
-  "berandaAtur": ("Poster Beranda Tamu", ["Poster di sini tampil di halaman yang dibuka siapa saja tanpa akun. Beranda ustadz dan wali tidak berubah.", "Poster dibuat di luar aplikasi (ukuran 16:9, 1080×608), lalu diunggah di sini dan tampil utuh.", "Isi tautan pendaftaran supaya poster PSB bisa diketuk.", "Isi tanggal mulai dan berakhir bila poster hanya tayang sebentar. Saklar mematikan tanpa menghapus."]),
+  "berandaAtur": ("Poster Beranda Tamu", ["Bagian Yang tampil sekarang sama persis dengan yang dilihat tamu, urut dari atas. Beranda ustadz dan wali tidak berubah.", "Poster bertanda Bawaan aplikasi dibuat aplikasi. Poster PSB bawaan diganti sendiri bila Anda menayangkan poster atau video PSB yang baru.", "Poster dibuat di luar aplikasi (ukuran 16:9, 1080×608), lalu diunggah di sini dan tampil utuh. Isi tautan supaya bisa diketuk.", "Isi tanggal mulai dan berakhir bila poster hanya tayang sebentar. Saklar mematikan tanpa menghapus."]),
   "absenHalaqah": ("Absen halaqah", ["Semua santri otomatis Hadir. Ketuk T (terlambat), S (sakit), I (izin), atau A (alpa) hanya untuk yang tidak hadir tepat waktu.", "Izin cukup lisan. Terlambat dan izin mengurangi nilai lebih ringan daripada alpa, sakit tidak dihitung.", "Santri dengan surat izin dari Kesantrian terisi sendiri dan terkunci sampai dicatat kembali.", "Lupa mengabsen? Santri tidak dirugikan, tetapi tetap isi menyusul. Salah isi? Koreksi lewat menu Riwayat."]),
   "caraNilai": ("Cara nilai dihitung", ["Penjelasan nilai kehadiran, Mutaba'ah, dan nilai mapel dengan contoh angkanya.", "Yang tampil lebih dulu adalah bagian yang sesuai dengan akun Anda."]),
   "absenKelas": ("Absen kelas", ["Semua santri otomatis Hadir. Ubah hanya yang terlambat, sakit, izin, atau alpa, lalu Simpan.", "Santri yang sedang pulang terisi sendiri dari surat izin Kesantrian.", "Jurnal mengajar diisi terpisah di menu Jurnal Mengajar.", "Tanpa sinyal tetap bisa disimpan; terkirim otomatis saat ada sinyal."]),
@@ -1034,7 +1034,7 @@ const bantuanLayar = <String, (String, List<String>)>{
   "tahsin": ("Catat tahsin", ["Halaman mulai terisi otomatis; isi jumlah halaman yang dibaca.", "Ujian kenaikan jilid hanya oleh Wadir Tahfidz."]),
   "izinGuru": ("Izin ustadz", ["Ajukan izin tidak mengajar/halaqah beserta alasannya.", "Pilih ustadz pengganti bila sudah ada; Wadir dan Mudir juga bisa menetapkannya.", "Wadir terkait dan Mudir mendapat pemberitahuan; pengingat absen tidak dikirim selama izin."]),
   "asramaSaya": ("Asrama saya", ["Mutaba'ah & Ceklis Musyrif diisi Senin–Jumat.", "Biodata Santri: lengkapi biodata dan foto santri asrama Anda.", "Izin aktif santri asrama tampil di sini."]),
-  "sloganAdmin": ("Slogan & Penyemangat", ["Tiap hari tampil satu kalimat bergantian, sama untuk semua akun.", "Muncul di layar masuk (slogan/dalil untuk Semua yang pendek), dan menu Kinerja (jenis Budaya kerja).", "Atur untuk siapa: Semua, Ustadz, atau Wali santri.", "Ketuk kalimat untuk mengubah; ikon mata untuk menyembunyikan sementara."]),
+  "sloganAdmin": ("Slogan", ["Motto pondok tampil di poster pertama halaman tamu.", "Kalimat di menu Kinerja tampil untuk ustadz, satu kalimat per hari bergantian.", "Ketuk kalimat untuk mengubah; ikon mata untuk menyembunyikan sementara."]),
   "kinerja": ("Kinerja", ["Nilai bulanan dari perilaku Budaya Kerja: Amanah, Kolaboratif, Bertumbuh.", "Semuanya dihitung otomatis dari yang Anda isi sehari-hari: ceklis musyrif, absen, jurnal, mutaba'ah, dan capaian santri.", "Tertulis \"Belum ada data otomatis\"? Bagian itu tidak mengurangi nilai."]),
   "khidmah": ("Ceklis musyrif", ["Centang tugas harian yang sudah dilakukan; sebagian tercentang otomatis dari data aplikasi.", "Lupa? Bisa dirapel paling lambat 3 hari aktif.", "Sesi halaqah yang libur tidak ikut dihitung."]),
   "izinCatatan": ("Izin santri", ["Surat izin yang diterbitkan Kesantrian untuk santri asrama Anda muncul sendiri di sini: kapan pulang, rencana kembali, karena apa, dan statusnya.", "Absen halaqah, kelas, dan Mutaba'ah santri itu terisi sendiri sampai dicatat kembali.", "Menu ini hanya untuk melihat. Perubahan surat dilakukan Kesantrian."]),
@@ -1050,6 +1050,7 @@ const bantuanLayar = <String, (String, List<String>)>{
   "arsipSantri": ("Arsip santri", ["Per tahun: ringkasan tiap santri di tahun pelajaran yang sudah ditutup.", "Santri keluar: santri yang lulus, pindah, atau berhenti. Admin bisa mengaktifkannya lagi.", "Ketuk nama santri untuk melihat rinciannya dan mengunduh PDF."]),
   "arsipRinci": ("Rincian arsip", ["Isinya dibekukan saat arsip disimpan, jadi tidak berubah walau santri naik kelas.", "Bila santri punya arsip beberapa tahun, pilih tahunnya di atas."]),
   "naikKelas": ("Kenaikan kelas", ["Dipakai sekali setahun, setelah rapor semester genap dicetak.", "Pilih tab kelas, centang beberapa santri, lalu tekan Atur untuk memilih kelas, asrama, dan halaqah barunya.", "Pilihan tersimpan di HP ini. Data santri baru berubah setelah tombol Jalankan ditekan.", "Santri kelas 9 yang lulus pindah ke Data Alumni dan akun walinya ditutup.", "Hasilnya bisa dibatalkan selama 30 hari. Hafalan dan nilai tahun lalu tetap tersimpan."]),
+  "pendaftarAdmin": ("Pendaftar santri baru", ["Yang mengisi formulir pendaftaran SMA atau SMP langsung muncul di sini, lengkap dengan bukti transfer dan berkasnya.", "Ketuk namanya, lalu ikuti langkahnya: cek uangnya di rekening, kabari orang tua, lalu tekan Diterima setelah pondok memutuskan.", "Tombol hijau membuka WhatsApp ayah atau ibu dengan pesan yang sudah tertulis. Anda tinggal menekan kirim.", "Bukti dibaca AI, lalu diberi tanda Bukti cocok atau Bukti berbeda. Tetap cocokkan uangnya di rekening.", "Tautan formulir di bagian bawah bisa disalin untuk website atau WhatsApp."]),
   "santriAdmin": ("Data santri", ["Isi data utama: nama, panggilan, NIS, tanggal lahir, nomor WhatsApp wali, kelas, asrama, dan halaqah.", "Wali masuk dengan NIS dan kata sandi: nama panggilan + tanggal lahir (DDMMYY).", "Biodata lain dilengkapi wali asrama atau wali santri."]),
   "impor": ("Impor santri", ["Tempel tabel dari Excel/Google Sheets; kolom dikenali otomatis.", "Periksa pratinjau sebelum menyimpan."]),
   "targetHafalan": ("Target hafalan", ["Target bawaan 2 juz hafalan baru per semester.", "Target dipakai di kartu hafalan, rekap, dan laporan."]),
@@ -1172,12 +1173,13 @@ const faqAplikasi = <(String, String)>[
 ];
 
 /// kebijakan privasi (src/privasi_isi.js): (jenis h|p|li, teks)
-const privasiTgl = "29 Desember 2026";
+const privasiTgl = "31 Desember 2026";
 const privasiIsi = <(String, String)>[
   ("p", "MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasinya di Android dan iPhone."),
   ("h", "Data yang disimpan"),
   ("li", "Akun: nama, username, peran, serta kontak dan foto bila diisi. Bila Anda menautkan akun Google, nama dan email Google Anda ikut disimpan."),
   ("li", "Santri: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok."),
+  ("li", "Pendaftar santri baru: isian formulir, berkas, dan bukti transfer, hanya untuk keperluan pendaftaran dan hanya dibuka Admin."),
   ("li", "Isian Anda: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq."),
   ("li", "Pemakaian aplikasi: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan."),
   ("li", "Tamu: menu umum bisa dibuka tanpa akun. Nama dan email hanya disimpan bila diisi sendiri atau masuk dengan akun Google."),
@@ -1188,7 +1190,7 @@ const privasiIsi = <(String, String)>[
   ("h", "Data anak"),
   ("p", "Data santri dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri."),
   ("h", "Layanan pihak lain"),
-  ("p", "Data disimpan dengan aman di layanan Google. Asisten AI, Tanya Kitab, dan pemeriksaan bukti infaq memakai Google Gemini, jadi pertanyaan dan data yang diperlukan untuk menjawabnya diproses oleh Google. Jangan menulis data pribadi di Tanya Kitab, karena pertanyaannya dapat dipakai Google untuk mengembangkan layanannya. Video, suara murottal, dan artikel diambil dari situs penyedianya, dan WhatsApp hanya terbuka bila Anda menekannya."),
+  ("p", "Data disimpan dengan aman di layanan Google. Asisten AI, Tanya Kitab, dan pemeriksaan bukti infaq dan bukti transfer pendaftaran memakai Google Gemini, jadi pertanyaan dan data yang diperlukan untuk menjawabnya diproses oleh Google. Jangan menulis data pribadi di Tanya Kitab, karena pertanyaannya dapat dipakai Google untuk mengembangkan layanannya. Video, suara murottal, dan artikel diambil dari situs penyedianya, dan WhatsApp hanya terbuka bila Anda menekannya."),
   ("h", "Izin perangkat"),
   ("p", "Kamera, galeri, mikrofon, lokasi, dan notifikasi hanya dipakai saat Anda memakai fiturnya, dan bisa dimatikan kapan saja di Pengaturan HP. Data wajah dan sidik jari tetap di HP Anda."),
   ("h", "Penyimpanan dan keamanan"),
@@ -1217,7 +1219,7 @@ const panduanMenu = <(String, String, List<String>)>[
   ("Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]),
   ("Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]),
   ("Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]),
-  ("Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor", "arsipSantri"]),
+  ("Admin", "admin", ["dataMaster", "santriAdmin", "pendaftarAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor", "arsipSantri"]),
   ("Aplikasi", "konten", ["berandaAtur", "sloganAdmin", "aturAdzan", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "pantauanAplikasi", "laporanGalat"]),
   ("Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]),
   ("Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]),

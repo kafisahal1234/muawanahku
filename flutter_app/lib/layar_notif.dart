@@ -13,6 +13,7 @@ import 'layar_izin_guru.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_absen.dart' show LayarAbsen;
+import 'kabar.dart' show KabarData;
 import 'layar_kabar.dart' show LayarKabarSatu;
 import 'layar_mapel.dart' show LayarAbsenKelas, LayarJurnal;
 import 'layar_setoran.dart' show DaftarSetor;
@@ -29,6 +30,7 @@ import 'layar_saran.dart';
 import 'layar_pemakaian.dart' show LayarPantauanAplikasi;
 import 'layar_sehat.dart' show LayarCekSehat;
 import 'layar_situs.dart' show LayarInfaqAdmin, LayarLaporanKonten, LayarUlasanAdmin;
+import 'layar_pendaftar.dart' show LayarPendaftar, bolehPendaftar;
 import 'layar_wali.dart' show LayarAnanda, LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
 import 'material.dart';
 import 'pendaftaran.dart';
@@ -357,7 +359,8 @@ Widget? layarNotif(Dok x) {
     'laporanBaca' => LayarSatuLaporan(id: '${q['id']}'),
     'laporan' => const LayarLaporan(),
     'saranWali' => const LayarSaranPimpinan(),
-    'laporanIsi' => const LayarLaporanKonten(),
+    'laporanIsi' => KabarData.pengurus ? const LayarLaporanKonten() : null,
+    'pendaftarAdmin' => bolehPendaftar ? const LayarPendaftar() : null,
     'cekSehat' => const LayarCekSehat(),
     'infaqAdmin' => Data.aktif!.konten ? const LayarInfaqAdmin() : null,
     'ulasanAdmin' => Data.aktif!.konten ? const LayarUlasanAdmin() : null,

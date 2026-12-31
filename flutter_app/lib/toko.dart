@@ -23,7 +23,7 @@ class Toko extends ChangeNotifier {
   /// Koleksi yang isinya bisa banyak: guru hanya membaca milik santri yang ia bimbing (hemat kuota dan sinyal).
   static const _perSantri = {'setoran', 'tahsin'};
   static const _milikAnanda = {'cekSehat', 'kesehatan', 'prestasi', 'mutabaah', 'izin', 'bap', 'raporCatatan', 'nilaiTahfidz', 'tahsin', 'setoran', 'izinAju', 'simakRumah', 'saran', 'surveiJawab'};
-  static const _tanpaWali = {'rekapPimpinan', 'sakit', 'nilaiMapel', 'rencana', 'log', 'khidmah', 'ttd', 'kinerjaNilai', 'kinerjaApresiasi', 'silabus', 'akun', 'hapusAkun', 'umpanAI', 'alumni', 'tindakLanjut', 'rapat', 'infaq', 'arsip'};
+  static const _tanpaWali = {'rekapPimpinan', 'sakit', 'nilaiMapel', 'rencana', 'log', 'khidmah', 'ttd', 'kinerjaNilai', 'kinerjaApresiasi', 'silabus', 'akun', 'hapusAkun', 'umpanAI', 'alumni', 'tindakLanjut', 'rapat', 'infaq', 'pendaftar', 'pendaftarBerkas', 'arsip'};
   static const _pimpinan = ['admin', 'yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
 
   Timer? _kabarNanti;

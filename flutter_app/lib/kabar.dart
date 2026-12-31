@@ -175,7 +175,7 @@ abstract final class KabarData {
   static String get saya => Data.aktif?.id ?? '';
   static bool get wali => Data.aktif?.wali ?? true;
   static bool get admin => !wali && L.peranSaya.contains('admin');
-  static bool get pengurus => !wali && L.peranSaya.any(const ['server', 'admin', 'mudir'].contains);
+  static bool get pengurus => !wali && !(Data.aktif?.akunSaja ?? false) && L.peranSaya.any(const ['server', 'admin', 'mudir'].contains);
 
   static ({String nama, String peran, String idFoto, Dok? santri, Dok? staf}) pelaku(Object? o) {
     final id = '$o';

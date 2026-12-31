@@ -166,10 +166,10 @@ class _IsiAkunState extends State<IsiAkun> {
             ]),
           ],
           if (KabarData.akunSembunyi.isNotEmpty) GrupBaris([b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()), 'slate')]),
-          if (!p.wali && !akunTinggi(peran))
+          if (!p.wali && !p.konten && !hanyaPengurus(peran, mengajar: p.ajar.isNotEmpty))
             GrupBaris([
               b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()), 'gold'),
-              if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'green', 'akun-unduh'),
+              if (!akunTinggi(peran) && bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'green', 'akun-unduh'),
             ]),
           const LabelBagian('Tampilan & bahasa'),
           GrupBaris([

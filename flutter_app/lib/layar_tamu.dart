@@ -503,9 +503,14 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
                   ]),
                   const SizedBox(height: 12),
                 ],
-                Text('Program, rincian biaya, dan pendaftaran lewat WhatsApp ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: isi),
+                Text('Program dan rincian biaya ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: isi),
                 const SizedBox(height: 12),
-                TombolUtama(teks: 'Buka website pendaftaran', ikon: null, ketuk: () => bukaTautan(context, Psb.web)),
+                if (Psb.aktif && Psb.tayang())
+                  for (final MapEntry(key: j, value: u) in Psb.daftar.entries) ...[
+                    TombolUtama(key: Key('daftar-$j'), teks: 'Daftar $j', ikon: null, ketuk: () => bukaTautan(context, u)),
+                    const SizedBox(height: 8),
+                  ],
+                TombolUtama(teks: 'Buka website PSB', ikon: null, garis: true, ketuk: () => bukaTautan(context, Psb.web)),
               ]),
             ),
             const SizedBox(height: 32),

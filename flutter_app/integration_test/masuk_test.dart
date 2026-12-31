@@ -944,7 +944,7 @@ void main() {
       expect(Data.aktif!.konten, isFalse, reason: 'menu Infaq akun ini (Admin merangkap guru) kini membuka halaman berinfaq, bukan data pemberi');
       expect(await ditolak(() => db.collection('mk_infaq').limit(1).get(server)), isTrue);
     });
-    await lihat(t, '27-admin-data-master', const LayarMaster(), ada: 'Riwayat & Laporan');
+    await lihat(t, '27-admin-data-master', const LayarMaster(), ada: 'Pendaftar Santri Baru');
     await lihat(t, '27b-admin-akun', const LayarAkunAdmin(), ada: 'Tambah akun guru');
     await keluar(t);
     expect(gagal, isEmpty, reason: gagal.join('\n'));
