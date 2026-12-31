@@ -10,6 +10,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.6", tgl: "31 Des 2026", penting: false,
+    staf: ["Poster & Slogan: daftar poster di pengaturan sekarang sama dengan yang dilihat tamu, lengkap dengan gambarnya dan urutannya.",
+      "Slogan lama yang sudah tidak dipakai dihilangkan dari pengaturan."],
+    wali: [] },
   { v: "v26.5", tgl: "31 Des 2026", penting: false,
     staf: ["Setelah Akun Server aktif, semua menu Tamu & aplikasi hanya ada di Akun Server, termasuk Riwayat perubahan dan Laporan konten. Mudir dan Wadir tetap bisa melihat riwayat sesuai tugasnya."],
     wali: [] },

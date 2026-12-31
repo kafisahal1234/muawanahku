@@ -4508,14 +4508,6 @@ html[data-tema=gelap] .kj-apr-i{color:#F2C46B}
 @media (min-width:1024px){.kj-list{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
 
 /* ============ v6.99 Slogan & Penyemangat ============ */
-.pny{position:relative;margin:0 0 12px;padding:14px 16px 14px 52px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.pny:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#E2A93B}
-.pny-tanda{position:absolute;left:14px;top:6px;font-size:46px;line-height:1;font-weight:800;color:#E2A93B;font-family:Georgia,"Times New Roman",serif}
-.pny figcaption{font-size:11.5px;font-weight:700;color:#0B5D3B;letter-spacing:.02em;margin:0 0 3px}
-.pny blockquote{margin:0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink)}
-.pny cite{display:block;margin-top:5px;font-style:normal;font-size:12.5px;color:var(--mut)}
-html[data-tema=gelap] .pny figcaption{color:#6FD3A0}
-.sg-kini{display:grid;gap:10px}.sg-kini small{color:var(--mut);font-size:12px;font-weight:700}.sg-kini p{margin:2px 0 0;font-size:14.5px;font-weight:600;line-height:1.45}
 .sg-list{display:flex;flex-direction:column;gap:8px}
 .sg-i{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .sg-i.mati{opacity:.55}
@@ -9784,6 +9776,10 @@ html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
 .vd-pch button.on{background:rgba(15,107,74,.1)}
 html[data-tema=gelap] .vd-pilih-ch button.on{border-color:#7FE0AE}
 html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}
-
 /* Kabar: saringan di bawah story */
 .ig .ig-saring{max-width:560px;margin:0 auto;padding:10px 14px}
+
+/* v26.6 Poster & Slogan: pratinjau poster sama dengan halaman tamu */
+.ba-h{margin:16px 4px 8px;font-size:14px;font-weight:700;color:var(--mut)}
+.ba-list .ba-pt{margin-bottom:10px}
+.sg-motto{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}
