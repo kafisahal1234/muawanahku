@@ -45,4 +45,4 @@ adzan_tertutup() {
   adb shell am broadcast -a henti -n $P/$K.AdzanReceiver || true; sleep 2
   adb shell dumpsys activity services $P | grep -q AdzanService && echo "ADZAN TERTUTUP: belum berhenti" || echo "ADZAN TERTUTUP: berhenti"
 }
-( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"
+if [ -f uji/adzan/adzan.mp3 ]; then ( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"; fi

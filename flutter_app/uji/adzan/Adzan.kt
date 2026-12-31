@@ -45,6 +45,9 @@ object Adzan {
         if (w == null || k == null || k !in NAMA.indices) null else Triple(w, k, b.getOrNull(2) == "1")
     }
 
+    /** Rekamannya ikut di APK ini? 0 = belum (menunggu persetujuan pemilik), maka pilihannya disembunyikan. */
+    fun rekaman(c: Context, ke: Int): Int = c.resources.getIdentifier(if (ke == 0) "adzan_subuh" else "adzan", "raw", c.packageName)
+
     fun bolehTepat(c: Context) = Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     fun bolehNotif(c: Context) = notif(c).areNotificationsEnabled()
 
@@ -172,7 +175,7 @@ class AdzanService : Service() {
                 fokus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(a)
                     .setOnAudioFocusChangeListener { if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopSelf() }.build().also { am.requestAudioFocus(it) }
             }
-            pemutar = MediaPlayer.create(this, if (ke == 0) R.raw.adzan_subuh else R.raw.adzan, a, am.generateAudioSessionId())?.apply {
+            pemutar = MediaPlayer.create(this, Adzan.rekaman(this, ke), a, am.generateAudioSessionId())?.apply {
                 setWakeMode(this@AdzanService, PowerManager.PARTIAL_WAKE_LOCK)
                 setOnErrorListener { _, _, _ -> stopSelf(); true }
                 setOnCompletionListener {
@@ -184,7 +187,7 @@ class AdzanService : Service() {
             }
             berbunyi = pemutar != null
             if (!berbunyi) stopSelf()
-        } catch (e: IllegalStateException) {
+        } catch (e: RuntimeException) {
             stopSelf()
         }
     }
