@@ -751,7 +751,13 @@ export const absenHalaqahAda = (hid, tgl, sesi) => get("absenHalaqah", halaqahKe
 // ustadz yang izin hari itu, punya halaqah/jadwal mengajar, dan belum ada penggantinya
 export const izinTanpaPengganti = tgl => { const jd = new Set(jadwalHari(tgl).map(j => j.guru)); return all("izinGuru").filter(i => i.tanggal === tgl && !i.pengganti && (jd.has(i.guru) || (halaqahOf(i.guru) && sesiAktif(tgl, halaqahOf(i.guru).pondok).length))); };
 export const digantikan = (stId, tgl = today()) => all("izinGuru").filter(i => i.pengganti === stId && i.guru !== stId && i.tanggal === tgl);
-export function terlambat(i) { return i.status === "aktif" && i.kembali && new Date(i.kembali).getTime() < kini(); }
+// Kesantrian sering baru sempat menekan Sudah kembali beberapa jam kemudian (pemilik 31 Des 2026: "biar santri nggak ... tercatat terlambat datang", "Pakai yang 1 hari").
+// Lewat batas tetapi belum LONGGAR_KEMBALI = "belum dicatat kembali", belum terlambat. Yang sudah dicatat dinilai dari jam tibanya (telatTiba), bukan dari jam menekan.
+export const LONGGAR_KEMBALI = 24 * 36e5;
+export const teksLonggar = () => (LONGGAR_KEMBALI % 864e5 ? `${LONGGAR_KEMBALI / 36e5} jam` : `${LONGGAR_KEMBALI / 864e5} hari`);
+export const lewatBatas = i => !!(i && i.status === "aktif" && i.kembali && new Date(i.kembali).getTime() < kini());
+export function terlambat(i) { return lewatBatas(i) && new Date(i.kembali).getTime() + LONGGAR_KEMBALI < kini(); }
+export const belumDicatat = i => lewatBatas(i) && !terlambat(i);
 
 // ---------------- absen ----------------
 export const SESI = ["Shubuh", "Dhuha", "Malam"];

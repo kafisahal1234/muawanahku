@@ -316,14 +316,14 @@ class _LayarSilabusUnggahState extends State<LayarSilabusUnggah> {
         ]),
       );
 
-  Widget _tanyaJp(SusunanSilabus s, int jp, {required bool wajib, required bool kira}) => _tanya(
-        s.satuan == 'jp' ? 'Satu pertemuan berapa JP?' : 'Angka “${s.contohWaktu}” di berkas artinya apa?',
+  Widget _tanyaJp(SusunanSilabus s, int jp, {required bool wajib, String asal = ''}) => _tanya(
+        s.satuan == 'jp' ? 'Satu pertemuan berapa JP?' : wajib ? 'Angka “${s.contohWaktu}” di berkas artinya apa?' : 'Arti angka “${s.contohWaktu}” di berkas',
         s.satuan != 'jp'
-            ? 'Pilih jumlah pertemuan, atau berapa JP untuk satu pertemuan.'
-            : kira ? 'Diperkirakan dari lama pelajaran di jadwal. Ganti bila berbeda.' : 'Di berkas tertulis “${s.contohWaktu}”. Aplikasi menghitung pertemuan, bukan jam pelajaran.',
+            ? 'Pilih jumlah pertemuan bila itu banyaknya pertemuan, atau berapa JP untuk satu pertemuan.'
+            : wajib ? 'Misal satu pertemuan 2 JP, maka “${s.contohWaktu}” di berkas dihitung per 2 JP.' : '$asal${jp > 0 ? 'Contoh: 4 JP menjadi ${(4 / jp).ceil()} pertemuan.' : 'Semua materi diisi 1 pertemuan.'}',
         [
           Wrap(spacing: 8, runSpacing: 4, children: [
-            for (final (k, t) in [(1, s.satuan == 'jp' ? '1 JP' : 'Jumlah pertemuan'), (2, '2 JP'), (3, '3 JP'), (4, '4 JP'), if (jp > 4) (jp, '$jp JP'), (-1, 'Lewati, isi 1 semua')])
+            for (final (k, t) in [(1, s.satuan == 'jp' ? '1 JP' : 'Jumlah pertemuan'), (2, '2 JP'), (3, '3 JP'), (4, '4 JP'), if (jp > 4) (jp, '$jp JP'), (-1, 'Isi 1 pertemuan semua')])
               ChoiceChip(key: Key('slu-jp-$k'), showCheckmark: false, label: Text(t), selected: jp == k, onSelected: (_) => _atur(() => o.jpPer = k)),
           ]),
         ],
@@ -348,12 +348,12 @@ class _LayarSilabusUnggahState extends State<LayarSilabusUnggah> {
       );
 
   /// Pilihan yang sudah punya jawaban, dengan ringkasan satu kalimat.
-  Widget _caraMembaca(SusunanSilabus s, int jp, bool kira, KelasBerkas? kb) {
+  Widget _caraMembaca(SusunanSilabus s, int jp, ({int jp, bool kira, int lama, int satu})? kira, KelasBerkas? kb) {
     final B = H!.isi.bagian, d = B.where((b) => b.daftar).firstOrNull, smtKini = s.dua ? o.smt : s.smtBerkas, T = _tabel;
     final sebut = [
       if (kb != null) 'kelas ${kb.n}${kb.h}',
       if (smtKini == 'semua') 'dua semester' else if (smtKini.isNotEmpty) 'semester ${semesterInfo(smtKini).nama}',
-      if (s.tanyaJp && jp > 0) (s.satuan == 'angka' && jp == 1 ? 'angka = jumlah pertemuan' : '1 pertemuan = $jp JP${kira ? ' (perkiraan)' : ''}') else if (s.tanyaJp && jp < 0) 'semua 1 pertemuan',
+      if (s.tanyaJp && jp > 0) (s.satuan == 'angka' && jp == 1 ? 'angka = jumlah pertemuan' : '1 pertemuan = $jp JP${kira?.kira == true ? ' (perkiraan)' : ''}') else if (s.tanyaJp && jp < 0) 'semua 1 pertemuan',
       if (T.isNotEmpty) 'materi dari kolom ${_namaKol(T.first, o.petaDari(T.first)['materi'])}' else if (d != null) 'materi dari daftar bernomor',
     ].join(', ');
     final isi = <Widget>[
@@ -373,7 +373,7 @@ class _LayarSilabusUnggahState extends State<LayarSilabusUnggah> {
           ]),
         ]),
       if (s.dua) _tanya('Semester yang dimasukkan', 'Berkas ini berisi dua semester.', [DeretPilih<String>(isi: [('ganjil', 'Ganjil (${s.ganjil})'), ('genap', 'Genap (${s.genap})'), ('semua', 'Semua')], nilai: o.smt, pilih: (v) => _atur(() => o.smt = v))]),
-      if (s.tanyaJp && jp != 0) _tanyaJp(s, jp, wajib: false, kira: kira),
+      if (s.tanyaJp && jp != 0) _tanyaJp(s, jp, wajib: false, asal: kira == null ? '' : kira.kira ? 'Perkiraan dari jadwal: satu pertemuan ${kira.lama} menit, 1 JP ${kira.satu} menit. ' : 'Tertulis di berkas. '),
       if (s.pekanAda > 0)
         if (s.pekanBisa)
           _tanya('Pekan tiap materi', 'Otomatis = dibagi menurut Kalender, pekan libur dilewati.', [DeretPilih<bool>(isi: const [(false, 'Menurut berkas'), (true, 'Otomatis')], nilai: o.otomatis, pilih: (v) => _atur(() => o.otomatis = v))])
@@ -579,7 +579,7 @@ class _LayarSilabusUnggahState extends State<LayarSilabusUnggah> {
         for (final t in const ['polos', 'tebak']) if (baris.any((b) => b.tanda.contains(t))) Perhatian(artiTanda[t]!),
         if (!tanpaMateri && jpAda && butuh > p.temu) Perhatian('Materi membutuhkan $butuh pertemuan, padahal hanya ada ${p.temu}. Masih bisa disimpan, lalu dikurangi atau digabung.'),
         if (lama.isNotEmpty && statusSilabus(p.sil) == 'disetujui' && !bolehSetujui(kelas)) const Perhatian('Silabus ini sudah disetujui. Setelah diubah, silabus diajukan lagi untuk diperiksa.'),
-        if (tanpaMateri) KeyedSubtree(key: _kTanya, child: _pilihKolomMateri(T.firstWhere((b) => !o.petaDari(b).containsKey('materi')))) else if (!jpAda) KeyedSubtree(key: _kTanya, child: _tanyaJp(sus, 0, wajib: true, kira: false)),
+        if (tanpaMateri) KeyedSubtree(key: _kTanya, child: _pilihKolomMateri(T.firstWhere((b) => !o.petaDari(b).containsKey('materi')))) else if (!jpAda) KeyedSubtree(key: _kTanya, child: _tanyaJp(sus, 0, wajib: true)),
         if (lama.isNotEmpty && !tanpaMateri)
           Kartu(anak: [
             _tanya('Silabus ini sudah berisi ${lama.length} materi', mode == 'ganti' ? 'Materi yang namanya sama tetap membawa kemajuannya dari jurnal.' : 'Yang dari berkas ditaruh di bawahnya.', [
@@ -589,7 +589,7 @@ class _LayarSilabusUnggahState extends State<LayarSilabusUnggah> {
             ]),
           ]),
         if (!tanpaMateri) ...[
-          _caraMembaca(sus, jpKini, kira?.kira ?? false, kb),
+          _caraMembaca(sus, jpKini, kira, kb),
           Padding(key: _kDaftar, padding: const EdgeInsets.fromLTRB(4, 4, 4, 10), child: Row(children: [Expanded(child: Text(saring ? '${perlu.length} materi perlu dilihat' : 'Daftar materi', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))), const Text('Ketuk untuk memperbaiki', style: TextStyle(fontSize: 12.5, color: Warna.redup))])),
           for (final b in tampil) ...[
             if (b.bab != babLalu && (babLalu = b.bab).isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 8), child: Text(b.bab, style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w700, color: Warna.hijau))),

@@ -137,7 +137,7 @@ String pesanIzin(Dok s, Dok i) =>
 String pesanTelat(Dok s, Dok i) => '${salamWali(s)}\n\nIzin ananda ${panggilan(s)} berakhir pada *${L.fmtDT(i['kembali'])}*, namun sampai saat ini ananda belum tercatat kembali di pondok.\nMohon kabar dari Ayah/Bunda mengenai keberadaan ananda dan perkiraan waktu kembali.$penutupWali';
 String pesanTambah(Dok s, Dok i) {
   final t = ((i['perpanjang'] as List).last as Map);
-  return '${salamWali(s)}\n\nWaktu izin ananda ${panggilan(s)} sudah ditambah pondok:\n• Batas semula: ${L.fmtDT(t['dari'])}\n• Kembali paling lambat: *${L.fmtDT(i['kembali'])}*${i['sebab'] == 'sakit' || !ada(t['alasan']) ? '' : '\n• Alasan: ${t['alasan']}'}\n\nMohon ananda diantar kembali ke pondok tepat waktu.$penutupWali';
+  return '${salamWali(s)}\n\nWaktu izin ananda ${panggilan(s)} sudah ditambah oleh pondok:\n• Semula: ${L.fmtDT(t['dari'])}\n• Kembali paling lambat: *${L.fmtDT(i['kembali'])}*\n\nMohon ananda diantar kembali ke pondok tepat waktu.$penutupWali';
 }
 String pesanKembali(Dok s, Dok i) => '${salamWali(s)}\n\nAlhamdulillah, ananda ${panggilan(s)} sudah kembali ke pondok pada ${L.fmtDT(i['kembaliAktual'])}${i['telat'] == true ? ' (melewati batas waktu izin)' : ''}.$penutupWali';
 String pesanBap(Dok s, Dok b) =>

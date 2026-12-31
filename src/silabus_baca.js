@@ -72,12 +72,13 @@ export function uraiSel(t) {
 const gabungIsi = u => (u.kepala ? u.kepala + (u.isi.length ? ": " : "") : "") + u.isi.join(", ");
 
 // "4 JP", "2 x 40 menit", "3 pertemuan", "2" → { n, s: "jp"|"temu"|"pekan"|"angka", t }
+const menitJp = s => { const m = s.match(/x\s*(\d{2,3})\s*(?:menit|mnt|min|'|’|\)|$)/); return m && +m[1] >= 25 && +m[1] <= 60 ? { menit: +m[1] } : {}; };
 export function uraiWaktu(teks, judul = "") {
   const t = bersih(teks).replace(/\n/g, " "), s = angka(t).toLowerCase().replace(/×/g, "x"); if (!s || !/\d/.test(s)) return null;
   let m;
   if ((m = s.match(/(\d{1,2})\s*(?:x\s*|kali\s*)?(?:pertemuan|tatap muka|tm\b|pert\b)/))) return { n: +m[1], s: "temu", t };
-  if ((m = s.match(/(\d{1,2})\s*x\s*\(?\s*(\d{1,2})\s*(?:x|jp|jam)/))) return { n: m[1] * m[2], s: "jp", t };
-  if ((m = s.match(/(\d{1,2})\s*x\s*\d{2,3}\s*(?:menit|mnt|min|'|’)?/))) return { n: +m[1], s: "jp", t };
+  if ((m = s.match(/(\d{1,2})\s*x\s*\(?\s*(\d{1,2})\s*(?:x|jp|jam)/))) return { n: m[1] * m[2], s: "jp", t, per: +m[2], ...menitJp(s) }; // 3 x (2 x 40 menit): per = JP tiap pertemuan
+  if ((m = s.match(/(\d{1,2})\s*x\s*\d{2,3}\s*(?:menit|mnt|min|'|’)?/))) return { n: +m[1], s: "jp", t, ...menitJp(s) };
   const jp = [...s.matchAll(/(\d{1,3})\s*(?:x\s*)?(?:jp|jam|jpl|حص)/g)]; if (jp.length) return { n: jp.reduce((a, x) => a + +x[1], 0), s: "jp", t };
   if ((m = s.match(/(\d{1,2})\s*(?:pekan|minggu)/))) return { n: +m[1], s: "pekan", t };
   if ((m = s.match(/^(\d{1,3})$/))) { const st = /pertemuan|tatap muka|\btm\b/i.test(judul) ? "temu" : /\bjp|jam|menit/i.test(judul) ? "jp" : "angka"; return { n: +m[1], s: st, t: st === "jp" ? `${+m[1]} JP` : st === "temu" ? `${+m[1]} pertemuan` : t }; }
@@ -266,7 +267,7 @@ export function pilihAwal(hasil, kelas) {
   const besar = [...B].sort((a, b) => b.isi.length - a.isi.length)[0], tanda = b => b.judul.map(polos).join("|"); return B.filter(b => !b.lembar && !b.kelas && tanda(b) === tanda(besar)).map(b => b.id).concat(besar.id).filter((x, i, a) => a.indexOf(x) === i);
 }
 
-// opsi: { pakai: [id], peta: { id: peta }, jpPer: 0 = belum dijawab | -1 = abaikan | n, pekan: "berkas"|"otomatis", smt: ""|"ganjil"|"genap", pecah, pecahBaris: [kunci], tingkat, jumlahPekan }
+// opsi: { pakai: [id], peta: { id: peta }, jpPer: 0 = belum dijawab | -1 = abaikan | n, menit: lama satu pertemuan di jadwal (ada = JP diperkirakan dulu), pekan: "berkas"|"otomatis", smt: ""|"ganjil"|"genap", pecah, pecahBaris: [kunci], tingkat, jumlahPekan }
 export function susunMateriBerkas(hasil, opsi = {}) {
   const lompat = [...hasil.lompat], mentah = [];
   hasil.bagian.filter(b => !opsi.pakai || opsi.pakai.includes(b.id)).forEach(b => {
@@ -282,7 +283,7 @@ export function susunMateriBerkas(hasil, opsi = {}) {
   // pekan di berkas hanya dipakai bila urut dan masih di dalam semester
   const pk = L.filter(m => m.pekan), urut = pk.every((m, i) => !i || m.pekan.a >= pk[i - 1].pekan.a), muat = pk.every(m => m.pekan.a <= (opsi.jumlahPekan || 30));
   const pekan = { ada: pk.length, bisa: pk.length > 0 && urut && muat && (pk.length < 2 || pk[pk.length - 1].pekan.a > pk[0].pekan.a) }, pakaiPekan = pekan.bisa && opsi.pekan !== "otomatis";
-  const satuan = new Set(L.flatMap(m => m.waktu.map(w => w.s))), tanyaJp = satuan.has("jp") || satuan.has("angka"), per = opsi.jpPer || 0;
+  const satuan = new Set(L.flatMap(m => m.waktu.map(w => w.s))), tanyaJp = satuan.has("jp") || satuan.has("angka"), saran = opsi.menit != null && satuan.has("jp") && !satuan.has("angka") ? saranJp(L.flatMap(m => m.waktu), opsi.menit) : null, per = opsi.jpPer || (saran ? saran.n : 0);
   let nPecah = 0; const butir = [];
   L.forEach(m => {
     const u = m.rincian ? { kepala: "", isi: [m.teks] } : uraiSel(m.teks), banyak = u.isi.length > 1; if (banyak) nPecah++;
@@ -298,7 +299,13 @@ export function susunMateriBerkas(hasil, opsi = {}) {
   });
   const lihat = new Map();
   butir.forEach((b, i) => { b.materi = b.materi.replace(/\s*[:;,]$/, ""); const k = polos(b.bab + " " + b.materi); if (!b.materi) b.tanda.add("kosong"); else { if (b.materi.length > 160) b.tanda.add("panjang"); if (UJIAN.test(b.materi)) b.tanda.add("ujian"); if (lihat.has(k)) b.tanda.add("kembar"); else lihat.set(k, i); if (b.materi.length < 3 || !/\p{L}/u.test(b.materi)) b.tanda.add("pendek"); } b.tanda = [...b.tanda]; });
-  return { butir, lompat, dua, jumlahSmt, smtBerkas: dua ? "" : smtAda[0] || hasil.smt || "", pekan: { ...pekan, dipakai: pakaiPekan }, tanyaJp, satuan: satuan.has("jp") ? "jp" : satuan.has("angka") ? "angka" : "", contohWaktu: (L.flatMap(m => m.waktu).find(w => w.s === "jp" || w.s === "angka") || {}).t || "", nPecah };
+  return { butir, lompat, dua, jumlahSmt, smtBerkas: dua ? "" : smtAda[0] || hasil.smt || "", pekan: { ...pekan, dipakai: pakaiPekan }, tanyaJp, jpPer: per, saran, satuan: satuan.has("jp") ? "jp" : satuan.has("angka") ? "angka" : "", contohWaktu: (L.flatMap(m => m.waktu).find(w => w.s === "jp" || w.s === "angka") || {}).t || "", nPecah };
+}
+// perkiraan JP tiap pertemuan: yang tertulis di berkas, lalu lama pertemuan di jadwal dibagi lama 1 JP (40 menit bila tidak ditulis). Tidak bisa diperkirakan = null, guru ditanya.
+export function saranJp(waktu, menit) {
+  const jp = waktu.filter(w => w.s === "jp"), tulis = [...new Set(jp.map(w => w.per).filter(Boolean))], lama = [...new Set(jp.map(w => w.menit).filter(Boolean))], satu = lama.length === 1 ? lama[0] : 40;
+  if (tulis.length === 1 && tulis[0] <= 6) return { n: tulis[0], dari: "berkas" };
+  return menit >= 25 ? { n: Math.max(1, Math.min(6, Math.floor(menit / satu))), dari: "jadwal", menit, satu } : null;
 }
 // jumlah pertemuan; 0 = belum bisa dipastikan (satuannya JP dan guru belum menjawab)
 function keTemu(W, per) { let n = 0; for (const w of W) { if (w.s === "temu") n += w.n; else if (w.s === "pekan" || per === -1) n += 1; else if (!per) return 0; else n += Math.max(1, Math.ceil(w.n / per)); } return n; }

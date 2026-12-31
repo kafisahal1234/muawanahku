@@ -45,12 +45,13 @@ void main() {
     expect(lamaPertemuan('fiqih', 'x'), isNull);
     final k13 = susun('k13.docx', '7', 'genap');
     expect(k13.satuan, 'jp');
-    expect(saranJp(k13, 90), (jp: 2, kira: true));
-    expect([saranJp(k13, null), saranJp(k13, 20)?.jp], [null, 1]);
+    expect(saranJp(k13, 90), (jp: 2, kira: true, lama: 90, satu: 40));
+    expect([saranJp(k13, null), saranJp(k13, 20)?.jp, saranJp(k13, 25)?.jp], [null, null, 1]);
     SusunanSilabus w(List<String> t, [String s = 'jp']) => (butir: const [], lompat: const [], dua: false, ganjil: 0, genap: 0, smtBerkas: '', pekanAda: 0, pekanBisa: false, pekanDipakai: false, tanyaJp: true, satuan: s, contohWaktu: t.first, nPecah: 0, waktu: t);
-    expect(saranJp(w(['3 x (2 x 40 menit)', '1 x (2 x 40 menit)']), 45), (jp: 2, kira: false));
-    expect(saranJp(w(['3 x (2 x 40 menit)', '1 x (3 x 40 menit)']), 90), isNull);
-    expect(saranJp(w(['2 x 45 menit']), 90), (jp: 2, kira: true));
+    expect(saranJp(w(['3 x (2 x 40 menit)', '1 x (2 x 40 menit)']), 45)?.jp, 2);
+    expect(saranJp(w(['3 x (2 x 40 menit)']), null)?.kira, isFalse); // tertulis di berkas, tidak perlu jadwal
+    expect(saranJp(w(['3 x (2 x 40 menit)', '1 x (3 x 40 menit)']), 90), (jp: 2, kira: true, lama: 90, satu: 40));
+    expect([saranJp(w(['2 x 45 menit']), 90)?.jp, saranJp(w(['4 x 30 menit']), 90)?.jp], [2, 3]);
     expect(saranJp(w(['4'], 'angka'), 90), isNull);
   });
 

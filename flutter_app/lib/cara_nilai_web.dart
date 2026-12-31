@@ -29,7 +29,7 @@ const bagianCara = <String, (String, List<(String, List<String>, String?)>)>{
   ]),
   "wadir_kesantrian": ("Untuk Kesantrian", [
     ("Surat izin", ["Pilih karena Izin biasa atau Sakit. Pada pengajuan orang tua, pilihannya sudah terisi dan bisa diubah. Begitu disimpan, absen halaqah, absen kelas, dan Mutaba'ah santri itu terisi dan terkunci sendiri, mulai jam keluarnya.", "Izin biasa bernilai 50. Sakit tidak mengurangi nilai. Skorsing dihitung sama dengan izin biasa."], "Keluar Senin pukul 16.00: halaqah Shubuh dan Dhuha hari itu tetap Hadir, yang Malam menjadi Izin."),
-    ("Catat Kembali", ["Tekan begitu santri tiba, supaya absennya terbuka lagi.", "Selama belum dicatat kembali, santri tetap tertulis izin. Tidak berubah menjadi alpa."], null),
+    ("Catat Kembali", ["Tekan begitu santri tiba, supaya absennya terbuka lagi. Ada kelonggaran 1 hari sesudah batas kembali sebelum tertulis terlambat.", "Pilih Tepat waktu, Terlambat, atau Tambah waktu. Yang dihitung jam santri tiba, dan absen sesudah jam itu tidak terisi izin.", "Selama belum dicatat kembali, santri tetap tertulis izin. Tidak berubah menjadi alpa."], null),
     ("Bila surat salah", ["Surat boleh diubah. Absen yang sudah diisi ustadz tidak terhapus dan berlaku lagi bila suratnya tidak lagi mencakup jam itu."], null),
     ("Siapa yang bisa membaca sakitnya", ["Wali asrama santri itu, Kesantrian, Mudir, Admin, dan orang tuanya. Guru lain hanya melihat kata Sakit."], null),
   ]),
