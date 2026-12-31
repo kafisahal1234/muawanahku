@@ -13,7 +13,7 @@ const hitung = wali => ["Cara menghitungnya", [`Nilai semua pertemuan dijumlah, 
   `40 hadir, 3 terlambat, 2 izin, dan 1 sakit nilainya ${contoh({ H: 40, T: 3, I: 2, S: 1 })}%. Yang sakit tidak ikut dibagi.`];
 export const BAGIAN = {
   wali: () => ({ t: "Untuk orang tua", l: [
-    ["Bila ananda sakit", ["Sakit tidak mengurangi nilai. Pulang karena sakit juga tidak."], `10 pertemuan, 2 sakit dan 8 hadir: nilainya tetap ${contoh({ H: 8, S: 2 })}%.`],
+    ["Bila ananda sakit", ["Sakit tidak mengurangi nilai. Pulang karena sakit juga tidak.", "Saat mengajukan izin, pilih Sakit. Kesantrian yang memastikannya."], `10 pertemuan, 2 sakit dan 8 hadir: nilainya tetap ${contoh({ H: 8, S: 2 })}%.`],
     ["Bila ananda izin", ["Izin mengurangi sedikit karena ananda tidak ikut belajar, dan jauh lebih ringan daripada tidak hadir tanpa keterangan.", "Selama izin pulang, ibadah dan adab hariannya tidak dinilai, jadi tidak berkurang."], `10 pertemuan, 1 izin dan 9 hadir: nilainya ${contoh({ H: 9, I: 1 })}%.`],
     ["Bila ananda terlambat", [`Ananda tetap dihitung hadir dengan nilai ${n("T")}.`], `10 pertemuan, 1 terlambat dan 9 hadir: nilainya ${contoh({ H: 9, T: 1 })}%.`],
     ["Libur dan yang belum dicatat", ["Hari libur pondok dan pertemuan yang belum diabsen ustadz tidak dihitung.", "Bila wali asrama belum mengisi Mutaba'ah, nilai ananda tidak berkurang."]],
@@ -30,7 +30,7 @@ export const BAGIAN = {
     ["Santri yang pulang", ["Hari pulang penuh tertutup dan tidak perlu diisi. Hari berangkat dan hari kembali diisi sebagian saja.", "Kapan pulang, rencana kembali, dan karena apa ada di Asrama Saya, menu Izin & Catatan."]],
     ["Bila lupa mengisi", ["Masih bisa diisi menyusul paling lambat 7 hari.", "Nilai santri tidak dikurangi, tetapi tertulis \"data belum lengkap\"."], "Diisi 12 dari 20 hari, semuanya baik: nilainya tetap 100% dengan tulisan \"data belum lengkap\"."]] }),
   wadir_kesantrian: () => ({ t: "Untuk Kesantrian", l: [
-    ["Surat izin", ["Pilih karena Izin biasa atau Sakit. Begitu disimpan, absen halaqah, absen kelas, dan Mutaba'ah santri itu terisi dan terkunci sendiri, mulai jam keluarnya.", `Izin biasa bernilai ${n("I")}. Sakit tidak mengurangi nilai. Skorsing dihitung sama dengan izin biasa.`], "Keluar Senin pukul 16.00: halaqah Shubuh dan Dhuha hari itu tetap Hadir, yang Malam menjadi Izin."],
+    ["Surat izin", ["Pilih karena Izin biasa atau Sakit. Pada pengajuan orang tua, pilihannya sudah terisi dan bisa diubah. Begitu disimpan, absen halaqah, absen kelas, dan Mutaba'ah santri itu terisi dan terkunci sendiri, mulai jam keluarnya.", `Izin biasa bernilai ${n("I")}. Sakit tidak mengurangi nilai. Skorsing dihitung sama dengan izin biasa.`], "Keluar Senin pukul 16.00: halaqah Shubuh dan Dhuha hari itu tetap Hadir, yang Malam menjadi Izin."],
     ["Catat Kembali", ["Tekan begitu santri tiba, supaya absennya terbuka lagi.", "Selama belum dicatat kembali, santri tetap tertulis izin. Tidak berubah menjadi alpa."]],
     ["Bila surat salah", ["Surat boleh diubah. Absen yang sudah diisi ustadz tidak terhapus dan berlaku lagi bila suratnya tidak lagi mencakup jam itu."]],
     ["Siapa yang bisa membaca sakitnya", ["Wali asrama santri itu, Kesantrian, Mudir, Admin, dan orang tuanya. Guru lain hanya melihat kata Sakit."]]] }),

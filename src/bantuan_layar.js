@@ -20,7 +20,7 @@ export const BANTUAN_LAYAR = {
   rekapKesantrian: ["Membaca rekap", ["Kalimat berwarna paling atas adalah kesimpulan.", "Rincian per aspek dibuka dengan tombol Buka rincian. Ketuk nilai kehadiran atau Mutaba'ah untuk melihat isinya."]],
   raporList: ["Rapor", ["Pilih santri untuk melihat pratinjau rapor.", "Rapor bisa diunduh sebagai PDF atau Word; tanda tangan diambil dari menu Tanda Tangan."]],
   kalender: ["Kalender", ["Tambah libur: pilih Semua libur, KBM saja, atau Sebagian (sesi/jam tertentu).", "Libur langsung berlaku untuk absen, rekap, dan pengingat semua akun."]],
-  waliIzin: ["Izin & kedisiplinan", ["Berisi izin keluar/pulang ananda dan statusnya.", "Untuk penjelasan lebih lanjut, gunakan Akun → Hubungi ustadz."]],
+  waliIzin: ["Izin & kedisiplinan", ["Ajukan izin: pilih Pulang, Keluar, atau Jenguk, lalu isi waktu dan keperluannya. Bila ananda sakit, pilih Sakit.", "Pesan izin yang sudah tersusun terbuka di WhatsApp Kesantrian pondok ananda. Periksa sebentar, lalu tekan kirim.", "Pengajuan juga tersimpan di sini. Jawaban Kesantrian dan surat izinnya tampil di layar ini.", "Untuk penjelasan lebih lanjut, gunakan Akun → Hubungi ustadz."]],
   laporan: ["Laporan berkala", ["Laporan terbit otomatis (pekanan, bulanan, semester).", "Ketuk satu bidang untuk membaca ringkasan, tindak lanjut, dan rinciannya; bisa diunduh PDF.", "Mudir dan para Wadir: Rapat Evaluasi Bulanan ada di baris paling atas."]],
   // v5.89: bantuan tambahan (mapel, nilai, jurnal, tahfidz, asrama, kesantrian, admin)
   mapel: ["Menu mapel", ["Absen Kelas: catat kehadiran tiap pertemuan.", "Jurnal Mengajar: isi materi & target setelah mengajar.", "Input Nilai: projek, UTS, UAS, dan aspek rapor.", "Rekap: ringkasan kehadiran dan nilai kelas Anda."]],
