@@ -26,7 +26,7 @@ const kunci = j => `mq:kabar-${j}:${pelaku() || "tamu"}`;
 let _simpan = {};
 const baca = j => { const k = kunci(j); if (!_simpan[k]) try { _simpan[k] = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { _simpan[k] = []; } return _simpan[k]; };
 const tulis = (j, l) => { const k = kunci(j); _simpan[k] = l; try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) { } segarkanTampilan(); };
-export const pengurusKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.some(r => r === "admin" || r === "mudir"); };
+export const pengurusKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.some(r => r === "server" || r === "admin" || r === "mudir"); };
 export const akunSembunyi = () => (pengurusKabar() ? [] : baca("sembunyi"));
 // pengurus selalu melihat semuanya, karena mereka yang menindaklanjuti laporan
 export const tampilIsi = (id, oleh) => pengurusKabar() || !(baca("lapor").includes(id) || (oleh && baca("sembunyi").includes(oleh)));

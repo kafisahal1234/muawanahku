@@ -114,11 +114,11 @@ export const BIDANG = {
 // Wadir di bidang santri hanya melihat yang menyangkut bidangnya, bukan urusan akun
 const COL_WADIR = { wadir_tahfidz: ["halaqahEdit", "santriEdit"], wadir_kesantrian: ["asramaEdit", "santriEdit"] };
 export const bidangCol = c => Object.keys(BIDANG).find(k => BIDANG[k].cols.includes(c)) || "info";
-export function lihatSemua(m) { return !!m && (m.roles || []).some(r => ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r)); }
+export function lihatSemua(m) { return !!m && (m.roles || []).some(r => ["server", "admin", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(r)); }
 // saringan hak lihat: Admin & Mudir umum = semua; Mudir pondok = pondoknya; Wadir = bidangnya (Kesantrian: pondoknya)
 export function bolehLihat(m) {
   const R = m.roles || [], mp = L.mudirPondok(m);
-  if (R.includes("admin") || (mp && mp.length > 1)) return () => true;
+  if (L.akunTinggi(m) || (mp && mp.length > 1)) return () => true;
   const cols = new Set(); ["wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].filter(r => R.includes(r)).forEach(r => { Object.values(BIDANG).forEach(b => { if (b.w.includes(r) && b !== BIDANG.santri) b.cols.forEach(c => cols.add(c)); }); (COL_WADIR[r] || []).forEach(c => cols.add(c)); });
   const pks = R.includes("wadir_kesantrian") && !R.includes("wadir_tahfidz") && !R.includes("wadir_kurikulum") ? m.pondok : "";
   const pd = x => x.pondok || pondokDari({ ...(x.data || {}), ...(x.santri ? { santri: x.santri } : {}) }, x.santri || santriDariData(x.col, x.id, x.data)) || "";

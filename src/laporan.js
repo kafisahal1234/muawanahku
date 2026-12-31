@@ -36,7 +36,7 @@ export const pimpinan = m => !!m && (m.roles || []).some(r => PIMPINAN.includes(
 export function bolehLaporan() {
   if (!nav.user) return false;
   if (nav.user.kind === "wali") return true;
-  const m = me(); return !!m && (m.roles || []).some(r => r !== "admin");
+  const m = me(); return !!m && (m.roles || []).some(r => r !== "admin" && r !== "server");
 }
 const santriPondok = p => L.santriList().filter(s => L.pondokOfSantri(s) === p);
 const pasanganSemua = () => [...new Map(L.jadwalAll().map(j => [`${j.mapel}|${j.kelas}`, [j.mapel, j.kelas]])).values()].sort((x, y) => (x[1] + x[0]).localeCompare(y[1] + y[0]));

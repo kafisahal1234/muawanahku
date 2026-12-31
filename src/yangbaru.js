@@ -10,6 +10,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.9", tgl: "31 Des 2026", penting: false,
+    staf: ["Ada Akun Server untuk mengatur isi aplikasi: poster, slogan, suara adzan, artikel, video, tamu, koreksi kitab, infaq, dan pantauan aplikasi.",
+      "Setelah Akun Server aktif, Admin mengurus akun, data santri, pengumuman, saran dan survei wali, serta Info Pondok. Pemantauan dan evaluasi ada di Mudir dan Wadir masing-masing.",
+      "Beranda akun Admin tidak lagi memuat menu umum seperti Al-Qur'an, kitab, dan games. Ustadz yang merangkap Admin tetap mendapat semua menunya."],
+    wali: [] },
   { v: "v25.8", tgl: "31 Des 2026", penting: false,
     staf: ["Notifikasi lebih ringkas: jurnal yang belum diisi, santri yang selesai juz, story, dan milad dirangkum. Malam hari kabar pondok tidak berbunyi.",
       "Saat ustadz izin, pengingat ziyadah dikirim ke penggantinya. Pimpinan langsung tahu bila belum ada pengganti.",

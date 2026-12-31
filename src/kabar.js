@@ -101,7 +101,7 @@ export function kabarItems() {
 
 // ---------------- pelaku, reaksi, komentar ----------------
 export const pelaku = () => { const u = nav.user; return !u || u.kind === "tamu" ? "" : u.kind === "wali" ? "w_" + u.id : u.id; };
-const PERAN = [["yayasan", "Yayasan"], ["mudir", "Mudir"], ["wadir_tahfidz", "Wadir"], ["wadir_kurikulum", "Wadir"], ["wadir_kesantrian", "Wadir"], ["admin", "Admin"]];
+const PERAN = [["yayasan", "Yayasan"], ["mudir", "Mudir"], ["wadir_tahfidz", "Wadir"], ["wadir_kurikulum", "Wadir"], ["wadir_kesantrian", "Wadir"], ["admin", "Admin"], ["server", "Akun Server"]];
 export function infoPelaku(o) {
   // v5.74: wali memakai NAMA LENGKAP santri (panggilan bisa kembar) + kelas; ketuk nama/foto → lembar profil ringkas
   if (String(o).startsWith("w_")) { const s = L.santriById(o.slice(2)); return { nama: "Wali " + (s ? s.nama : "santri"), peran: s ? `Wali santri · Kelas ${s.kelas}` : "Wali santri", foto: s ? fotoSantri(s.id) : null, wali: true, santri: s || null }; }
@@ -110,7 +110,7 @@ export function infoPelaku(o) {
 }
 export const adminKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.includes("admin"); };
 async function hapusAlbum(id) { const fs = all("albumFoto").filter(f => f.album === id); for (const f of fs) { await del("albumFoto", f.id); hapusBerkas(f.foto); } await del("album", id); toast("Posting dihapus"); }
-const moderator = () => { const m = me(); return !!m && m.roles.some(r => r === "admin" || r === "mudir"); };
+const moderator = () => { const m = me(); return !!m && m.roles.some(r => r === "server" || r === "admin" || r === "mudir"); };
 export const reaksiKabar = id => all("kabarReaksi").filter(r => r.kabar === id).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 export const komenKabar = id => all("kabarKomen").filter(c => c.kabar === id && tampilIsi(c.id, c.oleh)).sort((a, b) => (b.sematkan ? 1 : 0) - (a.sematkan ? 1 : 0) || (a.ts || 0) - (b.ts || 0));
 export async function toggleBarakallah(id, paksa) {

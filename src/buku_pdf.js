@@ -22,7 +22,7 @@ import { RakEbook, LanjutEbook, bukaEbook } from "./ebook.js"; // v10.1
 import { bukaBait } from "./kitab_baca.js";
 import { BUKU, KUNCI_JUDUL, TEMA, GRUP, HURUF, PERAN_PENDEK, MAKHRAJ, WARNA_MAKHRAJ, temaById, temaHalaman, rujukanHalaman, babDari, rapiHalaman, kunciIqro, EBOOK, SUDAH_EBOOK, normal } from "./buku_peta.js";
 
-const PENGELOLA = ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
+const PENGELOLA = ["server", "admin", "mudir", "wadir_tahfidz", "wadir_kurikulum"];
 export const bolehKelolaBuku = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && (m.roles || []).some(r => PENGELOLA.includes(r)); };
 const setelanKal = () => (S.data.kalender || {}).setelan || {};
 const mentahBuku = () => (Array.isArray(setelanKal().bukuPdf) ? setelanKal().bukuPdf : []);
