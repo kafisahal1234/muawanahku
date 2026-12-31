@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.2", tgl: "1 Jan 2027", penting: false,
+    staf: ["Story: semua video, juga yang pendek, bisa dipotong sebelum dibagikan. Tarik garis kuning di atas gambar videonya, dan bagian yang dipilih langsung diputar."],
+    wali: [] },
   { v: "v27.1", tgl: "1 Jan 2027", penting: false,
     staf: ["Komentar di Kabar lebih ringkas: balasannya tertutup dulu, tekan \"Lihat balasan lainnya\" untuk membukanya."],
     wali: ["Komentar di Kabar lebih ringkas: balasannya tertutup dulu, tekan \"Lihat balasan lainnya\" untuk membukanya."] },
