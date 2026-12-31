@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for tema in ("terang", "gelap"):
-            c = await b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = await c.new_page(); cdp = await c.new_cdp_session(pg)
+            c = await b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, device_scale_factor=2); await c.add_init_script("localStorage.setItem('mq:adzan','0')"); pg = await c.new_page(); cdp = await c.new_cdp_session(pg)
             pg.on("pageerror", lambda e: err.append(str(e)))
             await pg.goto(_jalur.URL_DIST); await pg.wait_for_timeout(500); await masuk(pg, "kaafi"); await pg.evaluate("t => document.documentElement.dataset.tema = t", tema)
             go = lambda n, q="{}": pg.evaluate(f"window.__nav.go('{n}', {q})")
@@ -38,7 +38,7 @@ async def main():
                     a = await pg.evaluate("() => { const h = document.querySelector('.scr .sub-h,.scr .tja-top,.scr .mk-top'); if (!h) return null; const g = [document.querySelector('.app'), document.scrollingElement].find(e => { const y = e.scrollTop; e.scrollTop = 600; return e.scrollTop > y }); return [Math.round(h.getBoundingClientRect().top), !!g] }")
                     cek(f"kepala tetap di atas: {n} {a}", bool(a) and a[0] == 0)
             await c.close()
-        c = await b.new_context(viewport={"width": 1280, "height": 800}); pg = await c.new_page(); await pg.goto(_jalur.URL_DIST); await pg.wait_for_timeout(500); await masuk(pg, "kaafi")
+        c = await b.new_context(viewport={"width": 1280, "height": 800}); await c.add_init_script("localStorage.setItem('mq:adzan','0')"); pg = await c.new_page(); await pg.goto(_jalur.URL_DIST); await pg.wait_for_timeout(500); await masuk(pg, "kaafi")
         await pg.evaluate("window.__nav.go('quran')"); await pg.wait_for_timeout(1500); await pg.locator(".qr-row").nth(1).click(); await pg.wait_for_timeout(700); await pg.screenshot(path=str(_jalur.OUT / "efek_pc.png"))
         await b.close()
     print("ERR", err)
