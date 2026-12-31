@@ -9,4 +9,6 @@
 
 **Baru 31 Desember, sama dengan web v25.3:** satu hitungan kehadiran untuk halaqah dan kelas (mulai 4 Januari 2027), status Terlambat, surat izin yang mengisi absen dan ceklis sendiri, nilai yang bisa diketuk untuk melihat sebabnya, halaman "Cara nilai dihitung", "Yang baru", animasi sambutan yang menyatu dengan Beranda. Sebelumnya: Info Pondok menjadi ebook, Halaqah Malam di Mutaba'ah, Ceklis Musyrif shalat berjamaah dirapikan, kartu rencana dilepas dari Input Ziyadah, notifikasi saat aplikasi tertutup, akun Google di menu Akun dan Pengaturan tamu (tidak di layar masuk).
 
-**Belum ada:** unggah silabus dari berkas (di web juga belum terbit) dan jawaban AI. Tanya Kitab menjawab dari bank soal dan kitab.
+**Lebih dulu dari web (web menunggu izin terbit):** pengajuan izin wali dengan pesan yang tersusun ke WhatsApp Kesantrian pondok ananda, unggah silabus dari Word, Excel, atau PDF, jurnal dengan pilihan silabus dan tulisan sendiri, dan garis besar pelajaran sepekan untuk orang tua (awalnya mati). Tampilan dirapikan: kata tidak terpotong, daftar tugas tidak mendorong kartu lain, layar memudar saat dimuat.
+
+**Belum ada:** jawaban AI. Tanya Kitab menjawab dari bank soal dan kitab.
