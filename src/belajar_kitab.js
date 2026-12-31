@@ -119,7 +119,7 @@ export const sedangDipelajari = k => !!isiBelajar(k).t;
 export function BelajarKuis({ k, b }) {
   useApp(); const { m, hal, err } = useIsi(k), [siap, setSiap] = useState(false);
   useEffect(() => { pasangHurufKitab(); let hidup = true; const ya = () => hidup && setSiap(true); // soal tambahan dari Kuis Islami; tanpa internet pun kuis tetap jalan dari isi kitab
-    muatPaket("harian").then(ya, ya); const t = setTimeout(ya, 1500); return () => { hidup = false; clearTimeout(t); }; }, []);
+    muatPaket("kuis").then(ya, ya); const t = setTimeout(ya, 1500); return () => { hidup = false; clearTimeout(t); }; }, []);
   const bagian = useMemo(() => (hal ? bagianKitab(hal).find(x => x.id === b) : null), [hal, b]);
   if (!hal || !siap) return html`<div class="tja fq tj bl"><${Kepala} judul="Kuis" /><div class="wrap">${err ? html`<p class="bt-pet">${err}</p>` : html`<${Kerangka} n=${5} />`}</div></div>`;
   if (!bagian) return html`<div class="tja fq tj bl"><${Kepala} judul="Kuis" /><div class="wrap"><p class="bt-pet">Bagian ini tidak ditemukan.</p></div></div>`;

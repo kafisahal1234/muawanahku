@@ -10,6 +10,10 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.7", tgl: "31 Des 2026", penting: false,
+    staf: ["Notifikasi sekarang satu pintu: buka lonceng di Beranda, lalu tombol gerigi untuk pengaturannya. Barisnya di menu Akun dilepas supaya tidak dobel.",
+      "Kuis di Belajar kitab memakai soal Kuis Islami lagi, jadi soalnya lebih beragam."],
+    wali: ["Notifikasi sekarang satu pintu: buka lonceng di Beranda, lalu tombol gerigi untuk pengaturannya."] },
   { v: "v25.6", tgl: "31 Des 2026", penting: true,
     staf: ["Catat Kembali punya tiga pilihan: Tepat waktu, Terlambat (isi jam tibanya), dan Tambah waktu bila santri belum datang karena keperluan mendesak. Batas di surat izinnya ikut berubah.",
       "Kesantrian punya kelonggaran 1 hari untuk mencatat santri yang sudah kembali. Selama itu tertulis belum dicatat, bukan terlambat."],

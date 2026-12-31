@@ -363,7 +363,7 @@ async function kecilkanFoto(file) {
 const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${children}<input type="file" accept="image/*,video/mp4" hidden onChange=${async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     if (/^video\//.test(f.type)) {
-      if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (Akun → Notifikasi).", "err");
+      if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (lonceng, lalu tombol gerigi).", "err");
       if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi (foto tetap bebas).`, "err");
       const durasi = await ukurDurasiVideo(f);
       if (durasi > MAKS_DETIK_STORY + .5 || f.size > MAKS_VIDEO_STORY) {
