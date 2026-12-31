@@ -17,10 +17,10 @@ await p.evaluate(async () => {
   await document.fonts.ready; await Promise.all([...document.fonts].map(f => f.load()));
 });
 await p.waitForTimeout(500);
-const h = await p.evaluate(() => [...document.querySelectorAll("svg[data-poster]")].map(s => ({ teks: s.textContent, umur: (s.querySelector("[data-umur]") || { dataset: {} }).dataset.umur || "", luar: [...s.querySelectorAll("text")].some(t => { const q = t.getBBox(); return q.x < 60 || q.x + q.width > 1020; }), doa: [...s.querySelectorAll("text")].slice(-2).map(t => t.textContent).join(" ") })));
+const h = await p.evaluate(() => [...document.querySelectorAll("svg[data-poster]")].map(s => ({ teks: s.textContent, umur: (s.querySelector("[data-umur]") || { dataset: {} }).dataset.umur || "", luar: [...s.querySelectorAll("text")].some(t => { const q = t.getBBox(); return q.x < 60 || q.x + q.width > 1020; }) })));
 cek(h.length === 6, "jumlah poster " + h.length); cek(h.map(x => x.umur).join() === "13,15,,41,28,33", "umur " + h.map(x => x.umur));
 h.forEach((x, i) => { cek(!/muawanah/i.test(x.teks), "kaki masih ada " + i); cek(!x.luar, "tulisan keluar bingkai " + i); });
-cek(!h.slice(0, 3).some(a => h.slice(3).some(b => a.doa === b.doa)), "kalimat ustadz dan santri sama");
+cek(!h.some(x => /semoga|terima kasih/i.test(x.teks)), "doa masih di poster");
 const j = await p.evaluate(() => window.jpg("milad-santri-u0-2026-12-31")); cek(j[0] === 1080 && j[1] === 1350, "ukuran foto unduhan " + j.slice(0, 2));
 fs.mkdirSync("test/out", { recursive: true }); fs.writeFileSync("test/out/milad_unduh.jpg", Buffer.from(j[2].split(",")[1], "base64")); await p.screenshot({ path: "test/out/milad.png" }); await b.close();
 console.log("MILAD SALAH " + salah); process.exit(salah ? 1 : 0);

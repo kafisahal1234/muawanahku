@@ -116,20 +116,18 @@ function Khatam({ x, k }) {
     <${Kaki} />`;
 }
 // v27: Milad dibuat santai tetapi elegan (permintaan pemilik 1 Jan 2027): foto di dalam lengkung, daun, huruf serif, tanpa foto gedung,
-// logo, dan kaki situs/IG/TikTok. Ustadz dan santri berbeda warna dan kalimatnya. Umur (x.umur) hanya ada bila tahun lahirnya boleh
+// logo, dan kaki situs/IG/TikTok. Ustadz dan santri berbeda warnanya; doanya di keterangan kabar (DOA_MILAD di kabar.js), bukan di poster. Umur (x.umur) hanya ada bila tahun lahirnya boleh
 // dilihat akun itu: tamu dan wali santri lain tidak menerimanya, karena tahun lahir bagian dari kata sandi wali.
 const SERIF = "'MQ Serif', 'DM Serif Display', Georgia, serif", MIRING = "'MQ Miring', 'DM Serif Display', Georgia, serif";
-export const MILAD = {
+const MILAD = {
   santri: {
     warna: [{ latar: "#F5F0E4", dalam: "#A9CBB9", daun: "#6F9E88", garis: "#C39A45", tinta: "#1F4D40" }, { latar: "#EDF3F6", dalam: "#A5C5D8", daun: "#7099B2", garis: "#C39A45", tinta: "#1F3F5B" }, { latar: "#FBF0E7", dalam: "#EBBBA0", daun: "#C98C6C", garis: "#C39A45", tinta: "#6B3226" }],
-    doa: [["Semoga umurnya berkah, hafalannya kuat,", "dan makin disayang Allah dan orang tua."], ["Semoga tambah sehat, tambah baik,", "dan makin dekat dengan Al-Qur'an."], ["Semoga langkahnya selalu dijaga Allah", "dan cita-citanya dimudahkan."]],
   },
   staff: {
     warna: [{ latar: "#0F4437", dalam: "#2B7160", daun: "#C39A45", garis: "#D9B563", tinta: "#F7ECD0" }, { latar: "#17324A", dalam: "#3A6080", daun: "#C39A45", garis: "#D9B563", tinta: "#F7ECD0" }],
-    doa: [["Terima kasih atas ilmu dan kesabarannya.", "Semoga umurnya berkah dan sehat selalu."], ["Semoga Allah lapangkan rezekinya", "dan jadikan ilmunya amal jariyah."], ["Terima kasih sudah membersamai para santri.", "Semoga Allah membalas dengan yang terbaik."]],
   },
 };
-const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+export const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
 // perkiraan lebar tulisan serif per ukuran huruf 1
 const lebarSerif = t => [...t].reduce((a, c) => a + (/[MW@]/.test(c) ? 0.95 : /[mw]/.test(c) ? 0.84 : /[A-Z]/.test(c) ? 0.72 : /[iljt.,' I]/.test(c) ? 0.34 : 0.54), 0);
 // nama satu baris bila muat dengan huruf besar, selain itu dua baris yang panjangnya seimbang
@@ -154,17 +152,16 @@ const FotoMilad = ({ k, x: it, w }) => {
     <path d="M268 930 V560 A272 272 0 0 1 812 560 V930" fill="none" stroke=${w.garis} stroke-width="4" /><path d="M236 930 H844" stroke=${w.garis} stroke-width="4" stroke-linecap="round" /></g>`;
 };
 function Milad({ x, k }) {
-  const g = String(x.id).startsWith("milad-staff") ? MILAD.staff : MILAD.santri, j = jumlahHuruf(x.nama), w = g.warna[j % g.warna.length], doa = g.doa[(j + (Number(x.umur) || 0)) % g.doa.length];
-  const nm = barisNama(x.nama), uk = Math.min(nm.length > 1 ? 74 : 92, Math.floor(860 / Math.max(...nm.map(lebarSerif)))), y1 = nm.length > 1 ? 1016 : 1052;
+  const g = String(x.id).startsWith("milad-staff") ? MILAD.staff : MILAD.santri, j = jumlahHuruf(x.nama), w = g.warna[j % g.warna.length];
+  const nm = barisNama(x.nama), uk = Math.min(nm.length > 1 ? 74 : 92, Math.floor(860 / Math.max(...nm.map(lebarSerif)))), y1 = nm.length > 1 ? 1098 : 1134;
   return html`<rect width=${W} height=${H} fill=${w.latar} /><rect x="36" y="36" width=${W - 72} height=${H - 72} rx="28" fill="none" stroke=${w.garis} stroke-width="2.5" opacity=".7" />
-    <text x=${C} y="206" text-anchor="middle" font-family=${MIRING} font-size="138" fill=${w.tinta}>Selamat milad</text>
-    <${Ranting} w=${w} /><g transform=${`translate(${W} 0) scale(-1 1)`}><${Ranting} w=${w} /></g>
+    <text x=${C} y="222" text-anchor="middle" font-family=${MIRING} font-size="138" fill=${w.tinta}>Selamat milad</text>
+    <g transform="translate(-43.2 6) scale(1.08)"><${Ranting} w=${w} /><g transform=${`translate(${W} 0) scale(-1 1)`}><${Ranting} w=${w} /></g>
     <${FotoMilad} k=${k} x=${x} w=${w} />
     ${x.umur ? html`<g data-umur=${x.umur}><circle cx="800" cy="392" r="94" fill=${w.garis} /><circle cx="800" cy="392" r="84" fill="none" stroke=${w.latar} stroke-width="2.5" />
-      <text x="800" y="362" text-anchor="middle" font-family=${MIRING} font-size="36" fill="#2B2006">yang ke</text><text x="800" y="438" text-anchor="middle" font-family=${SERIF} font-size="86" fill="#2B2006">${x.umur}</text></g>` : null}
+      <text x="800" y="362" text-anchor="middle" font-family=${MIRING} font-size="36" fill="#2B2006">yang ke</text><text x="800" y="438" text-anchor="middle" font-family=${SERIF} font-size="86" fill="#2B2006">${x.umur}</text></g>` : null}</g>
     ${nm.map((t, i) => html`<text data-nama="1" x=${C} y=${y1 + i * 78} text-anchor="middle" font-family=${SERIF} font-size=${uk} fill=${w.tinta}>${t}</text>`)}
-    <path d=${`M${C - 150} 1138 H${C - 22} M${C + 22} 1138 H${C + 150}`} stroke=${w.garis} stroke-width="3" stroke-linecap="round" /><path d=${`M${C} 1127 l11 11 l-11 11 l-11 -11Z`} fill=${w.garis} />
-    ${doa.map((t, i) => html`<text x=${C} y=${1206 + i * 54} text-anchor="middle" font-family=${MIRING} font-size="42" fill=${w.tinta}>${t}</text>`)}`;
+    <path d=${`M${C - 150} 1236 H${C - 22} M${C + 22} 1236 H${C + 150}`} stroke=${w.garis} stroke-width="3" stroke-linecap="round" /><path d=${`M${C} 1225 l11 11 l-11 11 l-11 -11Z`} fill=${w.garis} />`;
 }
 const INFO = {
   kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },
