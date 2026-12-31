@@ -164,8 +164,9 @@ class BayanganTugas extends StatelessWidget {
           const SizedBox(height: 6),
           for (var i = 0; i < baris; i++)
             SizedBox(
-              height: s.scale(15) * 1.3 + s.scale(12.5) * 1.4 + 17,
+              height: max(56, s.scale(15) * 1.3 + s.scale(12.5) * 1.4 + 17),
               child: Row(children: [
+                SizedBox(width: s.scale(48) - 1, child: Align(alignment: const Alignment(-.3, 0), child: balok(34, 12))),
                 Container(width: 22, height: 22, decoration: const BoxDecoration(color: Warna.garisTipis, shape: BoxShape.circle)),
                 const SizedBox(width: 14),
                 Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [balok(const [150.0, 178.0, 128.0, 160.0][i % 4], 12), const SizedBox(height: 9), balok(const [96.0, 120.0, 84.0, 108.0][i % 4], 10)]),
