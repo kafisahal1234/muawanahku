@@ -150,7 +150,7 @@ class _LayarIzinCatatanState extends State<LayarIzinCatatan> {
   /// Kapan pulang, rencana kembali, karena apa, dan statusnya.
   Widget _izin(String nama, Map<String, dynamic> i) {
     final aktif = i['status'] == 'aktif', keluar = i['jenis'] == 'Keluar', telat = aktif && L.terlambat(i);
-    final (t, n) = !aktif ? ('Sudah kembali', 'green') : (L.waktu(i['keluar']) ?? 0) > L.kini() ? ('Belum berangkat', 'gold') : telat ? ('Lewat batas kembali', 'red') : (keluar ? 'Masih keluar' : 'Masih pulang', 'gold');
+    final (t, n) = !aktif ? ('Sudah kembali', 'green') : (L.waktu(i['keluar']) ?? 0) > L.kini() ? ('Belum berangkat', 'gold') : telat ? ('Lewat batas kembali', 'red') : L.lewatBatas(i) ? ('Belum dicatat kembali', 'gold') : (keluar ? 'Masih keluar' : 'Masih pulang', 'gold');
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.garisTipis))),

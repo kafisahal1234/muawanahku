@@ -871,7 +871,7 @@ class LayarIzinWali extends StatelessWidget {
               label: 'Status ananda',
               kunci: const Key('status-ananda'),
               judul: aktif == null ? 'Ada di pondok' : 'Sedang ${_izinKata(aktif)}',
-              ket: aktif == null ? '${sapaan(s)} sedang mengikuti kegiatan pondok' : telat ? 'Seharusnya kembali ${L.fmtDT(aktif['kembali'])}' : 'Kembali ${L.fmtDT(aktif['kembali'])}',
+              ket: aktif == null ? '${sapaan(s)} sedang mengikuti kegiatan pondok' : telat ? 'Seharusnya kembali ${L.fmtDT(aktif['kembali'])}' : L.lewatBatas(aktif) ? 'Batas kembali ${L.fmtDT(aktif['kembali'])}, menunggu dicatat pondok' : 'Kembali ${L.fmtDT(aktif['kembali'])}',
             ),
             KartuWali(label: 'Mengajukan izin', judul: 'Ajukan izin ananda', ikon: 'door', anak: [
               Text('${kes == null ? 'Isi formulirnya, lalu pengajuan masuk ke Kesantrian lewat aplikasi.' : 'Isi formulirnya, lalu pesan izin yang sudah tersusun terbuka di WhatsApp ${L.pendek(kes['id'])} (Kesantrian Pondok ${L.pondokSantriDok(s)}).'} Jawabannya tampil di sini.', style: catatanWali),
@@ -907,7 +907,7 @@ class LayarIzinWali extends StatelessWidget {
                   garis: n > 0,
                   judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${'${i['jenis'] ?? 'pulang'}'.toLowerCase()}',
                   ket: '${L.fmtDT(i['keluar'])} sampai ${L.fmtDT(i['kembali'])}${ada(i['alasan']) || ada(i['sebab']) ? ' · ${L.karenaSurat(i)}' : ''}',
-                  pil: i['status'] != 'aktif' ? 'Sudah kembali' : L.terlambat(i) ? 'Terlambat' : 'Berlangsung',
+                  pil: i['status'] != 'aktif' ? 'Sudah kembali' : L.terlambat(i) ? 'Terlambat' : L.lewatBatas(i) ? 'Menunggu dicatat' : 'Berlangsung',
                   nadaPil: i['status'] != 'aktif' ? 'green' : L.terlambat(i) ? 'red' : 'gold',
                   ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}')),
                 ),

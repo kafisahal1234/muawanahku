@@ -392,7 +392,7 @@ class _LayarSantriState extends State<LayarSantri> {
       Kartu(judul: 'Izin & catatan', kanan: boleh ? Pil('${poinSantri(s['id'])} poin', nada: poinSantri(s['id']) > 0 ? 'red' : 'green') : null, anak: [
         if (!boleh) const Text('Catatan pelanggaran hanya bisa dibuka para Wadir dan wali asrama santri ini.', style: TextStyle(fontSize: 12.5, color: Warna.redup)),
         if (iz.isEmpty && bp.isEmpty) const Keadaan('Tidak ada izin atau catatan pelanggaran.', ikon: Icons.check),
-        for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${L.karenaSurat(i)}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
+        for (final i in iz) BarisDaftar(judul: i['jenis'] == 'Skorsing' ? 'Skorsing' : 'Izin ${i['jenis']}', ket: '${L.fmtDT(i['keluar'])} → ${L.fmtDT(i['kembali'])} · ${L.karenaSurat(i)}', ikon: Icons.door_front_door_outlined, kanan: Pil(i['status'] == 'aktif' ? (L.terlambat(i) ? 'Terlambat' : L.lewatBatas(i) ? 'Belum dicatat' : 'Aktif') : 'Kembali', nada: i['status'] == 'aktif' ? 'gold' : 'green'), ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}'))),
         for (final b in bp) BarisDaftar(judul: namaPelanggaran(b), ket: '${L.fmtTgl('${b['tanggal']}')} · ${b['tingkat'] ?? ''}', ikon: Icons.assignment_outlined, kanan: Pil('${b['poin'] ?? 0} poin', nada: 'red'), ketuk: () => buka<void>(context, LayarBap(id: '${b['id']}'))),
       ]),
     ];

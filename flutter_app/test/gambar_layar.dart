@@ -14,6 +14,7 @@ import 'package:muawanahqu/asal_nilai.dart';
 import 'package:muawanahqu/lembar_rincian.dart';
 import 'package:muawanahqu/layar_cara_nilai.dart';
 import 'package:muawanahqu/berkas.dart';
+import 'package:muawanahqu/catat_kembali.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
@@ -252,6 +253,22 @@ Widget _jurnal() {
   return LayarJurnal(mapel: 'it', jid: '${d['jadwal']}', kelas: '8', tanggal: '${d['tanggal']}');
 }
 
+/// Catat Kembali: satu tepat waktu tetapi belum dicatat, satu lewat sehari, satu belum sampai batas; [lembar] membuka lembarnya.
+Widget _catatKembali({bool rinci = false, String? tambah}) {
+  String w(int jam) => DateTime.fromMillisecondsSinceEpoch(L.kini() + jam * 3600000).toUtc().toIso8601String();
+  Dok z(String id, String sid, int batas, [Dok o = const {}]) => {'id': id, 'santri': sid, 'jenis': 'Perpulangan', 'sebab': 'biasa', 'alasan': 'Acara keluarga', 'keluar': w(-60), 'kembali': w(batas), 'status': 'aktif', 'oleh': 'yudistira', 'ts': 1, ...o};
+  Toko.i.isiUji({
+    for (final k in ['santriEdit', 'staffEdit', 'bap']) k: {for (final x in L.all(k)) '${x['id']}': x},
+    'izin': {'a': z('a', 't001', -5), 'b': z('b', 't002', -30), 'c': z('c', 't003', 20, {'perpanjang': [{'dari': w(-4), 'ke': w(20), 'alasan': 'kakek ananda wafat', 'oleh': 'yudistira', 'ts': 1}]})},
+  });
+  if (rinci) return const LayarIzinSantri(id: 'c');
+  if (tambah == null) return const LayarCatatKembali();
+  return Scaffold(body: Builder(builder: (c) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => lembarKembali(c, L.get('izin', tambah)!));
+    return const SizedBox.expand();
+  }));
+}
+
 /// Layar di dalam menu staf: formulir, rincian, dan daftar (akun, layar).
 final _dalam = <(String, String, Widget Function())>[
   ('absen', 'yudistira', () => const LayarAbsen(idGuru: 'yudistira', namaGuru: 'Ust. Yudistira')),
@@ -285,6 +302,10 @@ final _dalam = <(String, String, Widget Function())>[
   for (final (n, f) in const [('k13', 'k13.docx'), ('kolom', 'kolom_asing.docx'), ('pdf', 'merdeka.pdf'), ('scan', 'scan.pdf')])
     ('unggah-$n', 'yudistira', () => LayarSilabusUnggah(mapel: 'it', kelas: '8', smt: 'genap', berkas: (nama: f, jalur: '', isi: File('../test/contoh/silabus/$f').readAsBytesSync()))),
   ('jurnal', 'yudistira', () => _jurnal()),
+  ('kembali', 'yudistira', () => _catatKembali()),
+  ('kembaliTepat', 'yudistira', () => _catatKembali(tambah: 'a')),
+  ('kembaliTelat', 'yudistira', () => _catatKembali(tambah: 'b')),
+  ('kembaliSurat', 'yudistira', () => _catatKembali(rinci: true)),
   ('raporView', 'kaafi', () => const LayarRaporSantri(sid: 't001')),
   ('kurikulum', 'kaafi', () => const LayarKurikulum()),
   ('jadwal', 'kaafi', () => const LayarJadwal()),
