@@ -277,7 +277,9 @@ void main() {
       await tunggu(t, find.byKey(const Key('sudah')));
       final dok = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Shubuh').get()).data()!;
       expect(dok.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'telat', 'surat', 'guru', 'ts'});
-      expect(((dok['status'] as Map)['t005'], dok['telat'], dok['surat']), ('H', {'t005': true}, {'t001': 'uji-izin'}));
+      expect((dok['status'] as Map)['t005'], 'H');
+      expect(dok['telat'], {'t005': true});
+      expect(dok['surat'], {'t001': 'uji-izin'});
       expect(dok['guru'], 'yudistira');
       expect((dok['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
       expect((dok['status'] as Map).values.where((v) => v == 'I'), hasLength(1));
