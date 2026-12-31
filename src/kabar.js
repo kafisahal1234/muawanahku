@@ -9,7 +9,7 @@ import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { APP_LOGO } from "./logo_app.js";
-import { PosterSvg, posterJPG, jumlahHuruf } from "./poster.js";
+import { PosterSvg, posterJPG, doaMilad } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as SE from "./story_edit.js";
 import { tolakKasar, tampilIsi, LaporSheet, sembunyikanAkun, akunSembunyi, pengurusKabar } from "./lapor_isi.js";
@@ -66,8 +66,8 @@ export function kabarItems() {
       const D = `${y}-${md}`, dt = new Date(D + "T06:00:00+07:00"); if (isNaN(dt) || ymdWib(dt.getTime()) !== D || D < mulaiYmd || D > T || D < batasYmd) continue;
       const kini = D === T, umur = /^\d{4}$/.test(lahirTh || "") ? y - Number(lahirTh) : 0;
       items.push({ id: `milad-${kind}-${a.id}-${D}`, tipe: "milad", label: kini ? "Milad hari ini" : "Milad", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
-        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: DOA_MILAD[kind][jumlahHuruf(a.nama) % 3](a.nama),
-        umur: umur > 0 && umur < 110 ? umur : 0, detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
+        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Barakallahu fii umrik, ${a.nama}. ${doaMilad(kind, a.nama)}`,
+        umur: umur > 0 && umur < 110 ? umur : 0, jabatan: kind === "staff" ? L.ROLE_LABEL[Object.keys(L.ROLE_LABEL).find(r => r !== "admin" && r !== "server" && (a.roles || []).includes(r))] || "" : "", detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
     }
   };
   const wl = nav.user && nav.user.kind === "wali" ? nav.user.id : "";
@@ -134,15 +134,6 @@ export async function kirimKomen(id, teks, balas) {
 }
 
 // ---------------- poster ----------------
-// v27.2: doa milad di keterangan kabar, berbeda untuk santri dan ustadz/staf. Umur tidak ditulis di sini karena keterangan ikut tampil untuk tamu.
-export const DOA_MILAD = {
-  santri: [n => `Barakallahu fii umrik, ${n}. Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.`,
-    n => `Barakallahu fii umrik, ${n}. Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.`,
-    n => `Barakallahu fii umrik, ${n}. Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan.`],
-  staff: [n => `Barakallahu fii umrik, ${n}. Terima kasih atas ilmu dan kesabarannya. Semoga umurnya berkah dan sehat selalu.`,
-    n => `Barakallahu fii umrik, ${n}. Semoga Allah melapangkan rezekinya dan menjadikan setiap ilmunya amal jariyah.`,
-    n => `Barakallahu fii umrik, ${n}. Terima kasih sudah membersamai para santri. Semoga Allah membalas dengan sebaik-baik balasan.`],
-};
 // Poster unggahan Admin (tautan https) dipakai bila ada; selain itu poster otomatis (src/poster.js)
 export const Poster = ({ x }) => (x.tipe === "album" ? html`<span class="al-sampul"><img src=${x.fotos[0]} alt=${x.judul} loading="lazy" />${x.fotos.length > 1 ? html`<i class="al-ikon" aria-label="Album"><${Icon} n="layers" s=${16} w=${2.4} /></i>` : null}</span>` : x.poster ? html`<img class="kp-poster poster-img" src=${x.poster} alt=${"Poster " + x.judul} loading="lazy" />` : html`<${PosterSvg} x=${x} />`);
 
