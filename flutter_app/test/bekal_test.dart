@@ -145,7 +145,7 @@ void main() {
       for (final r in ['guru_tahfidz', 'guru_mapel', 'mudir', 'yayasan', 'wadir_tahfidz', 'wadir_kurikulum', 'admin']) {
         expect(BekalData.koleksi(p([r])).toSet().intersection({'bap', 'cekSehat', 'kesehatan'}), isEmpty, reason: r);
       }
-      expect(BekalData.koleksi(p(['wadir_kesantrian'])), containsAll(['bap', 'cekSehat', 'kesehatan']));
+      expect(BekalData.koleksi(p(['wadir_kesantrian'])), allOf(containsAll(['bap', 'cekSehat']), isNot(contains('kesehatan')))); // catatan sakit dan obat tidak diunduh ke HP
     });
   });
 }
