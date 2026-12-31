@@ -12,6 +12,7 @@ import 'data_web.dart';
 import 'evaluasi.dart' show pondokStaf;
 import 'gaya.dart';
 import 'kesantrian.dart' show waNomor;
+import 'layar_atur_adzan.dart';
 import 'layar_kurikulum.dart' show kelasSemua;
 import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
@@ -39,6 +40,7 @@ List<(String, List<MenuMaster>)> menuMaster() => [
       ]),
       ('Tamu & aplikasi', [
         (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
+        (ikon: Icons.volume_up_outlined, nada: 'green', judul: 'Suara Adzan', ket: 'Rekaman untuk semua akun', cari: 'azan muadzin rekaman sholat subuh', isi: [('Suara Adzan', () => const LayarAturAdzan())]),
         (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
         (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),

@@ -10,6 +10,7 @@ import 'material.dart';
 import 'riwayat.dart';
 import 'sambungan.dart';
 import 'simpanan.dart';
+import 'unggah.dart' show GagalUnggah;
 import 'waktu.dart' show ymd;
 
 export 'antrean.dart';
@@ -22,6 +23,7 @@ String kabarSimpan(String berhasil, int masuk) => Antrean.masuk > masuk ? '${ber
 /// Kalimat untuk isian yang gagal disimpan.
 String kabarGagal(Object e) => switch (e) {
       IsianBentrok() => e.pesan,
+      GagalUnggah() => e.pesan,
       BelumTersambung() => 'Data di layar ini belum yang terbaru, jadi belum bisa disimpan. Tunggu tersambung ke internet, lalu coba lagi.',
       _ => '$e'.contains('permission-denied') ? 'Akun ini tidak berhak menyimpan data tersebut.' : 'Belum tersimpan. Periksa internet lalu coba lagi.',
     };

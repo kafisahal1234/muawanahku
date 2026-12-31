@@ -96,6 +96,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
         galat = 'Akun ini sudah dikeluarkan dari server. Silakan masuk lagi.';
       }
     });
+    if (baru == null) Adzan.siap();
   }
 
   /// Notifikasi di layar HP diketuk: langsung ke halamannya. Bila akunnya belum masuk, ditunggu sampai masuk.
@@ -111,6 +112,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   void _sesudahMasuk() {
     BekalData.mulai();
     _bukaNotif();
+    Adzan.siap(); // jadwal tamu berganti menjadi jadwal akun
     Push.mulai();
     Google.sesudahMasuk();
   }
@@ -218,6 +220,7 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     await Hp.tulis(_pernah, null);
     _navigasi.currentState?.popUntil((r) => r.isFirst);
     if (mounted) setState(() => pengguna = null);
+    Adzan.siap();
   }
 
   @override

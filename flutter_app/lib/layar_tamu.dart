@@ -133,6 +133,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     }
     _muat();
     if (!Data.contoh) Future<void>.delayed(const Duration(milliseconds: 3500), () => mounted ? Pembaruan.kabari(context) : null);
+    if (!Data.contoh) Adzan.tanyaTamu();
   }
 
   List<Timer> _simpan = const [];
@@ -645,7 +646,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
               b('bell', 'Suara adzan', () async {
                 await buka<void>(context, const LayarAdzan());
                 if (mounted) setState(() {});
-              }, Adzan.nyala ? 'Menyala' : 'Mati'),
+              }),
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 55),
               child: MergeSemantics(
@@ -655,7 +656,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Pengingat waktu sholat', style: teks), Text('Berbunyi saat aplikasi terbuka', style: kecil.copyWith(fontSize: 13, height: 1.35))]),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Pengingat waktu sholat', style: teks), Text(ketPengingat(), style: kecil.copyWith(fontSize: 13, height: 1.35))]),
                     ),
                   ),
                   Switch(

@@ -48,7 +48,7 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 | Bagian | Isian |
 |---|---|
 | Pemutar di latar belakang (mediaPlayback) | murottal tetap berbunyi saat layar terkunci; perlu video singkat: buka surah, tekan putar, kunci HP |
-| Adzan (juga mediaPlayback) | adzan pilihan pengguna, awalnya mati, berbunyi saat masuk waktu dan ada tombol Hentikan; sebutkan di isian yang sama dengan murottal, dan ikutkan di videonya |
+| Adzan (juga mediaPlayback) | adzan yang rekamannya dipilih Admin pondok, berbunyi saat masuk waktu dan ada tombol Hentikan; pengguna mematikannya lewat Pengingat masuk waktu; sebutkan di isian yang sama dengan murottal, dan ikutkan di videonya |
 | Alarm tepat waktu | memakai `SCHEDULE_EXACT_ALARM` (pengguna memberi izin sendiri), **bukan** `USE_EXACT_ALARM` yang hanya untuk aplikasi alarm dan kalender. Tidak ada formulir khusus; di Android 14 ke atas izinnya awalnya mati dan diminta di layar Suara adzan |
 | Mikrofon | merekam latihan bacaan (hanya di HP) dan mengucapkan pertanyaan |
 | Lokasi perkiraan | menghitung jadwal sholat di HP, tidak dikirim |

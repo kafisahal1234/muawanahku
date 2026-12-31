@@ -20,6 +20,8 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import java.io.File
+import java.io.IOException
 
 object Adzan {
     private val NAMA = arrayOf("Subuh", "Zuhur", "Ashar", "Maghrib", "Isya")
@@ -45,8 +47,8 @@ object Adzan {
         if (w == null || k == null || k !in NAMA.indices) null else Triple(w, k, b.getOrNull(2) == "1")
     }
 
-    /** Rekamannya ikut di APK ini? 0 = belum (menunggu persetujuan pemilik), maka pilihannya disembunyikan. */
-    fun rekaman(c: Context, ke: Int): Int = c.resources.getIdentifier(if (ke == 0) "adzan_subuh" else "adzan", "raw", c.packageName)
+    /** Rekaman pilihan Admin yang sudah diunduh lib/adzan.dart; null = belum ada, jadi cukup pemberitahuan. */
+    fun rekaman(c: Context, ke: Int): File? = File(c.filesDir, if (ke == 0) "adzan/subuh" else "adzan/biasa").takeIf { it.length() > 0 }
 
     fun bolehTepat(c: Context) = Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
     fun bolehNotif(c: Context) = notif(c).areNotificationsEnabled()
@@ -74,7 +76,7 @@ object Adzan {
     fun tiba(c: Context, waktu: Long, ke: Int, adzan: Boolean) {
         val kini = System.currentTimeMillis()
         if (ke in NAMA.indices && kini - waktu < TERLAMBAT) {
-            if (!adzan || !bolehNotif(c) || !bolehBunyi(c) || !mulai(c, ke)) notif(c).notify(ID, isi(c, ke, false))
+            if (!adzan || rekaman(c, ke) == null || !bolehNotif(c) || !bolehBunyi(c) || !mulai(c, ke)) notif(c).notify(ID, isi(c, ke, false))
         }
         pasang(c, maxOf(kini, waktu))
     }
@@ -175,9 +177,13 @@ class AdzanService : Service() {
                 fokus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(a)
                     .setOnAudioFocusChangeListener { if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopSelf() }.build().also { am.requestAudioFocus(it) }
             }
-            pemutar = MediaPlayer.create(this, Adzan.rekaman(this, ke), a, am.generateAudioSessionId())?.apply {
+            val f = Adzan.rekaman(this, ke) ?: return gagal(ke)
+            pemutar = MediaPlayer().apply {
+                setAudioAttributes(a)
+                setDataSource(f.path)
+                prepare()
                 setWakeMode(this@AdzanService, PowerManager.PARTIAL_WAKE_LOCK)
-                setOnErrorListener { _, _, _ -> stopSelf(); true }
+                setOnErrorListener { _, _, _ -> gagal(ke); true }
                 setOnCompletionListener {
                     berhentiDepan()
                     Adzan.beritahuDiam(this@AdzanService, ke) // tulisan "telah tiba" tetap terbaca sesudah adzan selesai
@@ -185,11 +191,19 @@ class AdzanService : Service() {
                 }
                 start()
             }
-            berbunyi = pemutar != null
-            if (!berbunyi) stopSelf()
+            berbunyi = true
         } catch (e: RuntimeException) {
-            stopSelf()
+            gagal(ke)
+        } catch (e: IOException) {
+            gagal(ke)
         }
+    }
+
+    /** Rekamannya rusak atau hilang: waktu sholatnya tetap diberitahukan. */
+    private fun gagal(ke: Int) {
+        berhentiDepan()
+        Adzan.beritahuDiam(this, ke)
+        stopSelf()
     }
 
     private fun lepas() {
