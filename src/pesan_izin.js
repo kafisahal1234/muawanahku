@@ -1,5 +1,5 @@
 // v25.4 pesan WhatsApp pengajuan izin dari wali ke Kesantrian pondok santrinya (permintaan pemilik 31 Des 2026: "langsung menuju chat wa ... pembukaan, izin inti, isi,
-// penutup", "Wa ke kesantrian masing2 pondok"). SATU tempat untuk kalimat pesan, pemilihan nomor, dan cara menyimpan Izin biasa / Sakit.
+// penutup", "Wa ke kesantrian masing2 pondok"; "Tidak perlu sekeluarga", "Yang formal saja"). SATU tempat untuk kalimat pesan, pemilihan nomor, dan cara menyimpan Izin biasa / Sakit.
 // Teks yang sama untuk aplikasi HP: /mnt/project-files/muawanahqu/izin-wali-wa.md. Tanpa DOM, diuji test/pesan_izin.mjs.
 import * as L from "./logic.js";
 
@@ -32,19 +32,17 @@ const besar = t => t.charAt(0).toUpperCase() + t.slice(1);
 export function pesanIzin({ s, kes, f }) {
   const jenguk = f.jenis === "Jenguk", keluar = f.jenis === "Keluar", sakit = !jenguk && f.sebab === "sakit", o = sebutan(kes), a = L.asramaById(s.asrama);
   const data = [s.kelas ? `Kelas ${s.kelas}` : "", a ? `Asrama ${a.nama.replace(/^asrama\s+/i, "")}` : ""].filter(Boolean).join(", ");
-  const kami = `Kami orang tua/wali dari *${rapi(s.nama)}*${data ? ` (${data})` : ""}`, tuju = keluar ? "keluar dari pondok" : sakit ? "pulang dan beristirahat di rumah" : "pulang";
-  const inti = jenguk ? `${kami} bermaksud memohon izin untuk menjenguk ananda di pondok, dengan keterangan berikut:`
-    : sakit ? `${kami}. Qadarullah ananda sedang kurang sehat, sehingga kami memohon izin agar ananda dapat ${tuju}, dengan keterangan berikut:`
-      : `${kami} bermaksud memohon izin agar ananda dapat ${tuju}, dengan keterangan berikut:`;
+  const kami = `Kami selaku orang tua/wali dari *${rapi(s.nama)}*${data ? ` (${data})` : ""}`, minta = `dengan hormat mengajukan permohonan izin ${jenguk ? "menjenguk ananda di pondok" : keluar ? "keluar pondok bagi ananda" : "pulang bagi ananda"}, dengan keterangan sebagai berikut:`;
+  const inti = sakit ? `${kami} ${minta.replace(", dengan keterangan", " karena sakit, dengan keterangan")}` : `${kami} ${minta}`;
   const baris = [[jenguk ? "Waktu" : keluar ? "Keluar" : "Pulang", waktuPesan(f.keluar)], ["Kembali", jenguk ? "" : waktuPesan(f.kembali)], [sakit ? "Sakit" : "Keperluan", besar(rapi(f.alasan))], ["Penjemput", jenguk ? "" : besar(rapi(f.penjemput))]]
     .filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`).join("\n");
-  const janji = jenguk ? "Insyaallah kami mengikuti tata tertib kunjungan di pondok."
-    : sakit ? `Mohon doa ${o.sapa} agar ananda segera diberi kesembuhan. Insyaallah ananda kembali ke pondok sesuai waktu tersebut, dan bila kondisinya belum memungkinkan akan segera kami kabarkan.`
-      : "Insyaallah ananda kembali ke pondok sesuai waktu tersebut.";
+  const janji = jenguk ? "Insyaallah kami mematuhi tata tertib kunjungan di pondok."
+    : sakit ? `Insyaallah ananda kembali ke pondok sesuai dengan waktu tersebut. Apabila kondisinya belum memungkinkan, akan segera kami sampaikan. Kami mohon doa ${o.sapa} agar ananda segera diberi kesembuhan.`
+      : "Insyaallah ananda kembali ke pondok sesuai dengan waktu tersebut.";
   return ["Assalamu'alaikum warahmatullahi wabarakatuh",
     ["Kepada Yth." + (o.nama ? ` ${o.nama}` : ""), `Kesantrian Pondok ${L.pondokOfSantri(s)}`].join("\n"),
-    `Semoga ${o.sapa} sekeluarga senantiasa sehat dan dalam lindungan Allah Ta'ala.`,
-    inti, baris, `${janji} Atas perhatian dan izin ${o.sapa}, kami ucapkan terima kasih, jazakumullahu khairan katsiran.`,
-    "Wassalamu'alaikum warahmatullahi wabarakatuh", `Orang tua/wali ananda ${rapi(s.nama)}`,
+    `Semoga ${o.sapa} senantiasa diberi kesehatan dan berada dalam lindungan Allah Ta'ala.`,
+    inti, baris, janji, `Atas perhatian dan izin ${o.sapa}, kami ucapkan terima kasih. Jazakumullahu khairan katsiran.`,
+    "Wassalamu'alaikum warahmatullahi wabarakatuh", `Hormat kami,\nOrang tua/wali ananda ${rapi(s.nama)}`,
     "_Pengajuan ini juga tersimpan di aplikasi MuawanahQu, menu Pengajuan Wali._"].join("\n\n");
 }
