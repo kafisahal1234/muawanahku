@@ -11,6 +11,7 @@ import 'data.dart';
 import 'hp.dart';
 import 'kabar.dart';
 import 'material.dart';
+import 'potong_video.dart';
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 import 'unggah.dart';
@@ -33,24 +34,24 @@ Future<bool> berkasVideo(File f) async {
   return k.length >= 8 && String.fromCharCodes(k.sublist(4, 8)) == 'ftyp';
 }
 
-/// Mengambil video lalu membuka pratinjaunya.
+/// Mengambil video lalu membuka layar potong; video yang panjang atau besar dipotong dan dikecilkan di situ.
 Future<void> pilihVideoStory(BuildContext context, ImageSource asal) async {
   if (sisaJatahVideo() == 0) return pesan(context, 'Jatah $jatahVideoStory video story hari ini sudah habis. Besok bisa lagi, dan foto tetap bebas.');
   VideoPlayerController? v;
   try {
-    final x = await ImagePicker().pickVideo(source: asal, maxDuration: const Duration(seconds: maksDetikStory));
+    final x = await ImagePicker().pickVideo(source: asal, maxDuration: asal == ImageSource.camera ? const Duration(seconds: maksDetikStory) : null);
     if (x == null || !context.mounted) return;
     final f = File(x.path), n = await f.length();
     if (!context.mounted) return;
-    if (n > maksVideoStory) return pesan(context, 'Video ${(n / 1048576).round()} MB, paling besar 30 MB. Potong dulu di galeri HP.');
     if (!await berkasVideo(f)) throw const FormatException();
     v = VideoPlayerController.file(f);
     await v.initialize();
     if (!context.mounted) return;
-    if (v.value.duration.inMilliseconds > maksDetikStory * 1000 + 500) return pesan(context, 'Video ${v.value.duration.inSeconds} detik, paling lama $maksDetikStory detik. Potong dulu di galeri HP.');
+    final durasi = v.value.duration.inMilliseconds / 1000;
+    if (durasi <= 0) throw const FormatException();
     final c = v;
-    v = null; // sekarang milik layar pratinjau
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarVideoStory(berkas: f, video: c)));
+    v = null; // sekarang milik layar potong
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LayarPotongVideo(berkas: f, besar: n, durasi: durasi, video: c)));
   } catch (e) {
     debugPrint('video story: ${e.runtimeType}');
     if (context.mounted) pesan(context, 'Video ini tidak bisa dibuka. Pakai video MP4.');
@@ -108,7 +109,7 @@ class _LayarVideoStoryState extends State<LayarVideoStory> {
       await Hp.tulis(_kunciJatah, {'t': L.today(), 'n': o['t'] == L.today() ? ((o['n'] as num?)?.toInt() ?? 0) + 1 : 1});
       if (!mounted) return;
       pesan(context, untuk == 'staf' ? 'Story dibagikan untuk ustadz' : 'Story dibagikan');
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
       debugPrint('kirim video story: ${e is GagalUnggah ? e : e.runtimeType}');
       if (!mounted) return;

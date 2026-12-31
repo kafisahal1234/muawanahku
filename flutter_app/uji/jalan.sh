@@ -16,6 +16,9 @@ POTRET=$!
 # adb logcat harus ikut dimatikan, kalau tidak langkah uji tidak pernah selesai.
 trap 'pkill -f "adb logcat" 2>/dev/null || true; kill $POTRET ${ISI:-} 2>/dev/null || true' EXIT
 # Isi berat dibaca dari hasil bangunan ini (bukan dari prarilis), supaya yang diuji sama dengan yang akan diunggah.
+# Video buatan 45 detik, tegak 1080x1920 dengan nada, untuk uji pemotong video story.
+command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+ffmpeg -loglevel error -y -f lavfi -i testsrc2=s=1080x1920:r=24:d=45 -f lavfi -i sine=d=45 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 48 -c:a aac ../isi-hp/uji-video.mp4 < /dev/null
 python3 -m http.server 8099 --bind 0.0.0.0 -d ../isi-hp >/dev/null 2>&1 &
 ISI=$!
 # Uji memakai proyek tiruan. Berkas pendaftaran Android menyebut proyek pondok dan menang atas pilihan di lib/data.dart.

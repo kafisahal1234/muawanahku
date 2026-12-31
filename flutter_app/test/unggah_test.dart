@@ -1,13 +1,14 @@
 // Unggahan ke penyimpanan pondok: bentuk kirimannya (server tiruan di komputer ini), video story.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_story_video.dart';
+import 'package:muawanahqu/potong_video.dart';
 import 'package:muawanahqu/pilih_berkas.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:muawanahqu/unggah.dart';
@@ -52,6 +53,35 @@ void main() {
     expect(await berkasVideo(berkas), isTrue);
     expect(await berkasVideo(File('${folder.path}/b')..writeAsStringSync('bukan video sama sekali')), isFalse);
     expect(await berkasVideo(File('${folder.path}/c')..writeAsStringSync('')), isFalse);
+  });
+
+  test('pilihan potongan: 1 sampai 30 detik, tidak keluar dari videonya', () {
+    void sah(PilihanPotong p) {
+      expect(p.lama, inInclusiveRange(p.durasi < 1 ? p.durasi - .001 : .999, 30.001));
+      expect(p.mulai, greaterThanOrEqualTo(-.001));
+      expect(p.akhir, lessThanOrEqualTo(p.durasi + .001));
+      expect(p.mulai, greaterThanOrEqualTo(p.awal - .001));
+      expect(p.akhir, lessThanOrEqualTo(p.awal + p.tampak + .001));
+    }
+
+    final pendek = PilihanPotong(12)..kiri(3)..kanan(8);
+    expect([pendek.mulai, pendek.akhir], [3, 8]);
+    pendek.geser(100);
+    expect([pendek.mulai, pendek.akhir], [7, 12]);
+    final panjang = PilihanPotong(600);
+    expect([panjang.mulai, panjang.akhir, panjang.tampak], [0, 30, 40]);
+    panjang.geser(-1000); // film digeser sampai ujungnya
+    expect([panjang.awal, panjang.akhir], [560, 590]);
+    panjang.kanan(600);
+    expect([panjang.mulai, panjang.akhir], [570, 600]);
+    for (final d in [.5, 1.0, 12.0, 30.0, 33.0, 40.0, 41.0, 600.0]) {
+      final p = PilihanPotong(d);
+      for (var i = 0; i < 400; i++) {
+        final x = (i * 37 % 101) / 100;
+        [() => p.kiri(p.awal + x * 1.2 * p.tampak - 2), () => p.kanan(p.awal + x * 1.2 * p.tampak - 2), () => p.geser((x - .5) * 60)][i % 3]();
+        sah(p);
+      }
+    }
   });
 
   group('layar', () {
@@ -99,6 +129,32 @@ void main() {
       expect(sisaJatahVideo(), jatahVideoStory - 1);
       await t.pumpAndSettle();
       expect(find.text('dasar'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('potong video: garis ditarik, bagiannya sampai ke pemotong; batal tetap di tempat', (t) async {
+      masuk(['wali_asrama']);
+      final pinta = <MethodCall>[];
+      const pintu = MethodChannel('muawanahqu/video');
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(pintu, (p) async {
+        if (p.method == 'bingkai') return null;
+        pinta.add(p);
+        throw PlatformException(code: 'batal');
+      });
+      addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(pintu, null));
+      await tampil(t, LayarPotongVideo(berkas: berkas, besar: 1000, durasi: 20));
+      expect(find.text('Lanjut'), findsOneWidget);
+      await t.drag(find.byKey(const Key('potong-kiri')), const Offset(80, 0));
+      await t.drag(find.byKey(const Key('potong-kanan')), const Offset(-60, 0));
+      await t.pumpAndSettle();
+      expect(find.text('20,0 detik dipilih'), findsNothing);
+      await t.tap(find.text('Potong dan lanjut'));
+      await t.pumpAndSettle();
+      final a = (pinta.single.arguments as Map).cast<String, Object?>();
+      expect(pinta.single.method, 'potong');
+      expect(a['mulai'] as int, inInclusiveRange(3000, 6500));
+      expect(a['akhir'] as int, inInclusiveRange(14000, 18000));
+      expect(find.text('Potong dan lanjut'), findsOneWidget, reason: 'dibatalkan: kembali bisa memilih');
       expect(t.takeException(), isNull);
     });
   });
