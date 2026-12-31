@@ -49,7 +49,7 @@ assert s.count('allowBackup')==1 and s.count('.MainActivity')==1 and s.count('Ad
 open(p,'w').write(s)
 PY
 # Waktu sholat dan suara adzan (lib/adzan.dart): alarm dan pemutarnya. Rekamannya tidak ikut di aplikasi, dipilih Admin lalu diunduh tiap HP.
-cp uji/adzan/*.kt android/app/src/main/kotlin/com/muawanahqu/muawanahqu/
+cp uji/adzan/*.kt uji/video/*.kt android/app/src/main/kotlin/com/muawanahqu/muawanahqu/
 # iPhone: pustaka Firebase butuh iOS 15.
 sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g; s/PRODUCT_BUNDLE_IDENTIFIER = com\.muawanahqu\.muawanahqu\([;.]\)/PRODUCT_BUNDLE_IDENTIFIER = com.muawanahqu.app.asli\1/g' ios/Runner.xcodeproj/project.pbxproj
 if [ -f ios/Podfile ]; then sed -i.bak "s/^# *platform :ios, .*/platform :ios, '15.0'/" ios/Podfile; fi
@@ -120,3 +120,14 @@ PY
 node uji/isi.mjs ../isi-hp >/dev/null
 node uji/isi_bahasa.mjs # kamus mengikuti web
 flutter pub get
+# Pemotong video story (uji/video): pustaka Media3 yang versinya sama dengan milik pemutar video, supaya tidak ada dua versi.
+python3 - <<'PY'
+import json, re
+from urllib.parse import unquote, urlparse
+a=[x for x in json.load(open('.dart_tool/package_config.json'))['packages'] if x['name']=='video_player_android'][0]
+v=re.search(r'exoplayerVersion\s*=\s*"([0-9.]+)"', open(unquote(urlparse(a['rootUri']).path)+'/android/build.gradle.kts').read()).group(1)
+p='android/app/build.gradle.kts'; s=open(p).read()
+if 'media3-transformer' not in s:
+    s+='\ndependencies {\n'+''.join(f'    implementation("androidx.media3:media3-{n}:{v}")\n' for n in ('common','effect','transformer'))+'}\n'
+    open(p,'w').write(s)
+PY

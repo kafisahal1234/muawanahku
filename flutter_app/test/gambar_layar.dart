@@ -21,6 +21,7 @@ import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/infaq_kabar.dart';
 import 'package:muawanahqu/kabar_infaq.dart';
+import 'package:muawanahqu/potong_video.dart';
 import 'package:muawanahqu/layar.dart';
 import 'package:muawanahqu/layar_asisten.dart';
 import 'package:muawanahqu/layar_google.dart';
@@ -426,6 +427,7 @@ void main() {
     testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', Scaffold(body: Center(child: Builder(builder: (c) => TextButton(onPressed: () => lembarSimpanTamu(c), child: const Text('buka'))))), gelap: gelap, siapkan: () async {
           await t.tap(find.text('buka'));
         }));
+    testWidgets('potong-video$g', (t) => potret(t, 'potong-video$g', LayarPotongVideo(berkas: File('x.mp4'), besar: 1000, durasi: 95), gelap: gelap));
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
     for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
       testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));

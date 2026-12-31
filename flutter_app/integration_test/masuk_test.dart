@@ -25,6 +25,7 @@ import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_situs.dart' show LayarInfaqAdmin;
 import 'package:muawanahqu/logika.dart' show sidik, sidikCocok;
 import 'package:muawanahqu/peran.dart';
+import 'package:muawanahqu/potong_video.dart';
 import 'package:muawanahqu/sambungan.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
@@ -43,6 +44,7 @@ import 'package:muawanahqu/sambutan.dart';
 import 'package:muawanahqu/tamu.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:video_player/video_player.dart';
 
 void main() {
   final ikat = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -916,6 +918,40 @@ void main() {
       await t.tap(find.byKey(const Key('tab-Pondok')));
       await tunggu(t, find.byKey(const Key('tamu-masuk')));
     });
+
+    // Pemotong video story dengan video sungguhan (dibuat uji/jalan.sh, 45 detik 1080p).
+    if (Platform.isAndroid) {
+      await bagian('Potong video', () async {
+        final f = File('${(await getTemporaryDirectory()).path}/uji-video.mp4');
+        final m = await HttpClient().getUrl(Uri.parse('${const String.fromEnvironment('ASAL_HP')}uji-video.mp4'));
+        await (await m.close()).pipe(f.openWrite());
+        expect(await PotongVideo.bingkai(f, 10), isNotNull);
+        final asli = VideoPlayerController.file(f);
+        await asli.initialize();
+        final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+        nav.push(MaterialPageRoute<void>(builder: (_) => LayarPotongVideo(berkas: f, besar: f.lengthSync(), durasi: asli.value.duration.inMilliseconds / 1000, video: asli)));
+        await tunggu(t, find.byKey(const Key('lama-potong')));
+        await t.pump(const Duration(seconds: 1));
+        await t.drag(find.byKey(const Key('potong-kiri')), const Offset(180, 0));
+        await gambar(t, '25d-potong-video');
+        await t.tap(find.byKey(const Key('lanjut-potong')));
+        for (var i = 0; i < 1500 && find.byKey(const Key('teks-video')).evaluate().isEmpty; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.byKey(const Key('teks-video')), findsOneWidget, reason: 'sampai ke layar keterangan');
+        await gambar(t, '25e-video-terpotong');
+        nav.popUntil((r) => r.isFirst);
+        await t.pump(const Duration(seconds: 1));
+        final h = (await PotongVideo.potong(f, 5, 12))!;
+        final v = VideoPlayerController.file(h);
+        await v.initialize();
+        debugPrint('VIDEO: ${f.lengthSync()} menjadi ${h.lengthSync()} bita, ${v.value.duration.inMilliseconds} ms, ${v.value.size}');
+        expect(v.value.duration.inMilliseconds, inInclusiveRange(6700, 7400));
+        expect(v.value.size.shortestSide, 720);
+        expect(h.lengthSync(), lessThan(30 * 1024 * 1024));
+        await v.dispose();
+      });
+    }
 
     // Akun Server: pertama kali masuk memindahkan isi aplikasi dan infaq dari Admin (paling akhir, karena mengubah hak Admin).
     await isi(t, akunServer, sandiServer);

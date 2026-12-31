@@ -30,7 +30,7 @@ Future<void> buatStory(BuildContext context) async {
       ? 'foto'
       : await lembar<String>(context, 'Buat story', (c, _) => [
             BarisDaftar(judul: 'Foto', ikon: Icons.image_outlined, ketuk: () => Navigator.pop(c, 'foto')),
-            BarisDaftar(key: const Key('story-video'), judul: 'Video dari galeri', ket: 'Paling lama $maksDetikStory detik', ikon: Icons.video_library_outlined, ketuk: () => Navigator.pop(c, 'galeri')),
+            BarisDaftar(key: const Key('story-video'), judul: 'Video dari galeri', ket: 'Bisa dipotong, paling lama $maksDetikStory detik', ikon: Icons.video_library_outlined, ketuk: () => Navigator.pop(c, 'galeri')),
             BarisDaftar(judul: 'Rekam video', ket: 'Paling lama $maksDetikStory detik', ikon: Icons.videocam_outlined, ketuk: () => Navigator.pop(c, 'rekam')),
           ]);
   if (asal == null || !context.mounted) return;

@@ -1,4 +1,4 @@
-// Layar utama aplikasi Android: sama dengan bawaan audio_service (murottal), ditambah pintu ke suara adzan (Adzan.kt, lib/adzan.dart).
+// Layar utama aplikasi Android: sama dengan bawaan audio_service (murottal), ditambah pintu ke suara adzan (Adzan.kt, lib/adzan.dart) dan pemotong video.
 package com.muawanahqu.muawanahqu
 
 import android.Manifest
@@ -11,9 +11,17 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceFragmentActivity() {
+    private var video: PotongVideo? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        video?.tutup(); video = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val c = applicationContext
+        video = PotongVideo(c, flutterEngine.dartExecutor.binaryMessenger) // potong video story (uji/video)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "muawanahqu/adzan").setMethodCallHandler { p, h ->
             when (p.method) {
                 "atur" -> { Adzan.atur(c, p.argument<String>("jadwal") ?: "", p.argument<String>("tempat") ?: ""); h.success(null) }
