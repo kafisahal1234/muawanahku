@@ -10,6 +10,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.8", tgl: "31 Des 2026", penting: false,
+    staf: ["Notifikasi lebih ringkas: jurnal yang belum diisi, santri yang selesai juz, story, dan milad dirangkum. Malam hari kabar pondok tidak berbunyi.",
+      "Saat ustadz izin, pengingat ziyadah dikirim ke penggantinya. Pimpinan langsung tahu bila belum ada pengganti.",
+      "Admin bisa memilih suara adzan untuk semua akun di Data Master."],
+    wali: ["Kabar malam memuat manzil dan kehadiran pelajaran. Murojaah tidak lagi dikabarkan satu per satu, cukup di kabar malam."] },
   { v: "v25.7", tgl: "31 Des 2026", penting: false,
     staf: ["Notifikasi sekarang satu pintu: buka lonceng di Beranda, lalu tombol gerigi untuk pengaturannya. Barisnya di menu Akun dilepas supaya tidak dobel.",
       "Kuis di Belajar kitab memakai soal Kuis Islami lagi, jadi soalnya lebih beragam."],
