@@ -28,6 +28,7 @@ import 'layar_kabar.dart';
 import 'layar_kalender.dart';
 import 'layar_kesantrian.dart';
 import 'layar_bantuan.dart' show ajakYangBaru;
+import 'pembaruan.dart';
 import 'layar_akun.dart' show IsiAkun, LayarRiwayatSaya;
 import 'layar_artikel.dart';
 import 'layar_fiqih.dart';
@@ -103,7 +104,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     Tema.tabAwal = 'Beranda';
     if (!Data.contoh) {
       Future<void>.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) ajakYangBaru(context);
+        if (mounted) ajakYangBaru(context).then((_) => mounted ? Pembaruan.kabari(context) : null);
       });
     }
     if (widget.p.wali) {

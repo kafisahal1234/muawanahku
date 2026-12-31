@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'adzan.dart';
+import 'pembaruan.dart';
 import 'geser.dart';
 import 'adegan.dart' show GambarSitus;
 import 'alat_layar.dart';
@@ -131,6 +132,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
       _simpan = [Timer(const Duration(seconds: 4), SimpanTamu.latar), Timer.periodic(const Duration(minutes: 5), (_) => SimpanTamu.latar())];
     }
     _muat();
+    if (!Data.contoh) Future<void>.delayed(const Duration(milliseconds: 3500), () => mounted ? Pembaruan.kabari(context) : null);
   }
 
   List<Timer> _simpan = const [];

@@ -181,6 +181,9 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 - Server masih mengirim "Waktu … telah tiba" ke HP yang adzannya menyala, jadi bisa ada notifikasi kedua dalam 5 menit. Penyaringnya sudah ditulis di `tools/notif/mesin.mjs` (kolom `adzan` di `mk_pushToken`), **belum terpasang**: memasangnya perlu izin Kafi.
 - Memeriksa Kotlin tanpa Android SDK: kompilator Kotlin dan `android-all` dari Maven dengan potongan tiruan Flutter.
 
+## Kabar versi baru
+- `lib/pembaruan.dart`: "Versi baru siap" dengan tombol Perbarui, sekali tiap versi. Nomornya = nomor urut alur GitHub (`NOMOR_HP`), dibandingkan dengan `versi.json` di prarilis `flutter-uji`. Versi toko (`TOKO_HP=true`) bertanya ke Play dan hanya membuka halaman Play Store, sesuai aturan Device and Network Abuse ("may not modify, replace, or update itself using any method other than Google Play's update mechanism").
+
 ## Pengaturan notifikasi
 - Satu pintu: lonceng, lalu tombol gerigi (`LayarAturNotif`). Baris Notifikasi di Akun dilepas atas permintaan Kafi 31 Des 08.17. Tombol uji tidak ditambahkan di HP.
 
