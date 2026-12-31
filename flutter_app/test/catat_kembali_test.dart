@@ -93,7 +93,7 @@ void main() {
     final p = (kini()['perpanjang'] as List).single as Map;
     expect((kini()['status'], kini()['kembali'], p['dari'], p['ke'], p['alasan'], p['oleh']), ('aktif', keIso('2027-01-15T17:00'), keIso('2027-01-13T17:00'), keIso('2027-01-15T17:00'), 'kakek ananda wafat', 'k1'));
     expect(L.lewatBatas(kini()), isFalse);
-    expect(pesanTambah({'id': sid, ...awal[sid]!}, kini()), contains('kakek ananda wafat'));
+    expect(pesanTambah({'id': sid, ...awal[sid]!}, kini()), allOf(contains('sudah ditambah oleh pondok:\n• Semula: '), isNot(contains('kakek'))));
     await t.tap(find.text('Urungkan'));
     await t.pumpAndSettle();
     expect((kini()['kembali'], (kini()['perpanjang'] as List).length), (keIso('2027-01-13T17:00'), 0));

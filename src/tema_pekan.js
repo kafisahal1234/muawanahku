@@ -3,7 +3,7 @@
 // - Tidak pernah tampil: tulisan bebas guru, catatan kelas, tanggal pertemuan, jumlah, ketercapaian, ketertinggalan. Mapel tanpa data tidak disebut.
 // - Awalnya mati; dinyalakan Wadir Kurikulum di menu Silabus (mk_kalender/setelan.temaWali).
 // - Akun wali tidak mengunduh silabus, jadi nama babnya ditulis di jurnal (absenKelas.tema) saat guru menyimpan.
-import { html, Icon } from "./ui.js";
+import { html, Icon, Card } from "./ui.js";
 import { S, all, put, toast } from "./store.js";
 import * as L from "./logic.js";
 import { logUbah } from "./jejak.js";
@@ -29,5 +29,5 @@ export function KartuTema({ s }) {
 }
 export function SakelarTema() {
   const v = temaNyala(), simpan = async x => { const lama = (S.data.kalender || {}).setelan || {}; if (await put("kalender", "setelan", { ...lama, temaWali: x })) { logUbah("ubah", "kalender", "setelan", x ? "Garis besar pelajaran untuk orang tua dinyalakan" : "Garis besar pelajaran untuk orang tua dimatikan"); toast(x ? "Orang tua bisa melihat garis besarnya" : "Tidak lagi tampil untuk orang tua"); } };
-  return html`<label class="slb-tanda tp-sakelar"><input type="checkbox" checked=${v} onChange=${e => simpan(e.target.checked)} /><span><b>Tampilkan garis besar pelajaran ke orang tua</b><small>Sekali sepekan sesudah pekannya selesai, satu baris per mapel, misalnya “Fiqih: Thaharah”. Diambil dari materi silabus yang dipilih guru di jurnal. Tulisan guru, catatan kelas, dan ketertinggalan tidak ikut tampil.</small></span></label>`;
+  return html`<${Card}><button type="button" class="ph-bekal tp-sakelar" role="switch" aria-checked=${v} onClick=${() => simpan(!v)}><span><b>Pelajaran sepekan untuk orang tua</b><small>${v ? "Tampil di tab Ananda" : "Mati. Bila dinyalakan, tampil di tab Ananda"}, sekali sepekan sesudah pekannya selesai. Hanya nama bab tiap mapel, misalnya “Fiqih: Thaharah”. Tulisan guru dan ketertinggalan tidak ikut tampil.</small></span><i class=${"qr-tog" + (v ? " on" : "")} aria-hidden="true"><i></i></i></button></${Card}>`;
 }

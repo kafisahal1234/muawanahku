@@ -795,23 +795,21 @@ class ButirBaca {
 
 typedef SusunanSilabus = ({List<ButirBaca> butir, List<Lompat> lompat, bool dua, int ganjil, int genap, String smtBerkas, int pekanAda, bool pekanBisa, bool pekanDipakai, bool tanyaJp, String satuan, String contohWaktu, int nPecah, List<String> waktu});
 
-/// JP satu pertemuan: yang tertulis di berkas, atau perkiraan dari [lama] satu pertemuan di jadwal (menit). null = guru ditanya.
-({int jp, bool kira})? saranJp(SusunanSilabus s, int? lama) {
-  if (s.satuan != 'jp') return null;
-  final kurung = <int>{}, menit = <int>{};
+/// Perkiraan JP tiap pertemuan, sama dengan saranJp di src/silabus_baca.js: yang tertulis di berkas ("3 x (2 x 40 menit)"),
+/// lalu [lama] satu pertemuan di jadwal (menit) dibagi lama 1 JP (40 bila tidak ditulis). null = guru ditanya.
+({int jp, bool kira, int lama, int satu})? saranJp(SusunanSilabus s, int? lama) {
+  if (s.satuan != 'jp' || s.waktu.isEmpty) return null;
+  final tulis = <int>{}, menit = <int>{};
   for (final t in s.waktu) {
     final x = _angka(t).toLowerCase().replaceAll('×', 'x');
-    for (final m in RegExp(r'\d{1,2}\s*x\s*\(\s*(\d{1,2})\s*(?:x|jp|jam)').allMatches(x)) {
-      kurung.add(int.parse(m[1]!));
-    }
-    for (final m in RegExp(r"(\d{2,3})\s*(?:menit|mnt|min\b|'|’)").allMatches(x)) {
-      menit.add(int.parse(m[1]!));
-    }
+    final p = RegExp(r'(\d{1,2})\s*x\s*\(?\s*(\d{1,2})\s*(?:x|jp|jam)').firstMatch(x);
+    if (p != null && int.parse(p[2]!) > 0) tulis.add(int.parse(p[2]!));
+    final m = p == null && !RegExp(r'\d{1,2}\s*x\s*\d{2,3}').hasMatch(x) ? null : RegExp(r"x\s*(\d{2,3})\s*(?:menit|mnt|min|'|’|\)|$)").firstMatch(x), n = m == null ? 0 : int.parse(m[1]!);
+    if (n >= 25 && n <= 60) menit.add(n);
   }
-  if (kurung.length == 1 && kurung.first > 0) return (jp: kurung.first, kira: false);
-  if (kurung.length > 1 || lama == null || menit.length > 1) return null;
-  final satu = menit.firstOrNull ?? 40;
-  return satu < 20 ? null : (jp: (lama ~/ satu).clamp(1, 6), kira: true);
+  final satu = menit.length == 1 ? menit.first : 40;
+  if (tulis.length == 1 && tulis.first <= 6) return (jp: tulis.first, kira: false, lama: lama ?? 0, satu: satu);
+  return lama == null || lama < 25 ? null : (jp: (lama ~/ satu).clamp(1, 6), kira: true, lama: lama, satu: satu);
 }
 
 SusunanSilabus susunMateriBerkas(IsiSilabus hasil, OpsiSilabus opsi) {
@@ -918,7 +916,7 @@ SusunanSilabus susunMateriBerkas(IsiSilabus hasil, OpsiSilabus opsi) {
     satuan: satuan.contains('jp') ? 'jp' : satuan.contains('angka') ? 'angka' : '',
     contohWaktu: waktu.where((w) => w.s == 'jp' || w.s == 'angka').firstOrNull?.t ?? '',
     nPecah: nPecah,
-    waktu: [for (final w in waktu) if (w.s == 'jp') w.t],
+    waktu: [for (final w in waktu) if (w.s == 'jp' && !satuan.contains('angka')) w.t], // bercampur angka tanpa satuan = ditanyakan
   );
 }
 

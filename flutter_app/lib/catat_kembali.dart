@@ -24,12 +24,13 @@ Dok isiTambah(Dok i, String batas, String alasan) => {
       'perpanjang': [...?(i['perpanjang'] as List?), {'dari': i['kembali'], 'ke': keIso(batas), 'alasan': alasan.trim(), 'oleh': Data.aktif!.id, 'ts': DateTime.now().millisecondsSinceEpoch}],
     };
 
-bool bolehCatatKembali(Dok i) => i['status'] == 'aktif' && !Data.aktif!.wali && Data.aktif!.peran.any(const {'admin', 'wadir_kesantrian'}.contains);
+bool bolehCatatKembali(Dok i) => i['status'] == 'aktif' && !Data.aktif!.wali && Data.aktif!.peran.contains('wadir_kesantrian') && dalamPondok(Data.aktif!.pondok, i['santri']);
 
 Future<void> lembarKembali(BuildContext context, Dok i) {
+  final sakit = i['sebab'] == 'sakit'; // sakitnya apa tidak ditanyakan di HP
   final lewat = L.lewatBatas(i), telat = L.terlambat(i), batas = dariIso(i['kembali']), kini = wibKini(), nama = L.namaSantri(i['santri']);
   final cepat = [for (final x in pilihanTambah(i)) if (x.$2.compareTo(kini) > 0) x];
-  var pilih = telat ? 'telat' : 'tepat', ubahJam = false, baru = cepat.firstOrNull?.$2 ?? '', alasan = '';
+  var pilih = telat ? 'telat' : 'tepat', ubahJam = false, baru = '', alasan = '';
   var tepat = lewat ? batas : kini, tiba = L.kini() - (L.waktu(i['kembali']) ?? 0) < 3 * 3600000 ? kini : '';
 
   Future<void> tulis(BuildContext c, Dok Function(Dok x) isi, String ket, String kabar, {bool urung = false}) async {
@@ -47,7 +48,7 @@ Future<void> lembarKembali(BuildContext context, Dok i) {
   Future<void> catat(BuildContext c, String jam) => tulis(c, (x) {
         final iso = keIso(jam);
         return {'status': 'kembali', 'kembaliAktual': iso, 'telat': telatTiba(x, iso), 'kembaliOleh': Data.aktif!.id, 'kembaliTs': DateTime.now().millisecondsSinceEpoch};
-      }, 'Catat kembali', telatTiba(i, keIso(jam)) ? 'Tercatat kembali, terlambat' : 'Tercatat sudah kembali');
+      }, 'Catat kembali', telatTiba(i, keIso(jam)) ? 'Tercatat kembali, terlambat' : 'Tercatat kembali tepat waktu');
 
   return lembar<void>(context, nama, (c, set) {
     Widget pil(String k, IconData ikon, String judul, String ket) {
@@ -83,11 +84,11 @@ Future<void> lembarKembali(BuildContext context, Dok i) {
     final galat = switch (pilih) {
       'tepat' => tepat.compareTo(keluar) < 0 || tepat.compareTo(akhir) > 0
           ? 'Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(i['keluar'])}) atau setelah saat ini.'
-          : tepat.compareTo(batas) > 0 ? 'Jam ini sesudah batas kembali. Pilih Terlambat.' : null,
+          : tepat.compareTo(batas) > 0 ? 'Jam ini lewat dari batas kembali. Pilih Terlambat.' : null,
       'telat' => tiba.isEmpty
           ? null
-          : tiba.compareTo(akhir) > 0 ? 'Jam tiba tidak boleh setelah saat ini.' : tiba.compareTo(batas) <= 0 ? 'Jam ini belum melewati batas kembali. Pilih Tepat waktu.' : null,
-      _ => baru.isEmpty ? null : baru.compareTo(batas) <= 0 || baru.compareTo(kini) <= 0 ? 'Batas yang baru harus sesudah batas lama dan sesudah saat ini.' : null,
+          : tiba.compareTo(akhir) > 0 ? 'Jam tiba tidak boleh sesudah saat ini.' : tiba.compareTo(batas) <= 0 ? 'Jam ini belum lewat dari batas kembali. Pilih Tepat waktu.' : null,
+      _ => baru.isEmpty ? null : baru.compareTo(batas) <= 0 || baru.compareTo(kini) <= 0 ? 'Waktu baru harus sesudah ${baru.compareTo(batas) <= 0 ? 'batas yang lama' : 'saat ini'}.' : null,
     };
     return [
       Text.rich(TextSpan(text: 'Batas kembali ', children: [TextSpan(text: L.fmtDT(i['kembali']), style: const TextStyle(fontWeight: FontWeight.w700))]), style: const TextStyle(fontSize: 14, height: 1.4)),
@@ -103,14 +104,14 @@ Future<void> lembarKembali(BuildContext context, Dok i) {
                 TextButton(key: const Key('ck-ubah'), onPressed: () => set(() => ubahJam = true), child: const Text('Ubah')),
               ])
       else if (pilih == 'telat')
-        IsianWaktu(key: const Key('ck-tiba'), label: 'Jam tiba di pondok', nilai: tiba, ubah: (v) => set(() => tiba = v))
+        IsianWaktu(key: const Key('ck-tiba'), label: 'Jam tiba di pondok', nilai: tiba, ubah: (v) => set(() => tiba = v), petunjuk: 'Isi jam santri benar-benar tiba, bukan jam Anda mencatat.')
       else ...[
         const Text('Tambah berapa lama', style: gayaLabelIsian),
         const SizedBox(height: 6),
         if (cepat.isNotEmpty) DeretPilih<String>(isi: [for (final (t, v) in cepat) (v, t)], nilai: baru, pilih: (v) => set(() => baru = v)),
         const SizedBox(height: 12),
         IsianWaktu(key: const Key('ck-batas'), label: 'Batas kembali yang baru', nilai: baru, ubah: (v) => set(() => baru = v)),
-        IsianTeks(key: const Key('ck-alasan'), label: 'Alasan', nilai: alasan, maks: 200, contoh: 'Misal: kakek ananda wafat', ubah: (v) => set(() => alasan = v)),
+        if (!sakit) IsianTeks(key: const Key('ck-alasan'), label: 'Alasan', nilai: alasan, maks: 200, contoh: 'Misal: kakek ananda wafat', ubah: (v) => set(() => alasan = v)),
       ],
       if (galat != null) salah(galat),
       const SizedBox(height: 4),
@@ -118,10 +119,10 @@ Future<void> lembarKembali(BuildContext context, Dok i) {
         key: const Key('ck-simpan'),
         ikon: Icons.check,
         teks: switch (pilih) { 'tepat' => 'Simpan', 'telat' => 'Simpan, terlambat', _ => 'Tambah waktu' },
-        ketuk: galat != null || (pilih == 'telat' && tiba.isEmpty) || (pilih == 'tambah' && (baru.isEmpty || alasan.trim().isEmpty))
+        ketuk: galat != null || (pilih == 'telat' && tiba.isEmpty) || (pilih == 'tambah' && (baru.isEmpty || !sakit && alasan.trim().isEmpty))
             ? null
             : () => pilih == 'tambah'
-                ? tulis(c, (x) => isiTambah(x, baru, alasan), 'Tambah waktu izin', 'Waktu ditambah sampai ${L.fmtDT(keIso(baru))}. Suratnya ikut berubah.', urung: true)
+                ? tulis(c, (x) => isiTambah(x, baru, sakit ? 'Sakit' : alasan), 'Tambah waktu izin', 'Waktu ditambah sampai ${L.fmtDT(keIso(baru))}. Suratnya ikut berubah.', urung: true)
                 : catat(c, pilih == 'telat' ? tiba : tepat),
       ),
     ];

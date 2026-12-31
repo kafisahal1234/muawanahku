@@ -10,6 +10,16 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.6", tgl: "31 Des 2026", penting: true,
+    staf: ["Catat Kembali punya tiga pilihan: Tepat waktu, Terlambat (isi jam tibanya), dan Tambah waktu bila santri belum datang karena keperluan mendesak. Batas di surat izinnya ikut berubah.",
+      "Kesantrian punya kelonggaran 1 hari untuk mencatat santri yang sudah kembali. Selama itu tertulis belum dicatat, bukan terlambat."],
+    wali: ["Status izin ananda tidak langsung tertulis terlambat bila pondok belum sempat mencatat kedatangannya. Waktu izin yang ditambah pondok juga langsung tampil."] },
+  { v: "v25.5", tgl: "31 Des 2026", penting: true,
+    staf: ["Silabus bisa diunggah dari Word, Excel, atau PDF. Isinya dibaca di HP, Anda periksa dulu, lalu diajukan ke Wadir Kurikulum. Berkasnya tidak disimpan.",
+      "Jurnal mengajar bisa dipilih dari silabus, ditulis sendiri, atau keduanya.",
+      "Materi di jurnal lama tetap ada walaupun silabusnya diganti.",
+      "Wadir Kurikulum bisa menampilkan garis besar pelajaran sepekan untuk orang tua, dari menu Silabus. Awalnya mati."],
+    wali: [] },
   { v: "v25.4", tgl: "31 Des 2026", penting: true,
     staf: ["Pengajuan izin dari orang tua kini memuat karena Izin biasa atau Sakit. Pilihannya sudah terisi saat Kesantrian memeriksa, dan tetap bisa diubah sebelum disetujui.",
       "Pesan izin dari orang tua di WhatsApp ditulis lebih rapi dan masuk ke Kesantrian pondok santrinya."],
