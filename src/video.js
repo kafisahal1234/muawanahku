@@ -258,7 +258,7 @@ function RakKecil({ judul, ikon, l, aksi }) {
 }
 // v26.2 pilih ustadz atau channel: satu tombol di bawah pencarian, daftarnya di lembar bawah
 const kunciCh = v => (v.s === "admin" ? "sn:" + (v.sn || "") : v.s.replace(/2$/, ""));
-const ORANG = /^(Ustadz|Ustadzah|Buya|Gus|dr\.|Quraish|Uda|Ari|Ambya)\b/;
+const ORANG = /^(Ustadz|Ustadzah|Buya|Gus|dr\.|Quraish|Uda|Ari|Ambya)(?=\s)/;
 function LembarChannel({ open, onClose, semua, pilih, onPilih }) {
   if (!open) return null;
   const m = new Map(); semua.forEach(v => { const k = kunciCh(v), x = m.get(k) || { k, v, n: 0 }; x.n++; m.set(k, x); });
