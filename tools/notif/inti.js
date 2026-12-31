@@ -271,6 +271,9 @@ export function acara(now = new Date()) {
   // 13) v6.98 Kinerja: apresiasi baru → ustadz penerima (v8.31: pengingat penilaian atasan dihapus — kinerja otomatis)
   all("kinerjaApresiasi").filter(a => a.ts && now.getTime() - a.ts < 20 * 60e3 && a.ke).forEach(a => { const dr = L.staffById(a.dari), p = KJ.perilakuById(a.p);
     tambah(`kja:${a.id}`, "info", [{ jenis: "staff", uid: a.ke }], `Jazakallah khairan${dr ? " dari " + (dr.pendek || dr.nama) : ""}`, `${p ? p.n + ": " : ""}${String(a.teks || "Terima kasih atas kerja baiknya.").slice(0, 150)}`, { s: "kinerja" }); });
+  // 13b) pendaftar santri baru: ke Admin (bila tidak ada, Akun Server), tanpa nama
+  { const l = r => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes(r)), a = l("admin"), ke = (a.length ? a : l("server")).map(g => ({ jenis: "staff", uid: g.id }));
+    if (ke.length) all("pendaftar").filter(x => baru(x) && x.status === "baru").forEach(x => tambah(`psb:${x.id}`, "info", ke, `Pendaftar baru ${x.jenjang === "SMP" ? "SMP" : "SMA"}`, "Cek pembayarannya di rekening, lalu kabari orang tuanya.", { s: "pendaftarAdmin" })); }
   // 14) v25.8 yang dulu hanya terlihat bila layarnya dibuka
   const admin = penerimaAdmin();
   if (admin.length) {
