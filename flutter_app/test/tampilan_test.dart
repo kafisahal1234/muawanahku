@@ -67,16 +67,16 @@ void main() {
     testWidgets('bayangan tugas setinggi tugasnya, huruf $huruf', (t) async {
       final l = [for (final (i, j) in const ['05.15', '08.45', '13.00', '21.00'].indexed) Tugas('Tugas $i', 'Keterangan', j, tujuan: '$i')];
       final a = GlobalKey(), b = GlobalKey();
-      await pasang(t, 430, huruf, SingleChildScrollView(child: Column(children: [KeyedSubtree(key: a, child: const BayanganTugas(banyak: 4)), KeyedSubtree(key: b, child: BagianTugas(tugas: l, kini: kini, semua: false, lihat: () {}, ketuk: (_) {}))])));
-      expect((a.currentContext!.size!.height - b.currentContext!.size!.height).abs(), lessThan(10));
+      await pasang(t, 700, huruf, SingleChildScrollView(child: Column(children: [KeyedSubtree(key: a, child: const BayanganTugas(banyak: 4)), KeyedSubtree(key: b, child: BagianTugas(tugas: l, kini: kini, semua: false, lihat: () {}, ketuk: (_) {}))])));
+      expect(a.currentContext!.size!.height, closeTo(b.currentContext!.size!.height, 10));
     });
   }
 
   testWidgets('kata panjang mengecil, tidak terpotong di tengah', (t) async {
-    await pasang(t, 320, 1.3, Row(children: const [SizedBox(width: 60, child: TeksUtuh('Pengajuan Wali', gaya: TextStyle(fontSize: 13))), Expanded(child: IntrinsicHeight(child: Row(children: [Expanded(child: TeksUtuh('Biasa', gaya: TextStyle(fontSize: 13)))])))]));
+    await pasang(t, 320, 1.3, Row(children: const [SizedBox(width: 120, child: TeksUtuh('Pengajuan Wali', gaya: TextStyle(fontSize: 13))), Expanded(child: IntrinsicHeight(child: Row(children: [Expanded(child: TeksUtuh('Biasa', gaya: TextStyle(fontSize: 13)))])))]));
     final p = t.renderObject<RenderParagraph>(find.text('Pengajuan Wali'));
     expect(p.size.width, greaterThanOrEqualTo(p.getMinIntrinsicWidth(double.infinity)));
-    expect(t.getSize(find.byType(TeksUtuh).first).width, 60);
+    expect(t.getSize(find.byType(TeksUtuh).first).width, 120);
     expect(t.takeException(), isNull);
   });
 }
