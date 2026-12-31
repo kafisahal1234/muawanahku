@@ -776,6 +776,38 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Admin baca biaya", assertSucceeds(getDocs(collection(ad, "mk_biaya"))));
   await cek("Admin tulis biaya ditolak", assertFails(setDoc(doc(ad, "mk_biaya/2026-12"), { ts: 1 })));
   await cek("guru biasa baca biaya ditolak", assertFails(getDocs(collection(st9, "mk_biaya")))); }
+// Akun Server (31 Des 2026): sebelum aktif Admin memegang semuanya; sesudah aktif konten, pantauan, infaq, dan akun Admin hanya Server
+{ const sv = env.authenticatedContext("srv1").firestore(), h2 = createHash("sha256").update(H("mqserver", "rahasia1234")).digest("hex"), art = { item: [], ts: 1 };
+  const guru = env.authenticatedContext("gr1").firestore();
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "mk_akun/gurux"), { hash: H("gurux", "gurux123") }); await setDoc(doc(d, "mk_staffEdit/gurux"), { username: "gurux", roles: ["guru_mapel"], nama: "Guru X" }); await setDoc(doc(d, "mk_infaq/lama"), { nama: "a" }); });
+  await cek("guru masuk", assertSucceeds(setDoc(doc(guru, "mk_sesi/gr1"), { jenis: "staff", u: "gurux", h: H("gurux", "gurux123"), sid: "gurux" })));
+  await cek("sebelum aktif: Admin menulis artikel", assertSucceeds(setDoc(doc(ad, "mk_artikel/manual"), art)));
+  await cek("guru membuat Akun Server ditolak", assertFails(setDoc(doc(guru, "mk_staffEdit/srv"), { username: "mqserver", roles: ["server"], nama: "Server" })));
+  await cek("Admin membuat Akun Server", assertSucceeds(setDoc(doc(ad, "mk_staffEdit/srv"), { username: "mqserver", roles: ["server"], nama: "Server" })));
+  await cek("Admin memasang sandi Server", assertSucceeds(setDoc(doc(ad, "mk_akun/mqserver"), { hash: h2, kuat: true, tk: "server" })));
+  await cek("Admin mengaktifkan sendiri ditolak", assertFails(setDoc(doc(ad, "mk_server/aktif"), { oleh: "admin", ts: 1 })));
+  await cek("masuk sebagai Server memakai isi mk_akun ditolak", assertFails(setDoc(doc(sv, "mk_sesi/srv1"), { jenis: "staff", u: "mqserver", h: h2, sid: "srv" })));
+  await cek("Server masuk", assertSucceeds(setDoc(doc(sv, "mk_sesi/srv1"), { jenis: "staff", u: "mqserver", h: H("mqserver", "rahasia1234"), sid: "srv" })));
+  await cek("penanda aturan tertutup", assertFails(getDoc(doc(sv, "mk_serverUji/x"))));
+  await cek("Server menandai akun Admin", assertSucceeds(setDoc(doc(sv, "mk_akun/admin123"), { tk: "admin" }, { merge: true })));
+  await cek("Server mengaktifkan", assertSucceeds(setDoc(doc(sv, "mk_server/aktif"), { oleh: "srv", ts: 1 })));
+  for (const [n, k] of [["Server", sv], ["Admin", ad]]) { const mau = n === "Server" ? assertSucceeds : assertFails;
+    await cek(n + " menulis artikel", mau(setDoc(doc(k, "mk_artikel/manual"), art))); await cek(n + " membaca infaq", mau(getDocs(collection(k, "mk_infaq")))); await cek(n + " membaca galat", mau(getDocs(collection(k, "mk_galat"))));
+    await cek(n + " membaca biaya", mau(getDocs(collection(k, "mk_biaya")))); await cek(n + " membaca daftar tamu", mau(getDocs(collection(k, "mk_tamu"))));
+    await cek(n + " menjadikan guru Admin", mau(updateDoc(doc(k, "mk_staffEdit/gurux"), { roles: ["guru_mapel", "admin"] }))); await cek(n + " mencabut Admin itu", mau(updateDoc(doc(k, "mk_staffEdit/gurux"), { roles: ["guru_mapel"] , nama: n })).catch(e => { if (n === "Server") throw e; }));
+    await cek(n + " membuat akun Admin baru", mau(setDoc(doc(k, "mk_staffEdit/adb" + n), { username: "adb" + n, roles: ["admin"] }))); }
+  await cek("Admin mereset sandi Server ditolak", assertFails(setDoc(doc(ad, "mk_akun/mqserver"), { hash: "x" })));
+  await cek("Admin menghapus akun Server ditolak", assertFails(deleteDoc(doc(ad, "mk_akun/mqserver"))));
+  await cek("Admin menghapus profil Server ditolak", assertFails(deleteDoc(doc(ad, "mk_staffEdit/srv"))));
+  await cek("Admin mengganti username Server ditolak", assertFails(updateDoc(doc(ad, "mk_staffEdit/srv"), { username: "lain" })));
+  await cek("Admin melepas tanda sendiri ditolak", assertFails(setDoc(doc(ad, "mk_akun/admin123"), { hash: H("admin123", "contoh123") })));
+  await cek("Admin mematikan Akun Server ditolak", assertFails(deleteDoc(doc(ad, "mk_server/aktif"))));
+  await cek("Admin tetap mereset sandi guru", assertSucceeds(setDoc(doc(ad, "mk_akun/gurux"), { hash: H("gurux", "baru1234") })));
+  await cek("Admin tetap menambah guru", assertSucceeds(setDoc(doc(ad, "mk_staffEdit/gurub"), { username: "gurub", roles: ["guru_mapel"] })));
+  await cek("Admin tetap mengubah santri", assertSucceeds(setDoc(doc(ad, "mk_santriEdit/s001"), { nama: "Fulan" }, { merge: true })));
+  await cek("Admin tetap mengeluarkan HP", assertSucceeds(deleteDoc(doc(ad, "mk_sesi/gr1"))));
+  await cek("Admin mengganti sandi sendiri", assertSucceeds(setDoc(doc(ad, "mk_akun/admin123"), { hash: H("admin123", "contoh123"), tk: "admin", diubah: 2 })));
+  await cek("Server mengganti sandi sendiri", assertSucceeds(setDoc(doc(sv, "mk_akun/mqserver"), { hash: h2, kuat: true, tk: "server", diubah: 2 }))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

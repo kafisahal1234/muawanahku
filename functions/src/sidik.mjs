@@ -14,7 +14,7 @@ export const tolak = kode => Object.assign(new Error(kode), { tolak: kode });
 
 async function akunSah(db, u) {
   const a = u ? (await db.doc("mk_akun/" + u).get()).data() : null;
-  return a && a.hash && a.hapus !== true && a.nonaktif !== true ? a : null;
+  return a && a.hash && !a.kuat /* Akun Server hanya masuk dengan kata sandi */ && a.hapus !== true && a.nonaktif !== true ? a : null;
 }
 // siapa yang sedang masuk di HP ini (syarat sama dengan staf()/wali() di firestore.rules)
 export async function pemilikSesi(db, uid) {

@@ -9744,3 +9744,5 @@ html[data-tema=gelap] .ck-op button,html[data-tema=gelap] .ck-chip button{border
 .tp>p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
 .slb-ortu{margin-top:4px}
 @media (min-width:1024px){.slb-daftar.dua>.slb-ortu{grid-column:1/-1}}
+/* v25.9: Beranda PC Akun Server dan Admin sering hanya punya kartu Hari ini; jangan menyisakan kolom kosong */
+@media (min-width:900px){.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty){grid-template-columns:minmax(0,1fr)}.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty)>div:nth-child(3){grid-area:1/1}}

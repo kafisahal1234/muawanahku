@@ -6,7 +6,8 @@ export function tabStaf(st) {
   const penginput = r.some(x => ["guru_tahfidz", "guru_mapel", "musyrif", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian"].includes(x));
   const jadwal = ["jadwal", "Jadwal", "calendar"];
   let dua, empat;
-  if (r.includes("mudir")) { dua = ["pantauan", "Pantauan", "eye"]; empat = mengajar ? jadwal : tim; }
+  if (L.akunSistem(st)) { dua = ["pantauServer", "Pantauan", "eye"]; empat = kal; }
+  else if (r.includes("mudir")) { dua = ["pantauan", "Pantauan", "eye"]; empat = mengajar ? jadwal : tim; }
   else if (r.includes("admin") && !mengajar) { dua = ["dataMaster", "Data Master", "grid"]; empat = ["daftarAkun", "Daftar Akun", "users"]; }
   else if (mengajar) { dua = jadwal; empat = penginput ? ["riwayat", "Riwayat", "clock"] : tim; }
   else { dua = tim; empat = penginput ? ["riwayat", "Riwayat", "clock"] : kal; }

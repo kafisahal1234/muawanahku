@@ -6,7 +6,7 @@ import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Kerangka } from "./ui.js";
 import { S, all, put, del, toast, uid, segarkanTampilan } from "./store.js";
 import { today } from "./logic.js";
-import { me } from "./common.js";
+import { me, kelolaKonten } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { cariDoc, dengarTerbaru } from "./cloud.js";
 import { rp, tglBulan, angkaInput, infaqTampil, LOKAL } from "./infaq.js";
@@ -53,7 +53,7 @@ export function InfaqKabar() {
 }
 
 // ---------- isian Admin ----------
-const admin = () => { const m = nav.user && nav.user.kind === "staff" ? me() : null; return !!m && m.roles.includes("admin"); };
+const admin = () => kelolaKonten();
 const angka = t => Number(String(t || "").replace(/\D/g, "")) || 0, ribuan = n => (n ? Number(n).toLocaleString("id-ID") : ""), MAKS = 20;
 function LembarPakai({ x, onClose }) {
   const [f, setF] = useState({ judul: x.judul || "", ket: x.ket || "", tgl: x.tgl || today() }), [b, setB] = useState(() => (x.butir && x.butir.length ? x.butir : [{}]).map(y => ({ id: uid("b"), n: y.n || "", jml: ribuan(y.jml) }))), [hapus, setHapus] = useState(false), [sibuk, setSibuk] = useState(false);
@@ -77,7 +77,7 @@ function LembarPakai({ x, onClose }) {
 }
 export function InfaqPakai() {
   const { l, siap, galat } = usePakai(), [ed, setEd] = useState(null), kepala = html`<${SubHeader} title="Pemakaian Dana" sub="Tampil di Infaq, Kabar Terbaru" />`;
-  if (!admin()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Halaman ini hanya untuk Admin." /></${Card}></div>`;
+  if (!admin()) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Halaman ini hanya untuk Akun Server." /></${Card}></div>`;
   if (galat) return html`${kepala}<div class="wrap"><${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." icon="koran" /></${Card}></div>`;
   return html`${kepala}<div class="wrap ia">${!siap ? memuat() : l.length ? html`<${Card}><div class="ia-daftar">${l.map(x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.judul}</b><small>${tglBulan(x.tgl)}</small></span><span class="ia-r"><b>${rp(jumlah(x.butir))}</b></span></button>`)}</div></${Card}>` : kosong("Belum ada catatan. Tulis untuk apa saja dana infaq dipakai.")}
     ${siap ? html`<${Btn} icon="plus" onClick=${() => setEd({})}>Catat pemakaian</${Btn}>` : null}${ed ? html`<${LembarPakai} key=${ed.id || "baru"} x=${ed} onClose=${() => setEd(null)} />` : null}</div>`;

@@ -66,7 +66,18 @@ export const halaqahSantri = s => halaqahById(s.halaqah) || null;
 export const namaHalaqah = s => { const h = halaqahSantri(s); return h ? h.nama : "Belum ada halaqah"; };
 export const guruHalaqah = s => { const h = halaqahSantri(s); return h ? staffById(h.guru) : null; };
 export const ROLE_LABEL = { yayasan: "Yayasan", mudir: "Mudir", wadir_tahfidz: "Wadir Tahfidz", wadir_kurikulum: "Wadir Kurikulum", wadir_kesantrian: "Wadir Kesantrian",
-  guru_tahfidz: "Guru Tahfidz", musyrif: "Wali Asrama", guru_mapel: "Guru Mapel", admin: "Admin", petugas_kesehatan: "Petugas Kesehatan", wali: "Wali Santri" };
+  guru_tahfidz: "Guru Tahfidz", musyrif: "Wali Asrama", guru_mapel: "Guru Mapel", admin: "Admin", petugas_kesehatan: "Petugas Kesehatan", server: "Akun Server", wali: "Wali Santri" };
+// Akun Server (31 Des 2026): memegang aplikasinya (konten, pantauan, akun Admin, infaq); Admin memegang data pondok.
+// Pembagiannya baru berlaku sesudah Akun Server pertama kali masuk (mk_server/aktif). Sebelum itu Admin tetap memegang semuanya. Sama dengan konten() di firestore.rules.
+export const serverAktif = () => !!get("server", "aktif");
+const berperan = (st, r) => !!st && (st.roles || []).includes(r);
+export const bolehKonten = st => berperan(st, "server") || (berperan(st, "admin") && !serverAktif());
+export const akunTinggi = st => berperan(st, "admin") || berperan(st, "server"); // sesudah Server aktif, username, sandi, dan status akun ini hanya diatur Server
+export const akunSistem = st => !!st && (st.roles || []).length > 0 && st.roles.every(r => r === "server"); // tidak ikut daftar ustadz, kinerja, dan laporan
+// Admin pondok sesudah Server aktif: hanya akun dan data santri. Kalender, halaqah, pengumuman, saran, dan Info Pondok dipegang Mudir dan Wadir.
+export const adminAkunSaja = st => serverAktif() && berperan(st, "admin") && hanyaPengurus(st);
+// Server atau Admin yang tidak merangkap tugas lain: tanpa menu umum (Al-Qur'an, kitab, games, dan sejenisnya)
+export const hanyaPengurus = st => !!st && (st.roles || []).length > 0 && st.roles.every(r => r === "server" || r === "admin") && !(st.ajar || []).length && !halaqahOf(st.id) && !asramaOf(st.id);
 
 // v5.93 akun wali hanya membaca biodata ananda; santri lain dari data ringkas (mk_santriRingkas: nama, kelas, asrama, halaqah, ayah, milad)
 let _rk = { src: null, ed: null, out: null };
@@ -111,13 +122,15 @@ export async function sha(t) {
 export const akunOv = u => (S.data.akun || {})[u] || null;
 // Kata sandi tidak pernah disimpan apa adanya: yang disimpan hanya sidik acak (hash). Akun tanpa hash tidak bisa masuk.
 // st = data akun (memakai st.sandiHash bawaan bila belum ada hash di database) atau string sandi bawaan lama.
-export async function cekSandi(u, p, st) { const ov = akunOv(u), h = ov && ov.hash ? ov.hash : st && typeof st === "object" ? st.sandiHash : null; if (h) return (await sha(u + ":" + p)) === h; return typeof st === "string" && !!st && p === st; }
+export async function cekSandi(u, p, st) { const ov = akunOv(u), h = ov && ov.hash ? ov.hash : st && typeof st === "object" ? st.sandiHash : null; if (h) { const x = await sha(u + ":" + p); return (ov && ov.kuat ? await sha(x) : x) === h; } return typeof st === "string" && !!st && p === st; }
+// Akun Server: yang tersimpan sidik dari sidiknya (`kuat`), jadi Admin yang membaca daftar akun tidak bisa memakainya untuk masuk
+export const sidikSimpan = async (h, kuat) => (kuat ? { hash: await sha(h), kuat: true } : { hash: h });
 // Sandi bawaan saat Admin mereset: nama panggilan (tanpa gelar Ust./Miss) + 123, contoh Ust. Kafi → kafi123
 export const sandiReset = st => { const w = String((st && (st.pendek || st.nama)) || "").replace(/^\s*(ust(adz|adzah|dzh|dz)?|ustazah|miss|mr|mrs|bu|pak)\.?\s+/i, "").trim().split(/\s+/)[0]; return (hurufKode(w) || (st && st.username) || "guru") + "123"; };
 export const sandiAcak = () => { const a = "abcdefghjkmnpqrstuvwxyz", b = new Uint32Array(8); crypto.getRandomValues(b); return [...b].map((x, i) => (i < 4 ? a[x % a.length] : String(x % 10))).join(""); };
 // hasil: {kind,id} | {err}
 // Akun guru/pengurus: username + kata sandi. Akun yang dihapus Admin tidak bisa masuk.
-export const staffAktif = () => STAFF.filter(s => !akunDihapus(s));
+export const staffAktif = () => STAFF.filter(s => !akunDihapus(s) && !akunSistem(s));
 // Bisa masuk dengan username atau email pemulihan. Bila akun memasang email, sandi diperiksa ke Firebase (agar reset lewat email berlaku);
 // saat tidak tersambung internet, dipakai salinan sandi di perangkat.
 export const staffDariEmail = e => { const x = String(e || "").trim().toLowerCase(); return x.includes("@") ? STAFF.find(s => ((akunOv(s.username) || {}).email || "") === x) : null; };
@@ -131,7 +144,7 @@ async function loginOnline(masuk, p) {
   // pemeriksaan kedua di perangkat (juga melindungi selama aturan database lama masih terbuka)
   const st = STAFF.find(s => s.username === masuk), ov = akunOv(masuk) || {};
   if (!st || ov.hapus || ov.nonaktif || !(await cekSandi(masuk, p, st))) { await keluarSesi(); return { err: "Username atau kata sandi salah." }; }
-  try { await perbaruiSesi({ sid: st.id }); if ((st.roles || []).includes("admin")) dengarAkunPenuh(); } catch (e) { }
+  try { await perbaruiSesi({ sid: st.id }); if (akunTinggi(st)) dengarAkunPenuh(); } catch (e) { }
   // akun bawaan (admin) perlu sidik sandi & profil di database agar dikenali aturan server
   if (!(ov.hash) && st.sandiHash === h) { await put("akun", masuk, { ...ov, hash: h }); }
   if (st.id === "admin" && !(get("staffEdit", "admin"))) await put("staffEdit", "admin", { nama: st.nama, pendek: st.pendek, roles: st.roles, ajar: [], username: st.username });

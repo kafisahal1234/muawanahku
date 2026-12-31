@@ -41,8 +41,9 @@ export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nona
 export const namaAkun = (jenis, uid) => { if (jenis === "wali") { const s = L.santriById(uid); return s ? "Wali " + (s.panggilan || s.nama.split(" ")[0]) : "Wali"; } const g = L.staffById(uid); return g ? g.pendek || g.nama : uid; };
 export const perluSetoran = now => { const n = sekarang(now), zy = menit(L.setelan().jamHalaqah.Dhuha) + 75; return dalam(n, menit("20.45"), menit("21.45")) || dalam(n, zy, zy + 40); };
 
+// urusan aplikasi (galat, tagihan, infaq, ulasan): Akun Server bila sudah ada, selain itu Admin
 // v9.48 notifikasi untuk Admin: galat baru di HP pengguna dan tagihan yang mendekati anggaran
-const penerimaAdmin = () => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes("admin")).map(g => ({ jenis: "staff", uid: g.id }));
+const penerimaAdmin = () => { const l = r => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes(r)), s = l("server"); return (s.length ? s : l("admin")).map(g => ({ jenis: "staff", uid: g.id })); };
 export function acaraBiaya(lewat, biaya, batas, uang, now) {
   const rp = n => (uang === "IDR" || !uang ? "Rp" : uang + " ") + Math.round(n).toLocaleString("id-ID"), ke = penerimaAdmin(); if (!ke.length) return [];
   return [{ kunci: `biaya:${L.ymd(now).slice(0, 7)}:${lewat}`, kat: "info", penerima: ke, judul: lewat >= 100 ? "Tagihan Google melewati anggaran" : `Tagihan Google sudah ${lewat}% dari anggaran`, isi: `${rp(biaya)} dari anggaran ${rp(batas)} bulan ini.`, buka: { s: "pantauanAplikasi", p: { tab: "biaya" } } }];
@@ -217,7 +218,7 @@ export function acara(now = new Date()) {
       tambah(`saran:${x.id}`, "info", ke, "Saran baru dari wali santri", `${x.kat ? x.kat + ": " : ""}${String(x.teks || "").replace(/\s+/g, " ").slice(0, 120)}`, { s: "saranWali" }); }
     if (x.balas && baru(x.balas)) tambah(`saranb:${x.id}`, "info", [{ jenis: "wali", uid: s.id }], "Pondok menanggapi saran Anda", String(x.balas.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "saran" }); });
   // v9.31 komentar/story dilaporkan → Admin & Mudir (satu notifikasi per isi)
-  all("laporIsi").filter(baru).forEach(x => tambah(`lapor:${x.jenis}_${x.target}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => r === "admin" || r === "mudir")).map(g => ({ jenis: "staff", uid: g.id })), x.jenis === "story" ? "Ada story yang dilaporkan" : "Ada komentar yang dilaporkan", `${x.alasan}. Mohon diputuskan dalam 24 jam.`, { s: "laporanIsi" }));
+  all("laporIsi").filter(baru).forEach(x => tambah(`lapor:${x.jenis}_${x.target}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => r === "server" || r === "admin" || r === "mudir")).map(g => ({ jenis: "staff", uid: g.id })), x.jenis === "story" ? "Ada story yang dilaporkan" : "Ada komentar yang dilaporkan", `${x.alasan}. Mohon diputuskan dalam 24 jam.`, { s: "laporanIsi" }));
   all("survei").filter(v => baru(v) && !v.tutup).forEach(v => {
     tambah(`survei:${v.id}`, "info", v.pondok ? L.santriList().filter(s => L.pondokOfSantri(s) === v.pondok).map(s => ({ jenis: "wali", uid: s.id })) : [{ semua: "wali" }], `Survei singkat: ${v.judul}`, `${(v.soal || []).length} pertanyaan dari pondok. Jawaban Ayah/Bunda membantu kami memperbaiki layanan.`, { s: "surveiIsi", p: { id: v.id } }); });
   // balasan komentar → pemilik komentar yang dibalas
@@ -278,7 +279,7 @@ export function acara(now = new Date()) {
     const ul = all("ulasan").filter(x => baru(x) && x.status === "tunggu" && String(x.teks || "").trim());
     if (ul.length) tambah(`ulasan:${T}`, "info", admin, "Penilaian aplikasi menunggu persetujuan", "Tulisannya baru tampil untuk umum setelah disetujui.", { s: "ulasanAdmin" });
   }
-  if (all("koreksiKitab").some(baru)) tambah(`kkitab:${T}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => ["admin", "wadir_tahfidz", "wadir_kurikulum"].includes(r))).map(g => ({ jenis: "staff", uid: g.id })), "Ada usulan koreksi kitab", "Pembaca menandai teks kitab yang perlu diperiksa.", { s: "koreksiKitab" });
+  if (all("koreksiKitab").some(baru)) tambah(`kkitab:${T}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => ["server", "admin", "wadir_tahfidz", "wadir_kurikulum"].includes(r))).map(g => ({ jenis: "staff", uid: g.id })), "Ada usulan koreksi kitab", "Pembaca menandai teks kitab yang perlu diperiksa.", { s: "koreksiKitab" });
   // cek kesehatan bulanan: hanya jumlah santri yang belum dicek, tanpa isi catatannya
   if (jendelaCekSehat(now) && S.data.cekSehat) { const b = T.slice(0, 7), sudah = new Set(all("cekSehat").filter(x => x.bulan === b).map(x => x.santri));
     L.ASRAMA.forEach(a => { if (!a.musyrif) return; const l = L.santriAsrama(a.id), k = l.filter(s => !sudah.has(s.id)).length;
