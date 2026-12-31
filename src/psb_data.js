@@ -6,7 +6,7 @@ export const PSB = {
   dibuat: Date.parse("2026-12-22T19:00:00+07:00"), // poster PSB Admin yang lebih baru dari ini menggantikan slide bawaan; yang lebih lama disembunyikan (jangan dobel)
   gelombang: [{ n: 1, a: "2026-10-01", z: "2026-12-31", t: ["1 Okt – 31 Des", "2026"] }, { n: 2, a: "2027-01-01", z: "2027-03-31", t: ["1 Jan – 31 Mar", "2027"] }, { n: 3, a: "2027-04-01", z: "", t: ["Mulai 1 April", "2027"], ket: "sampai kuota terpenuhi" }],
   biaya: 250000, bank: "BSI", rekening: "7158558558", atasNama: "Yayasan Wakaf Hartati Suyoko", berita: "Pendaftaran Santri Baru", wa: "0812-4425-4425",
-  aktif: false, // true = tombol Daftar SMA/SMP tampil untuk tamu. Nyalakan setelah firestore.rules di-Publish.
+  aktif: true, // true = tombol Daftar SMA/SMP tampil untuk tamu; false = hanya tautan website PSB
   // alamat situs pendaftaran. Setelah DNS daftarsma/daftarsmp.muawanahqu.com menyala, cukup ganti dua baris ini.
   daftar: { SMA: "https://daftarsma-muawanahqu.web.app", SMP: "https://daftarsmp-muawanahqu.web.app" },
 };
