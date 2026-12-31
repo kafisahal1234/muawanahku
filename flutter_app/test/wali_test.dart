@@ -24,21 +24,23 @@ void main() {
 
   void masuk(String sid) => Data.aktif = Pengguna(id: 'w_$sid', wali: true, nama: 'Ananda', keterangan: 'Wali santri', menu: menuWali(), tab: tabWali);
 
-  setUp(() {
+  void isi({String hp = '081200000000', Map<String, Map<String, dynamic>> staf = const {}, Map<String, dynamic>? aju}) {
     SharedPreferences.setMockInitialValues({});
     L.tglUji = (j['hasil'] as Map)['hari'] as String;
     final kosong = {for (final k in [...kolAnanda, 'izinAju', 'simakRumah', 'saran', 'survei', 'surveiJawab', 'cekSehat', 'log', 'profil', 'kalender']) k: <String, Map<String, dynamic>>{}};
     Toko.i.isiUji({
       ...kosong,
       ...data,
-      'staffEdit': {for (final e in data['staffEdit']!.entries) e.key: {...e.value, 'hp': '081200000000'}},
+      'staffEdit': {for (final e in data['staffEdit']!.entries) e.key: {...e.value, 'hp': hp}, ...staf},
       'survei': {'v1': {'judul': 'Survei contoh', 'soal': [{'t': 'Bagaimana pelayanan pondok?', 'j': 'bintang'}, {'t': 'Kabar mana yang paling dibaca?', 'j': 'pilih', 'o': ['Izin', 'Hafalan']}, {'t': 'Saran', 'j': 'isian'}], 'ts': 1}},
       'cekSehat': {'${santri.first}_2027-02': {'santri': santri.first, 'bulan': '2027-02', 'tanggal': '2027-02-05', 'bb': 40, 'tb': 150.5, 'tdSis': 125, 'tdDia': 82}},
       'prestasi': {'p1': {'santri': santri.first, 'tanggal': '2027-01-20', 'lomba': "Musabaqah Hifdzil Qur'an", 'capaian': 'Juara 1', 'tingkat': 'Kabupaten/Kota', 'ts': 2}},
       'saran': {'s1': {'santri': santri.first, 'oleh': 'w_${santri.first}', 'kat': 'Makan', 'teks': 'Contoh saran', 'ts': 1802400000000, 'status': 'dibaca', 'balas': {'teks': 'Terima kasih', 'ts': 1802400000000}}},
-      'izinAju': {'a1': {'santri': santri.first, 'jenis': 'Perpulangan', 'status': 'ditolak', 'putusan': {'catatan': 'Tunggu libur'}, 'keluar': '2027-02-12T03:00:00.000Z', 'kembali': '2027-02-14T10:00:00.000Z', 'alasan': 'Acara keluarga', 'ts': 1}},
+      'izinAju': {'a1': aju ?? {'santri': santri.first, 'jenis': 'Perpulangan', 'status': 'ditolak', 'putusan': {'catatan': 'Tunggu libur'}, 'keluar': '2027-02-12T03:00:00.000Z', 'kembali': '2027-02-14T10:00:00.000Z', 'alasan': 'Acara keluarga', 'ts': 1}},
     });
-  });
+  }
+
+  setUp(isi);
 
   Future<void> tampil(WidgetTester t, Widget w, {double huruf = 1, Size ukuran = const Size(360, 780)}) async {
     t.view.physicalSize = ukuran;
@@ -109,19 +111,73 @@ void main() {
     expect(find.byType(GambarRingkas), findsNothing);
   });
 
+  testWidgets('pengajuan izin: pesan yang tersusun terbuka di WhatsApp Kesantrian pondok ananda', (t) async {
+    final sid = santri.first;
+    masuk(sid);
+    final pondok = L.pondokSantriDok(L.santri(sid)!);
+    isi(hp: '', staf: {
+      'k1': {'id': 'k1', 'nama': 'Ust. Contoh Satu', 'pendek': 'Ust. Contoh', 'roles': ['wadir_kesantrian'], 'pondok': pondok, 'hp': '081200000001'},
+      'k2': {'id': 'k2', 'nama': 'Ust. Lain', 'pendek': 'Ust. Lain', 'roles': ['wadir_kesantrian'], 'pondok': pondok == '29' ? '21' : '29', 'hp': '081200000002'},
+    });
+    String? dibuka;
+    const wa = MethodChannel('plugins.flutter.io/url_launcher'); // pengganti pembuka WhatsApp
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(wa, (c) async {
+      dibuka = '${(c.arguments as Map)['url']}';
+      return true;
+    });
+    await tampil(t, const LayarIzinWali(), ukuran: const Size(400, 6000));
+    await t.tap(find.byKey(const Key('ajukan-izin')));
+    await jalan(t);
+    await t.enterText(find.descendant(of: find.byKey(const Key('alasan-izin')), matching: find.byType(EditableText)), 'acara keluarga');
+    await t.tap(find.byKey(const Key('lihat-pesan')));
+    await jalan(t);
+    expect(find.byKey(const Key('isi-pesan')), findsOneWidget);
+    expect(find.textContaining('Kepada Yth. Ustadz Contoh', findRichText: true), findsOneWidget);
+    expect(find.textContaining('*', findRichText: true), findsNothing);
+    await t.tap(find.byKey(const Key('kirim-izin')));
+    await jalan(t);
+    final a = L.all('izinAju').firstWhere((x) => x['id'] != 'a1');
+    expect(a['alasan'], 'acara keluarga');
+    expect(dibuka, startsWith('https://wa.me/6281200000001?text='));
+    expect(Uri.parse(dibuka!).queryParameters['text'], allOf(startsWith("Assalamu'alaikum warahmatullahi wabarakatuh\n\nKepada Yth."), contains('*Keperluan:* Acara keluarga'), contains('Kesantrian Pondok $pondok')));
+  });
+
+  testWidgets('Kesantrian memutuskan: pilihan wali sudah terisi, dan sakitnya tidak ikut bila diputuskan izin biasa', (t) async {
+    final sid = santri.first, pondok = L.pondokSantriDok(L.santri(sid)!);
+    for (final (biasa, sebab, alasan) in const [(false, 'sakit', 'demam contoh'), (true, 'biasa', 'Sakit')]) {
+      isi(staf: {'k1': {'nama': 'Ust. Contoh', 'pendek': 'Ust. Contoh', 'roles': ['wadir_kesantrian'], 'pondok': pondok}}, aju: {'santri': sid, 'oleh': 'w_$sid', 'jenis': 'Perpulangan', 'status': 'menunggu', 'keluar': '2027-02-20T03:00:00.000Z', 'kembali': '2027-02-22T10:00:00.000Z', 'alasan': 'Sakit: demam contoh', 'penjemput': '', 'ts': 5});
+      Data.aktif = Pengguna(id: 'k1', wali: false, nama: 'Ust. Contoh', keterangan: '', menu: const [], tab: const [], peran: const ['wadir_kesantrian'], pondok: pondok);
+      await tampil(t, LayarPengajuanIzin(key: ValueKey(biasa)), ukuran: const Size(400, 3000));
+      expect(find.text('demam contoh'), findsOneWidget);
+      if (biasa) await t.tap(find.text('Izin biasa'));
+      await jalan(t);
+      await t.tap(find.text('Setujui & buat surat izin'));
+      await jalan(t);
+      final i = L.all('izin').singleWhere((x) => x['aju'] == 'a1');
+      expect((i['sebab'], i['alasan'], L.get('izinAju', 'a1')!['status']), (sebab, alasan, 'disetujui'));
+    }
+  });
+
   testWidgets('izin, simakan, saran, survei, dan biodata tersimpan', (t) async {
     final sid = santri.first;
     masuk(sid);
     const layar = Size(400, 6000);
+    isi(hp: '');
     await tampil(t, const LayarIzinWali(), ukuran: layar);
     await t.tap(find.byKey(const Key('ajukan-izin')));
     await jalan(t);
-    await t.enterText(find.descendant(of: find.byKey(const Key('alasan-izin')), matching: find.byType(EditableText)), 'Acara keluarga contoh');
+    // Kesantrian pondok ananda belum punya nomor: tetap bisa mengajukan, tanpa WhatsApp
+    expect(find.text('Kirim pengajuan'), findsOneWidget);
+    await t.tap(find.text('Sakit'));
+    await jalan(t);
+    expect(find.text('Sakit apa'), findsOneWidget);
+    await t.enterText(find.descendant(of: find.byKey(const Key('alasan-izin')), matching: find.byType(EditableText)), 'Demam contoh');
     await t.tap(find.byKey(const Key('kirim-izin')));
     await jalan(t);
     final a = L.all('izinAju').firstWhere((x) => x['id'] != 'a1');
     expect({...a.keys}..remove('id'), {'santri', 'oleh', 'jenis', 'keluar', 'kembali', 'alasan', 'penjemput', 'status', 'ts'});
     expect((a['santri'], a['oleh'], a['jenis'], a['status']), (sid, 'w_$sid', 'Perpulangan', 'menunggu'));
+    expect(a['alasan'], 'Sakit: Demam contoh');
     expect(a['keluar'], '${L.today()}T01:00:00.000Z'.replaceFirst(L.today(), L.addDays(L.today(), 1)));
     await jalan(t);
     await t.tap(find.byKey(Key('aju-${a['id']}')));
