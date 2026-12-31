@@ -7,11 +7,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
-import 'logika.dart' show ada;
 import 'bagian.dart';
 import 'berkas.dart';
 import 'data.dart';
