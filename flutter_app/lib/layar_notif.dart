@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'adzan.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -209,6 +210,19 @@ class _LayarKotakState extends State<LayarKotak> {
                         ketuk: () => buka<void>(context, LayarRinciNotif(x: x)),
                         ),
                       ),
+                ]),
+              if (Adzan.ada)
+                Kartu(anak: [
+                  BarisMenu(
+                    key: const Key('notif-adzan'),
+                    ikon: Icons.volume_up_outlined,
+                    nada: Adzan.nyala ? 'green' : 'slate',
+                    judul: 'Suara adzan',
+                    ket: ketAdzan(),
+                    ketuk: () => buka<void>(context, const LayarAdzan()).then((_) {
+                      if (mounted) setState(() {});
+                    }),
+                  ),
                 ]),
               if (Pendaftaran.push)
                 const _NotifHp()

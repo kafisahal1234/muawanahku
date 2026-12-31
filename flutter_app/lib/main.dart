@@ -1,6 +1,7 @@
 
 import 'dart:async';
 
+import 'adzan.dart';
 import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'bekal.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   await Tema.muat();
   await Bahasa.muat();
   runApp(const Aplikasi());
+  if (Adzan.nyala) Adzan.pasang(); // jadwal 60 hari berikutnya
   Catat.mulai();
 }
 
