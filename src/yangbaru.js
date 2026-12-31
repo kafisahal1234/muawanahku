@@ -10,6 +10,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.4", tgl: "31 Des 2026", penting: true,
+    staf: ["Pengajuan izin dari orang tua kini memuat karena Izin biasa atau Sakit. Pilihannya sudah terisi saat Kesantrian memeriksa, dan tetap bisa diubah sebelum disetujui.",
+      "Pesan izin dari orang tua di WhatsApp ditulis lebih rapi dan masuk ke Kesantrian pondok santrinya."],
+    wali: ["Ajukan izin pulang, keluar, atau jenguk lebih mudah: isi formulirnya, lalu pesan yang sudah tersusun rapi terbuka di WhatsApp Kesantrian pondok ananda.",
+      "Bila ananda izin karena sakit, pilih Sakit di formulirnya."] },
   { v: "v25.3", tgl: "31 Des 2026", penting: true, cara: true,
     staf: ["Mulai 4 Januari 2027, kehadiran halaqah dan kelas dihitung dengan satu aturan. Absen punya pilihan baru, T (Terlambat). Terlambat dan izin lebih ringan daripada alpa, sakit tidak dihitung. Nilai semester ganjil tidak berubah.",
       "Surat izin dari Kesantrian mengisi sendiri absen halaqah, absen kelas, dan Mutaba'ah santri itu sampai dicatat kembali. Kapan pulang, karena apa, dan statusnya tertulis di Asrama Saya, menu Izin & Catatan.",
