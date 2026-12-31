@@ -546,7 +546,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
   }
 }
 
-bool bolehKelolaKitab() => Data.aktif?.wali == false && Data.aktif!.peran.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'].contains);
+bool bolehKelolaKitab() => Data.aktif?.wali == false && Data.aktif!.peran.any(const ['server', 'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'].contains);
 
 class LayarMaktabah extends StatelessWidget {
   const LayarMaktabah({super.key});

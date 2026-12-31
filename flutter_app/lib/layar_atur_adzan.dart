@@ -81,7 +81,7 @@ class _LayarAturAdzanState extends State<LayarAturAdzan> {
         sub: () => 'Berlaku untuk semua akun dan tamu',
         kol: const [],
         isi: (context) => [
-          if (!L.peranSaya.contains('admin'))
+          if (!Data.aktif!.konten)
             const Keadaan('Hanya untuk Admin.', ikon: Icons.lock_outline)
           else ...[
             for (final (jenis, judul, ket) in jenisAdzan)

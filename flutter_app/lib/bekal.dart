@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 
 import 'berkas.dart';
 import 'hp.dart';
@@ -29,11 +30,27 @@ abstract final class Bekal {
   @visibleForTesting
   static Duration sela = const Duration(milliseconds: 250);
 
+  static bool _dipantau = false;
+  static DateTime? _sentuh; // terakhir layar disentuh
+
+  /// Unduhan menunggu layar tidak disentuh 3 detik (paling lama 1 menit), supaya gulir dan ketukan tetap lancar.
+  static Future<void> _tenang() async {
+    for (var n = 0; n < 120 && !_latar; n++) {
+      final t = _sentuh;
+      if (t == null || DateTime.now().difference(t).inSeconds >= 3) return;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
   static bool get _jeda => Hp.teks(_kunciJeda) == '1';
 
   /// Dipanggil saat aplikasi terbuka. Layar pertama didahulukan, unduhannya menyusul.
   static void mulai([Duration tunda = const Duration(seconds: 8)]) {
     if (Berkas.uji && sumberUji == null) return;
+    if (!_dipantau) {
+      _dipantau = true;
+      GestureBinding.instance.pointerRouter.addGlobalRoute((_) => _sentuh = DateTime.now());
+    }
     _latar = false;
     if (_sedang || (_dicek != null && DateTime.now().difference(_dicek!).inHours < 12)) return;
     _jam?.cancel();
@@ -89,6 +106,7 @@ abstract final class Bekal {
       }
       _kabar(selesai, total, antre.isNotEmpty);
       for (final x in antre) {
+        await _tenang();
         if (_latar || _jeda) return _kabar(selesai, total, false);
         await _satu(x, d);
         if (_jeda) return; // dikosongkan selagi mengunduh

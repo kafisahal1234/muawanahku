@@ -92,7 +92,7 @@ function FormId({ o }) {
     <label class="ti-l" for="ti-nama">Nama</label><input id="ti-nama" class="in" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" value=${nama} aria-invalid=${coba && salahNama} onInput=${e => setNama(e.target.value)} />
     ${coba && salahNama ? html`<p class="ti-e" role="alert">Tulis nama Anda, minimal dua huruf.</p>` : null}
     <${Btn} type="submit">${ubah ? "Simpan" : "Lanjut"}</${Btn}>
-    <p class="ti-k">Nama depan dan poinmu tampil di papan juara Kuis, bisa disembunyikan. Selain itu, namamu hanya dilihat Admin pondok.</p>
+    <p class="ti-k">Nama depan dan poinmu tampil di papan juara Kuis, bisa disembunyikan. Selain itu, namamu hanya dilihat pengelola aplikasi.</p>
     ${ubah ? html`<button type="button" class="ti-t merah" onClick=${() => setHapus(true)}>Hapus data saya</button>`
       : html`<div class="ti-b">${bisaSimpan() ? html`<button type="button" class="ti-t" onClick=${() => buka({ jenis: cara().google ? "simpan" : "ambil", lanjut: o.lanjut })}>${cara().google ? "Masuk dengan Google" : "Pernah menyimpan data? Ambil kembali"}</button>` : null}<button type="button" class="ti-t" onClick=${() => { buka(null); setTimeout(() => nav.go("masuk"), 60); }}>Punya akun pondok? Masuk</button></div>`}
   </form><${Confirm} open=${hapus} danger title="Hapus data Anda?" text=${baca(KA) ? "Akun tamu Anda beserta nama dan simpanannya dihapus dari server. Catatan di perangkat ini tetap ada." : "Nama Anda di server dihapus. Catatan di perangkat ini tetap ada."} yes="Hapus" onNo=${() => setHapus(false)} onYes=${async () => { setHapus(false); if (S.cloud && baca(KA)) buka({ jenis: "hapus" }); else await hapusSemua(); }} />`;
@@ -122,7 +122,7 @@ function FormSimpan({ o }) {
   const lupa = async () => { if (!email.trim()) { setErr("Tulis emailnya dulu."); return; } try { await T.lupa(email.trim()); setErr(""); toast("Tautan ganti kata sandi dikirim ke email"); } catch (e) { setErr(pesan(e)); } };
   return html`<form class="ti" onSubmit=${lewatEmail} novalidate>
     <p class="ti-p">${hps ? `Untuk memastikan, masuk sekali lagi dengan ${tersimpan()}.` : ambil ? "Masuk dengan akun yang dulu dipakai menyimpan. Penanda, catatan, dan kemajuan belajar Anda kembali ke perangkat ini." : "Penanda, catatan, dan kemajuan belajar Anda tetap ada saat ganti HP. Untuk anak, minta bantuan orang tua."}</p>
-    ${o.jenis === "simpan" ? html`<p class="ti-p">Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok.</p>` : null}
+    ${o.jenis === "simpan" ? html`<p class="ti-p">Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat pengelola aplikasi.</p>` : null}
     ${c.google ? html`<button type="button" class="ti-g" disabled=${!T || sibuk} onClick=${() => jalan(T.google)}><${LogoGoogle} />Pakai akun Google</button>` : null}
     ${c.google && c.email ? html`<p class="ti-atau">atau dengan email</p>` : null}
     ${c.email ? html`<label class="ti-l" for="ti-em">Email</label><input id="ti-em" class="in" type="email" inputmode="email" autocomplete="email" value=${email} onInput=${e => setEmail(e.target.value)} />

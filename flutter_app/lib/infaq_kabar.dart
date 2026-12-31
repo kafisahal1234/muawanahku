@@ -204,9 +204,9 @@ class LayarInfaqPakai extends StatelessWidget {
         bantuan: 'infaqPakai',
         sub: () => 'Tampil di Infaq, Kabar Terbaru',
         kol: const ['staffEdit', 'infaqPakai'],
-        aksi: () => !L.peranSaya.contains('admin') ? null : TombolUtama(key: const Key('pakai-tambah'), teks: 'Catat pemakaian', ikon: Icons.add, ketuk: () => _ubah(context)),
+        aksi: () => !Data.aktif!.konten ? null : TombolUtama(key: const Key('pakai-tambah'), teks: 'Catat pemakaian', ikon: Icons.add, ketuk: () => _ubah(context)),
         isi: (context) {
-          if (!L.peranSaya.contains('admin')) return const [Keadaan('Halaman ini hanya untuk Admin.', ikon: Icons.lock_outline)];
+          if (!Data.aktif!.konten) return const [Keadaan('Halaman ini hanya untuk Akun Server.', ikon: Icons.lock_outline)];
           final l = catatanPakai();
           return [
             if (l.isEmpty) const Keadaan('Belum ada catatan. Tulis untuk apa saja dana infaq dipakai.', ikon: Icons.newspaper_outlined)

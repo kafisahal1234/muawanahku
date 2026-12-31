@@ -17,9 +17,14 @@ const pakai = { quranI: "teal", tafsirI: "teal", doaI: "teal", jamI: "teal", taj
 // warna tambahan untuk menu Asrama
 for (const [n, w] of [["checksq", "teal"], ["obrolan", "teal"], ["sehat", "teal"], ["chart", "purple"], ["grafik", "green"], ["edit", "slate"], ["checksq", "blue"], ["bookopen", "green"],
   ["iqro", "emerald"], ["edit", "orange"], ["file", "coral"], ["door", "emerald"], ["door", "pink"], ["chat", "teal"], ["clipboard", "orange"], ["edit", "coral"], ["moon", "indigo"], ["calendar", "teal"], ["alert", "pink"], ["clipboard", "indigo"], ["users", "indigo"], ["file", "indigo"], ["chart", "indigo"], ["chart", "green"], ["target", "emerald"], ["user", "teal"], ["book", "emerald"], ["book", "blue"], ["award", "coral"], ["calendar", "blue"], ["users", "green"], ["sparkle", "purple"], ["megaphone", "coral"], ["settings", "slate"], ["lock", "slate"], ["bell", "gold"], ["phone", "green"], ["search", "blue"], ["alert", "coral"], ["checksq", "indigo"], ["clock", "coral"], ["clock", "slate"], ["clock", "teal"], ["edit", "emerald"], ["file", "blue"], ["mic", "teal"], ["star", "emerald"], ["star", "gold"], ["target", "blue"], ["target", "orange"], ["maktabahI", "teal"], ["iqra", "teal"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
+// menu Akun Server
+const garisUi = Object.fromEntries(["image", "flag", "eye"].map(n => [n, baca("src/ui.js").match(new RegExp(`\\b${n}: ?"([^"]+)"`))[1]]));
+for (const [n, w] of [["image", "purple"], ["bell", "green"], ["flag", "gold"], ["shield", "slate"], ["eye", "indigo"], ["obrolan", "blue"]]) pakai[n] = [...new Set([].concat(pakai[n] || [], w))];
 let o = "// DIBUAT OTOMATIS oleh uji/buat_data.mjs dari src/ikon.js dan src/waktu.js. Jangan diubah dengan tangan.\n\nconst ikonSvg = <String, String>{\n";
 for (const [n, w] of Object.entries(pakai)) {
   const nama = n === "bukuslate" ? "bookopen" : n, L = DUO[PETA[nama] || nama];
+  // web: yang tidak punya gambar dua warna memakai ikon garis
+  if (!L && garisUi[nama]) { for (const warna of [].concat(w)) o += `  ${q(nama + ":" + warna)}: ${q(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${garisUi[nama]}" fill="none" stroke="${WARNA[warna][0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)},\n`; continue; }
   if (!L) { console.error("tidak ada ikon", n); continue; }
   for (const warna of [].concat(w)) o += `  ${q(nama + ":" + warna)}: ${q(svg(L, WARNA[warna][0], WARNA[warna][1]))},\n`;
 }

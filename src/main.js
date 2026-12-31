@@ -31,11 +31,13 @@ import { pasangGeserIsi } from "./geser_isi.js";
 import { pasangZoom } from "./zoom.js";
 import { pasangHitung } from "./hitung.js";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { html, nav, useApp, Icon, ToastHost } from "./ui.js";
+import { html, nav, useApp, Icon, ToastHost, SubHeader, Empty } from "./ui.js";
 import { KembaliBawah, perluKembaliBawah } from "./kembali_bawah.js";
+import { pasangNavKecil } from "./nav_kecil.js";
 import { pasangBekal } from "./bekal.js";
 import { S, initStore, sambungUlang, toast, segarkanTampilan, dengarAju, dengarWali, perbaruiSesi } from "./store.js";
 import { selaraskanJam } from "./waktu.js";
+import { aktifkanServer } from "./server_akun.js";
 import { selaraskanKodeWali, selaraskanRingkas, pasangKodeSantri, tandaiStatusStaf } from "./cloud.js";
 import * as L from "./logic.js";
 import * as T from "./s_tahfidz.js";
@@ -99,7 +101,7 @@ import { APP_LOGO } from "./logo_app.js";
 import { FotoAv, fotoUser, LEBAR_MQ, layarLebar } from "./common.js";
 import { Ikon, adaIkon, WARNA } from "./ikon.js";
 import { aiAda, panaskanAI } from "./ai.js";
-let _posterOto = false; let _ttdVer = -1;
+let _posterOto = false; let _ttdVer = -1, _ttdT = 0;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
 import { pasangPakai } from "./pakai.js";
 import { PantauanAplikasi } from "./pantauan_aplikasi.js";
@@ -166,8 +168,12 @@ Object.assign(SCREENS, {
   rekapKehadiran: () => html`<${RM.RekapMapel} modul="kurikulum" />`, rekapMotd: () => html`<${RM.RekapAsrama} />`, motdAll: () => html`<${RM.RekapAsrama} />`,
   rekapKelas: () => html`<${RM.RekapMapel} modul="mapel" />`,
 });
+// layar konten dan pantauan aplikasi: Akun Server, atau Admin selama Akun Server belum aktif
+["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "laporanGalat"].forEach(k => { const C = SCREENS[k];
+  SCREENS[k] = p => (L.bolehKonten(me()) ? html`<${C} ...${p} />` : html`<${SubHeader} title="Khusus Akun Server" /><div class="wrap"><div class="card"><${Empty} t="Halaman ini diatur Akun Server." icon="lock" /></div></div>`); });
+const PantauServer = () => html`<${AdminGabung} jenis="pantau" />`;
 const STAFF_TABS = { kabarTab: KB.KabarTab, home: HM.Beranda, jadwal: HM.JadwalSaya, cari: HM.CariSantri, riwayat: HM.RiwayatSaya, akun: HM.Akun,
-  pantauan: PT.PantauanSantri, tim: AK.Tim, kalender: RK.Kalender, dataMaster: AD.DataMaster, daftarAkun: AK.DaftarAkun };
+  pantauServer: PantauServer, pantauan: PT.PantauanSantri, tim: AK.Tim, kalender: RK.Kalender, dataMaster: AD.DataMaster, daftarAkun: AK.DaftarAkun };
 const WALI_TABS = { home: HM.WaliBeranda, hafalan: HM.WaliHafalan, kabarTab: KB.KabarTab, ananda: HM.WaliAnanda, izin: HM.WaliIzin, akun: HM.Akun };
 
 function BottomNav({ wali }) {
@@ -216,9 +222,9 @@ function SideNav({ wali }) {
     <nav class="side-nav">${items.map(([k, lab, ic]) => html`<button class=${di(k)} onClick=${() => nav.setTab(k)}><${Icon} n=${ic} s=${21} w=${2.2} /><span>${lab}</span></button>`)}
       <hr />
       ${wali ? html`<button class=${di("cariSemua")} onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${21} w=${2.2} /><span>Cari</span></button>` : null}
-      <button class=${di("sholat")} onClick=${() => nav.go("sholat")}><${Icon} n="clock" s=${21} w=${2.2} /><span>Jadwal Sholat</span></button>
+      ${!wali && L.hanyaPengurus(me()) ? null : html`<button class=${di("sholat")} onClick=${() => nav.go("sholat")}><${Icon} n="clock" s=${21} w=${2.2} /><span>Jadwal Sholat</span></button>`}
       <button class=${di("kotakNotif")} onClick=${() => nav.go("kotakNotif")}><${Icon} n="bell" s=${21} w=${2.2} /><span>Notifikasi</span>${baru ? html`<b class="side-badge">${baru}</b>` : null}</button>
-      ${aiAda() ? html`<button class=${di("asisten")} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
+      ${aiAda() && !L.akunSistem(me()) ? html`<button class=${di("asisten")} onClick=${() => nav.go("asisten")}><${Icon} n="chat" s=${21} w=${2.2} /><span>Asisten AI</span></button>` : null}</nav>
     ${/* v5.88: di PC semua menu akun tampil di panel samping */ ""}
     ${menu.length ? html`<div class="side-menu"><small class="side-judul">Semua menu</small>${menu.map(t => { const w = WARNA[t.color] || WARNA.emerald, on = kini.menu === t.label;
       return html`<button type="button" class=${on ? "on" : ""} aria-current=${on ? "page" : null} onClick=${t.go}><span class="side-ic" style=${`background:${w[2]}`}>${adaIkon(t.icon) ? html`<${Ikon} n=${t.icon} warna=${t.color} s=${20} />` : html`<${Icon} n=${t.icon} s=${17} c=${w[1]} w=${2.3} />`}</span><span class="side-lb">${t.label}</span>${t.badge ? html`<b class="side-badge">${t.badge > 99 ? "99+" : t.badge}</b>` : null}</button>`; })}</div>` : null}
@@ -298,9 +304,10 @@ function App() {
     const rk = L.petaRingkas(), sigR = L.hashTeks(JSON.stringify(rk)); let sigLama = App._rk; try { sigLama = sigLama || localStorage.getItem("mq:rk-sig"); } catch (e) { }
     if (sigR !== sigLama) { App._rk = sigR; selaraskanRingkas(rk).then(() => { try { localStorage.setItem("mq:rk-sig", sigR); } catch (e) { } }).catch(e => { App._rk = ""; console.warn("Data ringkas santri belum terkirim", e && (e.code || e.message)); }); }
     // v5.93 (Admin): salin status akun dihapus/nonaktif ke profil staf (mk_akun kini hanya dibaca Admin & pemiliknya)
-    const me0 = nav.user && L.staffById(nav.user.id); if (me0 && (me0.roles || []).includes("admin")) L.STAFF.forEach(g => { if (g.id === "admin" || !g.username) return; const o = L.akunOv(g.username) || {};
+    const me0 = nav.user && L.staffById(nav.user.id); if (me0 && L.akunTinggi(me0)) L.STAFF.forEach(g => { if (g.id === "admin" || !g.username || (L.akunTinggi(g) && L.serverAktif() && !me0.roles.includes("server"))) return; const o = L.akunOv(g.username) || {};
       if (!!o.hapus !== !!g.hapus || !!o.nonaktif !== !!g.nonaktif) tandaiStatusStaf(g.id, { hapus: !!o.hapus, nonaktif: !!o.nonaktif }).catch(e => console.warn("Status akun belum tersalin", e)); });
   }, 2500); return () => clearTimeout(tm); }, [S.ver]);
+  useEffect(() => { if (S.ready && nav.user && nav.user.kind === "staff") aktifkanServer(L.staffById(nav.user.id)); }, [S.ver]);
   // v9.30 sesi staf lama tanpa id akun dilengkapi (aturan riwayat perubahan mewajibkannya)
   useEffect(() => { if (S.cloud && S.ready && S.sesi && S.sesi.jenis === "staff" && !S.sesi.sid && nav.user && nav.user.kind === "staff" && !App._sid) { App._sid = 1; perbaruiSesi({ sid: nav.user.id }).catch(() => { }); } }, [S.ver]);
   // v5.93 wali yang masih memakai kode lama: sesi dipindah otomatis ke kode baru (3 angka acak) agar tetap masuk setelah kode lama berakhir
@@ -343,7 +350,7 @@ function App() {
   const sp = nav.splash ? html`<${Splash} />` : null;
   if (hilang || tungguAnanda) return html`<div class="app nonav">${sp}<div class="mq-muat"></div><${KunciAplikasi} /></div>`;
   const wali = u.kind === "wali", top = nav.top;
-  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
+  if (S.ready && nav.user && nav.user.kind === "staff" && _ttdVer !== S.ver) { _ttdVer = S.ver; clearTimeout(_ttdT); _ttdT = setTimeout(() => { try { L.panaskanTtd(); TT.migrasiTtd(); siapkanStempel(segarkanTampilan); } catch (e) { } }, 1500); } // v6.25: tanda tangan selalu hitam
   if (!_posterOto && S.ready && S.cloud && nav.user && nav.user.kind === "staff") { _posterOto = true; setTimeout(() => { try { lengkapiFotoPoster(L.staffById(nav.user.id)); } catch (e) { } }, 20000); } // v6.47: foto poster tanpa latar dilengkapi otomatis
   if (S.ready && nav.user && nav.user.kind !== "tamu" && _hpAkun !== nav.user.id) { _hpAkun = nav.user.id; try { ingatAkun(); } catch (e) { } setTimeout(() => { try { catatPerangkat(); susulkanCoret(); selaraskanSidik(); selaraskanGoogle(); } catch (e) { } }, 6000); } // v9.21: coretan kitab yang belum terkirim menyusul
   if (!_aiPanas && S.ready && S.cloud) { _aiPanas = true; setTimeout(() => { try { if (aiAda()) panaskanAI(); } catch (e) { } }, 5000); } // v6.4: SDK AI disiapkan saat HP luang
@@ -377,6 +384,7 @@ try {
       const vv = window.visualViewport, H = vv ? vv.height + vv.offsetTop : window.innerHeight; const jarak = parseFloat(getComputedStyle(bn).bottom) || 0; if (H - bn.getBoundingClientRect().bottom > jarak + 8) rapikan(); /* v5.89: tab bawah gaya WA memang melayang ≥10px */ }, 400); }, { passive: true });
   }
 } catch (e) { }
+try { pasangNavKecil(); } catch (e) { }
 // Rasa aplikasi asli: tanpa zoom cubit/ketuk-ganda, efek sentuh (ripple), service worker di hosting sendiri
 try {
   // cubit-perbesar dikunci di zoom.js (ketuk 3 kali untuk mode perbesar); ketuk-ganda tidak memperbesar (touch-action: manipulation)

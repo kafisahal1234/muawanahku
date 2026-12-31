@@ -101,6 +101,6 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await layar(t, const LayarInfaqPakai());
     expect(find.byKey(const Key('pakai-tambah')), findsNothing);
-    expect(find.text('Halaman ini hanya untuk Admin.'), findsOneWidget);
+    expect(find.text('Halaman ini hanya untuk Akun Server.'), findsOneWidget);
   });
 }

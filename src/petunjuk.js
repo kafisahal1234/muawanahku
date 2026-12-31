@@ -4,6 +4,7 @@
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Seg } from "./ui.js";
 import { BANTUAN_LAYAR } from "./bantuan_layar.js";
+import * as L from "./logic.js";
 import { baruDisini, akunPetunjuk, bacaPetunjuk, simpanPetunjuk, nyalakanPetunjuk } from "./petunjuk_data.js";
 import { me } from "./common.js";
 import { toast } from "./store.js";
@@ -30,15 +31,16 @@ const KEL = [
   ["Kesehatan", "petugas_kesehatan", ["cekSehat", "cekSehatIsi"]],
   ["Keadaan pondok", "mudir wadir_tahfidz wadir_kurikulum wadir_kesantrian", ["hariIni", "arsipSantri"]],
   ["Pimpinan", "mudir admin", ["saranWali", "laporanIsi", "pengumuman"]],
-  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pantauanAplikasi", "pemakaianAkun", "halaqahAdmin", "impor", "berandaAtur", "sloganAdmin", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "laporanGalat"]],
+  ["Admin", "admin", ["dataMaster", "santriAdmin", "tutupTahun", "naikKelas", "arsipSantri", "akunAdmin", "pemakaianAkun", "halaqahAdmin", "impor"]],
+  ["Aplikasi", "konten", ["berandaAtur", "sloganAdmin", "aturAdzan", "ulasanAdmin", "daftarTamu", "infaqAdmin", "infaqPakai", "pantauanAplikasi", "laporanGalat"]],
   ["Laporan & data", "staf", ["laporan", "raporList", "kinerja", "alumni", "logUbah", "asisten"]],
   ["Ananda", "wali", ["hafalan", "ananda", "ringkasBulan", "waliIzin", "waliProfil", "kontakUstadz", "saran"]],
-  ["Ibadah & belajar", "", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "kamusBahasa", "belajarKitab", "artikel", "video", "kuis"]],
+  ["Ibadah & belajar", "umum", ["quran", "tafsir", "dzikir", "sholat", "tajwid", "fiqih", "kamusBahasa", "belajarKitab", "artikel", "video", "kuis"]],
   ["Umum", "", ["caraNilai", "cari", "kabarTab", "dokumen", "notifikasi", "sidikJari", "akunGoogle"]],
 ];
 export function PanduanMenu() {
   useApp(); const [buka, setBuka] = useState(""), [nyala, setNyala] = useState(akunPetunjuk() && bacaPetunjuk().aktif ? "ya" : "tidak"), wali = nav.user.kind === "wali", r = wali ? [] : me().roles;
-  const l = KEL.filter(([, p]) => !p || (p === "wali" ? wali : !wali && (p === "staf" || p.split(" ").some(x => r.includes(x)))));
+  const l = KEL.filter(([, p]) => !p || (p === "umum" && !L.hanyaPengurus(wali ? null : me())) || (p === "konten" && !wali && L.bolehKonten(me())) || (p === "wali" ? wali : !wali && ((p === "staf" && !L.akunSistem(me())) || p.split(" ").some(x => r.includes(x)))));
   const ganti = v => { if (v === "ya") { nyalakanPetunjuk(); toast("Petunjuk muncul sekali di tiap menu yang dibuka", "info"); } else simpanPetunjuk("*"); setNyala(v); };
   return html`<${SubHeader} title="Panduan tiap menu" sub="Kegunaan dan cara memakai menu di akun ini" /><div class="wrap pm">
     <div class="pm-atur"><span><b>Petunjuk saat membuka menu</b><small>Muncul sekali untuk tiap menu</small></span><${Seg} small items=${[["ya", "Nyala"], ["tidak", "Mati"]]} value=${nyala} onChange=${ganti} /></div>

@@ -359,9 +359,9 @@ Widget? layarNotif(Dok x) {
     'saranWali' => const LayarSaranPimpinan(),
     'laporanIsi' => const LayarLaporanKonten(),
     'cekSehat' => const LayarCekSehat(),
-    'infaqAdmin' => L.peranSaya.contains('admin') ? const LayarInfaqAdmin() : null,
-    'ulasanAdmin' => L.peranSaya.contains('admin') ? const LayarUlasanAdmin() : null,
-    'pantauanAplikasi' => L.peranSaya.contains('admin') ? LayarPantauanAplikasi(tab: const ['galat', 'biaya'].contains(q['tab']) ? '${q['tab']}' : 'pengguna') : null,
+    'infaqAdmin' => Data.aktif!.konten ? const LayarInfaqAdmin() : null,
+    'ulasanAdmin' => Data.aktif!.konten ? const LayarUlasanAdmin() : null,
+    'pantauanAplikasi' => Data.aktif!.konten ? LayarPantauanAplikasi(tab: const ['galat', 'biaya'].contains(q['tab']) ? '${q['tab']}' : 'pengguna') : null,
     _ => null,
   };
 }

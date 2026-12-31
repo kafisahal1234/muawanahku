@@ -4,7 +4,7 @@ import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg
 import { put, del, toast, uid } from "./store.js";
 import { unggahBerkas, hapusBerkas } from "./cloud.js";
 import * as L from "./logic.js";
-import { me } from "./common.js";
+import { me, kelolaKonten } from "./common.js";
 import { slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
 import { PosterTamu } from "./poster_tamu.js";
 import { selaraskanPublik } from "./publik.js";
@@ -13,7 +13,7 @@ const TIPE = [["foto", "Foto pondok"], ["poster", "Poster"], ["video", "Video"],
 const NAMA_TIPE = { foto: "Foto pondok", poster: "Poster", video: "Video", polos: "Tulisan saja" };
 const MAKS_VIDEO = 660000, MAKS_DETIK = 15; // MP4 ≤ ±650 KB (jadi ≤ ±880 KB sebagai teks; batas dokumen database 1 MB)
 const KET_STATUS = { aktif: "Tayang", nonaktif: "Dimatikan", terjadwal: "Terjadwal", berakhir: "Sudah berakhir" };
-const isAdmin = () => { const m = me(); return !!(m && m.roles.includes("admin")); };
+const isAdmin = () => kelolaKonten();
 
 // kecilkan foto/poster → JPEG lebar maks. 1080 px, ≤ ±460 KB (batas aturan database 600 KB)
 async function kecilkan(file) {

@@ -1,10 +1,11 @@
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Confirm, Hint, PassInput } from "./ui.js";
-import { S, all, get, put, del, toast, uid } from "./store.js";
+import { S, all, get, put, del, toast, uid, HAPUS } from "./store.js";
 import { DATA } from "./data.js";
+import { aturanServerSiap } from "./server_akun.js";
 import * as L from "./logic.js";
 import { logUbah } from "./s_koreksi.js";
-import { me, has, FotoAv, fotoPersegi, fotoSantri } from "./common.js";
+import { me, has, kelolaKonten, FotoAv, fotoPersegi, fotoSantri } from "./common.js";
 import { siapkanFoto } from "./potong.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
@@ -15,6 +16,8 @@ const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n =
 // v9.58 (keputusan pemilik: "pusing lihatnya"): 20 tombol dalam satu kotak → 9 baris dalam 3 kelompok + kotak cari.
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
+// layar konten dan pantauan aplikasi: pindah ke Akun Server begitu akun itu aktif
+export const KONTEN = new Set(["berandaAtur", "sloganAdmin", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauanAplikasi"]);
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
@@ -23,11 +26,14 @@ const MENU_DATA = [
     ["calendar", "gold", "Akhir Tahun", "Naik kelas, tutup tahun, arsip", "tahun", [["naikKelas", "Kenaikan kelas", "naik lulus"], ["tutupTahun", "Tutup tahun", "akhir tahun ajaran"], ["arsipSantri", "Arsip santri", "alumni pindah keluar lulus"]]],
   ]],
   ["Asrama & kelas", [
-    ["home2", "teal", "Asrama & Kelas", "Asrama, halaqah, dan kelas", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
+    ["home2", "teal", "Asrama & Kelas", "Tempat santri dan wali asrama", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
   ]],
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
     ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
+    ["file", "teal", "Artikel Islami", "Tambah atau hapus tautan artikel", null, [["artikel", "Artikel Islami", "tautan bacaan"]]],
+    ["play", "blue", "Video Islami", "Tambah atau sembunyikan video", null, [["video", "Video Islami", "tautan kajian"]]],
+    ["flag", "gold", "Koreksi Kitab", "Laporan salah ketik dari pembaca", null, [["koreksiKitab", "Koreksi Kitab", "salah ketik harakat"]]],
     ["obrolan", "teal", "Tamu & Ulasan", "Daftar tamu dan penilaian aplikasi", "tamu", [["daftarTamu", "Daftar tamu", "pengunjung"], ["ulasanAdmin", "Ulasan pengguna", "bintang penilaian"]]],
     ["heart", "green", "Data Infaq", "Pemberi, konfirmasi, dan pendapatan", null, [["infaqAdmin", "Data Infaq", "donasi pendapatan qris pemberi uang"]]],
     ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, riwayat, laporan", "pantau", [["pantauanAplikasi", "Pantauan aplikasi", "pengguna aktif galat biaya hp"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
@@ -35,17 +41,18 @@ const MENU_DATA = [
 ];
 export function DataMaster() {
   useApp();
+  const kt = kelolaKonten(), menu = MENU_DATA.map(([j, l]) => [kt ? j : j.replace("Tamu & aplikasi", "Riwayat"), l.map(b => [...b.slice(0, 5), b[5].filter(([s]) => (kt || !KONTEN.has(s)) && !(s === "halaqahAdmin" && L.adminAkunSaja(me())))]).filter(b => b[5].length).map(b => (!kt && b[4] === "pantau" ? [b[0], b[1], "Riwayat & Laporan", "Riwayat perubahan dan laporan konten", b[4], b[5]] : b))]).filter(x => x[1].length);
   const ss = L.santriList(), [q, setQ] = useState("");
   const buka = (jenis, layar) => jenis ? nav.go("adminGabung", { jenis, ...(layar ? { k: layar } : {}) }) : nav.go(layar);
   const baris = (ic, warna, t, ket, go) => html`<button class="menu-row" key=${t} onClick=${go}><span class=${"mr-ic " + warna}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}<small>${ket}</small></span><${Icon} n="right" s=${18} /></button>`;
   const x = q.trim().toLowerCase();
-  const hasil = x ? MENU_DATA.flatMap(([, l]) => l.flatMap(([ic, warna, t, , jenis, isi]) => isi.filter(([, n, kata]) => `${t} ${n} ${kata}`.toLowerCase().includes(x)).map(([layar, n]) => baris(ic, warna, n, "Di menu " + t, () => buka(jenis, layar))))) : null;
+  const hasil = x ? menu.flatMap(([, l]) => l.flatMap(([ic, warna, t, , jenis, isi]) => isi.filter(([, n, kata]) => `${t} ${n} ${kata}`.toLowerCase().includes(x)).map(([layar, n]) => baris(ic, warna, n, "Di menu " + t, () => buka(jenis, layar))))) : null;
   return html`<${SubHeader} title="Data Master" sub=${`Admin · ${me().nama}`} />
     <div class="wrap">
     <${Card}><div class="stats"><${Stat} label="Santri" value=${ss.length} /><${Stat} label="Asrama" value=${L.ASRAMA.length} /><${Stat} label="Akun guru" value=${L.STAFF.length} /></div></${Card}>
     <${SearchBox} value=${q} onInput=${setQ} ph="Cari menu" />
     ${hasil ? (hasil.length ? html`<div class="group mt12">${hasil}</div>` : html`<${Card}><${Empty} t="Menu tidak ditemukan." /></${Card}>`)
-      : MENU_DATA.map(([judul, l]) => html`<${Section} t=${judul} /><div class="group">${l.map(([ic, warna, t, ket, jenis, isi]) => baris(ic, warna, t, ket, () => buka(jenis, jenis ? null : isi[0][0])))}</div>`)}
+      : menu.map(([judul, l]) => html`<${Section} t=${judul} /><div class="group">${l.map(([ic, warna, t, ket, jenis, isi]) => baris(ic, warna, t, ket, () => buka(jenis, jenis ? null : isi[0][0])))}</div>`)}
     </div>`;
 }
 
@@ -136,19 +143,24 @@ function EditSantri({ e, onClose }) {
 export function AkunAdmin() {
   useApp();
   const [ask, setAsk] = useState(null); const [ed, setEd] = useState(null); const [baruSandi, setBaruSandi] = useState(null);
+  const server = has("server"), aktif = L.serverAktif(), adaServer = L.STAFF.filter(s => (s.roles || []).includes("server") && !L.akunDihapus(s)), kunci = s => aktif && !server && L.akunTinggi(s);
+  const kelompok = server ? [{ nama: "Server dan Admin", isi: L.STAFF.filter(L.akunTinggi) }, { nama: "Ustadz dan pengurus", isi: L.STAFF.filter(s => !L.akunTinggi(s)) }]
+    : L.kelompokPondok(L.STAFF.filter(s => !L.akunSistem(s)), s => { const p = L.pondokStaff(s); return p.length === 1 ? p[0] : "lain"; });
   const hapusAkun = async st => { setAsk(null); if (await put("akun", st.username, { ...(L.akunOv(st.username) || {}), hapus: true, oleh: me().id, ts: Date.now() })) { logUbah("hapus", "akun", st.username, `Akun ${st.nama} dihapus`); toast(`Akun ${st.username} dihapus. Tidak bisa masuk lagi.`); } };
   const pulihkan = async st => { const o = { ...(L.akunOv(st.username) || {}) }; delete o.hapus; delete o.nonaktif; if (await put("akun", st.username, o)) { logUbah("ubah", "akun", st.username, `Akun ${st.nama} dipulihkan`); toast("Akun dipulihkan"); } };
-  return html`<${SubHeader} title="Guru & Akun" sub=${`${L.staffAktif().length} akun guru dan pengurus aktif`} /><div class="wrap">
-    <${Hint}>Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. Akun hanya dibuat dan dihapus oleh Admin.</${Hint}>
-    <${Btn} kind="ghost" icon="plus" onClick=${() => setEd({ baru: true, nama: "", pendek: "", username: "", roles: ["guru_mapel"], ajar: [], pondok: "29" })}>Tambah akun guru</${Btn}>
-    <div class="mt12">${L.kelompokPondok(L.STAFF, s => { const p = L.pondokStaff(s); return p.length === 1 ? p[0] : "lain"; }).filter(g => g.isi.length).map(g => html`<${Section} t=${`${g.nama}${g.ket ? " · " + g.ket : ""} (${g.isi.length})`} /><${Card}><div class="list">${g.isi.map(s => { const del0 = (L.akunOv(s.username) || {}).hapus, saya = s.id === me().id, a = L.asramaOf(s.id);
+  return html`<${SubHeader} title=${server ? "Akun Admin" : "Guru & Akun"} sub=${server ? "Membuat, mencabut, dan mengganti sandi Admin" : `${L.staffAktif().length} akun guru dan pengurus aktif`} /><div class="wrap">
+    <${Hint}>Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. ${server ? "Untuk menjadikan ustadz sebagai Admin, buka akunnya lalu pilih peran Admin." : aktif ? "Akun Admin dibuat dan dihapus oleh Akun Server." : "Akun hanya dibuat dan dihapus oleh Admin."}</${Hint}>
+    ${!server && !aktif ? html`<${Card} title="Akun Server">${adaServer.length ? html`<p class="small" style="margin:0">Akun ${adaServer[0].username} sudah dibuat dan aktif saat pertama kali dipakai masuk.</p><div class="mt8"><${Btn} kind="ghost" icon="lock" onClick=${() => setEd({ ...adaServer[0], asrama: "" })}>Ganti kata sandinya</${Btn}></div>`
+      : html`<p class="small" style="margin:0">Pemegang aplikasi: konten, pantauan, infaq, dan akun Admin. Begitu akun ini dipakai masuk, menu itu pindah dari Admin ke Akun Server.</p><div class="mt8"><${Btn} kind="ghost" icon="shield" onClick=${() => setEd({ baru: true, nama: "", pendek: "", username: "", roles: ["server"], ajar: [] })}>Buat Akun Server</${Btn}></div>`}</${Card}>` : null}
+    <${Btn} kind="ghost" icon="plus" onClick=${() => setEd({ baru: true, nama: "", pendek: "", username: "", roles: [server ? "admin" : "guru_mapel"], ajar: [], pondok: "29" })}>${server ? "Tambah akun Admin" : "Tambah akun guru"}</${Btn}>
+    <div class="mt12">${kelompok.filter(g => g.isi.length).map(g => html`<${Section} t=${`${g.nama}${g.ket ? " · " + g.ket : ""} (${g.isi.length})`} /><${Card}><div class="list">${g.isi.map(s => { const del0 = (L.akunOv(s.username) || {}).hapus, saya = s.id === me().id, a = L.asramaOf(s.id);
       return html`<div class="row" style="align-items:flex-start;${del0 ? "opacity:.55" : ""}"><button class="row-t" style="text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:44px" onClick=${() => !del0 && setEd({ ...s, asrama: a ? a.id : "" })}>
         <span class="av">${L.initials((s.pendek || s.nama).replace(/^Ust(dzh)?\.\s*/, ""))}</span><span style="min-width:0;flex:1"><b style="display:block;font-size:15px">${s.nama}</b>
         <small style="display:block;font-size:13px;color:var(--mut)">username <b style="display:inline">${s.username}</b>${del0 ? " · akun dihapus" : ""}${a ? ` · asrama ${a.nama}` : ""}</small>
         <span class="chips" style="margin-top:6px">${s.roles.map(r => html`<${Pill} t=${L.ROLE_LABEL[r] + (r === "wadir_kesantrian" ? " " + s.pondok : r === "mudir" ? (s.mudirPondok ? " Pondok " + s.mudirPondok : " (umum)") : "")} tone="blue" />`)}${s.ajar.length ? ringkasAjar(s.ajar).map(t => html`<${Pill} t=${t} tone="muted" />`) : null}</span></span></button>
-      ${saya ? null : del0 ? html`<button class="link" onClick=${() => pulihkan(s)}>Pulihkan</button>` : html`<button class="icon-btn" aria-label=${"Hapus akun " + s.username} onClick=${() => setAsk(s)}><${Icon} n="trash" s=${20} c="#B3261E" /></button>`}</div>`; })}</div></${Card}>`)}</div>
-    <${Card} title="Akun wali santri"><p class="small" style="margin:0">Setiap santri punya satu akun wali. Wali masuk dengan satu kotak <b>kode akses</b>: nama panggilan santri + tanggal lahir (tanggal, bulan, tahun) + 3 angka acak, contoh <b>fulan010112384</b> (Fulan, lahir 1 Januari 2012). Angka acak membuat kode tidak bisa ditebak orang lain. Kode dibuat otomatis, huruf kecil semua. Tanggal lahir diisi di Data Santri. Akun wali otomatis terhapus saat santri dihapus dari Data Santri.</p>
-      <div class="mt8"><${Btn} kind="ghost" icon="users" onClick=${() => nav.go("santriAdmin")}>Buka Data Santri</${Btn}></div></${Card}>
+      ${saya || kunci(s) ? null : del0 ? html`<button class="link" onClick=${() => pulihkan(s)}>Pulihkan</button>` : html`<button class="icon-btn" aria-label=${"Hapus akun " + s.username} onClick=${() => setAsk(s)}><${Icon} n="trash" s=${20} c="#B3261E" /></button>`}</div>`; })}</div></${Card}>`)}</div>
+    ${server ? null : html`<${Card} title="Akun wali santri"><p class="small" style="margin:0">Setiap santri punya satu akun wali. Wali masuk dengan satu kotak <b>kode akses</b>: nama panggilan santri + tanggal lahir (tanggal, bulan, tahun) + 3 angka acak, contoh <b>fulan010112384</b> (Fulan, lahir 1 Januari 2012). Angka acak membuat kode tidak bisa ditebak orang lain. Kode dibuat otomatis, huruf kecil semua. Tanggal lahir diisi di Data Santri. Akun wali otomatis terhapus saat santri dihapus dari Data Santri.</p>
+      <div class="mt8"><${Btn} kind="ghost" icon="users" onClick=${() => nav.go("santriAdmin")}>Buka Data Santri</${Btn}></div></${Card}>`}
     ${ed ? html`<${EditStaff} e=${ed} onClose=${() => setEd(null)} onSandi=${(u, pw) => setBaruSandi({ u, pw })} />` : null}
     <${Confirm} open=${!!baruSandi} title="Kata sandi awal" text=${baruSandi ? `Username ${baruSandi.u}, kata sandi awal ${baruSandi.pw}. Catat dan sampaikan langsung ke pemilik akun, lalu minta ia menggantinya lewat Akun → Ubah kata sandi. Sandi ini tidak bisa dilihat lagi setelah jendela ditutup.` : ""} yes="Sudah dicatat" onYes=${() => setBaruSandi(null)} onNo=${() => setBaruSandi(null)} />
     <${Confirm} open=${!!ask} danger title="Hapus akun ini?" text=${ask ? `${ask.nama} (${ask.username}) tidak akan bisa masuk lagi. Data yang pernah dicatatnya tetap tersimpan. Admin bisa memulihkannya.` : ""} yes="Hapus akun" onYes=${() => hapusAkun(ask)} onNo=${() => setAsk(null)} /></div>`;
@@ -159,35 +171,40 @@ function EditStaff({ e, onClose, onSandi }) {
   const set = (k, v) => setF({ ...f, [k]: v });
   const togR = r => set("roles", f.roles.includes(r) ? f.roles.filter(x => x !== r) : [...f.roles, r]);
   const togA = (m, k) => set("ajar", f.ajar.some(([a, b]) => a === m && b === k) ? f.ajar.filter(([a, b]) => !(a === m && b === k)) : [...f.ajar, [m, k]]);
+  const srv = f.roles.includes("server"), jadiServer = srv && (e.baru || !(e.roles || []).includes("server")), kunci = !e.baru && L.serverAktif() && !has("server") && L.akunTinggi(e);
+  const pilihan = kunci || (!has("server") && L.serverAktif()) ? PERAN.filter(r => r !== "admin") : has("server") ? [...PERAN, "server"] : srv ? ["server"] : PERAN;
   const un = (f.username || "").trim().toLowerCase(), saya = !e.baru && e.id === me().id;
   const dupe = L.STAFF.some(s => s.username === un && s.id !== e.id) || L.santriList().some(s => s.wali === un);
   const oldA = e.baru ? null : L.asramaOf(e.id), newA = f.roles.includes("musyrif") ? f.asrama : "";
   const sandiBaru = String(f.sandi || ""), bawaan = L.sandiReset({ ...f, pendek: (f.pendek || "").trim() || f.nama });
-  const err = !f.nama.trim() ? "Nama wajib diisi." : f.hp && String(f.hp).trim() && !L.waNomor(f.hp) ? "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890" : sandiBaru && sandiBaru.length < 6 ? "Kata sandi minimal 6 karakter." : !/^[a-z0-9]{3,20}$/.test(un) ? "Username 3–20 huruf kecil/angka tanpa spasi." : dupe ? "Username sudah dipakai." : !f.roles.length ? "Pilih minimal satu peran."
-    : saya && e.roles.includes("admin") && !f.roles.includes("admin") ? "Anda tidak bisa mencabut peran Admin dari akun sendiri." : oldA && newA !== oldA.id && !newA ? `${oldA.nama} akan tanpa wali asrama. Pilih asrama pengganti, atau tetapkan guru lain untuk ${oldA.nama} dulu.` : "";
+  const err = !f.nama.trim() ? "Nama wajib diisi." : f.hp && String(f.hp).trim() && !L.waNomor(f.hp) ? "Nomor WhatsApp belum benar. Contoh: 0812 3456 7890" : srv && (jadiServer || un !== e.username) && !sandiBaru ? "Isi kata sandi untuk Akun Server." : srv && sandiBaru && (sandiBaru.length < 10 || !/[A-Za-z]/.test(sandiBaru) || !/\d/.test(sandiBaru)) ? "Kata sandi Akun Server minimal 10 karakter, gabungan huruf dan angka." : sandiBaru && sandiBaru.length < 6 ? "Kata sandi minimal 6 karakter." : !/^[a-z0-9]{3,20}$/.test(un) ? "Username 3–20 huruf kecil/angka tanpa spasi." : dupe ? "Username sudah dipakai." : !f.roles.length ? "Pilih minimal satu peran."
+    : saya && e.roles.includes("admin") && !f.roles.includes("admin") ? "Anda tidak bisa mencabut peran Admin dari akun sendiri." : saya && e.roles.includes("server") && !srv ? "Anda tidak bisa mencabut peran Server dari akun sendiri." : oldA && newA !== oldA.id && !newA ? `${oldA.nama} akan tanpa wali asrama. Pilih asrama pengganti, atau tetapkan guru lain untuk ${oldA.nama} dulu.` : "";
   const pindah = newA && (!oldA || newA !== oldA.id) ? L.asramaById(newA) : null, ganti = pindah ? L.staffById(pindah.musyrif) : null;
   const save = async () => {
     setBusy(true);
+    if (jadiServer) { const a = await aturanServerSiap(); if (a !== "siap") { setBusy(false); return toast(a === "lama" ? "Aturan database terbaru belum dipasang di Firebase. Akun Server belum bisa dibuat." : "Periksa internet lalu coba lagi.", "err"); } }
     const id = e.baru ? uid("g").toLowerCase() : e.id, rename = !e.baru && un !== e.username;
     const d = { nama: f.nama.trim(), pendek: (f.pendek || "").trim() || f.nama.trim().split(",")[0].split(" ").slice(0, 2).join(" "), username: un, roles: f.roles, hp: L.waNomor(f.hp) ? L.waNomor(f.hp) : "", tampilWali: f.tampilWali !== false, ajar: f.roles.includes("guru_mapel") ? f.ajar : [], ...(f.roles.includes("wadir_kesantrian") ? { pondok: f.pondok || "29" } : {}), mudirPondok: f.roles.includes("mudir") ? (f.mudirPondok || "") : "",
     };
     const pw = sandiBaru || (e.baru || rename ? L.sandiReset(d) : null), lama = { ...((S.data.staffEdit || {})[id] || {}) }; delete lama.password; delete lama.sandiHash;
+    const tk = srv ? "server" : f.roles.includes("admin") ? "admin" : "";
     let ok = await put("staffEdit", id, { ...lama, ...d });
-    if (ok && pw) { const ov = { ...(rename ? L.akunOv(e.username) || {} : {}) }; delete ov.email; delete ov.menungguReset; L.mulaiGantiSandi(un); ok = await put("akun", un, { ...ov, hash: await L.sha(un + ":" + pw), diubah: Date.now() }); if (ok) await L.sesiSandiBaru(un, await L.sha(un + ":" + pw)); if (ok && rename) await del("akun", e.username); }
+    if (ok && pw) { const ov = { ...(rename ? L.akunOv(e.username) || {} : {}) }; delete ov.email; delete ov.menungguReset; delete ov.kuat; delete ov.tk; const h = await L.sha(un + ":" + pw); L.mulaiGantiSandi(un); ok = await put("akun", un, { ...ov, ...(await L.sidikSimpan(h, srv)), ...(tk ? { tk } : {}), diubah: Date.now() }); if (ok) await L.sesiSandiBaru(un, h); if (ok && rename) await del("akun", e.username); }
+    else if (ok && has("server") && ((L.akunOv(un) || {}).tk || "") !== tk) ok = await put("akun", un, { tk: tk || HAPUS }, { gabung: true });
     if (ok && pindah) { const AE = S.data.asramaEdit || {}; await put("asramaEdit", pindah.id, { ...(AE[pindah.id] || {}), musyrif: id }); if (oldA && ganti) await put("asramaEdit", oldA.id, { ...(AE[oldA.id] || {}), musyrif: ganti.id }); }
     setBusy(false);
     if (ok) { logUbah(e.baru ? "tambah" : "ubah", "staffEdit", id, `${e.baru ? "Akun baru" : "Ubah akun"} ${d.nama}${rename ? ` (username ${e.username} → ${un})` : ""}${pindah ? ` · asrama ${pindah.nama}` : ""}`);
       toast(e.baru ? "Akun dibuat" : sandiBaru ? "Disimpan. Kata sandi baru berlaku" : rename ? "Disimpan. Username baru, kata sandi direset" : "Data akun disimpan"); if (pw && !sandiBaru && onSandi) onSandi(un, pw); onClose(); }
   };
-  const reset = async () => { const pw = L.sandiReset(e), ov = { ...(L.akunOv(e.username) || {}) }; delete ov.email; delete ov.menungguReset; L.mulaiGantiSandi(e.username); if (!(await put("akun", e.username, { ...ov, hash: await L.sha(e.username + ":" + pw), diubah: Date.now() }))) return; await L.sesiSandiBaru(e.username, await L.sha(e.username + ":" + pw)); const se = { ...((S.data.staffEdit || {})[e.id] || {}) }; if (se.password) { delete se.password; await put("staffEdit", e.id, se); } logUbah("ubah", "akun", e.username, `Reset sandi ${e.nama}`); toast("Kata sandi direset"); if (onSandi) onSandi(e.username, pw); onClose(); };
-  return html`<${Sheet} open=${true} title=${e.baru ? "Tambah akun guru" : "Ubah akun guru"} onClose=${onClose}>
+  const reset = async () => { const pw = L.sandiReset(e), ov = { ...(L.akunOv(e.username) || {}) }; delete ov.email; delete ov.menungguReset; L.mulaiGantiSandi(e.username); if (!(await put("akun", e.username, { ...ov, ...(await L.sidikSimpan(await L.sha(e.username + ":" + pw), ov.kuat)), diubah: Date.now() }))) return; await L.sesiSandiBaru(e.username, await L.sha(e.username + ":" + pw)); const se = { ...((S.data.staffEdit || {})[e.id] || {}) }; if (se.password) { delete se.password; await put("staffEdit", e.id, se); } logUbah("ubah", "akun", e.username, `Reset sandi ${e.nama}`); toast("Kata sandi direset"); if (onSandi) onSandi(e.username, pw); onClose(); };
+  return html`<${Sheet} open=${true} title=${srv ? (e.baru ? "Buat Akun Server" : "Ubah Akun Server") : e.baru ? "Tambah akun guru" : "Ubah akun guru"} onClose=${onClose}>
     <${Field} label="Nama lengkap dengan gelar"><input class="in" value=${f.nama} placeholder="Ust. Nama Lengkap, S.Pd" onInput=${x => set("nama", x.target.value)} /></${Field}>
     <div class="btn-row"><${Field} label="Nama panggilan"><input class="in" value=${f.pendek} placeholder="Ust. Nama" onInput=${x => set("pendek", x.target.value)} /></${Field}>
-      <${Field} label="Username"><input class="in" autocapitalize="none" value=${f.username} onInput=${x => set("username", x.target.value.toLowerCase().replace(/\s/g, ""))} /></${Field}></div>
+      <${Field} label="Username"><input class="in" autocapitalize="none" disabled=${kunci} value=${f.username} onInput=${x => set("username", x.target.value.toLowerCase().replace(/\s/g, ""))} /></${Field}></div>
     <${Field} label="No. WhatsApp" hint="Yang tampil di akun wali hanya Admin Pondok, Mudir, para Wadir dan Wali Asrama — sesuai tupoksi. Nomor guru mapel tetap tersimpan, tidak tampil ke wali."><input class="in" type="tel" inputmode="tel" placeholder="0812 3456 7890" value=${f.hp ? (String(f.hp).startsWith("62") ? "0" + String(f.hp).slice(2) : f.hp) : ""} onInput=${x => set("hp", x.target.value)} /></${Field}>
     ${f.roles.some(r => ["admin", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "musyrif"].includes(r)) ? html`<label class="cek-row" style="display:flex;gap:10px;align-items:center;margin:-4px 0 12px;font-size:14px"><input type="checkbox" checked=${f.tampilWali !== false} onChange=${x => set("tampilWali", x.target.checked)} /> Tampilkan nomor ini di akun wali</label>` : null}
-    <${Field} label=${e.baru ? "Kata sandi" : "Kata sandi baru"} hint=${e.baru ? `Kosongkan untuk memakai sandi bawaan: ${bawaan}` : un !== e.username ? `Username berubah: bila dikosongkan, sandi menjadi ${bawaan}` : "Kosongkan bila tidak diganti"}><${PassInput} value=${f.sandi || ""} autocomplete="new-password" placeholder=${e.baru ? bawaan : "tidak diganti"} onInput=${x => set("sandi", x.target.value)} /></${Field}>
-    <${Field} label="Peran"><div class="chips">${PERAN.map(r => html`<button type="button" class=${"pill " + (f.roles.includes(r) ? "green" : "muted")} style="min-height:36px;padding:0 12px" aria-pressed=${f.roles.includes(r)} onClick=${() => togR(r)}>${f.roles.includes(r) ? "✓ " : ""}${L.ROLE_LABEL[r]}</button>`)}</div></${Field}>
+    ${kunci ? html`<p class="small">Akun ini juga memegang peran Admin. Username, kata sandi, dan peran Admin-nya diatur Akun Server.</p>` : html`<${Field} label=${e.baru ? "Kata sandi" : "Kata sandi baru"} hint=${srv ? "Minimal 10 karakter, gabungan huruf dan angka. Simpan baik-baik: Admin tidak bisa meresetnya." : e.baru ? `Kosongkan untuk memakai sandi bawaan: ${bawaan}` : un !== e.username ? `Username berubah: bila dikosongkan, sandi menjadi ${bawaan}` : "Kosongkan bila tidak diganti"}><${PassInput} value=${f.sandi || ""} autocomplete="new-password" placeholder=${srv ? "" : e.baru ? bawaan : "tidak diganti"} onInput=${x => set("sandi", x.target.value)} /></${Field}>`}
+    <${Field} label="Peran"><div class="chips">${pilihan.map(r => html`<button type="button" class=${"pill " + (f.roles.includes(r) ? "green" : "muted")} style="min-height:36px;padding:0 12px" aria-pressed=${f.roles.includes(r)} onClick=${() => togR(r)}>${f.roles.includes(r) ? "✓ " : ""}${L.ROLE_LABEL[r]}</button>`)}</div></${Field}>
     ${f.roles.includes("mudir") ? html`<${Field} label="Mudir untuk" hint="Mudir umum melihat semua pondok. Mudir pondok hanya melihat rekap & santri pondoknya, dan menandatangani rapor/surat santri pondok itu."><${Seg} small items=${[["", "Umum (semua)"], ["29", "Pondok 29"], ["21", "Pondok 21"]]} value=${f.mudirPondok || ""} onChange=${v => set("mudirPondok", v)} /></${Field}>` : null}
     ${f.roles.includes("wadir_kesantrian") ? html`<${Field} label="Wadir kesantrian untuk"><${Seg} small items=${[["29", "Pondok 29"], ["21", "Pondok 21"]]} value=${f.pondok || "29"} onChange=${v => set("pondok", v)} /></${Field}>` : null}
     ${f.roles.includes("musyrif") ? html`<${Field} label="Asrama binaan (wali asrama)"><select class="in" value=${f.asrama} onChange=${x => set("asrama", x.target.value)}><option value="">— belum ada —</option>
@@ -198,7 +215,7 @@ function EditStaff({ e, onClose, onSandi }) {
       ${L.KELAS.map(k => { const on = f.ajar.some(([a, b]) => a === m.id && b === k.id); return html`<button type="button" class=${"pill " + (on ? "green" : "muted")} style="min-height:36px;min-width:44px" aria-pressed=${on} onClick=${() => togA(m.id, k.id)}>${k.id}</button>`; })}</div>`)}</div></${Field}>
       <p class="small" style="margin-top:-6px">Jadwal mengajar disesuaikan di menu Kurikulum → Jadwal & Pengampu.</p>` : null}
     ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
-    <div class="btn-row mt8">${!e.baru ? html`<${Btn} kind="outline" icon="lock" onClick=${reset}>Reset sandi</${Btn}>` : null}<${Btn} disabled=${!!err || busy} onClick=${save}>${busy ? "Menyimpan…" : "Simpan"}</${Btn}></div></${Sheet}>`;
+    <div class="btn-row mt8">${!e.baru && !srv && !kunci ? html`<${Btn} kind="outline" icon="lock" onClick=${reset}>Reset sandi</${Btn}>` : null}<${Btn} disabled=${!!err || busy} onClick=${save}>${busy ? "Menyimpan…" : "Simpan"}</${Btn}></div></${Sheet}>`;
 }
 
 export function AsramaAdmin({ halaqah }) {

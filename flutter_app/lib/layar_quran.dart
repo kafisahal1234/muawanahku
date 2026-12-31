@@ -13,6 +13,7 @@ import 'layar_tajwid_panduan.dart';
 import 'kembali.dart';
 import 'gerak_tampil.dart';
 import 'material.dart';
+import 'nav_kecil.dart';
 import 'gaya.dart' show atasKepala;
 import 'ikon.dart' show LukisGaris;
 import 'teks_utuh.dart';
@@ -93,7 +94,7 @@ class TabMengambang extends StatelessWidget {
   final WarnaQuran w;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) => NavKecil(child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 10),
         child: Container(
@@ -138,7 +139,7 @@ class TabMengambang extends StatelessWidget {
             ]),
           ),
         ),
-      );
+      ));
 }
 
 /// Kerangka semua layar Al-Qur'an: memuat data yang dibutuhkan, tema terang/gelap sendiri, dan menghitung layar terbuka.

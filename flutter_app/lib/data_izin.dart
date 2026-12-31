@@ -23,7 +23,7 @@ class DataIzin {
             e.value['nonaktif'] != true &&
             '${e.value['nama'] ?? ''}'.isNotEmpty &&
             (e.key == terpilih || !izin.contains(e.key)) &&
-            ((e.value['roles'] as List?) ?? const []).any((r) => r != 'yayasan' && r != 'admin'))
+            ((e.value['roles'] as List?) ?? const []).any((r) => r != 'yayasan' && r != 'admin' && r != 'server'))
           (e.key, '${e.value['nama']}')
     ]..sort((a, b) => a.$2.toLowerCase().compareTo(b.$2.toLowerCase()));
     return {for (final (id, nama) in l) id: nama};

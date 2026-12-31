@@ -175,7 +175,7 @@ abstract final class KabarData {
   static String get saya => Data.aktif?.id ?? '';
   static bool get wali => Data.aktif?.wali ?? true;
   static bool get admin => !wali && L.peranSaya.contains('admin');
-  static bool get pengurus => !wali && L.peranSaya.any(const ['admin', 'mudir'].contains);
+  static bool get pengurus => !wali && L.peranSaya.any(const ['server', 'admin', 'mudir'].contains);
 
   static ({String nama, String peran, String idFoto, Dok? santri, Dok? staf}) pelaku(Object? o) {
     final id = '$o';
@@ -183,7 +183,7 @@ abstract final class KabarData {
       final s = santri(id.substring(2));
       return (nama: 'Wali ${s?['nama'] ?? 'santri'}', peran: s == null ? 'Wali santri' : 'Wali santri · Kelas ${s['kelas'] ?? ''}', idFoto: 's_${id.substring(2)}', santri: s, staf: null);
     }
-    const urut = [('yayasan', 'Yayasan'), ('mudir', 'Mudir'), ('wadir_tahfidz', 'Wadir'), ('wadir_kurikulum', 'Wadir'), ('wadir_kesantrian', 'Wadir'), ('admin', 'Admin')];
+    const urut = [('yayasan', 'Yayasan'), ('mudir', 'Mudir'), ('wadir_tahfidz', 'Wadir'), ('wadir_kurikulum', 'Wadir'), ('wadir_kesantrian', 'Wadir'), ('admin', 'Admin'), ('server', 'Akun Server')];
     final st = L.staf(id), r = L.peran(st);
     return (nama: st == null ? 'Pengguna' : L.pendek(id), peran: urut.where((x) => r.contains(x.$1)).firstOrNull?.$2 ?? 'Ustadz', idFoto: id, santri: null, staf: st);
   }

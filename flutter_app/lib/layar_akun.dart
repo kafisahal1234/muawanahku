@@ -28,6 +28,7 @@ import 'layar_wali.dart' show LayarBiodataAnanda, LayarKontakUstadz, LayarSaran,
 import 'logika.dart' show sidik;
 import 'lembar_bahasa.dart';
 import 'material.dart';
+import 'peran.dart';
 import 'murottal.dart';
 import 'riwayat.dart';
 import 'tema.dart';
@@ -134,7 +135,7 @@ class _IsiAkunState extends State<IsiAkun> {
             ]),
           ]),
           // Admin: Data Infaq dan Riwayat perubahan cukup di Data Master (web v21.4)
-          if (!peran.contains('admin')) GrupBaris([b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali)), 'green')]),
+          if (p.umum && !akunTinggi(peran)) GrupBaris([b(Icons.favorite_border, 'Infaq Pengembangan MuawanahQu', 'Sukarela, lewat QRIS', () => ke(LayarInfaq(wali: p.wali)), 'green')]),
           const LabelBagian('Akun saya'),
           GrupBaris([
             if (p.wali)
@@ -143,13 +144,13 @@ class _IsiAkunState extends State<IsiAkun> {
               b(Icons.person_outline, 'Profil', pr == null || pr!.isEmpty ? 'Lengkapi biodata dan foto profil' : 'Biodata dan foto profil', () => ke(const LayarProfilSaya()), 'green', 'akun-profil'),
               b(Icons.lock_outline, 'Keamanan', 'Username dan kata sandi', () => ke(const LayarKeamanan()), 'blue', 'akun-keamanan'),
             ],
-            if (Google.ada) b(Icons.person_add_alt, 'Akun Google', 'Gmail yang tercatat untuk akun ini', () => ke(const LayarAkunGoogle()), 'blue', 'akun-google'),
+            if (Google.ada && !peran.contains('server')) b(Icons.person_add_alt, 'Akun Google', 'Gmail yang tercatat untuk akun ini', () => ke(const LayarAkunGoogle()), 'blue', 'akun-google'),
             b(Icons.fingerprint, 'Kunci aplikasi', sidik, () => ke(const LayarKunci()), p.wali ? 'blue' : 'teal', 'akun-kunci'),
             if (p.wali) ...[
               b(Icons.chat_outlined, 'Hubungi ustadz', 'Wali Asrama, para Wadir, Mudir, Admin', () => ke(const LayarKontakUstadz()), 'teal'),
               b(Icons.edit_outlined, 'Saran untuk pondok', 'Dibaca langsung oleh Mudir dan Admin', () => ke(const LayarSaran()), 'green', 'akun-saran'),
             ],
-            if (!p.wali && !p.tab.contains('Riwayat') && peran.any((r) => r != 'yayasan' && r != 'admin')) b(Icons.history, 'Riwayat input saya', 'Absen, setoran, dan catatan yang Anda input', () => ke(const LayarRiwayatSaya()), 'slate', 'akun-riwayat'),
+            if (!p.wali && !p.tab.contains('Riwayat') && peran.any((r) => r != 'yayasan' && r != 'admin' && r != 'server')) b(Icons.history, 'Riwayat input saya', 'Absen, setoran, dan catatan yang Anda input', () => ke(const LayarRiwayatSaya()), 'slate', 'akun-riwayat'),
             if (peran.any(peranTtd.contains)) b(Icons.draw_outlined, 'Tanda Tangan', 'Dipakai otomatis di rapor dan surat', () => ke(const LayarTtd()), 'purple', 'akun-ttd'),
           ]),
           if (!p.wali) ...[
@@ -165,7 +166,7 @@ class _IsiAkunState extends State<IsiAkun> {
             ]),
           ],
           if (KabarData.akunSembunyi.isNotEmpty) GrupBaris([b(Icons.visibility_off_outlined, 'Akun yang disembunyikan', '${KabarData.akunSembunyi.length} akun, komentar dan story-nya tidak tampil', () => ke(const LayarAkunSembunyi()), 'slate')]),
-          if (!p.wali && !peran.contains('admin'))
+          if (!p.wali && !akunTinggi(peran))
             GrupBaris([
               b(Icons.assignment_outlined, 'Riwayat perubahan data', 'Siapa mengubah data apa dan kapan', () => ke(const LayarLogPerubahan()), 'gold'),
               if (bolehUnduhData()) b(Icons.download_outlined, 'Unduh data ke Excel', 'Santri, hafalan, nilai, dan lainnya', () => ke(const LayarUnduhData()), 'green', 'akun-unduh'),
@@ -390,7 +391,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
               final e = email.trim().toLowerCase(), h = ov['hash'] ?? _saya?['sandiHash'];
               void salah(String t) => set(() => galat = t);
               if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(e)) return salah('Format email tidak benar.');
-              if (h != sidik('$u:$pw')) return salah('Kata sandi saat ini salah.');
+              if (h != sidikCocok(sidik('$u:$pw'), ov['kuat'] == true)) return salah('Kata sandi saat ini salah.');
               if (pw.length < 6) return salah('Kata sandi Anda terlalu pendek untuk email pemulihan. Ubah dulu kata sandi (minimal 8 karakter, huruf dan angka).');
               try {
                 final tunggu = await EmailSandi.pasang(e, pw);
@@ -498,8 +499,9 @@ class _LayarUbahSandiState extends State<LayarUbahSandi> {
   Future<void> _simpan() async {
     final u = widget.u, ov = widget.ov;
     void salah(String t) => setState(() => galat = t);
-    if ((ov['hash'] ?? _saya?['sandiHash']) != sidik('$u:$lama')) return salah('Kata sandi lama salah.');
-    if (baru.length < 8) return salah('Kata sandi baru minimal 8 karakter.');
+    if ((ov['hash'] ?? _saya?['sandiHash']) != sidikCocok(sidik('$u:$lama'), ov['kuat'] == true)) return salah('Kata sandi lama salah.');
+    final kuat = ov['kuat'] == true, min = kuat ? 10 : 8;
+    if (baru.length < min) return salah('Kata sandi baru minimal $min karakter.');
     if (!RegExp('[A-Za-z]').hasMatch(baru) || !RegExp(r'\d').hasMatch(baru)) return salah('Gunakan gabungan huruf dan angka.');
     if (baru != ulang) return salah('Ulangi kata sandi baru dengan benar.');
     setState(() => galat = '');
@@ -513,7 +515,7 @@ class _LayarUbahSandiState extends State<LayarUbahSandi> {
     if (!mounted) return;
     final h = sidik('$u:$baru');
     final ok = await simpan(context, () async {
-      await Simpan.tulis('akun', u, {'hash': h, 'diubah': DateTime.now().millisecondsSinceEpoch, 'menungguReset': Simpan.hapusKolom}, gabung: true);
+      await Simpan.tulis('akun', u, {'hash': sidikCocok(h, kuat), 'diubah': DateTime.now().millisecondsSinceEpoch, 'menungguReset': Simpan.hapusKolom}, gabung: true);
       await Data.perbaruiSesi(u, h);
     }, 'Kata sandi berhasil diubah');
     if (ok && mounted) Navigator.pop(context);
@@ -527,7 +529,7 @@ class _LayarUbahSandiState extends State<LayarUbahSandi> {
         isi: (context) => [
           Kartu(anak: [
             IsianSandi(key: const Key('sandi-lama'), label: 'Kata sandi lama', ubah: (v) => lama = v),
-            IsianSandi(key: const Key('sandi-baru'), label: 'Kata sandi baru', petunjuk: 'Minimal 8 karakter, gabungan huruf dan angka', ubah: (v) => baru = v),
+            IsianSandi(key: const Key('sandi-baru'), label: 'Kata sandi baru', petunjuk: 'Minimal ${widget.ov['kuat'] == true ? 10 : 8} karakter, gabungan huruf dan angka', ubah: (v) => baru = v),
             IsianSandi(key: const Key('sandi-ulang'), label: 'Ulangi kata sandi baru', ubah: (v) => ulang = v),
             if (galat.isNotEmpty) Perhatian(galat),
             TombolUtama(key: const Key('simpan-sandi'), teks: 'Simpan kata sandi', ketuk: _simpan),

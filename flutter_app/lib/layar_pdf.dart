@@ -239,7 +239,7 @@ Future<Uint8List> _isiBuku(BukuPdf b) async {
   return f.readAsBytes();
 }
 
-bool get bolehKelolaBuku => Data.aktif != null && !Data.aktif!.wali && L.peranSaya.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'].contains);
+bool get bolehKelolaBuku => Data.aktif != null && !Data.aktif!.wali && L.peranSaya.any(const ['server', 'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum'].contains);
 List<Dok> _bukuMentah() => [for (final b in ((L.get('kalender', 'setelan')?['bukuPdf'] as List?) ?? const []).whereType<Map>()) b.cast<String, dynamic>()];
 Future<void> _simpanBuku(List<Dok> l) => Simpan.tulis('kalender', 'setelan', {'bukuPdf': l}, gabung: true);
 

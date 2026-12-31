@@ -9,6 +9,7 @@ import 'package:muawanahqu/koreksi.dart';
 import 'package:muawanahqu/tahfidz.dart';
 import 'package:muawanahqu/logika.dart';
 import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/peran.dart';
 import 'package:muawanahqu/rencana.dart';
 import 'package:muawanahqu/waktu.dart';
 
@@ -144,6 +145,27 @@ void main() {
     expect(tabStaf(['admin'], false), ['Beranda', 'Data Master', 'Kabar', 'Cari', 'Akun']);
     expect(m(['admin', 'wadir_kurikulum']), containsAll(['Data Master', 'Kurikulum', 'Hari Ini', 'Laporan', 'Kinerja']));
     expect(m(['admin', 'wadir_kurikulum']), isNot(contains('Kesantrian')));
+    for (final x in const ["Al-Qur'an", 'Kamus Bahasa', 'Artikel Islami', 'Games Islami']) {
+      expect(admin, isNot(contains(x)), reason: 'Admin tanpa menu umum');
+      expect(m(['admin', 'musyrif']), contains(x));
+    }
+  });
+
+  test('Akun Server memegang isi aplikasi; Admin kehilangan Infaq sejak Server aktif', () {
+    List<String> m(List<String> r) => [for (final x in menuStaf(r, false)) x.label];
+    addTearDown(() => serverAktif = false);
+    expect(m(['server']), ['Poster & Slogan', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Tamu & Ulasan', 'Koreksi Kitab', 'Akun Admin', 'Infaq']);
+    expect(tabStaf(['server'], false), containsAll(['Beranda', 'Pantauan', 'Akun']));
+    expect(tabStaf(['server'], false), isNot(contains('Data Master')));
+    expect((bolehKonten(['admin']), bolehKonten(['server']), bolehKonten(['mudir'])), (true, true, false));
+    serverAktif = true;
+    expect(bolehKonten(['admin']), isFalse);
+    expect(m(['admin']), isNot(anyOf(contains('Infaq'), contains('Kalender'))));
+    expect(m(['admin']), contains('Data Master'));
+    expect(m(['server']), contains('Infaq'));
+    // sandi Server disimpan sebagai sidik dari sidiknya, akun lain tetap
+    expect(sidikCocok(sidik('a:b'), true), sidik(sidik('a:b')));
+    expect(sidikCocok(sidik('a:b'), false), sidik('a:b'));
   });
 
   test('menu yang dilepas atau digabung (web v21.4) tidak muncul lagi', () {

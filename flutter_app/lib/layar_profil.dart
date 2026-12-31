@@ -97,7 +97,7 @@ class _FotoAkunState extends State<FotoAkun> {
   }
 }
 
-const _urutPeran = ['yayasan', 'mudir', 'wadir_kurikulum', 'wadir_tahfidz', 'wadir_kesantrian', 'admin', 'musyrif', 'guru_tahfidz', 'guru_mapel', 'petugas_kesehatan'];
+const _urutPeran = ['server', 'yayasan', 'mudir', 'wadir_kurikulum', 'wadir_tahfidz', 'wadir_kesantrian', 'admin', 'musyrif', 'guru_tahfidz', 'guru_mapel', 'petugas_kesehatan'];
 int _urut(String r) => _urutPeran.contains(r) ? _urutPeran.indexOf(r) : 99;
 
 /// Jabatan yang mudah dibaca, urut dari yang tertinggi.

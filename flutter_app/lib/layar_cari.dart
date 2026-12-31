@@ -16,7 +16,8 @@ import 'kajian.dart';
 import 'layar_bahasa.dart' show LayarBahasa;
 import 'layar_absen.dart' show LayarAbsen;
 import 'layar_akun.dart';
-import 'layar_artikel.dart' show bukaArtikel;
+import 'layar_artikel.dart' show LayarArtikel, bukaArtikel;
+import 'layar_atur_adzan.dart' show LayarAturAdzan;
 import 'layar_bantuan.dart';
 import 'layar_belajar_kitab.dart' show LayarPilihBelajar;
 import 'layar_ceklis.dart' show LayarCeklis;
@@ -28,7 +29,7 @@ import 'layar_izin_guru.dart' show LayarIzinGuru;
 import 'layar_kalender.dart' show LayarKalender;
 import 'layar_kesantrian.dart';
 import 'layar_kabar.dart' show LayarKabarSatu;
-import 'layar_kitab.dart' show LayarInfoKitab;
+import 'layar_kitab.dart' show LayarInfoKitab, LayarKoreksiKitab;
 import 'layar_kuis.dart';
 import 'layar_kurikulum.dart' show LayarRanking, LayarRekapNilai;
 import 'layar_rapat.dart';
@@ -59,6 +60,7 @@ import 'maktabah.dart';
 import 'material.dart';
 import 'layar_cara_nilai.dart';
 import 'menu.dart';
+import 'peran.dart';
 import 'quran_meta.dart';
 import 'tamu.dart';
 import 'tanya.dart';
@@ -102,6 +104,9 @@ List<_Hal> _halaman() {
   bool wali() => p.wali;
   bool staf() => !p.wali;
   bool semua() => true;
+  bool umum() => p.umum;
+  bool konten() => p.konten;
+  bool tinggi() => !p.wali && akunTinggi(r);
   bool Function() st(List<String> x) => () => !p.wali && x.any(r.contains);
   final kes = st(const ['wadir_kesantrian']), kesPantau = st(const ['wadir_kesantrian', 'mudir']), kesAsrama = st(const ['wadir_kesantrian', 'mudir', 'musyrif']), admin = st(const ['admin']), wadir = st(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian']);
   final pd = r.contains('mudir') ? (switch (L.mudirPondok(r, p.mudirPondok)) { [final x] => x, _ => null }) : p.pondok;
@@ -140,33 +145,37 @@ List<_Hal> _halaman() {
     ('Rapat evaluasi bulanan', 'notulen keputusan tindak lanjut', 'Laporan', () => const LayarRapat(), st(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'])),
     ('Ranking prestasi', 'peringkat juara', 'Kurikulum', () => const LayarRanking(), st(const ['mudir', 'wadir_kurikulum'])),
     ('Rekap nilai', 'kkm mapel', 'Kurikulum', () => const LayarRekapNilai(), st(const ['mudir', 'wadir_kurikulum'])),
-    ('Kalender dan libur', 'tambah libur semester hijriah', 'Kurikulum', () => const LayarKalender(), st(const ['mudir', 'wadir_kurikulum', 'admin', 'yayasan'])),
+    ('Kalender dan libur', 'tambah libur semester hijriah', 'Kurikulum', () => const LayarKalender(), () => !p.akunSaja && st(const ['mudir', 'wadir_kurikulum', 'admin', 'yayasan'])()),
     ('Tulis pengumuman', 'kabar informasi', 'Akun', () => const LayarPengumuman(), () => bolehPengumuman),
     ('Pengumuman pondok', 'kabar informasi', 'Akun', () => const LayarPengumuman(), () => !bolehPengumuman),
     ('Kenaikan kelas', 'naik lulus tahun ajaran', 'Data Master', () => const LayarNaikKelas(), admin),
     ('Tutup tahun pelajaran', 'akhir tahun ajaran arsip simpan nilai', 'Data Master', () => const LayarTutupTahun(), admin),
     ('Arsip santri', 'lulus pindah keluar berhenti tahun lalu alumni', 'Data Master', () => const LayarArsip(), () => bolehBacaArsip),
     ('Data santri', 'tambah pindah kelas', 'Data Master', () => const LayarSantriAdmin(), admin),
-    ('Guru dan akun', 'tambah ustadz jabatan peran reset sandi', 'Data Master', () => const LayarAkunAdmin(), admin),
-    ('Pantauan aplikasi', 'pengguna aktif online statistik galat error biaya tagihan firebase ai', 'Data Master', () => const LayarPantauanAplikasi(), admin),
+    ('Guru dan akun', 'tambah ustadz jabatan peran reset sandi', 'Data Master', () => const LayarAkunAdmin(), tinggi),
+    ('Pantauan aplikasi', 'pengguna aktif online statistik galat error biaya tagihan firebase ai', 'Data Master', () => const LayarPantauanAplikasi(), konten),
     ('Pemakaian akun', 'hp perangkat masuk keluarkan hilang terakhir dibuka sandi awal', 'Data Master', () => const LayarPemakaianAkun(), admin),
     ('Daftar akun', 'semua akun guru wali cara masuk', 'Data Master', () => const LayarDaftarAkun(), admin),
-    ('Poster tamu', 'slide banner psb', 'Data Master', () => const LayarPosterTamu(), admin),
-    ('Data infaq', 'infaq donasi pendapatan pemberi qris', 'Data Master', () => const LayarInfaqAdmin(), admin),
-    ('Daftar tamu', 'pengunjung nama umur email tanpa akun', 'Data Master', () => const LayarTamu(), admin),
+    ('Suara adzan', 'azan muadzin rekaman sholat subuh', 'Data Master', () => const LayarAturAdzan(), konten),
+    ('Slogan & penyemangat', 'kalimat motivasi', 'Data Master', () => const LayarSlogan(), konten),
+    ('Koreksi kitab', 'laporan salah ketik harakat', 'Data Master', () => const LayarKoreksiKitab(), konten),
+    ('Kelola artikel', 'tambah hapus tautan artikel', 'Data Master', () => const LayarArtikel(), () => p.konten && !p.umum),
+    ('Poster tamu', 'slide banner psb', 'Data Master', () => const LayarPosterTamu(), konten),
+    ('Data infaq', 'infaq donasi pendapatan pemberi qris', 'Data Master', () => const LayarInfaqAdmin(), konten),
+    ('Daftar tamu', 'pengunjung nama umur email tanpa akun', 'Data Master', () => const LayarTamu(), konten),
     ('Data awal hafalan', 'hafalan sebelum masuk', 'Data Master', () => const LayarDataAwal(), st(const ['admin', 'wadir_tahfidz'])),
     ('Target hafalan', 'juz semester', 'Data Master', () => const LayarTargetHafalan(), st(const ['admin', 'wadir_tahfidz'])),
-    ('Kamus Bahasa', 'kosakata mufrodat kata arti terjemah bahasa arab inggris indonesia vocabulary', 'Beranda', () => const LayarBahasa(), semua),
-    ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), semua),
-    ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), semua),
-    ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), semua),
-    ('Kuis bersama', 'kuis islami soal baru senin rabu jumat skor', 'Games Islami', () => const LayarKuisBersama(), semua),
-    ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), semua),
-    ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), semua),
-    ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), semua),
-    ('Unduh suara murottal', 'qori offline', "Al-Qur'an", () => const LayarSuaraHp(), semua),
-    ("Pengaturan Al-Qur'an", 'huruf mushaf tajwid warna', "Al-Qur'an", () => const LayarAturQuran(), semua),
-    ('Infaq pengembangan MuawanahQu', 'donasi sedekah qris gopay bantu', 'Akun', () => LayarInfaq(wali: p.wali && Data.aktif != null), semua),
+    ('Kamus Bahasa', 'kosakata mufrodat kata arti terjemah bahasa arab inggris indonesia vocabulary', 'Beranda', () => const LayarBahasa(), umum),
+    ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), umum),
+    ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), umum),
+    ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), umum),
+    ('Kuis bersama', 'kuis islami soal baru senin rabu jumat skor', 'Games Islami', () => const LayarKuisBersama(), umum),
+    ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), umum),
+    ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), umum),
+    ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), umum),
+    ('Unduh suara murottal', 'qori offline', "Al-Qur'an", () => const LayarSuaraHp(), umum),
+    ("Pengaturan Al-Qur'an", 'huruf mushaf tajwid warna', "Al-Qur'an", () => const LayarAturQuran(), umum),
+    ('Infaq pengembangan MuawanahQu', 'donasi sedekah qris gopay bantu', 'Akun', () => LayarInfaq(wali: p.wali && Data.aktif != null), umum),
     ('Hari Ini', 'keadaan pondok pimpinan perlu ditindak', 'Beranda', () => const LayarHariIni(), wadir),
     ('Penyimpanan HP', 'ruang memori penuh kosongkan hapus gambar suara', 'Akun', () => const LayarPenyimpanan(), semua),
     ('Kunci aplikasi', 'face id sidik jari masuk cepat wajah touch id tanpa kata sandi', 'Akun', () => const LayarKunci(), semua),
@@ -197,7 +206,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
       for (final h in hal)
         if (punyaKata(h.$1, kata) == utama) HasilCari(h.$1, h.$3, h.$3 == 'Games Islami' || h.$1 == 'Games Islami' ? (c) => bukaGames(c, h.$4()) : ke(h.$4), ikon: Icons.subdirectory_arrow_right),
   ]);
-  if (!p.wali) {
+  if (!p.wali && !p.sistem) {
     add('santri', 'Santri', [
       for (final s in [for (final s in L.daftarSantri) if (punyaKata('${s['nama']} ${s['panggilan'] ?? ''} ${s['nis'] ?? ''}', kata)) s]..sort((a, b) => '${a['nama']}'.compareTo('${b['nama']}')))
         HasilCari('${s['nama']}', 'Kelas ${s['kelas']}, ${L.asrama(s['asrama'])?['nama'] ?? 'belum ada asrama'}', ke(() => LayarProfilSantri(id: '${s['id']}')), foto: ('s_${s['id']}', '${s['nama']}')),
@@ -220,6 +229,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
     for (final x in L.all('pengumuman')) if (x['hapus'] != true && punyaKata('${x['judul']} ${x['isi'] ?? ''}', kata)) HasilCari('${x['judul']}', 'Pengumuman, ${L.fmtShort(L.tglWib(x['ts']))}', ke(() => LayarKabarSatu(id: 'peng-${x['id']}')), ikon: Icons.campaign_outlined),
     for (final d in [for (final d in dok) if (!judulDok(d) && punyaKata(d['isi'], kata)) d].take(8)) HasilCari('${d['judul']}', 'Disebut di Info Pondok', ke(() => LayarBacaDokumen(id: '${d['id']}')), ikon: Icons.description_outlined),
   ]);
+  if (!p.umum) return out;
   final ej = ejaanSurah(q), ejs = ejaanSurah(q.replaceFirst(RegExp(r'^\s*(surah|surat|qs)\b\.?', caseSensitive: false), ''));
   add('surah', "Al-Qur'an", [
     for (final (i, s) in daftarSurah.indexed)
@@ -377,7 +387,7 @@ class _LayarCariState extends State<LayarCari> {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Cari',
-        sub: () => (Data.aktif ?? _tamu).wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Santri, ustadz, menu, kabar, kitab, dan lainnya',
+        sub: () => Data.aktif?.sistem == true ? 'Menu, kabar, dan info pondok' : (Data.aktif ?? _tamu).wali ? 'Menu, kabar, doa, kitab, dan lainnya' : 'Santri, ustadz, menu, kabar, kitab, dan lainnya',
         kol: Data.aktif == null ? const ['artikel', 'video'] : ['santriEdit', 'staffEdit', 'asramaEdit', 'halaqahEdit', 'dokumen', 'pengumuman', 'artikel', 'video', if (!Data.aktif!.wali) ...['alumni', 'dataAwal']],
         isi: (context) {
           final q = _c.text, kosong = q.trim().isEmpty, g = kosong ? const <KelompokCari>[] : cariSemua(q, widget.bukaMenu), kini = g.where((x) => x.k == pilih).firstOrNull;
@@ -404,7 +414,9 @@ class _LayarCariState extends State<LayarCari> {
               ),
             ),
             const SizedBox(height: 12),
-            if (kosong && !(Data.aktif ?? _tamu).wali)
+            if (kosong && Data.aktif?.sistem == true)
+              const Keadaan('Ketik nama menu, kabar, atau info pondok.', ikon: Icons.search)
+            else if (kosong && !(Data.aktif ?? _tamu).wali)
               ..._santri(context)
             else if (kosong)
               Wrap(spacing: 8, runSpacing: 4, children: [

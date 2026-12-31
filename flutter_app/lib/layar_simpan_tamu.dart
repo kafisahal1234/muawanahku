@@ -16,7 +16,7 @@ Future<bool> lembarSimpanTamu(BuildContext context) async {
   final kabar = await lembar<String>(context, 'Masuk dengan Google', (c, set) => [
         const Text('Penanda, catatan, dan kemajuan belajar Anda tetap ada saat ganti HP. Untuk anak, minta bantuan orang tua.', style: _p),
         const SizedBox(height: 10),
-        const Catatan('Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat Admin pondok.'),
+        const Catatan('Nama dan email Anda tercatat di Daftar Tamu, yang hanya dilihat pengelola aplikasi.'),
         if (galat.isNotEmpty) Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(galat, style: const TextStyle(fontSize: 14, height: 1.4, color: Warna.merah)))),
         OutlinedButton(
           key: const Key('simpan-google'),

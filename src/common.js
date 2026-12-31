@@ -9,6 +9,7 @@ import { Ikon, WARNA } from "./ikon.js";
 // v21.3 (keputusan pengguna 28 Des 2026, menggantikan "Admin penuh" v6.58): akun Admin hanya memegang admin & administrasi (Data Master).
 // Menu dan kewenangan Mudir & para Wadir hanya untuk akun yang memang diberi peran itu; satu akun boleh memegang keduanya.
 export const me = () => (nav.user && nav.user.kind === "staff" ? staffById(nav.user.id) : null);
+export const kelolaKonten = () => L.bolehKonten(me()); // Akun Server, atau Admin selama Akun Server belum aktif
 export const has = r => { const m = me(); return !!m && m.roles.includes(r); };
 // v19.8 rincian BAP (kronologi, bukti, jenis pelanggaran): pimpinan & wali asrama santri itu; wali santri hanya ananda.
 // Sama dengan aturan database mk_bap (wali asrama di database boleh membaca semua asrama; layar membatasi ke asramanya).

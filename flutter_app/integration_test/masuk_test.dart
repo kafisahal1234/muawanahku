@@ -22,6 +22,9 @@ import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
 import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_master.dart';
+import 'package:muawanahqu/layar_situs.dart' show LayarInfaqAdmin;
+import 'package:muawanahqu/logika.dart' show sidik, sidikCocok;
+import 'package:muawanahqu/peran.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
 import 'package:muawanahqu/layar_akun.dart' show versiHp;
@@ -790,8 +793,8 @@ void main() {
     await isi(t, 'khanza', 'khanza-uji');
     await tunggu(t, find.byKey(const Key('nama')));
     await bagian('menu Admin', () async {
-      for (final m in const ['Pantauan Santri', 'Kurikulum', 'Kesantrian', 'Pengelolaan Tahfidz', 'Hari Ini']) {
-        expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir');
+      for (final m in const ['Pantauan Santri', 'Kurikulum', 'Kesantrian', 'Pengelolaan Tahfidz', 'Hari Ini', 'Kamus Bahasa']) {
+        expect(find.text(m), findsNothing, reason: 'Admin tanpa menu Wadir dan menu umum');
       }
     });
     // Catatan otomatis untuk Admin: tersimpan menurut aturan pondok, angkanya terjumlah, dan HP bisa dikeluarkan dari daftar.
@@ -842,6 +845,14 @@ void main() {
     await lihat(t, '23c-admin-alumni', const LayarAlumni(), ada: 'Alumni contoh');
     await lihat(t, '23d-admin-saran', const LayarSaranPimpinan());
     await lihat(t, '23e-notifikasi', const LayarKotak());
+    // Akun Server dibuat Admin, sandinya tersimpan sebagai sidik dari sidiknya.
+    const akunServer = 'serveruji', sandiServer = 'contohserver1';
+    await bagian('buat Akun Server', () async {
+      expect(await Data.aturanServer(), 'siap');
+      await lihat(t, '23f-admin-akun', const LayarAkunAdmin(), ada: 'Buat Akun Server');
+      await Simpan.tulis('staffEdit', 'gserveruji', {'nama': 'Server Contoh', 'pendek': 'Server', 'username': akunServer, 'roles': ['server'], 'ajar': [], 'hp': '', 'tampilWali': false, 'mudirPondok': ''});
+      await Simpan.tulis('akun', akunServer, {'hash': sidikCocok(sidik('$akunServer:$sandiServer'), true), 'kuat': true, 'tk': 'server', 'diubah': kini});
+    });
     await keluar(t);
 
     await isi(t, '2600001', 'ibrahim040911');
@@ -898,7 +909,40 @@ void main() {
       await tunggu(t, find.text('Umum'));
       expect(find.text('Diberi tahu walau aplikasi ditutup'), Platform.isAndroid ? findsOneWidget : findsNothing, reason: 'tamu diberi tahu waktu sholat sendiri');
       await gambar(t, '25c-tamu-pengaturan');
+      await t.tap(find.byKey(const Key('tab-Pondok')));
+      await tunggu(t, find.byKey(const Key('tamu-masuk')));
     });
+
+    // Akun Server: pertama kali masuk memindahkan isi aplikasi dan infaq dari Admin (paling akhir, karena mengubah hak Admin).
+    await isi(t, akunServer, sandiServer);
+    await tunggu(t, find.byKey(const Key('nama')));
+    await bagian('Akun Server', () async {
+      for (var i = 0; i < 200 && !serverAktif; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(serverAktif, isTrue);
+      expect((await db.collection('mk_server').doc('aktif').get(server)).data()!['oleh'], 'gserveruji');
+      expect((await db.collection('mk_akun').doc('khanza').get(server)).data()!['tk'], 'admin');
+      final menu = [for (final m in Data.aktif!.menu) m.label];
+      expect(menu, containsAll(['Akun Admin', 'Infaq']));
+      expect(menu, isNot(contains("Al-Qur'an")), reason: 'Server tanpa menu umum');
+      await db.collection('mk_infaq').limit(1).get(server);
+      await gambar(t, '26-server-beranda');
+    });
+    await lihat(t, '26b-server-infaq', const LayarInfaqAdmin());
+    await lihat(t, '26c-server-akun', const LayarAkunAdmin(), ada: 'Server dan Admin');
+    await lihat(t, '26d-server-pantauan', const LayarPantauServer(), ada: 'Laporan konten');
+    await keluar(t);
+    await isi(t, 'khanza', 'khanza-uji');
+    await tunggu(t, find.byKey(const Key('nama')));
+    await bagian('Admin sesudah Server aktif', () async {
+      expect(serverAktif, isTrue);
+      expect([for (final m in Data.aktif!.menu) m.label], isNot(contains('Infaq')));
+      expect(await ditolak(() => db.collection('mk_infaq').limit(1).get(server)), isTrue);
+    });
+    await lihat(t, '27-admin-data-master', const LayarMaster(), ada: 'Riwayat & Laporan');
+    await lihat(t, '27b-admin-akun', const LayarAkunAdmin(), ada: 'Tambah akun guru');
+    await keluar(t);
     expect(gagal, isEmpty, reason: gagal.join('\n'));
   });
 }

@@ -30,12 +30,15 @@ async function pastikanAuth() {
   for (let i = 0; i < 40 && AUTH && !AUTH.currentUser; i++) await new Promise(r => setTimeout(r, 250));
   if (!uidKu()) throw Object.assign(new Error("Belum tersambung ke database pondok. Periksa internet lalu coba lagi."), { code: "offline" });
 }
-export async function bacaSesi() {
+// v26.3 `nanti` diisi = sesi yang tersimpan di HP langsung dipakai (data tampil tanpa menunggu server), lalu dicocokkan dengan server di
+// belakang layar dan hasilnya diberikan ke nanti(sesi server, atau null bila sudah tidak sah). Aturan database tetap memeriksa sesi di server.
+export async function bacaSesi(nanti) {
   if (!DB) return null; await pastikanAuth();
   const ref = FS.doc(DB, "mk_sesi", uidKu());
   const dariHP = async () => { try { const s = await FS.getDocFromCache(ref); return s.exists() ? s.data() : null; } catch (e2) { return null; } };
   // v5.60: tanpa sinyal → langsung pakai sesi yang tersimpan di HP (tidak menunggu 9 detik)
   if (typeof navigator !== "undefined" && navigator.onLine === false) { const s = await dariHP(); if (s) return s; }
+  if (nanti) { const s = await dariHP(); if (s) { FS.getDocFromServer(ref).then(x => nanti(x.exists() ? x.data() : null), e => { if (/permission/i.test(String(e && e.code))) nanti(null); }); return s; } }
   try { const s = await batasWaktu(FS.getDocFromServer(ref), 6000, "timeout"); return s.exists() ? s.data() : null; }
   catch (e) { if (/permission/i.test(String(e && e.code))) return null; return dariHP(); }
 }
@@ -125,23 +128,46 @@ const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.i
 const dec = v => (Array.isArray(v) ? v.map(dec) : v && typeof v === "object" ? (typeof v.toMillis === "function" ? v.toMillis() : Object.keys(v).length === 1 && Array.isArray(v._arr) ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
 // v19.8 penanda "hapus kolom ini" untuk tulisan sebagian (put … {gabung: true}); di Firestore menjadi deleteField()
 export const HAPUS = "__mq_hapus__";
+// v26.3 hasil pendengar: dokumen yang tidak berubah tidak dibaca ulang (dulu satu simpanan membuat ribuan catatan diolah lagi).
+// berubah = false: hanya keterangan kirim/simpan yang berganti, isinya sama.
+export function pembaca() {
+  const isi = new Map(); let pertama = true;
+  return snap => {
+    const ub = snap.docChanges(), berubah = pertama || ub.length > 0; pertama = false;
+    ub.forEach(x => isi.delete(x.doc.id));
+    const baca = x => { let v = isi.get(x.id); if (!v) { v = dec(x.data()); isi.set(x.id, v); } return v; };
+    let docs = null;
+    return { berubah, metadata: { fromCache: snap.metadata.fromCache }, get docs() { return docs || (docs = snap.docs.map(x => ({ id: x.id, data: () => baca(x) }))); } };
+  };
+}
+// v26.3 sinyal lemah: saat dibuka, Firebase memeriksa akun ke internet dan menahan semua data (juga yang sudah ada di HP) sampai terjawab.
+// Pemeriksaan itu dibatasi 3 detik; lewat dari itu dianggap tanpa sinyal, akun di HP tetap dipakai, dan diperiksa lagi kemudian.
+export async function batasiPeriksaAkun(kerja, ms = 3000) {
+  const asli = self.fetch, habis = Date.now() + ms;
+  const ganti = function (u, o) {
+    const p = asli.call(self, u, o); if (!/accounts:lookup|securetoken\.googleapis\.com/.test(String((u && u.url) || u))) return p;
+    return Promise.race([p, new Promise((_, no) => setTimeout(() => no(new TypeError("sinyal lemah")), Math.max(0, habis - Date.now())))]);
+  };
+  self.fetch = ganti; try { return await kerja(); } finally { if (self.fetch === ganti) self.fetch = asli; }
+}
 // Adaptor berbentuk sama dengan db Claude: collection(n).doc(id).set/delete, collection(n).onSnapshot(cb, err)
 export async function connectFirestore(cfg) {
+  const pakaiAC = RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU), muatAC = pakaiAC ? imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`) : null; if (muatAC) muatAC.catch(() => { });
   const [{ initializeApp }, fs, au] = await Promise.all([
     imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
   // uji otomatis dengan Firebase Emulator: proyek "demo-…" agar tidak pernah menyentuh data asli
   const app = initializeApp(typeof self !== "undefined" && self.__MQ_EMU && self.__MQ_EMU.project ? { ...cfg, projectId: self.__MQ_EMU.project } : cfg);
-  if (RECAPTCHA_SITE_KEY && !(typeof self !== "undefined" && self.__MQ_EMU)) {
+  if (pakaiAC) {
     // Token debug hanya di localhost (lihat APPCHECK_TOKEN); situs pondok memakai reCAPTCHA Enterprise
     if (APPCHECK_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = APPCHECK_TOKEN;
-    try { const ac = await imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
+    try { const ac = await muatAC;
       ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn("App Check gagal dimuat", e); }
   }
-  const auth = au.getAuth(app);
+  const auth = await batasiPeriksaAkun(async () => { const a = au.getAuth(app);
+    if (typeof self !== "undefined" && self.__MQ_EMU) au.connectAuthEmulator(a, "http://" + self.__MQ_EMU.auth, { disableWarnings: true });
+    try { await Promise.race([a.authStateReady(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } return a; });
   const EMU = typeof self !== "undefined" && self.__MQ_EMU; // hanya untuk uji otomatis dengan Firebase Emulator
-  if (EMU) au.connectAuthEmulator(auth, "http://" + EMU.auth, { disableWarnings: true });
-  try { await Promise.race([auth.authStateReady(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { }
   if (!auth.currentUser) {
     const masuk = () => au.signInAnonymously(auth);
     try { await masuk(); }
@@ -181,14 +207,14 @@ export async function connectFirestore(cfg) {
       doc: id => ({ set: (obj, o) => tulisCepat(o && o.merge ? fs.setDoc(fs.doc(d, name, id), encG(obj), { merge: true }) : fs.setDoc(fs.doc(d, name, id), enc(obj)), name), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
         // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
         onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
-      onSnapshot: (cb, err) => fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err),
+      onSnapshot: (cb, err) => { const baca = pembaca(); return fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb(baca(snap)), err); },
       // v5.97 baca sekali (data lama): conds = [[field, op, nilai], …]. Hanya dari server: simpanan HP bisa tidak lengkap
       // (dulu hanya kueri terbatas yang tersimpan), jadi bila gagal dilempar agar bisa dicoba lagi — jangan dianggap sudah termuat.
       cari: async conds => { const q = fs.query(fs.collection(d, name), ...conds.map(([f, op, v]) => fs.where(f, op, v)));
         const snap = await fs.getDocsFromServer(q);
         const o = {}; snap.docs.forEach(x => { o[x.id] = dec(x.data()); }); return o; },
       // kueri tersaring (mis. wali hanya story untuk "semua")
-      where: (f, op, v) => ({ onSnapshot: (cb, err) => fs.onSnapshot(fs.query(fs.collection(d, name), fs.where(f, op, v)), { includeMetadataChanges: true }, snap => cb({ docs: snap.docs.map(x => ({ id: x.id, data: () => dec(x.data()) })), metadata: { fromCache: snap.metadata.fromCache } }), err) }),
+      where: (f, op, v) => ({ onSnapshot: (cb, err) => { const baca = pembaca(); return fs.onSnapshot(fs.query(fs.collection(d, name), fs.where(f, op, v)), { includeMetadataChanges: true }, snap => cb(baca(snap)), err); } }),
     }),
   };
 }

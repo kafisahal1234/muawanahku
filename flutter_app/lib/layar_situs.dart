@@ -18,6 +18,7 @@ import 'layar_bap.dart' show isiGambar;
 import 'layar_info.dart' show ambilGambar;
 import 'layar_profil.dart';
 import 'material.dart';
+import 'peran.dart';
 import 'pilih_berkas.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'riwayat.dart';
@@ -205,7 +206,7 @@ class LayarPosterTamu extends StatelessWidget {
               }, 'Urutan disimpan');
           return [
             const Catatan('Poster di sini tampil di halaman web yang dibuka siapa saja tanpa akun, misalnya poster PSB. Beranda ustadz dan wali tidak berubah.'),
-            if (Data.aktif!.peran.contains('admin'))
+            if (Data.aktif!.konten)
               l.length >= 5
                   ? const Catatan('Sudah 5 poster (batas). Hapus atau ubah salah satu untuk menggantinya.')
                   : Padding(
@@ -234,7 +235,7 @@ class LayarPosterTamu extends StatelessWidget {
                   Switch.adaptive(value: s['aktif'] == true, onChanged: (v) => simpan(context, () => Simpan.tulis('slide', '${s['id']}', _isi(s, {'aktif': v})), v ? 'Poster ditayangkan' : 'Poster dimatikan')),
                 ]),
               ]),
-            const Catatan('Halaman tamu ikut berubah setelah aplikasi web dibuka oleh Admin.'),
+            const Catatan('Halaman tamu ikut berubah setelah aplikasi web dibuka oleh pengelolanya.'),
           ];
         },
       );
@@ -587,10 +588,10 @@ String _bidangCol(Object? c) => _bidang.entries.where((e) => e.value.$2.contains
 
 /// Hak lihat riwayat orang lain: Admin & Mudir umum semua; Mudir pondok pondoknya; Wadir bidangnya.
 String namaBidangJejak(Object? c) => _bidang[_bidangCol(c)]!.$1;
-bool Function(Dok) bolehLihatJejak() => L.peranSaya.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? _bolehLihat() : (_) => false;
+bool Function(Dok) bolehLihatJejak() => L.peranSaya.any(const ['server', 'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? _bolehLihat() : (_) => false;
 bool Function(Dok) _bolehLihat() {
   final a = Data.aktif!, r = a.peran, mp = L.mudirPondok(r, a.mudirPondok);
-  if (r.contains('admin') || (mp != null && mp.length > 1)) return (_) => true;
+  if (akunTinggi(r) || (mp != null && mp.length > 1)) return (_) => true;
   final cols = {
     if (r.contains('wadir_tahfidz')) ...{..._bidang['tahfidz']!.$2, 'halaqahEdit', 'santriEdit'},
     if (r.contains('wadir_kurikulum')) ...{..._bidang['mapel']!.$2, ..._bidang['info']!.$2},
@@ -606,7 +607,7 @@ class LayarLogPerubahan extends StatefulWidget {
 }
 
 class _LayarLogPerubahanState extends State<LayarLogPerubahan> {
-  late final awas = L.peranSaya.any(const ['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains);
+  late final awas = L.peranSaya.any(const ['server', 'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains);
   late String f = awas ? 'semua' : 'saya';
   String q = '', bidang = '';
   int n = 60;
@@ -670,7 +671,7 @@ class LayarLaporanKonten extends StatelessWidget {
         bantuan: 'laporanIsi',
         kol: const [..._induk, 'story', 'kabarKomen'],
         isi: (_) => [
-          if (!L.peranSaya.any(const ['admin', 'mudir'].contains))
+          if (!L.peranSaya.any(const ['server', 'admin', 'mudir'].contains))
             const Keadaan('Halaman ini khusus Admin dan Mudir.', ikon: Icons.lock_outline)
           else
             DaftarSekali(

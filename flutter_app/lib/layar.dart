@@ -67,6 +67,7 @@ import 'bagian_kuis.dart' show Mekar;
 import 'hp.dart';
 import 'tema.dart';
 import 'menu.dart';
+import 'nav_kecil.dart';
 import 'menu_lainnya.dart';
 import 'antrean.dart';
 import 'bagian.dart' show pesan;
@@ -184,7 +185,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         'Riwayat' when !widget.p.wali => const LayarRiwayatSaya(),
         'Hafalan' when widget.p.wali => const LayarHafalanAnanda(),
         'Ananda' when widget.p.wali => const LayarAnanda(),
-        'Pantauan' when !widget.p.wali => const LayarPantauan(),
+        'Pantauan' when !widget.p.wali => widget.p.sistem ? const LayarPantauServer() : const LayarPantauan(),
         'Kalender' when !widget.p.wali => const LayarKalender(),
         'Data Master' when !widget.p.wali => const LayarMaster(),
         'Tim' when !widget.p.wali => const LayarTim(),
@@ -269,9 +270,15 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarFiqih()));
     } else if (menu == 'Tajwid & Iqra') {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarTajwid()));
+    } else if (menu == 'Akun Admin') {
+      _pergi(const LayarAkunAdmin());
+    } else if (menu == 'Pantauan Aplikasi') {
+      _pergi(const LayarPantauServer());
+    } else if (const {'Poster & Slogan', 'Suara Adzan', 'Tamu & Ulasan', 'Koreksi Kitab'}.contains(menu)) {
+      if (!bukaKonten(context, menu)) _belum(menu);
     } else if (menu == 'Infaq') {
-      // Admin langsung ke data pemberi, bukan halaman membayar
-      !widget.p.wali && r.contains('admin') ? _pergi(const LayarInfaqAdmin()) : _infaq();
+      // pengelola langsung ke data pemberi, bukan halaman membayar
+      widget.p.konten ? _pergi(const LayarInfaqAdmin()) : _infaq();
     } else if (menu == 'Jadwal Sholat') {
       _pergi(const LayarSholat());
     } else if (menu == 'Video Islami' || menu == 'Video') {
@@ -426,12 +433,12 @@ class _LayarUtamaState extends State<LayarUtama> {
               tampil: beranda && ringkasKepala,
               buka: () => gulir.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
             )),
-          if (beranda) KabarInfaq(buka: _infaq),
+          if (beranda && p.umum) KabarInfaq(buka: _infaq),
         ]))),
         bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas),
+          if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) NavKecil(child: BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas)),
           const MurottalKecil(),
-          TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : ''),
+          NavKecil(child: TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : '')),
         ]),
       ),
     ));
@@ -475,7 +482,7 @@ class _LayarUtamaState extends State<LayarUtama> {
         atur: _atur,
       ),
       pemisahBagian,
-      SpandukInfaq(buka: _infaq),
+      if (p.umum) SpandukInfaq(buka: _infaq),
       if (p.wali) ...[
         pemisahBagian,
         KartuAnanda(keTab: _pilihTab),
@@ -520,10 +527,12 @@ class _LayarUtamaState extends State<LayarUtama> {
           ),
         ),
         const KartuHariIni(),
-        pemisahBagian,
-        KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
+        if (p.umum) ...[
+          pemisahBagian,
+          KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
+        ],
         if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _pergi(LayarSatuLaporan(jenis: _laporanBaru.first.jenis, label: _laporanBaru.first.label))),
-        if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
+        if (p.umum && kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
         ],

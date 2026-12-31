@@ -263,14 +263,14 @@ class _LayarInfaqIsiState extends State<LayarInfaqIsi> {
             value: sembunyi,
             onChanged: (v) => setState(() => sembunyi = v ?? false),
             title: const Text('Sembunyikan nama saya'),
-            subtitle: sembunyi ? const Text('Tertulis Hamba Allah. Nama asli hanya dilihat Admin.') : null,
+            subtitle: sembunyi ? const Text('Tertulis Hamba Allah. Nama asli hanya dilihat pengelola aplikasi.') : null,
           ),
         ]),
         _judul('Kontak (boleh kosong)'),
         _kartu([
           _isian(const Key('infaq-hp'), hp, 'Nomor HP', jenis: TextInputType.phone, maks: 20, isiOtomatis: const [AutofillHints.telephoneNumber]),
           _isian(const Key('infaq-email'), email, 'Email', jenis: TextInputType.emailAddress, maks: 120, isiOtomatis: const [AutofillHints.email]),
-          const Text('Hanya dilihat Admin.', style: TextStyle(fontSize: 13, color: Warna.redup)),
+          const Text('Hanya dilihat pengelola aplikasi.', style: TextStyle(fontSize: 13, color: Warna.redup)),
         ]),
         _tombol(const Key('infaq-lanjut'), 'Lanjut Pembayaran', _jumlah >= _min ? _lanjut : null),
         const Padding(padding: EdgeInsets.all(12), child: Text('Berapa pun nilainya, jazakumullahu khairan.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Warna.redup))),
@@ -298,7 +298,7 @@ class _LayarInfaqIsiState extends State<LayarInfaqIsi> {
         ]),
         _judul('Bukti pembayaran'),
         _kartu([
-          const Text('Unggah buktinya agar lebih cepat diterima. Hanya dilihat Admin.'),
+          const Text('Unggah buktinya agar lebih cepat diterima. Hanya dilihat pengelola aplikasi.'),
           if (bukti != null) Padding(padding: const EdgeInsets.only(top: 10), child: Image.memory(bukti!, height: 240, semanticLabel: 'Bukti pembayaran')),
           const SizedBox(height: 10),
           OutlinedButton.icon(

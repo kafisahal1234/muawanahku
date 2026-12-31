@@ -388,7 +388,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   }
 
   final hanyaPetugas = r.isNotEmpty && r.every((x) => x == 'petugas_kesehatan');
-  final laporan = r.any((x) => x != 'admin') && !hanyaPetugas ? laporanBaru(b.kini, b.kalender) : <Laporan>[];
+  final laporan = r.any((x) => x != 'admin' && x != 'server') && !hanyaPetugas ? laporanBaru(b.kini, b.kalender) : <Laporan>[];
   angka('Laporan', laporan.length);
 
   int menit(String j) {

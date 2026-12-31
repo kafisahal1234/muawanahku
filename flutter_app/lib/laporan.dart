@@ -75,7 +75,7 @@ List<BagianLaporan> susunLaporan(String jenis, Rentang rg) {
     for (final (i, j) in const ['Tahfidz', 'Kurikulum', 'Kesantrian', 'Ustadz & guru'].indexed) {
       hasil.add((judul: j, lingkup: 'Pondok 29 (kelas 7–8) dibanding Pondok 21 (kelas 9A–9B)', kelompok: 'yayasan', hitung: () => _yayasan(i, j, jenis, rg)));
     }
-    if (r.every((x) => x == 'yayasan' || x == 'admin')) return hasil;
+    if (r.every((x) => x == 'yayasan' || x == 'admin' || x == 'server')) return hasil;
   }
   for (final h in L.daftarHalaqah.where((h) => h['guru'] == a.id)) {
     ev('tahfidz', 'Halaqah ${'${h['nama']}'.replaceFirst(RegExp(r'^Halaqah\s*', caseSensitive: false), '')}', 'Halaqah yang Anda ampu', (x) => evTahfidz(L.santriHalaqahId(h['id']), x, halaqah: [h['id']]));
