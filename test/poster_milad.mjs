@@ -1,7 +1,10 @@
 // v27: poster Milad. Tiga keadaan foto dan nama pendek/panjang; tidak boleh ada kaki situs/IG/TikTok dan tulisan tidak keluar bingkai.
 // Pakai: node test/poster_milad.mjs → "MILAD SALAH 0", gambar di test/out/milad.png
 import { build } from "esbuild"; import { createRequire } from "node:module"; import fs from "node:fs";
-const { chromium } = createRequire(import.meta.url)("playwright");
+import { execSync } from "node:child_process";
+const minta = createRequire(import.meta.url); let pw; // GitHub Actions hanya memasang Playwright untuk Python; isinya memuat Playwright Node yang sama
+try { pw = minta("playwright"); } catch { pw = minta(execSync(`python3 -c "import playwright,os;print(os.path.dirname(playwright.__file__))"`).toString().trim() + "/driver/package"); }
+const { chromium } = pw;
 const r = await build({ stdin: { contents: `import "./src/paket_poster.js"; import { render } from "preact"; import { html } from "./src/ui.js"; import { PosterSvg, siapPoster, posterJPG } from "./src/poster.js"; window.jpg = async id => { const u = URL.createObjectURL(await posterJPG(id)); const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return [i.width, i.height, c.toDataURL('image/jpeg', .9)]; }; window.gambar = l => { const b = () => render(html\`<div class="g">\${l.map(x => html\`<\${PosterSvg} x=\${x} />\`)}</div>\`, document.body); b(); return siapPoster().then(b); };`, resolveDir: process.cwd() }, bundle: true, write: false, format: "iife", logLevel: "error", loader: { ".js": "js" } });
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1500, height: 1270 } }); let salah = 0;
 const cek = (ok, t) => { if (!ok) { salah++; console.log("SALAH", t); } };
