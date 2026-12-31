@@ -2634,5 +2634,37 @@
 "Bicara lagi": [
 "Speak again",
 "تحدث مجددًا"
+],
+"Bunyi dan tampilan saat aplikasi terbuka": [
+"Sound and message while the app is open",
+"صوت ورسالة أثناء فتح التطبيق"
+],
+"Adzan berbunyi walau aplikasi ditutup": [
+"The adhan plays even when the app is closed",
+"يعمل الأذان حتى والتطبيق مغلق"
+],
+"Diberi tahu walau aplikasi ditutup": [
+"You are notified even when the app is closed",
+"يصلك الإشعار حتى والتطبيق مغلق"
+],
+"Dengarkan dan periksa izinnya": [
+"Listen and check the permissions",
+"استمع وتحقق من الأذونات"
+],
+"Izinkan notifikasi": [
+"Allow notifications",
+"السماح بالإشعارات"
+],
+"Izinkan alarm": [
+"Allow alarms",
+"السماح بالمنبهات"
+],
+"Rekaman dari pondok": [
+"Recording from the school",
+"تسجيل من المعهد"
+],
+"Belum ada, hanya pemberitahuan": [
+"Not set, notification only",
+"غير متوفر، إشعار فقط"
 ]
 }
