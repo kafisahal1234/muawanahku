@@ -29,7 +29,7 @@ const MENU_DATA = [
     ["home2", "teal", "Asrama & Kelas", "Tempat santri dan wali asrama", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
   ]],
   ["Tamu & aplikasi", [
-    ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
+    ["image", "purple", "Poster & Slogan", "Poster halaman tamu dan slogan", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan", "motto kalimat motivasi penyemangat kinerja"]]],
     ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
     ["file", "teal", "Artikel Islami", "Tambah atau hapus tautan artikel", null, [["artikel", "Artikel Islami", "tautan bacaan"]]],
     ["play", "blue", "Video Islami", "Tambah atau sembunyikan video", null, [["video", "Video Islami", "tautan kajian"]]],
