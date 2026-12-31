@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'adzan.dart';
 import 'alat_layar.dart';
-import 'logika.dart' show L;
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
@@ -51,7 +50,7 @@ class _LayarAturAdzanState extends State<LayarAturAdzan> {
           Text('${f.nama} · ${ukuranTeks(f.isi.length)}', style: const TextStyle(color: Warna.redup)),
           const SizedBox(height: 10),
           TombolUtama(teks: 'Dengarkan dulu', ikon: Icons.play_arrow, garis: true, ketuk: () async {
-            if (!await SuaraKecil.putarBerkas(f.jalur) && c.mounted) pesan(context, 'Rekaman ini tidak bisa diputar. Pilih berkas lain.');
+            if (!await SuaraKecil.putarBerkas(f.jalur) && mounted) pesan(this.context, 'Rekaman ini tidak bisa diputar. Pilih berkas lain.');
           }),
           const SizedBox(height: 12),
           IsianTeks(key: const Key('adzan-nama'), label: 'Nama muadzin', maks: 60, contoh: 'Misalnya Ustadz pondok', nilai: '', ubah: (v) => nama = v),
