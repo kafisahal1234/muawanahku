@@ -13,3 +13,4 @@ functions/lib/
 functions/node_modules/
 functions/.env
 test/aturan/storage.rules.uji
+dist-daftar/

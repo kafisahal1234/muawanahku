@@ -9784,3 +9784,8 @@ html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
 .vd-pch button.on{background:rgba(15,107,74,.1)}
 html[data-tema=gelap] .vd-pilih-ch button.on{border-color:#7FE0AE}
 html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}
+
+/* Pendaftar santri baru (Admin) */
+#tm-psb .btn-row{margin:12px 0}
+.psb-isi{margin:4px 0 16px}.psb-isi div{padding:9px 0;border-bottom:1px solid var(--line)}.psb-isi dt{font-size:13px;color:var(--mut)}.psb-isi dd{margin:1px 0 0;font-size:15px;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.psb-taut{display:flex;align-items:center;gap:14px;min-height:56px}.psb-taut+.psb-taut{border-top:1px solid var(--line)}.psb-taut span{flex:1;min-width:0}.psb-taut b{display:block;font-size:15px}.psb-taut small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.psb-taut .link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;text-decoration:none}

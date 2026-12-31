@@ -1,0 +1,81 @@
+// Situs pendaftaran santri baru: daftarsma.muawanahqu.com dan daftarsmp.muawanahqu.com (dua situs Firebase Hosting, satu kode; jenjangnya dari <html data-jenjang>).
+// Isian → biaya, bukti, dan berkas → terkirim ke mk_pendaftar, dibuka Admin di Data Master → Pendaftar Santri Baru. Dibangun build.py ke dist-daftar/.
+import { render } from "preact";
+import { useState, useEffect, useRef } from "preact/hooks";
+import { html } from "htm/preact";
+import { PSB, BAGIAN, BERKAS, hariIni, statusGelombang, nomorDaftar, rupiah, waAngka, salahIsian } from "../psb_data.js";
+import { kirim, idBaru } from "./kirim.js";
+import { siapkan } from "./berkas.js";
+
+const J = document.documentElement.dataset.jenjang === "SMP" ? "SMP" : "SMA", LAIN = J === "SMA" ? "SMP" : "SMA", KUNCI = "mqd:draf:" + J, UMUR = 3 * 864e5;
+// isian (bukan berkas) diingat 3 hari di HP ini: pindah ke aplikasi bank bisa memuat ulang halaman. Dihapus begitu terkirim.
+const bacaDraf = () => { try { const d = JSON.parse(localStorage.getItem(KUNCI) || "null"); return d && Date.now() - d.ts < UMUR ? d : null; } catch (e) { return null; } };
+const simpanDraf = d => { try { d ? localStorage.setItem(KUNCI, JSON.stringify({ ...d, ts: Date.now() })) : localStorage.removeItem(KUNCI); } catch (e) { } };
+const LANGKAH = ["Calon santri", "Orang tua", "Biaya dan berkas"];
+const GALAT = { sinyal: "Belum terkirim karena internet terputus. Isian Anda masih ada, coba kirim lagi.", server: "Belum terkirim karena ada gangguan. Isian Anda masih ada, coba lagi beberapa menit lagi." };
+const tautWa = teks => `https://wa.me/${waAngka(PSB.wa)}?text=${encodeURIComponent(teks)}`;
+
+function Kotak({ d, v, galat, onIsi }) {
+  const [k, lab, o] = d, p = { id: "f-" + k, name: k, value: v || "", placeholder: o.ph || "", "aria-invalid": galat ? "true" : null, "aria-describedby": galat ? "g-" + k : null, onInput: e => onIsi(k, e.target.value) };
+  return html`<div class="k"><label for=${p.id}>${lab}${o.w ? null : html` <small>(boleh kosong)</small>`}</label>
+    ${o.t === "panjang" ? html`<textarea ...${p} rows="3" maxlength="500"></textarea>` : html`<input ...${p} type=${o.t === "date" ? "date" : o.t === "tel" ? "tel" : "text"} inputmode=${o.t === "angka" ? "numeric" : null} max=${o.t === "date" ? hariIni() : null} maxlength="120" autocomplete="off" />`}
+    ${galat ? html`<p class="g" id=${"g-" + k}>${galat}</p>` : null}</div>`;
+}
+function Unggah({ k, lab, isi, onIsi }) {
+  const [sibuk, setSibuk] = useState(false), [galat, setGalat] = useState(""), pdf = isi && isi.startsWith("data:application/pdf");
+  const pilih = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; setSibuk(true); setGalat(""); try { onIsi(k, await siapkan(f)); } catch (x) { setGalat(x.message || "Berkas ini belum bisa dibaca."); } setSibuk(false); };
+  return html`<div class="u"><span class="u-g">${isi ? (pdf ? html`<b>PDF</b>` : html`<img src=${isi} alt="" />`) : html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>`}</span>
+    <span class="u-t"><b>${lab}</b><small class=${isi ? "ok" : ""}>${sibuk ? "Menyiapkan…" : isi ? "Siap dikirim" : k === "bukti" ? "Tangkapan layar atau foto struk" : "Boleh menyusul"}</small>${galat ? html`<small class="g" role="alert">${galat}</small>` : null}</span>
+    <label class="u-b">${isi ? "Ganti" : "Pilih"}<input type="file" accept="image/*,application/pdf" aria-label=${lab} onChange=${pilih} /></label></div>`;
+}
+const Salin = ({ teks, apa }) => { const [ok, setOk] = useState(false); return html`<button type="button" class="salin" aria-label=${"Salin " + apa} onClick=${async () => { try { await navigator.clipboard.writeText(teks); setOk(true); setTimeout(() => setOk(false), 2000); } catch (e) { } }}>${ok ? "Tersalin" : "Salin"}</button>`; };
+
+function Situs() {
+  const [awal] = useState(bacaDraf), [n, setN] = useState(awal ? Math.min(awal.n || 0, 2) : 0), [isi, setIsi] = useState(awal ? awal.isi : {}), [berkas, setBerkas] = useState({}), [galat, setGalat] = useState({}), [setuju, setSetuju] = useState(false), [sibuk, setSibuk] = useState(false), [pesan, setPesan] = useState(""), [selesai, setSelesai] = useState(null);
+  const id = useRef(""), jebak = useRef(null), atas = useRef(null), st = statusGelombang(), pertama = useRef(true);
+  useEffect(() => { if (!selesai) simpanDraf(Object.keys(isi).length ? { isi, n } : null); }, [isi, n, selesai]);
+  useEffect(() => { if (pertama.current) { pertama.current = false; return; } if (atas.current) atas.current.scrollIntoView({ block: "start" }); }, [n, selesai]);
+  const ubah = (k, v) => { setIsi(x => ({ ...x, [k]: v })); if (galat[k]) setGalat(x => ({ ...x, [k]: "" })); };
+  const periksa = i => { const g = {}; BAGIAN[i][1].forEach(d => { const s = salahIsian(d, isi[d[0]]); if (s) g[d[0]] = s; }); return g; };
+  const tunjuk = g => { setGalat(g); setTimeout(() => { const e = document.getElementById("f-" + Object.keys(g)[0]); if (e) e.focus(); }, 60); };
+  const lanjut = e => { e.preventDefault(); const g = periksa(n); if (Object.keys(g).length) return tunjuk(g); setGalat({}); setN(n + 1); };
+  const kirimkan = async e => {
+    e.preventDefault(); setPesan("");
+    for (const i of [0, 1]) { const g = periksa(i); if (Object.keys(g).length) { setN(i); return tunjuk(g); } }
+    if (!setuju) return setPesan("Centang dulu pernyataan di atas tombol Kirim.");
+    if (jebak.current && jebak.current.value) return; // kotak tersembunyi: hanya diisi robot
+    setSibuk(true); if (!id.current) id.current = idBaru();
+    const rapi = Object.fromEntries(Object.entries(isi).map(([k, v]) => [k, String(v).trim().slice(0, 500)]).filter(x => x[1]));
+    try {
+      await kirim(id.current, { jenjang: J, tahun: PSB.tahun, nama: rapi.nama.slice(0, 120), hp: rapi.hp.slice(0, 30), isi: JSON.stringify(rapi), ts: Date.now() }, berkas);
+      simpanDraf(null); setSelesai({ nomor: nomorDaftar(id.current, J), nama: rapi.nama, bukti: !!berkas.bukti });
+    } catch (x) { setPesan(x.message === "tutup" ? "tutup" : GALAT[x.message] || GALAT.server); }
+    setSibuk(false);
+  };
+  const isinya = selesai ? html`<section class="kartu jadi"><span class="cek" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+      <h2>Alhamdulillah, pendaftaran terkirim</h2><p>Nomor pendaftaran ${selesai.nama}:</p><p class="nomor">${selesai.nomor}</p>
+      <p>${selesai.bukti ? "Admin akan memeriksa bukti transfernya, lalu menghubungi Anda lewat WhatsApp." : "Bukti transfer belum dikirim. Kirimkan lewat WhatsApp setelah Anda transfer."}</p>
+      <a class="t utama" href=${tautWa(`Assalamu'alaikum. Saya sudah mendaftarkan ${selesai.nama} ke ${J} Kampung Qur'an Al-Muawanah. Nomor pendaftaran: ${selesai.nomor}.${selesai.bukti ? " Bukti transfer sudah diunggah di formulir." : " Bukti transfernya saya kirim di sini."}`)} target="_blank" rel="noopener">Konfirmasi lewat WhatsApp</a>
+      <button type="button" class="t" onClick=${() => { id.current = ""; setIsi({}); setBerkas({}); setSetuju(false); setN(0); setSelesai(null); }}>Daftarkan anak lain</button></section>`
+    : !st.kini ? html`<section class="kartu"><h2>${st.teks}</h2><p>Untuk informasi pendaftaran, hubungi kami lewat WhatsApp.</p><a class="t utama" href=${tautWa(`Assalamu'alaikum. Saya ingin bertanya tentang pendaftaran ${J}.`)} target="_blank" rel="noopener">Tanya lewat WhatsApp</a></section>`
+    : html`<ol class="lk" aria-label="Langkah pendaftaran">${LANGKAH.map((t, i) => html`<li key=${t} class=${i === n ? "kini" : i < n ? "lewat" : ""} aria-current=${i === n ? "step" : null}><i>${i + 1}</i><span>${t}</span></li>`)}</ol>
+      <form class="kartu" noValidate onSubmit=${n < 2 ? lanjut : kirimkan}>
+        <input class="jebak" ref=${jebak} type="text" name="situs" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        ${n < 2 ? html`<h2>${BAGIAN[n][0]}</h2>${BAGIAN[n][1].map(d => html`<${Kotak} key=${d[0]} d=${d} v=${isi[d[0]]} galat=${galat[d[0]]} onIsi=${ubah} />`)}`
+          : html`<h2>Transfer biaya pendaftaran</h2><dl class="bayar">
+              <div><dt>Jumlah</dt><dd>${rupiah(PSB.biaya)}</dd><${Salin} teks=${String(PSB.biaya)} apa="jumlah" /></div>
+              <div><dt>Rekening ${PSB.bank}</dt><dd>${PSB.rekening}</dd><${Salin} teks=${PSB.rekening} apa="nomor rekening" /></div>
+              <div><dt>Atas nama</dt><dd class="kc">${PSB.atasNama}</dd></div>
+              <div><dt>Berita atau keterangan</dt><dd class="kc">${PSB.berita}</dd><${Salin} teks=${PSB.berita} apa="keterangan" /></div></dl>
+            <h2 class="j2">Unggah bukti dan berkas</h2>${BERKAS.map(([k, lab]) => html`<${Unggah} key=${k} k=${k} lab=${lab} isi=${berkas[k]} onIsi=${(a, b) => setBerkas(x => ({ ...x, [a]: b }))} />`)}
+            <p class="ket">Foto atau PDF. Hanya dibuka Admin pondok untuk keperluan pendaftaran. <a href="https://login.muawanahqu.com/privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a></p>
+            <label class="setuju"><input type="checkbox" checked=${setuju} onChange=${e => { setSetuju(e.target.checked); setPesan(""); }} /><span>Data ini benar, dan saya mengizinkan pondok memakainya untuk pendaftaran.</span></label>`}
+        ${pesan ? html`<p class="g gp" role="alert">${pesan === "tutup" ? html`Formulir belum bisa menerima kiriman. Hubungi kami di <a href=${tautWa(`Assalamu'alaikum. Saya ingin mendaftarkan ${isi.nama || "anak saya"} ke ${J}, tetapi formulirnya belum bisa dikirim.`)} target="_blank" rel="noopener">WhatsApp ${PSB.wa}</a>.` : pesan}</p>` : null}
+        <div class="tb">${n ? html`<button type="button" class="t" disabled=${sibuk} onClick=${() => { setPesan(""); setN(n - 1); }}>Kembali</button>` : null}<button type="submit" class="t utama" disabled=${sibuk}>${n < 2 ? "Lanjut" : sibuk ? "Mengirim…" : "Kirim pendaftaran"}</button></div></form>`;
+  return html`<header class="kepala"><div class="isi"><p class="merek"><img src="lambang.webp" width="133" height="120" alt="" />Kampung Qur'an Al-Muawanah</p>
+      <h1>Pendaftaran santri baru <b>${J}</b></h1><p class="th">Tahun ajaran ${PSB.tahun}</p>${st.kini ? html`<p class="gel">${st.teks}</p>` : null}</div></header>
+    <main class="isi" ref=${atas}>${isinya}
+      <section class="bantu"><p>Ada pertanyaan? <a href=${tautWa(`Assalamu'alaikum. Saya ingin bertanya tentang pendaftaran ${J}.`)} target="_blank" rel="noopener">WhatsApp ${PSB.wa}</a></p><p>Mendaftar ${LAIN}? <a href=${PSB.daftar[LAIN]}>Buka formulir ${LAIN}</a></p></section></main>
+    <footer class="isi">Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro, Lampung</footer>`;
+}
+render(html`<${Situs} />`, document.getElementById("app"));

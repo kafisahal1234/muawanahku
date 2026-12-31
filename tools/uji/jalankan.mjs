@@ -38,6 +38,7 @@ const UJI = {
     { nama: "Bagian bawah tidak tertutup navigasi HP", cmd: ["python3", "test/bawah_layar.py"], env: PY, harus: /BAWAH SALAH 0\b/, ulang: 1, server: true },
     { nama: "Akun Admin: hanya admin dan administrasi", cmd: ["python3", "test/admin_layar.py"], env: PY, harus: /ADMIN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Akun Server terpisah dari Admin", cmd: ["python3", "test/server_layar.py"], env: PY, harus: /SERVER SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Pendaftaran santri baru: situs SMA dan SMP, layar Admin", cmd: ["python3", "test/daftar_layar.py"], env: PY, harus: /DAFTAR SALAH 0\b/, ulang: 1, server: true },
     { nama: "Silabus: susun, ajukan, revisi, jurnal, rapat", cmd: ["python3", "test/silabus_layar.py"], env: PY, harus: /SILABUS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Silabus dari berkas: Word, Excel, PDF, periksa, jurnal, orang tua", cmd: ["python3", "test/silabus_unggah_layar.py"], env: PY, harus: /UNGGAH SALAH 0\b/, ulang: 1, server: true },
     { nama: "Geser untuk membuang, panel bawah Al-Qur'an", cmd: ["python3", "test/efek_layar.py"], env: PY, harus: /ERR \[\]/, ulang: 1, server: true },

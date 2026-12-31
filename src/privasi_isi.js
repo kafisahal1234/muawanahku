@@ -3,12 +3,13 @@
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
 // Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.31).
 // v20.2+: teksnya sengaja umum dan singkat (permintaan pengguna 26 Des 2026). Tambahkan hanya bila ada JENIS data atau layanan luar yang belum tercakup, satu kalimat saja.
-export const PRIVASI_TGL = "29 Desember 2026";
+export const PRIVASI_TGL = "31 Desember 2026";
 export const PRIVASI_HTML = `
 <p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasinya di Android dan iPhone.</p>
 <h4>Data yang disimpan</h4><ul>
 <li><b>Akun</b>: nama, username, peran, serta kontak dan foto bila diisi. Bila Anda menautkan akun Google, nama dan email Google Anda ikut disimpan.</li>
 <li><b>Santri</b>: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok.</li>
+<li><b>Pendaftar santri baru</b>: isian formulir, berkas, dan bukti transfer, hanya untuk keperluan pendaftaran dan hanya dibuka Admin.</li>
 <li><b>Isian Anda</b>: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq.</li>
 <li><b>Pemakaian aplikasi</b>: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan.</li>
 <li><b>Tamu</b>: menu umum bisa dibuka tanpa akun. Nama dan email hanya disimpan bila diisi sendiri atau masuk dengan akun Google.</li></ul>
@@ -19,7 +20,7 @@ export const PRIVASI_HTML = `
 <h4>Data anak</h4>
 <p>Data santri dikelola pondok sebagai lembaga pendidikan, dengan sepengetahuan wali. Santri tidak memiliki akun sendiri.</p>
 <h4>Layanan pihak lain</h4>
-<p>Data disimpan dengan aman di layanan Google. Asisten AI, Tanya Kitab, dan pemeriksaan bukti infaq memakai Google Gemini, jadi pertanyaan dan data yang diperlukan untuk menjawabnya diproses oleh Google. Jangan menulis data pribadi di Tanya Kitab, karena pertanyaannya dapat dipakai Google untuk mengembangkan layanannya. Video, suara murottal, dan artikel diambil dari situs penyedianya, dan WhatsApp hanya terbuka bila Anda menekannya.</p>
+<p>Data disimpan dengan aman di layanan Google. Asisten AI, Tanya Kitab, dan pemeriksaan bukti infaq dan bukti transfer pendaftaran memakai Google Gemini, jadi pertanyaan dan data yang diperlukan untuk menjawabnya diproses oleh Google. Jangan menulis data pribadi di Tanya Kitab, karena pertanyaannya dapat dipakai Google untuk mengembangkan layanannya. Video, suara murottal, dan artikel diambil dari situs penyedianya, dan WhatsApp hanya terbuka bila Anda menekannya.</p>
 <h4>Izin perangkat</h4>
 <p>Kamera, galeri, mikrofon, lokasi, dan notifikasi hanya dipakai saat Anda memakai fiturnya, dan bisa dimatikan kapan saja di Pengaturan HP. Data wajah dan sidik jari tetap di HP Anda.</p>
 <h4>Penyimpanan dan keamanan</h4>

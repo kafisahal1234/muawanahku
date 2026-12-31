@@ -808,6 +808,29 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Admin tetap mengeluarkan HP", assertSucceeds(deleteDoc(doc(ad, "mk_sesi/gr1"))));
   await cek("Admin mengganti sandi sendiri", assertSucceeds(setDoc(doc(ad, "mk_akun/admin123"), { hash: H("admin123", "contoh123"), tk: "admin", diubah: 2 })));
   await cek("Server mengganti sandi sendiri", assertSucceeds(setDoc(doc(sv, "mk_akun/mqserver"), { hash: h2, kuat: true, tk: "server", diubah: 2 }))); }
+// pendaftar santri baru: kiriman REST tanpa akun persis seperti dari situs pendaftaran (src/daftar/kirim.js)
+{ const { susun, idBaru } = await import("../../src/daftar/kirim.js"), adm = env.authenticatedContext("admPsb").firestore(), umum = env.unauthenticatedContext().firestore(), jpg = "data:image/jpeg;base64," + "A".repeat(500000);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_staffEdit/psbadm"), { username: "psbadm", roles: ["admin"] }); await setDoc(doc(c.firestore(), "mk_akun/psbadm"), { hash: H("psbadm", "psbadm123") }); await setDoc(doc(c.firestore(), "mk_sesi/admPsb"), { jenis: "staff", u: "psbadm", h: H("psbadm", "psbadm123"), sid: "psbadm" }); });
+  const post = async b => { const r = await fetch("http://127.0.0.1:8085/v1/projects/demo-mq/databases/(default)/documents:commit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b).replaceAll("projects/muawanahku-15687/", "projects/demo-mq/") }); return r.status; };
+  const ya = async (n, b, k) => cek(n, post(b).then(x => { if (x !== k) throw new Error("status " + x); })), d = { jenjang: "SMA", tahun: "2027/2028", nama: "Fulan Contoh", hp: "0812 0000 0000", isi: "{}", ts: 1 }, a = idBaru();
+  await ya("pendaftar terkirim dengan empat berkas", susun(a, d, { bukti: jpg, foto: jpg, kk: "data:application/pdf;base64," + "A".repeat(850000), akta: jpg }), 200);
+  await ya("pendaftar tanpa berkas", susun(idBaru(), d, {}), 200);
+  await ya("kirim ulang id yang sama = sudah ada", susun(a, d, {}), 409);
+  await ya("pendaftar berkolom lain ditolak", susun(idBaru(), { ...d, catatan: "x" }, {}), 403);
+  await ya("pendaftar jenjang lain ditolak", susun(idBaru(), { ...d, jenjang: "SD" }, {}), 403);
+  await ya("pendaftar isian terlalu panjang ditolak", susun(idBaru(), { ...d, isi: "a".repeat(8001) }, {}), 403);
+  await ya("berkas bukan gambar atau PDF ditolak", susun(idBaru(), d, { bukti: "data:text/html;base64,AAAA" }), 403);
+  await ya("jenis berkas lain ditolak", susun(idBaru(), d, { lain: jpg }), 403);
+  { const b = susun(idBaru(), d, { bukti: jpg }); b.writes[0].update.fields.status.stringValue = "terima"; await ya("pendaftar menandai diri diterima ditolak", b, 403); }
+  { const b = susun(idBaru(), d, { bukti: jpg }); b.writes.shift(); await ya("berkas tanpa isian ditolak", b, 403); }
+  { const b = susun(a, d, { bukti: jpg }); b.writes.shift(); await cek("menimpa berkas pendaftar lain ditolak", assertFails(setDoc(doc(umum, `mk_pendaftarBerkas/${a}_bukti`), { isi: jpg, ts: 2 }))); }
+  for (const [n, db] of [["tanpa akun", umum], ["guru biasa", st9], ["wali", wl]]) {
+    await cek(n + " baca pendaftar ditolak", assertFails(getDocs(collection(db, "mk_pendaftar")))); await cek(n + " baca satu pendaftar ditolak", assertFails(getDoc(doc(db, "mk_pendaftar/" + a)))); await cek(n + " baca berkas pendaftar ditolak", assertFails(getDoc(doc(db, `mk_pendaftarBerkas/${a}_kk`))));
+    await cek(n + " ubah pendaftar ditolak", assertFails(updateDoc(doc(db, "mk_pendaftar/" + a), { status: "terima" }))); await cek(n + " hapus pendaftar ditolak", assertFails(deleteDoc(doc(db, "mk_pendaftar/" + a)))); }
+  await cek("Admin baca pendaftar", assertSucceeds(getDocs(collection(adm, "mk_pendaftar")))); await cek("Admin baca berkas pendaftar", assertSucceeds(getDoc(doc(adm, `mk_pendaftarBerkas/${a}_kk`))));
+  await cek("Admin ubah status dan catatan", assertSucceeds(setDoc(doc(adm, "mk_pendaftar/" + a), { status: "bayar", catatan: "Lunas", ubah: 2, baca: { sah: true } }, { merge: true })));
+  await cek("Admin mengubah isian asli ditolak", assertFails(updateDoc(doc(adm, "mk_pendaftar/" + a), { nama: "Lain" }))); await cek("Admin status asing ditolak", assertFails(updateDoc(doc(adm, "mk_pendaftar/" + a), { status: "x" })));
+  await cek("Admin hapus berkas pendaftar", assertSucceeds(deleteDoc(doc(adm, `mk_pendaftarBerkas/${a}_kk`)))); await cek("Admin hapus pendaftar", assertSucceeds(deleteDoc(doc(adm, "mk_pendaftar/" + a)))); }
 await cek("keluar: hapus sesi sendiri", assertSucceeds(deleteDoc(doc(wl, "mk_sesi/wali1"))));
 await cek("setelah keluar, baca ditolak", assertFails(getDocs(collection(wl, "mk_setoran"))));
 console.log(`lulus ${lulus}, gagal ${gagal}`);

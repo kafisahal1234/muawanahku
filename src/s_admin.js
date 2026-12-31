@@ -21,6 +21,7 @@ export const KONTEN = new Set(["berandaAtur", "sloganAdmin", "aturAdzan", "artik
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
+    ["clipboard", "gold", "Pendaftar Santri Baru", "Isian, bukti transfer, dan berkas", null, [["pendaftarAdmin", "Pendaftar Santri Baru", "psb ppdb pendaftaran formulir calon santri bukti transfer"]]],
     ["user", "blue", "Akun", "Kelola guru dan daftar semua akun", "akun", [["akunAdmin", "Guru & akun", "ustadz peran jabatan sandi username"], ["daftarAkun", "Daftar akun", "wali guru cara masuk"]]],
     ["upload", "purple", "Impor & Unduh", "Masukkan data, unduh ke Excel", "berkas", [["impor", "Impor data", "word pdf foto biodata"], ["unduhData", "Unduh ke Excel", "xlsx ekspor"]]],
     ["calendar", "gold", "Akhir Tahun", "Naik kelas, tutup tahun, arsip", "tahun", [["naikKelas", "Kenaikan kelas", "naik lulus"], ["tutupTahun", "Tutup tahun", "akhir tahun ajaran"], ["arsipSantri", "Arsip santri", "alumni pindah keluar lulus"]]],

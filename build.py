@@ -256,4 +256,21 @@ footer{{max-width:760px;margin:18px auto 40px;padding:0 20px;font-size:13px;colo
 # berkas verifikasi toko aplikasi (Digital Asset Links untuk Google Play / TWA, dsb.): taruh di aset_toko/.well-known/
 if os.path.isdir("aset_toko/.well-known"): shutil.copytree("aset_toko/.well-known", "dist/.well-known", dirs_exist_ok=True)
 
+# Situs pendaftaran santri baru: dist-daftar/sma dan dist-daftar/smp, masing-masing satu situs Firebase Hosting (firebase.daftar.json)
+shutil.rmtree("dist-daftar", ignore_errors=True)
+_rd = subprocess.run(["npx", "esbuild", "src/daftar/index.js", "--bundle", "--format=iife", "--minify", "--charset=utf8", "--target=es2019", "--outfile=dist-daftar/_.js"], capture_output=True, text=True)
+if _rd.returncode: print(_rd.stderr); sys.exit(1)
+_dj = open("dist-daftar/_.js", "rb").read(); _dc = open("src/daftar/gaya.css", "rb").read(); os.remove("dist-daftar/_.js")
+_nj, _nc = f"daftar.{hashlib.sha1(_dj).hexdigest()[:10]}.js", f"daftar.{hashlib.sha1(_dc).hexdigest()[:10]}.css"
+for _j in ("SMA", "SMP"):
+    _d = f"dist-daftar/{_j.lower()}/"; os.makedirs(_d)
+    open(_d + _nj, "wb").write(_dj); open(_d + _nc, "wb").write(_dc)
+    for _q in ("lambang.webp", "gedung.webp"): shutil.copy("aset_tamu/" + _q, _d + _q)
+    shutil.copy("dist/icon-192.png", _d + "icon-192.png")
+    _jd = f"Pendaftaran Santri Baru {_j} Kampung Qur'an Al-Muawanah"; _ds = f"Isi formulir, unggah bukti transfer, dan daftarkan ananda ke {_j} Kampung Qur'an Al-Muawanah, Metro, Lampung."
+    open(_d + "index.html", "w").write(f"""<!DOCTYPE html><html lang="id" data-jenjang="{_j}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{_jd}</title><meta name="description" content="{_ds}"><meta property="og:title" content="{_jd}"><meta property="og:description" content="{_ds}"><meta property="og:image" content="https://daftar{_j.lower()}-muawanahqu.web.app/icon-192.png">
+<meta name="theme-color" content="#0A5148"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="{_nc}"></head>
+<body><div id="app"></div><noscript>Formulir ini memerlukan JavaScript. Pendaftaran juga bisa lewat WhatsApp 0812-4425-4425.</noscript><script src="{_nj}"></script></body></html>""")
+
 print("ok", len(html) // 1024, "KB")
