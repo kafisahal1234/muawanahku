@@ -121,39 +121,64 @@ export function IzinView({ id }) {
     <div class="wrap"><div class="surat"><h4>${sk ? "SKORSING" : "SURAT IZIN " + i.jenis.toUpperCase()}</h4><p class="c">No. ${nomorIzin(i)} · Pondok ${L.pondokOfSantri(s)}</p>
       <div class="kv"><span>Nama santri</span><b>${s.nama}</b></div><div class="kv"><span>Kelas / asrama</span><b>${s.kelas} · ${a.nama}</b></div>
       ${sk ? null : html`<div class="kv"><span>Karena</span><b>${i.sebab === "sakit" ? "Sakit" : "Izin biasa"}</b></div>`}${alasan == null ? null : html`<div class="kv"><span>Alasan</span><b>${alasan}</b></div>`}<div class="kv"><span>Keluar</span><b>${L.fmtDT(i.keluar)}</b></div><div class="kv"><span>Kembali</span><b>${L.fmtDT(i.kembali)}</b></div>
+      ${(i.perpanjang || []).map(x => html`<div class="kv"><span>Waktu ditambah</span><b>Semula ${L.fmtDT(x.dari)}${alasan == null || !x.alasan ? "" : ` · ${x.alasan}`}</b></div>`)}
       <div class="kv"><span>${i.jenis === "Keluar" ? "Pendamping" : "Penjemput"}</span><b>${i.penjemput || "—"}</b></div>${s.hpWali ? html`<div class="kv"><span>No. HP wali</span><b>${s.hpWali}</b></div>` : null}<div class="kv"><span>Dicatat oleh</span><b>${(L.staffById(i.oleh) || { nama: '—' }).nama}</b></div>
       ${i.status !== "aktif" ? html`<div class="kv"><span>Kembali pada</span><b>${L.fmtDT(i.kembaliAktual)} ${i.telat ? "· terlambat" : ""}</b></div>` : null}</div>
     ${alasan == null ? html`<p class="small" style="margin:10px 2px 0">Rincian sakit dan suratnya hanya dibuka wali asrama dan Kesantrian.</p>` : html`<div class="mt12"><${Btn} kind="outline" icon="file" onClick=${() => sk && i.bap ? nav.go("surat", { jenis: "skorsing", id: i.bap }) : nav.go("surat", { jenis: "izin", id: i.id })}>${sk ? "Lihat surat skorsing" : "Lihat & cetak surat izin"}</${Btn}></div>`}
+    ${bolehCatat(i) ? html`<div class="mt12"><${Btn} icon="check" onClick=${() => nav.go("catatKembali", { id: i.id })}>${sk ? "Catat kembali" : "Catat kembali atau tambah waktu"}</${Btn}></div>` : null}
     ${nav.user && nav.user.kind === "staff" ? html`<${TombolKabarIzin} i=${i} />` : null}
     <${TombolKoreksi} col="izin" rec=${i} label=${sk ? "Ubah / hapus skorsing" : "Ubah / hapus izin ini"} /></div>`;
 }
 
 // v19.8 jam tiba bisa diatur (bawaan: sekarang; tidak boleh sebelum jam keluar); terlambat = tiba sesudah batas kembali
 export const telatTiba = (i, tiba) => !!(i && i.kembali && tiba && new Date(tiba).getTime() > new Date(i.kembali).getTime());
-export function CatatKembali() {
+// Satu lembar, tiga pilihan (pemilik 31 Des 2026: "klik tepat waktu atau terlambat", "tambah waktu ... surat isinya berubah", "jangan sampai membingungkan kesantrian"):
+// Tepat waktu = tinggal simpan; Terlambat = isi jam tiba; Tambah waktu = belum datang, batas kembali di suratnya diundur.
+const TAMBAH = { Keluar: [["1 jam", 36e5], ["3 jam", 3 * 36e5], ["1 hari", 864e5]], Perpulangan: [["1 hari", 864e5], ["2 hari", 2 * 864e5], ["3 hari", 3 * 864e5]] };
+const bolehCatat = i => { const m = me(); return !!(m && i && i.status === "aktif" && m.roles.includes("wadir_kesantrian") && inPondok(m.pondok || null, i.santri)); };
+export function CatatKembali({ id }) {
   useApp();
   const p = pondokSaya(), iz = L.izinAktif().filter(i => inPondok(p, i.santri)).sort((a, b) => new Date(a.kembali) - new Date(b.kembali));
-  const [sel, setSel] = useState(null), [jam, setJam] = useState("");
-  // lewat batas tetapi masih dalam kelonggaran: diusulkan tiba tepat waktu; Kesantrian mengubah jamnya bila santri memang datang terlambat
-  const batasJam = i => local(new Date(i.kembali)), buka = i => { setJam(L.belumDicatat(i) ? batasJam(i) : local(L.sekarangWib())); setSel(i); };
-  const tiba = jam ? new Date(jam) : null, salahJam = !!(sel && tiba && (isNaN(tiba) || tiba.getTime() < new Date(sel.keluar).getTime() || tiba.getTime() > new Date(local(L.sekarangWib())).getTime() + 10 * 60e3));
-  const done = async () => {
+  const [sel, setSel] = useState(null), [cara, setCara] = useState("tepat"), [jam, setJam] = useState(""), [ubah, setUbah] = useState(false), [sampai, setSampai] = useState(""), [alasan, setAlasan] = useState("");
+  const isoLokal = iso => local(new Date(iso)), skr = () => local(L.sekarangWib());
+  // Tepat waktu: bila batasnya sudah lewat, jam tibanya = batas kembali. Terlambat: jam sekarang hanya diusulkan bila baru saja lewat, supaya jam kemarin tidak tertulis keliru.
+  const pilih = (c, i = sel) => { setCara(c); setUbah(false); setSampai(""); const lewat = L.lewatBatas(i), selisih = Date.now() - new Date(i.kembali).getTime();
+    setJam(c === "tepat" ? (lewat ? isoLokal(i.kembali) : skr()) : c === "telat" && selisih < 3 * 36e5 ? skr() : ""); };
+  const buka = i => { setAlasan(""); setSel(i); pilih(L.terlambat(i) ? "telat" : "tepat", i); };
+  useEffect(() => { const i = id && iz.find(x => x.id === id); if (i) buka(i); }, [id]);
+  const batas = sel ? isoLokal(sel.kembali) : "", salah = !sel ? "" : cara === "tambah" ? (sampai && (sampai <= batas || sampai <= skr()) ? `Waktu baru harus sesudah ${sampai <= batas ? "batas yang lama" : "saat ini"}.` : "")
+    : !jam ? "" : jam < isoLokal(sel.keluar) ? `Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(sel.keluar)}).` : jam > local(new Date(L.sekarangWib().getTime() + 10 * 60e3)) ? "Jam tiba tidak boleh sesudah saat ini."
+      : cara === "tepat" && jam > batas ? "Jam ini lewat dari batas kembali. Pilih Terlambat." : cara === "telat" && jam <= batas ? "Jam ini belum lewat dari batas kembali. Pilih Tepat waktu." : "";
+  const siap = !!sel && !salah && (cara === "tambah" ? !!sampai && !!alasan.trim() : !!jam);
+  const simpan = async () => {
     const i0 = sel; setSel(null); const i = get("izin", i0.id); // dibaca ulang: bisa jadi sudah dicatat orang lain
     if (!i || i.status !== "aktif") return toast("Izin ini sudah dicatat kembali.", "info");
-    const kembaliAktual = tiba.toISOString(), telat = telatTiba(i, kembaliAktual);
     // hanya kolom yang berubah yang ditulis (catatan lain pada surat izin tidak tertimpa)
-    if (await put("izin", i.id, { status: "kembali", kembaliAktual, telat, kembaliOleh: me().id, kembaliTs: Date.now() }, { gabung: true })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat sudah kembali", telat ? "err" : "ok");
+    if (cara === "tambah") {
+      const kembali = new Date(sampai).toISOString();
+      if (await put("izin", i.id, { kembali, perpanjang: [...(i.perpanjang || []), { dari: i.kembali, ke: kembali, alasan: alasan.trim().slice(0, 200), oleh: me().id, ts: Date.now() }] }, { gabung: true })) {
+        await logUbah("ubah", "izin", i.id, `Tambah waktu izin ${L.santriAman(i.santri).nama}`, i); toast(`Waktu ditambah sampai ${L.fmtDT(kembali)}. Suratnya ikut berubah.`); nav.go("izinView", { id: i.id }); }
+      return;
+    }
+    const kembaliAktual = new Date(jam).toISOString(), telat = telatTiba(i, kembaliAktual);
+    if (await put("izin", i.id, { status: "kembali", kembaliAktual, telat, kembaliOleh: me().id, kembaliTs: Date.now() }, { gabung: true })) toast(telat ? "Tercatat kembali, terlambat" : "Tercatat kembali tepat waktu", telat ? "err" : "ok");
   };
+  const lewat = L.lewatBatas(sel), opsi = !sel ? [] : [["tepat", "check", lewat ? "Tepat waktu" : "Sudah kembali", lewat ? "Datang sebelum batas kembali" : "Santri sudah tiba di pondok"], ...(lewat ? [["telat", "clock", "Terlambat", "Datang sesudah batas kembali"]] : []),
+    ...(sel.jenis === "Skorsing" ? [] : [["tambah", "calendar", "Tambah waktu", "Belum datang, ada keperluan mendesak"]])];
   return html`<${SubHeader} title="Catat Kembali" sub=${`Pondok ${p} · ${iz.length} santri sedang izin`} />
-    <div class="wrap"><${Card}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri); return html`<div class="row"><span class=${"av " + (L.terlambat(i) ? "red" : "gold")}>${L.initials(s.nama)}</span>
-      <span class="row-t"><b>${s.nama}</b><small>${i.jenis} · kembali ${L.fmtDT(i.kembali)}${L.terlambat(i) ? " · terlambat" : L.belumDicatat(i) ? " · belum dicatat" : ""}</small></span><${Btn} kind="ghost" full=${false} onClick=${() => buka(i)}>Sudah kembali</${Btn}></div>`; })}</div>`
+    <div class="wrap"><${Card}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri); return html`<div class="row" key=${i.id}><span class=${"av " + (L.terlambat(i) ? "red" : "gold")}>${L.initials(s.nama)}</span>
+      <span class="row-t"><b>${s.nama}</b><small>Batas kembali ${L.fmtDT(i.kembali)}</small>${L.lewatBatas(i) ? html`<small class=${L.terlambat(i) ? "t-red" : "ck-emas"}>${L.terlambat(i) ? "Terlambat" : "Belum dicatat kembali"}</small>` : null}</span><${Btn} kind="ghost" full=${false} onClick=${() => buka(i)}>Catat</${Btn}></div>`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}>
-    <${Sheet} open=${!!sel} title="Catat sudah kembali" onClose=${() => setSel(null)}>${sel ? html`
-      <p class="small" style="margin:0 0 8px"><b>${L.santriAman(sel.santri).nama}</b> · ${sel.jenis} · batas kembali ${L.fmtDT(sel.kembali)}</p>
-      <${Field} label="Jam tiba di pondok" hint="Isi jam santri benar-benar tiba, bukan jam Anda mencatat."><input type="datetime-local" class="in" value=${jam} onInput=${e => setJam(e.target.value)} /></${Field}>
-      ${salahJam ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(sel.keluar)}) atau setelah saat ini.</p>`
-        : tiba ? html`<p class="small" style="margin:0 0 8px">${telatTiba(sel, tiba.toISOString()) ? "Tercatat terlambat kembali." : "Tepat waktu."}${telatTiba(sel, tiba.toISOString()) && L.lewatBatas(sel) ? html` <button type="button" class="link" onClick=${() => setJam(batasJam(sel))}>Tiba tepat waktu</button>` : null}</p>` : null}
-      <${Btn} icon="check" disabled=${!tiba || salahJam} onClick=${done}>Catat sudah kembali</${Btn}>` : null}</${Sheet}></div>`;
+    <${Sheet} open=${!!sel} title=${sel ? L.santriAman(sel.santri).nama : ""} onClose=${() => setSel(null)}>${sel ? html`
+      <p class="small" style="margin:0 0 10px">Batas kembali <b>${L.fmtDT(sel.kembali)}</b></p>
+      <div class="ck-op" role="radiogroup" aria-label="Keadaan santri">${opsi.map(([k, ic, t, d]) => html`<button type="button" key=${k} role="radio" aria-checked=${cara === k} class=${cara === k ? "on" : ""} onClick=${() => pilih(k)}><span class="ck-ic"><${Icon} n=${ic} s=${20} /></span><span><b>${t}</b><small>${d}</small></span></button>`)}</div>
+      ${cara === "tambah" ? html`<${Field} label="Tambah berapa lama"><div class="ck-chip">${(TAMBAH[sel.jenis] || TAMBAH.Perpulangan).map(([t, ms]) => { const v = local(new Date(new Date(sel.kembali).getTime() + ms)); return html`<button type="button" key=${t} aria-pressed=${sampai === v} class=${sampai === v ? "on" : ""} onClick=${() => setSampai(v)}>+${t}</button>`; })}</div></${Field}>
+          <${Field} label="Batas kembali yang baru"><input type="datetime-local" class="in" value=${sampai} onInput=${e => setSampai(e.target.value)} /></${Field}>
+          <${Field} label="Alasan"><input class="in" maxlength="200" value=${alasan} placeholder="Misal: kakek ananda wafat" onInput=${e => setAlasan(e.target.value)} /></${Field}>`
+        : cara === "telat" || ubah ? html`<${Field} label="Jam tiba di pondok" hint=${cara === "telat" ? "Isi jam santri benar-benar tiba, bukan jam Anda mencatat." : ""}><input type="datetime-local" class="in" value=${jam} onInput=${e => setJam(e.target.value)} /></${Field}>`
+          : html`<p class="small ck-jam">Jam tiba tercatat <b>${L.fmtDT(new Date(jam || sel.kembali).toISOString())}</b><button type="button" class="link" onClick=${() => setUbah(true)}>Ubah</button></p>`}
+      ${salah ? html`<p class="small" style="color:#B8322A;margin:0 0 8px">${salah}</p>` : null}
+      <${Btn} icon="check" disabled=${!siap} onClick=${simpan}>${cara === "tambah" ? "Tambah waktu" : cara === "telat" ? "Simpan, terlambat" : "Simpan"}</${Btn}>` : null}</${Sheet}></div>`;
 }
 
 function SigPad({ value, onChange, label }) {
