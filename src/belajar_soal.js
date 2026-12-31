@@ -64,7 +64,7 @@ function soalTeks(bg, hal, perlu, ada) {
 // ---------- soal tulisan tangan ----------
 const soalTangan = (k, ns) => (((paket("kitab") || {}).soal || {})[k] || []).filter(q => ns.has(q[0])).map(([n, t, o, j]) => susun(t, o, { j, n }));
 let _bank = null; // {kitab: [{n, q}]} soal Kuis Islami menurut halaman kitabnya
-function soalBank(k, ns) {
+export function soalBank(k, ns) {
   const H = paket("kuis"); if (!H || !H.kuis) return [];
   if (!_bank || !Object.keys(_bank).length) { _bank = {}; // kosong = bank jawabannya belum termuat, dicoba lagi
     Object.values(H.kuis).flat(2).forEach(q => { if (q.k !== "p" && q.k !== "b") return; const m = masalahFq(q.id); ((m && m.src) || []).forEach(([kd, n]) => { const kt = KITAB_BANK[kd]; if (kt) (_bank[kt] = _bank[kt] || []).push({ n, q }); }); }); }
