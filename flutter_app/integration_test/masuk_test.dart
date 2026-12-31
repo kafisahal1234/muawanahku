@@ -941,7 +941,7 @@ void main() {
     await tunggu(t, find.byKey(const Key('nama')));
     await bagian('Admin sesudah Server aktif', () async {
       expect(serverAktif, isTrue);
-      expect([for (final m in Data.aktif!.menu) m.label], isNot(contains('Infaq')));
+      expect(Data.aktif!.konten, isFalse, reason: 'menu Infaq akun ini (Admin merangkap guru) kini membuka halaman berinfaq, bukan data pemberi');
       expect(await ditolak(() => db.collection('mk_infaq').limit(1).get(server)), isTrue);
     });
     await lihat(t, '27-admin-data-master', const LayarMaster(), ada: 'Riwayat & Laporan');
