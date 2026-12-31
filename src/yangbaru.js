@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.10", tgl: "31 Des 2026", penting: false,
+    staf: ["Admin: pendaftar santri baru kini diurus langkah demi langkah, dengan pesan WhatsApp untuk orang tua yang sudah tertulis. Pendaftar baru juga masuk ke notifikasi."],
+    wali: [] },
   { v: "v26.9", tgl: "31 Des 2026", penting: true,
     staf: ["Pendaftaran santri baru SMA dan SMP dibuka online. Tombolnya ada di halaman tamu, tab Pondok, dan pendaftarnya masuk ke Admin, Data Master, Pendaftar Santri Baru."],
     wali: ["Pendaftaran santri baru SMA dan SMP kini bisa lewat formulir online. Keluarga atau teman yang berminat bisa membukanya di aplikasi tanpa akun, tab Pondok."] },
