@@ -13,12 +13,12 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 2. Akun untuk pemeriksa Google: satu akun ustadz dan satu akun wali **contoh**, tanpa data santri asli. Perlu keputusan Kafi, karena akun di aplikasi melihat data pondok.
 
 ## Catatan kesehatan santri
-- Google mewajibkan akun organisasi untuk "health apps, such as medical apps". Contoh aplikasi medis termasuk catatan kesehatan elektronik dan pengelolaan penyakit.
-- MuawanahQu bukan aplikasi kesehatan, tetapi punya fitur catatan sakit, obat, dan cek kesehatan. Aplikasi begini tetap kena aturan kesehatan (deklarasi, kebijakan privasi, kalimat "bukan alat medis"). Apakah akun pribadi boleh, halamannya tidak menyebut dengan jelas: risiko ditolak ada.
-- Pilihan (Kafi yang memutuskan, fitur belum diubah):
-  1. Menu kesehatan tidak ikut di versi toko, tetap ada di web.
-  2. Akun organisasi atas nama yayasan: perlu nomor D-U-N-S (gratis dari Dun & Bradstreet).
-  3. Dikirim lengkap dengan deklarasi, siap bila ditolak.
+- **Keputusan Kafi 31 Des 2026 08.04:** "catatan kesehatan aja bukan catatan sakit apa dll. obat santri juiga gak perlu". Di aplikasi HP rincian sakit, keluhan pada surat, dan obat tidak ditampilkan dan tidak diminta. Status Sakit tetap ada untuk hitungan kehadiran. Web tidak berubah. Uji: `test/rincian_sakit_test.dart`.
+- **Masih di HP, menunggu jawaban Kafi:** Cek Kesehatan Bulanan. Isinya berat dan tinggi badan, IMT, tekanan darah, gula darah, keluhan (pusing, perut, batuk, sesak, tidur, lelah, lainnya), catatan petugas, dan tanda "perlu diperiksa".
+- Aturan Google (dibaca lagi 31 Des 2026, salinan 19 sampai 26 Des): akun organisasi wajib untuk "Health apps, such as medical apps and human subjects research apps". Halamannya tidak menjelaskan aplikasi sekolah yang hanya punya satu fitur kesehatan.
+  - Tanpa Cek Kesehatan: deklarasi diisi "My app doesn't provide any health features". Status Sakit di absen bukan fitur kesehatan menurut bacaan kita (kesimpulan sendiri, bukan kalimat Google). Risikonya kecil.
+  - Dengan Cek Kesehatan: fitur kesehatan wajib dinyatakan (paling dekat "Healthcare Services and Management"), ditambah kalimat bukan alat medis di aplikasi dan deskripsi. Risiko diminta akun organisasi tetap ada.
+- Formulir ini wajib untuk semua aplikasi, juga yang tanpa fitur kesehatan.
 
 ## Isian halaman toko
 - **Nama (30):** MuawanahQu
@@ -51,7 +51,7 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 | Mikrofon | merekam latihan bacaan (hanya di HP) dan mengucapkan pertanyaan |
 | Lokasi perkiraan | menghitung jadwal sholat di HP, tidak dikirim |
 | Notifikasi | pengingat dan kabar pondok |
-| Data yang dikumpulkan | nama, email (bila masuk Google), kontak wali, foto, pesan dan komentar, catatan kesehatan santri, pemakaian aplikasi, catatan kesalahan, jenis HP |
+| Data yang dikumpulkan | nama, email (bila masuk Google), kontak wali, foto, pesan dan komentar, status sakit (dan cek kesehatan, bila tetap ada), pemakaian aplikasi, catatan kesalahan, jenis HP |
 | Dijual atau untuk iklan | tidak. Terenkripsi saat dikirim: ya. Bisa minta dihapus: ya |
 | Isi buatan pengguna | kabar, story, dan komentar; ada tombol Laporkan dan Admin bisa menghapus |
 | Usia | menu umum juga dipakai anak: isi "Target audience" dengan jujur; bila anak dipilih, aturan Families berlaku |
