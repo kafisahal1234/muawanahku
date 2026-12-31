@@ -9766,3 +9766,21 @@ html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
 .lb-aksi.nav-kecil,.jr-saya.nav-kecil{transform:translateY(12px)}.mk-ruj.nav-kecil{transform:translate(-50%,10px)}
 }
 @media (prefers-reduced-motion:reduce){.tja-nav,.tjbk-nav,.kl .lb-tab,.kl .lb-tab>button,.mk-bilah,.mk-bilah>div,.dz-dok,.dz-dok>*,.lb-aksi,.jr-saya,.mk-ruj{transition:none!important}}
+
+/* v26.2 Video Islami: durasi di sampul, pilih ustadz atau channel */
+.vd-dur{position:absolute;right:7px;bottom:8px;z-index:2;padding:2px 6px;border-radius:6px;background:rgba(10,20,16,.85);color:#fff;font-size:11.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+.vd-seri-l{right:auto;left:8px}
+.vd-pilih-ch{display:flex;gap:8px;margin:10px 0 0}
+.vd-pilih-ch button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:46px;padding:6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.vd-pilih-ch button b{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-pilih-ch button>svg{flex:none;color:var(--mut)}
+.vd-pilih-ch button.on{border-color:#0F6B4A}
+.vd-pilih-ch button.x{flex:none;width:46px;padding:0;justify-content:center}
+.vd-pch{display:flex;flex-direction:column;gap:2px}
+.vd-pch h4{margin:14px 4px 4px;font-size:13px;font-weight:700;color:var(--mut)}
+.vd-pch button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vd-pch button b{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35}
+.vd-pch button small{flex:none;font-size:12.5px;color:var(--mut)}
+.vd-pch button.on{background:rgba(15,107,74,.1)}
+html[data-tema=gelap] .vd-pilih-ch button.on{border-color:#7FE0AE}
+html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}

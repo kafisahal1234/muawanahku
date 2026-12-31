@@ -10,6 +10,13 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.2", tgl: "31 Des 2026", penting: false,
+    staf: ["Video Islami bertambah, sampai 500 video dari lebih banyak ustadz dan lembaga. Setiap channel mendapat bagiannya, jadi yang jarang mengunggah tetap tampil.",
+      "Video ringkas didahulukan dan lamanya tertulis di sampul. Siaran langsung dan video lebih dari 1 jam dibatasi.",
+      "Video bisa dipilih per ustadz atau channel, kategorinya lebih tepat, dan ada Pilihan Pondok."],
+    wali: ["Video Islami bertambah, sampai 500 video dari lebih banyak ustadz dan lembaga. Setiap channel mendapat bagiannya, jadi yang jarang mengunggah tetap tampil.",
+      "Video ringkas didahulukan dan lamanya tertulis di sampul. Siaran langsung dan video lebih dari 1 jam dibatasi.",
+      "Video bisa dipilih per ustadz atau channel, kategorinya lebih tepat, dan ada Pilihan Pondok."] },
   { v: "v26.1", tgl: "31 Des 2026", penting: false,
     staf: ["Navigasi bawah di dalam menu juga mengecil saat layar digulir dan kembali saat berhenti: Fiqih dan Kitab, Tajwid, Games Islami, pembaca kitab, dan Dzikir."],
     wali: ["Navigasi bawah di dalam menu juga mengecil saat layar digulir dan kembali saat berhenti: Fiqih dan Kitab, Tajwid, Games Islami, pembaca kitab, dan Dzikir."] },
