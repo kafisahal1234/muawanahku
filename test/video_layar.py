@@ -2,7 +2,9 @@
 # Perlu server dist :8765. PYTHONPATH=test/pwseed python3 test/video_layar.py  → test/out/video_*.png
 import asyncio, sys, json, time; sys.path.insert(0, "test")
 from playwright.async_api import async_playwright
-from _jalur import URL_DIST as URL, OUT
+from _jalur import OUT
+import _demo
+URL = "http://localhost:8765/index.html"; _demo.URL_DIST = URL
 from _demo import masuk
 S = ["buya", "qs", "sidogiri", "aisah", "uas", "hardi"]
 NOW = int(time.time() * 1000)
@@ -22,6 +24,7 @@ async def satu(br, akun, w, gelap):
         await pg.evaluate("sessionStorage.clear(); localStorage.removeItem('mk_user'); localStorage.setItem('mq:adzan','0')"); await pg.goto(URL); await pg.wait_for_timeout(500)
         await pg.locator("text=Lihat semua akun demo").click(); await pg.locator(".demo-acc").nth(3).click(); await pg.wait_for_timeout(3000)
     else: await masuk(pg, akun)
+    if gelap: await pg.evaluate("document.documentElement.dataset.tema='gelap'")
     await pg.evaluate("__nav.go('video')"); await pg.wait_for_selector(".vd-yt", timeout=8000); await pg.wait_for_timeout(700)
     cek(await pg.locator(".feed .vd-yt .vd-dur").count() == await pg.locator(".feed .vd-yt").count() > 0, n + " durasi tidak di semua sampul")
     cek(await pg.locator(".vd-rak-h:has-text('Pilihan Pondok')").count() == 1, n + " Pilihan Pondok tidak tampil")
