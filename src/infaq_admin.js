@@ -7,7 +7,7 @@ import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section, Kerangka } from "./ui.js";
 import { all, put, del, toast, uid, dengarKhusus, khususGalat } from "./store.js";
 import * as L from "./logic.js";
-import { me } from "./common.js";
+import { me, kelolaKonten } from "./common.js";
 import { unduhExcel } from "./excel.js";
 import { rp, angkaInput, TANPA_NAMA } from "./infaq.js";
 import { ambilBukti, bacaBukti, cocokkan, bacaAntrean } from "./infaq_bukti.js";
@@ -18,7 +18,7 @@ const DARI = { wali: "Wali santri", staff: "Ustadz", tamu: "Tamu", admin: "Dicat
 const tgl = ts => L.ymd(new Date(ts)), bulan = ts => tgl(ts).slice(0, 7), stt = x => STATUS[x.status] || STATUS.baru;
 const jumlah = l => l.filter(x => x.status === "masuk").reduce((a, x) => a + (Number(x.jml) || 0), 0);
 const NB = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"], namaBulan = b => `${NB[Number(b.slice(5)) - 1]} ${b.slice(0, 4)}`;
-const admin = () => { const m = nav.user && nav.user.kind === "staff" ? me() : null; return !!m && m.roles.includes("admin"); };
+const admin = () => kelolaKonten();
 
 const tampilkan = (id, d) => d && d.status === "masuk" ? put("infaqTampil", id, { nama: d.sembunyi || !d.nama ? TANPA_NAMA : d.nama, jml: d.jml, ts: d.ts }) : del("infaqTampil", id);
 const tandaBukti = x => { if (x.status !== "baru" || !x.bukti) return null; const c = cocokkan(x); return !c ? html`<${Pill} t="Ada bukti" tone="blue" />` : c.every(y => y[0]) ? html`<${Pill} t="Bukti cocok" />` : html`<${Pill} t="Bukti berbeda" tone="red" />`; };
@@ -58,7 +58,7 @@ function LembarUbah({ x, onClose }) {
 
 export function InfaqAdmin() {
   useApp(); const [k, setK] = useState("semua"), [ed, setEd] = useState(null), [n, setN] = useState(60);
-  if (!admin()) return html`<${SubHeader} title="Infaq" /><div class="wrap"><${Card}><${Empty} t="Halaman ini hanya untuk Admin." /></${Card}></div>`;
+  if (!admin()) return html`<${SubHeader} title="Infaq" /><div class="wrap"><${Card}><${Empty} t="Halaman ini hanya untuk Akun Server." /></${Card}></div>`;
   dengarKhusus("infaq"); const semua = all("infaq").sort((a, b) => (b.ts || 0) - (a.ts || 0)), cek = semua.filter(x => x.status === "baru").length, antre = k === "masuk" ? [] : semua.filter(x => x.status === "baru"), l = k === "semua" ? semua.filter(x => x.status !== "baru") : k === "baru" ? [] : semua.filter(x => x.status === k), tampil = l.slice(0, n), ini = L.today().slice(0, 7); bacaAntrean(semua);
   const baris = x => html`<button type="button" class="ia-baris" key=${x.id} onClick=${() => setEd(x)}><span class="ia-t"><b data-asli>${x.nama || TANPA_NAMA}</b><small>${L.fmtShort(tgl(x.ts))}${DARI[x.peran] ? " · " + DARI[x.peran] : ""}${x.hp ? " · " + x.hp : ""}</small>${x.sembunyi ? html`<small>Nama disembunyikan</small>` : null}${x.ket ? html`<small data-asli class="ia-psn">${x.ket}</small>` : null}</span><span class="ia-r"><b>${rp(x.jml)}</b>${tandaBukti(x) || html`<${Pill} t=${stt(x)[0]} tone=${stt(x)[1]} />`}</span></button>`;
   const bln = [...new Set(tampil.map(x => bulan(x.ts)))];
