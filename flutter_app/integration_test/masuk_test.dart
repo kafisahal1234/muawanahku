@@ -25,6 +25,7 @@ import 'package:muawanahqu/layar_master.dart';
 import 'package:muawanahqu/layar_situs.dart' show LayarInfaqAdmin;
 import 'package:muawanahqu/logika.dart' show sidik, sidikCocok;
 import 'package:muawanahqu/peran.dart';
+import 'package:muawanahqu/sambungan.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
 import 'package:muawanahqu/layar_akun.dart' show versiHp;
@@ -715,6 +716,9 @@ void main() {
       final h = (await Data.muatHalaqah('yudistira'))!, sesi = h.sesi.last, ref = db.collection('mk_absenHalaqah').doc('${h.id}_2027-01-11_$sesi');
       expect((await ref.get(server)).exists, isFalse, reason: sesi);
       await db.disableNetwork();
+      // disableNetwork tidak menahan transaksi (di HP yang sungguh tanpa sinyal transaksinya gagal), jadi aplikasi dibuat tahu dulu bahwa sambungannya putus
+      expect(await Sambungan.coba(), isFalse);
+      expect(Sambungan.putus.value, isTrue);
       final tunda = Data.simpanAbsen(h, sesi, {for (final s in h.santri) s.id: 'H'});
       for (var i = 0; i < 90; i++) {
         await t.pump(const Duration(milliseconds: 100));
