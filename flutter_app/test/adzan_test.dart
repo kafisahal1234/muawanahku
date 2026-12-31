@@ -101,7 +101,8 @@ void main() {
     awan['biasa'] = isiAwan('Ustadz Lain', 2);
     awan['subuh'] = isiAwan('Ustadz Lain', 3);
     await Adzan.segarkan();
-    expect((unduh, Adzan.untuk('Subuh')), (['biasa', 'biasa', 'subuh'], true));
+    expect(unduh, ['biasa', 'biasa', 'subuh']);
+    expect(Adzan.untuk('Subuh'), isTrue);
     awan.clear();
     await Adzan.segarkan();
     expect((Adzan.ada, Adzan.nyala, jadwalAkhir()), (false, false, ''));
@@ -173,7 +174,8 @@ void main() {
     await t.enterText(find.byKey(const Key('adzan-nama')), 'Ustadz Contoh');
     await t.tap(find.byKey(const Key('adzan-simpan')));
     await t.pumpAndSettle(const Duration(milliseconds: 200));
-    expect((kirim.single.$1, kirim.single.$2, kirim.single.$3), ('adzan/subuh', 'audio/mp4', {'nama': 'Ustadz%20Contoh', 'oleh': 'contoh'}));
+    expect((kirim.single.$1, kirim.single.$2), ('adzan/subuh', 'audio/mp4'));
+    expect(kirim.single.$3, {'nama': 'Ustadz%20Contoh', 'oleh': 'contoh'});
     expect(find.text('Ustadz Contoh'), findsOneWidget);
     expect(Adzan.punya('subuh'), isTrue);
     await t.pumpAndSettle(const Duration(seconds: 5));
