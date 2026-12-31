@@ -123,6 +123,7 @@ abstract final class Simpanan {
     if (ke != _ke) return;
     _kunci = k;
     _d = d;
+    await hapus('kesehatan@toko'); // salinan catatan sakit dan obat dari versi lama
   }
 
   static File _file(Directory d, String kunci, [bool dikunci = false]) => File('${d.path}/${sha256.convert(utf8.encode(kunci))}.${dikunci ? 'kunci' : 'json'}');
