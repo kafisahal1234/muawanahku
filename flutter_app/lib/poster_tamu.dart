@@ -11,6 +11,9 @@ import 'material.dart';
 abstract final class Psb {
   static const tahun = '2027/2028', tingkat = 'SMP & SMA', tayangSampai = '2027-06-30';
   static const web = 'https://kampungquran-almuawanah.github.io/Penerimaan-Santri-Baru/';
+  static const aktif = true; // tombol Daftar SMA/SMP untuk tamu
+  static const daftar = {'SMA': 'https://daftarsma-muawanahqu.web.app', 'SMP': 'https://daftarsmp-muawanahqu.web.app'};
+  static const biaya = 250000, bank = 'BSI', rekening = '7158558558', atasNama = 'Yayasan Wakaf Hartati Suyoko';
   static final dibuat = DateTime.parse('2026-12-22T12:00:00Z').millisecondsSinceEpoch;
   static const gelombang = [
     (n: 1, a: '2026-10-01', z: '2026-12-31', t: ('1 Okt – 31 Des', '2026'), ket: ''),
@@ -33,21 +36,47 @@ abstract final class Psb {
 bool _tentangPsb(Dok s) => RegExp(r'psb|ppdb|santri[\s_-]*baru|daftar', caseSensitive: false).hasMatch([s['judul'], s['kecil'], s['ket'], s['link']].join(' '));
 bool _bergambar(Dok s) => const {'poster', 'video', 'foto'}.contains(s['tipe']);
 
-/// Urutan web: gedung, PSB, jadwal PSB, lalu poster Admin. Poster PSB tidak pernah dobel: yang lebih baru dari bawaan menggantikannya.
-List<Dok> daftarPosterTamu(List<Dok> admin) {
+const maksPoster = 5; // MAKS_SLIDE di web
+
+/// Isi awal lama (foto gedung dan hadits bawaan), sudah digantikan poster gedung bawaan: tidak pernah tampil.
+bool posterLama(Dok s) => s['foto'] == 'bawaan:gedung' || s['id'] == 'bawaan2' || (s['tipe'] == 'polos' && s['judul'] == _haditsLama);
+const _haditsLama = "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya";
+
+/// Satu susunan untuk halaman tamu dan layar pengaturan, supaya keduanya selalu sama (susunPoster di web v26.6).
+/// Urutan: gedung, PSB, jadwal PSB, lalu poster pengelola. Poster PSB yang lebih baru dari bawaan menggantikannya, yang lebih lama tidak tampil.
+/// lewat = tersimpan tetapi tidak dilihat tamu, sebabnya: status, psb, atau penuh.
+({List<Dok> tampil, List<({Dok s, String sebab})> lewat}) susunPoster(List<Dok> semua) {
   const kenali = <String, dynamic>{'id': 'kenali', 'bawaan': 'kenali'};
-  num ts(Dok s) => angka(s['ts']) ?? 0;
-  var l = [for (final s in admin) if (statusPoster({...s, 'aktif': true}).$1 == 'Tayang' && s['foto'] != 'bawaan:gedung') s]..sort((a, b) => (angka(a['urut']) ?? 0).compareTo(angka(b['urut']) ?? 0));
-  if (!Psb.tayang()) return [kenali, ...l.take(8)];
-  l = [for (final s in l) if (!(_bergambar(s) && _tentangPsb(s)) || ts(s) > Psb.dibuat) s].take(8).toList();
-  final psb = [for (final s in l) if (_bergambar(s) && _tentangPsb(s)) s];
-  return [
-    kenali,
-    if (psb.isEmpty) const <String, dynamic>{'id': 'psb', 'bawaan': 'psb'} else ...psb,
-    const <String, dynamic>{'id': 'jadwal', 'bawaan': 'jadwal'},
-    for (final s in l) if (!psb.contains(s)) s,
-  ];
+  final lewat = <({Dok s, String sebab})>[];
+  bool buang(Dok s, String sebab) {
+    lewat.add((s: s, sebab: sebab));
+    return false;
+  }
+
+  bool psb(Dok s) => _bergambar(s) && _tentangPsb(s);
+  final isi = [for (final s in semua) if (!posterLama(s)) s]..sort(urutPoster);
+  var l = [for (final s in isi) if (statusPoster({'aktif': true, ...s}).$1 == 'Tampil' || buang(s, 'status')) s];
+  if (Psb.tayang()) l = [for (final s in l) if (!psb(s) || (angka(s['ts']) ?? 0) > Psb.dibuat || buang(s, 'psb')) s];
+  l = [for (final (n, s) in l.indexed) if (n < maksPoster || buang(s, 'penuh')) s];
+  if (!Psb.tayang()) return (tampil: [kenali, ...l], lewat: lewat);
+  final adm = [for (final s in l) if (psb(s)) s];
+  return (
+    tampil: [
+      kenali,
+      if (adm.isEmpty) const <String, dynamic>{'id': 'psb', 'bawaan': 'psb'} else ...adm,
+      const <String, dynamic>{'id': 'jadwal', 'bawaan': 'jadwal'},
+      for (final s in l) if (!psb(s)) s,
+    ],
+    lewat: lewat,
+  );
 }
+
+int urutPoster(Dok a, Dok b) {
+  final n = (angka(a['urut']) ?? 0).compareTo(angka(b['urut']) ?? 0);
+  return n != 0 ? n : (angka(a['ts']) ?? 0).compareTo(angka(b['ts']) ?? 0);
+}
+
+List<Dok> daftarPosterTamu(List<Dok> admin) => susunPoster(admin).tampil;
 
 const _hijauPsb = Color(0xFF0A5148), _tuaPsb = Color(0xFF0A3A34);
 
@@ -66,6 +95,74 @@ class _Muncul extends StatelessWidget {
           final v = Curves.easeOutCubic.transform(((t.value * 8 - mulai) / 1).clamp(0.0, 1.0));
           return Opacity(opacity: v, child: Transform.translate(offset: Offset(dx * (1 - v), dy * (1 - v)), child: a));
         },
+      );
+}
+
+/// Satu poster dengan [t] = gerakannya (0..1).
+Widget _satuPoster(BuildContext context, Dok s, Animation<double> t, double w, double atas, VoidCallback keProfil) {
+  final tinggi = w * .47;
+  if (s['bawaan'] == 'kenali') return InkWell(onTap: keProfil, child: _Kenali(t: t, w: w, atas: atas));
+  if (s['bawaan'] != null) {
+    return Semantics(
+      button: true,
+      label: 'Penerimaan santri baru ${Psb.tahun}, tingkat ${Psb.tingkat}. ${Psb.status().teks}. Buka website pendaftaran',
+      excludeSemantics: true,
+      child: InkWell(onTap: () => bukaTautan(context, Psb.web), child: s['bawaan'] == 'psb' ? _SlidePsb(t: t, w: w, atas: atas) : _SlideJadwal(t: t, w: w, atas: atas)),
+    );
+  }
+  final link = '${s['link'] ?? ''}'.trim().startsWith('https://') ? '${s['link']}'.trim() : _tentangPsb(s) ? Psb.web : '';
+  final teks = [s['kecil'], s['arab'], s['judul'], s['ket']].any(ada), polos = s['tipe'] == 'polos', pas = s['mode'] == 'pas' && s['tipe'] != 'foto';
+  return InkWell(
+    onTap: link.isEmpty ? null : () => bukaTautan(context, link),
+    child: Stack(fit: StackFit.expand, children: [
+      const ColoredBox(color: _hijauPsb),
+      if (!polos && s['tipe'] != 'video') Padding(padding: EdgeInsets.only(top: pas ? atas : 0, bottom: pas ? 20 : 0), child: _GambarSlide(s, fit: pas ? BoxFit.contain : BoxFit.cover)),
+      if (s['tipe'] == 'video') const Center(child: Icon(Icons.play_circle_outline, size: 54, color: Colors.white)),
+      if (teks)
+        Align(
+          alignment: polos ? Alignment.center : Alignment.bottomLeft,
+          child: Container(
+            width: double.infinity,
+            padding: polos ? EdgeInsets.fromLTRB(24, atas, 24, 26) : const EdgeInsets.fromLTRB(16, 44, 16, 36),
+            decoration: polos ? null : const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00101820), Color(0xDB101820)])),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: polos ? Alignment.center : Alignment.bottomLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: w - 48),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: polos ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+                  if (ada(s['kecil'])) Text('${s['kecil']}', style: const TextStyle(fontSize: 13.5, color: Colors.white)),
+                  if (ada(s['arab'])) Text('${s['arab']}', textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'LPMQ', fontSize: 22, height: 1.8, color: Colors.white)),
+                  if (ada(s['judul'])) Text('${s['judul']}', textAlign: polos ? TextAlign.center : TextAlign.start, style: const TextStyle(fontSize: 19, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
+                  if (ada(s['ket'])) Text('${s['ket']}', textAlign: polos ? TextAlign.center : TextAlign.start, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Colors.white)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      SizedBox(height: tinggi),
+    ]),
+  );
+}
+
+/// Pratinjau diam di layar pengaturan: gambarnya sama dengan yang dilihat tamu, tidak bisa diketuk.
+class PratinjauPoster extends StatelessWidget {
+  const PratinjauPoster(this.s, {super.key});
+  final Dok s;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: IgnorePointer(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+            child: LayoutBuilder(
+              builder: (context, c) => ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(width: c.maxWidth, height: c.maxWidth * .47 + 20, child: Material(color: _hijauPsb, child: _satuPoster(context, s, const AlwaysStoppedAnimation(1), c.maxWidth, 0, () {}))),
+              ),
+            ),
+          ),
+        ),
       );
 }
 
@@ -112,52 +209,6 @@ class _PosterGeserState extends State<PosterGeser> with SingleTickerProviderStat
     super.dispose();
   }
 
-  Widget _satu(Dok s, double w, double atas) {
-    final tinggi = w * .47;
-    if (s['bawaan'] == 'kenali') return InkWell(onTap: widget.keProfil, child: _Kenali(t: _t, w: w, atas: atas));
-    if (s['bawaan'] != null) {
-      return Semantics(
-        button: true,
-        label: 'Penerimaan santri baru ${Psb.tahun}, tingkat ${Psb.tingkat}. ${Psb.status().teks}. Buka website pendaftaran',
-        excludeSemantics: true,
-        child: InkWell(onTap: () => bukaTautan(context, Psb.web), child: s['bawaan'] == 'psb' ? _SlidePsb(t: _t, w: w, atas: atas) : _SlideJadwal(t: _t, w: w, atas: atas)),
-      );
-    }
-    final link = '${s['link'] ?? ''}'.trim().startsWith('https://') ? '${s['link']}'.trim() : _tentangPsb(s) ? Psb.web : '';
-    final teks = [s['kecil'], s['arab'], s['judul'], s['ket']].any(ada), polos = s['tipe'] == 'polos', pas = s['mode'] == 'pas' && s['tipe'] != 'foto';
-    return InkWell(
-      onTap: link.isEmpty ? null : () => bukaTautan(context, link),
-      child: Stack(fit: StackFit.expand, children: [
-        const ColoredBox(color: _hijauPsb),
-        if (!polos && s['tipe'] != 'video') Padding(padding: EdgeInsets.only(top: pas ? atas : 0, bottom: pas ? 20 : 0), child: _GambarSlide(s, fit: pas ? BoxFit.contain : BoxFit.cover)),
-        if (s['tipe'] == 'video') const Center(child: Icon(Icons.play_circle_outline, size: 54, color: Colors.white)),
-        if (teks)
-          Align(
-            alignment: polos ? Alignment.center : Alignment.bottomLeft,
-            child: Container(
-              width: double.infinity,
-              padding: polos ? EdgeInsets.fromLTRB(24, atas, 24, 26) : const EdgeInsets.fromLTRB(16, 44, 16, 36),
-              decoration: polos ? null : const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00101820), Color(0xDB101820)])),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: polos ? Alignment.center : Alignment.bottomLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: w - 48),
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: polos ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
-                    if (ada(s['kecil'])) Text('${s['kecil']}', style: const TextStyle(fontSize: 13.5, color: Colors.white)),
-                    if (ada(s['arab'])) Text('${s['arab']}', textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'LPMQ', fontSize: 22, height: 1.8, color: Colors.white)),
-                    if (ada(s['judul'])) Text('${s['judul']}', textAlign: polos ? TextAlign.center : TextAlign.start, style: const TextStyle(fontSize: 19, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
-                    if (ada(s['ket'])) Text('${s['ket']}', textAlign: polos ? TextAlign.center : TextAlign.start, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Colors.white)),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-        SizedBox(height: tinggi),
-      ]),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         final l = daftarPosterTamu(widget.admin), w = c.maxWidth, atas = MediaQuery.paddingOf(context).top, m = i % l.length;
@@ -177,7 +228,7 @@ class _PosterGeserState extends State<PosterGeser> with SingleTickerProviderStat
                   AnimatedSwitcher(
                     duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
                     layoutBuilder: (kini, lama) => Stack(fit: StackFit.expand, children: [...lama, if (kini != null) kini]),
-                    child: KeyedSubtree(key: ValueKey('${l[m]['id']}'), child: Material(color: _hijauPsb, child: _satu(l[m], w, atas))),
+                    child: KeyedSubtree(key: ValueKey('${l[m]['id']}'), child: Material(color: _hijauPsb, child: _satuPoster(context, l[m], _t, w, atas, widget.keProfil))),
                   ),
                   if (l.length > 1)
                     Positioned(

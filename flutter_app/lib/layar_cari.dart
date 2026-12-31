@@ -28,6 +28,7 @@ import 'layar_info.dart';
 import 'layar_izin_guru.dart' show LayarIzinGuru;
 import 'layar_kalender.dart' show LayarKalender;
 import 'layar_kesantrian.dart';
+import 'kabar.dart' show KabarData;
 import 'layar_kabar.dart' show LayarKabarSatu;
 import 'layar_kitab.dart' show LayarInfoKitab, LayarKoreksiKitab;
 import 'layar_kuis.dart';
@@ -37,6 +38,7 @@ import 'layar_master.dart';
 import 'layar_biodata_asrama.dart' show LayarBiodataAsrama, LayarKirimRingkas;
 import 'layar_mutabaah.dart' show LayarMutabaah;
 import 'layar_notif.dart' show LayarKotak;
+import 'layar_pendaftar.dart';
 import 'layar_pengelolaan.dart' show LayarDataAwal, LayarTargetHafalan;
 import 'layar_profil.dart';
 import 'layar_quran.dart' show LayarAturQuran, bukaBacaan;
@@ -118,9 +120,9 @@ List<_Hal> _halaman() {
     ('Tanda tangan', 'ttd paraf', 'Akun', () => const LayarTtd(), () => !p.wali && punyaTtd),
     ('Riwayat input saya', 'koreksi salah isi ubah hapus', 'Akun', () => const LayarRiwayatSaya(), staf),
     ('Unduh ke Excel', 'xlsx spreadsheet ekspor data', 'Akun', () => const LayarUnduhData(), bolehUnduhData),
-    ('Riwayat perubahan data', 'siapa mengubah log jejak', 'Akun', () => const LayarLogPerubahan(), staf),
+    ('Riwayat perubahan data', 'siapa mengubah log jejak', 'Akun', () => const LayarLogPerubahan(), () => !p.wali && !p.akunSaja),
     ('Saran & survei wali', 'kotak saran masukan', 'Beranda', () => const LayarSaranPimpinan(), () => bolehSaran),
-    ('Laporan konten', 'komentar story dilaporkan tidak pantas kasar', 'Kabar', () => const LayarLaporanKonten(), () => bolehSaran),
+    ('Laporan konten', 'komentar story dilaporkan tidak pantas kasar', 'Kabar', () => const LayarLaporanKonten(), () => KabarData.pengurus),
     ('Saran untuk pondok', 'kotak saran masukan keluhan', 'Akun', () => const LayarSaran(), wali),
     ('Hubungi ustadz', 'kontak whatsapp wa nomor mudir wadir musyrif', 'Akun', () => const LayarKontakUstadz(), wali),
     ('Biodata ananda', 'profil santri foto', 'Akun', () => const LayarBiodataAnanda(), wali),
@@ -148,6 +150,7 @@ List<_Hal> _halaman() {
     ('Kalender dan libur', 'tambah libur semester hijriah', 'Kurikulum', () => const LayarKalender(), () => !p.akunSaja && st(const ['mudir', 'wadir_kurikulum', 'admin', 'yayasan'])()),
     ('Tulis pengumuman', 'kabar informasi', 'Akun', () => const LayarPengumuman(), () => bolehPengumuman),
     ('Pengumuman pondok', 'kabar informasi', 'Akun', () => const LayarPengumuman(), () => !bolehPengumuman),
+    ('Pendaftar santri baru', 'psb ppdb pendaftaran formulir calon santri bukti transfer', 'Data Master', () => const LayarPendaftar(), tinggi),
     ('Kenaikan kelas', 'naik lulus tahun ajaran', 'Data Master', () => const LayarNaikKelas(), admin),
     ('Tutup tahun pelajaran', 'akhir tahun ajaran arsip simpan nilai', 'Data Master', () => const LayarTutupTahun(), admin),
     ('Arsip santri', 'lulus pindah keluar berhenti tahun lalu alumni', 'Data Master', () => const LayarArsip(), () => bolehBacaArsip),
@@ -157,7 +160,7 @@ List<_Hal> _halaman() {
     ('Pemakaian akun', 'hp perangkat masuk keluarkan hilang terakhir dibuka sandi awal', 'Data Master', () => const LayarPemakaianAkun(), admin),
     ('Daftar akun', 'semua akun guru wali cara masuk', 'Data Master', () => const LayarDaftarAkun(), admin),
     ('Suara adzan', 'azan muadzin rekaman sholat subuh', 'Data Master', () => const LayarAturAdzan(), konten),
-    ('Slogan & penyemangat', 'kalimat motivasi', 'Data Master', () => const LayarSlogan(), konten),
+    ('Slogan', 'motto kalimat motivasi penyemangat kinerja', 'Data Master', () => const LayarSlogan(), konten),
     ('Koreksi kitab', 'laporan salah ketik harakat', 'Data Master', () => const LayarKoreksiKitab(), konten),
     ('Kelola artikel', 'tambah hapus tautan artikel', 'Data Master', () => const LayarArtikel(), () => p.konten && !p.umum),
     ('Poster tamu', 'slide banner psb', 'Data Master', () => const LayarPosterTamu(), konten),

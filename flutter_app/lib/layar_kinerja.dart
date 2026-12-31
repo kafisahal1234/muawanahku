@@ -8,23 +8,11 @@ import 'evaluasi.dart' show pondokStaf, urutStabil;
 import 'gaya.dart';
 import 'kinerja.dart';
 import 'layar_laporan.dart' show HitungBertahap;
+import 'layar_situs.dart' show sloganHariIni;
 import 'material.dart';
 import 'tema.dart';
-import 'kuis.dart';
 
 const _kol = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender', 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru', 'khidmah', 'kinerjaApresiasi'];
-const _kalimat = [
-  'Jangan bertanya "ini tugas siapa?" Bertanyalah, "apa yang bisa saya bantu agar tujuan pondok tercapai?"',
-  'Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.',
-  'Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.',
-  'Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.',
-];
-/// Kalimat budaya kerja hari ini, bergantian tiap hari seperti web (daftarnya bisa diatur Admin).
-String _kalimatHariIni() {
-  final st = L.kalender['setelan']?['slogan'], l = st is List ? [for (final x in st) if (x is Map && x['on'] != false && ada(x['t']) && x['j'] == 'budaya' && (x['u'] == 'semua' || x['u'] == 'staf')) '${x['t']}'] : _kalimat;
-  return (l.isEmpty ? _kalimat : l)[hariKeKuis % (l.isEmpty ? _kalimat : l).length];
-}
-
 String _jabatan(Dok g) => L.peran(g).where((r) => r != 'yayasan').map((r) => L.namaPeran[r] ?? r).join(', ');
 
 class LayarKinerja extends StatefulWidget {
@@ -70,11 +58,11 @@ class _LayarKinerjaState extends State<LayarKinerja> {
 
   List<Widget> _isiSaya(String b) {
     return [
-      Container(
+      if (sloganHariIni() case final Dok x) Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
         decoration: const BoxDecoration(color: Wl(0xFFF3EFE2), border: Border(left: BorderSide(color: Color(0xFFD9A32E), width: 3))),
-        child: Text(_kalimatHariIni(), style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.tinta, fontStyle: FontStyle.italic)),
+        child: Text('${x['t']}', style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.tinta, fontStyle: FontStyle.italic)),
       ),
       HitungBertahap<HasilKinerja?>(
         key: ValueKey('saya-$b'),

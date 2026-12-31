@@ -18,6 +18,7 @@ import 'layar_buat_story.dart';
 import 'layar_profil.dart' show FotoAkun, KotakCari, LayarProfilSantri, LayarProfilStaf;
 import 'layar_situs.dart' show LayarLaporanKonten, waktuRelatif;
 import 'layar_story.dart';
+import 'layar_video.dart' show DeretKategori;
 import 'gerak_tampil.dart';
 import 'material.dart';
 import 'poster.dart';
@@ -115,6 +116,23 @@ Widget _ikonKepala(String label, IconData i, VoidCallback ketuk, {bool titik = f
 /// Menjalankan satu simpanan kecil (Barakallah, simpan, suka) tanpa pesan bila berhasil.
 Future<void> _coba(BuildContext context, Future<void> Function() f) => simpan(context, f);
 
+/// Saringan Kabar (web v26.4): Ananda hanya untuk wali; pengingat ibadah tetap di Semua.
+const saringanKabar = [('', 'Semua'), ('ananda', 'Ananda'), ('prestasi', 'Prestasi'), ('kegiatan', 'Kegiatan'), ('umum', 'Pengumuman'), ('milad', 'Milad')];
+const _jenisSaring = {'prestasi': {'tasmi', 'khatam'}, 'kegiatan': {'album', 'kegiatan'}, 'umum': {'resmi', 'pengumuman'}, 'milad': {'milad'}};
+const _kosongSaring = {
+  '': "Belum ada kabar. Tasmi', selesai juz, milad, dan pengumuman tampil di sini.",
+  'ananda': "Belum ada kabar Ananda. Selesai juz, tasmi', dan milad Ananda tampil di sini.",
+  'prestasi': "Belum ada kabar prestasi. Selesai juz dan tasmi' tampil di sini.",
+  'kegiatan': 'Belum ada kabar kegiatan. Foto kegiatan pondok tampil di sini.',
+  'umum': 'Belum ada pengumuman. Pengumuman resmi pondok tampil di sini.',
+  'milad': 'Belum ada kabar milad. Milad santri dan ustadz tampil di sini.',
+};
+List<Kabar> saringKabar(List<Kabar> l, String k) => k.isEmpty
+    ? l
+    : k == 'ananda'
+        ? [for (final x in l) if (KabarData.wali && x.sid != null && 'w_${x.sid}' == KabarData.saya) x]
+        : [for (final x in l) if (_jenisSaring[k]!.contains(x.tipe)) x];
+
 class LayarKabar extends StatefulWidget {
   const LayarKabar({super.key});
 
@@ -123,6 +141,15 @@ class LayarKabar extends StatefulWidget {
 }
 
 class _LayarKabarState extends State<LayarKabar> {
+  String saring = '';
+  final _gulir = ScrollController();
+
+  @override
+  void dispose() {
+    _gulir.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -150,19 +177,27 @@ class _LayarKabarState extends State<LayarKabar> {
           _ikonKepala('Aktivitas', Icons.favorite_border, () => buka<void>(context, const LayarAktivitasKabar()), titik: KabarData.aktivitasBaru > 0, kunci: const Key('kabar-aktivitas')),
         ]),
         isi: (context) {
-          final l = KabarData.semua;
-          return ListView.builder(
+          final l = saringKabar(KabarData.semua, saring), pil = [for (final e in saringanKabar) if (e.$1 != 'ananda' || KabarData.wali) e];
+          void pilih(String v) {
+            if (v == saring) return;
+            setState(() => saring = v);
+            if (_gulir.hasClients) _gulir.jumpTo(0);
+          }
+
+          final daftar = ListView.builder(
             key: const PageStorageKey('linimasa'),
+            controller: _gulir,
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: l.length + 2,
             itemBuilder: (context, i) => i == 0
-                ? const BarisStory()
+                ? Column(children: [const BarisStory(), DeretKategori(isi: pil, nilai: saring, pilih: pilih), const SizedBox(height: 6)])
                 : i <= l.length
                     ? KartuKabar(key: ValueKey(l[i - 1].id), x: l[i - 1])
                     : l.isEmpty
-                        ? const Padding(padding: EdgeInsets.all(14), child: Keadaan("Belum ada kabar. Tasmi', selesai juz, milad, dan pengumuman tampil di sini.", ikon: Icons.campaign_outlined))
+                        ? Padding(padding: const EdgeInsets.all(14), child: Keadaan(_kosongSaring[saring]!, ikon: Icons.campaign_outlined))
                         : const Padding(padding: EdgeInsets.symmetric(vertical: 28), child: Text('Anda sudah melihat semua kabar', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Warna.redup))),
           );
+          return GeserTab(ke: pil.indexWhere((e) => e.$1 == saring), banyak: pil.length, pindah: (i) => pilih(pil[i].$1), child: daftar);
         },
       );
 }

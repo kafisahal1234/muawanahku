@@ -176,6 +176,7 @@ List<DataUnduh> daftarUnduh(LingkupUnduh k) => [
         ),
       ],
       if (k.semua) (kunci: 'alumni', ikon: Icons.school_outlined, judul: 'Data alumni', ket: 'Angkatan, studi lanjut, domisili, kontak', berkala: false, isi: (_, __, ___) => lembarAlumni()),
+      if (!Data.aktif!.akunSaja)
       (
         kunci: 'riwayat', ikon: Icons.assignment_outlined, judul: 'Riwayat perubahan data', ket: 'Siapa mengubah apa dan kapan', berkala: true, //
         isi: (k, rg, log) {
