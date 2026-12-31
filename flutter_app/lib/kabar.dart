@@ -36,13 +36,16 @@ class Kabar {
   String? get idFoto => sid != null ? 's_$sid' : staf;
 }
 
-/// Doa milad untuk keterangan kabar, dan untuk ustadz juga di posternya (DOA_MILAD di poster.js).
+/// Doa milad untuk keterangan kabar, dan di posternya (DOA_MILAD di poster.js).
 const doaMiladDaftar = {
   'santri': ['Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.', "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", 'Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan.'],
-  'staff': ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin.", "Jazakumullahu khairan atas ilmu dan bimbingannya. Semoga sehat selalu, berkah umurnya, dan istiqamah mendidik para santri. Aamiin.", "Semoga setiap ilmu yang diajarkan menjadi amal jariyah, dan selalu dalam ridha serta lindungan Allah SWT. Aamiin ya Rabbal 'alamin."],
+  'staff': ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
 };
 int jumlahHuruf(String n) => n.runes.fold(0, (a, b) => a + (b > 0xFFFF ? 0xD800 + ((b - 0x10000) >> 10) : b));
-String doaMilad(String jenis, String nama) => doaMiladDaftar[jenis]![jumlahHuruf(nama) % 3];
+String doaMilad(String jenis, String nama) {
+  final l = doaMiladDaftar[jenis]!;
+  return l[jumlahHuruf(nama) % l.length];
+}
 
 abstract final class KabarData {
   static List<Dok> _setoran = const [];

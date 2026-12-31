@@ -115,6 +115,3 @@ flutter:
     - family: PosterIsi
       fonts:
         - asset: assets/huruf/poster-sans.ttf
-    - family: PosterMiring
-      fonts:
-        - asset: assets/huruf/poster-miring.ttf
