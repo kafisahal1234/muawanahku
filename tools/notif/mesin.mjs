@@ -38,11 +38,13 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
   const tok = []; (await db.collection("mk_pushToken").get()).forEach(d => tok.push({ id: d.id, ...d.data() }));
   const cocok = (t, p) => (p.semua ? t.jenis === p.semua : t.jenis === p.jenis && t.uid === p.uid);
   const pesan = [];
-  // aplikasi Android membunyikan adzan sendiri, jadi notifikasi waktu sholat tidak dikirim ke sana.
+  // aplikasi Android membunyikan adzan sendiri, jadi notifikasi waktu sholat tidak dikirim ke sana. Begitu juga aplikasi HP yang sudah memberi tahu
+  // waktu sholat sendiri (kolom `adzan` ditulis flutter_app/lib/push.dart), supaya waktu sholat tidak diberitahukan dua kali.
+  // v25.8 `diam` = hanya masuk kotak notifikasi (kabar malam hari); `kecuali` = akun yang sudah mendapat kabar yang lebih tepat.
   // semua notifikasi dikirim (tanpa pilihan kategori). Satu HP bisa terdaftar untuk beberapa akun:
   // tiap notifikasi dikirim SEKALI per HP; bila HP memegang >1 akun, judul diberi nama akun tujuannya.
   const akunPerToken = new Map(); tok.forEach(t => { if (!akunPerToken.has(t.token)) akunPerToken.set(t.token, new Set()); akunPerToken.get(t.token).add(t.jenis + ":" + t.uid); });
-  ev.forEach(e => { const per = new Map(); tok.filter(t => e.penerima.some(p => cocok(t, p)) && !(e.kat === "sholat" && t.perangkat === "Aplikasi Android")).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
+  ev.filter(e => !e.diam).forEach(e => { const per = new Map(), kc = new Set(e.kecuali || []); tok.filter(t => e.penerima.some(p => cocok(t, p)) && !kc.has(t.jenis === "wali" ? "w_" + t.uid : t.uid) && !(e.kat === "sholat" && (t.perangkat === "Aplikasi Android" || t.adzan === true))).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });
     per.forEach((ts, token) => { const banyak = akunPerToken.get(token).size > 1, umum = e.penerima.some(p => p.semua);
       const label = banyak && !umum ? ts.map(t => I.namaAkun(t.jenis, t.uid)).join(", ") : "";
       pesan.push({ e: label ? { ...e, judul: `${e.judul} · ${label}` } : e, t: ts[0] }); }); });
@@ -63,6 +65,7 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
     const keKotak = e => e.kat !== "sholat" && !String(e.kunci).startsWith("kabar-story:");
     ev.filter(keKotak).forEach(e => { const item = { k: e.kunci, j: e.judul, i: e.isi, b: e.buka ? JSON.stringify(e.buka) : "", c: e.kat, t: now.getTime() };
       const uids = new Set(); e.penerima.forEach(p => { if (p.semua === "staff") akun.staff.forEach(u => uids.add(u)); else if (p.semua === "wali") akun.wali.forEach(u => uids.add(u)); else if (p.jenis === "staff") uids.add(p.uid); else if (p.jenis === "wali") uids.add("w_" + p.uid); });
+      (e.kecuali || []).forEach(u => uids.delete(u));
       uids.forEach(u => { if (!perUid.has(u)) perUid.set(u, []); perUid.get(u).push(item); }); });
     const uids = [...perUid.keys()];
     for (let i = 0; i < uids.length; i += 300) {
@@ -127,11 +130,16 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
     if (perlu.size) (await db.getAll(...[...perlu].slice(0, 200).map(id => db.collection("mk_kabarKomen").doc(id)))).forEach(d => { if (d.exists) cols.kabarKomen[d.id] = dec(d.data()); });
     const rujuk = new Set([...Object.values(cols.kabarReaksi).map(x => x.kabar), ...Object.values(cols.kabarKomen).map(x => x.kabar)].map(k => (String(k || "").match(/^(?:tasmi|khatam)-(.+)$/) || [])[1]).filter(id => id && !cols.setoran[id]));
     if (rujuk.size) (await db.getAll(...[...rujuk].slice(0, 200).map(id => db.collection("mk_setoran").doc(id)))).forEach(d => { if (d.exists) cols.setoran[d.id] = dec(d.data()); }); }
+  // v25.8 konfirmasi infaq, penilaian yang menunggu, dan usulan koreksi kitab (baru saja masuk)
+  for (const c of ["infaq", "ulasan", "koreksiKitab"]) cols[c] = await coba(c, r => r.where("ts", ">=", sejak));
+  if (I.jendelaJuz(now)) cols.setoran = { ...cols.setoran, ...(await coba("setoran", r => r.where("ts", ">=", now.getTime() - 864e5))) };
   const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi", "kinerjaApresiasi", "saran", "survei", "laporIsi"].some(c => Object.keys(cols[c] || {}).length);
   const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length + Object.keys(cols.simakRumah || {}).length > 0 || adaKabar;
   cols.pengumuman = await ambil("pengumuman", r => r.orderBy("ts", "desc").limit(5));
   const uji = await ambil("ujiNotif");
   I.isiData(cols);
+  // v25.8 cek kesehatan: hanya siapa yang sudah dicek (nama kolom dipilih), isi pemeriksaannya tidak dibaca
+  if (I.jendelaCekSehat(now)) { const bln = T.slice(0, 7); try { const o = {}; (await db.collection("mk_cekSehat").where("bulan", "==", bln).select("santri", "bulan").get()).forEach(d => (o[d.id] = d.data())); cols.cekSehat = o; } catch (e) { log("Lewati cekSehat:", e.code || e.message); } }
   if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T));
     // v19.8 santri yang sedang sakit (belum ditandai sembuh) tidak dihitung "belum diisi" di pengingat mutaba'ah — hanya dibaca
     cols.kesehatan = await coba("kesehatan", r => r.where("sembuh", "==", "")); }
