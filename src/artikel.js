@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, useSinyal, Icon, SubHeader, Card, Btn, SearchBox, Kerangka, Sheet, Field, Confirm } from "./ui.js";
 import { segarkanTampilan, toast } from "./store.js";
 import { dengarDoc, fbSiap, tulisDoc } from "./cloud.js";
-import { me } from "./common.js";
+import { kelolaKonten } from "./common.js";
 import { FOTO } from "./artikel_foto.js";
 import { APP_LOGO } from "./logo_app.js";
 
@@ -75,7 +75,7 @@ export function daftarArtikel() {
   return A.gabung.v;
 }
 // ---------- v8.4 Admin menambah tautan artikel dari situs lembaga resmi ----------
-export const bolehTambahArtikel = () => { const st = me(); return !!(st && (st.roles || []).includes("admin")); };
+export const bolehTambahArtikel = () => kelolaKonten();
 const hashU = u => { let h = 0; for (const c of u) h = (h * 31 + c.charCodeAt(0)) | 0; return "m" + (h >>> 0).toString(36); };
 async function simpanManual(item) {
   const v = { item: item.slice(0, 300), ts: Date.now() };

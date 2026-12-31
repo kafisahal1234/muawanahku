@@ -7,12 +7,14 @@ service firebase.storage {
   match /b/{bucket}/o {
     function sesi() { return firestore.get(/databases/(default)/documents/mk_sesi/$(request.auth.uid)).data; }
     function adaSesi() { return request.auth != null && firestore.exists(/databases/(default)/documents/mk_sesi/$(request.auth.uid)); }
-    function akunSah(u, h) { let a = firestore.get(/databases/(default)/documents/mk_akun/$(u)).data; return a.hash == h && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
+    function akunSah(u, h) { let a = firestore.get(/databases/(default)/documents/mk_akun/$(u)).data; return (a.get('kuat', false) == true ? a.hash == hashing.sha256(h).toHexString().lower() : a.hash == h) && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
     function staf() { return adaSesi() && sesi().jenis == 'staff' && akunSah(sesi().u, sesi().h); }
     function wali() { return adaSesi() && sesi().jenis == 'wali' && firestore.exists(/databases/(default)/documents/mk_kodeWali/$(sesi().kode)); }
     function peran() { return firestore.get(/databases/(default)/documents/mk_staffEdit/$(sesi().sid)).data; }
     function admin() { return staf() && peran().username == sesi().u && ('admin' in peran().roles); }
-    function pemoderasi() { return staf() && peran().username == sesi().u && (('admin' in peran().roles) || ('mudir' in peran().roles)); }
+    function pemoderasi() { return staf() && peran().username == sesi().u && peran().roles.hasAny(['server', 'admin', 'mudir']); }
+    // konten aplikasi (poster tamu, suara adzan): Akun Server, atau Admin selama Akun Server belum aktif (mk_server/aktif)
+    function konten() { return staf() && peran().username == sesi().u && (('server' in peran().roles) || (('admin' in peran().roles) && !firestore.exists(/databases/(default)/documents/mk_server/aktif))); }
     function gambar(maks) { return request.resource.contentType == 'image/jpeg' && request.resource.size <= maks; }
 
     // Story "Hanya Ustadz" (untuk = staf) tidak boleh terbaca wali: sasaran disimpan di metadata berkas saat unggah.
@@ -42,9 +44,9 @@ service firebase.storage {
     match /slide/{f} {
       allow get: if staf() || wali();
       allow list: if staf();
-      allow create: if admin() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 8 * 1024 * 1024));
+      allow create: if konten() && (gambar(3 * 1024 * 1024) || (request.resource.contentType == 'video/mp4' && request.resource.size <= 8 * 1024 * 1024));
       allow update: if false;
-      allow delete: if admin();
+      allow delete: if konten();
     }
     // v6.80 Buku PDF (menu Buku Iqra & Tajwid): diunggah Admin/pimpinan, dibaca semua akun pondok (bukan tamu)
     function pengelolaBuku() { return staf() && peran().username == sesi().u && peran().roles.hasAny(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum']); }
@@ -59,8 +61,8 @@ service firebase.storage {
     match /adzan/{f} {
       allow get: if true;
       allow list: if false;
-      allow create, update: if admin() && f in ['subuh', 'biasa'] && request.resource.contentType in ['audio/mpeg', 'audio/mp4'] && request.resource.size <= 6 * 1024 * 1024;
-      allow delete: if admin();
+      allow create, update: if konten() && f in ['subuh', 'biasa'] && request.resource.contentType in ['audio/mpeg', 'audio/mp4'] && request.resource.size <= 6 * 1024 * 1024;
+      allow delete: if konten();
     }
     // selain folder di atas: tertutup
     match /{semua=**} {

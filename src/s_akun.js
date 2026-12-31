@@ -11,7 +11,7 @@ import { BIODATA } from "./biodata.js";
 
 const fotoStaf = st => (get("profil", st.id) || {}).foto || null;
 const hpTampil = v => { let d = String(v || "").replace(/\D/g, ""); if (d.startsWith("62")) d = "0" + d.slice(2); return d ? d.replace(/^(\d{4})(\d{4})(\d+)$/, "$1 $2 $3") : ""; };
-const URUT_PERAN = ["yayasan", "mudir", "wadir_kurikulum", "wadir_tahfidz", "wadir_kesantrian", "admin", "musyrif", "guru_tahfidz", "guru_mapel", "petugas_kesehatan"];
+const URUT_PERAN = ["server", "yayasan", "mudir", "wadir_kurikulum", "wadir_tahfidz", "wadir_kesantrian", "admin", "musyrif", "guru_tahfidz", "guru_mapel", "petugas_kesehatan"];
 
 // jabatan/profesi yang mudah dibaca, urut dari jabatan tertinggi
 export function jabatanStaf(st) {

@@ -65,7 +65,7 @@ export function TabJuara({ main }) {
   useApp(); const p = pelaku(), d = data(), [papan, setPapan] = useState("umum"), [masa, setMasa] = useState("pekan"), [hapus, setHapus] = useState(null), [lapor, setLapor] = useState(null), [batas, setBatas] = useState(LANGKAH);
   const { l, galat, lagi } = useDaftar(papan, masa, batas), u = uidSaya(), idSaya = papan === "pondok" ? p + akhiran() : (u || "") + akhiran();
   useEffect(() => { kirimNanti(); }, [idPemain(), d.poin]);
-  const st = p && nav.user.kind === "staff" ? L.staffAman(nav.user.id) : null, admin = !!st && (st.roles || []).includes("admin");
+  const st = p && nav.user.kind === "staff" ? L.staffAman(nav.user.id) : null, admin = !!st && L.akunTinggi(st);
   const ikut = v => { d.umum = v; d.umumTahu = 1; simpan(); Object.keys(_terkirim).forEach(k => delete _terkirim[k]); if (v) kirim(); else buangUmum(idPemain()); segarkanTampilan(); };
   const saya = l ? l.findIndex(r => r.id === idSaya) : -1, tiga = l ? l.slice(0, 3) : [], sisa = l ? l.slice(3) : [];
   const buang = r => admin ? html`<button type="button" class="jr-x" aria-label=${"Hapus " + r.nama + " dari papan"} onClick=${() => setHapus(r)}><${Icon} n="x" s=${15} /></button>` : r.id === idSaya ? null : html`<button type="button" class="jr-x lp" aria-label=${"Laporkan nama " + r.nama} onClick=${() => setLapor(r)}><${Icon} n="flag" s=${15} w=${2.1} /></button>`;
