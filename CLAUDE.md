@@ -49,6 +49,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
+| Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Navigasi bawah mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
@@ -139,6 +140,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/kamus_bahasa.js`, `src/bahasa_*.js` | menu Kamus Bahasa (paket `bahasa`, digambar di shadow root); kata di `bahasa_kata.js` |
 | `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
+| `src/psb_data.js`, `src/daftar/`, `src/psb_admin.js` | pendaftaran santri baru: isian dan biaya, situs SMA dan SMP (`dist-daftar/`), layar Admin. Data pendaftar hanya untuk Admin dan Akun Server, dan tidak boleh lewat AI jalur gratis |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
 | `tools/notif/`, `functions/` | pengirim notifikasi dan fungsi server |
 | `android/`, `ios/` | pembungkus aplikasi toko (`ios/PANDUAN.md`) |

@@ -9783,3 +9783,8 @@ html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}
 .ba-h{margin:16px 4px 8px;font-size:14px;font-weight:700;color:var(--mut)}
 .ba-list .ba-pt{margin-bottom:10px}
 .sg-motto{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}
+
+/* Pendaftar santri baru (Admin) */
+#tm-psb .btn-row{margin:12px 0}
+.psb-isi{margin:4px 0 16px}.psb-isi div{padding:9px 0;border-bottom:1px solid var(--line)}.psb-isi dt{font-size:13px;color:var(--mut)}.psb-isi dd{margin:1px 0 0;font-size:15px;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.psb-pdf{display:block;font-size:15px}.psb-taut{display:flex;align-items:center;gap:14px;min-height:56px}.psb-taut+.psb-taut{border-top:1px solid var(--line)}.psb-taut span{flex:1;min-width:0}.psb-taut b{display:block;font-size:15px}.psb-taut small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.psb-taut .link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;text-decoration:none}

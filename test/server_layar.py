@@ -49,7 +49,7 @@ async def main():
         for i in (2, 3, 4): await pg.locator(".bnav button").nth(i).click(); await pg.wait_for_timeout(700); await foto(f"tab{i}")
         # 4. Admin sesudah aktif
         await masuk(pg, "admin123", "contoh123"); m = await menu(pg); print("admin sesudah:", sorted(m)); await foto("admin_beranda"); cek(not (m & (UMUM | {"Infaq", "Kalender", "Kinerja", "Artikel Islami", "Laporan"})), f"admin berlebih {sorted(m)}"); cek({"Saran & Survei Wali", "Info Pondok"} <= m, f"admin kehilangan {sorted(m)}")
-        await ke(pg, "dataMaster"); d = await pg.evaluate(BARIS); print("Data Master sesudah:", d); await foto("admin_data_master"); cek(d == ["Santri", "Akun", "Impor & Unduh", "Akhir Tahun", "Asrama & Kelas"], f"Data Master sesudah {d}")
+        await ke(pg, "dataMaster"); d = await pg.evaluate(BARIS); print("Data Master sesudah:", d); await foto("admin_data_master"); cek(d == ["Santri", "Pendaftar Santri Baru", "Akun", "Impor & Unduh", "Akhir Tahun", "Asrama & Kelas"], f"Data Master sesudah {d}")
         for l in ["aturAdzan", "berandaAtur", "infaqAdmin", "infaqPakai", "pantauanAplikasi", "daftarTamu", "ulasanAdmin"]: await ke(pg, l); t = await pg.evaluate(TX); cek("Server" in t, f"admin masih membuka {l}: {t[:80]!r}")
         await ke(pg, "laporanIsi"); cek("khusus" in await pg.evaluate(TX), "admin masih membuka laporan konten")
         await ke(pg, "unduhData"); cek("Riwayat perubahan data" not in await pg.evaluate(TX), "admin masih mengunduh riwayat")
