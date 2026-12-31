@@ -360,7 +360,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
         final v = [
           for (final se in sesiAktif(_utc(t), pondokSantri(s), b.kalender).sesi) b.surat.status(b.absenHalaqah['${hid}_${t}_$se'], s['id'], t, jamSetel(se)),
           for (final d in b.absenKelas.values)
-            if (d['tanggal'] == t) b.surat.status(d, s['id'], t, jamBawaan[jadwalId['${d['jadwal']}']?['jam']]?.$1 ?? '10.15'),
+            if (d['tanggal'] == t) b.surat.status(d, s['id'], t, jamBawaan[jadwalId['${d['jadwal']}']?['jam']]?.$2 ?? '10.15'),
         ].whereType<String>().toList();
         if (v.isEmpty) continue;
         if (v.every((x) => x == 'A')) {

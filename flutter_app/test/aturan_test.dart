@@ -201,6 +201,16 @@ void main() {
     }
   });
 
+  // jam pelajaran 10.15: keluar pukul 16.00 tidak mengubah kelas pagi itu, keluar pukul 08.00 mengubahnya
+  test('surat izin mengikuti jam pelajaran', () {
+    final t = [for (var i = 0; i < 40; i++) L.addDays('2027-01-04', i)].firstWhere((t) => L.jadwalPada(t).any((j) => j['jam'] == 'j1')), j = L.jadwalPada(t).firstWhere((j) => j['jam'] == 'j1');
+    for (final (jam, harap) in [('16:00', null), ('08:00', 'I')]) {
+      final u = SuratIzin({'x': {'id': 'x', 'santri': 'zz', 'jenis': 'Perpulangan', 'sebab': 'biasa', 'status': 'aktif', 'keluar': DateTime.parse('${t}T$jam:00+07:00').toUtc().toIso8601String(), 'kembali': DateTime.parse('${L.addDays(t, 2)}T17:00:00+07:00').toUtc().toIso8601String()}});
+      final p = u.pada('zz', t, L.jamJadwal(j['id'], t));
+      expect(p == null ? null : statusSurat(p), harap, reason: jam);
+    }
+  });
+
   test('isi rincian nilai sama dengan web', () {
     Object? r(IsiAsal x, [bool mut = false]) => {
           'nilai': x.nilai, //
