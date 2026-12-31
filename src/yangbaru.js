@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v25.10", tgl: "31 Des 2026", penting: false,
+    staf: ["Tab bawah mengecil saat layar digulir, supaya isi layar lebih terlihat, lalu kembali seperti semula begitu berhenti."],
+    wali: ["Tab bawah mengecil saat layar digulir, supaya isi layar lebih terlihat, lalu kembali seperti semula begitu berhenti."] },
   { v: "v25.9", tgl: "31 Des 2026", penting: false,
     staf: ["Ada Akun Server untuk mengatur isi aplikasi: poster, slogan, suara adzan, artikel, video, tamu, koreksi kitab, infaq, dan pantauan aplikasi.",
       "Setelah Akun Server aktif, Admin mengurus akun, data santri, pengumuman, saran dan survei wali, serta Info Pondok. Pemantauan dan evaluasi ada di Mudir dan Wadir masing-masing.",
