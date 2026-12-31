@@ -45,6 +45,7 @@ class BagianRapor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
+        width: double.infinity,
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.only(bottom: 5),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Warna.emas, width: 1.5))),
