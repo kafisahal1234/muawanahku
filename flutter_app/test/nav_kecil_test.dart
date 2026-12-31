@@ -23,11 +23,31 @@ void main() {
       await t.pump(const Duration(milliseconds: 16));
     }
     expect(NavKecil.kecil.value, isTrue);
-    await t.pump(const Duration(milliseconds: 250)); // jari diam
+    await t.pump(NavKecil.jeda + const Duration(milliseconds: 50)); // jari diam
     expect(NavKecil.kecil.value, isFalse);
     await g.up();
     await t.pumpAndSettle();
     expect(NavKecil.kecil.value, isFalse);
+
+    // gulir pendek berturut-turut: mengecil sekali, kembali sekali, tidak berkedip
+    var ganti = 0;
+    void hitung() => ganti++;
+    NavKecil.kecil.addListener(hitung);
+    for (var i = 0; i < 5; i++) {
+      final g = await t.startGesture(const Offset(200, 300));
+      for (var j = 0; j < 4; j++) {
+        await g.moveBy(const Offset(0, -20));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await t.pump(const Duration(milliseconds: 120));
+      await g.up();
+      await t.pump(const Duration(milliseconds: 450)); // jeda antara dua usapan
+      expect(NavKecil.kecil.value, isTrue, reason: 'usapan ke-${i + 1}');
+    }
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect((NavKecil.kecil.value, ganti), (false, 2));
+    NavKecil.kecil.removeListener(hitung);
   });
 
   test('panjang video, siaran langsung, dan kunci channel', () {
