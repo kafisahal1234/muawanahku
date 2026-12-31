@@ -869,7 +869,12 @@ abstract final class L {
     return k.isEmpty ? (al.isEmpty ? 'Izin' : al) : al.isEmpty ? k : '$k: $al';
   }
 
-  static bool terlambat(Dok i) => i['status'] == 'aktif' && (waktu(i['kembali']) ?? 1 << 52) < kini();
+  /// Kelonggaran Kesantrian mencatat kembali (pemilik 31 Des 2026): baru dihitung terlambat sehari sesudah batasnya.
+  static const longgarKembali = 24 * 3600000;
+  static bool _lewat(Dok i, int ms) => i['status'] == 'aktif' && (waktu(i['kembali']) ?? 1 << 52) + ms < kini();
+  static bool lewatBatas(Dok i) => _lewat(i, 0);
+  static bool terlambat(Dok i) => _lewat(i, longgarKembali);
+  static bool belumDicatat(Dok i) => lewatBatas(i) && !terlambat(i);
   static ({int n, int telat, List<Dok> list}) izinDalam(Object? sid, Rentang rg) {
     final r = rentangHitung(rg), l = [for (final i in all('izin')) if (i['santri'] == sid && i['jenis'] != 'Skorsing' && dalam(tglWib(i['keluar']), r)) i];
     return (n: l.length, telat: l.where((i) => i['telat'] == true || terlambat(i)).length, list: l);

@@ -59,6 +59,11 @@ class IsianWaktu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = nilai.isEmpty ? L.today() : nilai.substring(0, 10), j = nilai.length < 16 ? '08:00' : nilai.substring(11, 16);
+    Future<void> jam(String tgl) async {
+      final x = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(j.substring(0, 2)), minute: int.parse(j.substring(3))), helpText: label, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
+      if (x != null) ubah('${tgl}T${'${x.hour}'.padLeft(2, '0')}:${'${x.minute}'.padLeft(2, '0')}');
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -67,18 +72,17 @@ class IsianWaktu extends StatelessWidget {
         Row(children: [
           Expanded(
             flex: 3,
-            child: TombolIsian(teks: L.fmtTgl(t), ikon: Icons.calendar_today_outlined, ketuk: () async {
+            child: TombolIsian(teks: nilai.isEmpty ? 'Pilih tanggal' : L.fmtTgl(t), ikon: Icons.calendar_today_outlined, ketuk: () async {
               final d = await showDatePicker(context: context, initialDate: DateTime.parse(t), firstDate: DateTime(2026), lastDate: DateTime(2031, 12, 31), helpText: label);
-              if (d != null) ubah('${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}T$j');
+              if (d == null || !context.mounted) return;
+              final h = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
+              nilai.isEmpty ? await jam(h) : ubah('${h}T$j'); // belum ada isinya: tanggal dan jam dipilih berurutan
             }),
           ),
           const SizedBox(width: 8),
           Expanded(
             flex: 2,
-            child: TombolIsian(teks: j.replaceAll(':', '.'), ikon: Icons.schedule, ketuk: () async {
-              final x = await showTimePicker(context: context, initialTime: TimeOfDay(hour: int.parse(j.substring(0, 2)), minute: int.parse(j.substring(3))), helpText: label, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
-              if (x != null) ubah('${t}T${'${x.hour}'.padLeft(2, '0')}:${'${x.minute}'.padLeft(2, '0')}');
-            }),
+            child: TombolIsian(teks: nilai.isEmpty ? 'Jam' : j.replaceAll(':', '.'), ikon: Icons.schedule, ketuk: () => jam(t)),
           ),
         ]),
         if (petunjuk != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(petunjuk!, style: const TextStyle(fontSize: 12, color: Warna.redup))),

@@ -73,8 +73,9 @@ List<KeadaanHari> keadaanHariIni(List<String> pd) {
     tambah(false, 'Kelas', jd.length, 'Semua absen dan jurnal lengkap');
   }
   // santri
-  final iz = [for (final i in L.izinAktif()) if (l.containsKey(i['santri'])) i], telat = [for (final i in iz) if (L.terlambat(i)) i], biasa = [for (final i in iz) if (!L.terlambat(i)) i];
+  final iz = [for (final i in L.izinAktif()) if (l.containsKey(i['santri'])) i], telat = [for (final i in iz) if (L.terlambat(i)) i], tunggu = [for (final i in iz) if (L.belumDicatat(i)) i], biasa = [for (final i in iz) if (!L.lewatBatas(i)) i];
   if (telat.isNotEmpty) tambah(true, 'Belum kembali dari izin', telat.length, _sebut(telat.map((i) => nm(i['santri']))), const LayarRekapIzin());
+  if (tunggu.isNotEmpty) tambah(true, 'Belum dicatat kembali', tunggu.length, _sebut(tunggu.map((i) => nm(i['santri']))), const LayarRekapIzin());
   if (!Data.aktif!.peran.every((r) => r == 'yayasan')) {
     final aj = [for (final a in ajuanIzin()) if (a['status'] == 'menunggu' && l.containsKey(a['santri'])) a];
     if (aj.isNotEmpty) tambah(true, 'Pengajuan izin wali menunggu', aj.length, _sebut(aj.map((a) => nm(a['santri']))), const LayarPengajuanIzin());

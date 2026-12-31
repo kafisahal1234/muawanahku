@@ -336,7 +336,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   if (r.contains('wadir_kesantrian') || r.contains('mudir')) {
     final pk = {...mp, if (r.contains('wadir_kesantrian')) b.pondok};
     final n = aktif.where((i) => terlambat(i) && diPondok(i['santri'], pk)).length;
-    out.add(Tugas(n > 0 ? '$n santri belum kembali' : 'Izin santri', n > 0 ? 'Izin melewati batas waktu' : 'Tidak ada yang terlambat kembali', '98.00', ok: n == 0, tujuan: r.contains('mudir') ? 'Pantauan Santri' : 'Kesantrian'));
+    out.add(Tugas(n > 0 ? '$n santri belum dicatat kembali' : 'Izin santri', n > 0 ? 'Izin melewati batas waktu' : 'Tidak ada yang terlambat kembali', '98.00', ok: n == 0, tujuan: r.contains('mudir') ? 'Pantauan Santri' : 'Kesantrian'));
   }
   // halaqah yang libur (juga bila hanya satu pondok) tidak ditagih
   final sesiKini = namaSesiSekarang(tgl, b.kini.hour, b.kalender);

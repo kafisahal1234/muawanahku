@@ -72,7 +72,7 @@ class _LayarPantauanState extends State<LayarPantauan> {
             return BarisDaftar(
               judul: '${x['nama']}',
               ket: '${_id(x)}\nKeluar ${L.fmtDT(i['keluar'])}\nBatas kembali ${L.fmtDT(i['kembali'])}${ada(i['alasan']) ? '\n${t ? '${i['jenis']} · ' : ''}${L.karenaSurat(i)}' : ''}',
-              kanan: Pil(t ? 'Terlambat ${hari < 1 ? 1 : hari} hari' : '${i['jenis']}', nada: t || i['jenis'] == 'Skorsing' ? 'red' : 'gold'),
+              kanan: Pil(t ? 'Terlambat ${hari < 1 ? 1 : hari} hari' : L.lewatBatas(i) ? 'Belum dicatat' : '${i['jenis']}', nada: t || i['jenis'] == 'Skorsing' ? 'red' : 'gold'),
               ketuk: () => buka<void>(context, LayarIzinSantri(id: '${i['id']}')),
             );
           }(),

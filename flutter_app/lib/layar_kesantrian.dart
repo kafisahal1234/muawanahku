@@ -3,6 +3,7 @@
 
 import 'alat_layar.dart';
 import 'bagian.dart';
+import 'catat_kembali.dart';
 import 'data.dart';
 import 'evaluasi.dart' show evKesantrian;
 import 'layar_laporan.dart' show EvaluasiRekap;
@@ -35,6 +36,7 @@ void daftarkanLayarUbah() {
 Pil _pilIzin(Dok i) {
   if (i['status'] != 'aktif') return Pil(i['telat'] == true ? 'Kembali telat' : 'Kembali', nada: i['telat'] == true ? 'red' : 'green');
   if (L.terlambat(i)) return const Pil('Terlambat', nada: 'red');
+  if (L.lewatBatas(i)) return const Pil('Belum dicatat', nada: 'gold');
   return i['jenis'] == 'Skorsing' ? const Pil('Skorsing', nada: 'red') : Pil(i['jenis'] == 'Keluar' ? 'Keluar' : 'Di rumah', nada: 'gold');
 }
 
@@ -256,6 +258,7 @@ class LayarIzinSantri extends StatelessWidget {
               if (alasan != null) BarisNilai('Alasan', ada(alasan) ? alasan : Toko.i.basi('izin') ? 'Perlu internet untuk melihatnya' : '—'),
               BarisNilai('Keluar', L.fmtDT(i['keluar'])),
               BarisNilai('Kembali', L.fmtDT(i['kembali']), nada: telat ? 'red' : null),
+              if (i['perpanjang'] case [final Map a, ...] && final List l) BarisNilai('Waktu ditambah', ['Semula ${L.fmtDT(a['dari'])}', if (alasan != null) for (final x in l) if (ada((x as Map)['alasan'])) '${x['alasan']}'].join('\n')),
               BarisNilai(i['jenis'] == 'Keluar' ? 'Pendamping' : 'Penjemput', ada(i['penjemput']) ? '${i['penjemput']}' : '—'),
               if (ada(s['hpWali'])) BarisNilai('No. HP wali', '${s['hpWali']}'),
               BarisNilai('Dicatat oleh', L.pendek(i['oleh'])),
@@ -269,8 +272,12 @@ class LayarIzinSantri extends StatelessWidget {
               ketuk: () async => bukaCetak(context, sk ? 'Surat skorsing' : 'Surat izin', sk && ada(i['bap']) ? Cetakan.surat('skorsing', '${i['bap']}', '${s['id']}') : Cetakan.surat('izin', id, '${s['id']}'), sub: '${s['nama']}'),
             ),
             const SizedBox(height: 10),
+            if (bolehCatatKembali(i)) ...[
+              TombolUtama(key: const Key('izin-kembali'), teks: sk ? 'Catat kembali' : 'Catat kembali atau tambah waktu', ikon: Icons.check, ketuk: () => lembarKembali(context, i)),
+              const SizedBox(height: 10),
+            ],
             if (!Data.aktif!.wali) ...[
-            if (!ada(s['hpWali'])) const Catatan(tanpaWa) else TombolUtama(teks: telat ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : telat ? pesanTelat(s, i) : pesanIzin(s, i))),
+            if (!ada(s['hpWali'])) const Catatan(tanpaWa) else TombolUtama(teks: L.lewatBatas(i) ? 'Tanyakan ke wali lewat WhatsApp' : 'Kabari wali lewat WhatsApp', ikon: Icons.chat_outlined, ketuk: () => bukaWa(context, s['hpWali'], !aktif ? pesanKembali(s, i) : L.lewatBatas(i) ? pesanTelat(s, i) : (i['perpanjang'] as List?)?.isNotEmpty == true ? pesanTambah(s, i) : pesanIzin(s, i))),
             const SizedBox(height: 10),
             TombolKoreksi(col: 'izin', rec: i, label: sk ? 'Ubah / hapus skorsing' : 'Ubah / hapus izin ini'),
             ],
@@ -281,35 +288,6 @@ class LayarIzinSantri extends StatelessWidget {
 
 class LayarCatatKembali extends StatelessWidget {
   const LayarCatatKembali({super.key});
-
-  Future<void> _catat(BuildContext context, Dok i) {
-    var jam = wibKini();
-    return lembar<void>(context, 'Catat sudah kembali', (c, set) {
-      final iso = keIso(jam), salah = (L.waktu(iso) ?? 0) < (L.waktu(i['keluar']) ?? 0) || (L.waktu(iso) ?? 0) > L.kini() + 10 * 60000;
-      return [
-        Text('${_nama(i['santri'])} · ${i['jenis']} · batas kembali ${L.fmtDT(i['kembali'])}', style: const TextStyle(fontSize: 14)),
-        const SizedBox(height: 12),
-        IsianWaktu(label: 'Jam tiba di pondok', nilai: jam, ubah: (v) => set(() => jam = v), petunjuk: 'Ubah bila santri tiba lebih awal dari saat ini dicatat.'),
-        Text(salah ? 'Jam tiba tidak boleh sebelum jam keluar (${L.fmtDT(i['keluar'])}) atau setelah saat ini.' : telatTiba(i, iso) ? 'Tercatat terlambat kembali.' : 'Tepat waktu.', style: TextStyle(fontSize: 13, color: salah || telatTiba(i, iso) ? Warna.merah : Warna.hijau, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        TombolUtama(
-          key: const Key('catat-kembali'),
-          teks: 'Catat sudah kembali',
-          ketuk: salah
-              ? null
-              : () async {
-                  final x = L.get('izin', '${i['id']}'); // bisa jadi sudah dicatat orang lain
-                  if (x == null || x['status'] != 'aktif') {
-                    Navigator.pop(c);
-                    return pesan(context, 'Izin ini sudah dicatat kembali.');
-                  }
-                  final telat = telatTiba(x, iso);
-                  if (await simpan(context, () => Simpan.tulis('izin', '${i['id']}', {'status': 'kembali', 'kembaliAktual': iso, 'telat': telat, 'kembaliOleh': Data.aktif!.id, 'kembaliTs': _kini()}, gabung: true, ket: 'Catat kembali ${_nama(i['santri'])}'), telat ? 'Tercatat kembali, terlambat' : 'Tercatat sudah kembali') && c.mounted) Navigator.pop(c);
-                },
-        ),
-      ];
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -330,10 +308,10 @@ class LayarCatatKembali extends StatelessWidget {
               BarisDaftar(
                 key: Key('kembali-${i['id']}'),
                 judul: _nama(i['santri']),
-                ket: '${i['jenis']} · kembali ${L.fmtDT(i['kembali'])}${L.terlambat(i) ? ' · terlambat' : ''}',
-                nadaKet: L.terlambat(i) ? Warna.merah : null,
-                kanan: const Text('Sudah kembali', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau)),
-                ketuk: () => _catat(context, i),
+                ket: 'Batas kembali ${L.fmtDT(i['kembali'])}${L.terlambat(i) ? '\nTerlambat' : L.lewatBatas(i) ? '\nBelum dicatat kembali' : ''}',
+                nadaKet: L.terlambat(i) ? Warna.merah : L.lewatBatas(i) ? warnaNada('gold').$2 : null,
+                kanan: const Text('Catat', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Warna.hijau)),
+                ketuk: () => lembarKembali(context, i),
               ),
           ]),
       ],
