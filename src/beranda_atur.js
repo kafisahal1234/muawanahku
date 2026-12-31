@@ -47,7 +47,7 @@ async function bacaVideo(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-// v26.5: daftar ini memakai susunan yang sama dengan halaman tamu (susunPoster), jadi yang terlihat di sini = yang dilihat tamu
+// v26.6: daftar ini memakai susunan yang sama dengan halaman tamu (susunPoster), jadi yang terlihat di sini = yang dilihat tamu
 export function BerandaAtur() {
   useApp();
   const [form, setForm] = useState(null), [hapus, setHapus] = useState(null), db = slideDb(), isi = db.filter(s => !slideLama(s)), adm = isAdmin(), sid = me() && me().id;

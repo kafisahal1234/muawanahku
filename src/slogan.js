@@ -1,4 +1,4 @@
-// Slogan (v26.5): hanya memuat yang memang tampil di aplikasi: motto resmi pondok (poster pertama halaman tamu, tetap)
+// Slogan (v26.6): hanya memuat yang memang tampil di aplikasi: motto resmi pondok (poster pertama halaman tamu, tetap)
 // dan kalimat budaya kerja di menu Kinerja (satu kalimat per hari bergantian, diatur pengelola konten).
 // Slogan layar masuk dan kartu "Penyemangat hari ini" sudah dihapus (v9.54, v8.3); entri lamanya di database dibiarkan tetapi tidak ditampilkan.
 // Data: kalender/setelan.slogan = [{ id, t (≤160), s (sumber ≤60), j: "budaya", u: "staf", on }]; j "pondok"/"dalil" atau u "wali" = entri lama
