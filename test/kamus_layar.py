@@ -11,7 +11,7 @@ def cek(n, ok):
     if not ok: salah.append(n)
 
 async def jalan(b, nm, w, h, tema, hp=True):
-    c = await b.new_context(viewport={"width": w, "height": h}, has_touch=hp, is_mobile=hp); pg = await c.new_page()
+    c = await b.new_context(viewport={"width": w, "height": h}, has_touch=hp, is_mobile=hp); await c.add_init_script("localStorage.setItem('mq:adzan','0')"); pg = await c.new_page()
     pg.on("pageerror", lambda e: salah.append(f"{nm}: {str(e)[:200]}"))
     await pg.goto(URL); await pg.evaluate("t=>{localStorage.setItem('mk_tema',t);localStorage.setItem('mq:tamu-uji','1');localStorage.setItem('mq:tj','1')}", tema); await pg.goto(URL)
     await pg.wait_for_function("window.__nav && window.__nav.user && !window.__nav.splash", timeout=20000); await pg.wait_for_timeout(600)
