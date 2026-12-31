@@ -375,9 +375,9 @@ void main() {
       await kembali(t);
       await tunggu(t, find.text('Menu Tahfidz'));
       await kembali(t);
-      // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi, satu santri sudah setor).
+      // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi; dari 9 santri satu sudah setor, satu sedang pulang).
       await tunggu(t, find.text('2 dari 7 selesai'));
-      expect(angka('Tahfidz', '8'), findsOneWidget);
+      expect(angka('Tahfidz', '7'), findsOneWidget);
     });
 
     // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.

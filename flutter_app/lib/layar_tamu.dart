@@ -297,6 +297,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),
+          const AjakSimpanTamu(),
           ColoredBox(color: WarnaTamu.muda, child: const KartuHariIni()),
       if (hari.isNotEmpty) ...[
         _judul('Sering ditanyakan', 'Tanya sendiri', () => _buka('Tanya Kitab')),

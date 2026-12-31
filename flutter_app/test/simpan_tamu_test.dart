@@ -155,4 +155,32 @@ void main() {
     expect((hasil, SimpanTamu.tertaut), (true, true));
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('ajakan di Beranda tamu: muat di HP kecil, ditutup 30 hari, hilang sesudah tertaut', (t) async {
+    t.view
+      ..physicalSize = const Size(320, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var no = 0;
+    Future<void> tampil() => t.pumpWidget(MaterialApp(key: ValueKey(no++), theme: temaAplikasi(), builder: (_, x) => MediaQuery(data: const MediaQueryData(size: Size(320, 900), textScaler: TextScaler.linear(1.3)), child: x!), home: const Scaffold(body: Column(children: [AjakSimpanTamu()]))));
+    final kartu = find.byKey(const Key('ajak-simpan'));
+    await tampil();
+    expect(kartu, findsOneWidget);
+    expect(t.takeException(), isNull);
+    await t.tap(find.byKey(const Key('ajak-simpan-tutup')));
+    await t.pump();
+    expect(kartu, findsNothing);
+    await tampil();
+    expect(kartu, findsNothing);
+    await Hp.tulis('mq:tamu-tutup', '${DateTime.now().millisecondsSinceEpoch - 31 * 86400000}');
+    await tampil();
+    expect(kartu, findsOneWidget);
+    Google.buktiUji = () async => 'contoh';
+    await t.tap(find.byKey(const Key('ajak-simpan-masuk')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('simpan-google')));
+    await t.pumpAndSettle();
+    expect((SimpanTamu.tertaut, kartu.evaluate().length), (true, 0));
+    await Hp.tulis('mq:tamu-tutup', null);
+  });
 }

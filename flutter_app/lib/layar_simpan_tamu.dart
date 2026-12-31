@@ -2,6 +2,7 @@
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'google_masuk.dart' show BatalGoogle;
+import 'hp.dart';
 import 'layar_google.dart' show logoGoogle;
 import 'material.dart';
 import 'tamu_simpan.dart';
@@ -75,4 +76,72 @@ Future<bool> hapusDataTamu(BuildContext context) async {
     if (context.mounted) pesan(context, e.pesan);
     return false;
   }
+}
+
+/// Ajakan kecil di Beranda tamu (AjakSimpan di web; tetap ada menurut pemilik 31 Des 2026). Ditutup = diam 30 hari.
+class AjakSimpanTamu extends StatefulWidget {
+  const AjakSimpanTamu({super.key});
+
+  @override
+  State<AjakSimpanTamu> createState() => _AjakSimpanTamuState();
+}
+
+class _AjakSimpanTamuState extends State<AjakSimpanTamu> {
+  static const _k = 'mq:tamu-tutup';
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: SimpanTamu.berubah,
+        builder: (context, _, __) {
+          final kini = DateTime.now().millisecondsSinceEpoch;
+          if (!SimpanTamu.ada || SimpanTamu.tertaut || (int.tryParse(Hp.teks(_k) ?? '') ?? 0) > kini - 30 * 864e5) return const SizedBox.shrink();
+          return ColoredBox(
+            color: WarnaTamu.muda,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Material(
+                key: const Key('ajak-simpan'),
+                color: WarnaTamu.kartu,
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: BorderRadius.circular(13)), child: logoGoogle(23)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Padding(padding: const EdgeInsets.only(right: 28), child: Text('Masuk dengan Google', style: TextStyle(fontSize: 15.5, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
+                          const SizedBox(height: 1),
+                          Text('Kemajuan Anda tetap ada saat ganti HP', style: TextStyle(fontSize: 13, height: 1.4, letterSpacing: 0, color: WarnaTamu.redup)),
+                          const SizedBox(height: 10),
+                          FilledButton(
+                            key: const Key('ajak-simpan-masuk'),
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 44), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 22), backgroundColor: WarnaTamu.tombol, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                            onPressed: () => lembarSimpanTamu(context),
+                            child: const Text('Masuk', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                          ),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: IconButton(
+                      key: const Key('ajak-simpan-tutup'),
+                      tooltip: 'Tutup',
+                      icon: Icon(Icons.close, size: 18, color: WarnaTamu.redup),
+                      onPressed: () async {
+                        await Hp.tulis(_k, '$kini');
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
