@@ -11,8 +11,8 @@ class Diam(SimpleHTTPRequestHandler):
 def layani(j):
     s = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Diam, directory=str(ROOT / "dist-daftar" / j))); threading.Thread(target=s.serve_forever, daemon=True).start(); return f"http://127.0.0.1:{s.server_port}/"
 def gambar(): b = io.BytesIO(); Image.effect_noise((2400, 3200), 60).convert("RGB").save(b, "JPEG", quality=80); return b.getvalue()
-ISI = {"nama": "Fulan Contoh", "tempat": "Metro", "sekolah": "SMP Contoh", "alamat": "Jalan Contoh 1"}
-ORTU = {"ayah": "Ayah Contoh", "ibu": "Ibu Contoh", "hpIbu": "0812 0000 1234"}
+ISI = {"nama": "Fulan Contoh", "panggilan": "Fulan", "tempat": "Metro", "sekolah": "SMP Contoh", "alamat": "Jalan Contoh 1"}; ALAMAT = {"prov": "Lampung", "kab": "Kota Metro", "kec": "Metro Utara", "desa": "Banjarsari"}
+ORTU = {"ayah": "Ayah Contoh", "kerjaAyah": "Petani", "ibu": "Ibu Contoh", "kerjaIbu": "Guru", "hpIbu": "0812 0000 1234"}
 async def situs(b, j, w, h, tema):
     n = f"{j}_{w}_{tema}"; c = await b.new_context(viewport={"width": w, "height": h}, color_scheme=tema, device_scale_factor=2); pg = await c.new_page(); pg.on("pageerror", lambda e: cek(False, f"{n} galat {str(e)[:200]}"))
     terima, jawab = [], [503]
@@ -20,15 +20,19 @@ async def situs(b, j, w, h, tema):
     await pg.route("https://firestore.googleapis.com/**", cegat); await pg.goto(layani(j.lower()))
     async def foto(k): await pg.wait_for_timeout(200); await pg.screenshot(path=str(OUT / f"daftar_{n}_{k}.png"), full_page=True); cek(await pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, f"{n} {k} melebar")
     cek(j in await pg.inner_text("h1"), f"{n} judul"); await foto("1")
-    await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 5, f"{n} isian wajib {await pg.locator('.g').count()}")
+    await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 10, f"{n} isian wajib {await pg.locator('.g').count()}")
     for k, v in ISI.items(): await pg.fill("#f-" + k, v)
+    await pg.select_option("#f-prov", "Bali"); await pg.select_option("#f-kab", "Kabupaten Badung")
+    for k, v in ALAMAT.items(): await pg.select_option("#f-" + k, v); cek(k != "prov" or await pg.input_value("#f-kab") == "", f"{n} kabupaten lama tertinggal")
+    await foto("1b")
     for k, v in {"lahir": "31", "bulan": "02", "tahun": "2012"}.items(): await pg.select_option("#f-" + k, v)
     await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 1, f"{n} 31 Februari diterima"); await pg.select_option("#f-lahir", "04"); await pg.select_option("#f-bulan", "05")
-    await pg.click("text=Lanjut"); await pg.wait_for_selector("#f-ayah"); await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 3, f"{n} nomor HP wajib salah satu")
+    await pg.click("text=Lanjut"); await pg.wait_for_selector("#f-ayah"); await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 6, f"{n} orang tua wajib, HP cukup satu")
     for k, v in ORTU.items(): await pg.fill("#f-" + k, v)
+    await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 1, f"{n} rekomendasi wajib"); await pg.select_option("#p-rekomendasi", "Tidak ada")
     for x in ["0812 345", "0812 0000 0000", "7123456789"]: await pg.fill("#f-hpIbu", x); await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 1, f"{n} nomor {x} diterima"); await pg.wait_for_timeout(100)
     await pg.fill("#f-hpIbu", ORTU["hpIbu"])
-    await pg.click(".pil >> text=Lainnya"); await pg.click(".pil >> text=Teman"); await pg.fill("#f-rekomendasi", "Teman Contoh"); await pg.wait_for_timeout(300)
+    await pg.select_option("#p-rekomendasi", "Lainnya"); await pg.select_option("#p-rekomendasi", "Teman"); await pg.fill("#f-rekomendasi", "Teman Contoh"); await pg.wait_for_timeout(300)
     await pg.reload(); await pg.wait_for_selector("#f-ayah"); cek(await pg.input_value("#f-hpIbu") == ORTU["hpIbu"], f"{n} isian hilang saat dimuat ulang"); await foto("2")
     await pg.click("text=Lanjut"); await pg.wait_for_selector(".bayar"); g = gambar(); await foto("3a"); await pg.check(".setuju input"); await pg.click("text=Kirim pendaftaran"); cek("bukti" in await pg.inner_text(".gp") and not terima, f"{n} bukti wajib"); await pg.uncheck(".setuju input")
     await pg.locator("input[type=file]").nth(0).set_input_files({"name": "bukti.jpg", "mimeType": "image/jpeg", "buffer": g})
@@ -54,7 +58,7 @@ async def main():
             await g.evaluate("__nav.go('dataMaster')"); await g.click("text=Pendaftar Santri Baru"); await g.wait_for_selector(".ia-baris"); cek(await g.locator(".ia-baris").count() == 2, "dua pendaftar"); await g.wait_for_selector("text=Bukti berbeda", timeout=8000); await foto("daftar")
             cek(await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, "admin melebar")
             await g.locator(".seg button", has_text="SMA").click(); await g.wait_for_timeout(400); cek(await g.locator(".ia-baris").count() == 1, "saring SMA"); await g.click(".ia-baris"); await g.wait_for_selector(".ia-bukti li"); await g.wait_for_timeout(700); await foto("rincian")
-            t = await g.inner_text(".sheet"); cek(all(x in t for x in ["2012", "SMP Contoh", "Ayah Contoh", "Teman: Teman Contoh", "Rp250.000"]), "rincian kurang")
+            t = await g.inner_text(".sheet"); cek(all(x in t for x in ["2012", "SMP Contoh", "Metro Utara", "Banjarsari", "Ayah Contoh", "Teman: Teman Contoh", "Rp250.000"]), "rincian kurang")
             await g.select_option(".sheet select", "bayar"); await g.fill(".sheet textarea", "Lunas"); await g.click("text=Simpan catatan"); await g.wait_for_timeout(500); x = [v for k, v in (await g.evaluate("__mqS.data.pendaftar")).items() if v["jenjang"] == "SMA"][0]; cek(x["status"] == "bayar" and x["catatan"] == "Lunas" and x["nama"] == "Fulan Contoh", f"status {x['status']}")
             await g.click("text=Hapus pendaftar"); await g.wait_for_timeout(300); await g.locator("button", has_text="Hapus").last.click(); await g.wait_for_timeout(800); cek(await g.evaluate("Object.keys(__mqS.data.pendaftar).length+'/'+Object.keys(__mqS.data.pendaftarBerkas).length") == "1/1", "hapus beserta berkas"); await c.close()
         await b.close()

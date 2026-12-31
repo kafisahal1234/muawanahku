@@ -266,7 +266,7 @@ for _j in ("SMA", "SMP"):
     _d = f"dist-daftar/{_j.lower()}/"; os.makedirs(_d)
     open(_d + _nj, "wb").write(_dj); open(_d + _nc, "wb").write(_dc)
     for _q in ("lambang.webp", "gedung.webp"): shutil.copy("aset_tamu/" + _q, _d + _q)
-    shutil.copy("dist/icon-192.png", _d + "icon-192.png"); shutil.copy("src/daftar/jakarta.woff2", _d + "jakarta.woff2")
+    shutil.copy("dist/icon-192.png", _d + "icon-192.png"); shutil.copy("src/daftar/jakarta.woff2", _d + "jakarta.woff2"); shutil.copytree("src/daftar/wilayah", _d + "wilayah", ignore=shutil.ignore_patterns("_.json"))
     _jd = f"Pendaftaran Santri Baru {_j} Kampung Qur'an Al-Muawanah"; _ds = f"Isi formulir, unggah bukti transfer, dan daftarkan ananda ke {_j} Kampung Qur'an Al-Muawanah, Metro, Lampung."
     open(_d + "index.html", "w").write(f"""<!DOCTYPE html><html lang="id" data-jenjang="{_j}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{_jd}</title><meta name="description" content="{_ds}"><meta property="og:title" content="{_jd}"><meta property="og:description" content="{_ds}"><meta property="og:image" content="https://daftar{_j.lower()}-muawanahqu.web.app/icon-192.png">

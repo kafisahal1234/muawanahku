@@ -6,6 +6,7 @@ import { html } from "htm/preact";
 import { PSB, BAGIAN, BERKAS, SUSULAN, hpUtama, hariIni, statusGelombang, nomorDaftar, rupiah, waAngka, salahIsian } from "../psb_data.js";
 import { kirim, idBaru } from "./kirim.js";
 import { siapkan } from "./berkas.js";
+import PROV from "./wilayah/_.json";
 
 const J = document.documentElement.dataset.jenjang === "SMP" ? "SMP" : "SMA", LAIN = J === "SMA" ? "SMP" : "SMA", KUNCI = "mqd:draf:" + J, UMUR = 3 * 864e5;
 // isian (bukan berkas) diingat 3 hari di HP ini: pindah ke aplikasi bank bisa memuat ulang halaman. Dihapus begitu terkirim.
@@ -24,15 +25,26 @@ function Tanggal({ d: [k, lab], v, galat, onIsi }) {
 }
 function Kotak({ d, v, galat, onIsi }) {
   const [k, lab, o = {}] = d, p = { id: "f-" + k, name: k, value: v || "", placeholder: o.ph || "", "aria-invalid": galat ? "true" : null, "aria-describedby": galat ? "g-" + k : null, onInput: e => onIsi(k, e.target.value) };
-  return html`<div class="k"><label for=${p.id}>${lab}${o.w ? null : html` <small>${o.t === "tel" ? "(cukup salah satu, ayah atau ibu)" : "(boleh kosong)"}</small>`}</label>
+  return html`<div class="k"><label for=${p.id}>${lab}${o.w ? null : html` <small>(cukup salah satu, ayah atau ibu)</small>`}</label>
     ${o.t === "panjang" ? html`<textarea ...${p} rows="3" maxlength="500"></textarea>` : html`<input ...${p} type=${o.t === "tel" ? "tel" : "text"} maxlength="120" autocomplete="off" />`}
     ${galat ? html`<p class="g" id=${"g-" + k}>${galat}</p>` : null}</div>`;
 }
-// pilihan (sekali ketuk), lalu satu kotak: namanya siapa, atau ketik sendiri untuk "Lainnya". Ketuk lagi untuk membatalkan.
-function Pilihan({ d: [k, lab, o], v, onIsi }) {
-  const [jns, ...x] = String(v || "").split(": "), nama = x.join(": "), [tanya, ph] = SUSULAN[jns] || [`Nama ${jns.toLowerCase()}`, "Boleh kosong"];
-  return html`<div class="k" role="group" aria-label=${lab}><span class="lb">${lab} <small>(boleh kosong)</small></span><div class="pil">${o.o.map(p => html`<button type="button" key=${p} aria-pressed=${p === jns} onClick=${() => onIsi(k, p === jns ? "" : p)}>${p}</button>`)}</div>
-    ${jns ? html`<label class="sus" for=${"f-" + k}>${tanya}</label><input id=${"f-" + k} type="text" maxlength="120" autocomplete="off" placeholder=${ph} value=${nama} onInput=${e => onIsi(k, e.target.value ? `${jns}: ${e.target.value}` : jns)} />` : null}</div>`;
+// alamat berjenjang: provinsi, kabupaten/kota, kecamatan, desa/kelurahan (wilayah/<kode>.json, disusun tools/wilayah/susun.py). Satu berkas per provinsi, dimuat saat provinsinya dipilih.
+const muat = {}, wilayah = nama => { const p = PROV.find(x => x[1] === nama); if (!p) return Promise.resolve([]); return muat[p[0]] || (muat[p[0]] = fetch(`wilayah/${p[0]}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete muat[p[0]]; throw e; })); };
+const URUT = ["prov", "kab", "kec", "desa"], anak = (l, n) => ((l || []).find(x => x[0] === n) || [])[1] || [];
+function Wilayah({ d: [k, lab, o], v, isi, galat, onIsi }) {
+  const [data, setData] = useState(null), [lagi, setLagi] = useState(0), induk = !o.dari || !!isi[o.dari];
+  useEffect(() => { if (!o.dari || !isi.prov) return; let hidup = true; setData(null); wilayah(isi.prov).then(x => { if (hidup) setData(x); }).catch(() => { if (hidup) setData(false); }); return () => { hidup = false; }; }, [isi.prov, lagi]);
+  const l = k === "prov" ? PROV.map(x => x[1]) : !data ? [] : k === "kab" ? data.map(x => x[0]) : k === "kec" ? anak(data, isi.kab).map(x => x[0]) : anak(anak(data, isi.kab), isi.kec), gagal = induk && o.dari && data === false;
+  const ubah = e => { onIsi(k, e.target.value); URUT.slice(URUT.indexOf(k) + 1).forEach(x => onIsi(x, "")); };
+  return html`<div class="k">${o.j ? html`<h3>${o.j}</h3>` : null}<label for=${"f-" + k}>${lab}</label><select id=${"f-" + k} disabled=${!induk || !l.length} aria-invalid=${galat ? "true" : null} value=${v || ""} onChange=${ubah}><option value="">${!induk || l.length ? "Pilih " + lab.toLowerCase() : gagal ? "Belum termuat" : "Memuat…"}</option>${l.map(x => html`<option key=${x} value=${x}>${x}</option>`)}</select>
+    ${gagal && k === "kab" ? html`<p class="g">Daftarnya belum termuat. <button type="button" class="ulang" onClick=${() => setLagi(lagi + 1)}>Muat lagi</button></p>` : galat ? html`<p class="g">${galat}</p>` : null}</div>`;
+}
+// pilihan turun, lalu satu kotak: namanya siapa, atau ketik sendiri untuk "Lainnya"
+function Pilihan({ d: [k, lab, o], v, galat, onIsi }) {
+  const [jns, ...x] = String(v || "").split(": "), nama = x.join(": "), [tanya, ph] = SUSULAN[jns] || [`Nama ${jns.toLowerCase()}`, "Nama lengkapnya"];
+  return html`<div class="k"><label for=${"p-" + k}>${lab}</label><select id=${"p-" + k} aria-invalid=${galat ? "true" : null} value=${jns} onChange=${e => onIsi(k, e.target.value)}><option value="">Pilih</option>${o.o.map(p => html`<option key=${p} value=${p}>${p}</option>`)}</select>
+    ${jns && jns !== "Tidak ada" ? html`<label class="sus" for=${"f-" + k}>${tanya}</label><input id=${"f-" + k} type="text" maxlength="120" autocomplete="off" placeholder=${ph} value=${nama} onInput=${e => onIsi(k, e.target.value ? `${jns}: ${e.target.value}` : jns)} />` : null}${galat ? html`<p class="g">${galat}</p>` : null}</div>`;
 }
 function Unggah({ k, lab, isi, onIsi }) {
   const [sibuk, setSibuk] = useState(false), [galat, setGalat] = useState(""), pdf = isi && isi.startsWith("data:application/pdf");
@@ -50,7 +62,7 @@ function Situs() {
   useEffect(() => { if (pertama.current) { pertama.current = false; return; } if (atas.current) atas.current.scrollIntoView({ block: "start" }); }, [n, selesai]);
   const ubah = (k, v) => { setIsi(x => ({ ...x, [k]: v })); if (galat[k]) setGalat(x => ({ ...x, [k]: "" })); };
   const periksa = i => { const g = {}; BAGIAN[i][1].forEach(d => { const s = salahIsian(d, isi[d[0]], isi); if (s) g[d[0]] = s; }); return g; };
-  const tunjuk = g => { setGalat(g); setTimeout(() => { const e = document.getElementById("f-" + Object.keys(g)[0]); if (e) e.focus(); }, 60); };
+  const tunjuk = g => { setGalat(g); setTimeout(() => { const e = document.getElementById("f-" + Object.keys(g)[0]) || document.getElementById("p-" + Object.keys(g)[0]); if (e) e.focus(); }, 60); };
   const lanjut = e => { e.preventDefault(); const g = periksa(n); if (Object.keys(g).length) return tunjuk(g); setGalat({}); setN(n + 1); };
   const kirimkan = async e => {
     e.preventDefault(); setPesan("");
@@ -76,7 +88,7 @@ function Situs() {
     : html`<ol class="lk" aria-label="Langkah pendaftaran">${LANGKAH.map((t, i) => html`<li key=${t} class=${i === n ? "kini" : i < n ? "lewat" : ""} aria-current=${i === n ? "step" : null}><i>${i + 1}</i><span>${t}</span></li>`)}</ol>
       <form class="kartu" noValidate onSubmit=${n < 2 ? lanjut : kirimkan}>
         <input class="jebak" ref=${jebak} type="text" name="situs" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        ${n < 2 ? html`<h2>${JUDUL[n]}</h2>${n ? null : html`<p class="awal">Sekitar 3 menit. Isi dulu datanya, transfernya di langkah terakhir.</p>`}${BAGIAN[n][1].map(d => html`<${{ date: Tanggal, pilih: Pilihan }[(d[2] || {}).t] || Kotak} key=${d[0]} d=${d} v=${isi[d[0]]} galat=${galat[d[0]]} onIsi=${ubah} />`)}`
+        ${n < 2 ? html`<h2>${JUDUL[n]}</h2>${n ? null : html`<p class="awal">Sekitar 3 menit, semua harus diisi. Transfernya di langkah terakhir.</p>`}${BAGIAN[n][1].map(d => html`<${{ date: Tanggal, pilih: Pilihan, wilayah: Wilayah }[(d[2] || {}).t] || Kotak} key=${d[0]} d=${d} isi=${isi} v=${isi[d[0]]} galat=${galat[d[0]]} onIsi=${ubah} />`)}`
           : html`<h2><i class="no">1</i>Transfer biaya pendaftaran</h2><dl class="bayar">
               <div><dt>Jumlah</dt><dd>${rupiah(PSB.biaya)}</dd><${Salin} teks=${String(PSB.biaya)} apa="jumlah" /></div>
               <div><dt>Rekening ${PSB.bank}</dt><dd>${PSB.rekening}</dd><${Salin} teks=${PSB.rekening} apa="nomor rekening" /></div>

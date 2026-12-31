@@ -43,7 +43,7 @@ export function cocokkan(x) {
 const dicoba = new Set(); let jalan = false;
 async function bacaAntrean(l) {
   if (jalan || !aiAda() || dicoba.size >= 5) return; const x = l.find(y => y.status === "baru" && (y.berkas || []).includes("bukti") && !y.baca && !dicoba.has(y.id)); if (!x) return;
-  jalan = true; dicoba.add(x.id); try { await bacaBukti(x.id); } catch (e) { console.warn("Bukti pendaftar belum terbaca", e && e.message); } jalan = false;
+  jalan = true; dicoba.add(x.id); try { await bacaBukti(x.id); } catch (e) { console.warn("Bukti pendaftar belum terbaca", e && e.message); } jalan = false; bacaAntrean(all("pendaftar"));
 }
 const tandaBukti = x => { if (x.status !== "baru") return null; if (!(x.berkas || []).includes("bukti")) return html`<${Pill} t="Belum ada bukti" tone="red" />`; const c = cocokkan(x); return !c ? html`<${Pill} t="Ada bukti" tone="blue" />` : c.every(y => y[0]) ? html`<${Pill} t="Bukti cocok" />` : html`<${Pill} t="Bukti berbeda" tone="red" />`; };
 

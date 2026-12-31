@@ -24,20 +24,24 @@ export function statusGelombang(t = hariIni()) {
 export const BAGIAN = [
   ["Data calon santri", [
     ["nama", "Nama lengkap", { w: 1, ph: "Sesuai akta kelahiran" }],
-    ["panggilan", "Nama panggilan"],
+    ["panggilan", "Nama panggilan", { w: 1 }],
     ["tempat", "Tempat lahir", { w: 1, ph: "Contoh: Metro" }],
     ["lahir", "Tanggal lahir", { w: 1, t: "date" }],
-    ["alamat", "Alamat lengkap", { w: 1, t: "panjang", ph: "Jalan, desa, kecamatan, kota" }],
+    ["prov", "Provinsi", { w: 1, t: "wilayah", j: "Alamat tempat tinggal" }],
+    ["kab", "Kabupaten atau kota", { w: 1, t: "wilayah", dari: "prov" }],
+    ["kec", "Kecamatan", { w: 1, t: "wilayah", dari: "kab" }],
+    ["desa", "Desa atau kelurahan", { w: 1, t: "wilayah", dari: "kec" }],
+    ["alamat", "Nama jalan, RT/RW, nomor rumah", { w: 1, ph: "Contoh: Jl. Melati No. 5, RT 02/RW 01" }],
     ["sekolah", "Nama asal sekolah", { w: 1, ph: "Nama sekolah sekarang" }],
   ]],
   ["Data orang tua atau wali", [
     ["ayah", "Nama ayah kandung", { w: 1 }],
-    ["kerjaAyah", "Pekerjaan ayah"],
+    ["kerjaAyah", "Pekerjaan ayah", { w: 1 }],
     ["hpAyah", "Nomor HP ayah", { t: "tel", ph: "0812 3456 7890" }],
     ["ibu", "Nama ibu kandung", { w: 1 }],
-    ["kerjaIbu", "Pekerjaan ibu"],
+    ["kerjaIbu", "Pekerjaan ibu", { w: 1 }],
     ["hpIbu", "Nomor HP ibu", { t: "tel", ph: "0812 3456 7890" }],
-    ["rekomendasi", "Yang merekomendasikan", { t: "pilih", o: ["Teman", "Saudara", "Santri", "Alumni", "Wali santri", "Ustadz pondok", "Media sosial", "Lainnya"] }],
+    ["rekomendasi", "Yang merekomendasikan", { w: 1, t: "pilih", o: ["Teman", "Saudara", "Santri", "Alumni", "Wali santri", "Ustadz pondok", "Media sosial", "Lainnya", "Tidak ada"] }],
   ]],
 ];
 export const ISIAN = BAGIAN.flatMap(b => b[1]);
@@ -50,12 +54,14 @@ export const rupiah = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
 export const waAngka = n => { let d = String(n || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d.length >= 10 && d.length <= 15 ? d : ""; };
 // nomor HP yang masuk akal: nomor Indonesia 08 + 8 sampai 11 angka dan bukan angka yang sama semua; nomor luar negeri diawali "+"
 export const hpBenar = s => { const d = waAngka(s); return d.startsWith("62") ? /^628[1-9]\d{7,10}$/.test(d) && !/(\d)\1{7}/.test(d) : !!d && /^\s*\+/.test(s); };
-// pemeriksaan isian; "" = benar. Nomor HP cukup salah satu, ayah atau ibu.
+// pemeriksaan isian; "" = benar. Semua isian wajib, kecuali nomor HP cukup salah satu, ayah atau ibu (permintaan pemilik 31 Des 2026).
 export const hpUtama = isi => [isi.hpAyah, isi.hpIbu].map(x => String(x || "").trim()).find(Boolean) || "";
 export function salahIsian([k, lab, o = {}], v, isi = {}) {
   const s = String(v || "").trim();
   if (k === "hpAyah" && !hpUtama(isi)) return "Isi nomor HP ayah atau ibu, cukup salah satu.";
+  if (!s && o.t === "wilayah") return `Pilih ${lab.toLowerCase()} dulu.`;
   if (!s) return o.w ? `${lab} belum diisi.` : "";
+  if (o.t === "pilih" && s !== "Tidak ada" && !s.includes(": ")) return SUSULAN[s] ? "Tuliskan dulu di kotak di bawahnya." : `Tuliskan nama ${s.toLowerCase()} yang merekomendasikan.`;
   if (o.t === "tel" && !hpBenar(s)) return "Nomor HP ini salah atau kurang angkanya. Contoh: 0812 3456 7890";
   if (k === "lahir" && !/^\d{4}-\d\d-\d\d$/.test(s)) return "Pilih tanggal, bulan, dan tahunnya.";
   if (k === "lahir" && !(new Date(s).toISOString().slice(0, 10) === s && s >= "2005-01-01" && s < hariIni())) return "Periksa lagi tanggal lahirnya.";
