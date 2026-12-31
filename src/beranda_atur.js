@@ -1,18 +1,22 @@
 // v8.76 Admin → Poster Beranda Tamu (dulu "Tampilan Beranda", v5.77): poster/foto/video yang tampil di halaman tamu. Data tetap mk_slide.
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, SubHeader, Card, Empty, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
+import { html, nav, useApp, Icon, SubHeader, Card, Btn, Sheet, Field, Seg, Confirm } from "./ui.js";
 import { put, del, toast, uid } from "./store.js";
 import { unggahBerkas, hapusBerkas } from "./cloud.js";
 import * as L from "./logic.js";
 import { me, kelolaKonten } from "./common.js";
 import { slideDb, statusSlide, fotoSlide, MAKS_SLIDE, linkAman } from "./beranda_geser.js";
-import { PosterTamu } from "./poster_tamu.js";
+import { PosterTamu, susunPoster, slideLama } from "./poster_tamu.js";
+import { PSB } from "./psb_tamu.js";
 import { selaraskanPublik } from "./publik.js";
 
 const TIPE = [["foto", "Foto pondok"], ["poster", "Poster"], ["video", "Video"], ["polos", "Tulisan saja"]];
 const NAMA_TIPE = { foto: "Foto pondok", poster: "Poster", video: "Video", polos: "Tulisan saja" };
 const MAKS_VIDEO = 660000, MAKS_DETIK = 15; // MP4 ≤ ±650 KB (jadi ≤ ±880 KB sebagai teks; batas dokumen database 1 MB)
-const KET_STATUS = { aktif: "Tayang", nonaktif: "Dimatikan", terjadwal: "Terjadwal", berakhir: "Sudah berakhir" };
+const KET_STATUS = { aktif: "Tampil", nonaktif: "Dimatikan", terjadwal: "Terjadwal", berakhir: "Sudah berakhir" };
+// poster bawaan aplikasi yang ikut dilihat tamu
+const BAWAAN = { kenali: ["Gedung dan motto pondok", "Selalu di urutan pertama."], psb: ["Penerimaan Santri Baru " + PSB.tahun, "Diganti sendiri bila Anda menayangkan poster atau video PSB yang baru."], jadwal: ["Jadwal PSB " + PSB.tahun, "Gelombang dan sisa hari dihitung sendiri."] };
+const SEBAB = { psb: "Poster PSB lama, sudah digantikan poster PSB bawaan. Nyalakan untuk memakainya lagi.", penuh: `Paling banyak ${MAKS_SLIDE} poster yang tampil.` };
 const isAdmin = () => kelolaKonten();
 
 // kecilkan foto/poster → JPEG lebar maks. 1080 px, ≤ ±460 KB (batas aturan database 600 KB)
@@ -43,30 +47,35 @@ async function bacaVideo(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+// v26.4: daftar ini memakai susunan yang sama dengan halaman tamu (susunPoster), jadi yang terlihat di sini = yang dilihat tamu
 export function BerandaAtur() {
   useApp();
-  const [form, setForm] = useState(null), [hapus, setHapus] = useState(null), db = slideDb(), adm = isAdmin(), sid = me() && me().id;
-  const geser = async (s, arah) => {
-    const n = db.findIndex(x => x.id === s.id), t = db[n + arah]; if (!t) return;
-    const a = { ...s, urut: t.urut === s.urut ? t.urut + arah : t.urut, ts: Date.now(), oleh: sid }, b = { ...t, urut: s.urut === t.urut ? s.urut : s.urut, ts: Date.now(), oleh: sid };
-    if (a.urut === b.urut) { a.urut = n + 1 + arah; b.urut = n + 1; }
-    await put("slide", s.id, strip(a)); await put("slide", t.id, strip(b)); kirim();
+  const [form, setForm] = useState(null), [hapus, setHapus] = useState(null), db = slideDb(), isi = db.filter(s => !slideLama(s)), adm = isAdmin(), sid = me() && me().id;
+  const { tampil, lewat } = susunPoster(db), tetangga = (n, arah) => { const t = tampil[n + arah]; return t && !t.bawaan ? t : null; };
+  const geser = async (s, t) => { // tukar tempat; ts tidak diubah karena menentukan poster PSB mana yang lebih baru
+    const l = db.slice(), a = l.findIndex(x => x.id === s.id), b = l.findIndex(x => x.id === t.id); [l[a], l[b]] = [l[b], l[a]];
+    for (const [n, x] of l.entries()) if (x.urut !== n + 1) await put("slide", x.id, strip({ ...x, urut: n + 1, oleh: sid }));
+    kirim();
   };
-  const nyala = async s => { await put("slide", s.id, strip({ ...s, aktif: !s.aktif, oleh: sid, ts: Date.now() })); kirim(); };
-  const kosong = !db.length, daftar = db;
-  return html`<${SubHeader} title="Poster Beranda Tamu" sub=${kosong ? "Poster bawaan" : `${db.length} poster`} />
+  const nyala = async (s, aktif) => { await put("slide", s.id, strip({ ...s, aktif, oleh: sid, ts: Date.now() })); kirim(); };
+  const aksi = (s, n, on) => (adm ? html`<div class="ba-aksi">${n != null && (tetangga(n, -1) || tetangga(n, 1)) ? html`<button type="button" class="icon-btn" aria-label="Naikkan" disabled=${!tetangga(n, -1)} onClick=${() => geser(s, tetangga(n, -1))}><${Icon} n="up" s=${18} /></button>
+      <button type="button" class="icon-btn" aria-label="Turunkan" disabled=${!tetangga(n, 1)} onClick=${() => geser(s, tetangga(n, 1))}><${Icon} n="down" s=${18} /></button>` : null}
+    <button type="button" class="ba-sw" aria-pressed=${on} aria-label=${on ? "Matikan" : "Tayangkan"} onClick=${() => nyala(s, !on)}><i></i></button>
+    <button type="button" class="icon-btn" aria-label="Ubah" onClick=${() => setForm({ ...s })}><${Icon} n="edit" s=${18} /></button></div>` : null);
+  const ket = s => html`<small>${NAMA_TIPE[s.tipe]}${linkAman(s.link) ? " · ada tautan" : ""}${s.mulai || s.akhir ? ` · ${s.mulai ? L.fmtTgl(s.mulai, false) : "…"} – ${s.akhir ? L.fmtTgl(s.akhir, false) : "…"}` : ""}</small>`;
+  return html`<${SubHeader} title="Poster Beranda Tamu" sub=${`${tampil.length} poster tampil`} />
     <div class="wrap">
-      <${Card}><p class="small" style="margin:0">Poster di sini tampil di halaman yang dibuka <b>siapa saja tanpa akun</b> (login.muawanahqu.com), misalnya poster PSB. Isi tautan pendaftaran supaya poster bisa diketuk. Beranda ustadz dan wali tidak berubah.</p></${Card}>
-      ${adm ? html`<div class="btn-row mt8 mb8">${db.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} poster (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: (db.length ? db[db.length - 1].urut : 0) + 1 })}>Tambah poster (${db.length}/${MAKS_SLIDE})</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
-      ${kosong ? html`<p class="small" style="margin:4px 2px 8px">Belum ada poster. Tamu melihat poster bawaan: Penerimaan Santri Baru dan Kenali pondok. Poster PSB bawaan diganti otomatis begitu Anda menayangkan poster atau video sendiri.</p>` : null}
-      <div class="ba-list">${daftar.map((s, n) => { const st = statusSlide(s), foto = fotoSlide(s.foto); return html`<${Card} key=${s.id}>
+      <${Card}><p class="small" style="margin:0">Daftar ini sama dengan yang dilihat <b>siapa saja tanpa akun</b> di login.muawanahqu.com, urut dari atas. Beranda ustadz dan wali tidak berubah.</p></${Card}>
+      ${adm ? html`<div class="btn-row mt8 mb8">${isi.length >= MAKS_SLIDE ? html`<p class="small" style="margin:0 2px">Sudah ${MAKS_SLIDE} poster (batas). Hapus atau ubah salah satu untuk menggantinya.</p>` : html`<${Btn} icon="plus" onClick=${() => setForm({ tipe: "poster", kecil: "", arab: "", judul: "", ket: "", link: "", tombol: "", foto: "", mode: "pas", mulai: "", akhir: "", aktif: true, urut: Math.max(0, ...db.map(s => s.urut || 0)) + 1 })}>Tambah poster</${Btn}>`}</div>` : html`<p class="small">Hanya Admin yang bisa mengubah.</p>`}
+      <h3 class="ba-h">Yang tampil sekarang</h3>
+      <div class="ba-list">${tampil.map((s, n) => { const b = BAWAAN[s.bawaan]; return html`<${Card} key=${s.id}>
+        <div class="pt ba-pt" inert><${PosterTamu} s=${s} foto=${s.foto} diam /></div>
+        <div class="ba-tx"><b>${n + 1}. ${b ? b[0] : s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b>${b ? html`<small>${b[1]}</small><i class="ba-st">Bawaan aplikasi</i>` : ket(s)}</div>
+        ${b ? null : aksi(s, n, true)}</${Card}>`; })}</div>
+      ${lewat.length ? html`<h3 class="ba-h">Tersimpan, tidak tampil</h3><div class="ba-list">${lewat.map(({ s, sebab }) => { const st = statusSlide(s), foto = fotoSlide(s.foto); return html`<${Card} key=${s.id}>
         <div class="ba-row"><span class="ba-th" style=${foto && s.tipe !== "video" ? `background-image:url(${foto})` : ""}>${s.tipe === "video" && foto ? html`<video src=${foto} muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></video>` : foto ? "" : html`<b style="font-size:20px">Aa</b>`}</span>
-          <div class="ba-tx"><b>${s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b><small>${NAMA_TIPE[s.tipe]}${linkAman(s.link) ? " · ada tautan" : ""}${s.mulai || s.akhir ? ` · ${s.mulai ? L.fmtTgl(s.mulai, false) : "…"} – ${s.akhir ? L.fmtTgl(s.akhir, false) : "…"}` : ""}</small>
-            <i class=${"ba-st " + st}>${KET_STATUS[st]}</i></div></div>
-        ${adm && !kosong ? html`<div class="ba-aksi"><button type="button" class="icon-btn" aria-label="Naikkan" disabled=${n === 0} onClick=${() => geser(s, -1)}><${Icon} n="up" s=${18} /></button>
-          <button type="button" class="icon-btn" aria-label="Turunkan" disabled=${n === daftar.length - 1} onClick=${() => geser(s, 1)}><${Icon} n="down" s=${18} /></button>
-          <button type="button" class="ba-sw" aria-pressed=${!!s.aktif} aria-label=${s.aktif ? "Matikan" : "Tayangkan"} onClick=${() => nyala(s)}><i></i></button>
-          <button type="button" class="icon-btn" aria-label="Ubah" onClick=${() => setForm({ ...s })}><${Icon} n="edit" s=${18} /></button></div>` : null}</${Card}>`; })}</div>
+          <div class="ba-tx"><b>${s.judul || s.kecil || NAMA_TIPE[s.tipe]}</b>${ket(s)}${sebab === "status" ? html`<i class=${"ba-st " + st}>${KET_STATUS[st]}</i>` : html`<small>${SEBAB[sebab]}</small>`}</div></div>
+        ${aksi(s, null, sebab === "status" && !!s.aktif)}</${Card}>`; })}</div>` : null}
     </div>
     ${form ? html`<${FormSlide} f0=${form} sid=${sid} onClose=${() => setForm(null)} onHapus=${s => { setForm(null); setHapus(s); }} />` : null}
     <${Confirm} open=${!!hapus} danger title="Hapus poster?" text="Poster ini hilang dari halaman tamu." yes="Hapus" onYes=${async () => { const s = hapus; setHapus(null); await del("slide", s.id); hapusBerkas(s.foto); kirim(); toast("Dihapus"); }} onNo=${() => setHapus(null)} />`;
