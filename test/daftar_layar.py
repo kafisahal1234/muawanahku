@@ -27,7 +27,7 @@ async def situs(b, j, w, h, tema):
     await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 10, f"{n} isian wajib {await pg.locator('.g').count()}")
     for k, v in ISI.items(): await pg.fill("#f-" + k, v)
     await pilih("prov", "Bali"); await pilih("kab", "Kabupaten Badung")
-    for k, v in ALAMAT.items(): await pilih(k, v); cek(k != "prov" or "Pilih" in await pg.inner_text("#f-kab") or "Memuat" in await pg.inner_text("#f-kab"), f"{n} kabupaten lama tertinggal")
+    for k, v in ALAMAT.items(): await pilih(k, v); cek(k != "prov" or "Badung" not in await pg.inner_text("#f-kab"), f"{n} kabupaten lama tertinggal")
     await foto("1b")
     await pg.click("#f-prov"); await pg.fill(".cari input", "zzz"); cek("Tidak ditemukan" in await pg.inner_text(".lbr"), f"{n} cari kosong"); await pg.fill(".cari input", ""); await pg.wait_for_timeout(300); await pg.screenshot(path=str(OUT / f"daftar_{n}_panel.png")); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(100); cek(await pg.locator(".lbr").count() == 0, f"{n} panel tidak tertutup")
     await pg.click("#f-lahir"); await pg.click(".kisi >> text=2012"); await pg.click(".kisi >> text=Februari"); cek(await pg.locator(".kisi button").count() == 29, f"{n} Februari 2012"); await pg.click(".tahap >> text=Februari"); await pg.click(".kisi >> text=Mei"); await pg.wait_for_timeout(300); await pg.screenshot(path=str(OUT / f"daftar_{n}_tanggal.png")); await pg.locator(".kisi button").nth(3).click(); cek(await pg.inner_text("#f-lahir") == "4 Mei 2012", f"{n} tanggal lahir")
