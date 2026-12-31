@@ -40,7 +40,7 @@ Future<void> main() async {
   await Tema.muat();
   await Bahasa.muat();
   runApp(const Aplikasi());
-  if (Adzan.nyala) Adzan.pasang(); // jadwal 60 hari berikutnya
+  WidgetsBinding.instance.addPostFrameCallback((_) => Adzan.siap());
   Catat.mulai();
 }
 

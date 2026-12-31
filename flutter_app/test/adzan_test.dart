@@ -59,6 +59,10 @@ void main() {
     await Adzan.atur(waktu: {'Maghrib', 'Subuh'});
     expect(jsonDecode(Hp.teks('mq:suara-adzan')!), {'nyala': true, 'waktu': ['Subuh', 'Maghrib']});
     expect((Adzan.untuk('Subuh'), Adzan.untuk('Zuhur'), ketAdzan()), (true, false, 'Subuh, Maghrib'));
+    await aturPengingatSholat(false); // pengingat mati, adzan ikut mati
+    expect((Adzan.nyala, (panggil.last.arguments as Map)['jadwal']), (false, ''));
+    await Adzan.atur(nyala: true); // menyalakan adzan ikut menyalakan pengingat
+    expect((Adzan.nyala, pengingatSholat), (true, true));
     await Adzan.atur(nyala: false);
     expect((panggil.last.arguments as Map)['jadwal'], '');
     expect(Adzan.waktu, {'Subuh', 'Maghrib'}); // pilihannya tidak hilang
@@ -84,12 +88,12 @@ void main() {
     await t.tap(find.byKey(const Key('adzan-coba')));
     await t.pump(const Duration(milliseconds: 500));
     await t.pump();
-    expect(find.text('Hentikan'), findsOneWidget);
+    expect(find.text('Hentikan adzan'), findsOneWidget);
     keadaan['berbunyi'] = false;
-    await t.tap(find.byKey(const Key('adzan-coba')));
+    await t.tap(find.byKey(const Key('adzan-henti')));
     await t.pump(const Duration(milliseconds: 500));
     await t.pumpAndSettle(const Duration(seconds: 1));
     expect(panggil.any((m) => m.method == 'henti'), isTrue);
-    expect(find.text('Coba dengarkan'), findsOneWidget);
+    expect(find.text('Dengar adzan'), findsOneWidget);
   });
 }

@@ -20,9 +20,22 @@ abstract final class Adzan {
   static const saluran = MethodChannel('muawanahqu/adzan'), _kunci = 'mq:suara-adzan', hari = 60;
   @visibleForTesting
   static bool uji = false;
-  static bool get ada => uji || Platform.isAndroid && !Platform.environment.containsKey('FLUTTER_TEST');
+  static bool get ada => uji || _rekaman;
+  static bool _rekaman = false;
 
-  static bool get nyala => ada && Hp.peta(_kunci)['nyala'] == true;
+  /// Sesudah layar pertama tergambar: apakah rekamannya ada di aplikasi ini, lalu jadwal 60 hari berikutnya dipasang.
+  static Future<void> siap() async {
+    if (!Platform.isAndroid || Platform.environment.containsKey('FLUTTER_TEST')) return;
+    try {
+      _rekaman = (await saluran.invokeMethod<Map<Object?, Object?>>('keadaan'))?['rekaman'] == true;
+    } catch (e) {
+      debugPrint('adzan: $e');
+    }
+    if (nyala) await pasang();
+  }
+
+  /// Pengingat masuk waktu yang dimatikan ikut mematikan adzannya (adzan.md, sama dengan web).
+  static bool get nyala => ada && pengingatSholat && Hp.peta(_kunci)['nyala'] == true;
 
   /// Waktu yang dipilih; bawaannya kelima waktu.
   static Set<String> get waktu => {...(Hp.peta(_kunci)['waktu'] as List? ?? wajib).cast<String>()};
@@ -30,6 +43,7 @@ abstract final class Adzan {
 
   static Future<void> atur({bool? nyala, Set<String>? waktu}) async {
     final sebelum = Adzan.nyala;
+    if (nyala == true && !pengingatSholat) await Hp.tulis('mq:adzan', '1');
     await Hp.tulis(_kunci, {'nyala': nyala ?? sebelum, 'waktu': [for (final k in wajib) if ((waktu ?? Adzan.waktu).contains(k)) k]});
     await pasang();
     if (Adzan.nyala != sebelum) unawaited(Push.segarkan()); // supaya pengirim tahu HP ini sudah memberi tahu waktu sholat sendiri
@@ -70,6 +84,13 @@ abstract final class Adzan {
   static Future<void> henti() => _minta<void>('henti');
   static Future<void> izinNotif({bool tanya = true}) => _minta<void>('izinNotif', {'tanya': tanya});
   static Future<void> izinTepat() => _minta<void>('izinTepat');
+}
+
+/// Pilihan lama "Pengingat masuk waktu" (mq:adzan), awalnya menyala.
+bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
+Future<void> aturPengingatSholat(bool v) async {
+  await Hp.tulis('mq:adzan', v ? '1' : '0');
+  if (Hp.peta(Adzan._kunci)['nyala'] == true) await Adzan.pasang();
 }
 
 typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi});
@@ -127,10 +148,10 @@ class _LayarAdzanState extends State<LayarAdzan> with WidgetsBindingObserver {
     await _cek();
   }
 
-  Future<void> _coba() async {
+  Future<void> _coba(int ke) async {
     if (s.berbunyi) {
       await Adzan.henti();
-    } else if (!await Adzan.coba(1) && mounted) {
+    } else if (!await Adzan.coba(ke) && mounted) {
       pesan(context, s.notif ? 'HP sedang senyap, getar, atau Jangan Ganggu, jadi adzan tidak berbunyi.' : 'Izinkan notifikasi dulu supaya adzan bisa berbunyi.');
     }
     await Future<void>.delayed(const Duration(milliseconds: 400));
@@ -171,10 +192,17 @@ class _LayarAdzanState extends State<LayarAdzan> with WidgetsBindingObserver {
                 },
               ),
           ]),
-          TombolUtama(key: const Key('adzan-coba'), teks: s.berbunyi ? 'Hentikan' : 'Coba dengarkan', ikon: s.berbunyi ? Icons.stop : Icons.play_arrow, garis: true, ketuk: _coba),
+          if (s.berbunyi)
+            TombolUtama(key: const Key('adzan-henti'), teks: 'Hentikan adzan', ikon: Icons.stop, garis: true, ketuk: () => _coba(1))
+          else ...[
+            TombolUtama(key: const Key('adzan-coba'), teks: 'Dengar adzan', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(1)),
+            const SizedBox(height: 8),
+            TombolUtama(key: const Key('adzan-coba-subuh'), teks: 'Dengar adzan Subuh', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(0)),
+          ],
           const SizedBox(height: 12),
         ],
         const Catatan('Kerasnya mengikuti nada dering HP. Adzan tidak berbunyi saat HP senyap, getar, Jangan Ganggu, atau sedang menelepon. Untuk menghentikannya, tekan Hentikan adzan di notifikasi.'),
+        const Catatan('Muadzin: Ahmed Khalaf (CC BY 4.0). Volumenya disamakan dan jeda di ujungnya dibuang.'),
       ],
     );
   }

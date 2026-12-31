@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'adzan.dart';
+export 'adzan.dart' show pengingatSholat, aturPengingatSholat;
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -30,9 +31,6 @@ Future<void> _simpanLokasi(LokasiSholat l) async {
   await Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi});
   if (Adzan.nyala) await Adzan.pasang();
 }
-
-bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
-Future<void> aturPengingatSholat(bool v) => Hp.tulis('mq:adzan', v ? '1' : '0');
 
 const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nights_stay_outlined, 'Terbit': Icons.wb_sunny_outlined, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.wb_sunny_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.nights_stay_outlined, 'Isya': Icons.nights_stay_outlined};
 
