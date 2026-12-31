@@ -16,6 +16,7 @@ import { evKesantrian, denganLalu } from "./evaluasi.js";
 import { logUbah, hapusData } from "./s_koreksi.js";
 import { siapkanStempel } from "./stempel.js";
 import { ajuanMenunggu } from "./izin_aju.js";
+import { bacaAlasan } from "./pesan_izin.js";
 import { ringkasSehat, bolehLihatSehat } from "./sehat_data.js"; // v19.8 cek kesehatan bulanan
 import { aksesBap, bapRentang, sehatBulan } from "./rekap_pimpinan.js"; // v19.9 Mudir & Yayasan: rekap saja
 import { rekapPimpinan } from "./cek_sehat.js";
@@ -72,7 +73,7 @@ export function SuratIzin({ edit, aju: ajuId }) {
   const p = ed ? L.pondokOfSantri(L.santriAman(ed.santri)) : pondokSaya(), list = L.santriList().filter(s => L.pondokOfSantri(s) === p);
   const now = L.sekarangWib(), back = new Date(now.getTime() + 2 * 864e5); back.setHours(17, 0, 0, 0);
   const [f, setF] = useState(() => ed ? { santri: ed.santri, jenis: ed.jenis, sebab: ed.sebab || "biasa", alasan: ed.alasan || "", keluar: local(new Date(ed.keluar)), kembali: local(new Date(ed.kembali)), penjemput: ed.penjemput || "", ...(ed.kembaliAktual ? { tiba: local(new Date(ed.kembaliAktual)) } : {}) }
-    : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", sebab: "biasa", alasan: aju.alasan || "", keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
+    : aju ? { santri: aju.santri, jenis: aju.jenis === "Keluar" ? "Keluar" : "Perpulangan", sebab: bacaAlasan(aju.alasan).sebab, alasan: bacaAlasan(aju.alasan).isi, keluar: local(now), kembali: local(new Date(aju.kembali)), penjemput: aju.penjemput || "" }
     : { santri: "", jenis: "Perpulangan", sebab: "biasa", alasan: "", keluar: local(now), kembali: local(back), penjemput: "" });
   const set = (k, v) => setF(x => {
     const n = { ...x, [k]: v };
