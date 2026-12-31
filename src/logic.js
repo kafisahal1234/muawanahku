@@ -30,9 +30,10 @@ export const hariIni = () => HARI_ID[hariDari(today())];
 export const STAFF = [...DATA.staff];
 export const ASRAMA = DATA.asrama.map(a => ({ ...a }));
 export const HALAQAH = DATA.halaqah.map(h => ({ ...h }));
-let _verMaster = 0;
+let _verMaster = 0, _asal = [];
 function segarkanMaster() {
-  _verMaster++;
+  const asal = [S.data.staffEdit, S.data.asramaEdit, S.data.halaqahEdit]; if (_verMaster && asal.every((x, i) => x === _asal[i])) return; // v26.3 tidak berubah: tidak disusun ulang
+  _asal = asal; _verMaster++;
   const ed = S.data.staffEdit || {}, ae = S.data.asramaEdit || {};
   const base = DATA.staff.map(s => (ed[s.id] ? { ...s, ...ed[s.id] } : s));
   const extra = Object.entries(ed).filter(([id]) => !DATA.staff.find(s => s.id === id)).map(([id, v]) => ({ id, ajar: [], roles: [], ...v }));
@@ -46,7 +47,7 @@ function segarkanMaster() {
   const hb = DATA.halaqah.map(h => (he[h.id] ? { ...namaIkut(h), ...he[h.id] } : namaIkut(h))), hx = Object.entries(he).filter(([id]) => !DATA.halaqah.find(h => h.id === id)).map(([id, v]) => ({ id, ...v }));
   HALAQAH.splice(0, HALAQAH.length, ...hb.concat(hx).filter(h => !h.hapus));
 }
-subscribe(segarkanMaster); segarkanMaster();
+subscribe(segarkanMaster, true); segarkanMaster();
 export const staffById = id => STAFF.find(s => s.id === id);
 export const staffAman = id => STAFF.find(s => s.id === id) || { id, nama: "(akun tidak ditemukan)", pendek: "(akun tidak ditemukan)", roles: [], ajar: [] };
 export const asramaById = id => ASRAMA.find(a => a.id === id);

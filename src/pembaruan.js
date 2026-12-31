@@ -46,13 +46,18 @@ function muatUlang() {
   set("memuat");
   setTimeout(() => location.reload(), 900);
 }
+// v26.3 berkas versi baru diunduh dulu sampai selesai, baru aplikasi dimuat ulang: tidak ada layar hijau menunggu unduhan saat sinyal lemah
+async function siapkan(t) {
+  const l = [...new Set(t.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [])];
+  try { for (const f of l) { if (typeof caches !== "undefined" && await caches.match("./" + f)) continue; const r = await fetch("./" + f); if (!r.ok) return false; await r.arrayBuffer(); } return true; } catch (e) { return false; }
+}
 export async function cekVersi(paksa) {
   if (!bisaCek() || sedangCek || navigator.onLine === false) return;
   if (!paksa && Date.now() - terakhir < 30e3) return;
   sedangCek = true; terakhir = Date.now();
   try {
     const r = await fetch("./index.html?cek=" + Date.now(), { cache: "no-store" });
-    if (r.ok) { const t = await r.text(); if (t.includes('name="mq-build"') && !t.includes(BUILD)) { if (status !== "memuat") set("siap"); coba(); } }
+    if (r.ok) { const t = await r.text(); if (t.includes('name="mq-build"') && !t.includes(BUILD) && await siapkan(t)) { if (status !== "memuat") set("siap"); coba(); } }
   } catch (e) { }
   sedangCek = false;
 }
