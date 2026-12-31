@@ -175,5 +175,14 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 - Perintah `rev` pada teks Arab bisa menggantung. Pakai `timeout`.
 - Temuan di web (belum disampaikan ke Kafi): kuis kitab di web tidak lagi memakai soal Kuis Islami sejak soalnya pindah ke paket "kuis" (`src/belajar_soal.js` masih membaca paket "harian"). Versi HP memakainya.
 
+## Suara adzan (31 Des 2026)
+- `lib/adzan.dart` menghitung jadwal 60 hari dengan `lib/waktu.dart`, lalu `uji/adzan/Adzan.kt` (disalin `siapkan.sh`) memasang satu alarm, notifikasi, dan pemutarnya. `MainActivity.kt` kita menurunkan `AudioServiceFragmentActivity`.
+- Awalnya mati. Menghormati senyap, getar, Jangan Ganggu, dan telepon. Tanpa izin alarm tepat, sistem melarang bunyi dari belakang layar: yang muncul hanya notifikasinya.
+- Server masih mengirim "Waktu … telah tiba" ke HP yang adzannya menyala, jadi bisa ada notifikasi kedua dalam 5 menit. Penyaringnya sudah ditulis di `tools/notif/mesin.mjs` (kolom `adzan` di `mk_pushToken`), **belum terpasang**: memasangnya perlu izin Kafi.
+- Memeriksa Kotlin tanpa Android SDK: kompilator Kotlin dan `android-all` dari Maven dengan potongan tiruan Flutter.
+
+## Pengaturan notifikasi
+- Satu pintu: lonceng, lalu tombol gerigi (`LayarAturNotif`). Baris Notifikasi di Akun dilepas atas permintaan Kafi 31 Des 08.17. Tombol uji tidak ditambahkan di HP.
+
 ## Akun contoh (hanya emulator, data rekaan dari `test/contoh/seed.json`)
 Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali contoh ada di `integration_test/masuk_test.dart`.
