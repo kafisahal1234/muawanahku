@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.4", tgl: "31 Des 2026", penting: false,
+    staf: ["Kabar Pondok bisa disaring: Prestasi, Kegiatan, Pengumuman, dan Milad."],
+    wali: ["Kabar Pondok bisa disaring. Pilih Ananda untuk melihat selesai juz, tasmi', dan milad Ananda saja."] },
   { v: "v26.3", tgl: "31 Des 2026", penting: false,
     staf: ["Aplikasi lebih lancar saat dibuka. Data yang sudah ada di HP langsung tampil, juga saat sinyal lemah atau tanpa sinyal.",
       "Unduhan kitab di belakang layar menunggu sampai aplikasi sedang tidak dipakai, dan versi baru diunduh sampai selesai dulu sebelum dipasang."],
