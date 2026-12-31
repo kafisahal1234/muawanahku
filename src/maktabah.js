@@ -121,7 +121,10 @@ export function MaktabahIsi({ tanam }) {
   useApp();
   const [tab, setTab0] = useState(() => LS.baca("mq:mk-tab", "beranda")), [q, setQ] = useState(""), [fan, setFan] = useState("semua"), [, segar] = useState(0);
   const setTab = t => { setTab0(t); LS.tulis("mq:mk-tab", t); };
-  useEffect(() => { pasangHurufKitab(); muatKitab().then(() => segar(x => x + 1)); muatDzikir().then(d => { _arbain = d; segar(x => x + 1); }).catch(() => { }); }, []);
+  // v26.3 daftar kitab tidak memerlukan isi kitabnya (±13 MB): isinya baru dimuat sesudah layar tampil, atau seketika saat mulai mencari
+  useEffect(() => { pasangHurufKitab(); muatDzikir().then(d => { _arbain = d; segar(x => x + 1); }).catch(() => { }); }, []);
+  const mencari = !!q.trim(); useEffect(() => { let on = true; const muat = () => { if (on) muatKitab().then(() => { if (on) segar(x => x + 1); }, () => { }); }; if (mencari) { muat(); return () => { on = false; }; }
+    const t = setTimeout(muat, 1500); return () => { on = false; clearTimeout(t); }; }, [mencari]);
   const nPg = new Set(daftarKitab().map(m => m.pg)).size;
   // v8.61 satu kotak cari: judul kitab, pengarang, dan kalimat di dalam kitab sekaligus
   const n = normal(q), qa = normAr(q.trim()), arab = /[\u0600-\u06FF]/.test(q);
