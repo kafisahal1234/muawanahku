@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FieldValue;
 import 'package:video_player/video_player.dart';
 
 import 'alat_layar.dart';
+import 'gerak_tampil.dart' show BayanganIsi;
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
@@ -73,7 +74,7 @@ class _DaftarSekaliState extends State<DaftarSekali> {
   Widget build(BuildContext context) => galat
       ? Keadaan('Daftar belum bisa dibuka. Periksa internet.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
       : l == null
-          ? const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          ? const BayanganIsi()
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.isi(context, l!, _muat));
 }
 

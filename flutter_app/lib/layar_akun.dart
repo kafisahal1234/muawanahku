@@ -1,6 +1,7 @@
 // Tab Akun: profil, keamanan, tampilan, informasi, dan penyimpanan (src/s_home.js Akun, s_profil.js, s_system.js, penyimpanan.js, ulasan.js).
 
 import 'alat_layar.dart';
+import 'gerak_tampil.dart' show BayanganIsi;
 import 'antrean.dart';
 import 'bagian.dart';
 import 'bekal.dart';
@@ -660,7 +661,7 @@ class _LayarPenyimpananState extends State<LayarPenyimpanan> {
         sub: () => 'Hanya berlaku di HP ini',
         isi: (context) => [
           if (isi == null)
-            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+            const BayanganIsi()
           else ...[
             Kartu(anak: [
               Text(ukuranMb(isi! + suara!), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Warna.hijau)),

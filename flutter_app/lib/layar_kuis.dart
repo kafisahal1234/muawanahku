@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'alat_layar.dart';
+import 'gerak_tampil.dart' show BayanganIsi;
 import 'bagian.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart' show GagalMuat;
@@ -1042,7 +1043,7 @@ class _LayarKuisBersamaState extends State<LayarKuisBersama> {
       );
     }
 
-    if (l.isEmpty) return [if (muat) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) else Keadaan(lalu ? 'Belum ada yang main pekan lalu.' : 'Belum ada yang main pekan ini. Jadilah yang pertama.', ikon: Icons.emoji_events_outlined)];
+    if (l.isEmpty) return [if (muat) const BayanganIsi() else Keadaan(lalu ? 'Belum ada yang main pekan lalu.' : 'Belum ada yang main pekan ini. Jadilah yang pertama.', ikon: Icons.emoji_events_outlined)];
     return [
       for (final x in l.take(10)) baris(x),
       if (ke >= 10) ...[const Text('…', textAlign: TextAlign.center), baris(l[ke])],
@@ -1414,7 +1415,7 @@ class _TabJuaraState extends State<TabJuara> {
       if (galat)
         Keadaan('Papan juara tampil saat tersambung ke internet.', ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat)
       else if (l == null)
-        const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+        const BayanganIsi()
       else if (l.isEmpty)
         Keadaan('Belum ada juara${pekan ? ' pekan ini' : ''}. Jadilah yang pertama.', ikon: Icons.emoji_events_outlined, aksi: 'Main sekarang', ketuk: widget.main)
       else ...[

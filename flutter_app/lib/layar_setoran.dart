@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
+import 'bagian.dart' show Keadaan;
 import 'data.dart';
 import 'gaya.dart';
 import 'layar_koreksi.dart';
@@ -659,7 +660,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
       () => [
         _kepalaSantri(x),
         if (opsi.isEmpty)
-          const Kartu(anak: [Text('Santri belum punya hafalan lama untuk dimurojaah.')])
+          const Keadaan('Santri ini belum punya hafalan lama untuk dimurojaah. Isi ziyadahnya dulu.', ikon: Icons.menu_book_outlined)
         else ...[
           Kartu(judul: 'Hafalan yang disetor', anak: [
             _label('Juz'),
@@ -712,7 +713,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
       'Pekan ${_tglPendek(wk)} – ${_tglPendek(tambahHari(wk, 5))}',
       () => [
         if (m == null)
-          const Kartu(anak: [Text('Tidak ada data manzil.')])
+          const Keadaan('Belum ada hafalan baru pekan ini, jadi belum ada manzil. Manzil muncul sesudah ziyadah pekan ini diisi.', ikon: Icons.menu_book_outlined)
         else ...[
           _kepalaSantri(x),
           Kartu(judul: 'Rekap ziyadah pekan ini', anak: [
@@ -722,7 +723,7 @@ class _InputSetorState extends State<InputSetor> with _Muat<InputSetor> {
             _kv('Sampai', posLabel(m.juz, m.sampai)),
             _kv('Jumlah', '${m.baris} baris · ${m.hari} kali setor'),
           ]),
-          if (m.lulus) const Kartu(anak: [Text('Manzil pekan ini sudah lulus.')]) else Kartu(judul: 'Penilaian', anak: _penilaian('Nilai · KKM $kkm\n${lulus ? 'Lulus, ziyadah terbuka' : 'Belum lulus, ziyadah terkunci'}', lulus)),
+          if (m.lulus) const Keadaan('Manzil pekan ini sudah lulus.', ikon: Icons.check_circle_outline) else Kartu(judul: 'Penilaian', anak: _penilaian('Nilai · KKM $kkm\n${lulus ? 'Lulus, ziyadah terbuka' : 'Belum lulus, ziyadah terkunci'}', lulus)),
         ],
       ],
       tombol: m == null || m.lulus

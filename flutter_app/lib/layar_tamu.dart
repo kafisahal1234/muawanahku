@@ -690,7 +690,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         child: const Text('Kabar Pondok', style: TextStyle(fontFamily: 'Georgia', fontFamilyFallback: ['Noto Serif', 'serif'], fontSize: 24, height: 1.4, letterSpacing: -.48, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700, color: Warna.tinta)),
       ),
       if (!k.siap)
-        const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+        const BayanganIsi()
       else if (k.galat)
         Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Keadaan('Kabar belum bisa dimuat. Periksa internet lalu coba lagi.', ikon: Icons.wifi_off), TextButton(onPressed: k.ulangi, child: const Text('Coba lagi'))]))
       else if (l.isEmpty)

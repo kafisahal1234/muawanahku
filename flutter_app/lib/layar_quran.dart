@@ -15,6 +15,7 @@ import 'gerak_tampil.dart';
 import 'material.dart';
 import 'gaya.dart' show atasKepala;
 import 'ikon.dart' show LukisGaris;
+import 'teks_utuh.dart';
 import 'tema.dart' show GayaRuang, WarnaTamu, Wg, gerak, temaPil;
 import 'murottal.dart';
 import 'quran.dart';
@@ -43,7 +44,12 @@ class KepalaBelajar extends StatelessWidget {
             const TombolKembali(),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
+                LayoutBuilder(builder: (context, b) {
+                  // judul panjang: huruf sedikit lebih kecil dan boleh dua baris, supaya namanya terbaca utuh
+                  const gaya = TextStyle(fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white);
+                  final muat = skalaUtuh(context, [judul], gaya, b.maxWidth, maks: 1.3, sebaris: true), satu = muat.scale(18) >= 16;
+                  return Text(judul, maxLines: satu ? 1 : 2, overflow: TextOverflow.ellipsis, textScaler: satu ? muat : skalaUtuh(context, [judul], gaya.copyWith(fontSize: 15.5), b.maxWidth, maks: 1.2), style: satu ? gaya : gaya.copyWith(fontSize: 15.5, height: 1.2));
+                }),
                 if (sub != null && sub!.isNotEmpty) Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.35, color: Color(0xFFEAF6F2))),
               ]),
             ),
@@ -236,7 +242,7 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
                                 height: 60,
                                 child: Row(children: [
                                   if (widget.diTab) const SizedBox(width: 20) else const TombolKembali(),
-                                  Expanded(child: Text(widget.judul ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 22, letterSpacing: 0, fontWeight: FontWeight.w800, color: w.tinta))),
+                                  Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(widget.judul ?? '', maxLines: 1, style: TextStyle(fontSize: 22, letterSpacing: 0, fontWeight: FontWeight.w800, color: w.tinta)))),
                                   ...widget.aksi,
                                   const SizedBox(width: 10),
                                 ]),
@@ -437,7 +443,7 @@ class _LayarQuranState extends State<LayarQuran> {
             builder: (context) => OutlinedButton.icon(
               key: const Key('cari-quran'),
               onPressed: _bukaCari,
-              style: OutlinedButton.styleFrom(foregroundColor: DefaultTextStyle.of(context).style.color, minimumSize: const Size(48, 42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 14), side: const BorderSide(color: Wg(0xFFCDD6D1), width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              style: OutlinedButton.styleFrom(foregroundColor: DefaultTextStyle.of(context).style.color, minimumSize: const Size(48, 42), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 11), side: const BorderSide(color: Wg(0xFFCDD6D1), width: 1.5), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               icon: const Icon(Icons.search, size: 19),
               label: const Text('Cari', semanticsLabel: 'Cari ayat, terjemah, dan tafsir', style: TextStyle(fontSize: 15, letterSpacing: 0, fontWeight: FontWeight.w700)),
             ),

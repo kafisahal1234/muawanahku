@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'alat_layar.dart';
+import 'gerak_tampil.dart' show BayanganIsi;
 import 'bagian.dart';
 import 'bagian_kuis.dart';
 import 'berkas.dart';
@@ -54,7 +55,7 @@ class _RakFilmState extends State<RakFilm> {
   @override
   Widget build(BuildContext context) {
     if (galat.isNotEmpty) return Keadaan(galat, ikon: Icons.wifi_off, aksi: 'Coba lagi', ketuk: _muat);
-    if (Film.semua.isEmpty) return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
+    if (Film.semua.isEmpty) return const BayanganIsi();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final f in Film.untuk(widget.m, sirah: widget.sirah)) KartuFilm(f),
       if (widget.sirah && widget.m != 'balita')
@@ -388,7 +389,7 @@ class _RakVideoKuisState extends State<RakVideoKuis> {
   Widget build(BuildContext context) => FutureBuilder(
         future: _siap,
         builder: (context, s) {
-          if (s.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
+          if (s.connectionState != ConnectionState.done) return const BayanganIsi();
           final l = videoMode(widget.m);
           if (l.isEmpty) return ketGi('Videonya belum tersedia. Coba lagi saat HP terhubung ke internet.');
           return Column(children: [for (final v in l) BarisVideo(v, ketuk: () => bukaVideo(context, v))]);

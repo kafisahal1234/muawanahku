@@ -12,6 +12,7 @@ import 'kembali.dart';
 import 'gerak_tampil.dart';
 import 'material.dart';
 import 'tema.dart';
+import 'teks_utuh.dart';
 
 /// Layar yang membaca koleksi [kol] lalu mengikuti perubahannya. [isi] dipanggil lagi setiap data berubah.
 class LayarData extends StatefulWidget {
@@ -52,6 +53,7 @@ class _LayarDataState extends State<LayarData> {
   @override
   void initState() {
     super.initState();
+    siap = widget.kol.every(Toko.i.sudahSiap); // sudah pernah dibuka: langsung tampil, tanpa bayangan sekejap
     muat();
     Sambungan.pulih.addListener(_pulih);
   }
@@ -104,13 +106,14 @@ class _LayarDataState extends State<LayarData> {
               Kepala(judul: widget.judul, sub: siap ? widget.sub?.call() : null, bantuan: widget.bantuan, kanan: widget.kanan, bawah: bawah),
               if (siap) BarStatus(widget.kol),
               Expanded(
-                child: !siap && galat.isEmpty
-                    ? const KerangkaMuat()
-                    : geser(RefreshIndicator(
+                child: GantiHalus(
+                  siap: siap || galat.isNotEmpty,
+                  isi: () => geser(RefreshIndicator(
                         color: Warna.hijau,
                         onRefresh: _tarik,
                         child: galat.isEmpty && widget.penuh != null ? widget.penuh!(context) ?? _gulir(context, aksi != null, deret != null) : _gulir(context, aksi != null, deret != null),
                       )),
+                ),
               ),
             ]),
             // di tempat ini pesan "Tersimpan" muncul di atas tombolnya, tidak menutupinya; saat mengetik ikut naik di atas papan ketik
@@ -168,7 +171,8 @@ class _TombolUtamaState extends State<TombolUtama> {
     final f = sibuk || widget.ketuk == null ? null : _jalan;
     // selama layar atau lembar lain terbuka di atasnya, tombol ini tidak perlu berputar
     final ikon = sibuk && (ModalRoute.isCurrentOf(context) ?? true) ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)) : (widget.ikon == null ? null : Icon(widget.ikon, size: 20));
-    final teks = Text(widget.teks, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600));
+    final teks = Text(widget.teks, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine, // ikon menempel pada tulisannya, juga bila dua baris
+        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600));
     const ukuran = Size.fromHeight(52);
     final bentuk = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
     return widget.garis
@@ -238,8 +242,8 @@ class DeretPilih<T> extends StatelessWidget {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                       decoration: BoxDecoration(color: v != nilai ? Colors.transparent : diKepala ? Warna.kartu : WarnaDasar.hijau, borderRadius: BorderRadius.circular(9)),
-                      child: _denganLencana(lencana[v] ?? 0, Text(t, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? (diKepala ? Warna.hijau : Colors.white) : (diKepala ? const Color(0xFFDCEFE4) : Tema.gelap ? const Color(0xFFD0D8D4) : const Color(0xFF253D30))))),
+                      child: _denganLencana(lencana[v] ?? 0, TeksUtuh(t,
+                          gaya: TextStyle(fontSize: 13.5, height: 1.15, fontWeight: FontWeight.w700, color: v == nilai ? (diKepala ? Warna.hijau : Colors.white) : (diKepala ? const Color(0xFFDCEFE4) : Tema.gelap ? const Color(0xFFD0D8D4) : const Color(0xFF253D30))))),
                     ),
                   ),
                 ),
@@ -301,8 +305,8 @@ class DeretAngka extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF26302A) : const Color(0xFFF0F6F2), borderRadius: BorderRadius.circular(14), border: Border.all(color: Tema.gelap ? const Color(0xFF445049) : const Color(0xFFD3E3D9))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l, style: const TextStyle(fontSize: 12, height: 1.25, color: Warna.redup, fontWeight: FontWeight.w600)),
-              Text(v, style: TextStyle(fontSize: 21, height: 1.3, letterSpacing: -.2, fontWeight: FontWeight.w700, color: n == null || n.isEmpty ? urut[i % 4] : warnaNada(n).$2, fontFeatures: const [FontFeature.tabularFigures()])),
+              TeksUtuh(l, rata: TextAlign.start, baris: null, gaya: const TextStyle(fontSize: 12, height: 1.25, color: Warna.redup, fontWeight: FontWeight.w600)),
+              TeksUtuh(v, rata: TextAlign.start, baris: null, gaya: TextStyle(fontSize: 21, height: 1.3, letterSpacing: -.2, fontWeight: FontWeight.w700, color: n == null || n.isEmpty ? urut[i % 4] : warnaNada(n).$2, fontFeatures: const [FontFeature.tabularFigures()])),
               if (k != null && k.isNotEmpty) Text(k, style: const TextStyle(fontSize: 12, height: 1.35, fontWeight: FontWeight.w600, color: Warna.redup)),
             ]),
           );

@@ -2,6 +2,7 @@
 // (src/infaq.js dan src/infaq_kabar.js). mk_infaqPakai/<id> {judul, ket, tgl, butir [{n, jml}], ts}.
 
 import 'alat_layar.dart';
+import 'gerak_tampil.dart' show BayanganIsi;
 import 'bagian.dart';
 import 'data.dart';
 import 'gaya.dart';
@@ -84,7 +85,7 @@ class _LayarInfaqState extends State<LayarInfaq> {
                 FutureBuilder(
                   future: riwayat,
                   builder: (context, s) {
-                    if (s.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
+                    if (s.connectionState != ConnectionState.done) return const BayanganIsi();
                     final l = s.data;
                     if (l == null) return const Keadaan('Riwayat belum bisa dimuat. Periksa sinyal, lalu coba lagi.', ikon: Icons.wifi_off);
                     if (l.isEmpty) return const Keadaan('Belum ada infaq yang tercatat. Infaq Anda bisa menjadi yang pertama.', ikon: Icons.favorite_border);
@@ -129,7 +130,7 @@ class _LayarInfaqKabarState extends State<LayarInfaqKabar> {
               FutureBuilder(
                 future: laporan,
                 builder: (context, s) {
-                  if (s.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()));
+                  if (s.connectionState != ConnectionState.done) return const BayanganIsi();
                   if (s.data == null) return const Keadaan(_sinyal, ikon: Icons.wifi_off);
                   final l = infaqPerBulan(s.data!), kini = L.today();
                   if (l.isEmpty) return const Keadaan('Belum ada infaq yang tercatat. Laporan tiap bulan muncul di sini.', ikon: Icons.newspaper_outlined);

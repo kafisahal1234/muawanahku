@@ -86,7 +86,7 @@ class _JejakKitabState extends State<JejakKitab> with SingleTickerProviderStateM
               ),
               const SizedBox(height: 18),
               SizedBox(
-                height: 66,
+                height: 72,
                 child: AnimatedSwitcher(
                   duration: gerak(context, 260),
                   child: Column(key: ValueKey(d == null ? 'x' : i % n), children: [
