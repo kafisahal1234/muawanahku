@@ -49,7 +49,7 @@ export const tautanPsb = () => (SITUS.aktif ? SITUS.url : PSB.web);
 // Poster PSB bergerak + jadwal di depan selama masa PSB, lalu foto gedung, lalu poster Admin. Tidak boleh ada poster PSB dobel:
 // poster PSB Admin yang lebih baru dari slide bawaan menggantikannya, yang lebih lama tidak ditayangkan.
 export const slideLama = s => s.foto === "bawaan:gedung" || hadisBawaan(s); // isi awal lama, sudah digantikan poster gedung bawaan: tidak pernah tampil
-// v26.5: satu susunan untuk halaman tamu DAN layar pengaturan, supaya keduanya selalu sama.
+// v26.6: satu susunan untuk halaman tamu DAN layar pengaturan, supaya keduanya selalu sama.
 // tampil = yang dilihat tamu, berurutan; lewat = tersimpan tetapi tidak dilihat tamu (sebab: "status" | "psb" | "penuh")
 export function susunPoster(semua) {
   const lewat = [], isi = semua.filter(s => !slideLama(s)).sort((a, b) => (a.urut || 0) - (b.urut || 0)), buang = (s, sebab) => { lewat.push({ s, sebab }); return false; };
