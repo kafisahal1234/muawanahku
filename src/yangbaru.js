@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.5", tgl: "31 Des 2026", penting: false,
+    staf: ["Setelah Akun Server aktif, semua menu Tamu & aplikasi hanya ada di Akun Server, termasuk Riwayat perubahan dan Laporan konten. Mudir dan Wadir tetap bisa melihat riwayat sesuai tugasnya."],
+    wali: [] },
   { v: "v26.4", tgl: "31 Des 2026", penting: false,
     staf: ["Kabar Pondok bisa disaring: Prestasi, Kegiatan, Pengumuman, dan Milad."],
     wali: ["Kabar Pondok bisa disaring. Pilih Ananda untuk melihat selesai juz, tasmi', dan milad Ananda saja."] },
