@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'adzan.dart';
 import 'geser.dart';
 import 'adegan.dart' show GambarSitus;
 import 'alat_layar.dart';
@@ -638,6 +639,11 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
               await buka<void>(context, const LayarSholat());
               if (mounted) setState(() {});
             }, lokasiSholat.pendek.split(',').first),
+            if (Adzan.ada)
+              b('bell', 'Suara adzan', () async {
+                await buka<void>(context, const LayarAdzan());
+                if (mounted) setState(() {});
+              }, Adzan.nyala ? 'Menyala' : 'Mati'),
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 55),
               child: MergeSemantics(

@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import 'adzan.dart';
 import 'data.dart';
 import 'hp.dart';
 import 'pendaftaran.dart';
@@ -118,9 +119,17 @@ abstract final class Push {
       }
       akun.clear();
     }
-    await _tulis(idAlamat(alamat, uid), {'token': alamat, 'jenis': p.wali ? 'wali' : 'staff', 'uid': uid, 'perangkat': Platform.isIOS ? 'Aplikasi HP iPhone' : 'Aplikasi HP Android', 'ts': kini});
+    await _tulis(idAlamat(alamat, uid), {'token': alamat, 'jenis': p.wali ? 'wali' : 'staff', 'uid': uid, 'perangkat': Platform.isIOS ? 'Aplikasi HP iPhone' : 'Aplikasi HP Android', if (Adzan.nyala) 'adzan': true, 'ts': kini}); // adzan: HP ini memberi tahu waktu sholat sendiri
     akun[uid] = kini;
     await Hp.tulis(_kunci, {'t': alamat, 'akun': akun});
+  }
+
+  /// Mendaftar ulang sekarang juga, mis. sesudah suara adzan dinyalakan atau dimatikan.
+  static Future<void> segarkan() async {
+    final simpan = Hp.peta(_kunci);
+    if (status.value != StatusPush.aktif || !ada(simpan['t'])) return;
+    await Hp.tulis(_kunci, {'t': simpan['t'], 'akun': {for (final x in [...?(simpan['akun'] as Map?)?.keys]) '$x': 0}});
+    await mulai();
   }
 
   /// Dimatikan dari layar Notifikasi: semua akun di HP ini berhenti menerima.

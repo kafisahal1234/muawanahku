@@ -31,19 +31,26 @@ rm -f $M.bak android/app/src/debug/AndroidManifest.xml.bak android/app/build.gra
 python3 - "$M" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p).read()
-s=s.replace('android:name=".MainActivity"','android:name="com.ryanheise.audioservice.AudioServiceFragmentActivity"')
-s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>')
+s=s.replace('<uses-permission android:name="android.permission.INTERNET"/>','<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>')
 s=s.replace('</application>','''    <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
             <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
         </service>
         <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter>
         </receiver>
+        <receiver android:name=".AdzanReceiver" android:exported="false"/>
+        <receiver android:name=".AdzanPasangUlang" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
+        </receiver>
+        <service android:name=".AdzanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
     </application>''')
 s=s.replace('<application','<application android:allowBackup="false" android:fullBackupContent="false"',1) # data pondok di HP tidak ikut cadangan Google
-assert s.count('allowBackup')==1 and s.count('AudioServiceFragmentActivity')==1 and s.count('MediaButtonReceiver')==1
+assert s.count('allowBackup')==1 and s.count('.MainActivity')==1 and s.count('AdzanService')==1 and s.count('SCHEDULE_EXACT_ALARM"')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY
+# Suara adzan (lib/adzan.dart): alarm, pemutar, dan rekamannya.
+cp uji/adzan/*.kt android/app/src/main/kotlin/com/muawanahqu/muawanahqu/
+mkdir -p $R/raw && cp uji/adzan/adzan.mp3 uji/adzan/adzan_subuh.mp3 $R/raw/
 # iPhone: pustaka Firebase butuh iOS 15.
 sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g; s/PRODUCT_BUNDLE_IDENTIFIER = com\.muawanahqu\.muawanahqu\([;.]\)/PRODUCT_BUNDLE_IDENTIFIER = com.muawanahqu.app.asli\1/g' ios/Runner.xcodeproj/project.pbxproj
 if [ -f ios/Podfile ]; then sed -i.bak "s/^# *platform :ios, .*/platform :ios, '15.0'/" ios/Podfile; fi

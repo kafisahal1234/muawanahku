@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'adzan.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -24,9 +25,10 @@ Future<void> pasangLokasi() async {
   lokasiSholat = (id: '${d['id']}', nama: '${d['nama']}', pendek: '${d['pendek'] ?? d['nama']}', lat: (d['lat']! as num).toDouble(), lng: (d['lng']! as num).toDouble(), zona: (d['zona']! as num).toInt(), tinggi: (d['tinggi'] as num? ?? 30).toDouble());
 }
 
-Future<void> _simpanLokasi(LokasiSholat l) {
+Future<void> _simpanLokasi(LokasiSholat l) async {
   lokasiSholat = l;
-  return Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi});
+  await Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi});
+  if (Adzan.nyala) await Adzan.pasang();
 }
 
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
@@ -270,6 +272,24 @@ class _LayarSholatState extends State<LayarSholat> {
               ),
             ),
           ),
+          if (Adzan.ada)
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              decoration: kotak(16),
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  key: const Key('suara-adzan'),
+                  title: const Text('Suara adzan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  subtitle: Text('${ketAdzan()}. Berbunyi walau aplikasi ditutup', style: TextStyle(fontSize: 12.5, color: redup)),
+                  trailing: const Icon(Icons.chevron_right, size: 20),
+                  onTap: () => buka<void>(context, const LayarAdzan()).then((_) {
+                    if (mounted) setState(() {});
+                  }),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -313,8 +333,11 @@ class _PengingatSholatState extends State<PengingatSholat> {
     final n = jamLokasi(Data.sekarangJalan()), menit = n.hour * 60 + n.minute, j = jadwalLengkap(n);
     for (final k in wajib) {
       if (menit < j[k]! || menit >= j[k]! + 2 || !_sudah.add('${ymd(n)}$k')) continue;
-      HapticFeedback.heavyImpact();
-      SystemSound.play(SystemSoundType.alert);
+      final adzan = Adzan.untuk(k); // sudah berbunyi dari HP, jadi cukup tampilannya
+      if (!adzan) {
+        HapticFeedback.heavyImpact();
+        SystemSound.play(SystemSoundType.alert);
+      }
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -322,7 +345,17 @@ class _PengingatSholatState extends State<PengingatSholat> {
           title: Text('Telah masuk waktu $k', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
           content: Text('${jamTeks(j[k]!)} ${namaZona(lokasiSholat.zona)}\n\nMari tunaikan sholat tepat waktu.', textAlign: TextAlign.center),
           actionsAlignment: MainAxisAlignment.center,
-          actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup'))],
+          actions: [
+            if (adzan)
+              OutlinedButton(
+                onPressed: () {
+                  Adzan.henti();
+                  Navigator.pop(context);
+                },
+                child: const Text('Hentikan adzan'),
+              ),
+            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup')),
+          ],
         ),
       );
     }
