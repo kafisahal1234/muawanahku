@@ -115,54 +115,56 @@ function Khatam({ x, k }) {
     <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Satu juz telah terjaga di dada. Semoga Allah", "mudahkan menuju Tasmi' dan juz berikutnya."]} warna="#F2F8F3" />
     <${Kaki} />`;
 }
-// v27: Milad dibuat santai (permintaan pemilik 1 Jan 2027): gambar datar berwarna cerah, tulisan tangan, foto seperti stiker,
-// tanpa foto gedung, logo, dan kaki situs/IG/TikTok. Warnanya berganti menurut nama supaya deretan milad tidak seragam.
-const TANGAN = "'MQ Tangan', 'Caveat Brush', 'Comic Sans MS', cursive", BALOO = "'MQ Baloo', 'Baloo 2', 'Arial Rounded MT Bold', sans-serif";
-const WARNA_MILAD = [
-  { latar: "#FFE9B8", bulat: "#FFC44D", bukit: "#1E9C82", bukpotong: "#17836D", tinta: "#0E4F43", pita: "#EF6A4C" },
-  { latar: "#CFEFF2", bulat: "#7FD3D8", bukit: "#F5A33B", bukpotong: "#E58D22", tinta: "#0D4C5C", pita: "#E8604A", ucap: "#4A2A05" },
-  { latar: "#FFDCCB", bulat: "#FFA98A", bukit: "#2F7FA8", bukpotong: "#256A8E", tinta: "#6B2A1E", pita: "#1E9C82" },
-];
-const warnaMilad = n => WARNA_MILAD[[...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % WARNA_MILAD.length];
-// nama menjadi satu atau dua baris yang panjangnya seimbang
+// v27: Milad dibuat santai tetapi elegan (permintaan pemilik 1 Jan 2027): foto di dalam lengkung, daun, huruf serif, tanpa foto gedung,
+// logo, dan kaki situs/IG/TikTok. Ustadz dan santri berbeda warna dan kalimatnya. Umur (x.umur) hanya ada bila tahun lahirnya boleh
+// dilihat akun itu: tamu dan wali santri lain tidak menerimanya, karena tahun lahir bagian dari kata sandi wali.
+const SERIF = "'MQ Serif', 'DM Serif Display', Georgia, serif", MIRING = "'MQ Miring', 'DM Serif Display', Georgia, serif";
+export const MILAD = {
+  santri: {
+    warna: [{ latar: "#F5F0E4", dalam: "#A9CBB9", daun: "#6F9E88", garis: "#C39A45", tinta: "#1F4D40" }, { latar: "#EDF3F6", dalam: "#A5C5D8", daun: "#7099B2", garis: "#C39A45", tinta: "#1F3F5B" }, { latar: "#FBF0E7", dalam: "#EBBBA0", daun: "#C98C6C", garis: "#C39A45", tinta: "#6B3226" }],
+    doa: [["Semoga umurnya berkah, hafalannya kuat,", "dan makin disayang Allah dan orang tua."], ["Semoga tambah sehat, tambah baik,", "dan makin dekat dengan Al-Qur'an."], ["Semoga langkahnya selalu dijaga Allah", "dan cita-citanya dimudahkan."]],
+  },
+  staff: {
+    warna: [{ latar: "#0F4437", dalam: "#2B7160", daun: "#C39A45", garis: "#D9B563", tinta: "#F7ECD0" }, { latar: "#17324A", dalam: "#3A6080", daun: "#C39A45", garis: "#D9B563", tinta: "#F7ECD0" }],
+    doa: [["Terima kasih atas ilmu dan kesabarannya.", "Semoga umurnya berkah dan sehat selalu."], ["Semoga Allah lapangkan rezekinya", "dan jadikan ilmunya amal jariyah."], ["Terima kasih sudah membersamai para santri.", "Semoga Allah membalas dengan yang terbaik."]],
+  },
+};
+const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+// perkiraan lebar tulisan serif per ukuran huruf 1
+const lebarSerif = t => [...t].reduce((a, c) => a + (/[MW@]/.test(c) ? 0.95 : /[mw]/.test(c) ? 0.84 : /[A-Z]/.test(c) ? 0.72 : /[iljt.,' I]/.test(c) ? 0.34 : 0.54), 0);
+// nama satu baris bila muat dengan huruf besar, selain itu dua baris yang panjangnya seimbang
 export function barisNama(n) {
-  n = singkatNama(n); if (n.length <= 13 || !n.includes(" ")) return [n];
+  n = singkatNama(n); if (lebarSerif(n) <= 11.6 || !n.includes(" ")) return [n];
   const p = n.split(" "); let o = [n], t = Infinity;
   for (let i = 1; i < p.length; i++) { const b = [p.slice(0, i).join(" "), p.slice(i).join(" ")], m = Math.max(b[0].length, b[1].length); if (m < t) { t = m; o = b; } }
   return o;
 }
-// perkiraan lebar tulisan Baloo per ukuran huruf 1
-const lebarBaloo = t => [...t].reduce((a, c) => a + (/[MW@]/.test(c) ? 0.95 : /[mw]/.test(c) ? 0.88 : /[A-Z]/.test(c) ? 0.68 : /[ilj.,' I]/.test(c) ? 0.3 : 0.57), 0);
-const BINTANG = "M0 -30 Q5 -6 30 0 Q5 6 0 30 Q-5 6 -30 0 Q-5 -6 0 -30Z";
-const Bendera = ({ w }) => { const n = 9, y = t => 34 + 4 * 92 * t * (1 - t), c = [w.pita, "#fff", w.bukit, w.bulat];
-  return html`<g><path d=${`M0 34 Q${C} ${34 + 184} ${W} 34`} fill="none" stroke=${w.tinta} stroke-width="5" />
-    ${Array.from({ length: n }, (_, i) => { const a = (i + 0.14) / n, b = (i + 0.86) / n, m = (a + b) / 2, x = t => t * W; return html`<path d=${`M${x(a)} ${y(a)} L${x(b)} ${y(b)} L${x(m) - (y(b) - y(a)) * 0.9} ${y(m) + 92}Z`} fill=${c[i % 4]} stroke=${c[i % 4]} stroke-width="8" stroke-linejoin="round" />`; })}</g>`; };
-const Kado = ({ w, y }) => html`<g transform=${`translate(${C} ${y})`} stroke-linejoin="round">
-  <path d="M0 -150 C-40 -250 -170 -250 -150 -175 C-138 -135 -50 -140 0 -150 C50 -140 138 -135 150 -175 C170 -250 40 -250 0 -150Z" fill="none" stroke=${w.pita} stroke-width="30" />
-  <rect x="-170" y="-70" width="340" height="270" rx="22" fill="#fff" /><rect x="-32" y="-70" width="64" height="270" fill=${w.pita} />
-  <rect x="-200" y="-150" width="400" height="92" rx="22" fill="#fff" stroke=${w.latar} stroke-width="6" /><rect x="-32" y="-147" width="64" height="86" fill=${w.pita} /></g>`;
+const LENGKUNG = "M290 930 V560 A250 250 0 0 1 790 560 V930Z", BATANG = "M268 940 C190 860 150 720 176 560";
+const HELAI = "M0 0 C16 -20 58 -22 84 0 C58 16 20 16 0 0Z";
+const DAUN = [[232, 890, 188, 1], [207, 846, -62, 0.95], [186, 790, 200, 0.95], [175, 738, -58, 0.9], [168, 682, 214, 0.85], [167, 636, -52, 0.8], [172, 590, 230, 0.7], [176, 562, -84, 0.75]];
+const Ranting = ({ w }) => html`<g><path d=${BATANG} fill="none" stroke=${w.daun} stroke-width="5" stroke-linecap="round" />${DAUN.map(([x, y, r, s]) => html`<path d=${HELAI} fill=${w.daun} transform=${`translate(${x} ${y}) rotate(${r}) scale(${s})`} />`)}</g>`;
+const inisial = n => { const p = String(n || "").replace(/^(ust(adz|\.)?|kh\.?|h\.?)\s+/i, "").replace(/,.*$/, "").split(" ").filter(k => /^[a-z]/i.test(k)); return p.slice(0, 2).map(k => k[0].toUpperCase()).join(""); };
 const FotoMilad = ({ k, x: it, w }) => {
-  const y0 = 448, h = 640, lb = Math.round(h * 0.8), x = C - lb / 2, r = 262, cy = 742;
-  if (it.fotoBadan && it.fotoMasker) return html`<g><defs><mask id=${k + "mb"} maskUnits="userSpaceOnUse" x=${x} y=${y0} width=${lb} height=${h}><image href=${it.fotoMasker} x=${x} y=${y0} width=${lb} height=${h} preserveAspectRatio="none" /></mask>
-      <filter id=${k + "stiker"} x="-6%" y="-6%" width="112%" height="112%"><feMorphology in="SourceAlpha" operator="dilate" radius="10" result="a" /><feFlood flood-color="#fff" /><feComposite in2="a" operator="in" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-    <g filter=${`url(#${k}stiker)`}><image href=${it.fotoBadan} x=${x} y=${y0} width=${lb} height=${h} preserveAspectRatio="none" mask=${`url(#${k}mb)`} /></g></g>`;
-  if (it.foto) return html`<g><defs><clipPath id=${k + "ft"}><circle cx=${C} cy=${cy} r=${r} /></clipPath></defs><circle cx=${C} cy=${cy} r=${r + 16} fill="#fff" />
-    <image href=${it.foto} x=${C - r} y=${cy - r} width=${r * 2} height=${r * 2} preserveAspectRatio="xMidYMin slice" clip-path=${`url(#${k}ft)`} /></g>`;
-  return html`<${Kado} w=${w} y=${790} />`;
+  const h = 610, lb = Math.round(h * 0.8), x = C - lb / 2, y0 = 930 - h;
+  const isi = it.fotoBadan && it.fotoMasker ? html`<defs><mask id=${k + "mb"} maskUnits="userSpaceOnUse" x=${x} y=${y0} width=${lb} height=${h}><image href=${it.fotoMasker} x=${x} y=${y0} width=${lb} height=${h} preserveAspectRatio="none" /></mask></defs>
+      <image href=${it.fotoBadan} x=${x} y=${y0} width=${lb} height=${h} preserveAspectRatio="none" mask=${`url(#${k}mb)`} />`
+    : it.foto ? html`<image href=${it.foto} x="290" y="310" width="500" height="620" preserveAspectRatio="xMidYMin slice" />`
+      : html`<text x=${C} y="715" text-anchor="middle" font-family=${SERIF} font-size=${Math.min(250, Math.floor(360 / Math.max(0.5, lebarSerif(inisial(it.nama)))))} fill=${w.latar}>${inisial(it.nama)}</text>`;
+  return html`<g><defs><clipPath id=${k + "lk"}><path d=${LENGKUNG} /></clipPath></defs><path d=${LENGKUNG} fill=${w.dalam} /><g clip-path=${`url(#${k}lk)`}>${isi}</g>
+    <path d="M268 930 V560 A272 272 0 0 1 812 560 V930" fill="none" stroke=${w.garis} stroke-width="4" /><path d="M236 930 H844" stroke=${w.garis} stroke-width="4" stroke-linecap="round" /></g>`;
 };
 function Milad({ x, k }) {
-  const potong = x.fotoBadan && x.fotoMasker, w = warnaMilad(x.nama), nm = barisNama(x.nama), pj = Math.max(...nm.map(lebarBaloo)), uk = Math.min(nm.length > 1 ? 84 : 104, Math.floor(820 / pj)), jr = Math.round(uk * 0.94);
-  const lb = Math.min(940, Math.max(potong ? 580 : 430, pj * uk + 110)), tg = nm.length * jr + 56, ty = 1078 - tg / 2;
-  return html`<rect width=${W} height=${H} fill=${w.latar} />
-    <circle cx=${C} cy="760" r="392" fill=${w.bulat} />
-    <path d="M0 1010 Q270 900 560 985 T1080 940 V1350 H0Z" fill=${w.bukit} /><path d="M0 1150 Q300 1070 600 1135 T1080 1100 V1350 H0Z" fill=${w.bukpotong} />
-    <${Bendera} w=${w} />
-    <text x=${C} y="352" text-anchor="middle" font-family=${TANGAN} font-size="158" fill=${w.tinta} transform=${`rotate(-4 ${C} 352)`}>Selamat milad,</text>
-    ${[[120, 520, 1.1], [968, 470, 1.35], [176, 800, 0.7], [930, 760, 0.8]].map(([a, b, s]) => html`<path d=${BINTANG} transform=${`translate(${a} ${b}) scale(${s})`} fill=${w.pita} />`)}
+  const g = String(x.id).startsWith("milad-staff") ? MILAD.staff : MILAD.santri, j = jumlahHuruf(x.nama), w = g.warna[j % g.warna.length], doa = g.doa[(j + (Number(x.umur) || 0)) % g.doa.length];
+  const nm = barisNama(x.nama), uk = Math.min(nm.length > 1 ? 74 : 92, Math.floor(860 / Math.max(...nm.map(lebarSerif)))), y1 = nm.length > 1 ? 1016 : 1052;
+  return html`<rect width=${W} height=${H} fill=${w.latar} /><rect x="36" y="36" width=${W - 72} height=${H - 72} rx="28" fill="none" stroke=${w.garis} stroke-width="2.5" opacity=".7" />
+    <text x=${C} y="206" text-anchor="middle" font-family=${MIRING} font-size="138" fill=${w.tinta}>Selamat milad</text>
+    <${Ranting} w=${w} /><g transform=${`translate(${W} 0) scale(-1 1)`}><${Ranting} w=${w} /></g>
     <${FotoMilad} k=${k} x=${x} w=${w} />
-    <g transform=${`rotate(-2.5 ${C} 1078)`}><rect x=${C - lb / 2} y=${ty} width=${lb} height=${tg} rx="40" fill=${w.pita} />
-      ${nm.map((t, i) => html`<text x=${C} y=${ty + 28 + jr * (i + 0.78)} text-anchor="middle" font-family=${BALOO} font-weight="800" font-size=${uk} fill="#fff">${t}</text>`)}</g>
-    ${["Barakallahu fii umrik! Semoga makin sehat,", "makin baik, dan makin dekat dengan Al-Qur'an."].map((t, i) => html`<text x=${C} y=${1244 + i * 56} text-anchor="middle" font-family=${TANGAN} font-size="50" fill=${w.ucap || "#fff"}>${t}</text>`)}`;
+    ${x.umur ? html`<g data-umur=${x.umur}><circle cx="800" cy="392" r="94" fill=${w.garis} /><circle cx="800" cy="392" r="84" fill="none" stroke=${w.latar} stroke-width="2.5" />
+      <text x="800" y="362" text-anchor="middle" font-family=${MIRING} font-size="36" fill="#2B2006">yang ke</text><text x="800" y="438" text-anchor="middle" font-family=${SERIF} font-size="86" fill="#2B2006">${x.umur}</text></g>` : null}
+    ${nm.map((t, i) => html`<text data-nama="1" x=${C} y=${y1 + i * 78} text-anchor="middle" font-family=${SERIF} font-size=${uk} fill=${w.tinta}>${t}</text>`)}
+    <path d=${`M${C - 150} 1138 H${C - 22} M${C + 22} 1138 H${C + 150}`} stroke=${w.garis} stroke-width="3" stroke-linecap="round" /><path d=${`M${C} 1127 l11 11 l-11 11 l-11 -11Z`} fill=${w.garis} />
+    ${doa.map((t, i) => html`<text x=${C} y=${1206 + i * 54} text-anchor="middle" font-family=${MIRING} font-size="42" fill=${w.tinta}>${t}</text>`)}`;
 }
 const INFO = {
   kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },

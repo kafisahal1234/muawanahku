@@ -60,18 +60,19 @@ export function kabarItems() {
   // v6.2 (keputusan pengguna): posting milad TIDAK hilang setelah harinya — setiap milad sejak Kabar dimulai tetap tampil (masa simpan 2,5 tahun)
   // selama masih santri/ustadz aktif (santri lulus/dihapus → postingnya ikut tidak tampil). id tetap per tanggal milad agar Barakallah & komentar tidak hilang.
   const mulaiYmd = ymdWib(MULAI), batasYmd = L.addDays(T, -HARI_SIMPAN);
-  const milad = (a, kind, tgl) => {
+  const milad = (a, kind, tgl, lahirTh) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return; const md = tgl.slice(5, 10);
     for (let y = Number(mulaiYmd.slice(0, 4)); y <= Number(T.slice(0, 4)); y++) {
       const D = `${y}-${md}`, dt = new Date(D + "T06:00:00+07:00"); if (isNaN(dt) || ymdWib(dt.getTime()) !== D || D < mulaiYmd || D > T || D < batasYmd) continue;
-      const kini = D === T;
+      const kini = D === T, umur = /^\d{4}$/.test(lahirTh || "") ? y - Number(lahirTh) : 0;
       items.push({ id: `milad-${kind}-${a.id}-${D}`, tipe: "milad", label: kini ? "Milad hari ini" : "Milad", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
-        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
-        detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
+        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: kind === "santri" ? `Selamat milad, ${a.nama}. Semoga Allah memberkahi umurnya, menguatkan hafalannya, dan menjadikannya penyejuk hati kedua orang tua.` : `Selamat milad, ${a.nama}. Terima kasih atas ilmu dan pengabdiannya. Semoga Allah memberkahi umurnya, melapangkan rezekinya, dan menjaganya selalu sehat.`,
+        umur: umur > 0 && umur < 110 ? umur : 0, detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
     }
   };
-  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md); }); // hanya bulan-tanggal yang dipakai (wali tidak menerima tahun lahir santri lain)
-  L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));
+  const wl = nav.user && nav.user.kind === "wali" ? nav.user.id : "";
+  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md, s.lahir && (!wl || wl === s.id) ? String(s.lahir).slice(0, 4) : ""); }); // umur di poster: staf, dan wali hanya untuk anaknya (tahun lahir bagian kata sandi wali; tidak ikut ke tamu)
+  L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => { const t = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || ""); milad(g, "staff", t, t.slice(0, 4)); });
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";
     items.push({ id: "peng-" + p.id, tipe, label: { resmi: "Informasi resmi", pengumuman: "Pengumuman", kegiatan: "Kegiatan", pengingat: "Pengingat" }[tipe], rubrik: "Informasi Pondok",
