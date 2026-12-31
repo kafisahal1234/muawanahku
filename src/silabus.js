@@ -97,7 +97,7 @@ const UnggahDari = ({ onPilih }) => html`<label class="slb-mulai utama"><input c
 
 const Panduan = ({ setuju }) => html`<ol class="slb-pandu" aria-label="Cara menyusun silabus">
   <li><b>Masukkan materinya</b><span>Unggah berkas silabus yang sudah ada, atau ketik judul materinya. Bab dan tujuan boleh kosong.</span></li>
-  <li><b>Periksa pekannya</b><span>Ketuk materi yang butuh lebih dari 1 pertemuan, lalu ubah jumlahnya.</span></li>
+  <li><b>Periksa daftarnya</b><span>Ketuk materi yang keliru atau butuh lebih dari 1 pertemuan, lalu ubah.</span></li>
   <li><b>${setuju ? "Setujui silabusnya" : "Ajukan ke Wadir Kurikulum"}</b><span>Setelah disetujui, tinggal pilih materinya saat mengisi jurnal.</span></li></ol>`;
 
 // garis waktu: pekan (tanggal asli) → materi yang mulai pada pekan itu; pekan libur ditulis namanya
@@ -135,7 +135,7 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
   useApp();
   const st = me(), [smt, setSmt] = useState(s0 || smtKerja()), id = silabusId(mapel, kelas, smt), p = progresSilabus(mapel, kelas, { smt }), ex = p.sil, bt = (ex && ex.butir) || [], status = p.status;
   const g = guruPasangan({ mapel, kelas }), setuju = bolehSetujui(st, kelas), boleh = bolehUbahSilabus(st, mapel, kelas), sendiri = mengampu(st, mapel, kelas);
-  const [ed, setEd] = useState(null), [tempel, setTempel] = useState(null), [salin, setSalin] = useState(false), [tambah, setTambah] = useState(false), [rev, setRev] = useState(null), [sibuk, setSibuk] = useState(false);
+  const [ed, setEd] = useState(null), [tempel, setTempel] = useState(null), [salin, setSalin] = useState(false), [tambah, setTambah] = useState(false), [rev, setRev] = useState(null), [sibuk, setSibuk] = useState(false), [baruMasuk, setBaruMasuk] = useState(false);
   // setiap perubahan langsung tersimpan
   const simpan = async (fn, pesan, statusBaru, tambahan) => { if (sibuk) return false; setSibuk(true); const ok = await tulisSilabus({ mapel, kelas, smt, st }, fn, pesan, statusBaru, tambahan); setSibuk(false); return ok; };
   const butirBaru = () => ({ id: uid("b"), bab: bt.length ? bt[bt.length - 1].bab || "" : "", materi: "", tujuan: "", jp: 1, pekan: "", baru: true });
@@ -144,7 +144,7 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
     const lama = bt.find(b => b.id === y.id), hanyaTanda = !baru && lama && JSON.stringify({ ...lama, selesai: 0 }) === JSON.stringify({ ...lama, ...y, selesai: 0 });
     if (await simpan(l => (baru ? [...l, y] : l.map(b => (b.id === y.id ? y : b))), baru ? "Materi ditambahkan" : "Materi disimpan", null, { tetap: hanyaTanda })) setEd(lagi ? { ...butirBaru(), bab: y.bab } : null); };
   // kembali dari layar unggah lewat "Ketik" atau "Tempel"
-  useEffect(() => { const b = boleh && ambilBuka(); if (b === "ketik") setEd(butirBaru()); else if (b === "tempel") setTempel({ teks: "", mode: "tambah" }); }, []);
+  useEffect(() => { const b = boleh && ambilBuka(); if (b === "ketik") setEd(butirBaru()); else if (b === "tempel") setTempel({ teks: "", mode: "tambah" }); else if (b === "masuk") setBaruMasuk(true); }, []);
   const geser = d => simpan(l => { const i = l.findIndex(b => b.id === ed.id), j = i + d; if (i < 0 || j < 0 || j >= l.length) return l; const n = [...l]; [n[i], n[j]] = [n[j], n[i]]; return n; }, d < 0 ? "Materi dinaikkan" : "Materi diturunkan");
   const hasil = tempel ? uraiTempel(tempel.teks) : [], sumber = salin ? sumberSalin(mapel, kelas, smt) : [];
   const pakaiTempel = async () => { if (hasil.length && await simpan(l => (tempel.mode === "ganti" ? gantiButir(l, hasil) : [...l, ...hasil]), `${hasil.length} materi dimasukkan`)) setTempel(null); };
@@ -163,6 +163,8 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
   const aksi = !bt.length ? null
     : setuju && (status === "diajukan" || ((status === "draf" || status === "revisi") && sendiri)) ? html`${sendiri ? null : html`<${Btn} kind="outline" icon="edit" disabled=${sibuk} onClick=${() => setRev("")}>Minta revisi</${Btn}>`}<${Btn} icon="check" disabled=${sibuk} onClick=${setujui}>Setujui silabus</${Btn}>`
     : sendiri && (status === "draf" || status === "revisi") ? html`<${Btn} icon="send" disabled=${sibuk} onClick=${ajukan}>${status === "revisi" ? "Ajukan lagi" : "Ajukan untuk disetujui"}</${Btn}>` : null;
+  // sesudah materi dari berkas masuk: satu kalimat langkah berikutnya
+  const lanjut = baruMasuk && aksi && (status === "draf" || status === "revisi") ? `Materinya sudah masuk. Langkah berikutnya: ${setuju ? "setujui silabusnya" : "ajukan ke Wadir Kurikulum"} lewat tombol di bawah.` : "";
   const cara = tutup => html`<${UnggahDari} onPilih=${f => { titip(f); tutup(); nav.go("silabusUnggah", { mapel, kelas, smt }); }} />
     <${MulaiDari} ic="edit" t="Ketik satu per satu" d="Tulis materi, jumlah pertemuan, dan tujuannya" onClick=${() => { tutup(); setEd(butirBaru()); }} />
     <${MulaiDari} ic="clipboard" t="Tempel dari Excel atau Word" d="Satu baris menjadi satu materi" onClick=${() => { tutup(); setTempel({ teks: "", mode: "tambah" }); }} />
@@ -174,7 +176,7 @@ export function SilabusEdit({ mapel, kelas, smt: s0 }) {
     <div class=${"wrap slb" + (bt.length ? "" : " kosong")}>
       <div class="slb-kiri">
         ${bt.length ? html`<${PitaSemester} p=${p} />` : null}
-        ${pertama && !bt.length ? null : html`<section class="slb-status"><${Alur} status=${status} />${ket ? html`<p>${ket}</p>` : null}
+        ${pertama && !bt.length ? null : html`<section class="slb-status"><${Alur} status=${status} />${lanjut ? html`<p class="slb-lanjut" role="status"><${Icon} n="check" s=${18} w=${2.6} /><span>${lanjut}</span></p>` : ket ? html`<p>${ket}</p>` : null}
           ${cat && (status === "revisi" || status === "diajukan") ? html`<blockquote class="slb-cat"><b>Catatan ${pencatat ? pencatat.pendek : "revisi"}</b><p>${cat.teks}</p></blockquote>` : null}
           ${wa ? html`<${Btn} kind="ghost" icon="chat" onClick=${wa}>Kabari lewat WhatsApp</${Btn}>` : null}
           ${setuju && !sendiri && status === "disetujui" ? html`<button type="button" class="link" onClick=${() => setRev("")}>Minta revisi</button>` : null}</section>`}
