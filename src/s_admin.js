@@ -27,6 +27,7 @@ const MENU_DATA = [
   ]],
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
+    ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
     ["obrolan", "teal", "Tamu & Ulasan", "Daftar tamu dan penilaian aplikasi", "tamu", [["daftarTamu", "Daftar tamu", "pengunjung"], ["ulasanAdmin", "Ulasan pengguna", "bintang penilaian"]]],
     ["heart", "green", "Data Infaq", "Pemberi, konfirmasi, dan pendapatan", null, [["infaqAdmin", "Data Infaq", "donasi pendapatan qris pemberi uang"]]],
     ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, riwayat, laporan", "pantau", [["pantauanAplikasi", "Pantauan aplikasi", "pengguna aktif galat biaya hp"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
