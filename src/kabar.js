@@ -707,10 +707,20 @@ export function KabarPost({ id }) {
     ${komen ? html`<${KomenSheet} id=${komen} onClose=${() => setKomen(null)} />` : null}
   </div>`;
 }
+// v26.4 saringan Kabar: Ananda hanya untuk wali; pengingat ibadah tetap di Semua
+const SARING = [["", "Semua"], ["ananda", "Ananda"], ["prestasi", "Prestasi"], ["kegiatan", "Kegiatan"], ["umum", "Pengumuman"], ["milad", "Milad"]];
+const JENIS_SARING = { prestasi: ["tasmi", "khatam"], kegiatan: ["album", "kegiatan"], umum: ["resmi", "pengumuman"], milad: ["milad"] };
+export const saringKabar = (l, k) => (!k ? l : k === "ananda" ? l.filter(x => x.sid && x.sid === nav.user.id) : l.filter(x => JENIS_SARING[k].includes(x.tipe)));
+const KOSONG_SARING = { ananda: ["Belum ada kabar Ananda", "Selesai juz, tasmi', dan milad Ananda tampil di sini."], prestasi: ["Belum ada kabar prestasi", "Selesai juz dan tasmi' tampil di sini."], kegiatan: ["Belum ada kabar kegiatan", "Foto kegiatan pondok tampil di sini."], umum: ["Belum ada pengumuman", "Pengumuman resmi pondok tampil di sini."], milad: ["Belum ada kabar milad", "Milad santri dan ustadz tampil di sini."] };
+export function SaringKabar({ v, set }) {
+  const wali = nav.user && nav.user.kind === "wali";
+  return html`<div class="ar-chips ig-saring" role="tablist" aria-label="Saring kabar">${SARING.filter(([k]) => k !== "ananda" || wali).map(([k, t]) => html`<button type="button" role="tab" aria-selected=${v === k} class=${v === k ? "on" : ""} onClick=${() => set(k)}>${t}</button>`)}</div>`;
+}
+export const KosongSaring = ({ k }) => html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>${KOSONG_SARING[k][0]}</b><small>${KOSONG_SARING[k][1]}</small></span></div>`;
 export function KabarTab() {
   useApp(); useEffect(() => { tandaiKabarDilihat(); return tandaiKabarDilihat; }, []);
   const [buat, setBuat] = useState(false);
-  const l = kabarItems(), [n, setN] = useState(5), [bagi, setBagi] = useState(null), [suka, setSuka] = useState(null), [komen, setKomen] = useState(null), ujung = useRef(null);
+  const [sar, setSar] = useState(""), l = saringKabar(kabarItems(), sar), [n, setN] = useState(5), [bagi, setBagi] = useState(null), [suka, setSuka] = useState(null), [komen, setKomen] = useState(null), ujung = useRef(null);
   useEffect(() => { const el = ujung.current; if (!el || !("IntersectionObserver" in window)) return; const o = new IntersectionObserver(e => { if (e[0].isIntersecting) setN(v => v + 4); }, { rootMargin: "600px" }); o.observe(el); return () => o.disconnect(); }, [l.length]);
   return html`<div class="ig">
     <header class="ig-top"><b>Kabar Pondok</b><span class="ig-top-r">${nav.user && nav.user.kind === "staff" ? html`<button type="button" class="ig-ib" aria-label=${adminKabar() ? "Buat" : "Buat story"} onClick=${() => { if (adminKabar()) setBuat(true); else { const i = document.querySelector(".sb-tambah input"); i ? i.click() : null; } }}><${Icon} n="plus" s=${26} w=${2.2} /></button>` : null}
@@ -718,8 +728,9 @@ export function KabarTab() {
       ${(() => { const b = aktivitasBaru(); return html`<button type="button" class="ig-ib ig-dm" aria-label=${"Aktivitas" + (b ? ` (${b} baru)` : "")} onClick=${() => nav.go("kabarAktivitas")}><${Icon} n="heart" s=${25} w=${2} />${b ? html`<i class="ig-titik"></i>` : null}</button>`; })()}
 </span></header>
     <${StoryBar} ig=${true} />
+    <${SaringKabar} v=${sar} set=${k => { if (k === sar) return; setSar(k); setN(5); window.scrollTo(0, 0); }} />
     <div class="ig-feed">${l.length ? l.slice(0, n).map(x => html`<${PostIG} key=${x.id} x=${x} onBagi=${setBagi} onSuka=${setSuka} onKomen=${setKomen} />`)
-      : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
+      : sar ? html`<${KosongSaring} k=${sar} />` : html`<div class="kb-kosong-sec"><${Icon} n="kabar" s=${22} /><span><b>Belum ada kabar</b><small>Tasmi', selesai juz, milad, dan pengumuman tampil di sini.</small></span></div>`}
       ${l.length > n ? html`<div ref=${ujung} class="ig-muat"><${Kerangka} n=${1} jenis="post" /></div>` : l.length ? html`<p class="ig-habis">Anda sudah melihat semua kabar</p>` : null}</div>
     <${BagikanSheet} x=${bagi} onClose=${() => setBagi(null)} />
     ${suka ? html`<${DaftarSuka} id=${suka} onClose=${() => setSuka(null)} />` : null}
