@@ -16,7 +16,7 @@ import 'layar_absen.dart' show LayarAbsen;
 import 'layar_kabar.dart' show LayarKabarSatu;
 import 'layar_mapel.dart' show LayarAbsenKelas, LayarJurnal;
 import 'layar_setoran.dart' show DaftarSetor;
-import 'layar_sholat.dart' show LayarSholat;
+import 'layar_sholat.dart';
 import 'layar_story.dart' show LayarStory;
 import 'layar_bap.dart' show LayarBap;
 import 'layar_kinerja.dart';
@@ -186,6 +186,7 @@ class _LayarKotakState extends State<LayarKotak> {
             judul: 'Notifikasi',
             bantuan: 'notifikasi',
             sub: () => baru > 0 ? '$baru belum dibaca' : 'Pengingat dan info terbaru',
+            kanan: IconButton(key: const Key('atur-notif'), tooltip: 'Pengaturan notifikasi', icon: const Icon(Icons.settings_outlined, size: 22, color: Colors.white), onPressed: () => buka<void>(context, const LayarAturNotif())),
             kol: const [],
             isi: (context) => [
               Kartu(anak: [BarisDaftar(ikon: Icons.campaign_outlined, judul: 'Pengumuman pondok', ketuk: () => buka<void>(context, const LayarPengumuman()))]),
@@ -211,26 +212,45 @@ class _LayarKotakState extends State<LayarKotak> {
                         ),
                       ),
                 ]),
-              if (Adzan.ada)
-                Kartu(anak: [
-                  BarisMenu(
-                    key: const Key('notif-adzan'),
-                    ikon: Icons.volume_up_outlined,
-                    nada: Adzan.nyala ? 'green' : 'slate',
-                    judul: 'Suara adzan',
-                    ket: ketAdzan(),
-                    ketuk: () => buka<void>(context, const LayarAdzan()).then((_) {
-                      if (mounted) setState(() {});
-                    }),
-                  ),
-                ]),
-              if (Pendaftaran.push)
-                const _NotifHp()
-              else
-                const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di halaman ini.'),
             ],
           );
         },
+      );
+}
+
+/// Satu-satunya pintu pengaturan notifikasi, dibuka dari tombol di layar lonceng (permintaan pemilik 31 Des 2026).
+class LayarAturNotif extends StatefulWidget {
+  const LayarAturNotif({super.key});
+  @override
+  State<LayarAturNotif> createState() => _LayarAturNotifState();
+}
+
+class _LayarAturNotifState extends State<LayarAturNotif> {
+  void _segar() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Pengaturan notifikasi',
+        kol: const [],
+        isi: (context) => [
+          if (Pendaftaran.push)
+            const _NotifHp()
+          else
+            const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di lonceng.'),
+          Kartu(judul: 'Waktu sholat', anak: [
+            if (Adzan.ada)
+              BarisMenu(key: const Key('notif-adzan'), ikon: Icons.volume_up_outlined, nada: Adzan.nyala ? 'green' : 'slate', judul: 'Suara adzan', ket: ketAdzan(), ketuk: () => buka<void>(context, const LayarAdzan()).then((_) => _segar())),
+            BarisMenu(
+              ikon: Icons.mosque_outlined,
+              nada: pengingatSholat ? 'green' : 'slate',
+              judul: 'Pengingat masuk waktu',
+              ket: 'Bunyi dan tampilan saat aplikasi terbuka',
+              kanan: Switch(value: pengingatSholat, onChanged: (v) => aturPengingatSholat(v).then((_) => _segar())),
+            ),
+          ]),
+        ],
       );
 }
 

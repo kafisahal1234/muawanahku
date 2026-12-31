@@ -144,7 +144,6 @@ class _IsiAkunState extends State<IsiAkun> {
             ],
             if (Google.ada) b(Icons.person_add_alt, 'Akun Google', 'Gmail yang tercatat untuk akun ini', () => ke(const LayarAkunGoogle()), 'blue', 'akun-google'),
             b(Icons.fingerprint, 'Kunci aplikasi', sidik, () => ke(const LayarKunci()), p.wali ? 'blue' : 'teal', 'akun-kunci'),
-            b(Icons.notifications_none, 'Notifikasi', 'Pengingat dan info dari pondok', () => widget.buka('Notifikasi'), 'gold'),
             if (p.wali) ...[
               b(Icons.chat_outlined, 'Hubungi ustadz', 'Wali Asrama, para Wadir, Mudir, Admin', () => ke(const LayarKontakUstadz()), 'teal'),
               b(Icons.edit_outlined, 'Saran untuk pondok', 'Dibaca langsung oleh Mudir dan Admin', () => ke(const LayarSaran()), 'green', 'akun-saran'),

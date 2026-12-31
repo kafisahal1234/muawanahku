@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muawanahqu/adzan.dart';
 import 'package:muawanahqu/asal_nilai.dart';
 import 'package:muawanahqu/lembar_rincian.dart';
 import 'package:muawanahqu/layar_cara_nilai.dart';
@@ -614,7 +615,13 @@ void main() {
       await potret(t, 'akun-google$g', const LayarAkunGoogle(), gelap: gelap);
       await potret(t, 'impor-awal$g', const LayarImporAwal(), gelap: gelap);
       await potret(t, 'impor-jadwal$g', const LayarImporJadwal(), gelap: gelap);
-      await potret(t, 'atur-notif$g', const LayarKotak(), gelap: gelap, gulir: const [600]);
+      Adzan.uji = true;
+      await potret(t, 'lonceng$g', const LayarKotak(), gelap: gelap);
+      await potret(t, 'atur-notif$g', const LayarAturNotif(), gelap: gelap);
+      await Hp.tulis('mq:suara-adzan', {'nyala': true, 'waktu': ['Subuh', 'Zuhur', 'Ashar', 'Maghrib', 'Isya']});
+      await potret(t, 'adzan$g', const LayarAdzan(), gelap: gelap);
+      await Hp.tulis('mq:suara-adzan', null);
+      Adzan.uji = false;
       Pendaftaran.uji = null;
     });
     // data acuan hitungan (10 Feb 2027): terlambat, surat izin, dan rincian nilai
