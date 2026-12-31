@@ -13,6 +13,7 @@ import 'layar_bap.dart';
 import 'layar_rekap.dart';
 import 'layar_sehat.dart';
 import 'material.dart';
+import 'pesan_izin.dart' show alasanUntukSurat, bacaAlasan;
 import 'pilih_santri.dart';
 import 'riwayat.dart';
 import 'sehat.dart';
@@ -139,6 +140,11 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
     jenis = '${x['jenis']}' == 'Keluar' ? 'Keluar' : (e != null ? '${e['jenis']}' : 'Perpulangan');
     alasan = '${x['alasan'] ?? ''}';
     if (e?['sebab'] == 'sakit') sebab = 'sakit';
+    if (j != null && e == null) {
+      final b = bacaAlasan(j['alasan']); // pilihan wali menjadi pilihan awal
+      sebab = b.sebab;
+      alasan = b.isi;
+    }
     penjemput = '${x['penjemput'] ?? ''}';
     if (e != null && ada(e['kembaliAktual'])) tiba = dariIso(e['kembaliAktual']);
   }
@@ -198,7 +204,12 @@ class _LayarSuratIzinState extends State<LayarSuratIzin> {
                 }
               })),
               const SizedBox(height: 14),
-              PilihSebab(key: const Key('sebab'), nilai: sebab, pilih: (v) => setState(() => sebab = v)),
+              PilihSebab(key: const Key('sebab'), nilai: sebab, pilih: (v) => setState(() {
+                // alasan izin biasa terbaca semua guru: sakit yang ditulis wali tidak ikut bila diputuskan izin biasa
+                final j = widget.aju == null ? null : L.get('izinAju', widget.aju!)?['alasan'];
+                if (j != null && alasan.trim() == alasanUntukSurat(j, sebab)) alasan = alasanUntukSurat(j, v);
+                sebab = v;
+              })),
               const SizedBox(height: 14),
               IsianTeks(
                 key: const Key('alasan'), label: sebab == 'sakit' ? 'Sakit apa' : 'Alasan', nilai: alasan, baris: 2, //
@@ -341,6 +352,7 @@ class LayarPengajuanIzin extends StatefulWidget {
 class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
   String tab = 'menunggu';
   final sebab = <Object?, String>{};
+  String _karena(Dok a) => sebab[a['id']] ?? bacaAlasan(a['alasan']).sebab; // pilihan wali menjadi pilihan awal, Kesantrian yang memutuskan
   static const _jenis = {'Perpulangan': 'Pulang', 'Keluar': 'Keluar', 'Jenguk': 'Jenguk'};
   static const _status = {'menunggu': ('Menunggu', 'gold'), 'disetujui': ('Disetujui', 'green'), 'ditolak': ('Belum disetujui', 'red')};
 
@@ -351,7 +363,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
     await simpan(context, () => Simpan.sekali('i', {'aju': a['id'], 'status': status}, (izin) async {
       if (surat) {
         await Simpan.tulis('izin', izin, {
-          'santri': a['santri'], 'jenis': a['jenis'] == 'Keluar' ? 'Keluar' : 'Perpulangan', 'sebab': sebab[a['id']] ?? 'biasa', 'alasan': a['alasan'] ?? '', 'keluar': a['keluar'], 'kembali': a['kembali'],
+          'santri': a['santri'], 'jenis': a['jenis'] == 'Keluar' ? 'Keluar' : 'Perpulangan', 'sebab': _karena(a), 'alasan': alasanUntukSurat(a['alasan'], _karena(a)), 'keluar': a['keluar'], 'kembali': a['kembali'],
           'penjemput': ada(a['penjemput']) ? a['penjemput'] : (ada(s['ayah']) && a['jenis'] != 'Keluar' ? 'Bapak ${s['ayah']} (ayah)' : ''), 'status': 'aktif', 'oleh': saya, 'ts': _kini(), 'aju': a['id'],
         });
       }
@@ -390,7 +402,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
                   BarisNilai('Jenis', _jenis[a['jenis']] ?? '${a['jenis']}'),
                   BarisNilai(jenguk ? 'Waktu' : 'Keluar', L.fmtDT(a['keluar'])),
                   if (!jenguk) BarisNilai('Kembali', L.fmtDT(a['kembali'])),
-                  BarisNilai('Keperluan', '${a['alasan'] ?? ''}'),
+                  BarisNilai(!jenguk && bacaAlasan(a['alasan']).sebab == 'sakit' ? 'Sakit' : 'Keperluan', jenguk ? '${a['alasan'] ?? ''}' : bacaAlasan(a['alasan']).isi),
                   if (ada(a['penjemput'])) BarisNilai('Penjemput', '${a['penjemput']}'),
                   BarisNilai('Diajukan', L.fmtDT(a['ts'])),
                   if (pu != null) BarisNilai('Dijawab', '${L.pendek(pu['oleh'])} · ${L.fmtDT(pu['ts'])}${ada(pu['catatan']) ? ' · ${pu['catatan']}' : ''}'),
@@ -398,7 +410,7 @@ class _LayarPengajuanIzinState extends State<LayarPengajuanIzin> {
                     if (tumpuk.isNotEmpty) Text('Santri ini masih punya izin yang berlaku sampai ${L.fmtDT(tumpuk.first['kembali'])}.', style: const TextStyle(fontSize: 13, color: Warna.merah)),
                     const SizedBox(height: 10),
                     if (bisa) ...[
-                      if (!jenguk) ...[PilihSebab(pendek: true, nilai: sebab[a['id']] ?? 'biasa', pilih: (v) => setState(() => sebab[a['id']] = v)), const SizedBox(height: 12)],
+                      if (!jenguk) ...[PilihSebab(pendek: true, nilai: _karena(a), pilih: (v) => setState(() => sebab[a['id']] = v)), const SizedBox(height: 12)],
                       TombolUtama(teks: jenguk ? 'Setujui' : 'Setujui & buat surat izin', ketuk: () => _putus(a, 'disetujui')),
                       const SizedBox(height: 8),
                       TombolUtama(teks: 'Belum disetujui', ikon: null, garis: true, ketuk: () => _tolak(a)),

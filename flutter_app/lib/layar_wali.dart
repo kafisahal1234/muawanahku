@@ -27,6 +27,7 @@ import 'layar_profil.dart' show FotoAkun, TombolFoto, biodata, hpTampil;
 import 'layar_santri.dart' show KartuLencana;
 import 'layar_tahsin.dart' show KartuTahsin;
 import 'material.dart';
+import 'pesan_izin.dart';
 import 'panel.dart';
 import 'sehat.dart';
 import 'tahfidz.dart';
@@ -859,7 +860,7 @@ class LayarIzinWali extends StatelessWidget {
           num ts(Dok d) => (d['ts'] ?? 0) as num;
           final iz = [for (final i in L.all('izin')) if (i['santri'] == s['id']) i]..sort((a, b) => ts(b).compareTo(ts(a))), aktif = iz.where((i) => i['status'] == 'aktif').firstOrNull, telat = aktif != null && L.terlambat(aktif);
           final aju = [for (final a in L.all('izinAju')) if (a['santri'] == s['id']) a]..sort((a, b) => ts(b).compareTo(ts(a))), bap = [for (final b in L.all('bap')) if (b['santri'] == s['id']) b]..sort((a, b) => ts(b).compareTo(ts(a)));
-          final kes = L.daftarStaf.where((g) => L.peran(g).contains('wadir_kesantrian') && (!ada(g['pondok']) || g['pondok'] == L.pondokSantriDok(s)) && waNomor(g['hp']).isNotEmpty && g['tampilWali'] != false).firstOrNull;
+          final kes = pilihKesantrian('${L.pondokSantriDok(s)}');
           return [
             if (_sehat(s) case final w?) w,
             StatusWali(
@@ -871,7 +872,7 @@ class LayarIzinWali extends StatelessWidget {
               ket: aktif == null ? '${sapaan(s)} sedang mengikuti kegiatan pondok' : telat ? 'Seharusnya kembali ${L.fmtDT(aktif['kembali'])}' : 'Kembali ${L.fmtDT(aktif['kembali'])}',
             ),
             KartuWali(label: 'Mengajukan izin', judul: 'Ajukan izin ananda', ikon: 'door', anak: [
-              Text('Isi formulir singkat. Pengajuan tersimpan di aplikasi dan dijawab ${kes == null ? 'Wadir Kesantrian' : '${L.pendek(kes['id'])} (Wadir Kesantrian)'}; pesannya juga terbuka di WhatsApp sebagai pemberitahuan.', style: catatanWali),
+              Text('${kes == null ? 'Isi formulirnya, lalu pengajuan masuk ke Kesantrian lewat aplikasi.' : 'Isi formulirnya, lalu pesan izin yang sudah tersusun terbuka di WhatsApp ${L.pendek(kes['id'])} (Kesantrian Pondok ${L.pondokSantriDok(s)}).'} Jawabannya tampil di sini.', style: catatanWali),
               const SizedBox(height: 10),
               TombolUtama(key: const Key('ajukan-izin'), teks: 'Ajukan izin', ikon: Icons.door_front_door_outlined, ketuk: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => LayarFormAju(kes: kes))),
               if (aju.isNotEmpty) const SizedBox(height: 8),
@@ -919,11 +920,6 @@ class LayarIzinWali extends StatelessWidget {
       );
 }
 
-String _tglWa(int ms) {
-  final d = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).add(const Duration(hours: 7));
-  return '${const ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.weekday % 7]}, ${d.day} ${L.namaBulan[d.month - 1]} ${d.year} pukul ${'${d.hour}'.padLeft(2, '0')}.${'${d.minute}'.padLeft(2, '0')}';
-}
-
 class LayarFormAju extends StatefulWidget {
   const LayarFormAju({super.key, this.kes});
   final Dok? kes;
@@ -935,12 +931,36 @@ class _LayarFormAjuState extends State<LayarFormAju> {
   final s = ananda!;
   late String tglKeluar = L.addDays(L.today(), 1), tglKembali = L.addDays(L.today(), 3), jenis = 'Perpulangan', alasan = '', penjemput = ada(s['ayah']) ? 'Bapak ${s['ayah']} (ayah)' : '';
   TimeOfDay jamKeluar = const TimeOfDay(hour: 8, minute: 0), jamKembali = const TimeOfDay(hour: 17, minute: 0);
+  bool sakit = false, lihat = false, sibuk = false;
 
-  int _ms(String t, TimeOfDay j) => DateTime.parse('${t}T${'${j.hour}'.padLeft(2, '0')}:${'${j.minute}'.padLeft(2, '0')}:00+07:00').millisecondsSinceEpoch;
+  // jam yang diisi selalu jam pondok (WIB), apa pun zona waktu HP-nya
+  static String _w(String t, TimeOfDay j) => '${t}T${'${j.hour}'.padLeft(2, '0')}:${'${j.minute}'.padLeft(2, '0')}';
+  String get _keluar => _w(tglKeluar, jamKeluar);
+  String get _kembali => _w(tglKembali, jamKembali);
   bool get jenguk => jenis == 'Jenguk';
+  bool get _skt => sakit && !jenguk;
+  bool get _adaWa => widget.kes != null && waNomor(widget.kes!['hp']).isNotEmpty;
+  String get _pesan => pesanAjuan(s, widget.kes, jenis: jenis, sakit: sakit, keluar: _keluar, kembali: _kembali, alasan: alasan, penjemput: penjemput);
+
+  /// Usulan waktu kembali: izin keluar 3 jam sesudah keluar, pulang 2 hari pukul 17.00. Tidak dipakai lagi begitu wali mengubahnya sendiri.
+  late final _pulang = (L.addDays(L.today(), 3), const TimeOfDay(hour: 17, minute: 0));
+  (String, TimeOfDay) _usul() {
+    if (jenis != 'Keluar') return _pulang;
+    final j = jamKeluar.hour + 3;
+    return (j > 23 ? L.addDays(tglKeluar, 1) : tglKeluar, TimeOfDay(hour: j % 24, minute: jamKeluar.minute));
+  }
+
+  void _ubah(VoidCallback f) => setState(() {
+        final ikut = (tglKembali, jamKembali) == _usul();
+        f();
+        if (!ikut) return;
+        final (t, j) = _usul();
+        tglKembali = t;
+        jamKembali = j;
+      });
 
   Widget _waktu(String label, String tgl, TimeOfDay jam, void Function(String) t, void Function(TimeOfDay) j) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(flex: 5, child: IsianTanggal(label: label, nilai: tgl, ubah: (v) => setState(() => t(v)), dari: L.today())),
+        Expanded(flex: 5, child: IsianTanggal(label: label, nilai: tgl, ubah: (v) => _ubah(() => t(v)), dari: L.today())),
         const SizedBox(width: 8),
         Expanded(
           flex: 3,
@@ -951,7 +971,7 @@ class _LayarFormAjuState extends State<LayarFormAju> {
               ikon: Icons.schedule,
               ketuk: () async {
                 final v = await showTimePicker(context: context, initialTime: jam, builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: w!));
-                if (v != null) setState(() => j(v));
+                if (v != null) _ubah(() => j(v));
               },
             ),
           ),
@@ -959,22 +979,43 @@ class _LayarFormAjuState extends State<LayarFormAju> {
       ]);
 
   Future<void> _kirim() async {
-    final keluar = _ms(tglKeluar, jamKeluar), kembali = jenguk ? keluar : _ms(tglKembali, jamKembali), k = widget.kes;
-    if (alasan.trim().isEmpty) return pesan(context, 'Tulis keterangannya dulu.');
-    if (!jenguk && kembali <= keluar) return pesan(context, 'Tanggal kembali harus setelah tanggal pulang.');
-    String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toIso8601String();
-    final jemput = jenguk ? '' : penjemput.trim();
-    final ok = await simpan(context, () => Simpan.baru('izinAju', 'a', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': iso(keluar), 'kembali': iso(kembali), 'alasan': alasan.trim(), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}), 'Pengajuan terkirim. Jawabannya tampil di menu Izin.');
+    if (sibuk) return;
+    if (alasan.trim().isEmpty) return pesan(context, _skt ? 'Tulis sakitnya dulu.' : 'Tulis keperluannya dulu.');
+    if (!jenguk && _kembali.compareTo(_keluar) <= 0) return pesan(context, 'Tanggal kembali harus setelah tanggal pulang.');
+    sibuk = true;
+    String iso(String w) => DateTime.parse('$w:00+07:00').toUtc().toIso8601String();
+    final keluar = iso(_keluar), wa = _adaWa ? _pesan : null, k = widget.kes, jemput = jenguk ? '' : penjemput.trim();
+    final ok = await simpan(
+        context,
+        () => Simpan.baru('izinAju', 'a', {'santri': s['id'], 'oleh': 'w_${s['id']}', 'jenis': jenis, 'keluar': keluar, 'kembali': jenguk ? keluar : iso(_kembali), 'alasan': tulisAlasan(_skt, alasan), 'penjemput': jemput, 'status': 'menunggu', 'ts': DateTime.now().millisecondsSinceEpoch}),
+        wa == null ? 'Pengajuan terkirim. Jawabannya tampil di menu Izin ini.' : 'Pengajuan tersimpan. Tekan kirim di WhatsApp.');
+    sibuk = false;
     if (!ok || !mounted) return;
     // kembali ke daftar dulu, baru WhatsApp dibuka: sepulangnya dari WhatsApp pengajuannya langsung terlihat
     final nav = Navigator.of(context)..pop();
-    if (k != null) {
-      await bukaWa(
-          nav.context,
-          k['hp'],
-          ["Assalamu'alaikum warahmatullahi wabarakatuh, ${L.pendek(k['id'])}.", '', '*PENGAJUAN IZIN ${jenguk ? 'JENGUK' : jenis == 'Keluar' ? 'KELUAR' : 'PULANG'} SANTRI*', 'Nama santri : ${s['nama']}', 'NIS : ${ada(s['nis']) ? s['nis'] : '-'}', 'Kelas : ${s['kelas']}', 'Asrama : ${L.asrama(s['asrama'])?['nama'] ?? '-'}', 'Jenis izin : ${_jenisAju[jenis]}', jenguk ? 'Waktu jenguk : ${_tglWa(keluar)}' : 'Tanggal pulang/keluar : ${_tglWa(keluar)}', if (!jenguk) 'Tanggal kembali : ${_tglWa(kembali)}', 'Keterangan : ${alasan.trim()}', if (jemput.isNotEmpty) 'Penjemput : $jemput', '', 'Pengajuan ini juga sudah masuk di aplikasi MuawanahQu (menu Kesantrian, Pengajuan Wali).', 'Mohon izinnya, Ustadz. Jazakumullahu khairan.'].join('\n'));
-    }
+    if (wa != null) await bukaWa(nav.context, k!['hp'], wa);
   }
+
+  /// Isi pesan seperti yang tampak di WhatsApp: *tebal* dan _miring_.
+  Widget _isiPesan() => Container(
+        key: const Key('isi-pesan'),
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: warnaNada('green').$1, borderRadius: BorderRadius.circular(14)),
+        child: Text.rich(
+          TextSpan(children: [
+            for (final (i, x) in _pesan.split(RegExp(r'(?=\*[^*\n]+\*)|(?<=\*[^*\n]+\*)|(?=_Peng)')).indexed)
+              if (x.length > 2 && x.startsWith('*') && x.endsWith('*'))
+                TextSpan(text: x.substring(1, x.length - 1), style: const TextStyle(fontWeight: FontWeight.w700))
+              else if (i > 0 && x.startsWith('_') && x.endsWith('_'))
+                TextSpan(text: x.substring(1, x.length - 1), style: const TextStyle(fontStyle: FontStyle.italic))
+              else
+                TextSpan(text: x),
+          ]),
+          style: const TextStyle(fontSize: 14, height: 1.5),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -985,14 +1026,35 @@ class _LayarFormAjuState extends State<LayarFormAju> {
             const KepalaLembar('Ajukan izin'),
             const Text('Jenis izin', style: gayaLabelIsian),
             const SizedBox(height: 6),
-            DeretPilih<String>(isi: [for (final e in _jenisAju.entries) (e.key, e.value)], nilai: jenis, pilih: (v) => setState(() => jenis = v)),
+            DeretPilih<String>(isi: [for (final e in _jenisAju.entries) (e.key, e.value)], nilai: jenis, pilih: (v) => _ubah(() => jenis = v)),
             const SizedBox(height: 12),
             _waktu(jenguk ? 'Waktu jenguk' : 'Tanggal pulang / keluar', tglKeluar, jamKeluar, (v) => tglKeluar = v, (v) => jamKeluar = v),
             if (!jenguk) _waktu('Tanggal kembali', tglKembali, jamKembali, (v) => tglKembali = v, (v) => jamKembali = v),
-            IsianTeks(key: const Key('alasan-izin'), label: 'Keterangan', nilai: alasan, baris: 2, maks: 300, contoh: jenguk ? 'Misal: menjenguk dan mengantar kebutuhan ananda' : 'Misal: acara keluarga', ubah: (v) => alasan = v),
-            if (!jenguk) IsianTeks(label: 'Penjemput', nilai: penjemput, maks: 80, contoh: 'Nama dan hubungan, misal Bapak Hasan (ayah)', ubah: (v) => penjemput = v),
-            if (widget.kes == null) const Catatan('Nomor WhatsApp Wadir Kesantrian belum diisi Admin. Pengajuan tetap masuk di aplikasi.'),
-            TombolUtama(key: const Key('kirim-izin'), teks: 'Kirim pengajuan', ketuk: _kirim),
+            if (!jenguk) ...[
+              const Text('Karena', style: gayaLabelIsian),
+              const SizedBox(height: 6),
+              DeretPilih<bool>(key: const Key('karena-izin'), isi: const [(false, 'Izin biasa'), (true, 'Sakit')], nilai: sakit, pilih: (v) => setState(() => sakit = v)),
+              const SizedBox(height: 6),
+              const Text('Kesantrian yang memastikan saat memeriksa pengajuan.', style: catatanWali),
+              const SizedBox(height: 12),
+            ],
+            IsianTeks(
+              key: const Key('alasan-izin'),
+              label: _skt ? 'Sakit apa' : 'Keperluan',
+              nilai: alasan,
+              baris: 2,
+              maks: batasIsi(_skt),
+              contoh: jenguk ? 'Misal: menjenguk dan mengantar kebutuhan ananda' : _skt ? 'Misal: demam sejak kemarin' : 'Misal: acara keluarga',
+              ubah: (v) => lihat ? setState(() => alasan = v) : alasan = v,
+            ),
+            if (!jenguk) IsianTeks(label: 'Penjemput', nilai: penjemput, maks: 80, contoh: 'Nama dan hubungan, misal Bapak Hasan (ayah)', ubah: (v) => lihat ? setState(() => penjemput = v) : penjemput = v),
+            if (!jenguk && _kembali.compareTo(_keluar) <= 0) const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Tanggal kembali harus setelah tanggal pulang.', style: TextStyle(fontSize: 13.5, color: Warna.merah))),
+            if (_adaWa) ...[
+              Align(alignment: Alignment.centerLeft, child: TextButton(key: const Key('lihat-pesan'), onPressed: () => setState(() => lihat = !lihat), child: Text(lihat ? 'Tutup isi pesan' : 'Lihat isi pesan'))),
+              if (lihat) _isiPesan(),
+            ] else
+              Catatan('Nomor WhatsApp Kesantrian Pondok ${L.pondokSantriDok(s)} belum tersedia, jadi WhatsApp tidak terbuka. Pengajuan tetap masuk ke Kesantrian lewat aplikasi.'),
+            TombolUtama(key: const Key('kirim-izin'), teks: _adaWa ? 'Kirim lewat WhatsApp' : 'Kirim pengajuan', ikon: _adaWa ? Icons.chat_outlined : Icons.check, ketuk: _kirim),
           ]),
         ),
       );

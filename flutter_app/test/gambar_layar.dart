@@ -215,6 +215,7 @@ final _wali = <(String, Widget Function())>[
   ('ananda', () => const LayarAnanda()),
   ('izin', () => const LayarIzinWali()),
   ('aju', () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: LayarFormAju()))),
+  ('ajupesan', () => Scaffold(body: Align(alignment: Alignment.bottomCenter, child: LayarFormAju(kes: L.daftarStaf.where((g) => L.peran(g).contains('wadir_kesantrian')).map((g) => {...g, 'hp': '081200000000'}).first)))),
   ('kontak', () => const LayarKontakUstadz()),
   ('biodata', () => const LayarBiodataAnanda()),
   ('ubahbio', () => const LayarUbahBiodata()),
@@ -596,7 +597,13 @@ void main() {
     for (final (n, w) in _wali) {
       testWidgets('wali-$n$g', (t) {
         Data.aktif = _akunWali();
-        return potret(t, 'wali-$n$g', w(), gelap: gelap, gulir: const [600]);
+        return potret(t, 'wali-$n$g', w(), gelap: gelap, gulir: const [600], siapkan: n != 'ajupesan' ? null : () async {
+          await t.enterText(find.descendant(of: find.byKey(const Key('alasan-izin')), matching: find.byType(EditableText)), 'demam sejak kemarin');
+          await t.tap(find.text('Sakit'));
+          await t.pump();
+          await t.ensureVisible(find.byKey(const Key('lihat-pesan')));
+          await t.tap(find.byKey(const Key('lihat-pesan')));
+        });
       });
     }
     for (final (tab, n) in const [('Cari', 'cari'), ('Kabar', 'kabar'), ('Riwayat', 'riwayat'), ('Akun', 'akun')]) {
