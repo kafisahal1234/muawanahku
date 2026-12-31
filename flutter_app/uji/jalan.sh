@@ -34,6 +34,10 @@ adzan_tertutup() {
   W=$(( ($(adb shell date +%s | tr -d '\r') + 25) * 1000 ))
   printf '<map><string name="jadwal">%s:0:1</string><string name="tempat">Metro, Lampung dan sekitarnya</string></map>' "$W" > /tmp/adzan.xml
   adb push /tmp/adzan.xml /data/local/tmp/adzan.xml >/dev/null
+  # rekaman buatan (nada 40 detik), bukan adzan sungguhan
+  python3 -c "import math,struct,wave;w=wave.open('/tmp/subuh','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(8000);w.writeframes(b''.join(struct.pack('<h',int(9000*math.sin(i*.35))) for i in range(320000)));w.close()"
+  adb push /tmp/subuh /data/local/tmp/subuh >/dev/null
+  adb shell "run-as $P sh -c 'mkdir -p files/adzan && cat /data/local/tmp/subuh > files/adzan/subuh'"
   adb shell "run-as $P sh -c 'mkdir -p shared_prefs && cat /data/local/tmp/adzan.xml > shared_prefs/adzan.xml'"
   adb shell am broadcast --include-stopped-packages -n $P/$K.AdzanPasangUlang; adb shell input keyevent HOME; sleep 2; adb shell am kill $P
   adb shell pidof $P >/dev/null && echo "ADZAN TERTUTUP: proses masih hidup" || echo "ADZAN TERTUTUP: proses sudah mati"
@@ -45,4 +49,4 @@ adzan_tertutup() {
   adb shell am broadcast -a henti -n $P/$K.AdzanReceiver || true; sleep 2
   adb shell dumpsys activity services $P | grep -q AdzanService && echo "ADZAN TERTUTUP: belum berhenti" || echo "ADZAN TERTUTUP: berhenti"
 }
-if [ -f uji/adzan/adzan.mp3 ]; then ( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"; fi
+( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"

@@ -17,8 +17,8 @@ class MainActivity : AudioServiceFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "muawanahqu/adzan").setMethodCallHandler { p, h ->
             when (p.method) {
                 "atur" -> { Adzan.atur(c, p.argument<String>("jadwal") ?: "", p.argument<String>("tempat") ?: ""); h.success(null) }
-                "keadaan" -> h.success(mapOf("rekaman" to (Adzan.rekaman(c, 0) != 0 && Adzan.rekaman(c, 1) != 0), "notif" to Adzan.bolehNotif(c), "tepat" to Adzan.bolehTepat(c), "suara" to Adzan.bolehBunyi(c), "berbunyi" to AdzanService.berbunyi))
-                "coba" -> h.success(Adzan.bolehNotif(c) && Adzan.bolehBunyi(c) && Adzan.mulai(c, p.argument<Int>("ke") ?: 1))
+                "keadaan" -> h.success(mapOf("notif" to Adzan.bolehNotif(c), "tepat" to Adzan.bolehTepat(c), "suara" to Adzan.bolehBunyi(c), "berbunyi" to AdzanService.berbunyi))
+                "coba" -> h.success(Adzan.rekaman(c, p.argument<Int>("ke") ?: 1) != null && Adzan.bolehNotif(c) && Adzan.bolehBunyi(c) && Adzan.mulai(c, p.argument<Int>("ke") ?: 1))
                 "henti" -> { Adzan.henti(c); h.success(null) }
                 "izinNotif" -> {
                     // ditolak dua kali: Android tidak menampilkan pertanyaan lagi, jadi dibuka pengaturannya

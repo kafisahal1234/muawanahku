@@ -29,7 +29,7 @@ Future<void> pasangLokasi() async {
 Future<void> _simpanLokasi(LokasiSholat l) async {
   lokasiSholat = l;
   await Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi});
-  if (Adzan.nyala) await Adzan.pasang();
+  await Adzan.pasang();
 }
 
 const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nights_stay_outlined, 'Terbit': Icons.wb_sunny_outlined, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.wb_sunny_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.nights_stay_outlined, 'Isya': Icons.nights_stay_outlined};
@@ -262,7 +262,7 @@ class _LayarSholatState extends State<LayarSholat> {
               child: SwitchListTile(
                 key: const Key('pengingat-sholat'),
                 title: const Text('Pengingat masuk waktu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                subtitle: Text('Bunyi dan tampilan saat aplikasi terbuka', style: TextStyle(fontSize: 12.5, color: redup)),
+                subtitle: Text(ketPengingat(), style: TextStyle(fontSize: 12.5, color: redup)),
                 value: pengingatSholat,
                 onChanged: (v) => aturPengingatSholat(v).then((_) {
                   if (mounted) setState(() {});
@@ -280,7 +280,7 @@ class _LayarSholatState extends State<LayarSholat> {
                 child: ListTile(
                   key: const Key('suara-adzan'),
                   title: const Text('Suara adzan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                  subtitle: Text('${ketAdzan()}. Berbunyi walau aplikasi ditutup', style: TextStyle(fontSize: 12.5, color: redup)),
+                  subtitle: Text('Dengarkan dan periksa izinnya', style: TextStyle(fontSize: 12.5, color: redup)),
                   trailing: const Icon(Icons.chevron_right, size: 20),
                   onTap: () => buka<void>(context, const LayarAdzan()).then((_) {
                     if (mounted) setState(() {});
@@ -331,8 +331,8 @@ class _PengingatSholatState extends State<PengingatSholat> {
     final n = jamLokasi(Data.sekarangJalan()), menit = n.hour * 60 + n.minute, j = jadwalLengkap(n);
     for (final k in wajib) {
       if (menit < j[k]! || menit >= j[k]! + 2 || !_sudah.add('${ymd(n)}$k')) continue;
-      final adzan = Adzan.untuk(k); // sudah berbunyi dari HP, jadi cukup tampilannya
-      if (!adzan) {
+      final adzan = Adzan.untuk(k);
+      if (!Adzan.nyala) { // kalau menyala, HP sudah berbunyi sendiri, jadi cukup tampilannya
         HapticFeedback.heavyImpact();
         SystemSound.play(SystemSoundType.alert);
       }

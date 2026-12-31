@@ -48,13 +48,8 @@ s=s.replace('<application','<application android:allowBackup="false" android:ful
 assert s.count('allowBackup')==1 and s.count('.MainActivity')==1 and s.count('AdzanService')==1 and s.count('SCHEDULE_EXACT_ALARM"')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY
-# Suara adzan (lib/adzan.dart): alarm, pemutar, dan rekamannya.
+# Waktu sholat dan suara adzan (lib/adzan.dart): alarm dan pemutarnya. Rekamannya tidak ikut di aplikasi, dipilih Admin lalu diunduh tiap HP.
 cp uji/adzan/*.kt android/app/src/main/kotlin/com/muawanahqu/muawanahqu/
-# Rekaman dipasang sesudah Kafi menyetujuinya; tanpa berkasnya, pilihan Suara adzan tidak tampil.
-if [ -f uji/adzan/adzan.mp3 ]; then
-  mkdir -p $R/raw && cp uji/adzan/adzan.mp3 uji/adzan/adzan_subuh.mp3 $R/raw/
-  printf '<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/adzan,@raw/adzan_subuh"/>\n' > $R/raw/simpan_adzan.xml
-fi
 # iPhone: pustaka Firebase butuh iOS 15.
 sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g; s/PRODUCT_BUNDLE_IDENTIFIER = com\.muawanahqu\.muawanahqu\([;.]\)/PRODUCT_BUNDLE_IDENTIFIER = com.muawanahqu.app.asli\1/g' ios/Runner.xcodeproj/project.pbxproj
 if [ -f ios/Podfile ]; then sed -i.bak "s/^# *platform :ios, .*/platform :ios, '15.0'/" ios/Podfile; fi

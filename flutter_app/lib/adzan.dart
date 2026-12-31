@@ -1,57 +1,113 @@
-// Suara adzan saat masuk waktu sholat, juga ketika aplikasi ditutup (permintaan pemilik 31 Des 2026: "Tambahkan adzan"). Awalnya mati.
+// Waktu sholat dan suara adzan, juga ketika aplikasi ditutup (Android). Keputusan pemilik 31 Des 2026: suaranya kosong sampai Admin memilih,
+// lalu berlaku untuk semua akun dan tamu, tanpa pilihan per orang. Yang tidak ingin mendengar mematikan "Pengingat masuk waktu".
+// Rekamannya dua berkas di penyimpanan pondok, adzan/subuh dan adzan/biasa (sama dengan src/adzan.js di web); diunduh sendiri lalu diputar dari HP.
 // Jadwalnya dihitung di sini dengan waktu.dart, lalu diserahkan ke Android untuk 60 hari (uji/adzan/Adzan.kt); diperpanjang tiap aplikasi dibuka.
 // Senyap, getar, dan Jangan Ganggu dihormati, dan selalu ada tombol Hentikan di notifikasinya. iPhone belum.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'alat_layar.dart';
+import 'logika.dart' show ada;
 import 'bagian.dart';
+import 'berkas.dart';
+import 'data.dart';
 import 'gaya.dart';
 import 'hp.dart';
 import 'material.dart';
 import 'push.dart';
-import 'tema.dart';
+import 'unggah.dart';
 import 'waktu.dart';
 
+/// Dua rekaman yang bisa dipilih Admin: nama berkas, judul, dan dipakai untuk apa.
+const jenisAdzan = [('biasa', 'Adzan', 'Zuhur, Ashar, Maghrib, dan Isya'), ('subuh', 'Adzan Subuh', 'Dengan bacaan ash-shalatu khairum minan naum')];
+String jenisUntuk(String waktu) => waktu == 'Subuh' ? 'subuh' : 'biasa';
+
 abstract final class Adzan {
-  static const saluran = MethodChannel('muawanahqu/adzan'), _kunci = 'mq:suara-adzan', hari = 60;
+  static const saluran = MethodChannel('muawanahqu/adzan'), _kunci = 'mq:adzan-pondok', hari = 60;
+  static const _emulator = String.fromEnvironment('EMULATOR') != '';
   @visibleForTesting
   static bool uji = false;
-  static bool get ada => uji || _rekaman;
-  static bool _rekaman = false;
 
-  /// Sesudah layar pertama tergambar: apakah rekamannya ada di aplikasi ini, lalu jadwal 60 hari berikutnya dipasang.
+  /// Tes: pengganti keterangan berkas di penyimpanan pondok (null = kosong) dan pengganti unduhannya.
+  @visibleForTesting
+  static Future<Map<String, Object?>?> Function(String jenis)? keteranganUji;
+  @visibleForTesting
+  static Future<void> Function(String jenis)? unduhUji;
+
+  static bool get _hp => uji || (Platform.isAndroid && !Platform.environment.containsKey('FLUTTER_TEST'));
+
+  /// Bertambah tiap rekaman pilihan Admin berganti, supaya layar yang terbuka ikut segar.
+  static final berubah = ValueNotifier(0);
+
+  /// Rekaman yang sudah tersimpan di HP ini: {biasa: {nama, ukuran, versi}, subuh: …}.
+  static Map<String, Object?> get rekaman => Hp.peta(_kunci);
+  static bool punya(String jenis) => rekaman[jenis] is Map;
+  static bool get ada => _hp && rekaman.isNotEmpty;
+
+  /// HP ini memberi tahu waktu sholat sendiri. Tamu selalu, karena tidak mendapat kiriman server; akun begitu Admin memilih adzannya
+  /// (sebelum itu kiriman server yang memberi tahu, supaya tidak dua kali).
+  static bool get nyala => _hp && pengingatSholat && (Data.aktif == null || ada);
+  static bool untuk(String k) => nyala && punya(jenisUntuk(k));
+
+  static Future<File> berkas(String jenis) async => File('${(await Berkas.folder('adzan')).path}/$jenis');
+
+  /// Sesudah layar pertama tergambar dan tiap akun berganti: jadwal 60 hari dipasang, lalu rekaman pilihan Admin dicocokkan.
   static Future<void> siap() async {
-    if (!Platform.isAndroid || Platform.environment.containsKey('FLUTTER_TEST')) return;
-    try {
-      _rekaman = (await saluran.invokeMethod<Map<Object?, Object?>>('keadaan'))?['rekaman'] == true;
-    } catch (e) {
-      debugPrint('adzan: $e');
-    }
-    if (nyala) await pasang();
-  }
-
-  /// Pengingat masuk waktu yang dimatikan ikut mematikan adzannya (adzan.md, sama dengan web).
-  static bool get nyala => ada && pengingatSholat && Hp.peta(_kunci)['nyala'] == true;
-
-  /// Waktu yang dipilih; bawaannya kelima waktu.
-  static Set<String> get waktu => {...(Hp.peta(_kunci)['waktu'] as List? ?? wajib).cast<String>()};
-  static bool untuk(String k) => nyala && waktu.contains(k);
-
-  static Future<void> atur({bool? nyala, Set<String>? waktu}) async {
-    final sebelum = Adzan.nyala;
-    if (nyala == true && !pengingatSholat) await Hp.tulis('mq:adzan', '1');
-    await Hp.tulis(_kunci, {'nyala': nyala ?? sebelum, 'waktu': [for (final k in wajib) if ((waktu ?? Adzan.waktu).contains(k)) k]});
+    if (!_hp) return;
     await pasang();
-    if (Adzan.nyala != sebelum) unawaited(Push.segarkan()); // supaya pengirim tahu HP ini sudah memberi tahu waktu sholat sendiri
+    await segarkan();
   }
 
-  /// "milidetik:ke:adzan" untuk [hari] hari sejak [sejak], dipisah koma. Waktu yang tidak dipilih tetap diberi tahu tanpa adzan.
-  static String jadwal(DateTime sejak, {LokasiSholat? lokasi, Set<String>? waktu, int hari = Adzan.hari}) {
-    final l = lokasi ?? lokasiSholat, pilih = waktu ?? Adzan.waktu, awal = sejak.toUtc().add(Duration(hours: l.zona)), mulai = sejak.millisecondsSinceEpoch, out = <String>[];
+  static Future<Map<String, Object?>?> _keterangan(String jenis) async {
+    if (keteranganUji != null) return keteranganUji!(jenis);
+    final h = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final j = await (await h.getUrl(Unggah.alamat('adzan/$jenis'))).close().timeout(const Duration(seconds: 20));
+      if (j.statusCode == 404 || j.statusCode == 403) return null; // kosong, atau tempatnya belum disiapkan
+      if (j.statusCode != 200) throw HttpException('status ${j.statusCode}');
+      return (jsonDecode(await j.transform(utf8.decoder).join()) as Map).cast<String, Object?>();
+    } finally {
+      h.close(force: true);
+    }
+  }
+
+  static Future<void>? _jalan;
+
+  /// Menyamakan rekaman di HP dengan pilihan Admin. Tanpa internet yang lama tetap dipakai, dan dicoba lagi saat aplikasi dibuka.
+  static Future<void> segarkan() => _jalan ??= _segarkan().whenComplete(() => _jalan = null);
+  static Future<void> _segarkan() async {
+    if (!_hp || (_emulator && keteranganUji == null)) return;
+    final lama = rekaman, baru = {...lama}, sebelum = nyala;
+    try {
+      for (final (jenis, _, _) in jenisAdzan) {
+        final d = await _keterangan(jenis), f = unduhUji == null ? await berkas(jenis) : null;
+        if (d == null) {
+          baru.remove(jenis);
+          if (f != null && f.existsSync()) f.deleteSync();
+          continue;
+        }
+        final versi = '${d['generation']}';
+        if ((baru[jenis] as Map?)?['versi'] == versi && (f == null || f.existsSync())) continue;
+        await (unduhUji?.call(jenis) ?? Berkas.unduh(Unggah.alamat('adzan/$jenis', isi: true, versi: versi), f!));
+        baru[jenis] = {'versi': versi, 'nama': Uri.decodeComponent('${(d['metadata'] as Map?)?['nama'] ?? ''}'), 'ukuran': int.tryParse('${d['size']}') ?? 0};
+      }
+    } catch (e) {
+      debugPrint('adzan: ${e.runtimeType}');
+    }
+    if (jsonEncode(lama) == jsonEncode(baru)) return;
+    await Hp.tulis(_kunci, baru.isEmpty ? null : baru);
+    berubah.value++;
+    await pasang();
+    if (nyala != sebelum) unawaited(Push.segarkan()); // supaya pengirim tahu HP ini sudah memberi tahu waktu sholat sendiri
+  }
+
+  /// "milidetik:ke:adzan" untuk [hari] hari sejak [sejak], dipisah koma. Waktu yang rekamannya belum ada tetap diberi tahu tanpa adzan.
+  static String jadwal(DateTime sejak, {LokasiSholat? lokasi, Set<String>? bersuara, int hari = Adzan.hari}) {
+    final l = lokasi ?? lokasiSholat, pilih = bersuara ?? {for (final k in wajib) if (punya(jenisUntuk(k))) k}, awal = sejak.toUtc().add(Duration(hours: l.zona)), mulai = sejak.millisecondsSinceEpoch, out = <String>[];
     for (var h = 0; h < hari; h++) {
       final d = DateTime.utc(awal.year, awal.month, awal.day + h), j = jadwalSholat(d, l);
       for (final (i, k) in wajib.indexed) {
@@ -63,7 +119,7 @@ abstract final class Adzan {
   }
 
   static Future<T?> _minta<T>(String nama, [Map<String, Object?>? isi]) async {
-    if (!ada) return null;
+    if (!_hp) return null;
     try {
       return await saluran.invokeMethod<T>(nama, isi);
     } catch (e) {
@@ -72,7 +128,7 @@ abstract final class Adzan {
     }
   }
 
-  /// Dipanggil saat aplikasi dibuka, dan tiap pilihan atau lokasinya berganti.
+  /// Dipanggil saat aplikasi dibuka, dan tiap pengingat, akun, rekaman, atau lokasinya berganti.
   static Future<void> pasang() => _minta<void>('atur', {'jadwal': nyala ? jadwal(DateTime.now()) : '', 'tempat': lokasiSholat.id == 'gps' ? 'Menurut lokasi HP' : '${lokasiSholat.pendek} dan sekitarnya'});
 
   static Future<KeadaanAdzan> keadaan() async {
@@ -84,20 +140,31 @@ abstract final class Adzan {
   static Future<void> henti() => _minta<void>('henti');
   static Future<void> izinNotif({bool tanya = true}) => _minta<void>('izinNotif', {'tanya': tanya});
   static Future<void> izinTepat() => _minta<void>('izinTepat');
+
+  /// Tamu tidak pernah ditanyai izin notifikasi oleh push, jadi ditanyakan di sini, sekali saja.
+  static Future<void> tanyaTamu() async {
+    if (!_hp || _emulator || !nyala || Hp.teks('mq:adzan-tanya') == '1') return;
+    await Hp.tulis('mq:adzan-tanya', '1');
+    if (!(await keadaan()).notif) await izinNotif();
+  }
 }
 
-/// Pilihan lama "Pengingat masuk waktu" (mq:adzan), awalnya menyala.
+/// "Pengingat masuk waktu" (mq:adzan), awalnya menyala. Satu-satunya saklar: mematikannya ikut mematikan adzan.
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
 Future<void> aturPengingatSholat(bool v) async {
+  final sebelum = Adzan.nyala;
   await Hp.tulis('mq:adzan', v ? '1' : '0');
-  if (Hp.peta(Adzan._kunci)['nyala'] == true) await Adzan.pasang();
+  if (!v) await Adzan.henti();
+  await Adzan.pasang();
+  if (Adzan.nyala != sebelum) unawaited(Push.segarkan());
 }
+
+/// Keterangan di bawah saklar pengingat, sesuai yang benar-benar terjadi di HP ini.
+String ketPengingat() => !Adzan.nyala ? 'Bunyi dan tampilan saat aplikasi terbuka' : Adzan.ada ? 'Adzan berbunyi walau aplikasi ditutup' : 'Diberi tahu walau aplikasi ditutup';
 
 typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi});
 
-/// Baris pembuka pengaturannya; dipakai di Jadwal Sholat, Notifikasi, dan Pengaturan tamu.
-String ketAdzan() => !Adzan.nyala ? 'Mati' : Adzan.waktu.length == wajib.length ? 'Menyala, lima waktu' : Adzan.waktu.isEmpty ? 'Tidak ada waktu yang dipilih' : Adzan.waktu.join(', ');
-
+/// Mendengarkan adzan pilihan Admin dan memastikan HP mengizinkannya berbunyi. Tidak ada pilihan per orang.
 class LayarAdzan extends StatefulWidget {
   const LayarAdzan({super.key});
   @override
@@ -141,13 +208,6 @@ class _LayarAdzanState extends State<LayarAdzan> with WidgetsBindingObserver {
     pernahTanya = true;
   }
 
-  Future<void> _nyalakan(bool v) async {
-    await Adzan.atur(nyala: v);
-    if (v && !s.notif) await _izin();
-    if (!v) await Adzan.henti();
-    await _cek();
-  }
-
   Future<void> _coba(int ke) async {
     if (s.berbunyi) {
       await Adzan.henti();
@@ -159,51 +219,29 @@ class _LayarAdzanState extends State<LayarAdzan> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final j = jadwalSholat(jamLokasi(DateTime.now().toUtc().add(const Duration(hours: 7)))), nyala = Adzan.nyala, pilih = Adzan.waktu;
-    return LayarData(
-      judul: 'Suara adzan',
-      sub: () => lokasiSholat.pendek,
-      kol: const [],
-      isi: (context) => [
-        if (nyala && !s.notif) Perhatian('Notifikasi belum diizinkan, jadi adzan belum bisa berbunyi.', aksi: 'Izinkan notifikasi', ketuk: _izin),
-        if (nyala && s.notif && !s.tepat) Perhatian('Izin alarm belum ada, jadi adzan belum bisa berbunyi tepat waktu saat aplikasi ditutup.', aksi: 'Izinkan alarm', ketuk: Adzan.izinTepat),
-        Kartu(anak: [
-          BarisMenu(
-            ikon: Icons.volume_up_outlined,
-            nada: nyala ? 'green' : 'slate',
-            judul: 'Suara adzan',
-            ket: nyala ? 'Berbunyi walau aplikasi ditutup' : 'Mati',
-            kanan: Switch(key: const Key('adzan-nyala'), value: nyala, onChanged: _nyalakan),
-          ),
-        ]),
-        if (nyala) ...[
-          Kartu(judul: 'Waktu yang diberi adzan', anak: [
-            for (final (i, k) in wajib.indexed)
-              SwitchListTile(
-                key: Key('adzan-$k'),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                title: Text(k, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-                subtitle: Text('${jamTeks(j[i])} ${namaZona(lokasiSholat.zona)}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
-                value: pilih.contains(k),
-                onChanged: (v) async {
-                  await Adzan.atur(waktu: v ? {...pilih, k} : ({...pilih}..remove(k)));
-                  if (mounted) setState(() {});
-                },
-              ),
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Suara adzan',
+        sub: () => lokasiSholat.pendek,
+        kol: const [],
+        isi: (context) => [
+          if (!s.notif) Perhatian('Notifikasi belum diizinkan, jadi adzan belum bisa berbunyi.', aksi: 'Izinkan notifikasi', ketuk: _izin),
+          if (s.notif && !s.tepat) Perhatian('Izin alarm belum ada, jadi adzan belum bisa berbunyi tepat waktu saat aplikasi ditutup.', aksi: 'Izinkan alarm', ketuk: Adzan.izinTepat),
+          if (!pengingatSholat) const Perhatian('Pengingat masuk waktu sedang mati, jadi adzan tidak berbunyi. Nyalakan di Jadwal Sholat.'),
+          Kartu(judul: 'Rekaman dari pondok', anak: [
+            for (final (jenis, judul, ket) in jenisAdzan)
+              if (Adzan.rekaman[jenis] case final Map r) BarisNilai(judul, ada(r['nama']) ? '${r['nama']}' : ket) else BarisNilai(judul, 'Belum ada, hanya pemberitahuan'),
           ]),
           if (s.berbunyi)
             TombolUtama(key: const Key('adzan-henti'), teks: 'Hentikan adzan', ikon: Icons.stop, garis: true, ketuk: () => _coba(1))
-          else ...[
-            TombolUtama(key: const Key('adzan-coba'), teks: 'Dengar adzan', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(1)),
-            const SizedBox(height: 8),
-            TombolUtama(key: const Key('adzan-coba-subuh'), teks: 'Dengar adzan Subuh', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(0)),
-          ],
-          const SizedBox(height: 12),
+          else
+            for (final (jenis, judul, _) in jenisAdzan)
+              if (Adzan.punya(jenis))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: TombolUtama(key: Key('adzan-coba-$jenis'), teks: 'Dengar ${judul.replaceFirst('A', 'a')}', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(jenis == 'subuh' ? 0 : 1)),
+                ),
+          const SizedBox(height: 8),
+          const Catatan('Dipilih Admin untuk semua akun. Kerasnya mengikuti nada dering HP. Adzan tidak berbunyi saat HP senyap, getar, Jangan Ganggu, atau sedang menelepon. Untuk menghentikannya, tekan Hentikan adzan di notifikasi.'),
         ],
-        const Catatan('Kerasnya mengikuti nada dering HP. Adzan tidak berbunyi saat HP senyap, getar, Jangan Ganggu, atau sedang menelepon. Untuk menghentikannya, tekan Hentikan adzan di notifikasi.'),
-        const Catatan('Muadzin: Ahmed Khalaf (CC BY 4.0). Volumenya disamakan dan jeda di ujungnya dibuang.'),
-      ],
-    );
-  }
+      );
 }

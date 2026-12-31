@@ -25,6 +25,9 @@ abstract final class Unggah {
   @visibleForTesting
   static Future<String?> Function()? tokenUji;
 
+  /// Alamat berkas yang boleh dibaca siapa saja (adzan/…): keterangannya, atau isinya bila [isi].
+  static Uri alamat(String jalur, {bool isi = false, String? versi}) => Uri.parse('$dasar/v0/b/$_wadah/o/${Uri.encodeComponent(jalur)}${isi ? '?alt=media' : ''}${versi == null ? '' : '&v=$versi'}');
+
   /// Mengirim [berkas] ke [jalur], sepotong demi sepotong sehingga berkas besar tidak dimuat utuh ke memori. Hasil: alamat unduhannya.
   static Future<String> kirim(String jalur, File berkas, String jenis, {Map<String, String> meta = const {}, void Function(double)? maju}) async {
     if (uji != null) return uji!(jalur, jenis, meta);
@@ -77,6 +80,32 @@ abstract final class Unggah {
       await (await r.close().timeout(const Duration(seconds: 30))).drain<void>();
     } catch (e) {
       debugPrint('hapus berkas: ${e.runtimeType}');
+    } finally {
+      h.close(force: true);
+    }
+  }
+
+  /// Mengosongkan berkas beralamat tetap (adzan/…). Gagal dilaporkan, karena berkasnya masih terpakai.
+  static Future<void> hapusJalur(String jalur) async {
+    if (uji != null) {
+      await uji!(jalur, '', const {});
+      return;
+    }
+    final h = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    try {
+      final t = await (tokenUji ?? () async => FirebaseAuth.instance.currentUser?.getIdToken())();
+      if (t == null) throw const GagalUnggah('Sesi akun sudah habis. Keluar lalu masuk lagi.');
+      final r = await h.deleteUrl(alamat(jalur));
+      r.headers.set('Authorization', 'Firebase $t');
+      final j = await r.close().timeout(const Duration(seconds: 30));
+      await j.drain<void>();
+      if (j.statusCode == 401 || j.statusCode == 403) throw const GagalUnggah('Akun ini tidak berhak mengosongkannya.');
+      if (j.statusCode >= 300 && j.statusCode != 404) throw GagalUnggah('Belum terhapus (${j.statusCode}). Coba lagi.');
+    } on GagalUnggah {
+      rethrow;
+    } catch (e) {
+      debugPrint('hapus berkas: ${e.runtimeType}');
+      throw const GagalUnggah('Belum terhapus. Periksa internet lalu coba lagi.');
     } finally {
       h.close(force: true);
     }

@@ -27,7 +27,8 @@ import 'layar_profil.dart' show LayarProfilSantri, LayarProfilStaf;
 import 'layar_santri.dart' show LayarSantri;
 import 'layar_saran.dart';
 import 'layar_pemakaian.dart' show LayarPantauanAplikasi;
-import 'layar_situs.dart' show LayarLaporanKonten;
+import 'layar_sehat.dart' show LayarCekSehat;
+import 'layar_situs.dart' show LayarInfaqAdmin, LayarLaporanKonten, LayarUlasanAdmin;
 import 'layar_wali.dart' show LayarAnanda, LayarHafalanAnanda, LayarIzinWali, LayarRingkasBulan, LayarSaran, LayarSurveiIsi;
 import 'material.dart';
 import 'pendaftaran.dart';
@@ -241,12 +242,12 @@ class _LayarAturNotifState extends State<LayarAturNotif> {
             const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di lonceng.'),
           Kartu(judul: 'Waktu sholat', anak: [
             if (Adzan.ada)
-              BarisMenu(key: const Key('notif-adzan'), ikon: Icons.volume_up_outlined, nada: Adzan.nyala ? 'green' : 'slate', judul: 'Suara adzan', ket: ketAdzan(), ketuk: () => buka<void>(context, const LayarAdzan()).then((_) => _segar())),
+              BarisMenu(key: const Key('notif-adzan'), ikon: Icons.volume_up_outlined, nada: Adzan.nyala ? 'green' : 'slate', judul: 'Suara adzan', ket: 'Dengarkan dan periksa izinnya', ketuk: () => buka<void>(context, const LayarAdzan()).then((_) => _segar())),
             BarisMenu(
               ikon: Icons.mosque_outlined,
               nada: pengingatSholat ? 'green' : 'slate',
               judul: 'Pengingat masuk waktu',
-              ket: 'Bunyi dan tampilan saat aplikasi terbuka',
+              ket: ketPengingat(),
               kanan: Switch(value: pengingatSholat, onChanged: (v) => aturPengingatSholat(v).then((_) => _segar())),
             ),
           ]),
@@ -337,6 +338,7 @@ Widget? layarNotif(Dok x) {
     'kalender' => const LayarKalender(),
     'pengumuman' => const LayarPengumuman(),
     'absenHalaqah' => hq || ada(q['ganti']) ? LayarAbsen(idGuru: p.id, namaGuru: p.nama, halaqah: ada(q['ganti']) ? '${q['ganti']}' : null, sesiAwal: ada(q['sesi']) ? '${q['sesi']}' : null) : null,
+    'tahfidz' when ada(q['ganti']) => DaftarSetor(jenis: 'ziyadah', idGuru: p.id, namaGuru: p.nama, halaqah: '${q['ganti']}'),
     'setorList' || 'ziyadah' || 'murojaah' => hq ? DaftarSetor(jenis: s == 'murojaah' || q['jenis'] == 'murojaah' ? 'murojaah' : 'ziyadah', idGuru: p.id, namaGuru: p.nama) : null,
     'absenKelas' || 'jurnalKelas' when ada(q['jid']) && ada(q['kelas']) && ada(q['mapel']) => () {
         // hari notifikasinya dikirim, bukan hari ini: jurnal yang dibuka besoknya tetap untuk pertemuan itu
@@ -356,6 +358,9 @@ Widget? layarNotif(Dok x) {
     'laporan' => const LayarLaporan(),
     'saranWali' => const LayarSaranPimpinan(),
     'laporanIsi' => const LayarLaporanKonten(),
+    'cekSehat' => const LayarCekSehat(),
+    'infaqAdmin' => L.peranSaya.contains('admin') ? const LayarInfaqAdmin() : null,
+    'ulasanAdmin' => L.peranSaya.contains('admin') ? const LayarUlasanAdmin() : null,
     'pantauanAplikasi' => L.peranSaya.contains('admin') ? LayarPantauanAplikasi(tab: const ['galat', 'biaya'].contains(q['tab']) ? '${q['tab']}' : 'pengguna') : null,
     _ => null,
   };

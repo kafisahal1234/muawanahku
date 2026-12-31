@@ -618,9 +618,9 @@ void main() {
       Adzan.uji = true;
       await potret(t, 'lonceng$g', const LayarKotak(), gelap: gelap);
       await potret(t, 'atur-notif$g', const LayarAturNotif(), gelap: gelap);
-      await Hp.tulis('mq:suara-adzan', {'nyala': true, 'waktu': ['Subuh', 'Zuhur', 'Ashar', 'Maghrib', 'Isya']});
+      await Hp.tulis('mq:adzan-pondok', {'biasa': {'versi': '1', 'nama': 'Ustadz Contoh', 'ukuran': 2400000}});
       await potret(t, 'adzan$g', const LayarAdzan(), gelap: gelap);
-      await Hp.tulis('mq:suara-adzan', null);
+      await Hp.tulis('mq:adzan-pondok', null);
       Adzan.uji = false;
       Pendaftaran.uji = null;
     });
