@@ -168,7 +168,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Rekap hanya Bulanan, Tengah semester, dan Semester; kehadiran selalu persen; data kosong = "Belum ada data". Kinerja ustadz dihitung otomatis dari isian, tanpa penilaian atasan.
 
 **Silabus dan jurnal** (31 Des 2026)
-- Silabus boleh diunggah dari Word, Excel, atau PDF (`src/silabus_berkas.js`, `silabus_baca.js`, `silabus_unggah.js`): dibaca di perangkat, **tanpa AI**, berkasnya **tidak disimpan**, dan selalu diperiksa guru sebelum masuk. JP tidak diubah menjadi pertemuan tanpa jawaban guru; yang tidak dikenali ditandai, bukan ditebak.
+- Silabus boleh diunggah dari Word, Excel, atau PDF (`src/silabus_berkas.js`, `silabus_baca.js`, `silabus_unggah.js`): dibaca di perangkat, **tanpa AI**, berkasnya **tidak disimpan**, dan selalu diperiksa guru sebelum masuk. Layarnya menampilkan hasil dulu; hanya satu pertanyaan yang wajib, sisanya di "Cara membaca". JP per pertemuan boleh diperkirakan (`saranJp`: dari berkas atau lama pertemuan di jadwal) asal disebut "perkiraan" dan bisa diganti; tanpa dasar = ditanyakan. Yang tidak dikenali ditandai, bukan ditebak.
 - Jurnal: pilih dari silabus, tulis sendiri, atau keduanya. Tulisan sendiri tidak menambah kemajuan silabus kecuali namanya sama, dan itu diberitahukan.
 - Orang tua hanya melihat garis besar (nama bab per mapel, `src/tema_pekan.js`), sekali sepekan sesudah pekannya selesai, dan hanya bila dinyalakan Wadir Kurikulum. Jangan menampilkan tulisan guru, tanggal, ketercapaian, atau ketertinggalan.
 

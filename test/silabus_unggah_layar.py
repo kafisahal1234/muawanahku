@@ -33,6 +33,8 @@ async def main():
                 await pg.wait_for_timeout(100)
                 if await pg.locator(".slu-berkas b", has_text=f).count() or await pg.locator(".slu-galat").count(): break
             await pg.wait_for_timeout(200)
+        async def buka():
+            if not await pg.locator(".slu-atur[open]").count(): await pg.locator(".slu-atur > summary").click(); await pg.wait_for_timeout(200)
         baris = lambda: pg.locator(".slu-daftar .slb-m").count()
         materi = lambda: pg.locator(".slu-daftar .slb-m > span > b").all_inner_texts()
         tersimpan = lambda k="7": pg.evaluate(f"((JSON.parse(localStorage.getItem('muawanahku_demo_v1')).silabus||{{}})['2026-2027_genap_bing_{k}']||{{}}).butir||[]")
@@ -42,8 +44,12 @@ async def main():
             await unggah(f); t = await isi(); cek(kata in t and "Pilih berkas lain" in t and "Ketik satu per satu" in t, f"pesan {f}")
         await foto("2_tidak_terbaca"); await pg.locator(".scr button:has-text('Tempel dari Excel atau Word')").click(); await pg.wait_for_timeout(700); cek(await pg.locator(".slb-tempel").count() == 1, "jalan lain membuka tempel"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(500)
         # Word: salah mapel diperingatkan, JP ditanyakan dulu
-        await unggah("k13.docx"); t = await isi(); cek(await baris() == 6, "K-13 6 materi"); cek("tertulis untuk Fiqih" in t, "peringatan mapel lain"); cek("Satu pertemuan berapa JP?" in t, "JP ditanyakan"); await foto("3_periksa_word")
-        await pg.locator(".slb-aksi .btn").click(); await pg.wait_for_timeout(300); cek(len(await tersimpan()) == 0 and await pg.locator(".slu-berkas").count() == 1, "tidak tersimpan sebelum JP dijawab")
+        await unggah("k13.docx"); t = await isi(); cek(await baris() == 6, "K-13 6 materi"); cek("tertulis untuk Fiqih" in t, "peringatan mapel lain"); cek("1 pertemuan = 2 JP (perkiraan)" in t and "3 pertemuan (di berkas: 6 JP)" in t, "JP diperkirakan dari jadwal dan disebutkan"); cek(await pg.locator(".slu-tanya:visible").count() == 0 or lebar > 1000, "tidak ada pertanyaan sebelum hasilnya"); await foto("3_periksa_word")
+        # yang meragukan dibuka satu per satu
+        await pg.locator(".slu-saring").click(); await pg.wait_for_timeout(700); cek(await baris() == 3 and "Tampilkan semua" in await isi(), "hanya yang perlu dilihat"); await foto("3a_perlu_dilihat", False); await pg.locator(".slu-daftar .slb-m").first.click(); await pg.wait_for_timeout(300); await pg.locator(".sheet .btn:has-text('Selesai, lihat berikutnya')").click(); await pg.wait_for_timeout(300)
+        cek(await pg.locator(".sheet textarea").first.input_value() == "Tayammum", "berpindah ke baris berikutnya"); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400); cek("2 perlu dilihat" in await isi(), "jumlahnya berkurang"); await pg.locator("button:has-text('Tampilkan semua')").click(); await pg.wait_for_timeout(300)
+        await buka(); cek("Perkiraan dari jadwal: satu pertemuan 90 menit, 1 JP 40 menit." in await isi(), "alasan perkiraan JP"); await foto("3b_cara_membaca")
+        await pg.locator(".slu-chip button:has-text('3 JP')").click(); await pg.wait_for_timeout(200); cek("2 pertemuan (di berkas: 6 JP)" in await isi() and "(perkiraan)" not in await isi(), "JP bisa diganti")
         await pg.locator(".slu-chip button:has-text('2 JP')").click(); await pg.wait_for_timeout(200); cek("3 pertemuan (di berkas: 6 JP)" in await isi(), "JP menjadi pertemuan")
         # perbaiki, pecah, gabung, hapus
         await pg.locator(".slu-daftar .slb-m").first.click(); await pg.wait_for_timeout(300); await pg.locator(".sheet button:has-text('Pecah jadi 3')").click(); await pg.wait_for_timeout(400); cek(await baris() == 8, "dipecah")
@@ -52,16 +58,16 @@ async def main():
         await pg.locator(".slu-daftar .slb-m", has_text="Tayammum").last.click(); await pg.wait_for_timeout(300); await foto("4_perbaiki", False); await pg.locator(".sheet textarea").first.fill("Tayammum dan sebabnya"); await pg.locator(".sheet input[type=number]").fill("2"); await pg.locator(".sheet .btn:has-text('Selesai')").click(); await pg.wait_for_timeout(400)
         await pg.locator(".slu-kolom").click(); await pg.wait_for_timeout(300); cek(await pg.locator(".sheet select").count() == 6, "pilihan kolom"); await foto("5_kolom", False); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400)
         await pg.locator(".slb-aksi .btn").click(); await pg.wait_for_timeout(700); s = await tersimpan(); cek([x["materi"] for x in s] == ["Pengertian thaharah, Macam-macam air", "Macam-macam najis", "Tata cara wudhu", "Tayammum dan sebabnya", "Syarat dan rukun shalat", "Shalat berjamaah dan makmum masbuq"], f"tersimpan {[x['materi'] for x in s]}")
-        cek([x["jp"] for x in s] == [2, 1, 1, 2, 1, 2] and all(set(x) == {"id", "bab", "materi", "tujuan", "jp", "pekan"} for x in s), f"bentuk data {s[:1]}"); cek("Ajukan untuk disetujui" in await isi(), "kembali ke silabus"); await foto("6_masuk")
+        cek([x["jp"] for x in s] == [2, 1, 1, 2, 1, 2] and all(set(x) == {"id", "bab", "materi", "tujuan", "jp", "pekan"} for x in s), f"bentuk data {s[:1]}"); cek("Ajukan untuk disetujui" in await isi() and "Langkah berikutnya: ajukan ke Wadir Kurikulum" in await isi(), "kembali ke silabus, langkah berikutnya disebut"); await foto("6_masuk")
         # unggah lagi dari Tambah: yang sudah ada tidak dobel; ganti semua mempertahankan id
         lama = {x["materi"]: x["id"] for x in s}; await pg.locator(".slb-judul button").click(); await pg.wait_for_timeout(300); await pg.locator(".sheet input[type=file]").set_input_files(str(C / "k13.pdf")); await pg.wait_for_selector(".slu-berkas", timeout=15000); await pg.wait_for_timeout(300)
-        cek(await baris() == 6, "PDF sama dengan Word"); await pg.locator(".slu-chip button:has-text('2 JP')").click(); await pg.wait_for_timeout(200); cek("sudah ada di silabus" in await isi(), "yang sudah ada disebut")
+        cek(await baris() == 6, "PDF sama dengan Word"); cek("sudah ada di silabus" in await isi(), "yang sudah ada disebut")
         await pg.locator(".seg button:has-text('Ganti semua')").click(); await pg.wait_for_timeout(200); await foto("7_ganti"); await pg.locator(".slb-aksi .btn").click(); await pg.wait_for_timeout(700); s = await tersimpan(); cek(len(s) == 6 and next(x for x in s if x["materi"] == "Tata cara wudhu")["id"] == lama["Tata cara wudhu"], "ganti semua, id tetap")
         # kelas 8: PDF dua halaman, pekan, lalu Excel dua kelas dua semester, kolom asing, Arab, daftar
         await ke("silabusEdit", "{mapel:'bing',kelas:'8'}"); await unggah("merdeka.pdf"); t = await isi(); cek(await baris() == 9 and "mulai pekan 15" in t and "tertulis untuk" not in t, "PDF ATP dua halaman"); await foto("8_pdf")
         w = await materi(); await unggah("merdeka.docx"); cek(await materi() == w, "Word dan PDF sama")
-        await unggah("prota.xlsx"); t = await isi(); cek(await baris() == 4 and "Berkas ini berisi dua semester" in t and await pg.locator(".slu-chip button.on:has-text('Kelas 8')").count() == 1, "Excel kelas 8 semester genap"); await foto("9_excel")
-        await pg.locator(".seg button:has-text('Ganjil')").click(); await pg.wait_for_timeout(200); cek("Sejarah komputer kelas 8" in await isi(), "ganti semester")
+        await unggah("prota.xlsx"); t = await isi(); cek(await baris() == 4 and "Kelas 8, semester Genap" in t and await pg.locator(".slu-chip button.on:has-text('Kelas 8')").count() == 1, "Excel kelas 8 semester genap"); await foto("9_excel")
+        await buka(); await pg.locator(".seg button:has-text('Ganjil')").click(); await pg.wait_for_timeout(200); cek("Sejarah komputer kelas 8" in await isi(), "ganti semester")
         await unggah("kolom_asing.docx"); cek("Kolom mana yang berisi materi?" in await isi() and await pg.locator(".slb-aksi").count() == 0, "kolom asing ditanyakan"); await pg.locator(".slu-kolpilih button:has-text('Yang diajarkan')").click(); await pg.wait_for_timeout(200); cek(await materi() == ["Mim sukun", "Nun sukun", "Mad thabi'i"], "kolom dipilih")
         await unggah("arab.docx"); cek(await materi() == ["أقسام المياه", "فروض الوضوء", "شروط الصلاة"], "Word berbahasa Arab"); await unggah("arab.pdf"); cek("salah susunan hurufnya" in await isi(), "PDF Arab diberi peringatan")
         await unggah("daftar.docx"); w = await materi(); cek(len(w) == 7 and w[0] == "Pengertian hari akhir", "daftar tanpa tabel"); await unggah("daftar.pdf"); cek(await materi() == w, "daftar di PDF"); await unggah("daftar_otomatis.docx"); cek(await baris() == 4 and "Tes tulis" not in await isi(), "hanya bagian materi")
@@ -82,7 +88,7 @@ async def main():
         # orang tua: mati dulu, dinyalakan Wadir Kurikulum, tampil mulai Sabtu, tanpa tulisan guru
         async def wali(): await pg.evaluate("__nav.setUser({kind:'wali',id:'t029'})"); await pg.wait_for_timeout(1000); await pg.evaluate("__nav.setTab('ananda')"); await pg.wait_for_timeout(700)
         await jam(2027, 1, 16); await masuk(pg, "khanza"); await ke("silabus", "{}"); cek(await pg.locator(".tp-sakelar").count() == 0, "sakelar hanya untuk Wadir Kurikulum"); await wali(); cek(await pg.locator(".tp").count() == 0, "awalnya mati")
-        await masuk(pg, "kaafi"); await ke("silabus", "{}"); await pg.locator(".tp-sakelar input").check(); await pg.wait_for_timeout(500); await foto("11_sakelar"); await wali(); t = await pg.locator(".tp").inner_text(); cek("Greeting, My Family" in t and "menyesuaikan kondisi kelas" in t, "garis besar tampil"); semua = await pg.locator("body").inner_text(); cek(not any(k in semua for k in ["Tanya jawab", "Praktik percakapan", "Tuntas", "Tertinggal"]), "tanpa rincian"); await foto("12_orang_tua")
+        await masuk(pg, "kaafi"); await ke("silabus", "{}"); await pg.locator(".tp-sakelar").click(); await pg.wait_for_timeout(500); await foto("11_sakelar"); await wali(); t = await pg.locator(".tp").inner_text(); cek("Greeting, My Family" in t and "menyesuaikan kondisi kelas" in t, "garis besar tampil"); semua = await pg.locator("body").inner_text(); cek(not any(k in semua for k in ["Tanya jawab", "Praktik percakapan", "Tuntas", "Tertinggal"]), "tanpa rincian"); await foto("12_orang_tua")
         await jam(2027, 1, 15); await masuk(pg, "kaafi"); await wali(); cek("My Family" not in await pg.locator("body").inner_text(), "pekan berjalan belum tampil")
         await b.close()
     print("UNGGAH SALAH", len(SALAH), SALAH)
