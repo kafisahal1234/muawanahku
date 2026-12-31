@@ -20,32 +20,32 @@ export function statusGelombang(t = hariIni()) {
   return { kini: g.n, teks: s < 0 ? `Gelombang ${g.n} dibuka, kuota terbatas` : s === 0 ? `Gelombang ${g.n} ditutup hari ini` : `Gelombang ${g.n} ditutup ${s} hari lagi` };
 }
 // Pertanyaannya mengikuti Google Form SMA dan SMP milik pondok (tangkapan layar pemilik 31 Des 2026).
-// Isian: [kunci, tulisan, { w: wajib, t: jenis kotak, o: pilihan, ph: contoh, ket }]. Tersimpan di mk_pendaftar/<id>.isi sebagai JSON.
+// Isian: [kunci, tulisan, { w: wajib, t: jenis kotak, o: pilihan, ph: contoh, j + ik: judul dan ikon kelompok baru, h: setengah lebar di layar lebar }]. Tersimpan di mk_pendaftar/<id>.isi sebagai JSON.
 export const BAGIAN = [
   ["Data calon santri", [
-    ["nama", "Nama lengkap", { w: 1, ph: "Sesuai akta kelahiran" }],
-    ["panggilan", "Nama panggilan", { w: 1 }],
-    ["tempat", "Tempat lahir", { w: 1, ph: "Contoh: Metro" }],
-    ["lahir", "Tanggal lahir", { w: 1, t: "date" }],
-    ["prov", "Provinsi", { w: 1, t: "wilayah", j: "Alamat tempat tinggal" }],
-    ["kab", "Kabupaten atau kota", { w: 1, t: "wilayah", dari: "prov" }],
-    ["kec", "Kecamatan", { w: 1, t: "wilayah", dari: "kab" }],
-    ["desa", "Desa atau kelurahan", { w: 1, t: "wilayah", dari: "kec" }],
-    ["alamat", "Nama jalan, RT/RW, nomor rumah", { w: 1, ph: "Contoh: Jl. Melati No. 5, RT 02/RW 01" }],
-    ["sekolah", "Nama asal sekolah", { w: 1, ph: "Nama sekolah sekarang" }],
+    ["nama", "Nama lengkap", { w: 1, ph: "Sesuai akta kelahiran", j: "Identitas anak", ik: "orang" }],
+    ["panggilan", "Nama panggilan", { w: 1, h: 1, ph: "Sehari-hari" }],
+    ["sekolah", "Asal sekolah", { w: 1, h: 1, ph: "Nama sekolah" }],
+    ["tempat", "Tempat lahir", { w: 1, h: 1, ph: "Kota lahir" }],
+    ["lahir", "Tanggal lahir", { w: 1, h: 1, t: "date" }],
+    ["prov", "Provinsi", { w: 1, h: 1, t: "wilayah", j: "Alamat tempat tinggal", ik: "peta" }],
+    ["kab", "Kabupaten/kota", { w: 1, h: 1, t: "wilayah", dari: "prov" }],
+    ["kec", "Kecamatan", { w: 1, h: 1, t: "wilayah", dari: "kab" }],
+    ["desa", "Desa/kelurahan", { w: 1, h: 1, t: "wilayah", dari: "kec" }],
+    ["alamat", "Jalan, RT/RW, nomor rumah", { w: 1, ph: "Jl. Melati No. 5, RT 02/RW 01" }],
   ]],
   ["Data orang tua atau wali", [
-    ["ayah", "Nama ayah kandung", { w: 1 }],
-    ["kerjaAyah", "Pekerjaan ayah", { w: 1 }],
-    ["hpAyah", "Nomor HP ayah", { t: "tel", ph: "0812 3456 7890" }],
-    ["ibu", "Nama ibu kandung", { w: 1 }],
-    ["kerjaIbu", "Pekerjaan ibu", { w: 1 }],
-    ["hpIbu", "Nomor HP ibu", { t: "tel", ph: "0812 3456 7890" }],
-    ["rekomendasi", "Yang merekomendasikan", { w: 1, t: "pilih", o: ["Teman", "Saudara", "Santri", "Alumni", "Wali santri", "Ustadz pondok", "Media sosial", "Lainnya", "Tidak ada"] }],
+    ["ayah", "Nama ayah kandung", { w: 1, ph: "Nama lengkap", j: "Ayah", ik: "orang" }],
+    ["kerjaAyah", "Pekerjaan ayah", { w: 1, h: 1, ph: "Wiraswasta" }],
+    ["hpAyah", "Nomor HP ayah", { h: 1, t: "tel", ph: "0812 3456 7890" }],
+    ["ibu", "Nama ibu kandung", { w: 1, ph: "Nama lengkap", j: "Ibu", ik: "orang" }],
+    ["kerjaIbu", "Pekerjaan ibu", { w: 1, h: 1, ph: "Guru" }],
+    ["hpIbu", "Nomor HP ibu", { h: 1, t: "tel", ph: "0812 3456 7890" }],
+    ["rekomendasi", "Yang merekomendasikan", { w: 1, t: "pilih", j: "Rekomendasi", ik: "bintang", o: ["Teman", "Saudara", "Santri", "Alumni", "Wali santri", "Ustadz pondok", "Media sosial", "Lainnya", "Tidak ada"] }],
   ]],
 ];
 export const ISIAN = BAGIAN.flatMap(b => b[1]);
-// "pilih": tersimpan sebagai satu tulisan "Teman: Fulan"; "Lainnya" diketik sendiri. Pertanyaan susulannya:
+// "pilih": tersimpan sebagai satu tulisan "Teman: Fulan"; "Lainnya" diketik sendiri. Namanya tidak wajib. Pertanyaan susulannya:
 export const SUSULAN = { "Media sosial": ["Media sosial apa?", "Contoh: Instagram"], Lainnya: ["Tuliskan", "Dari siapa atau dari mana"] };
 // Berkas: [kunci, tulisan]. Yang diunggah tersimpan di mk_pendaftarBerkas/<id>_<kunci>.
 export const BERKAS = [["bukti", "Bukti transfer"]];
@@ -61,7 +61,6 @@ export function salahIsian([k, lab, o = {}], v, isi = {}) {
   if (k === "hpAyah" && !hpUtama(isi)) return "Isi nomor HP ayah atau ibu, cukup salah satu.";
   if (!s && o.t === "wilayah") return `Pilih ${lab.toLowerCase()} dulu.`;
   if (!s) return o.w ? `${lab} belum diisi.` : "";
-  if (o.t === "pilih" && s !== "Tidak ada" && !s.includes(": ")) return SUSULAN[s] ? "Tuliskan dulu di kotak di bawahnya." : `Tuliskan nama ${s.toLowerCase()} yang merekomendasikan.`;
   if (o.t === "tel" && !hpBenar(s)) return "Nomor HP ini salah atau kurang angkanya. Contoh: 0812 3456 7890";
   if (k === "lahir" && !/^\d{4}-\d\d-\d\d$/.test(s)) return "Pilih tanggal, bulan, dan tahunnya.";
   if (k === "lahir" && !(new Date(s).toISOString().slice(0, 10) === s && s >= "2005-01-01" && s < hariIni())) return "Periksa lagi tanggal lahirnya.";
