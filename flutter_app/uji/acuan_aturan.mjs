@@ -116,7 +116,7 @@ hasil.rincian = Object.fromEntries(ss.map(s => [s.id, Object.fromEntries(Object.
   fs.writeFileSync(R + "flutter_app/lib/cara_nilai_web.dart", "// DIBUAT OTOMATIS oleh uji/acuan_aturan.mjs dari src/aturan_nilai.js dan src/bantuan_layar.js. Jangan diubah dengan tangan.\n// Kunci true = orang tua. Butir: (judul, kalimat, contoh).\n\n"
     + `const daftarNilaiCara = <(String, String, String)>[${An.daftarNilai().map(x => `(${x.map(q).join(", ")})`).join(", ")}];\n` + ["pembuka", "umum", "penutup"].map(dua).join("")
     + `const bagianCara = <String, (String, List<(String, List<String>, String?)>)>{\n${Object.entries(An.BAGIAN).map(([k, f]) => { const b = f(); return `  ${q(k)}: (${q(b.t)}, [\n${b.l.map(x => `    ${bt(x)},\n`).join("")}  ]),\n`; }).join("")}};\n`
-    + `const layarCara = ${JSON.stringify([...LAYAR_CARA]).replace("[", "{").replace("]", "}").replace(/,/g, ", ")};\n`); }
+    + `const layarCara = {${[...LAYAR_CARA].map(x => JSON.stringify(x)).join(", ")}};\n`); }
 hasil.terbit = T.daftarTerbit().map(x => [x.id, x.judul, x.label, L.ymd(x.terbit)]);
 fs.writeFileSync(R + "flutter_app/test/acuan_aturan.json", JSON.stringify({ data: d, hasil }));
 console.log("santri", ss.length, "setoran", Object.keys(d.setoran).length, "ukuran", fs.statSync(R + "flutter_app/test/acuan_aturan.json").size); process.exit(0);

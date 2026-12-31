@@ -11,7 +11,7 @@ def nm(s):
     for m in re.finditer(r"^(?:abstract |final |sealed |base |interface )*(?:class|enum|mixin|typedef|extension) (\w+)",s,re.M): o.add(m[1])
     for m in re.finditer(r"^(?:late )?(?:const|final|var)\s(.*)",s,re.M):
         for x in re.finditer(r"(\w+) = ",m[1]): o.add(x[1])
-    for m in re.finditer(r"^[A-Z\w<>?(),\[\] {}:]+? (\w+)(?:<[^>]*>)?\(",s,re.M):
+    for m in re.finditer(r"^[\w<>?(),\[\] {}:]+? (\w+)(?:<[^>]*>)?\(",s,re.M):
         if not m[0].startswith((' ','return')): o.add(m[1])
     return {x for x in o if not x.startswith('_')}
 for f,s in src.items(): decl.setdefault(part.get(f,f),set()).update(nm(s))
