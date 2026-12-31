@@ -55,21 +55,17 @@ String _besar(String t) => t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
 String pesanAjuan(Dok s, Dok? kes, {required String jenis, required bool sakit, required String keluar, required String kembali, required String alasan, required String penjemput}) {
   final jenguk = jenis == 'Jenguk', luar = jenis == 'Keluar', skt = !jenguk && sakit, o = sebutan(kes), a = L.asrama(s['asrama']);
   final data = [if (ada(s['kelas'])) 'Kelas ${s['kelas']}', if (a != null) 'Asrama ${'${a['nama']}'.replaceFirst(RegExp(r'^asrama\s+', caseSensitive: false), '')}'].join(', ');
-  final kami = 'Kami orang tua/wali dari *${_rapi(s['nama'])}*${data.isEmpty ? '' : ' ($data)'}', tuju = luar ? 'keluar dari pondok' : skt ? 'pulang dan beristirahat di rumah' : 'pulang';
-  final inti = jenguk
-      ? '$kami bermaksud memohon izin untuk menjenguk ananda di pondok, dengan keterangan berikut:'
-      : skt
-          ? '$kami. Qadarullah ananda sedang kurang sehat, sehingga kami memohon izin agar ananda dapat $tuju, dengan keterangan berikut:'
-          : '$kami bermaksud memohon izin agar ananda dapat $tuju, dengan keterangan berikut:';
+  final kami = 'Kami selaku orang tua/wali dari *${_rapi(s['nama'])}*${data.isEmpty ? '' : ' ($data)'}', minta = jenguk ? 'menjenguk ananda di pondok' : luar ? 'keluar pondok bagi ananda' : 'pulang bagi ananda';
+  final inti = '$kami dengan hormat mengajukan permohonan izin $minta${skt ? ' karena sakit' : ''}, dengan keterangan sebagai berikut:';
   final janji = jenguk
-      ? 'Insyaallah kami mengikuti tata tertib kunjungan di pondok.'
+      ? 'Insyaallah kami mematuhi tata tertib kunjungan di pondok.'
       : skt
-          ? 'Mohon doa ${o.sapa} agar ananda segera diberi kesembuhan. Insyaallah ananda kembali ke pondok sesuai waktu tersebut, dan bila kondisinya belum memungkinkan akan segera kami kabarkan.'
-          : 'Insyaallah ananda kembali ke pondok sesuai waktu tersebut.';
+          ? 'Insyaallah ananda kembali ke pondok sesuai dengan waktu tersebut. Apabila kondisinya belum memungkinkan, akan segera kami sampaikan. Kami mohon doa ${o.sapa} agar ananda segera diberi kesembuhan.'
+          : 'Insyaallah ananda kembali ke pondok sesuai dengan waktu tersebut.';
   return [
     "Assalamu'alaikum warahmatullahi wabarakatuh",
     'Kepada Yth.${o.nama.isEmpty ? '' : ' ${o.nama}'}\nKesantrian Pondok ${L.pondokSantriDok(s)}',
-    "Semoga ${o.sapa} sekeluarga senantiasa sehat dan dalam lindungan Allah Ta'ala.",
+    "Semoga ${o.sapa} senantiasa diberi kesehatan dan berada dalam lindungan Allah Ta'ala.",
     inti,
     [
       for (final (k, v) in [
@@ -80,9 +76,10 @@ String pesanAjuan(Dok s, Dok? kes, {required String jenis, required bool sakit, 
       ])
         if (v.isNotEmpty) '*$k:* $v'
     ].join('\n'),
-    '$janji Atas perhatian dan izin ${o.sapa}, kami ucapkan terima kasih, jazakumullahu khairan katsiran.',
+    janji,
+    'Atas perhatian dan izin ${o.sapa}, kami ucapkan terima kasih. Jazakumullahu khairan katsiran.',
     "Wassalamu'alaikum warahmatullahi wabarakatuh",
-    'Orang tua/wali ananda ${_rapi(s['nama'])}',
+    'Hormat kami,\nOrang tua/wali ananda ${_rapi(s['nama'])}',
     '_Pengajuan ini juga tersimpan di aplikasi MuawanahQu, menu Pengajuan Wali._',
   ].join('\n\n');
 }
