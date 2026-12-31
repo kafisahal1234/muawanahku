@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v26.1", tgl: "31 Des 2026", penting: false,
+    staf: ["Navigasi bawah di dalam menu juga mengecil saat layar digulir dan kembali saat berhenti: Fiqih dan Kitab, Tajwid, Games Islami, pembaca kitab, dan Dzikir."],
+    wali: ["Navigasi bawah di dalam menu juga mengecil saat layar digulir dan kembali saat berhenti: Fiqih dan Kitab, Tajwid, Games Islami, pembaca kitab, dan Dzikir."] },
   { v: "v25.10", tgl: "31 Des 2026", penting: false,
     staf: ["Tab bawah mengecil saat layar digulir, supaya isi layar lebih terlihat, lalu kembali seperti semula begitu berhenti."],
     wali: ["Tab bawah mengecil saat layar digulir, supaya isi layar lebih terlihat, lalu kembali seperti semula begitu berhenti."] },
