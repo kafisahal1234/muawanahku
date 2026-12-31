@@ -2,6 +2,7 @@
 // tombol lapor yang ditanggapi pengurus, dan cara menyembunyikan pengirim.
 // mk_laporIsi/<jenis>_<idIsi>__<pelaku> {jenis, target, kabar?, isi ≤300, dari (penulisnya), alasan, oleh, nama, ts}: dibaca & dihapus Admin/Mudir.
 // Tamu boleh melapor (oleh "tamu", id berakhir uid HP). Isi yang dilaporkan dan akun yang disembunyikan hilang di HP ini saja.
+import * as L from "./logic.js";
 import { useEffect, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, SubHeader, Empty, Confirm, Kerangka } from "./ui.js";
 import { S, del, get, toast, segarkanTampilan } from "./store.js";
@@ -26,7 +27,7 @@ const kunci = j => `mq:kabar-${j}:${pelaku() || "tamu"}`;
 let _simpan = {};
 const baca = j => { const k = kunci(j); if (!_simpan[k]) try { _simpan[k] = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { _simpan[k] = []; } return _simpan[k]; };
 const tulis = (j, l) => { const k = kunci(j); _simpan[k] = l; try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) { } segarkanTampilan(); };
-export const pengurusKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && m.roles.some(r => r === "server" || r === "admin" || r === "mudir"); };
+export const pengurusKabar = () => { const m = nav.user && nav.user.kind === "staff" && me(); return !!m && !L.adminAkunSaja(m) && m.roles.some(r => r === "server" || r === "admin" || r === "mudir"); };
 export const akunSembunyi = () => (pengurusKabar() ? [] : baca("sembunyi"));
 // pengurus selalu melihat semuanya, karena mereka yang menindaklanjuti laporan
 export const tampilIsi = (id, oleh) => pengurusKabar() || !(baca("lapor").includes(id) || (oleh && baca("sembunyi").includes(oleh)));

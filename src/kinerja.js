@@ -100,13 +100,6 @@ export const predikat = v => (v == null ? null : L.predikat(v).h);
 const nadaPred = p => ({ A: "green", B: "green", C: "gold", D: "red" }[p] || "blue");
 
 // ---------- tampilan ----------
-const KALIMAT = [
-  "Jangan bertanya \"ini tugas siapa?\" Bertanyalah, \"apa yang bisa saya bantu agar tujuan pondok tercapai?\"",
-  "Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.",
-  "Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.",
-  "Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.",
-  "Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.",
-];
 function bulanPilihan() {
   const st = L.setelan(), out = []; let ym = L.today().slice(0, 7);
   for (let i = 0; i < 4; i++) { if ((st.mulaiPakai || "").slice(0, 7) > ym) break; out.push(ym); ym = bulanLalu(ym); }
@@ -195,12 +188,12 @@ export function Kinerja({ tab: tabAwal, fokus }) {
   const tabs = [dinilai && ["saya", "Saya"], ustadzTab && ["ustadz", "Ustadz"]].filter(Boolean);
   const [tab, setTab] = useState(tabs.some(t => t[0] === tabAwal) ? tabAwal : tabs[0][0]);
   const bl = bulanPilihan(), [ym, setYm] = useState(bl[0]);
-  const [ki] = useState(() => { const x = sloganHariIni({ untuk: "staf", jenis: "budaya" }); return x ? x.t : KALIMAT[Math.floor(Date.now() / 864e5) % KALIMAT.length]; });
+  const ki = sloganHariIni();
   return html`<div class="kj"><${SubHeader} title="Kinerja" sub="Budaya kerja & tugas jabatan">
       ${tabs.length > 1 ? html`<div class="kj-tabs"><${Seg} items=${tabs} value=${tab} onChange=${setTab} /></div>` : null}</${SubHeader}>
     <div class="wrap">
       <div class="kj-bulan" data-tanpa-tarik>${bl.map(b => html`<button type="button" class=${b === ym ? "on" : ""} aria-pressed=${b === ym} onClick=${() => setYm(b)}>${namaBulan(b)}</button>`)}</div>
-      ${tab === "saya" ? html`<p class="kj-kutip">${ki}</p>` : null}
+      ${tab === "saya" && ki ? html`<p class="kj-kutip">${ki.t}</p>` : null}
       ${tab === "saya" ? html`<${TabSaya} ym=${ym} />` : html`<${TabUstadz} ym=${ym} />`}
     </div></div>`;
 }

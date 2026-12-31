@@ -218,7 +218,7 @@ export function acara(now = new Date()) {
       tambah(`saran:${x.id}`, "info", ke, "Saran baru dari wali santri", `${x.kat ? x.kat + ": " : ""}${String(x.teks || "").replace(/\s+/g, " ").slice(0, 120)}`, { s: "saranWali" }); }
     if (x.balas && baru(x.balas)) tambah(`saranb:${x.id}`, "info", [{ jenis: "wali", uid: s.id }], "Pondok menanggapi saran Anda", String(x.balas.teks || "").replace(/\s+/g, " ").slice(0, 140), { s: "saran" }); });
   // v9.31 komentar/story dilaporkan → Admin & Mudir (satu notifikasi per isi)
-  all("laporIsi").filter(baru).forEach(x => tambah(`lapor:${x.jenis}_${x.target}`, "info", L.STAFF.filter(g => (g.roles || []).some(r => r === "server" || r === "admin" || r === "mudir")).map(g => ({ jenis: "staff", uid: g.id })), x.jenis === "story" ? "Ada story yang dilaporkan" : "Ada komentar yang dilaporkan", `${x.alasan}. Mohon diputuskan dalam 24 jam.`, { s: "laporanIsi" }));
+  all("laporIsi").filter(baru).forEach(x => tambah(`lapor:${x.jenis}_${x.target}`, "info", L.STAFF.filter(g => !(L.STAFF.some(x => !x.hapus && (x.roles || []).includes("server")) && (g.roles || []).includes("admin") && L.hanyaPengurus(g) && !(g.roles || []).includes("server")) && (g.roles || []).some(r => r === "server" || r === "admin" || r === "mudir")).map(g => ({ jenis: "staff", uid: g.id })), x.jenis === "story" ? "Ada story yang dilaporkan" : "Ada komentar yang dilaporkan", `${x.alasan}. Mohon diputuskan dalam 24 jam.`, { s: "laporanIsi" }));
   all("survei").filter(v => baru(v) && !v.tutup).forEach(v => {
     tambah(`survei:${v.id}`, "info", v.pondok ? L.santriList().filter(s => L.pondokOfSantri(s) === v.pondok).map(s => ({ jenis: "wali", uid: s.id })) : [{ semua: "wali" }], `Survei singkat: ${v.judul}`, `${(v.soal || []).length} pertanyaan dari pondok. Jawaban Ayah/Bunda membantu kami memperbaiki layanan.`, { s: "surveiIsi", p: { id: v.id } }); });
   // balasan komentar → pemilik komentar yang dibalas
@@ -271,6 +271,9 @@ export function acara(now = new Date()) {
   // 13) v6.98 Kinerja: apresiasi baru → ustadz penerima (v8.31: pengingat penilaian atasan dihapus — kinerja otomatis)
   all("kinerjaApresiasi").filter(a => a.ts && now.getTime() - a.ts < 20 * 60e3 && a.ke).forEach(a => { const dr = L.staffById(a.dari), p = KJ.perilakuById(a.p);
     tambah(`kja:${a.id}`, "info", [{ jenis: "staff", uid: a.ke }], `Jazakallah khairan${dr ? " dari " + (dr.pendek || dr.nama) : ""}`, `${p ? p.n + ": " : ""}${String(a.teks || "Terima kasih atas kerja baiknya.").slice(0, 150)}`, { s: "kinerja" }); });
+  // 13b) pendaftar santri baru: ke Admin (bila tidak ada, Akun Server), tanpa nama
+  { const l = r => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes(r)), a = l("admin"), ke = (a.length ? a : l("server")).map(g => ({ jenis: "staff", uid: g.id }));
+    if (ke.length) all("pendaftar").filter(x => baru(x) && x.status === "baru").forEach(x => tambah(`psb:${x.id}`, "info", ke, `Pendaftar baru ${x.jenjang === "SMP" ? "SMP" : "SMA"}`, "Cek pembayarannya di rekening, lalu kabari orang tuanya.", { s: "pendaftarAdmin" })); }
   // 14) v25.8 yang dulu hanya terlihat bila layarnya dibuka
   const admin = penerimaAdmin();
   if (admin.length) {
