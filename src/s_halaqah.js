@@ -6,7 +6,7 @@ import * as L from "./logic.js";
 import { me } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
 
-export const bolehKelolaHalaqah = () => { const m = me(); return !!m && m.roles.some(r => ["admin", "wadir_tahfidz", "mudir"].includes(r)); };
+export const bolehKelolaHalaqah = () => { const m = me(); return !!m && !L.adminAkunSaja(m) && m.roles.some(r => ["admin", "wadir_tahfidz", "mudir"].includes(r)); };
 // halaqah asal santri = halaqah milik wali asramanya
 export const halaqahAsal = s => { const a = L.asramaById(s.asrama); return a ? L.HALAQAH.find(h => h.guru === a.musyrif) : null; };
 

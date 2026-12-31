@@ -16,10 +16,14 @@ import { UlasanAdmin } from "./ulasan.js";
 import { PantauanAplikasi } from "./pantauan_aplikasi.js";
 import { LogPerubahan } from "./s_koreksi.js";
 import { LaporanIsi } from "./lapor_isi.js";
+import { PemakaianAkun } from "./perangkat.js";
+import { me, kelolaKonten } from "./common.js";
+import * as L from "./logic.js";
+import { KONTEN } from "./s_admin.js";
 
 // [kunci layar asli (dipakai tombol "?" bantuan), label tab, komponen]
 const JENIS = {
-  akun: { t: "Akun", tabs: [["akunAdmin", "Kelola guru", AkunAdmin], ["daftarAkun", "Daftar akun", DaftarAkun]] },
+  akun: { t: "Akun", tabs: [["akunAdmin", "Kelola guru", AkunAdmin], ["daftarAkun", "Daftar akun", DaftarAkun], ["pemakaianAkun", "HP masuk", PemakaianAkun]] },
   pondok: { t: "Asrama & Kelas", tabs: [["asramaAdmin", "Asrama", AsramaAdmin], ["halaqahAdmin", "Halaqah", HalaqahAdmin], ["kelasAdmin", "Kelas", KelasAdmin]] },
   berkas: { t: "Impor & Unduh", tabs: [["impor", "Impor data", ImporSantri], ["unduhData", "Unduh Excel", UnduhData]] },
   tahun: { t: "Akhir Tahun", tabs: [["naikKelas", "Naik kelas", NaikKelas], ["tutupTahun", "Tutup tahun", TutupTahun], ["arsipSantri", "Arsip", ArsipSantri]] },
@@ -29,7 +33,9 @@ const JENIS = {
 };
 export function AdminGabung({ jenis, k: awal }) {
   useApp();
-  const J = JENIS[jenis] || JENIS.akun, [k, setK] = useState(awal || J.tabs[0][0]);
+  // tab aplikasi hanya untuk pengelola konten; "HP masuk" jadi tab sendiri bagi Admin yang tidak lagi membuka Pantauan aplikasi
+  const kt = kelolaKonten(), J0 = JENIS[jenis] || JENIS.akun, tabs = J0.tabs.filter(([id]) => (id === "pemakaianAkun" ? !kt : (kt || !KONTEN.has(id)) && !(id === "halaqahAdmin" && L.adminAkunSaja(me()))));
+  const J = tabs.length ? { ...J0, tabs } : JENIS.akun, [k, setK] = useState(awal || J.tabs[0][0]);
   const T = J.tabs.find(x => x[0] === k) || J.tabs[0], C = T[2];
   // tab terakhir diingat di tumpukan layar, jadi "Kembali" dari halaman lanjutan tidak melompat ke tab pertama
   const pilih = v => { if (nav.top && nav.top.screen === "adminGabung") nav.top.params.k = v; setK(v); };

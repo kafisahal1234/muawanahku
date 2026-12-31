@@ -12,7 +12,7 @@ import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
 // Versi aplikasi: angka belakang 1–10, lalu angka depan naik (v11.9 → v11.10 → v12.1). Tanpa .0 / .11. Lihat CLAUDE.md.
-export const VERSI = "v25.8";
+export const VERSI = "v26.3";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
 export const TGL_PEMBARUAN = (() => { const m = /^(\d{2})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(BUILD); if (!m) return ""; const bl = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][+m[2] - 1]; return `${+m[1]} ${bl} 20${m[3]}, ${m[4]}.${m[5]}`; })();
@@ -72,8 +72,8 @@ export function UbahSandi() {
       try { await fbUbahSandi(ov.email, f.lama, f.baru); }
       catch (e) { setBusy(false); return setErr(salahSandi(e) && ov.menungguReset ? "Sandi di email pemulihan belum diatur. Buka email dari Firebase dan atur sandi lewat tautannya, atau pakai Lupa kata sandi." : pesanAuth(e)); }
     }
-    const o = { ...ov, hash: await L.sha(u + ":" + f.baru), diubah: Date.now() }; delete o.menungguReset;
-    L.mulaiGantiSandi(u); const ok = await put("akun", u, o); if (ok) await L.sesiSandiBaru(u, o.hash);
+    const h = await L.sha(u + ":" + f.baru), o = { ...ov, ...(await L.sidikSimpan(h, ov.kuat)), diubah: Date.now() }; delete o.menungguReset;
+    L.mulaiGantiSandi(u); const ok = await put("akun", u, o); if (ok) await L.sesiSandiBaru(u, h);
     setBusy(false); if (ok) { toast("Kata sandi berhasil diubah"); nav.back(); }
   };
   const inp = (k, lab, ac) => html`<${Field} label=${lab}><${PassInput} autocomplete=${ac} label=${lab.toLowerCase()} value=${f[k]} onInput=${e => setF({ ...f, [k]: e.target.value })} /></${Field}>`;
@@ -152,7 +152,7 @@ function bukaWa(e, no, teks) {
 }
 function KontakAdmin() {
   useApp();
-  const m = me(), bisaAtur = !!m && m.roles.includes("admin"), st = L.setelan(), no = st.waPondok, ikon = st.waIkon, [ed, setEd] = useState(false), [v, setV] = useState(""), [ik, setIk] = useState(null);
+  const m = me(), bisaAtur = L.akunTinggi(m), st = L.setelan(), no = st.waPondok, ikon = st.waIkon, [ed, setEd] = useState(false), [v, setV] = useState(""), [ik, setIk] = useState(null);
   const siapa = m ? `${m.nama} (${m.roles.map(r => L.ROLE_LABEL[r]).join(", ")})` : nav.user && nav.user.kind === "wali" ? `wali dari ${L.santriAman(nav.user.id).nama}` : "";
   const teks = `Assalamu'alaikum, ${TIM_IT.label} MuawanahQu. Saya ${siapa} ingin bertanya tentang aplikasi MuawanahQu: `, link = L.waLink(no, teks);
   const buka = () => { setV(no ? "0" + L.waNomor(no).slice(2) : ""); setIk(ikon || null); setEd(true); };

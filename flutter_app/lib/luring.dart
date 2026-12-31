@@ -23,6 +23,7 @@ abstract final class Luring {
     if (w is! int || id.isEmpty || dok is! Map) return null;
     if (kini.difference(DateTime.fromMillisecondsSinceEpoch(w)) > Simpanan.umurMaks) return null;
     final d = dok.cast<String, dynamic>();
+    if (m['jenis'] != 'wali') serverAktif = m['server'] == true;
     return m['jenis'] == 'wali' ? Data.penggunaWali(id, d) : Data.penggunaStaf(id, d, '${m['u']}');
   }
 
@@ -49,6 +50,7 @@ abstract final class Luring {
   static Future<void> _periksa() async {
     final lama = Data.aktif;
     if (lama == null) return;
+    final server = serverAktif;
     Pengguna? p;
     try {
       p = await Data._sesiServer();
@@ -65,7 +67,7 @@ abstract final class Luring {
       return;
     }
     await Hp.tulis(_profil, {...Data._dokAkun!, 'w': DateTime.now().millisecondsSinceEpoch});
-    if (p.nama != lama.nama || '${p.peran}${p.ajar}${p.pondok}' != '${lama.peran}${lama.ajar}${lama.pondok}') {
+    if (p.nama != lama.nama || server != serverAktif || '${p.peran}${p.ajar}${p.pondok}' != '${lama.peran}${lama.ajar}${lama.pondok}') {
       await Simpanan.buangTerkunci();
       akunBerubah?.call(p);
       BekalData.mulai(ulang: true);

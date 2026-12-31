@@ -12,6 +12,7 @@ import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_cari.dart';
 import 'package:muawanahqu/menu.dart';
+import 'package:muawanahqu/peran.dart';
 import 'package:muawanahqu/tanya.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,6 +64,15 @@ void main() {
     expect(judul('surat izin', 'menu'), isNot(contains('Buat surat izin')));
     expect(judul('rekap', 'menu'), isEmpty, reason: 'Admin tidak memegang menu Wadir');
     expect(judul('hari ini', 'menu'), isNot(contains('Hari Ini')));
+    expect(judul('al kahfi'), isEmpty, reason: 'Admin tanpa menu umum');
+    expect(judul('data infaq'), contains('Data infaq'));
+    serverAktif = true;
+    expect(judul('data infaq'), isEmpty, reason: 'dipegang Akun Server');
+    masuk('khanza', ['server']);
+    expect(judul('data infaq'), contains('Data infaq'));
+    expect(judul('data santri'), isEmpty);
+    expect(judul(nama, 'santri'), isEmpty);
+    serverAktif = false;
     masuk('kaafi', ['wadir_kesantrian']);
     expect(judul('surat izin'), contains('Buat surat izin'));
     expect(judul('kenaikan'), isNot(contains('Kenaikan kelas')));

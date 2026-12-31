@@ -5,7 +5,7 @@
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, useApp, Icon, Card, SubHeader, Btn, Empty, Field, Confirm, Sheet } from "./ui.js";
 import { toast } from "./store.js";
-import { me } from "./common.js";
+import { me, kelolaKonten } from "./common.js";
 import { ALAMAT_STORAGE, FIREBASE_CONFIG, unggahBesar, hapusJalur } from "./cloud.js";
 
 export const JENIS_ADZAN = [["biasa", "Adzan", "Zuhur, Ashar, Maghrib, dan Isya"], ["subuh", "Adzan Subuh", "Dengan bacaan ash-shalatu khairum minan naum"]];
@@ -49,7 +49,7 @@ const jadiData = b => new Promise((ok, no) => { const r = new FileReader(); r.on
 export function AturAdzan() {
   useApp();
   const ada = useAdzan(), [pilih, setPilih] = useState(null), [nama, setNama] = useState(""), [maju, setMaju] = useState(-1), [hapus, setHapus] = useState(""), berkas = useRef(null), untuk = useRef("");
-  if (!me() || !me().roles.includes("admin")) return html`<${SubHeader} title="Suara adzan" /><div class="wrap"><${Card}><${Empty} t="Hanya untuk Admin." icon="lock" /></${Card}></div>`;
+  if (!kelolaKonten()) return html`<${SubHeader} title="Suara adzan" /><div class="wrap"><${Card}><${Empty} t="Hanya untuk Akun Server." icon="lock" /></${Card}></div>`;
   const buka = j => { untuk.current = j; berkas.current.value = ""; berkas.current.click(); };
   const terima = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const jenis = jenisSuara(f);
     if (!jenis) return toast("Pilih rekaman berformat MP3 atau M4A.", "err"); if (f.size > MAKS) return toast("Rekamannya terlalu besar. Paling besar 6 MB.", "err");

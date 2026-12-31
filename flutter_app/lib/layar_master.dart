@@ -13,6 +13,8 @@ import 'evaluasi.dart' show pondokStaf;
 import 'gaya.dart';
 import 'kesantrian.dart' show waNomor;
 import 'layar_atur_adzan.dart';
+import 'layar_artikel.dart' show LayarArtikel;
+import 'layar_kitab.dart' show LayarKoreksiKitab;
 import 'layar_kurikulum.dart' show kelasSemua;
 import 'layar_pengelolaan.dart';
 import 'layar_profil.dart';
@@ -20,15 +22,67 @@ import 'layar_pemakaian.dart';
 import 'layar_situs.dart';
 import 'layar_tahun.dart';
 import 'layar_unduh.dart';
-import 'logika.dart' show sidik;
+import 'layar_video.dart' show LayarVideo;
+import 'logika.dart' show sidik, sidikCocok;
 import 'material.dart';
+import 'peran.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tahfidz.dart' show idBaru;
 import 'tema.dart';
 
 typedef MenuMaster = ({IconData ikon, String nada, String judul, String ket, String cari, List<(String, Widget Function())> isi});
 
-List<(String, List<MenuMaster>)> menuMaster() => [
+/// Isi aplikasi: dipegang Akun Server begitu akun itu aktif, sebelumnya Admin.
+const _konten = {'Poster tamu', 'Slogan & penyemangat', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pantauan aplikasi'};
+
+List<(String, List<MenuMaster>)> menuMaster() {
+  final kt = Data.aktif?.konten ?? false, akunSaja = Data.aktif?.akunSaja ?? false;
+  return [
+    for (final (j, l) in _menuMaster())
+      if ([
+        for (final m in l)
+          if ([for (final x in m.isi) if ((kt || !_konten.contains(x.$1)) && !(akunSaja && x.$1 == 'Halaqah')) x] case final isi when isi.isNotEmpty)
+            m.judul == 'Pantauan & Riwayat' && !kt
+                ? (ikon: m.ikon, nada: m.nada, judul: 'Riwayat & Laporan', ket: 'HP yang masuk, riwayat, dan laporan', cari: m.cari, isi: isi)
+                : (ikon: m.ikon, nada: m.nada, judul: m.judul, ket: m.ket, cari: m.cari, isi: isi)
+      ] case final baris when baris.isNotEmpty)
+        (j == 'Tamu & aplikasi' && !kt ? 'Riwayat' : j, baris),
+  ];
+}
+
+/// Satu isi langsung dibuka; lebih dari satu dipilih dulu di lembar.
+void bukaMaster(BuildContext context, MenuMaster m) => m.isi.length == 1
+    ? buka<void>(context, m.isi.first.$2())
+    : lembar<void>(context, m.judul, (c, _) => [for (final (t, f) in m.isi) BarisDaftar(key: Key('master-$t'), judul: t, ikon: m.ikon, ketuk: () { Navigator.pop(c); buka<void>(context, f()); })]);
+
+/// Menu Beranda Akun Server yang isinya sama dengan baris Data Master.
+bool bukaKonten(BuildContext context, String judul) {
+  final m = [for (final (_, l) in menuMaster()) for (final x in l) if (x.judul == judul) x].firstOrNull;
+  if (m != null) bukaMaster(context, m);
+  return m != null;
+}
+
+/// Tab Pantauan Akun Server (web: Pantauan & Riwayat).
+class LayarPantauServer extends StatelessWidget {
+  const LayarPantauServer({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Pantauan & Riwayat',
+        bantuan: 'pantauanAplikasi',
+        sub: () => 'Pengguna, galat, riwayat, laporan',
+        kol: const ['staffEdit'],
+        isi: (context) => [
+          GrupBaris([
+            BarisMenu(key: const Key('pantau-aplikasi'), judul: 'Pantauan aplikasi', ket: 'Pengguna aktif, galat, dan biaya', ikon: Icons.monitor_heart_outlined, nada: 'blue', ketuk: () => buka<void>(context, const LayarPantauanAplikasi())),
+            BarisMenu(judul: 'Riwayat perubahan', ket: 'Siapa mengubah data apa dan kapan', ikon: Icons.history, nada: 'gold', ketuk: () => buka<void>(context, const LayarLogPerubahan())),
+            BarisMenu(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, nada: 'red', ketuk: () => buka<void>(context, const LayarLaporanKonten())),
+          ]),
+        ],
+      );
+}
+
+List<(String, List<MenuMaster>)> _menuMaster() => [
       ('Santri & akun', [
         (ikon: Icons.group_outlined, nada: 'green', judul: 'Santri', ket: 'Tambah, ubah, dan kode akses wali', cari: 'data santri wali kode kelas pindah keluarkan', isi: [('Santri', () => const LayarSantriAdmin())]),
         (ikon: Icons.person_outline, nada: 'blue', judul: 'Akun', ket: 'Kelola guru dan daftar semua akun', cari: 'ustadz peran jabatan sandi username wali guru cara masuk', isi: [('Kelola guru', () => const LayarAkunAdmin()), ('Daftar akun', () => const LayarDaftarAkun())]),
@@ -41,6 +95,9 @@ List<(String, List<MenuMaster>)> menuMaster() => [
       ('Tamu & aplikasi', [
         (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Tampilan halaman tamu dan penyemangat', cari: 'banner slide psb beranda kalimat motivasi', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan & penyemangat', () => const LayarSlogan())]),
         (ikon: Icons.volume_up_outlined, nada: 'green', judul: 'Suara Adzan', ket: 'Rekaman untuk semua akun', cari: 'azan muadzin rekaman sholat subuh', isi: [('Suara Adzan', () => const LayarAturAdzan())]),
+        (ikon: Icons.article_outlined, nada: 'teal', judul: 'Artikel Islami', ket: 'Tambah atau hapus tautan artikel', cari: 'tautan bacaan', isi: [('Artikel Islami', () => const LayarArtikel())]),
+        (ikon: Icons.play_circle_outline, nada: 'blue', judul: 'Video Islami', ket: 'Tambah atau sembunyikan video', cari: 'tautan kajian', isi: [('Video Islami', () => const LayarVideo())]),
+        (ikon: Icons.flag_outlined, nada: 'gold', judul: 'Koreksi Kitab', ket: 'Laporan salah ketik dari pembaca', cari: 'salah ketik harakat', isi: [('Koreksi Kitab', () => const LayarKoreksiKitab())]),
         (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
         (ikon: Icons.download_outlined, nada: 'slate', judul: 'Unduh ke Excel', ket: 'Santri, ustadz, alumni, dan riwayat', cari: 'xlsx ekspor data spreadsheet', isi: [('Unduh ke Excel', () => const LayarUnduhData())]),
@@ -66,9 +123,6 @@ class _LayarMasterState extends State<LayarMaster> {
         kol: kolInduk2,
         isi: (context) {
           final x = q.trim().toLowerCase(), menu = menuMaster();
-          void ke(MenuMaster m) => m.isi.length == 1
-              ? buka<void>(context, m.isi.first.$2())
-              : lembar<void>(context, m.judul, (c, _) => [for (final (t, f) in m.isi) BarisDaftar(key: Key('master-$t'), judul: t, ikon: m.ikon, ketuk: () { Navigator.pop(c); buka<void>(context, f()); })]);
           final cocok = [for (final (_, l) in menu) for (final m in l) for (final (t, f) in m.isi) if ('${m.judul} $t ${m.cari}'.toLowerCase().contains(x)) (m: m, t: t, f: f)];
           return [
             Kartu(anak: [DeretAngka([('Santri', '${L.daftarSantri.length}', null, 'green'), ('Asrama', '${L.daftarAsrama.length}', null, 'blue'), ('Akun guru', '${L.daftarStaf.length}', null, 'gold')])]),
@@ -76,7 +130,7 @@ class _LayarMasterState extends State<LayarMaster> {
             if (x.isNotEmpty)
               Kartu(anak: [if (cocok.isEmpty) const Keadaan('Menu tidak ditemukan.'), for (final c in cocok) BarisDaftar(judul: c.t, ket: 'Di menu ${c.m.judul}', ikon: c.m.ikon, ketuk: () => buka<void>(context, c.f()))])
             else
-              for (final (j, l) in menu) ...[LabelBagian(j), GrupBaris([for (final m in l) BarisMenu(key: Key('master-${m.judul}'), judul: m.judul, ket: m.ket, ikon: m.ikon, nada: m.nada, ketuk: () => ke(m))])],
+              for (final (j, l) in menu) ...[LabelBagian(j), GrupBaris([for (final m in l) BarisMenu(key: Key('master-${m.judul}'), judul: m.judul, ket: m.ket, ikon: m.ikon, nada: m.nada, ketuk: () => bukaMaster(context, m))])],
             const Catatan('Impor dokumen dengan AI dipakai lewat web di komputer.'),
           ];
         },
@@ -314,22 +368,35 @@ class LayarAkunAdmin extends StatefulWidget {
   State<LayarAkunAdmin> createState() => _LayarAkunAdminState();
 }
 
+/// Sesudah Akun Server aktif, akun Admin dan Server hanya diatur Server.
+bool _kunciAkun(Dok s) => serverAktif && !L.peranSaya.contains('server') && akunTinggi(L.peran(s));
+
 class _LayarAkunAdminState extends State<LayarAkunAdmin> {
+  bool get _server => L.peranSaya.contains('server');
+
+  /// Selama Akun Server belum pernah masuk: Admin membuatnya di sini (web v25.9).
+  Widget _kartuServer(BuildContext context, Dok? ada) => Kartu(judul: 'Akun Server', anak: [
+        Text(ada != null ? 'Akun ${ada['username']} sudah dibuat dan aktif saat pertama kali dipakai masuk.' : 'Pemegang aplikasi: konten, pantauan, infaq, dan akun Admin. Begitu akun ini dipakai masuk, menu itu pindah dari Admin ke Akun Server.', style: const TextStyle(fontSize: 13.5, height: 1.5)),
+        const SizedBox(height: 10),
+        TombolUtama(key: const Key('akun-server'), teks: ada != null ? 'Ganti kata sandinya' : 'Buat Akun Server', ikon: ada != null ? Icons.lock_outline : Icons.shield_outlined, garis: true, ketuk: () => buka<void>(context, ada != null ? LayarAkunEdit(id: '${ada['id']}') : const LayarAkunEdit(peran: 'server'))),
+      ]);
+
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: 'Guru & Akun',
+        judul: _server ? 'Akun Admin' : 'Guru & Akun',
         bantuan: 'akunAdmin',
-        sub: () => '${L.daftarStaf.length} akun guru dan pengurus aktif',
+        sub: () => _server ? 'Membuat, mencabut, dan mengganti sandi Admin' : '${L.daftarStaf.length} akun guru dan pengurus aktif',
         kol: const [...kolInduk2, 'akun'],
-        aksi: () => TombolUtama(teks: 'Tambah akun guru', ikon: Icons.add, ketuk: () => buka<void>(context, const LayarAkunEdit())),
+        aksi: () => TombolUtama(key: const Key('akun-baru'), teks: _server ? 'Tambah akun Admin' : 'Tambah akun guru', ikon: Icons.add, ketuk: () => buka<void>(context, LayarAkunEdit(peran: _server ? 'admin' : 'guru_mapel'))),
         isi: (context) {
-          final l = [...L.all('staffEdit')]..sort((a, b) => '${a['nama']}'.compareTo('${b['nama']}'));
+          final l = [for (final s in L.all('staffEdit')) if (_server || !akunSistem(L.peran(s))) s]..sort((a, b) => '${a['nama']}'.compareTo('${b['nama']}'));
           String pd(Dok s) => switch (pondokStaf(s)) { [final p] => p, _ => '' };
           bool dihapus(Dok s) => s['hapus'] == true || L.get('akun', '${s['username']}')?['hapus'] == true;
           return [
-            const Petunjuk('Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. Akun hanya dibuat dan dihapus oleh Admin.'),
-            for (final (p, t) in const [('29', 'Pondok 29'), ('21', 'Pondok 21'), ('', 'Semua pondok')])
-              if ([for (final s in l) if (pd(s) == p) s] case final x when x.isNotEmpty)
+            Petunjuk('Ketuk akun untuk mengubah nama, username, peran, mapel yang diajar, atau asrama binaan. ${_server ? 'Untuk menjadikan ustadz sebagai Admin, buka akunnya lalu pilih peran Admin.' : serverAktif ? 'Akun Admin dibuat dan dihapus oleh Akun Server.' : 'Akun hanya dibuat dan dihapus oleh Admin.'}'),
+            if (!_server && !serverAktif) _kartuServer(context, [for (final s in L.all('staffEdit')) if (L.peran(s).contains('server') && !dihapus(s)) s].firstOrNull),
+            for (final (p, t) in _server ? const [('tinggi', 'Server dan Admin'), ('lain', 'Ustadz dan pengurus')] : const [('29', 'Pondok 29'), ('21', 'Pondok 21'), ('', 'Semua pondok')])
+              if ([for (final s in l) if ((_server ? (akunTinggi(L.peran(s)) ? 'tinggi' : 'lain') : pd(s)) == p) s] case final x when x.isNotEmpty)
                 Kartu(judul: '$t (${x.length})', anak: [
                   for (final s in x)
                     BarisDaftar(
@@ -338,11 +405,11 @@ class _LayarAkunAdminState extends State<LayarAkunAdmin> {
                       judul: '${s['nama']}',
                       ket: 'username ${s['username'] ?? '—'}${dihapus(s) ? ' · akun dihapus' : ''}',
                       bawah: Wrap(spacing: 6, runSpacing: 6, children: [for (final j in jabatanStaf(s)) Pil(j, nada: 'blue')]),
-                      kanan: dihapus(s) ? TextButton(onPressed: () => _pulihkan(s), child: const Text('Pulihkan')) : null,
+                      kanan: dihapus(s) && !_kunciAkun(s) ? TextButton(onPressed: () => _pulihkan(s), child: const Text('Pulihkan')) : null,
                       ketuk: dihapus(s) ? null : () => buka<void>(context, LayarAkunEdit(id: '${s['id']}')),
                     ),
                 ]),
-            const Kartu(judul: 'Akun wali santri', anak: [Text('Setiap santri punya satu akun wali. Username memakai NIS, kata sandi memakai nama panggilan dan tanggal lahir santri (tanggal, bulan, dua angka tahun). Contoh: Fulan, lahir 1 Januari 2012, sandinya fulan010112. Tanggal lahir dan NIS diisi di Data Santri. Akun wali otomatis tertutup saat santri dikeluarkan.', style: TextStyle(fontSize: 13.5, height: 1.5))]),
+            if (!_server) const Kartu(judul: 'Akun wali santri', anak: [Text('Setiap santri punya satu akun wali. Username memakai NIS, kata sandi memakai nama panggilan dan tanggal lahir santri (tanggal, bulan, dua angka tahun). Contoh: Fulan, lahir 1 Januari 2012, sandinya fulan010112. Tanggal lahir dan NIS diisi di Data Santri. Akun wali otomatis tertutup saat santri dikeluarkan.', style: TextStyle(fontSize: 13.5, height: 1.5))]),
           ];
         },
       );
@@ -355,11 +422,14 @@ class _LayarAkunAdminState extends State<LayarAkunAdmin> {
       }, 'Akun dipulihkan');
 }
 
-const _peranBoleh = ['yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'guru_tahfidz', 'musyrif', 'guru_mapel', 'petugas_kesehatan', 'admin'];
+const _peranBoleh = ['yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'guru_tahfidz', 'musyrif', 'guru_mapel', 'petugas_kesehatan', 'admin', 'server'];
 
 class LayarAkunEdit extends StatefulWidget {
-  const LayarAkunEdit({super.key, this.id});
+  const LayarAkunEdit({super.key, this.id, this.peran = 'guru_mapel'});
   final String? id;
+
+  /// Peran awal akun yang baru dibuat.
+  final String peran;
 
   @override
   State<LayarAkunEdit> createState() => _LayarAkunEditState();
@@ -377,7 +447,7 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
   void _siapkan() {
     if (f != null) return;
     f = {'nama': '', 'pendek': '', 'username': '', 'pondok': '29', ..._lama};
-    peran = baru ? {'guru_mapel'} : L.peran(_lama).toSet();
+    peran = baru ? {widget.peran} : L.peran(_lama).toSet();
     ajar = L.ajar(_lama).toSet();
     asrama = '${L.asramaDari(id)?['id'] ?? ''}';
     if ('${f!['hp'] ?? ''}'.startsWith('62')) f!['hp'] = '0${'${f!['hp']}'.substring(2)}';
@@ -388,24 +458,37 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
   bool get _ganti => !baru && _un != _lama['username'];
   Dok? get _asrLama => baru ? null : L.asramaDari(id);
   String get _asrBaru => peran.contains('musyrif') ? asrama : '';
+  bool get _srv => peran.contains('server');
+  bool get _jadiServer => _srv && !L.peran(_lama).contains('server');
+  bool get _kunci => !baru && _kunciAkun(_lama);
+
+  List<String> get _pilihanPeran {
+    if (L.peranSaya.contains('server')) return _peranBoleh;
+    if (_srv && !_kunci) return const ['server'];
+    return [for (final r in _peranBoleh) if (r != 'server' && !(r == 'admin' && serverAktif)) r];
+  }
 
   String? get _salah {
     final d = f!, saya = id == Data.aktif!.id;
     if ('${d['nama']}'.trim().isEmpty) return 'Nama wajib diisi.';
     if ('${d['hp'] ?? ''}'.trim().isNotEmpty && waNomor(d['hp']).isEmpty) return 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890';
+    if (_srv && (_jadiServer || _ganti) && sandi.isEmpty) return 'Isi kata sandi untuk Akun Server.';
+    if (_srv && sandi.isNotEmpty && (sandi.length < 10 || !sandi.contains(RegExp('[A-Za-z]')) || !sandi.contains(RegExp('[0-9]')))) return 'Kata sandi Akun Server minimal 10 karakter, gabungan huruf dan angka.';
     if (sandi.isNotEmpty && sandi.length < 6) return 'Kata sandi minimal 6 karakter.';
     if (!RegExp(r'^[a-z0-9]{3,20}$').hasMatch(_un)) return 'Username 3–20 huruf kecil/angka tanpa spasi.';
     if (L.all('staffEdit').any((s) => s['id'] != id && s['username'] == _un) || L.daftarSantri.any((s) => s['wali'] == _un)) return 'Username sudah dipakai.';
     if (peran.isEmpty) return 'Pilih minimal satu peran.';
     if (saya && L.peran(_lama).contains('admin') && !peran.contains('admin')) return 'Anda tidak bisa mencabut peran Admin dari akun sendiri.';
+    if (saya && L.peran(_lama).contains('server') && !_srv) return 'Anda tidak bisa mencabut peran Server dari akun sendiri.';
     if (_asrLama != null && _asrBaru.isEmpty) return '${_asrLama!['nama']} akan tanpa wali asrama. Pilih asrama pengganti, atau tetapkan guru lain untuk ${_asrLama!['nama']} dulu.';
     return null;
   }
 
   /// Menulis sidik sandi baru; sesi HP ini ikut diperbarui bila akunnya sendiri.
-  Future<void> _tulisSandi(String u, String pw, {Dok? dari}) async {
-    final o = {...?dari}..removeWhere((k, _) => const {'id', 'email', 'menungguReset'}.contains(k)), h = sidik('$u:$pw');
-    await Simpan.tulis('akun', u, {...o, 'hash': h, 'diubah': DateTime.now().millisecondsSinceEpoch});
+  /// [kuat]: Akun Server disimpan sebagai sidik dari sidiknya (lihat [sidikCocok]). [tk]: penanda akun yang sandinya hanya diatur Server.
+  Future<void> _tulisSandi(String u, String pw, {Dok? dari, bool kuat = false, String tk = ''}) async {
+    final o = {...?dari}..removeWhere((k, _) => const {'id', 'email', 'menungguReset', 'kuat', 'tk'}.contains(k)), h = sidik('$u:$pw');
+    await Simpan.tulis('akun', u, {...o, 'hash': sidikCocok(h, kuat), if (kuat) 'kuat': true, if (tk.isNotEmpty) 'tk': tk, 'diubah': DateTime.now().millisecondsSinceEpoch});
     if (id == Data.aktif!.id) await Data.perbaruiSesi(u, h);
   }
 
@@ -421,6 +504,12 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
   Future<void> _simpan() async {
     final s = _salah;
     if (s != null) return pesan(context, s);
+    if (_jadiServer) {
+      final a = await Data.aturanServer();
+      if (!mounted) return;
+      if (a != 'siap') return pesan(context, a == 'lama' ? 'Aturan database terbaru belum dipasang di Firebase. Akun Server belum bisa dibuat.' : 'Periksa internet lalu coba lagi.');
+    }
+    final tk = _srv ? 'server' : peran.contains('admin') ? 'admin' : '';
     final d = f!, nama = '${d['nama']}'.trim(), pendek = '${d['pendek'] ?? ''}'.trim(), un = _un, unLama = '${_lama['username'] ?? ''}', ganti = _ganti;
     final isi = <String, dynamic>{
       ..._lama,
@@ -438,8 +527,10 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
     final ok = await simpan(context, () async {
       await Simpan.tulis('staffEdit', id, isi, ket: '${baru ? 'Akun baru' : 'Ubah akun'} $nama${ganti ? ' (username $unLama → $un)' : ''}${pindah == null ? '' : ' · asrama ${pindah['nama']}'}', catatBaru: true);
       if (pw != null) {
-        await _tulisSandi(un, pw, dari: ganti ? L.get('akun', unLama) : null);
+        await _tulisSandi(un, pw, dari: ganti ? L.get('akun', unLama) : null, kuat: _srv, tk: tk);
         if (ganti && unLama.isNotEmpty) await Simpan.buang('akun', unLama);
+      } else if (L.peranSaya.contains('server') && '${L.get('akun', un)?['tk'] ?? ''}' != tk) {
+        await Simpan.tulis('akun', un, {'tk': tk.isEmpty ? Simpan.hapusKolom : tk}, gabung: true);
       }
       if (pindah != null) {
         await Simpan.tulis('asramaEdit', '${pindah['id']}', {'musyrif': id}, gabung: true);
@@ -455,7 +546,8 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
     final u = '${_lama['username']}', pw = sandiReset(_lama);
     if (!await tanya(context, 'Reset kata sandi?', 'Kata sandi ${_lama['nama']} kembali ke sandi awal. Pemilik akun perlu masuk lagi.', 'Reset') || !mounted) return;
     final ok = await simpan(context, () async {
-      await _tulisSandi(u, pw, dari: L.get('akun', u));
+      final a = L.get('akun', u);
+      await _tulisSandi(u, pw, dari: a, kuat: a?['kuat'] == true, tk: '${a?['tk'] ?? ''}');
       await Simpan.catat('ubah', 'akun', u, 'Reset sandi ${_lama['nama']}');
     }, 'Kata sandi direset');
     if (ok && mounted) await _kabariSandi(u, pw);
@@ -475,7 +567,7 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
 
   @override
   Widget build(BuildContext context) => LayarData(
-        judul: baru ? 'Tambah akun guru' : 'Ubah akun guru',
+        judul: _srv ? (baru ? 'Buat Akun Server' : 'Ubah Akun Server') : baru ? 'Tambah akun guru' : 'Ubah akun guru',
         kol: const [...kolInduk2, 'akun'],
         aksi: () => TombolUtama(key: const Key('simpan-akun'), teks: 'Simpan', ketuk: _simpan),
         isi: (context) {
@@ -489,14 +581,14 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
               IsianTeks(key: const Key('isi-nama'), label: 'Nama lengkap dengan gelar', contoh: 'Ust. Nama Lengkap, S.Pd', nilai: '${d['nama']}', ubah: (v) => isi('nama', v)),
               DuaKolom(
                 IsianTeks(key: const Key('isi-pendek'), label: 'Nama panggilan', contoh: 'Ust. Nama', nilai: '${d['pendek'] ?? ''}', ubah: (v) => isi('pendek', v)),
-                IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
+                if (_kunci) BarisNilai('Username', _un) else IsianTeks(key: const Key('isi-username'), label: 'Username', nilai: '${d['username'] ?? ''}', ubah: (v) => isi('username', v.toLowerCase().replaceAll(' ', ''))),
               ),
               IsianTeks(key: const Key('isi-hp'), label: 'No. WhatsApp', contoh: '0812 3456 7890', angka: true, petunjuk: 'Yang tampil di akun wali hanya Admin Pondok, Mudir, para Wadir, dan Wali Asrama.', nilai: '${d['hp'] ?? ''}', ubah: (v) => isi('hp', v)),
               if (peran.any(const {'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'}.contains)) SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: const Text('Tampilkan nomor ini di akun wali', style: TextStyle(fontSize: 14)), value: d['tampilWali'] != false, onChanged: (v) => isi('tampilWali', v)),
-              IsianTeks(key: const Key('isi-sandi'), label: baru ? 'Kata sandi' : 'Kata sandi baru', petunjuk: baru ? 'Kosongkan untuk memakai sandi bawaan: $_bawaan' : _ganti ? 'Username berubah: bila dikosongkan, sandi menjadi $_bawaan' : 'Kosongkan bila tidak diganti', nilai: sandi, ubah: (v) => setState(() => sandi = v)),
+              if (_kunci) const Catatan('Akun ini juga memegang peran Admin. Username, kata sandi, dan peran Admin-nya diatur Akun Server.') else IsianTeks(key: const Key('isi-sandi'), label: baru ? 'Kata sandi' : 'Kata sandi baru', petunjuk: _srv ? 'Minimal 10 karakter, gabungan huruf dan angka. Simpan baik-baik: Admin tidak bisa meresetnya.' : baru ? 'Kosongkan untuk memakai sandi bawaan: $_bawaan' : _ganti ? 'Username berubah: bila dikosongkan, sandi menjadi $_bawaan' : 'Kosongkan bila tidak diganti', nilai: sandi, ubah: (v) => setState(() => sandi = v)),
             ]),
             Kartu(judul: 'Peran', anak: [
-              Wrap(spacing: 8, runSpacing: 4, children: [for (final r in _peranBoleh) pil(L.namaPeran[r]!, peran.contains(r), () => peran.contains(r) ? peran.remove(r) : peran.add(r))]),
+              Wrap(spacing: 8, runSpacing: 4, children: [for (final r in _pilihanPeran) pil(L.namaPeran[r]!, peran.contains(r), () => peran.contains(r) ? peran.remove(r) : peran.add(r))]),
               if (peran.contains('mudir')) ...[
                 const SizedBox(height: 14),
                 const Text('Mudir untuk', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -527,9 +619,9 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
                 const Text('Jadwal mengajar disesuaikan di menu Kurikulum, Jadwal Mengajar.', style: TextStyle(fontSize: 12.5, color: Warna.redup)),
               ]),
             if (salah != null && '${d['nama']}'.isNotEmpty) Perhatian(salah),
-            if (!baru) ...[
-              TombolUtama(teks: 'Reset sandi', ikon: Icons.lock_reset, garis: true, ketuk: _reset),
-              if (!saya) ...[const SizedBox(height: 10), TombolUtama(teks: 'Hapus akun', ikon: Icons.delete_outline, garis: true, merah: true, ketuk: _hapus)],
+            if (!baru && !_kunci) ...[
+              if (!_srv) ...[TombolUtama(teks: 'Reset sandi', ikon: Icons.lock_reset, garis: true, ketuk: _reset), const SizedBox(height: 10)],
+              if (!saya) ...[TombolUtama(teks: 'Hapus akun', ikon: Icons.delete_outline, garis: true, merah: true, ketuk: _hapus)],
             ],
           ];
         },

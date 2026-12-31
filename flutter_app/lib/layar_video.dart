@@ -14,7 +14,7 @@ import 'tema.dart';
 
 Future<void> bukaVideo(BuildContext context, Video v, {List<Video> titip = const []}) => Navigator.of(context).push(MaterialPageRoute<void>(settings: RouteSettings(name: 'tonton', arguments: v.i), builder: (_) => LayarTonton(v: v, titip: titip)));
 
-const _warnaChannel = {'nu': 0xFF0F7A4A, 'smtv': 0xFF1D5FA8, 'tbi': 0xFF0E6B5C, 'lirboyo': 0xFF7A5A12, 'sidogiri': 0xFF1F6E3B, 'uah': 0xFF8A3A2E, 'uas': 0xFF2E4F86, 'gusbaha': 0xFF556B1E, 'khalid': 0xFF5E3F86, 'gontor': 0xFF1A5A85, 'gontor2': 0xFF1A5A85, 'halimah': 0xFF94406F, 'hanan': 0xFF2C6F92, 'aisah': 0xFFA35322, 'qs': 0xFF3D6B2F, 'buya': 0xFF00796B};
+const _warnaChannel = {'oemarmita': 0xFF4A5A8C, 'fatihkarim': 0xFF9A4B3C, 'nu': 0xFF0F7A4A, 'smtv': 0xFF1D5FA8, 'tbi': 0xFF0E6B5C, 'lirboyo': 0xFF7A5A12, 'sidogiri': 0xFF1F6E3B, 'uah': 0xFF8A3A2E, 'uas': 0xFF2E4F86, 'gusbaha': 0xFF556B1E, 'khalid': 0xFF5E3F86, 'gontor': 0xFF1A5A85, 'gontor2': 0xFF1A5A85, 'halimah': 0xFF94406F, 'hanan': 0xFF2C6F92, 'aisah': 0xFFA35322, 'qs': 0xFF3D6B2F, 'buya': 0xFF00796B};
 const _cadangan = [0xFF1F6E5A, 0xFF3A5A9A, 0xFF8A4A2A, 0xFF6A3F86, 0xFF2F7A3A, 0xFF8A3A5A];
 Color warnaChannel(Video v) => Color(_warnaChannel[v.sumber] ?? _cadangan[v.channel.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0xFFFFFFFF) % _cadangan.length]);
 
@@ -62,7 +62,16 @@ class SampulVideo extends StatelessWidget {
                         ? tanda(Icons.star, 'Pilihan Pondok', warna: const Color(0xE6A87A12))
                         : const SizedBox.shrink(),
           ),
-          if (seri > 1) Positioned(right: 7, bottom: 9, child: tanda(Icons.playlist_play, 'Seri, $seri video')),
+          if (seri > 1 || v.lama > 0)
+            Positioned(
+              right: 7,
+              bottom: 9,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (seri > 1) tanda(Icons.playlist_play, 'Seri, $seri video'),
+                if (seri > 1 && v.lama > 0) const SizedBox(width: 5),
+                if (v.lama > 0) tanda(null, jamVideo(v.lama)),
+              ]),
+            ),
           if (p > .02) Align(alignment: Alignment.bottomLeft, child: FractionallySizedBox(widthFactor: p, child: Container(height: 4, color: Warna.emas))),
         ]),
       ),
@@ -288,7 +297,32 @@ class LayarVideo extends StatefulWidget {
 
 class _LayarVideoState extends State<LayarVideo> {
   late String k = widget.kategori;
-  String q = '';
+  String q = '', ch = ''; // ch: hanya dari satu ustadz atau channel
+
+  void _pilihChannel() {
+    final hitung = <String, ({Video v, int n})>{};
+    for (final v in VideoIslami.semua) {
+      hitung[v.kunciChannel] = (v: hitung[v.kunciChannel]?.v ?? v, n: (hitung[v.kunciChannel]?.n ?? 0) + 1);
+    }
+    final l = hitung.entries.toList()..sort((a, b) => a.value.v.channel.toLowerCase().compareTo(b.value.v.channel.toLowerCase()));
+    void pakai(BuildContext x, String kunci) {
+      Navigator.pop(x);
+      setState(() {
+        ch = kunci;
+        k = '';
+      });
+    }
+
+    lembar<void>(context, 'Pilih ustadz atau channel', (x, _) => [
+          BarisDaftar(key: const Key('channel-semua'), judul: 'Semua channel', ket: '${VideoIslami.semua.length} video', ikon: Icons.groups_outlined, kanan: ch.isEmpty ? const Icon(Icons.check, color: Warna.hijau) : null, ketuk: () => pakai(x, '')),
+          for (final (t, orang) in const [('Ustadz dan ustadzah', true), ('Pondok, lembaga, dan kelas', false)])
+            if ([for (final e in l) if (channelOrang(e.value.v.channel) == orang) e] case final g when g.isNotEmpty) ...[
+              LabelBagian(t),
+              for (final e in g)
+                BarisDaftar(key: Key('channel-${e.key}'), depan: LogoChannel(e.value.v), judul: e.value.v.channel, ket: '${e.value.n} video', kanan: ch == e.key ? const Icon(Icons.check, color: Warna.hijau) : null, ketuk: () => pakai(x, e.key)),
+            ],
+        ]);
+  }
 
   bool _cocok(Video v, String q) {
     final t = '${v.judul} ${v.channel} ${v.namaKategori}'.toLowerCase();
@@ -335,16 +369,35 @@ class _LayarVideoState extends State<LayarVideo> {
   Widget build(BuildContext context) => KerangkaKajian(
         judul: 'Video Islami',
         kol: 'video',
-        kunci: k,
+        kunci: '$k|$ch',
         kanan: kelolaKajian ? IconButton(tooltip: 'Tambah video', onPressed: _tambah, icon: const Icon(Icons.add, color: Colors.white)) : null,
         atas: (context) {
-          final ada = {for (final v in VideoIslami.semua) v.kategori};
+          final ada = {for (final v in VideoIslami.semua) if (ch.isEmpty || v.kunciChannel == ch) v.kategori}, dari = VideoIslami.semua.where((v) => v.kunciChannel == ch).firstOrNull;
           return Column(children: [
             Padding(padding: const EdgeInsets.fromLTRB(14, 12, 14, 6), child: KotakCari(contoh: 'Cari judul, ustadz, atau tema', ubah: (v) => setState(() => q = v))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+              child: Row(children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('pilih-channel'),
+                    onPressed: _pilihChannel,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 12), backgroundColor: ch.isEmpty ? Warna.kartu : Warna.hijauMuda, foregroundColor: Warna.tinta, side: const BorderSide(color: Warna.garisTipis), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                    child: Row(children: [
+                      if (ch.isNotEmpty && dari != null) LogoChannel(dari, besar: 26) else const Icon(Icons.groups_outlined, size: 20, color: Warna.hijau),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(ch.isNotEmpty && dari != null ? dari.channel : 'Pilih ustadz atau channel', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
+                      const Icon(Icons.keyboard_arrow_down, size: 20, color: Warna.redup),
+                    ]),
+                  ),
+                ),
+                if (ch.isNotEmpty) IconButton(key: const Key('channel-hapus'), tooltip: 'Tampilkan semua channel', onPressed: () => setState(() => ch = ''), icon: const Icon(Icons.close)),
+              ]),
+            ),
             DeretKategori(
               nilai: k,
               pilih: (v) => setState(() => k = v),
-              isi: [('', 'Terbaru'), for (final e in kategoriKajian.entries) if (ada.contains(e.key)) (e.key, e.value), if (VideoIslami.tersimpan.isNotEmpty || k == 'simpan') ('simpan', 'Tersimpan'), if (VideoIslami.riwayat.isNotEmpty || k == 'riwayat') ('riwayat', 'Riwayat')],
+              isi: [('', 'Terbaru'), for (final e in kategoriKajian.entries) if (ada.contains(e.key) || e.key == k) (e.key, e.value), if (VideoIslami.tersimpan.isNotEmpty || k == 'simpan') ('simpan', 'Tersimpan'), if (VideoIslami.riwayat.isNotEmpty || k == 'riwayat') ('riwayat', 'Riwayat')],
             ),
           ]);
         },
@@ -352,8 +405,8 @@ class _LayarVideoState extends State<LayarVideo> {
           final n = q.trim().toLowerCase(), semua = VideoIslami.semua;
           Video kini(Video x) => semua.where((v) => v.i == x.i).firstOrNull ?? x;
           final sumber = k == 'simpan' ? VideoIslami.tersimpan : k == 'riwayat' ? VideoIslami.riwayat.map(kini).toList() : semua;
-          final l = [for (final v in sumber) if ((k.isEmpty || k == 'simpan' || k == 'riwayat' || v.kategori == k) && (n.isEmpty || _cocok(v, n))) v];
-          final awal = k.isEmpty && n.isEmpty, lanjut = awal ? VideoIslami.lanjutkan.take(8).map(kini).toList() : const <Video>[], pilih = awal ? VideoIslami.pilihan : const <Video>[];
+          final l = [for (final v in sumber) if ((k.isEmpty || k == 'simpan' || k == 'riwayat' || v.kategori == k) && (ch.isEmpty || v.kunciChannel == ch) && (n.isEmpty || _cocok(v, n))) v];
+          final awal = k.isEmpty && n.isEmpty && ch.isEmpty, lanjut = awal ? VideoIslami.lanjutkan.take(8).map(kini).toList() : const <Video>[], pilih = awal ? VideoIslami.pilihan : const <Video>[];
           return [
             if (lanjut.isNotEmpty) ...[(_) => _judul('Lanjutkan menonton'), (_) => RakVideo(lanjut)],
             if (pilih.isNotEmpty) ...[(_) => _judul('Pilihan Pondok'), (_) => RakVideo(pilih)],
@@ -367,7 +420,9 @@ class _LayarVideoState extends State<LayarVideo> {
                             ? 'Belum ada video yang ditonton.'
                             : n.isNotEmpty
                                 ? 'Tidak ada video yang cocok dengan "${q.trim()}".'
-                                : 'Belum ada video. Video baru diambil otomatis tiap 3 jam.',
+                                : ch.isNotEmpty
+                                    ? 'Belum ada video dari channel ini di bagian ini.'
+                                    : 'Belum ada video. Video baru diambil otomatis tiap 3 jam.',
                     ikon: n.isEmpty ? Icons.play_circle_outline : Icons.search,
                   ),
             for (final v in l) (c) => BarisVideo(v, ketuk: () => bukaVideo(c, v)),
@@ -508,7 +563,7 @@ class _LayarTontonState extends State<LayarTonton> {
                     if (posisi >= 0) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Bagian ${seri![posisi].n} dari ${seri.length} video', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.hijau))),
                     GestureDetector(onTap: () => setState(() => penuh = !penuh), child: Text(v.judul, key: const Key('judul-video'), maxLines: penuh ? null : 2, overflow: penuh ? null : TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w700))),
                     const SizedBox(height: 4),
-                    Text([v.namaKategori, tglKajian(v.waktu), if (kini.pilihan) 'Pilihan Pondok'].where((x) => x.isNotEmpty).join(', '), style: const TextStyle(fontSize: 13, color: Warna.redup)),
+                    Text([v.namaKategori, if (v.lama > 0) panjangVideo(v.lama), tglKajian(v.waktu), if (kini.pilihan) 'Pilihan Pondok'].where((x) => x.isNotEmpty).join(', '), style: const TextStyle(fontSize: 13, color: Warna.redup)),
                     const SizedBox(height: 12),
                     Row(children: [
                       LogoChannel(v, besar: 42),

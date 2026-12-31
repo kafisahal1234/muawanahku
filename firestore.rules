@@ -10,7 +10,9 @@ service cloud.firestore {
     function sesi() { return get(/databases/$(database)/documents/mk_sesi/$(request.auth.uid)).data; }
     function adaSesi() { return request.auth != null && exists(/databases/$(database)/documents/mk_sesi/$(request.auth.uid)); }
     function akun(u) { return get(/databases/$(database)/documents/mk_akun/$(u)).data; }
-    function akunSah(u, h) { let a = akun(u); return a.hash == h && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
+    function akunSah(u, h) { let a = akun(u); return sidikCocok(a, h) && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
+    // Akun Server menyimpan sidik dari sidiknya (`kuat`): Admin yang membaca mk_akun tidak bisa memakainya untuk masuk sebagai Server
+    function sidikCocok(a, h) { return a.get('kuat', false) == true ? (h is string && a.hash == hashing.sha256(h).toHexString().lower()) : a.hash == h; }
     function staf() { return adaSesi() && sesi().jenis == 'staff' && akunSah(sesi().u, sesi().h); }
     function wali() { return adaSesi() && sesi().jenis == 'wali' && exists(/databases/$(database)/documents/mk_kodeWali/$(sesi().kode)); }
     function masuk() { return staf() || wali(); }
@@ -21,7 +23,7 @@ service cloud.firestore {
     function sukaTamuDoc(kabar) { return /databases/$(database)/documents/mk_sukaTamu/$(kabar + '__' + request.auth.uid); }
     function pemoderasi() {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
-      return staf() && p.username == sesi().u && (('admin' in p.roles) || ('mudir' in p.roles));
+      return staf() && p.username == sesi().u && p.roles.hasAny(['server', 'admin', 'mudir']);
     }
     // Blaze: alamat berkas di Cloud Storage proyek ini (foto story/album/sorotan, gambar/video Beranda)
     function berkasStorage(f, folder) { return f is string && f.size() <= 600 && f.matches('https://firebasestorage[.]googleapis[.]com/v0/b/muawanahku-15687[.]firebasestorage[.]app/o/' + folder + '%2F[^/?#]+[?]alt=media&token=[-0-9a-f]+'); }
@@ -37,6 +39,21 @@ service cloud.firestore {
       let p = get(/databases/$(database)/documents/mk_staffEdit/$(sesi().sid)).data;
       return staf() && p.username == sesi().u && ('admin' in p.roles);
     }
+    // Akun Server (31 Des 2026): memegang aplikasi (konten, pantauan, infaq, akun Admin). Pembagian berlaku sejak mk_server/aktif ada,
+    // yang hanya bisa ditulis Akun Server saat pertama kali masuk. Sebelum itu Admin memegang semuanya. Sama dengan bolehKonten() di src/logic.js.
+    function server() { return punyaPeran(['server']); }
+    function serverAktif() { return exists(/databases/$(database)/documents/mk_server/aktif); }
+    function konten() { return server() || (admin() && !serverAktif()); }
+    function pengurus() { return punyaPeran(['server', 'admin']); }
+    function tinggi(d) { return d.get('roles', []).hasAny(['server', 'admin']); }
+    function tinggiSama(a, b) { return a.get('roles', []).hasAny(['server']) == b.get('roles', []).hasAny(['server']) && a.get('roles', []).hasAny(['admin']) == b.get('roles', []).hasAny(['admin']); }
+    match /mk_server/{id} {
+      allow read: if staf();
+      allow create, update: if id == 'aktif' && server() && request.resource.data.keys().hasOnly(['oleh', 'ts']) && request.resource.data.oleh == sesi().sid && request.resource.data.ts is int;
+      allow delete: if false; // dilepas pemilik proyek lewat Firebase Console bila sandi Server hilang
+    }
+    // penanda aturan terbaru: selalu tertutup (aplikasi memeriksanya sebelum membuat Akun Server, lihat src/server_akun.js)
+    match /mk_serverUji/{id} { allow read, write: if false; }
 
     // v9.30: sesi wali baru hanya dari kunci NIS + panggilan + tanggal lahir, atau kode akses berakhiran 3 angka acak.
     // Kode lama (panggilan + tanggal lahir saja) terlalu mudah ditebak: tidak bisa dipakai masuk lagi. Sesi yang sudah ada tetap berlaku.
@@ -46,7 +63,7 @@ service cloud.firestore {
     match /mk_sesi/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       // v8.97: Admin boleh mengeluarkan HP dari akun (menghapus sesinya) tanpa bisa membaca isi sesi
-      allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || pengurus();
       // staf: `sid` (identitas pelaku di Kabar/Pesan/Story) harus akun staf milik username ini — tanpa ini staf bisa mengaku
       // sebagai ustadz lain atau "w_<santri>" dan membaca pesan pribadi orang lain.
       allow create, update: if request.auth != null && request.auth.uid == uid && (
@@ -60,15 +77,25 @@ service cloud.firestore {
     // Akun & sidik kata sandi: sidik sandi = bukti masuk, jadi hanya Admin (semua) & pemiliknya (dokumen sendiri) yang membaca.
     // Status dihapus/nonaktif disalin Admin ke mk_staffEdit agar akun lain tetap tahu (v5.93).
     match /mk_akun/{u} {
-      allow get: if admin() || (staf() && u == sesi().u);
-      allow list: if admin();
-      allow write: if admin() || (staf() && u == sesi().u);
+      allow get: if pengurus() || (staf() && u == sesi().u);
+      allow list: if pengurus();
+      // `tk` = tanda akun Admin/Server: sejak Akun Server aktif, sandi dan statusnya hanya diatur Server (dan pemiliknya untuk sandi sendiri)
+      function biasa(d) { return !('tk' in d) && d.get('kuat', false) != true; }
+      allow create: if server() || (admin() && (!serverAktif() || biasa(request.resource.data)));
+      allow update: if server() || (admin() && (!serverAktif() || (biasa(resource.data) && biasa(request.resource.data))))
+        || (staf() && u == sesi().u && request.resource.data.get('tk', '') == resource.data.get('tk', '') && request.resource.data.get('kuat', false) == resource.data.get('kuat', false));
+      allow delete: if server() || (admin() && (!serverAktif() || biasa(resource.data)));
     }
     // Profil & jabatan guru: jabatan hanya bisa diubah Admin
     match /mk_staffEdit/{id} {
       allow read: if masuk();
-      allow create, delete: if admin();
-      allow update: if admin() || (staf() && id == sesi().sid && request.resource.data.get('roles', null) == resource.data.get('roles', null)
+      // sejak Akun Server aktif: Admin tidak bisa memberi atau mencabut peran Admin/Server, dan tidak mengubah username atau status akunnya
+      allow create: if server() || (admin() && (!serverAktif() || !tinggi(request.resource.data)));
+      allow delete: if server() || (admin() && (!serverAktif() || !tinggi(resource.data)));
+      allow update: if server() || (admin() && (!serverAktif() || (tinggiSama(resource.data, request.resource.data)
+          && (!tinggi(resource.data) || (request.resource.data.get('username', null) == resource.data.get('username', null)
+            && request.resource.data.get('hapus', null) == resource.data.get('hapus', null) && request.resource.data.get('nonaktif', null) == resource.data.get('nonaktif', null))))))
+        || (staf() && id == sesi().sid && request.resource.data.get('roles', null) == resource.data.get('roles', null)
         && request.resource.data.get('username', null) == resource.data.get('username', null)
         && request.resource.data.get('hapus', null) == resource.data.get('hapus', null) && request.resource.data.get('nonaktif', null) == resource.data.get('nonaktif', null)
         && request.resource.data.get('pondok', null) == resource.data.get('pondok', null) && request.resource.data.get('mudirPondok', null) == resource.data.get('mudirPondok', null));
@@ -130,16 +157,16 @@ service cloud.firestore {
           && d.ket is string && d.ket.size() <= 200
           && d.jml is int && d.jml > 0 && d.jml <= 99999999 && d.ts is number && d.status in ['baru', 'masuk', 'tidak'] && d.peran in ['wali', 'staff', 'tamu', 'admin'];
       }
-      allow read, delete: if admin();
-      allow create: if isiInfaq(request.resource.data) && (admin()
+      allow read, delete: if konten();
+      allow create: if isiInfaq(request.resource.data) && (konten()
         || (request.auth != null && !('baca' in request.resource.data) && request.resource.data.status == 'baru' && request.resource.data.jml >= 10000
           && (request.resource.data.peran == 'tamu' || (masuk() && request.resource.data.peran == sesi().jenis))));
       // kiriman ulang antrean = isi yang sama persis
-      allow update: if (admin() && isiInfaq(request.resource.data)) || (masuk() && request.resource.data == resource.data);
+      allow update: if (konten() && isiInfaq(request.resource.data)) || (masuk() && request.resource.data == resource.data);
     }
     // Gambar bukti infaq: dikirim pemberi, hanya Admin yang melihat
     match /mk_infaqBukti/{id} {
-      allow read, delete: if admin();
+      allow read, delete: if konten();
       allow create: if request.auth != null && request.resource.data.keys().hasOnly(['foto', 'ts']) && request.resource.data.ts is number
         && request.resource.data.foto is string && request.resource.data.foto.size() <= 600000 && request.resource.data.foto.matches('data:image/jpeg;base64,.*');
       allow update: if masuk() && request.resource.data == resource.data;
@@ -147,15 +174,15 @@ service cloud.firestore {
     // Infaq yang sudah diterima, untuk Beranda semua orang (juga tamu): hanya nama (atau "Hamba Allah") dan jumlah, ditulis Admin
     match /mk_infaqTampil/{id} {
       allow read: if true;
-      allow delete: if admin();
-      allow create, update: if admin() && request.resource.data.keys().hasOnly(['nama', 'jml', 'ts']) && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
+      allow delete: if konten();
+      allow create, update: if konten() && request.resource.data.keys().hasOnly(['nama', 'jml', 'ts']) && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.jml is int && request.resource.data.ts is number;
     }
     // Rincian pemakaian dana infaq: dibaca siapa saja (juga tamu), ditulis Admin
     match /mk_infaqPakai/{id} {
       allow read: if true;
-      allow delete: if admin();
-      allow create, update: if admin() && request.resource.data.keys().hasOnly(['judul', 'ket', 'tgl', 'butir', 'ts']) && request.resource.data.judul is string && request.resource.data.judul.size() <= 100
+      allow delete: if konten();
+      allow create, update: if konten() && request.resource.data.keys().hasOnly(['judul', 'ket', 'tgl', 'butir', 'ts']) && request.resource.data.judul is string && request.resource.data.judul.size() <= 100
         && request.resource.data.ket is string && request.resource.data.ket.size() <= 300 && request.resource.data.tgl is string && request.resource.data.tgl.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.butir is list && request.resource.data.butir.size() > 0 && request.resource.data.butir.size() <= 20 && request.resource.data.ts is number;
     }
@@ -296,7 +323,7 @@ service cloud.firestore {
     // v5.77 slide kepala Beranda (foto pondok / poster / hadits): dibaca semua akun masuk, diatur Admin
     match /mk_slide/{id} {
       allow read: if masuk();
-      allow create, update: if admin() && request.resource.data.keys().hasOnly(['urut', 'tipe', 'kecil', 'arab', 'judul', 'ket', 'link', 'tombol', 'foto', 'mode', 'mulai', 'akhir', 'aktif', 'oleh', 'ts'])
+      allow create, update: if konten() && request.resource.data.keys().hasOnly(['urut', 'tipe', 'kecil', 'arab', 'judul', 'ket', 'link', 'tombol', 'foto', 'mode', 'mulai', 'akhir', 'aktif', 'oleh', 'ts'])
         && request.resource.data.oleh == sesi().sid && request.resource.data.urut is int && request.resource.data.aktif is bool
         && request.resource.data.tipe in ['foto', 'poster', 'video', 'polos']
         && request.resource.data.kecil is string && request.resource.data.kecil.size() <= 60
@@ -312,7 +339,7 @@ service cloud.firestore {
           || (request.resource.data.foto.matches('data:image/jpeg;base64,.*') && request.resource.data.foto.size() <= 600000)
           || (request.resource.data.tipe == 'video' && request.resource.data.foto.matches('data:video/mp4;base64,.*') && request.resource.data.foto.size() <= 900000)
           || berkasStorage(request.resource.data.foto, 'slide'));
-      allow delete: if admin();
+      allow delete: if konten();
     }
     // v5.48 pengajuan izin dari wali: wali membuat/membatalkan (saat menunggu) untuk ananda sendiri; staf menjawab
     match /mk_izinAju/{id} {
@@ -340,27 +367,27 @@ service cloud.firestore {
     }
     // v8.97 HP yang masuk ke suatu akun: ditulis HP itu sendiri, dibaca Admin
     match /mk_perangkat/{uid} {
-      allow read: if admin();
+      allow read: if pengurus();
       allow create, update: if masuk() && request.auth.uid == uid && request.resource.data.pelaku == pelaku()
         && request.resource.data.keys().hasOnly(['pelaku', 'hp', 'versi', 'ts'])
         && request.resource.data.hp is string && request.resource.data.hp.size() <= 80
         && request.resource.data.versi is string && request.resource.data.versi.size() <= 12 && request.resource.data.ts is int;
-      allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || pengurus();
     }
     // v9.48 pantauan pemakaian: HP mencatat dirinya sendiri (tamu tanpa nama), hanya Admin yang membaca
     match /mk_hadir/{uid} {
       function d() { return request.resource.data; }
-      allow read: if admin();
+      allow read: if pengurus();
       allow create, update: if request.auth != null && request.auth.uid == uid
         && d().keys().hasOnly(['pelaku', 'jenis', 'on', 'sejak', 'ts', 'versi'])
         && ((d().jenis == 'tamu' && d().pelaku == '') || (masuk() && d().jenis == sesi().jenis && d().pelaku == pelaku()))
         && d().on is bool && d().sejak is int && d().ts is int && d().versi is string && d().versi.size() <= 12;
-      allow delete: if (request.auth != null && request.auth.uid == uid) || admin();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || pengurus();
     }
     match /mk_pakai/{id} {
       function d() { return request.resource.data; }
       function peta(f, n) { return !(f in d()) || (d()[f] is map && d()[f].size() <= n); }
-      allow read: if admin();
+      allow read: if konten();
       allow create, update: if request.auth != null && d().keys().hasOnly(['pelaku', 'jenis', 'bln', 'ts', 'h', 'mn', 'tanya', 'ai'])
         && ((d().jenis == 'tamu' && d().pelaku == 't_' + request.auth.uid) || (masuk() && d().jenis == sesi().jenis && d().pelaku == pelaku()))
         && d().bln is string && d().bln.matches('[0-9]{4}-[0-9]{2}') && id == d().pelaku + '_' + d().bln && d().ts is int
@@ -368,7 +395,7 @@ service cloud.firestore {
     }
     // v9.48 pemakaian database dan tagihan per bulan: ditulis server (functions), dibaca Admin
     match /mk_biaya/{bln} {
-      allow read: if admin();
+      allow read: if konten();
       allow write: if false;
     }
     // v8.97 jatah pertanyaan AI per akun per hari (hari = hari ke-n WIB menurut jam server): hanya bisa naik satu-satu sampai batas
@@ -474,13 +501,13 @@ service cloud.firestore {
     }
     // v8.93 penilaian aplikasi: siapa saja (juga tamu), satu per HP. Tulisannya baru tampil ke umum setelah disetujui Admin
     match /mk_ulasan/{id} {
-      allow get: if request.auth != null && (id == request.auth.uid || admin());
-      allow list: if admin();
+      allow get: if request.auth != null && (id == request.auth.uid || konten());
+      allow list: if konten();
       allow create, update: if request.auth != null && id == request.auth.uid && ulasanSah(request.resource.data);
-      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'balas', 'ubah'])
+      allow update: if konten() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'balas', 'ubah'])
         && request.resource.data.status in ['tunggu', 'tampil', 'sembunyi'] && request.resource.data.ubah == request.time
         && request.resource.data.get('balas', '') is string && request.resource.data.get('balas', '').size() <= 500;
-      allow delete: if admin();
+      allow delete: if konten();
     }
     function ulasanSah(d) {
       return d.keys().hasOnly(['bintang', 'teks', 'nama', 'jenis', 'versi', 'status', 'ts', 'ubah']) && d.bintang is int && d.bintang >= 1 && d.bintang <= 5
@@ -493,8 +520,8 @@ service cloud.firestore {
     }
     // v9.30 tamu mengenalkan diri (nama & kelompok umur) sebelum membuka menu: satu dokumen per HP, dibaca pemiliknya dan Admin saja
     match /mk_tamu/{id} {
-      allow get, delete: if request.auth != null && (id == request.auth.uid || admin());
-      allow list: if admin();
+      allow get, delete: if request.auth != null && (id == request.auth.uid || konten());
+      allow list: if konten();
       allow create, update: if request.auth != null && id == request.auth.uid && tamuSah(request.resource.data);
     }
     function tamuSah(d) {
@@ -530,7 +557,7 @@ service cloud.firestore {
     }
     // v8.50 laporan salah ketik kitab Maktabah: dikirim akun pondok (staf/wali), dibaca & dihapus pengelola kitab
     match /mk_koreksiKitab/{id} {
-      allow read, delete: if punyaPeran(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum']);
+      allow read, delete: if punyaPeran(['server', 'admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum']);
       allow create: if masuk() && request.resource.data.keys().hasOnly(['k', 'judul', 'hal', 'n', 'kata', 'teks', 'oleh', 'nama', 'ts'])
         && request.resource.data.k is string && request.resource.data.k.size() <= 20
         && request.resource.data.judul is string && request.resource.data.judul.size() <= 120
@@ -573,12 +600,12 @@ service cloud.firestore {
     }
     // akun Google yang tertaut ke akun pondok: hanya server yang menulis; pemilik & Admin boleh melihat dan melepas
     match /mk_google/{p} {
-      allow get, delete: if admin() || (masuk() && p == pelaku());
-      allow list: if admin();
+      allow get, delete: if pengurus() || (masuk() && p == pelaku());
+      allow list: if pengurus();
     }
     // v6.18 laporan galat aplikasi: dikirim otomatis oleh HP mana pun yang membuka aplikasi (juga tamu), dibaca & dihapus Admin
     match /mk_galat/{id} {
-      allow read, delete: if admin();
+      allow read, delete: if konten();
       allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['pesan', 'lokasi', 'stack', 'layar', 'versi', 'jenis', 'akun', 'hp', 'n', 'pertama', 'ts'])
         && request.resource.data.pesan is string && request.resource.data.pesan.size() <= 300
         && request.resource.data.get('stack', '') is string && request.resource.data.get('stack', '').size() <= 2000
@@ -605,7 +632,7 @@ service cloud.firestore {
         && request.resource.data.putaran is string && request.resource.data.putaran.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.skor is int && request.resource.data.skor >= 0 && request.resource.data.skor <= 5
         && request.resource.data.ms is int && request.resource.data.ms >= 0 && request.resource.data.ms <= 3600000 && request.resource.data.ts is number;
-      allow delete: if admin();
+      allow delete: if pengurus();
     }
     // v9.38 papan juara kuis. Umum: dibaca siapa saja, hanya nama depan, kunci = uid HP (bukan id akun). Pondok: hanya akun pondok.
     function papanSah(d) {
@@ -620,19 +647,19 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if request.auth != null && (id == request.auth.uid || id.matches(request.auth.uid + '_p[0-9a-z]{1,12}'))
         && papanSah(request.resource.data) && (request.resource.data.peran == 'tamu' || (request.resource.data.peran == 'pondok' && masuk()));
-      allow delete: if (request.auth != null && (id == request.auth.uid || id.matches(request.auth.uid + '_p[0-9a-z]{1,12}'))) || admin();
+      allow delete: if (request.auth != null && (id == request.auth.uid || id.matches(request.auth.uid + '_p[0-9a-z]{1,12}'))) || pengurus();
     }
     match /mk_papanPondok/{id} {
       allow read: if masuk();
       allow create, update: if masuk() && (id == pelaku() || id.matches(pelaku() + '_p[0-9a-z]{1,12}')) && papanSah(request.resource.data)
         && request.resource.data.peran == (sesi().jenis == 'staff' ? 'staff' : 'wali');
-      allow delete: if (masuk() && (id == pelaku() || id.matches(pelaku() + '_p[0-9a-z]{1,12}'))) || admin();
+      allow delete: if (masuk() && (id == pelaku() || id.matches(pelaku() + '_p[0-9a-z]{1,12}'))) || pengurus();
     }
     // v7.5 Artikel Islami: judul & tautan artikel lembaga Islam resmi, disusun server (GitHub Actions) — dibaca siapa saja (juga tamu)
     // v8.6 Video Islami: "daftar" ditulis server; "manual" = video tambahan & video yang disembunyikan Admin
     match /mk_video/{id} {
       allow read: if true;
-      allow write: if id == 'manual' && admin()
+      allow write: if id == 'manual' && konten()
         && request.resource.data.keys().hasOnly(['item', 'sembunyi', 'ts'])
         && request.resource.data.item is list && request.resource.data.item.size() <= 200
         && request.resource.data.sembunyi is list && request.resource.data.sembunyi.size() <= 400
@@ -641,7 +668,7 @@ service cloud.firestore {
     match /mk_artikel/{id} {
       allow read: if true;
       // v8.4 "manual" = tautan artikel yang ditambah Admin (NU Online, MUI, dll.); "daftar" hanya ditulis server
-      allow write: if id == 'manual' && admin()
+      allow write: if id == 'manual' && konten()
         && request.resource.data.keys().hasOnly(['item', 'ts'])
         && request.resource.data.item is list && request.resource.data.item.size() <= 300
         && request.resource.data.ts is number;
@@ -692,12 +719,12 @@ service cloud.firestore {
     match /{col}/{id} {
       // Wali: catatan per santri hanya milik ananda (aplikasi wali memakai kueri tersaring sejak v5.91);
       // v9.30: selain itu hanya koleksi umum yang disebut di sini. Koleksi baru otomatis TERTUTUP untuk wali sampai ditambahkan.
-      allow read: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_infaqPakai', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && (
+      allow read: if !(col in ['mk_server', 'mk_serverUji', 'mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_log', 'mk_hafalanTitik', 'mk_santriEdit', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_infaqPakai', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && (
         staf()
         || (wali() && col in ['mk_setoran', 'mk_jadwal', 'mk_izinGuru', 'mk_pengumuman', 'mk_dataAwal', 'mk_target', 'mk_kalender', 'mk_asramaEdit', 'mk_halaqahEdit', 'mk_tahsinAwal', 'mk_mutLibur'])
         || (wali() && col in ['mk_mutabaah', 'mk_izin', 'mk_raporCatatan', 'mk_nilaiTahfidz', 'mk_tahsin', 'mk_prestasi'] && resource.data.santri == santriWali())
         || (wali() && col in ['mk_absenHalaqah', 'mk_absenKelas', 'mk_motd'] && resource.data.status[santriWali()] != null));
-      allow write: if !(col in ['mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_infaqPakai', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && staf();
+      allow write: if !(col in ['mk_server', 'mk_serverUji', 'mk_bap', 'mk_rekapPimpinan', 'mk_kesehatan', 'mk_cekSehat', 'mk_sakit', 'mk_sesi', 'mk_akun', 'mk_kodeWali', 'mk_hapusAkun', 'mk_staffEdit', 'mk_santriEdit', 'mk_profil', 'mk_log', 'mk_pushToken', 'mk_notifLog', 'mk_kotak', 'mk_ujiNotif', 'mk_umpanAI', 'mk_kabarReaksi', 'mk_kabarKomen', 'mk_kabarAksi', 'mk_album', 'mk_albumFoto', 'mk_izinAju', 'mk_sorotan', 'mk_slide', 'mk_alumni', 'mk_story', 'mk_storyLihat', 'mk_komenSuka', 'mk_dm', 'mk_simakRumah', 'mk_hafalanTitik', 'mk_santriRingkas', 'mk_kunjungan', 'mk_dokumen', 'mk_dokumenFile', 'mk_publik', 'mk_publikFoto', 'mk_publikIndeks', 'mk_raporPublik', 'mk_raporPublikIndeks', 'mk_galat', 'mk_artikel', 'mk_kuis', 'mk_papanUmum', 'mk_papanPondok', 'mk_video', 'mk_koreksiKitab', 'mk_laporIsi', 'mk_tamu', 'mk_tamuSimpan', 'mk_sukaTamu', 'mk_ulasan', 'mk_ulasanRingkas', 'mk_perangkat', 'mk_aiJatah', 'mk_infaq', 'mk_infaqTampil', 'mk_infaqBukti', 'mk_infaqPakai', 'mk_saran', 'mk_survei', 'mk_surveiJawab', 'mk_alumniKabar', 'mk_arsip', 'mk_hadir', 'mk_pakai', 'mk_biaya', 'mk_google', 'mk_googleMinta', 'mk_googleAkun', 'mk_setelanMasuk']) && staf();
     }
   }
 }

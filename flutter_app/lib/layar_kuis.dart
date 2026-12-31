@@ -28,6 +28,8 @@ import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_tangga.dart';
 import 'material.dart';
+import 'nav_kecil.dart';
+import 'peran.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
 import 'tema.dart';
@@ -173,7 +175,7 @@ class _LayarKuisState extends State<LayarKuis> {
         ),
         bottomNavigationBar: !sudah
             ? null
-            : NavigationBar(
+            : NavKecil.rata(alas: Warna.kartu, child: NavigationBar(
                 height: 68,
                 backgroundColor: Warna.kartu,
                 indicatorColor: const Wl(0xFFFFE9AE),
@@ -188,7 +190,7 @@ class _LayarKuisState extends State<LayarKuis> {
                       label: n,
                     ),
                 ],
-              ),
+              )),
       ),
     );
   }
@@ -1365,7 +1367,7 @@ class _TabJuaraState extends State<TabJuara> {
     if (await simpan(context, () => Simpan.buang(pondok ? 'papanPondok' : 'papanUmum', r.id), 'Sudah dihapus')) await _muat();
   }
 
-  Widget? _aksi(BarisJuara r, String saya) => KabarData.admin
+  Widget? _aksi(BarisJuara r, String saya) => akunTinggi(L.peranSaya)
       ? IconButton(tooltip: 'Hapus ${r.nama} dari papan', icon: const Icon(Icons.close, size: 18), onPressed: () => _hapus(r))
       : r.id == saya
           ? null
@@ -1422,7 +1424,7 @@ class _TabJuaraState extends State<TabJuara> {
         Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 8, children: [for (final i in const [1, 0, 2]) podium(i)]),
         const SizedBox(height: 12),
         for (final (i, r) in l.indexed)
-          if (i >= 3 || KabarData.admin)
+          if (i >= 3 || akunTinggi(L.peranSaya))
             Container(
               padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
               margin: const EdgeInsets.only(bottom: 6),

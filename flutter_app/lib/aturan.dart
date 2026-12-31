@@ -46,7 +46,7 @@ abstract final class L {
   static const iqraHal = 32, kkmNilai = 65, bulanAktif = 5, pekanPerBulan = 4;
   static const namaHari = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   static const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  static const namaPeran = {'yayasan': 'Yayasan', 'mudir': 'Mudir', 'wadir_tahfidz': 'Wadir Tahfidz', 'wadir_kurikulum': 'Wadir Kurikulum', 'wadir_kesantrian': 'Wadir Kesantrian', 'guru_tahfidz': 'Guru Tahfidz', 'musyrif': 'Wali Asrama', 'guru_mapel': 'Guru Mapel', 'admin': 'Admin', 'petugas_kesehatan': 'Petugas Kesehatan'};
+  static const namaPeran = {'yayasan': 'Yayasan', 'mudir': 'Mudir', 'wadir_tahfidz': 'Wadir Tahfidz', 'wadir_kurikulum': 'Wadir Kurikulum', 'wadir_kesantrian': 'Wadir Kesantrian', 'guru_tahfidz': 'Guru Tahfidz', 'musyrif': 'Wali Asrama', 'guru_mapel': 'Guru Mapel', 'admin': 'Admin', 'petugas_kesehatan': 'Petugas Kesehatan', 'server': 'Akun Server'};
 
   // ---- simpanan hitungan: dikosongkan setiap data berubah
   static final _simpan = <String, Object?>{};
@@ -114,7 +114,7 @@ abstract final class L {
   }
 
   // ---------------- data induk ----------------
-  static List<Dok> get daftarStaf => _ingat('staf', () => [for (final s in all('staffEdit')) if (s['hapus'] != true) s]);
+  static List<Dok> get daftarStaf => _ingat('staf', () => [for (final s in all('staffEdit')) if (s['hapus'] != true && !akunSistem(peran(s))) s]);
   static Dok? staf(Object? id) => get('staffEdit', '$id');
   static String pendek(Object? id) => _s(staf(id)?['pendek'] ?? staf(id)?['nama'] ?? '(akun tidak ditemukan)');
   static List<String> peran(Dok? s) => [for (final r in (s?['roles'] as List?) ?? const []) '$r'];

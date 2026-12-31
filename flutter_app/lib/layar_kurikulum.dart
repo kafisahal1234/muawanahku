@@ -576,7 +576,7 @@ Future<void> lembarPengganti(BuildContext layar, Dok i) {
   var v = '${i['pengganti'] ?? ''}';
   return lembar<void>(layar, 'Pengganti ${L.pendek(i['guru'])}', (c, set) {
     final izin = {for (final x in L.all('izinGuru')) if (x['tanggal'] == i['tanggal']) x['guru']};
-    final l = [for (final s in L.daftarStaf) if (s['id'] != i['guru'] && (s['id'] == v || !izin.contains(s['id'])) && L.peran(s).any((r) => r != 'yayasan' && r != 'admin')) s]..sort((a, b) => '${a['nama']}'.compareTo('${b['nama']}'));
+    final l = [for (final s in L.daftarStaf) if (s['id'] != i['guru'] && (s['id'] == v || !izin.contains(s['id'])) && L.peran(s).any((r) => r != 'yayasan' && r != 'admin' && r != 'server')) s]..sort((a, b) => '${a['nama']}'.compareTo('${b['nama']}'));
     return [
       Catatan('${i['jenis']}, ${L.fmtTgl('${i['tanggal']}')}${ada(i['alasan']) ? '. ${i['alasan']}' : ''}'),
       IsianPilihan(label: 'Digantikan oleh', petunjuk: 'Boleh dikosongkan. Tugas halaqah dan kelas hari itu muncul di Beranda penggantinya.', nilai: v, isi: [('', 'Belum ada pengganti', ''), for (final s in l) ('${s['id']}', '${s['nama']}', '')], pilih: (x) => set(() => v = x)),

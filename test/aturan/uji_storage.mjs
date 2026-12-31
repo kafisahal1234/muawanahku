@@ -55,5 +55,12 @@ await cek("staf mengosongkan adzan ditolak", assertFails(deleteObject(ref(st, "a
 await cek("admin mengosongkan adzan", assertSucceeds(deleteObject(ref(ad, "adzan/subuh"))));
 await cek("wali hapus story ditolak", assertFails(deleteObject(ref(wl, "story/a.jpg"))));
 await cek("admin hapus story orang lain", assertSucceeds(deleteObject(ref(ad, "story/a.jpg"))));
+// Akun Server aktif: suara adzan dan poster hanya Server; foto album tetap Admin
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore(), h = H("mqserver", "rahasia1234"); await setDoc(doc(d, "mk_akun/mqserver"), { hash: createHash("sha256").update(h).digest("hex"), kuat: true, tk: "server" });
+  await setDoc(doc(d, "mk_staffEdit/srv"), { username: "mqserver", roles: ["server"] }); await setDoc(doc(d, "mk_sesi/srv1"), { jenis: "staff", u: "mqserver", h, sid: "srv" }); await setDoc(doc(d, "mk_server/aktif"), { oleh: "srv", ts: 1 }); });
+{ const sv = env.authenticatedContext("srv1").storage();
+  await cek("Server mengganti adzan", assertSucceeds(uploadBytes(ref(sv, "adzan/subuh"), jpg, mp3))); await cek("Admin mengganti adzan ditolak", assertFails(uploadBytes(ref(ad, "adzan/biasa"), jpg, mp3)));
+  await cek("Server mengunggah poster", assertSucceeds(uploadBytes(ref(sv, "slide/p.jpg"), jpg, m("srv")))); await cek("Admin mengunggah poster ditolak", assertFails(uploadBytes(ref(ad, "slide/q.jpg"), jpg, m("admin"))));
+  await cek("Admin tetap mengunggah album", assertSucceeds(uploadBytes(ref(ad, "album/z.jpg"), jpg, m("admin")))); }
 console.log(`lulus ${lulus}, gagal ${gagal}`);
 await env.cleanup();

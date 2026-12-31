@@ -182,7 +182,7 @@ export function Notifikasi() {
   useApp();
   const [st, setSt] = useState(statusPush()), [sibuk, setSibuk] = useState(false), [kunci, setKunci] = useState(vapid()), akun = akunTerdaftar();
   useEffect(() => setSt(statusPush()), [S.ver]);
-  const admin = !wali() && ((me() || {}).roles || []).includes("admin"), [j, k] = JUDUL[st] || JUDUL.mati, s0 = L.setelan();
+  const admin = !wali() && L.bolehKonten(me()), [j, k] = JUDUL[st] || JUDUL.mati, s0 = L.setelan();
   const jalan = async f => { setSibuk(true); try { await f(); } catch (e) { toast(e.message || "Gagal.", "err"); } setSibuk(false); setSt(statusPush()); };
   const simpanKunci = () => jalan(async () => { if (await put("kalender", "setelan", { ...((S.data.kalender || {}).setelan || {}), vapid: kunci.trim() })) toast("Kunci Web Push disimpan"); });
   return html`<${SubHeader} title="Pengaturan notifikasi" sub="Pengingat & info terbaru di HP" />
@@ -204,7 +204,7 @@ export function Notifikasi() {
           <div><span>KBM (bila belum diabsen)</span><b>${s0.kbmTunda} menit setelah masuk</b></div><div><span>Jurnal mengajar</span><b>Setelah jam selesai</b></div>
           <div><span>Mutaba'ah</span><b>${s0.jamMutabaah}</b></div><div><span>Laporan pekanan</span><b>Sabtu 10.00</b></div></div>
         <p class="small" style="margin:10px 0 0">Pengingat hanya dikirim bila input belum diisi, dan tidak dikirim saat hari libur. Jam bisa diubah di Kalender. Notifikasi bisa terlambat beberapa menit.</p></${Card}>` : null}
-      ${admin ? html`<${Card} title="Pengaturan Admin">
+      ${admin ? html`<${Card} title="Pengaturan aplikasi">
         <${Field} label="Kunci Web Push (VAPID)" hint="Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair. Kunci ini publik, aman disimpan.">
           <input class="in" value=${kunci} placeholder="B…" onInput=${e => setKunci(e.target.value)} /></${Field}>
         <${Btn} kind="ghost" disabled=${sibuk || kunci.trim() === vapid()} onClick=${simpanKunci}>Simpan kunci</${Btn}>

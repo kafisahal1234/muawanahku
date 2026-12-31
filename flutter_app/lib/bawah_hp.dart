@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart' as m;
 import 'package:flutter/services.dart';
 
+import 'nav_kecil.dart';
+
 /// Lembar bawah: warnanya sampai ke tepi layar, isinya selalu di atas tombol HP. Pengganti [m.showModalBottomSheet] di seluruh aplikasi.
 Future<T?> showModalBottomSheet<T>({
   required m.BuildContext context,
@@ -57,7 +59,7 @@ class _Badan extends m.StatelessWidget {
   @override
   m.Widget build(m.BuildContext context) => m.Stack(fit: m.StackFit.passthrough, children: [
         // tiga tombol: isinya berhenti tepat di atas tombol HP, jadi layar mana pun tidak bisa tertutup
-        m.SafeArea(top: false, left: false, right: false, bottom: !lewat && AlasNavigasi.tigaTombol(context) && !AlasNavigasi.diTab(context), child: child),
+        m.SafeArea(top: false, left: false, right: false, bottom: !lewat && AlasNavigasi.tigaTombol(context) && !AlasNavigasi.diTab(context), child: m.NotificationListener<m.ScrollNotification>(onNotification: NavKecil.gulir, child: child)),
         AlasNavigasi(warna ?? m.Theme.of(context).scaffoldBackgroundColor),
       ]);
 }

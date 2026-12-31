@@ -9744,3 +9744,43 @@ html[data-tema=gelap] .ck-op button,html[data-tema=gelap] .ck-chip button{border
 .tp>p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
 .slb-ortu{margin-top:4px}
 @media (min-width:1024px){.slb-daftar.dua>.slb-ortu{grid-column:1/-1}}
+/* v25.9: Beranda PC Akun Server dan Admin sering hanya punya kartu Hari ini; jangan menyisakan kolom kosong */
+@media (min-width:900px){.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty){grid-template-columns:minmax(0,1fr)}.bd-kol:has(>div:nth-child(1):empty):has(>div:nth-child(2):empty)>div:nth-child(3){grid-area:1/1}}
+
+/* v25.10 tab bawah mengecil selama digulir, kembali saat berhenti (nav_kecil.js) */
+html .bnav.bnav-wa{transform-origin:50% 100%!important;transition:transform .26s cubic-bezier(.2,.8,.2,1)!important}
+html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
+.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.bb-dok.nav-kecil .bb-bilah,.app.tamu:not(.sub) .qr-lanjut.nav-kecil{transform:translateY(12px) scale(.82)}
+@media (prefers-reduced-motion:reduce){html .bnav.bnav-wa,.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transition:none!important}}
+/* v26.1 navigasi bawah di dalam menu ikut mengecil (HP dan tablet) */
+@media (max-width:1023.98px),(pointer:coarse){
+.tja-nav:not(.atas),.tjbk-nav{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.tja-nav.nav-kecil:not(.atas),.tjbk-nav.nav-kecil{transform:scale(.82)}
+/* bilah selebar layar: turun sedikit dan isinya mengecil, supaya tepinya tetap menempel */
+.kl:has(>.lb-tab){overflow-y:clip}
+.kl .lb-tab,.mk-bilah,.dz-dok,.lb-aksi,.jr-saya,.mk-ruj{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.kl .lb-tab.nav-kecil,.mk-bilah.nav-kecil,.dz-dok.nav-kecil{transform:translateY(18%)}
+.kl .lb-tab>button,.mk-bilah>div,.dz-dok>*{transform-origin:50% 0;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.kl .lb-tab.nav-kecil>button,.mk-bilah.nav-kecil>div,.dz-dok.nav-kecil>*{transform:scale(.82)}
+.lb-aksi.nav-kecil,.jr-saya.nav-kecil{transform:translateY(12px)}.mk-ruj.nav-kecil{transform:translate(-50%,10px)}
+}
+@media (prefers-reduced-motion:reduce){.tja-nav,.tjbk-nav,.kl .lb-tab,.kl .lb-tab>button,.mk-bilah,.mk-bilah>div,.dz-dok,.dz-dok>*,.lb-aksi,.jr-saya,.mk-ruj{transition:none!important}}
+
+/* v26.2 Video Islami: durasi di sampul, pilih ustadz atau channel */
+.vd-dur{position:absolute;right:7px;bottom:8px;z-index:2;padding:2px 6px;border-radius:6px;background:rgba(10,20,16,.85);color:#fff;font-size:11.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
+.vd-seri-l{right:auto;left:8px}
+.vd-pilih-ch{display:flex;gap:8px;margin:10px 0 0}
+.vd-pilih-ch button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:46px;padding:6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.vd-pilih-ch button b{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-pilih-ch button>svg{flex:none;color:var(--mut)}
+.vd-pilih-ch button.on{border-color:#0F6B4A}
+.vd-pilih-ch button.x{flex:none;width:46px;padding:0;justify-content:center}
+.vd-pch{display:flex;flex-direction:column;gap:2px}
+.vd-pch h4{margin:14px 4px 4px;font-size:13px;font-weight:700;color:var(--mut)}
+.vd-pch button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vd-pch button b{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35}
+.vd-pch button small{flex:none;font-size:12.5px;color:var(--mut)}
+.vd-pch button.on{background:rgba(15,107,74,.1)}
+html[data-tema=gelap] .vd-pilih-ch button.on{border-color:#7FE0AE}
+html[data-tema=gelap] .vd-pch button.on{background:rgba(127,224,174,.14)}

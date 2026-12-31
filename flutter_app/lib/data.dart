@@ -19,6 +19,7 @@ import 'catat.dart';
 import 'harian.dart';
 import 'hp.dart';
 import 'pendaftaran.dart';
+import 'peran.dart';
 import 'koreksi.dart';
 import 'data_web.dart';
 import 'gaya.dart' show tglPendek, tglRingkas;
@@ -55,6 +56,14 @@ class Pengguna {
   final String nama, keterangan;
   final List<Menu> menu;
   final List<String> tab;
+
+  /// Akun Server, atau Admin selama Akun Server belum aktif.
+  bool get konten => !wali && bolehKonten(peran);
+  bool get sistem => !wali && akunSistem(peran);
+
+  /// Memakai menu umum (Al-Qur'an, kitab, games, infaq); Server dan Admin tanpa rangkapan tidak.
+  bool get umum => wali || !hanyaPengurus(peran, mengajar: ajar.isNotEmpty);
+  bool get akunSaja => !wali && adminAkunSaja(peran, mengajar: ajar.isNotEmpty);
 }
 
 class Absen {
@@ -172,7 +181,7 @@ class Data {
     }
     final tersimpan = await Luring.akun();
     try {
-      final p = await _sesiServer().timeout(Duration(seconds: tersimpan == null ? 15 : 6));
+      final p = await _sesiServer().timeout(Duration(seconds: tersimpan == null ? 15 : 3));
       if (p == null) {
         // sesinya sudah tidak ada: salinan data dibuang, isian yang belum terkirim menunggu akun yang sama masuk lagi
         await Luring.tutup();
@@ -196,7 +205,10 @@ class Data {
     final s = (await _tunggu((await _refSesi()).get(const GetOptions(source: Source.server)))).data();
     if (s == null) return null;
     _catatSandi(s['h']);
-    return s['jenis'] == 'wali' ? await _muatWali('${s['kode']}') : (await _muatStaf('${s['u']}')).$2;
+    if (s['jenis'] == 'wali') return _muatWali('${s['kode']}');
+    final p = (await _muatStaf('${s['u']}')).$2;
+    unawaited(aktifkanServer(p));
+    return p;
   }
 
   static Future<Pengguna> masuk(String username, String sandi) async {
@@ -244,6 +256,7 @@ class Data {
       final (id, pengguna) = await _muatStaf(u);
       // `sid` dipakai aturan database untuk mengenali pelaku.
       await _tulisSesi({...sesi, 'sid': id}, 'Akun ini belum bisa dipakai. Hubungi Admin pondok.');
+      unawaited(aktifkanServer(pengguna));
       return pengguna;
     } catch (_) {
       await keluar();
@@ -357,7 +370,51 @@ class Data {
   static Future<(String, Pengguna)> _muatStaf(String u) async {
     final q = await _tunggu(_db.collection('mk_staffEdit').where('username', isEqualTo: u).get());
     if (q.docs.isEmpty) throw GagalMasuk('Profil akun belum ada di database. Masuk sekali lewat web, atau hubungi Admin.');
+    if (akunTinggi([...?q.docs.first.data()['roles'] as List?].whereType<String>())) {
+      try {
+        serverAktif = (await _tunggu(_db.collection('mk_server').doc('aktif').get(const GetOptions(source: Source.server)))).exists;
+      } catch (e) {
+        debugPrint('akun server: $e'); // yang terakhir diketahui tetap dipakai; haknya diputuskan database
+      }
+    }
     return (q.docs.first.id, aktif = penggunaStaf(q.docs.first.id, q.docs.first.data(), u));
+  }
+
+  /// Aturan database yang mengenal Akun Server menutup mk_serverUji untuk siapa pun; aturan lama membukanya untuk staf.
+  /// 'siap', 'lama', atau 'putus' (src/server_akun.js).
+  static Future<String> aturanServer() async {
+    if (Toko.i._uji) return 'siap';
+    try {
+      await _tunggu(_db.collection('mk_serverUji').doc('x').get(const GetOptions(source: Source.server)));
+      return 'lama';
+    } on FirebaseException catch (e) {
+      return e.code == 'permission-denied' ? 'siap' : 'putus';
+    } catch (_) {
+      return 'putus';
+    }
+  }
+
+  static bool _mengaktifkan = false;
+
+  /// Akun Server masuk pertama kali: akun Admin yang ada ditandai dulu (sandinya lalu hanya diatur Server), kemudian pembagiannya berlaku.
+  static Future<void> aktifkanServer(Pengguna p) async {
+    if (_mengaktifkan || serverAktif || !p.peran.contains('server') || Toko.i._uji) return;
+    _mengaktifkan = true;
+    try {
+      if (await aturanServer() != 'siap') return;
+      final r = await Future.wait([_ambil(_db.collection('mk_staffEdit')), _ambil(_db.collection('mk_akun'))]);
+      for (final g in r[0].values) {
+        final peran = L.peran(g), u = '${g['username'] ?? ''}';
+        if (g['id'] == p.id || !akunTinggi(peran) || !r[1].containsKey(u)) continue;
+        await _tunggu(_db.collection('mk_akun').doc(u).set({'tk': peran.contains('server') ? 'server' : 'admin'}, SetOptions(merge: true)));
+      }
+      await _tunggu(_db.collection('mk_server').doc('aktif').set({'oleh': p.id, 'ts': DateTime.now().millisecondsSinceEpoch}));
+      serverAktif = true;
+    } catch (e) {
+      debugPrint('Akun Server belum aktif: $e'); // dicoba lagi saat aplikasi dibuka atau sambungan pulih
+    } finally {
+      _mengaktifkan = false;
+    }
   }
 
   /// Akun staf dari isi mk_staffEdit, baik dari server maupun dari simpanan di HP.
@@ -367,7 +424,7 @@ class Data {
     final mengajar = (d['ajar'] as List? ?? const []).isNotEmpty || peran.contains('guru_tahfidz');
     final mapel = [for (final a in (d['ajar'] as List? ?? const [])) if (a is List && a.isNotEmpty) '${a[0]}' else if (a is Map && a['_arr'] is List) '${(a['_arr'] as List)[0]}'];
     final tab = tabStaf(peran, mengajar);
-    _dokAkun = {'jenis': 'staff', 'id': id, 'u': u, 'dok': Simpanan.saring('staffEdit', {id: d})[id]};
+    _dokAkun = {'jenis': 'staff', 'id': id, 'u': u, 'server': serverAktif, 'dok': Simpanan.saring('staffEdit', {id: d})[id]};
     return Pengguna(
         id: id,
         wali: false,
@@ -753,7 +810,7 @@ class Data {
     int waktu(Map<String, dynamic> x) => (x['t'] as num?)?.toInt() ?? 0;
     final sembunyi = {...((d[2]?['sembunyi'] as List?) ?? const [])};
     final sudah = <Object?>{};
-    final video = [for (final v in [...isi(d[2], 'item'), ...isi(d[1], 'item')]) if (!sembunyi.contains(v['i']) && sudah.add(v['i'])) v]..sort((a, b) => waktu(b) - waktu(a));
+    final video = [for (final v in [...isi(d[2], 'item'), ...isi(d[1], 'item')]) if (!sembunyi.contains(v['i']) && sudah.add(v['i']) && !(v['l'] == 1 || v['l'] == true || ((v['d'] as num?) ?? 0) > 3600)) v]..sort((a, b) => waktu(b) - waktu(a)); // Beranda tanpa siaran langsung dan video lebih dari 1 jam
     final artikel = [...isi(d[3], 'item'), ...isi(d[4], 'item')]..sort((a, b) => waktu(b) - waktu(a));
     return (skor: (d[0]?['skor'] as num?)?.toInt(), video: video, artikel: artikel);
   }

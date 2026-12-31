@@ -26,6 +26,14 @@ class Toko extends ChangeNotifier {
   static const _tanpaWali = {'rekapPimpinan', 'sakit', 'nilaiMapel', 'rencana', 'log', 'khidmah', 'ttd', 'kinerjaNilai', 'kinerjaApresiasi', 'silabus', 'akun', 'hapusAkun', 'umpanAI', 'alumni', 'tindakLanjut', 'rapat', 'infaq', 'arsip'};
   static const _pimpinan = ['admin', 'yayasan', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'];
 
+  Timer? _kabarNanti;
+
+  /// Beberapa koleksi yang tiba hampir bersamaan digambar sekali, supaya layar tidak tersendat saat dibuka.
+  void _kabari() => _kabarNanti ??= Timer(const Duration(milliseconds: 60), () {
+        _kabarNanti = null;
+        notifyListeners();
+      });
+
   /// Minta layar membaca ulang isinya, dipakai saat pengaturan di HP ini berubah.
   void segarkan() {
     versi++;
@@ -270,7 +278,7 @@ class Toko extends ChangeNotifier {
         if (!k.siap.isCompleted) k.siap.complete();
         versi++;
         L.segarkan();
-        notifyListeners();
+        _kabari();
       }, onError: (Object e) {
         debugPrint('toko $nama: $e');
         // koleksi yang tidak boleh dibaca peran ini dianggap kosong, sama seperti di web

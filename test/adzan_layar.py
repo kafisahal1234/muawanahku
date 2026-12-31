@@ -18,7 +18,7 @@ async def main():
             async def akun(k, u): await g.goto("about:blank"); await g.goto(URL); await g.evaluate("([k,u])=>localStorage.setItem('mk_user',JSON.stringify({kind:k,id:u}))", [k, u]); await g.goto("about:blank"); await g.goto(URL); await g.wait_for_timeout(2500)
             sempit = lambda: g.evaluate("document.documentElement.scrollWidth<=innerWidth")
             await akun("staff", "kaafi"); await g.evaluate("__nav.go('sholat')"); await g.wait_for_timeout(600); cek(await g.locator(".shj-dengar").count() == 0 and await g.locator(".shj-adz").count() == 1, n + " kosong: tidak ada adzan, pengingat biasa tetap ada")
-            await g.evaluate("__nav.back()"); await g.evaluate("__nav.go('aturAdzan')"); await g.wait_for_timeout(500); cek(await g.locator("text=Hanya untuk Admin").count() == 1, n + " ustadz tidak bisa memilih")
+            await g.evaluate("__nav.back()"); await g.evaluate("__nav.go('aturAdzan')"); await g.wait_for_timeout(500); cek(await g.locator("text=Hanya untuk Akun Server").count() == 1, n + " ustadz tidak bisa memilih")
             await akun("staff", "admin"); await g.evaluate("__nav.go('dataMaster')"); await g.click(".menu-row:has-text('Suara Adzan')"); await g.wait_for_timeout(500); cek(await g.locator("text=Pilih rekaman").count() == 2, n + " Admin: dua rekaman, masih kosong"); await foto("kosong")
             async with g.expect_file_chooser() as fc: await g.locator("button:has-text('Pilih rekaman')").first.click()
             await (await fc.value).set_files({**SUARA, "name": "catatan.txt", "mimeType": "text/plain"}); await g.wait_for_timeout(300); cek(await g.locator(".sheet").count() == 0, n + " bukan rekaman ditolak")

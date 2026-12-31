@@ -70,7 +70,7 @@ export function InfaqIsi() {
   if (tahap === "bayar") return html`${kepala}<div class="wrap inf"><${Card}><div class="inf-hasil"><small>Infaq Anda</small><b class="inf-besar">${rp(nominal)}</b></div>
       <img class="inf-qris" src=${GAMBAR} width="1080" height="1235" alt="Kode QRIS atas nama MuawanahQu" /><div class="mt12"><${Btn} icon="download" onClick=${simpan}>Simpan gambar QRIS</${Btn}></div></${Card}>
     <${Section} t="Cara membayar" /><${Card}><ol class="inf-cara"><li>Ketuk <b>Simpan gambar QRIS</b>. Bila memakai HP lain, langsung pindai kodenya.</li><li>Buka aplikasi bank atau dompet digital, lalu pilih menu bayar atau pindai QRIS.</li><li>Pilih ikon galeri, lalu ambil gambar QRIS tadi.</li><li>Pastikan nama penerimanya <b>MuawanahQu</b>.</li><li>Ketik nominal <b>${rp(nominal)}</b>, lalu bayar.</li></ol></${Card}>
-    <${Section} t="Bukti pembayaran" /><${Card}><p class="inf-ket" style="margin:0 0 10px">Unggah buktinya agar lebih cepat diterima. Hanya dilihat Admin.</p>
+    <${Section} t="Bukti pembayaran" /><${Card}><p class="inf-ket" style="margin:0 0 10px">Unggah buktinya agar lebih cepat diterima. Hanya dilihat pengelola aplikasi.</p>
       ${bukti ? html`<img class="inf-bukti" src=${bukti} alt="Bukti pembayaran" />` : null}<label class="btn outline full pilih-berkas"><${Icon} n="upload" s=${19} />${bukti ? "Ganti gambar" : "Pilih gambar"}<input type="file" accept="image/*" class="sr-only" onChange=${pilihBukti} /></label></${Card}>
     <${Btn} disabled=${sibuk} onClick=${kirim}>${sibuk ? "Mengirim…" : bukti ? "Kirim bukti" : "Saya sudah berinfaq"}</${Btn}>${gagal ? html`<button type="button" class="link inf-ganti" onClick=${selesai}>Tutup tanpa mengirim</button>` : null}<button type="button" class="link inf-ganti" onClick=${() => { simpanDraf(null); ke("pilih"); }}>Ubah isian</button></div>`;
   return html`${kepala}<div class="wrap inf"><${Section} t="Nominal infaq" /><label class=${"inf-isi" + (teks && !sah ? " kurang" : "")}><span>Rp</span><input inputmode="numeric" autocomplete="off" placeholder="Ketik nominal" aria-label="Nominal infaq" value=${teks} onInput=${e => setTeks(angkaInput(e))} /></label>
@@ -78,9 +78,9 @@ export function InfaqIsi() {
     <div class="inf-pilih" role="group" aria-label="Pilih nominal">${PILIHAN.map(x => html`<button type="button" key=${x} class=${nominal === x ? "on" : ""} aria-pressed=${nominal === x} onClick=${() => setTeks(x.toLocaleString("id-ID"))}>${x.toLocaleString("id-ID")}</button>`)}</div>
     <${Section} t="Atas nama" /><${Card}><${Field} label=${html`Nama <i class="inf-wajib">*</i>`}><input class="in" maxlength="60" autocomplete="name" placeholder="Tulis nama" value=${f.nama} onInput=${isi("nama")} /></${Field}>
       <label class="inf-cek"><input type="checkbox" checked=${f.sembunyi} onChange=${e => setF({ ...f, sembunyi: e.target.checked })} /><span>Sembunyikan nama saya</span></label>
-      ${f.sembunyi ? html`<p class="inf-ket">Tertulis Hamba Allah. Nama asli hanya dilihat Admin.</p>` : null}</${Card}>
+      ${f.sembunyi ? html`<p class="inf-ket">Tertulis Hamba Allah. Nama asli hanya dilihat pengelola aplikasi.</p>` : null}</${Card}>
     <${Section} t="Kontak (boleh kosong)" /><${Card}><${Field} label="Nomor HP"><input class="in" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Tulis nomor HP" value=${f.hp} onInput=${isi("hp")} /></${Field}>
-      <${Field} label="Email"><input class="in" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Tulis email" value=${f.email} onInput=${isi("email")} /></${Field}><p class="inf-ket">Hanya dilihat Admin.</p></${Card}>
+      <${Field} label="Email"><input class="in" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Tulis email" value=${f.email} onInput=${isi("email")} /></${Field}><p class="inf-ket">Hanya dilihat pengelola aplikasi.</p></${Card}>
     <${Btn} disabled=${!sah} onClick=${lanjut}>Lanjut Pembayaran</${Btn}>
     <p class="fab-note">Berapa pun nilainya, jazakumullahu khairan.</p></div>`;
 }

@@ -54,7 +54,7 @@ String tglKajian(int t) {
   return '${w.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][w.month - 1]} ${w.year}';
 }
 
-bool get kelolaKajian => Data.aktif?.peran.contains('admin') ?? false;
+bool get kelolaKajian => Data.aktif?.konten ?? false;
 
 /// Simpanan kecil berbentuk daftar di HP.
 List<Map> _daftar(String k) {
@@ -222,7 +222,7 @@ const _channel = {
   'halimah': 'Ustadzah Halimah Alaydrus', 'hanan': 'Ustadz Hanan Attaki', 'aisah': 'dr. Aisah Dahlan', 'radiotajwid': 'Radio Tajwid', 'rumahtajwid': 'Rumah Tajwid',
   'udaridwan': 'Uda Ridwan Channel', 'hardi': 'Ustadz Hardi Damri, Lc.', 'aisar': 'Aisar TV · Ust. Abu Hamid Fauzi', 'ayotahsin': 'Ayo Tahsin', 'ahsantv': 'Ahsan TV · Talaqqi',
   'ngajilagi': 'Ngaji Lagi Indonesia', 'tilawati': 'Tilawati Pusat', 'ummi': 'Ummi Foundation', 'wafa': 'Wafa Indonesia', 'ayman': 'Syaikh Ayman Suwaid', 'qs': 'Quraish Shihab',
-  'buya': 'Buya Yahya · Al-Bahjah TV', 'admin': 'Pilihan pondok',
+  'buya': 'Buya Yahya · Al-Bahjah TV', 'oemarmita': 'Ustadz Oemar Mita', 'fatihkarim': 'Ustadz Fatih Karim · Cinta Quran TV', 'admin': 'Pilihan pondok',
 };
 
 class Video {
@@ -233,11 +233,22 @@ class Video {
         kategori = _t(m['k']),
         waktu = _n(m['t']),
         manual = m['m'] == 1,
+        detik = _n(m['d']),
+        langsung = m['l'] == 1 || m['l'] == true,
         pilihan = m['p'] == 1 || m['p'] == true;
   final Map m;
   final String i, judul, sumber, kategori;
   final int waktu;
-  final bool manual, pilihan;
+  final bool manual, pilihan, langsung;
+
+  /// Panjang video dalam detik; 0 bila belum diketahui (web v26.2).
+  final int detik;
+
+  /// Dipakai di sudut sampul: yang belum punya data memakai catatan pernah ditonton.
+  int get lama => detik > 0 ? detik : VideoIslami.posisi(i)?.d ?? 0;
+
+  /// Penyaring ustadz atau channel: channel yang punya dua sumber dihitung satu.
+  String get kunciChannel => sumber == 'admin' ? 'sn:${_t(m['sn'])}' : sumber.replaceFirst(RegExp(r'2$'), '');
   String get channel => _t(m['sn']).isNotEmpty ? _t(m['sn']) : _channel[sumber] ?? 'YouTube';
   String get asal => [channel, tglKajian(waktu)].where((x) => x.isNotEmpty).join(' · ');
   String get namaKategori => kategoriKajian[kategori] ?? 'Kajian';
@@ -246,6 +257,21 @@ class Video {
   String get alamat => 'https://www.youtube.com/watch?v=$i';
   bool get baru => waktu > DateTime.now().millisecondsSinceEpoch - 86400000 && VideoIslami.posisi(i) == null;
 }
+
+/// 754 → "12:34", 3661 → "1:01:01".
+String jamVideo(int d) {
+  String dua(int n) => '$n'.padLeft(2, '0');
+  return d >= 3600 ? '${d ~/ 3600}:${dua(d % 3600 ~/ 60)}:${dua(d % 60)}' : '${d ~/ 60}:${dua(d % 60)}';
+}
+
+/// "12 menit" atau "1 jam 5 menit".
+String panjangVideo(int d) {
+  final m = (d / 60).round() < 1 ? 1 : (d / 60).round();
+  return m < 60 ? '$m menit' : '${m ~/ 60} jam${m % 60 > 0 ? ' ${m % 60} menit' : ''}';
+}
+
+/// Nama channel yang berupa orang; sisanya pondok, lembaga, dan kelas.
+bool channelOrang(String n) => RegExp(r'^(Ustadz|Ustadzah|Buya|Gus|dr\.|Quraish|Uda|Ari|Ambya)(?=\s)').hasMatch(n);
 
 typedef BagianSeri = ({Video v, int n});
 
@@ -316,7 +342,7 @@ abstract final class VideoIslami {
   static void catat(Video v, double p, double d, {bool selesai = false}) {
     if (d <= 0) return;
     final o = _posisi, lama = posisi(v.i);
-    o[v.i] = {'p': selesai ? d.round() : p.round(), 'd': d.round(), 't': DateTime.now().millisecondsSinceEpoch, 'v': {for (final k in const ['i', 'j', 's', 'k', 't', 'sn']) if (v.m[k] != null) k: v.m[k]}};
+    o[v.i] = {'p': selesai ? d.round() : p.round(), 'd': d.round(), 't': DateTime.now().millisecondsSinceEpoch, 'v': {for (final k in const ['i', 'j', 's', 'k', 't', 'sn', 'd', 'l']) if (v.m[k] != null) k: v.m[k]}};
     if (o.length > 80) (o.keys.toList()..sort((a, b) => _n((o[a] as Map)['t']) - _n((o[b] as Map)['t']))).take(o.length - 80).forEach(o.remove);
     Hp.tulis('mq:videoPos', o);
     if (lama == null || selesai || (lama.p - p).abs() > 20) kajianBerubah.value++;
@@ -359,8 +385,10 @@ abstract final class VideoIslami {
 
   static Future<void> gantiPilihan(Video v) async {
     final m = _man, l = m['item'] as List, ada = l.any((x) => (x as Map)['i'] == v.i);
+    final bawaan = (Toko.i.dok('video', 'daftar')?['item'] as List? ?? const []).any((x) => x is Map && x['i'] == v.i && (x['p'] == 1 || x['p'] == true));
     final baru = v.pilihan
-        ? [for (final x in l) if ((x as Map)['i'] != v.i) x else if (x['m'] == 1) {...x}..remove('p')]
+        // pilihan bawaan server dilepas dengan p: 0, supaya tidak muncul lagi dari daftar otomatis
+        ? [if (bawaan) {...v.m, 'p': 0}, for (final x in l) if ((x as Map)['i'] != v.i) x else if (!bawaan && x['m'] == 1) {...x}..remove('p')]
         : ada
             ? [for (final x in l) (x as Map)['i'] == v.i ? {...x, 'p': 1} : x]
             : [{...v.m, 'p': 1}, ...l];
