@@ -10,7 +10,7 @@ const dasar = () => ({ staffEdit: { adm: orang("Admin Contoh", ["admin"]), mdr: 
     ga: orang("Guru A", ["guru_tahfidz", "guru_mapel"], { ajar: [["it", "7"]] }), gb: orang("Guru B", ["guru_tahfidz"]), mus: orang("Musyrif A", ["musyrif"]) },
   asramaEdit: { a9: { nama: "Contoh", musyrif: "mus", pondok: "29" } }, halaqahEdit: { h9: { nama: "Halaqah Contoh", guru: "ga", pondok: "29" } },
   santriEdit: { s1: { nama: "Fulan Satu", panggilan: "Fulan", kelas: "7", asrama: "a9", halaqah: "h9", lahir: "2014-01-12" }, s2: { nama: "Fulan Dua", panggilan: "Dua", kelas: "7", asrama: "a9", halaqah: "h9", lahir: "2014-01-12" } },
-  kalender: {}, jadwal: {}, mutLibur: {}, izinGuru: {}, izin: {}, izinAju: {}, bap: {}, setoran: {}, absenHalaqah: {}, absenKelas: {}, mutabaah: {}, profil: {}, story: {}, album: {}, infaq: {}, ulasan: {}, koreksiKitab: {}, cekSehat: {}, pengumuman: {} });
+  kalender: {}, jadwal: {}, mutLibur: {}, izinGuru: {}, izin: {}, izinAju: {}, bap: {}, setoran: {}, absenHalaqah: {}, absenKelas: {}, mutabaah: {}, profil: {}, story: {}, album: {}, infaq: {}, ulasan: {}, koreksiKitab: {}, pendaftar: {}, cekSehat: {}, pengumuman: {} });
 const pada = (jam, ubah = {}, tgl = T) => { const now = new Date(`${tgl}T${jam}:00+07:00`); Date.now = () => now.getTime(); const d = dasar(); Object.entries(ubah).forEach(([k, v]) => { d[k] = { ...d[k], ...(typeof v === "function" ? v(now.getTime()) : v) }; }); I.isiData(d); return I.acara(now); };
 const BAWAAN = new Set(["admin"]); // akun contoh yang selalu ada di logic.js
 const awal = (l, k) => l.filter(e => e.kunci.startsWith(k)), ke = e => e.penerima.map(p => p.semua ? "semua-" + p.semua : p.jenis === "wali" ? "w_" + p.uid : p.uid).filter(x => !BAWAAN.has(x)).sort().join(",");
@@ -59,6 +59,7 @@ cek(L.hariAktif(T, "halaqah", "29") && L.hariAktif(T, "kbm", "29"), "hari uji ha
 // yang belum ada: pengganti, infaq, penilaian, koreksi kitab, cek kesehatan
 { let e = satu(pada("08:00", { izinGuru: ts => ({ g1: { guru: "ga", tanggal: T, jenis: "Sakit", ts } }) }), "izg:", "izin guru"); cek(/belum ada pengganti/.test(e.judul) && ke(e).includes("wth"), "izin guru tanpa pengganti", e);
   e = satu(pada("08:00", { infaq: ts => ({ f: { nama: "Hamba Allah", jml: 50000, status: "baru", ts } }) }), "infaq:", "infaq"); cek(ke(e) === "adm" && !/50|Hamba/.test(e.judul + e.isi), "infaq: Admin, tanpa nama dan jumlah", e);
+  e = satu(pada("08:00", { pendaftar: ts => ({ p: { nama: "Fulan", jenjang: "SMP", status: "baru", ts } }) }), "psb:", "pendaftar"); cek(ke(e) === "adm" && !/Fulan/.test(e.judul + e.isi) && /SMP/.test(e.judul), "pendaftar: Admin, tanpa nama", e);
   sama(satu(pada("08:00", { ulasan: ts => ({ u: { status: "tunggu", teks: "Bagus", ts } }) }), "ulasan:", "penilaian"), "adm", "penilaian: Admin");
   sama(satu(pada("08:00", { koreksiKitab: ts => ({ k: { ts } }) }), "kkitab:", "koreksi kitab"), "adm,wth", "koreksi kitab: Admin dan Wadir");
   e = satu(pada("16:05", { cekSehat: { x: { santri: "s1", bulan: "2027-01" } } }, "2027-01-26"), "cs:", "cek kesehatan"); cek(ke(e) === "mus" && /1 dari 2/.test(e.isi), "cek kesehatan: wali asrama", e);

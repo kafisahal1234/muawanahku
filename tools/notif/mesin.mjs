@@ -130,8 +130,8 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
     if (perlu.size) (await db.getAll(...[...perlu].slice(0, 200).map(id => db.collection("mk_kabarKomen").doc(id)))).forEach(d => { if (d.exists) cols.kabarKomen[d.id] = dec(d.data()); });
     const rujuk = new Set([...Object.values(cols.kabarReaksi).map(x => x.kabar), ...Object.values(cols.kabarKomen).map(x => x.kabar)].map(k => (String(k || "").match(/^(?:tasmi|khatam)-(.+)$/) || [])[1]).filter(id => id && !cols.setoran[id]));
     if (rujuk.size) (await db.getAll(...[...rujuk].slice(0, 200).map(id => db.collection("mk_setoran").doc(id)))).forEach(d => { if (d.exists) cols.setoran[d.id] = dec(d.data()); }); }
-  // v25.8 konfirmasi infaq, penilaian yang menunggu, dan usulan koreksi kitab (baru saja masuk)
-  for (const c of ["infaq", "ulasan", "koreksiKitab"]) cols[c] = await coba(c, r => r.where("ts", ">=", sejak));
+  // v25.8 konfirmasi infaq, penilaian yang menunggu, usulan koreksi kitab, dan pendaftar santri baru (baru saja masuk)
+  for (const c of ["infaq", "ulasan", "koreksiKitab", "pendaftar"]) cols[c] = await coba(c, r => r.where("ts", ">=", sejak));
   if (I.jendelaJuz(now)) cols.setoran = { ...cols.setoran, ...(await coba("setoran", r => r.where("ts", ">=", now.getTime() - 864e5))) };
   const adaKabar = ["album", "story", "kabarKomen", "komenSuka", "kabarReaksi", "kinerjaApresiasi", "saran", "survei", "laporIsi"].some(c => Object.keys(cols[c] || {}).length);
   const adaBaru = Object.keys(baruIzin).length + Object.keys(kembali).length + Object.keys(cols.bap).length + Object.keys(cols.setoran).length + Object.keys(cols.dm).length + Object.keys(cols.izinAju).length + Object.keys(cols.simakRumah || {}).length > 0 || adaKabar;

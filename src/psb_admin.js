@@ -4,7 +4,7 @@
 // Bukti dibaca AI di perangkat Admin lewat proyek utama (berbayar, isinya tidak dipakai Google melatih AI). JANGAN lewat jalur gratis (ai_gratis.js):
 // ketentuan jalur gratis melarang data pribadi. AI hanya membaca gambar; uangnya tetap dicek Admin di rekening.
 import { useState, useEffect } from "preact/hooks";
-import { html, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section, Kerangka, SearchBox, Stat } from "./ui.js";
+import { html, useApp, Icon, SubHeader, Card, Btn, Field, Seg, Sheet, Empty, Confirm, Pill, Section, Kerangka, SearchBox } from "./ui.js";
 import { S, all, get, put, del, toast, dengarKhusus, khususGalat, khususSiap } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
@@ -60,17 +60,41 @@ function Cocok({ x, siap }) {
   return html`${c ? html`<ul>${c.map(([ok, t]) => html`<li key=${t} class=${ok ? "ok" : "beda"}><${Icon} n=${ok ? "check" : "x"} s=${17} w=${2.6} /><span data-asli>${t}</span></li>`)}</ul><p class="ia-ket">Dibaca AI dari gambar. Pastikan juga uangnya ada di rekening ${PSB.bank}.</p>` : null}
     ${siap && aiAda() ? html`<button type="button" class="link" disabled=${sibuk} onClick=${baca}>${sibuk ? "Membaca…" : c ? "Baca ulang" : "Baca bukti dengan AI"}</button>` : null}`;
 }
+// Alur Admin (permintaan pemilik 31 Des 2026): satu langkah tiap kali. Menekan tombolnya memindah status sekaligus membuka WhatsApp orang tua dengan pesan yang sudah tertulis;
+// pesannya tetap dikirim Admin sendiri dari WhatsApp. Pesan otomatis penuh perlu layanan WhatsApp berbayar.
+export function pesanWa(x, jenis) {
+  const siapa = `${x.nama} (${nomor(x)})`, ke = `${x.jenjang} Kampung Qur'an Al-Muawanah`, buka = "Assalamu'alaikum, Bapak/Ibu.", tutup = "Jazakumullahu khairan.";
+  if (jenis === "bayar") return `${buka} Biaya pendaftaran ${siapa} ke ${ke} sebesar ${rupiah(PSB.biaya)} sudah kami terima. Kabar berikutnya kami sampaikan lewat WhatsApp ini. ${tutup}`;
+  if (jenis === "belum") return `${buka} Formulir pendaftaran ${siapa} ke ${ke} sudah masuk, tetapi transfer ${rupiah(PSB.biaya)} belum kami temukan di rekening ${PSB.bank} ${PSB.rekening} atas nama ${PSB.atasNama}. Mohon kirimkan bukti transfernya di sini. ${tutup}`;
+  if (jenis === "terima") return `${buka} Alhamdulillah, ${siapa} diterima sebagai santri baru ${ke} tahun ajaran ${PSB.tahun}. Langkah berikutnya kami kabarkan lewat WhatsApp ini. ${tutup}`;
+  return `${buka} Kami dari panitia pendaftaran ${ke}, mengenai pendaftaran ${siapa}.`;
+}
+const TAHAP = [["baru", "Cek bayar"], ["bayar", "Keputusan"], ["terima", "Selesai"]];
 function Rincian({ x, onClose }) {
   const isi = bacaIsi(x), [cat, setCat] = useState(x.catatan || ""), [hapus, setHapus] = useState(false), [sibuk, setSibuk] = useState(false);
+  const hp = [["ayah", isi.hpAyah], ["ibu", isi.hpIbu]].filter(y => L.waLink(y[1])), [pilih, setPilih] = useState(0), [siapa, no] = hp[pilih] || ["orang tua", x.hp];
   const simpan = async (o, pesan) => { setSibuk(true); const ok = await put("pendaftar", x.id, { ...o, ubah: Date.now() }, { gabung: true }); setSibuk(false); if (ok) toast(pesan); };
   const buang = async () => { setHapus(false); for (const k of x.berkas || []) if (!(await del("pendaftarBerkas", `${x.id}_${k}`))) return; if (await del("pendaftar", x.id)) onClose(); };
-  const teksWa = `Assalamu'alaikum. Kami dari panitia pendaftaran ${x.jenjang} Kampung Qur'an Al-Muawanah, mengenai pendaftaran ${x.nama} (${nomor(x)}).`;
-  return html`<${Sheet} open=${true} title=${x.nama} onClose=${onClose}><p class="ia-ket"><${Pill} t=${stt(x)[0]} tone=${stt(x)[1]} /> ${nomor(x)}, ${L.fmtDT(new Date(x.ts).toISOString())}</p>
-    <${Field} label="Status"><select class="in" disabled=${sibuk} value=${x.status} onChange=${e => simpan({ status: e.target.value }, "Status disimpan")}>${Object.entries(STATUS).map(([k, [t]]) => html`<option key=${k} value=${k}>${t}</option>`)}</select></${Field}>
-    ${(x.berkas || []).includes("bukti") ? null : html`<p class="ia-ket">Bukti transfer belum diunggah. Mungkin dikirim lewat WhatsApp.</p>`}
-    ${BERKAS.filter(([k]) => (x.berkas || []).includes(k)).map(([k, lab]) => html`<${Berkas} key=${k} x=${x} k=${k} lab=${lab} />`)}
+  const pindah = s => simpan({ status: s }, `Status: ${STATUS[s][0]}`), i = TAHAP.findIndex(t => t[0] === x.status);
+  // tombol WhatsApp; "ke" = status baru yang disimpan bersamaan
+  const wa = (jenis, ke, utama, children) => { const u = L.waLink(no, pesanWa(x, jenis)); return u ? html`<a class=${`btn ${utama ? "primary" : "outline"} full ia-wa`} href=${u} target="_blank" rel="noopener" onClick=${() => { if (ke) pindah(ke); }}><${Icon} n="chat" s=${19} />${children}</a>` : ke ? html`<${Btn} disabled=${sibuk} onClick=${() => pindah(ke)}>${children}</${Btn}>` : null; };
+  const link = (t, s) => html`<button type="button" class="link" disabled=${sibuk} onClick=${() => pindah(s)}>${t}</button>`, ada = (x.berkas || []).includes("bukti");
+  const berkas = BERKAS.filter(([k]) => (x.berkas || []).includes(k)).map(([k, lab]) => html`<${Berkas} key=${k} x=${x} k=${k} lab=${lab} />`);
+  const langkah = {
+    baru: () => html`<h3>Sudah masuk uangnya?</h3><p>${ada ? "Lihat buktinya, lalu cocokkan" : "Bukti belum diunggah. Cocokkan"} dengan ${rupiah(PSB.biaya)} yang masuk di rekening ${PSB.bank}.</p>${berkas}
+      <div class="psb-t">${wa("bayar", "bayar", true, `Sudah masuk, kabari ${siapa}`)}${wa("belum", "", false, "Belum masuk, tanyakan")}</div>`,
+    bayar: () => html`<h3>Diterima di pondok?</h3><p>Pembayarannya sudah beres. Tekan setelah pondok memutuskan.</p>
+      <div class="psb-t">${wa("terima", "terima", true, `Diterima, kabari ${siapa}`)}<${Btn} kind="outline" disabled=${sibuk} onClick=${() => pindah("batal")}>Tidak lanjut</${Btn}></div>${link("Kembali ke cek bayar", "baru")}`,
+    terima: () => html`<h3>Selesai</h3><p>Sudah diterima. Tidak ada lagi yang perlu dikerjakan di sini.</p><div class="psb-t">${wa("terima", "", false, "Kirim lagi kabarnya")}</div>${link("Kembali ke keputusan", "bayar")}`,
+    batal: () => html`<h3>Tidak lanjut</h3><p>Pendaftaran ini dihentikan. Datanya masih tersimpan.</p>${link("Buka lagi pendaftarannya", "baru")}`,
+  }[STATUS[x.status] ? x.status : "baru"];
+  return html`<${Sheet} open=${true} title=${x.nama} onClose=${onClose}><p class="ia-ket">${nomor(x)}, ${L.fmtDT(new Date(x.ts).toISOString())}</p>
+    ${x.status === "batal" ? null : html`<ol class="psb-lk" aria-label="Langkah">${TAHAP.map(([k, t], n) => html`<li key=${k} class=${n < i || x.status === "terima" ? "lewat" : n === i ? "kini" : ""} aria-current=${n === i ? "step" : null}>${t}</li>`)}</ol>`}
+    <section class="psb-kerja">${langkah()}</section>
+    ${hp.length > 1 ? html`<${Field} label="WhatsApp dikirim ke"><${Seg} small items=${hp.map(([s], n) => [n, s === "ayah" ? "Ayah" : "Ibu"])} value=${pilih} onChange=${setPilih} /></${Field}>` : null}
+    ${x.status === "baru" ? null : berkas}
     <dl class="psb-isi">${ISIAN.filter(([k]) => isi[k]).map(([k, lab, o = {}]) => html`<div key=${k}><dt>${lab}</dt><dd data-asli>${o.t === "date" ? L.fmtTgl(isi[k]) : String(isi[k])}</dd></div>`)}</dl>
-    ${L.waLink(x.hp, teksWa) ? html`<a class="btn outline full ia-wa" href=${L.waLink(x.hp, teksWa)} target="_blank" rel="noopener"><${Icon} n="chat" s=${19} />Hubungi lewat WhatsApp</a>` : null}
+    ${wa("umum", "", false, `Tulis pesan lain ke ${siapa}`)}
     <div class="mt12"><${Field} label="Catatan Admin"><textarea class="in" maxlength="500" placeholder="Boleh kosong" value=${cat} onInput=${e => setCat(e.target.value)}></textarea></${Field}></div>
     ${cat.trim() !== (x.catatan || "") ? html`<${Btn} disabled=${sibuk} onClick=${() => simpan({ catatan: cat.trim() }, "Catatan disimpan")}>Simpan catatan</${Btn}>` : null}
     <div class="mt8"><${Btn} kind="ghost" icon="trash" onClick=${() => setHapus(true)}>Hapus pendaftar</${Btn}></div>
@@ -87,9 +111,8 @@ export function PendaftarAdmin() {
   const bagi = async u => { try { await navigator.clipboard.writeText(u); toast("Tautan disalin"); } catch (e) { toast(u); } };
   const excel = () => unduhExcel("Pendaftar Santri Baru", [{ nama: "Pendaftar", kol: ["Nomor", "Tanggal daftar", "Jenjang", "Status", ...ISIAN.map(y => y[1]), "Berkas", "Catatan Admin"], rows: l.map(y => { const i = bacaIsi(y); return [nomor(y), tgl(y.ts), y.jenjang, stt(y)[0], ...ISIAN.map(([m]) => String(i[m] || "")), BERKAS.filter(([m]) => (y.berkas || []).includes(m)).map(m => m[1]).join(", "), y.catatan || ""]; }) }]);
   return html`${kepala(html`<${Seg} small items=${[["semua", "Semua"], ["SMA", "SMA"], ["SMP", "SMP"]]} value=${j} onChange=${v => { setJ(v); setN(60); }} />`)}<div class="wrap ia">
-    <${Card}><div class="stats"><${Stat} label="Perlu dicek" value=${jumlah("baru")} /><${Stat} label="Sudah bayar" value=${jumlah("bayar")} /><${Stat} label="Diterima" value=${jumlah("terima")} /></div></${Card}>
+    <div class="psb-saring" role="group" aria-label="Saring menurut status">${Object.entries(STATUS).map(([s, [t]]) => html`<button type="button" key=${s} class=${k === s ? "on" : ""} aria-pressed=${k === s} onClick=${() => { setK(k === s ? "" : s); setN(60); }}><b>${jumlah(s)}</b><span>${t}</span></button>`)}</div>
     <${SearchBox} value=${q} onInput=${setQ} ph="Cari nama atau nomor" />
-    <${Field} label="Tampilkan"><select class="in" value=${k} onChange=${e => { setK(e.target.value); setN(60); }}><option value="">Semua status</option>${Object.entries(STATUS).map(([s, [t]]) => html`<option key=${s} value=${s}>${t}</option>`)}</select></${Field}>
     ${khususGalat("pendaftar") ? html`<${Card}><${Empty} t="Daftar belum bisa dibuka. Pastikan aturan database terbaru sudah di-Publish." /></${Card}>` : !khususSiap("pendaftar") ? html`<${Card}><${Kerangka} n=${3} /></${Card}>`
       : !l.length ? html`<${Card}><${Empty} t=${semua.length ? "Tidak ada di bagian ini." : "Belum ada pendaftar. Yang mengisi formulir langsung muncul di sini."} icon="users" /></${Card}>`
       : html`<${Card}><div class="ia-daftar">${l.slice(0, n).map(y => html`<button type="button" class="ia-baris" key=${y.id} onClick=${() => setEd(y.id)}><span class="ia-t"><b data-asli>${y.nama}</b><small>${nomor(y)}, ${L.fmtShort(tgl(y.ts))}</small><small data-asli>${bacaIsi(y).sekolah || ""}</small></span><span class="ia-r"><${Pill} t=${stt(y)[0]} tone=${stt(y)[1]} />${tandaBukti(y)}</span></button>`)}</div></${Card}>`}
