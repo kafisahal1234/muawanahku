@@ -55,6 +55,10 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 - Dilepas: Pantauan Santri, Tahfidz, Pengelolaan Tahfidz, Ujian Iqro', Kurikulum, Kesantrian (izin, BAP, cek kesehatan), Rapor, Hari Ini, Laporan, Kinerja, mengatur pengganti guru, menyetujui silabus, mengoreksi isian orang lain.
 - Akun yang juga Mudir, Wadir, guru, atau wali asrama tetap mendapat menu peran itu. `firestore.rules` dan web belum diubah.
 
+## Keadaan 31 Des 2026, siang (dilanjutkan di sini atas permintaan Kafi: "Selesaikan ya. Kalo sudah jadi semua baru kiirm link buat download file apk")
+- Web: semua cabang sampai v25.6 sudah masuk `main`, tidak ada yang tertinggal. PR #318 (draf, `claude/web-v25-7`): notifikasi satu pintu, kuis kitab memakai soal Kuis Islami lagi, suara adzan disiapkan tetapi tersembunyi. **Menunggu izin rilis Kafi.**
+- Menunggu Kafi: rekaman adzan (dua berkas, `adzan.mp3` dan `adzan_subuh.mp3`; di HP `uji/adzan/`, di web `aset_suara/adzan/`), Cek Kesehatan tetap ada atau tidak di versi toko, dan pindahnya alamat isi `hp/...` ke hosting pondok sebelum versi toko.
+
 ## Urutan berikutnya
 **Uji penuh terakhir lulus 30 Des 2026, 18.40 WIB (`585a654`; iPhone tidak ikut, mesinnya tidak tersedia)**: arm64 35,0 MB, x86_64 36,6 MB; link tetap sudah berganti. Kafi diminta mencobanya di tablet, termasuk suara Games. Uji penuh sekarang ±17 menit: `cek`, `android`, dan `berkas-toko` berjalan bersamaan. `uji/jalan.sh` mengganti `project_id` di `firebase.xml` menjadi `demo-mq`; tanpa itu uji masuk akun gagal karena berkas pendaftaran Android menang atas `lib/data.dart`.
 
@@ -66,7 +70,7 @@ Uji penuh putaran 2 **lulus** 29 Des 2026 (`c4067c0`, 34,5 MB x86_64, 32,9 MB ar
    - **Arahan Kafi 30 Des 2026, 06.46:** jangan kaku mengikuti web yang memakai JavaScript, harus lancar di HP RAM kecil, "tapi tetep harus lebih bagus dan keren". Web = acuan isi, warna, dan letak menu; jarak atau bayangan kecil tidak dikejar.
    - **Selesai juga:** akun wali semua layar (`lib/gaya_wali.dart`), kotak isian, tombol, petunjuk (`Petunjuk`, `KotakKunci`), kartu evaluasi, setoran, dan mutaba'ah.
    - **Sudah (30 Des pagi, belum ikut uji penuh):** rincian santri, progres, peringkat, target, izin guru, nilai, jadwal, papan, Data Master, Data Santri, akun guru, kenaikan kelas, pengumuman, surat izin, BAP, cek kesehatan, tahsin, rekap pelanggaran, profil. Video, Artikel, Games, Fiqih, Dzikir, ringkasan wali sudah dibandingkan dan hanya beda kecil.
-   - **Belum:** isi rapor (di web pratinjau PDF, di HP angka per bagian: sengaja, lebih ringan). Riwayat di Tanya Kitab dan "Bagikan gambar" di ringkasan wali sudah ada.
+   - **Isi rapor (31 Des 2026):** kepala, bagian A sampai D, dan tabelnya mengikuti lembar asli `src/s_rapor.js` (`lib/tabel_rapor.dart`), widget biasa tanpa WebView; A4-nya dibuka dengan tombol. Riwayat di Tanya Kitab dan "Bagikan gambar" di ringkasan wali sudah ada.
    - Luring, antrean, dan pencegah catatan dobel sudah ditulis (lihat bagian "Aman saat sinyal buruk").
    - Rekap Pelanggaran: `KartuEvaluasi` bisa menulis nama santri, jadi Mudir dan Yayasan (`!aksesBap`) tetap memakai kartu angka. Dijaga tes "hak lihat".
    - Tasmi' yang dilewati (`lewatiTasmi`) tidak lagi terhitung "Di bawah KKM" di HP. Di web dibetulkan lewat PR #302 (v24.3).
@@ -173,7 +177,7 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 - Aturan Firestore untuk wali: log memakai `oleh: 'w:<id>'`, dokumen lain `w_<id>`, dan kolom yang boleh ditulis terbatas (lihat `test/wali_test.dart`). Wali tidak boleh membaca `mk_log`.
 - `local_auth` butuh `AudioServiceFragmentActivity` (sudah di `uji/siapkan.sh`, belum pernah diuji di Android).
 - Perintah `rev` pada teks Arab bisa menggantung. Pakai `timeout`.
-- Temuan di web (belum disampaikan ke Kafi): kuis kitab di web tidak lagi memakai soal Kuis Islami sejak soalnya pindah ke paket "kuis" (`src/belajar_soal.js` masih membaca paket "harian"). Versi HP memakainya.
+- Kuis kitab di web sempat tidak memakai soal Kuis Islami; dibetulkan di PR #318.
 
 ## Suara adzan (31 Des 2026)
 - `lib/adzan.dart` menghitung jadwal 60 hari dengan `lib/waktu.dart`, lalu `uji/adzan/Adzan.kt` (disalin `siapkan.sh`) memasang satu alarm, notifikasi, dan pemutarnya. `MainActivity.kt` kita menurunkan `AudioServiceFragmentActivity`.

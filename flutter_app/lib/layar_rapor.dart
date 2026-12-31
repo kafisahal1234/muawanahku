@@ -12,6 +12,7 @@ import 'material.dart';
 import 'mutabaah.dart' show butirRapor;
 import 'rencana.dart' show fmtBaris;
 import 'riwayat.dart' show kolInduk;
+import 'tabel_rapor.dart';
 import 'tahfidz.dart' show posLabel;
 import 'tema.dart';
 
@@ -118,81 +119,109 @@ class _LayarRaporSantriState extends State<LayarRaporSantri> {
     final akhirPrestasi = rg.sampai == L.st('ganjilSelesai') ? L.addDays(L.st('genapMulai'), -1) : rg.sampai;
     final pres = mid ? const <Dok>[] : ([for (final r in L.all('prestasi')) if (r['santri'] == id && r['rapor'] == true && '${r['tanggal']}'.compareTo(rg.dari) >= 0 && '${r['tanggal']}'.compareTo(akhirPrestasi) <= 0) r]..sort((a, b) => '${b['tanggal']}'.compareTo('${a['tanggal']}'))).take(3).toList();
     String mut(int? v) => v == null ? '—' : '$v% · ${L.predikatMut(v).h} (${L.predikatMut(v).t})';
-    String nil(num? v) => v == null ? '—' : '${fmtAngka(v)} · ${L.predikat(v).h}';
+    final lulus = [for (final j in urutanJuz) if (h.selesai.contains(j) && !h.belumTasmi.contains(j)) j], mapel = L.mapelKelas('${s['kelas']}'), akhir = [for (final m in mapel) if (L.nilaiAkhir(id, m)?.akhir case final v?) v];
     return [
       if (kurang.isNotEmpty) Perhatian('Nilai belum lengkap (yang kosong dihitung 0).\n${kurang.map((x) => '${x.nama}: ${x.kurang.first == 'belum dinilai sama sekali' ? x.kurang.first : '${x.kurang.join(', ')} belum diisi'}').join('\n')}'),
       if (lk.kurang) Perhatian('Absen halaqah belum lengkap. Kehadiran dihitung dari ${kh.tot} dari ${kh.sesi} sesi yang sudah diabsen.'),
-      Kartu(judul: mid ? 'Laporan tengah semester' : 'Laporan hasil belajar santri', anak: [
-        BarisNilai('Nama santri', '${s['nama']}'),
-        BarisNilai('NIS', ada(s['nis']) ? '${s['nis']}' : '—'),
-        BarisNilai('Kelas', '${s['kelas']}'),
-        BarisNilai('Halaqah', hq == null ? '—' : L.pendek(hq['guru'])),
-        BarisNilai('Asrama', '${asr?['nama'] ?? '—'}'),
-        BarisNilai('Wali asrama', asr == null ? '—' : L.pendek(asr['musyrif'])),
-        BarisNilai('Semester', '${L.semesterKini().nama}${mid ? ' (tengah semester)' : ''} · ${L.tp}'),
+      Kartu(anak: [
+        KepalaRapor(mid ? 'LAPORAN TENGAH SEMESTER' : 'LAPORAN HASIL BELAJAR SANTRI', [
+          ('Nama santri', '${s['nama']}'),
+          ('NIS', ada(s['nis']) ? '${s['nis']}' : '—'),
+          ('Kelas', '${s['kelas']}'),
+          ('Wali asrama', asr == null ? '—' : L.pendek(asr['musyrif'])),
+          ('Halaqah', hq == null ? '—' : L.pendek(hq['guru'])),
+          ('Asrama', '${asr?['nama'] ?? '—'}'),
+          ('Semester', '${L.semesterKini().nama}${mid ? ' (tengah semester)' : ''}'),
+          ('Tahun pelajaran', '${L.tp}'),
+        ]),
       ]),
-      Kartu(judul: "A. Perkembangan tahfidz Al-Qur'an", anak: [
+      Kartu(anak: [
+        BagianRapor(mid ? "A. Capaian tahfidz Al-Qur'an" : "A. Perkembangan tahfidz Al-Qur'an"),
         if (t != null && !t.quran) ...[Text("Masih belajar membaca · ${t.label}", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), const SizedBox(height: 8), JalurIqra(t), const SizedBox(height: 10)],
-        BarisNilai('Predikat ujian tahfidz', ujian == null ? '—' : '${L.predikat(ujian).h} (${L.predikat(ujian).t})'),
-        BarisNilai('Kehadiran halaqah', mut(kh.pct)),
-        BarisNilai('Total hafalan', h.jumlah),
-        if (mid) ...[
-          BarisNilai('Hafalan tengah semester', '${fmtBaris(cp.baris)} · ${cp.setor}× setor'),
-          BarisNilai('Target semester', '${fmtAngka(L.targetSemester)} juz'),
-          BarisNilai('Selesai semester ini', cp.juzBaru.isEmpty ? '—' : 'Juz ${cp.juzBaru.join(', ')}'),
-          BarisNilai('Posisi sekarang', h.khatam ? 'Khatam' : posLabel(h.aktif, h.baris)),
-        ] else ...[
-          BarisNilai("Tasmi' yang telah lulus", [for (final j in urutanJuz) if (h.selesai.contains(j) && !h.belumTasmi.contains(j)) j].isEmpty ? '—' : 'Juz ${[for (final j in urutanJuz) if (h.selesai.contains(j) && !h.belumTasmi.contains(j)) j].join(', ')}'),
-          if (h.belumTasmi.isNotEmpty) BarisNilai("Belum tasmi'", 'Juz ${h.belumTasmi.join(', ')}'),
-        ],
         if (nt.isNotEmpty && !mid) ...[
-          const SizedBox(height: 8),
-          const Text('Nilai ujian per surah dan juz', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
           KisiNilai([for (final (k, v) in nt) (kunci: k, nilai: v)]),
+          const SizedBox(height: 10),
         ],
+        TabelRapor(lebar: const [1, 1.25], kiri: const {0, 1}, baris: [
+          if (mid) ...[
+            ['Hafalan tengah semester', '${fmtBaris(cp.baris)} · ${cp.setor}× setor'],
+            ['Target semester', '${fmtAngka(L.targetSemester)} juz'],
+          ] else
+            ['Predikat tahfidz', ujian == null ? '—' : '${L.predikat(ujian).h} (${L.predikat(ujian).t})'],
+          ['Total hafalan', h.jumlah],
+          if (mid) ...[
+            ['Selesai semester ini', cp.juzBaru.isEmpty ? '—' : 'Juz ${cp.juzBaru.join(', ')}'],
+            ['Posisi sekarang', h.khatam ? 'Khatam' : posLabel(h.aktif, h.baris)],
+            ['Predikat ujian tahfidz', ujian == null ? '—' : '${L.predikat(ujian).h} (${L.predikat(ujian).t})'],
+          ],
+          ['Kehadiran halaqah', mut(kh.pct)],
+          if (!mid) ...[
+            ["Tasmi' yang telah lulus", lulus.isEmpty ? '—' : 'Juz ${lulus.join(', ')}'],
+            if (h.belumTasmi.isNotEmpty) ["Belum tasmi'", 'Juz ${h.belumTasmi.join(', ')}'],
+          ],
+        ]),
       ]),
-      Kartu(judul: 'B. Mata pelajaran', anak: [
-        for (final m in L.mapelKelas('${s['kelas']}'))
-          () {
-            final n = L.nilaiAkhir(id, m), asp = L.aspek(m);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(mapelBawaan[m] ?? m, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                  Pil(mid ? 'UTS ${nil(n?.uts)}' : 'Nilai akhir ${nil(n?.akhir)}', nada: L.predikat(mid ? n?.uts : n?.akhir).nada),
-                ]),
-                if (mid)
-                  BarisNilai('Kehadiran', n?.hadir == null ? '—' : '${n!.hadir}%')
-                else ...[
-                  for (final (i, a) in asp.indexed) BarisNilai(a, nil(n?.aspek[i])),
-                  BarisNilai('PAS (projek, UTS, UAS)', nil(n?.pas)),
-                ],
-              ]),
-            );
-          }(),
+      Kartu(anak: [
+        BagianRapor(mid ? 'B. Mata pelajaran' : 'B. Penilaian mata pelajaran'),
+        if (mid)
+          TabelRapor(lebar: const [1.7, 1.05, .7, .95], kepala: const ['Mata pelajaran', 'Kehadiran', 'UTS', 'Predikat'], baris: [
+            for (final m in mapel)
+              () {
+                final n = L.nilaiAkhir(id, m);
+                return [mapelBawaan[m] ?? m, n?.hadir == null ? '—' : '${n!.hadir}%', n?.uts == null ? '—' : fmtAngka(n!.uts!), n?.uts == null ? '—' : L.predikat(n!.uts).h];
+              }(),
+          ])
+        else ...[
+          for (final m in mapel) ...[
+            () {
+              final n = L.nilaiAkhir(id, m), asp = L.aspek(m);
+              String a(num? v) => v == null ? '—' : fmtAngka(v);
+              String p(num? v) => v == null ? '—' : L.predikat(v).h;
+              return TabelRapor(
+                lebar: const [2.3, .8, 1],
+                kepala: [mapelBawaan[m] ?? m, 'Nilai', 'Predikat'],
+                baris: [for (final (i, x) in asp.indexed) [x, a(n?.aspek[i]), p(n?.aspek[i])], ['PAS (projek, UTS, UAS)', a(n?.pas), p(n?.pas)]],
+                jumlah: ['Nilai akhir', a(n?.akhir), p(n?.akhir)],
+              );
+            }(),
+            const SizedBox(height: 12),
+          ],
+          if (akhir.isNotEmpty) TabelRapor(lebar: const [2.3, 1.8], baris: const [], jumlah: ['Rata-rata nilai akhir', fmtAngka((akhir.fold<num>(0, (x, y) => x + y) / akhir.length).round())]),
+        ],
+        const SizedBox(height: 10),
         Text(mid ? 'Nilai Ujian Tengah Semester (UTS). Nilai akhir disampaikan pada rapor akhir semester. KKM ${L.kkmNilai}.' : 'PAS = 30% projek + 30% UTS + 40% UAS. Nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran. KKM ${L.kkmNilai}.', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
       ]),
-      Kartu(judul: "C. Mutaba'ah ibadah dan adab", anak: [
-        BarisNilai('Ibadah (${butirRapor(L.mutPerButir(s, rg).ibadah).length - (hitunganBaru(rg.sampai) ? ibadahDariHalaqah.length : 0)} butir)', mut(mp.ibadah)),
-        BarisNilai('Adab (${butirAdab.length} butir)', mut(mp.adab)),
+      Kartu(anak: [
+        const BagianRapor("C. Mutaba'ah ibadah dan adab"),
+        TabelRapor(lebar: const [1.5, .9, 1.2], kepala: const ['Aspek', 'Capaian', 'Predikat'], baris: [
+          for (final (x, n, v) in [
+            ('Ibadah', butirRapor(L.mutPerButir(s, rg).ibadah).length - (hitunganBaru(rg.sampai) ? ibadahDariHalaqah.length : 0), mp.ibadah),
+            ('Adab', butirAdab.length, mp.adab),
+          ])
+            ['$x ($n butir)', v == null ? '—' : '$v%', v == null ? '—' : '${L.predikatMut(v).h} · ${L.predikatMut(v).t}'],
+        ]),
         if (!mid)
           () {
             final b = L.mutPerButir(s, rg);
+            String h(int? v) => v == null ? '—' : L.predikatMut(v).h;
             return Material(
               color: Colors.transparent,
-              child: ExpansionTile(tilePadding: EdgeInsets.zero, shape: const Border(), title: const Text('Nilai tiap butir', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), children: [
-                for (final (x, v) in butirRapor(b.ibadah)) BarisNilai(x, mut(v), nada: v == null ? null : L.predikatMut(v).nada),
-                const Divider(),
-                for (final (i, x) in butirAdab.indexed) BarisNilai(x, mut(b.adab[i]), nada: b.adab[i] == null ? null : L.predikatMut(b.adab[i]).nada),
+              child: ExpansionTile(tilePadding: EdgeInsets.zero, childrenPadding: const EdgeInsets.only(bottom: 8), shape: const Border(), title: const Text('Nilai tiap butir', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), children: [
+                TabelRapor(lebar: const [.45, 3, .75], kiri: const {1}, kepala: const ['No', 'Ibadah', 'Nilai'], baris: [for (final (i, (x, v)) in butirRapor(b.ibadah).indexed) ['${i + 1}', x, h(v)]]),
+                const SizedBox(height: 12),
+                TabelRapor(lebar: const [.45, 3, .75], kiri: const {1}, kepala: const ['No', 'Adab', 'Nilai'], baris: [for (final (i, x) in butirAdab.indexed) ['${i + 1}', x, h(b.adab[i])]]),
               ]),
             );
           }(),
+        const SizedBox(height: 8),
         Text("Dari ${mp.isi} hari mutaba'ah terisi. A 90–100% · B 75–89% · C 60–74% · D di bawah 60%.", style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
       ]),
-      if (pres.isNotEmpty) Kartu(judul: 'Prestasi semester ini', anak: [for (final r in pres) BarisDaftar(judul: '${r['lomba']}', ket: '${r['capaian']} · ${r['tingkat']}')]),
-      Kartu(judul: 'D. Catatan wali asrama', anak: [
+      if (pres.isNotEmpty) Kartu(anak: [
+        const BagianRapor('Prestasi semester ini'),
+        TabelRapor(lebar: const [1.8, 1, 1.1], kepala: const ['Lomba atau kegiatan', 'Capaian', 'Tingkat'], baris: [for (final r in pres) ['${r['lomba']}', '${r['capaian']}', '${r['tingkat']}']]),
+      ]),
+      Kartu(anak: [
+        BagianRapor(mid ? 'D. Catatan wali asrama' : 'D. Catatan wali asrama atau wali halaqah'),
         if (bolehCatat) ...[
           IsianTeks(key: Key('catatan-$kunci'), label: 'Catatan untuk rapor', nilai: teks!, baris: 4, maks: 400, contoh: 'Misal: Alhamdulillah hafalan lancar, perlu meningkatkan murojaah.', ubah: (v) => teks = v),
           TombolUtama(
