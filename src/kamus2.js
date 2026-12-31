@@ -8258,7 +8258,7 @@ export const KAMUS2 = {
 "Perkecil huruf": ["Smaller text", "تصغير الخط"],
 "Pengaturan notifikasi": ["Notification settings", "إعدادات الإشعارات"],
 "Suara adzan": ["Adhan sound", "صوت الأذان"],
-"Berbunyi saat masuk waktu selama aplikasi terbuka.": ["Plays at prayer time while the app is open.", "يعمل عند دخول الوقت ما دام التطبيق مفتوحًا."],
+"Adzan berbunyi saat aplikasi terbuka. Notifikasi HP tetap dikirim.": ["The adhan plays while the app is open. Phone notifications are still sent.", "يعمل الأذان ما دام التطبيق مفتوحًا، وتبقى إشعارات الهاتف مرسلة."],
 "Dengar adzan": ["Play adhan", "تشغيل الأذان"],
 "Dengar adzan Subuh": ["Play Fajr adhan", "تشغيل أذان الفجر"],
 "Hentikan adzan": ["Stop adhan", "إيقاف الأذان"],

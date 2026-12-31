@@ -106,16 +106,18 @@ export async function unggahBerkas(jalur, src, jenis, meta) {
   } catch (e) { console.warn("Unggah ke Storage gagal, memakai cara lama", e && (e.code || e.message)); return null; }
 }
 // v6.80 berkas besar (PDF Buku Iqra/Tajwid): unggah bertahap dengan kemajuan; gagal → lempar galat (pemanggil memberi tahu pengguna)
-export async function unggahBesar(jalur, blob, jenis, kemajuan) {
+export async function unggahBesar(jalur, blob, jenis, kemajuan, meta) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) throw Object.assign(new Error("offline"), { code: "offline" });
   const st = await storage(); if (!st || !uidKu()) throw Object.assign(new Error("storage"), { code: "storage" });
-  const ref = st.m.ref(st.s, jalur), tugas = st.m.uploadBytesResumable(ref, blob, { contentType: jenis, cacheControl: "public, max-age=31536000, immutable" });
+  const ref = st.m.ref(st.s, jalur), tugas = st.m.uploadBytesResumable(ref, blob, { contentType: jenis, cacheControl: "public, max-age=31536000, immutable", ...(meta ? { customMetadata: meta } : {}) });
   await new Promise((ok, no) => tugas.on("state_changed", s => kemajuan && kemajuan(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0), no, ok));
   return await st.m.getDownloadURL(ref);
 }
 export async function hapusBerkas(url) {
   try { if (!url || !String(url).startsWith(ALAMAT_STORAGE)) return; const st = await storage(); if (st) await st.m.deleteObject(st.m.ref(st.s, url)); } catch (e) { }
 }
+// berkas beralamat tetap (mis. adzan/subuh); gagal → lempar galat
+export async function hapusJalur(jalur) { const st = await storage(); if (!st || !uidKu()) throw Object.assign(new Error("storage"), { code: "storage" }); await st.m.deleteObject(st.m.ref(st.s, jalur)); }
 export const diStorage = url => typeof url === "string" && url.startsWith(ALAMAT_STORAGE);
 // Firestore tidak menerima array di dalam array (misal ajar: [["it","9A"]]): dibungkus saat simpan, dibuka saat baca
 const enc = v => (v instanceof Date ? v : Array.isArray(v) ? v.map(x => (Array.isArray(x) ? { _arr: enc(x) } : enc(x))) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "hapusPada" && typeof x === "number" ? new Date(x) : enc(x)])) : v);
