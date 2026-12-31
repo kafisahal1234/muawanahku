@@ -58,6 +58,7 @@ Susunan menu disamakan dengan web **v21.4**. **Jangan lepas** Histori Santri, Di
 ## Keadaan 31 Des 2026, siang (dilanjutkan di sini atas permintaan Kafi: "Selesaikan ya. Kalo sudah jadi semua baru kiirm link buat download file apk")
 - Web: semua cabang sampai v25.6 sudah masuk `main`, tidak ada yang tertinggal. **v25.7 terbit** 31 Des 2026 siang (PR #318, izin Kafi "Rilis v25.7"): notifikasi satu pintu, kuis kitab memakai soal Kuis Islami lagi, suara adzan disiapkan tetapi tersembunyi. Aplikasi HP sudah sama; gabungkan `main` ke cabang ini saat pekerjaan berikutnya.
 - Notifikasi (31 Des siang): pengirim baru, `storage.rules`, dan web v25.8 ada di PR #319 (cabang `claude/web-v25-8`), **jangan digabung sebelum Kafi mengizinkan**: menggabung langsung memasang ketiganya. Rinciannya di `docs/RIWAYAT.md` cabang itu.
+- APK di link tetap: c4942b7d, uji penuh lulus 31 Des 12.47 WIB (arm64 36,4 MB); adzan berbunyi dengan aplikasi tertutup di emulator memakai nada buatan.
 - Menunggu Kafi: izin PR #319, Cek Kesehatan tetap ada atau tidak di versi toko, dan pindahnya alamat isi `hp/...` ke hosting pondok sebelum versi toko.
 
 ## Urutan berikutnya
