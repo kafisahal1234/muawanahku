@@ -127,7 +127,7 @@ const WARNA_SANTRI = [
 // Doa milad: di keterangan kabar, dan untuk ustadz juga di posternya. Tanpa umur, karena keterangan ikut tampil untuk tamu.
 export const DOA_MILAD = {
   santri: ["Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.", "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", "Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan."],
-  staff: ["Terima kasih atas ilmu dan kesabarannya. Semoga umurnya berkah, sehat selalu, dan dimudahkan segala urusannya.", "Semoga Allah memberi kesehatan, melapangkan rezekinya, dan menjadikan setiap ilmunya amal jariyah.", "Terima kasih sudah membersamai para santri. Semoga Allah menjaga dan membalas dengan sebaik-baik balasan."],
+  staff: ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin.", "Jazakumullahu khairan atas ilmu dan bimbingannya. Semoga sehat selalu, berkah umurnya, dan istiqamah mendidik para santri. Aamiin.", "Semoga setiap ilmu yang diajarkan menjadi amal jariyah, dan selalu dalam ridha serta lindungan Allah SWT. Aamiin ya Rabbal 'alamin."],
 };
 export const doaMilad = (jenis, nama) => DOA_MILAD[jenis][jumlahHuruf(nama) % 3];
 const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -141,7 +141,7 @@ const NODA = [[150, 130, 300, 150], [960, 90, 260, 170], [1010, 640, 200, 260], 
 function MiladUstadz({ x, k }) {
   const x1 = 76, x2 = 520, y1 = 350, y2 = 976, r = (x2 - x1) / 2, cx = x1 + r, potong = x.fotoBadan && x.fotoMasker, kn = 1004, lb = 456, ck = kn - lb / 2;
   const lengkung = `M${x1} ${y2} V${y1 + r} A${r} ${r} 0 0 1 ${x2} ${y1 + r} V${y2}Z`, h = 790, lf = h * 0.8, xf = cx - lf / 2, yf = y2 - h;
-  const nm = String(x.nama || "").trim(), un = Math.min(46, Math.floor((lb - 40) / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("staff", x.nama), 46), yd = 1152 - ((doa.length - 1) * 44) / 2 + 11;
+  const nm = String(x.nama || "").trim(), un = Math.min(46, Math.floor((lb - 40) / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("staff", x.nama), 49), yd = 1152 - ((doa.length - 1) * 44) / 2 + 11;
   return html`<defs><radialGradient id=${k + "nd"}><stop offset="0" stop-color="#5B6652" stop-opacity=".09" /><stop offset="1" stop-color="#5B6652" stop-opacity="0" /></radialGradient>
       <linearGradient id=${k + "kt"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64825A" /><stop offset="1" stop-color="#86A172" /></linearGradient>
       <radialGradient id=${k + "by"}><stop offset="0" stop-color="#000" stop-opacity=".3" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
