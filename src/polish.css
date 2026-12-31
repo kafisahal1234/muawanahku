@@ -9792,3 +9792,8 @@ html[data-tema=gelap] .psb-saring .on{border-color:#5FD39A;background:#173A2D}ht
 .psb-lk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px;padding:0;list-style:none}.psb-lk li{padding-top:7px;border-top:4px solid var(--line);font-size:13px;font-weight:600;color:var(--mut)}.psb-lk .lewat{border-color:#0E6B4F}.psb-lk .kini{border-color:#D9A520;color:var(--ink)}html[data-tema=gelap] .psb-lk .lewat{border-color:#5FD39A}
 .psb-kerja{margin:0 0 18px}.psb-kerja h3{margin:0 0 4px;font-size:18px;color:var(--ink)}.psb-kerja p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--mut)}.psb-t{display:grid;gap:10px}.psb-kerja>.link{min-height:44px;margin-top:6px;padding:0}.ia-bukti .link+.link{margin-left:22px}
 .psb-pdf{display:block;font-size:15px}.psb-taut{display:flex;align-items:center;gap:14px;min-height:56px}.psb-taut+.psb-taut{border-top:1px solid var(--line)}.psb-taut span{flex:1;min-width:0}.psb-taut b{display:block;font-size:15px}.psb-taut small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.psb-taut .link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0;text-decoration:none}
+
+/* v27.1: balasan komentar tertutup dulu */
+.ig-km-lihat{min-height:36px}
+html[data-tema=gelap] .ig-km-lihat{color:#A8A8A8}html[data-tema=gelap] .ig-km-lihat i{background:#4A4A4A}
+.kb-c.balasan{margin-left:48px}
