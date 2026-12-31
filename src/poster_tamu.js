@@ -48,16 +48,21 @@ const tentangPsb = s => /psb|ppdb|santri[\s_-]*baru|daftar/i.test([s.judul, s.ke
 export const tautanPsb = () => (SITUS.aktif ? SITUS.url : PSB.web);
 // Poster PSB bergerak + jadwal di depan selama masa PSB, lalu foto gedung, lalu poster Admin. Tidak boleh ada poster PSB dobel:
 // poster PSB Admin yang lebih baru dari slide bawaan menggantikannya, yang lebih lama tidak ditayangkan.
-export function daftarPoster(lokal) {
-  let adm = slideTamu(lokal).filter(s => statusSlide({ ...s, aktif: true }) === "aktif" && s.foto !== "bawaan:gedung" && !hadisBawaan(s)).sort((a, b) => (a.urut || 0) - (b.urut || 0));
-  const poster = s => s.tipe === "poster" || s.tipe === "video" || s.tipe === "foto", ganti = adm.some(s => poster(s) && tentangPsb(s) && (s.ts || 0) > PSB.dibuat);
-  if (psbTayang()) adm = adm.filter(s => !(poster(s) && tentangPsb(s)) || (s.ts || 0) > PSB.dibuat);
-  adm = adm.slice(0, MAKS_SLIDE);
+export const slideLama = s => s.foto === "bawaan:gedung" || hadisBawaan(s); // isi awal lama, sudah digantikan poster gedung bawaan: tidak pernah tampil
+// v26.6: satu susunan untuk halaman tamu DAN layar pengaturan, supaya keduanya selalu sama.
+// tampil = yang dilihat tamu, berurutan; lewat = tersimpan tetapi tidak dilihat tamu (sebab: "status" | "psb" | "penuh")
+export function susunPoster(semua) {
+  const lewat = [], isi = semua.filter(s => !slideLama(s)).sort((a, b) => (a.urut || 0) - (b.urut || 0)), buang = (s, sebab) => { lewat.push({ s, sebab }); return false; };
+  const psb = s => (s.tipe === "poster" || s.tipe === "video" || s.tipe === "foto") && tentangPsb(s);
+  let adm = isi.filter(s => statusSlide({ aktif: true, ...s }) === "aktif" || buang(s, "status"));
+  if (psbTayang()) adm = adm.filter(s => !psb(s) || (s.ts || 0) > PSB.dibuat || buang(s, "psb"));
+  adm = adm.filter((s, n) => n < MAKS_SLIDE || buang(s, "penuh"));
   // urutan (v8.84): gedung + motto pondok → PSB → jadwal PSB → poster Admin lainnya
-  if (!psbTayang()) return [{ id: "kenali", bawaan: "kenali" }, ...adm];
-  const psbAdm = adm.filter(s => poster(s) && tentangPsb(s));
-  return [{ id: "kenali", bawaan: "kenali" }, ...(ganti ? psbAdm : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }, ...adm.filter(s => !psbAdm.includes(s))];
+  if (!psbTayang()) return { tampil: [{ id: "kenali", bawaan: "kenali" }, ...adm], lewat };
+  const psbAdm = adm.filter(psb);
+  return { tampil: [{ id: "kenali", bawaan: "kenali" }, ...(psbAdm.length ? psbAdm : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }, ...adm.filter(s => !psbAdm.includes(s))], lewat };
 }
+export const daftarPoster = lokal => susunPoster(slideTamu(lokal)).tampil;
 
 // v8.80 foto resolusi penuh dari hosting; salinan kecil di bundel tampil dulu supaya tidak pernah kosong. Tidak ada tulisan di atas foto.
 export const FOTO_GEDUNG = "tamu/gedung.webp?v=1";

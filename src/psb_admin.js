@@ -52,7 +52,7 @@ function Berkas({ x, k, lab }) {
   useEffect(() => { let hidup = true; setF(null); ambil(x.id, k).then(v => { if (hidup) setF(v); }).catch(() => { if (hidup) setF(""); }); return () => { hidup = false; }; }, [x.id, k, lagi]);
   const unduh = async () => { const u = URL.createObjectURL(await (await fetch(f)).blob()), a = document.createElement("a"); a.href = u; a.download = `${nomor(x)} ${lab}.${f.startsWith("data:application/pdf") ? "pdf" : "jpg"}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); };
   return html`<div class="ia-bukti">${f === null ? html`<${Kerangka} n=${1} />` : !f ? html`<p class="ia-ket">${lab} belum bisa dimuat.</p><button type="button" class="link" onClick=${() => setLagi(lagi + 1)}>Muat lagi</button>`
-    : f.startsWith("data:application/pdf") ? html`<b>${lab} (PDF)</b>` : html`<details><summary><img src=${f} alt="" /><span>${lab}</span></summary><img src=${f} alt=${lab} /></details>`}
+    : f.startsWith("data:application/pdf") ? html`<b class="psb-pdf">${lab} (PDF)</b>` : html`<details><summary><img src=${f} alt="" /><span>${lab}</span></summary><img src=${f} alt=${lab} /></details>`}
     ${f ? html`<button type="button" class="link" onClick=${unduh}>Unduh</button>` : null}${k === "bukti" ? html`<${Cocok} x=${x} siap=${!!f} />` : null}</div>`;
 }
 function Cocok({ x, siap }) {
@@ -69,7 +69,7 @@ function Rincian({ x, onClose }) {
     <${Field} label="Status"><select class="in" disabled=${sibuk} value=${x.status} onChange=${e => simpan({ status: e.target.value }, "Status disimpan")}>${Object.entries(STATUS).map(([k, [t]]) => html`<option key=${k} value=${k}>${t}</option>`)}</select></${Field}>
     ${(x.berkas || []).includes("bukti") ? null : html`<p class="ia-ket">Bukti transfer belum diunggah. Mungkin dikirim lewat WhatsApp.</p>`}
     ${BERKAS.filter(([k]) => (x.berkas || []).includes(k)).map(([k, lab]) => html`<${Berkas} key=${k} x=${x} k=${k} lab=${lab} />`)}
-    <dl class="psb-isi">${ISIAN.filter(([k]) => isi[k]).map(([k, lab, o]) => html`<div key=${k}><dt>${lab}</dt><dd data-asli>${o.t === "date" ? L.fmtTgl(isi[k]) : String(isi[k])}</dd></div>`)}</dl>
+    <dl class="psb-isi">${ISIAN.filter(([k]) => isi[k]).map(([k, lab, o = {}]) => html`<div key=${k}><dt>${lab}</dt><dd data-asli>${o.t === "date" ? L.fmtTgl(isi[k]) : String(isi[k])}</dd></div>`)}</dl>
     ${L.waLink(x.hp, teksWa) ? html`<a class="btn outline full ia-wa" href=${L.waLink(x.hp, teksWa)} target="_blank" rel="noopener"><${Icon} n="chat" s=${19} />Hubungi lewat WhatsApp</a>` : null}
     <div class="mt12"><${Field} label="Catatan Admin"><textarea class="in" maxlength="500" placeholder="Boleh kosong" value=${cat} onInput=${e => setCat(e.target.value)}></textarea></${Field}></div>
     ${cat.trim() !== (x.catatan || "") ? html`<${Btn} disabled=${sibuk} onClick=${() => simpan({ catatan: cat.trim() }, "Catatan disimpan")}>Simpan catatan</${Btn}>` : null}

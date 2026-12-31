@@ -3,7 +3,7 @@
 import asyncio, functools, io, json, threading; from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from PIL import Image; from playwright.async_api import async_playwright
 from _jalur import OUT, ROOT
-SALAH = []
+SALAH = []; AKTIF = "aktif: true" in (ROOT / "src/psb_data.js").read_text()
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
 class Diam(SimpleHTTPRequestHandler):
@@ -11,8 +11,8 @@ class Diam(SimpleHTTPRequestHandler):
 def layani(j):
     s = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Diam, directory=str(ROOT / "dist-daftar" / j))); threading.Thread(target=s.serve_forever, daemon=True).start(); return f"http://127.0.0.1:{s.server_port}/"
 def gambar(): b = io.BytesIO(); Image.effect_noise((2400, 3200), 60).convert("RGB").save(b, "JPEG", quality=80); return b.getvalue()
-ISI = {"nama": "Fulan Contoh", "tempat": "Metro", "lahir": "2012-05-04", "sekolah": "SMP Contoh", "alamat": "Jalan Contoh 1"}
-ORTU = {"ayah": "Ayah Contoh", "ibu": "Ibu Contoh", "hp": "0812 0000 0000"}
+ISI = {"nama": "Fulan Contoh", "tempat": "Metro", "sekolah": "SMP Contoh", "alamat": "Jalan Contoh 1"}
+ORTU = {"ayah": "Ayah Contoh", "ibu": "Ibu Contoh", "hpIbu": "0812 0000 1234"}
 async def situs(b, j, w, h, tema):
     n = f"{j}_{w}_{tema}"; c = await b.new_context(viewport={"width": w, "height": h}, color_scheme=tema, device_scale_factor=2); pg = await c.new_page(); pg.on("pageerror", lambda e: cek(False, f"{n} galat {str(e)[:200]}"))
     terima, jawab = [], [503]
@@ -22,16 +22,21 @@ async def situs(b, j, w, h, tema):
     cek(j in await pg.inner_text("h1"), f"{n} judul"); await foto("1")
     await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 5, f"{n} isian wajib {await pg.locator('.g').count()}")
     for k, v in ISI.items(): await pg.fill("#f-" + k, v)
-    await pg.click("text=Lanjut"); await pg.wait_for_selector("#f-ayah")
+    for k, v in {"lahir": "31", "bulan": "02", "tahun": "2012"}.items(): await pg.select_option("#f-" + k, v)
+    await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 1, f"{n} 31 Februari diterima"); await pg.select_option("#f-lahir", "04"); await pg.select_option("#f-bulan", "05")
+    await pg.click("text=Lanjut"); await pg.wait_for_selector("#f-ayah"); await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 3, f"{n} nomor HP wajib salah satu")
     for k, v in ORTU.items(): await pg.fill("#f-" + k, v)
-    await pg.reload(); await pg.wait_for_selector("#f-ayah"); cek(await pg.input_value("#f-hp") == ORTU["hp"], f"{n} isian hilang saat dimuat ulang"); await foto("2")
-    await pg.click("text=Lanjut"); await pg.wait_for_selector(".bayar"); g = gambar()
-    await pg.locator("input[type=file]").nth(0).set_input_files({"name": "bukti.jpg", "mimeType": "image/jpeg", "buffer": g}); await pg.locator("input[type=file]").nth(2).set_input_files({"name": "kk.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 contoh"})
-    await pg.wait_for_function("document.querySelectorAll('.u .ok').length===2"); await foto("3")
+    for x in ["0812 345", "0812 0000 0000", "7123456789"]: await pg.fill("#f-hpIbu", x); await pg.click("text=Lanjut"); cek(await pg.locator(".g").count() == 1, f"{n} nomor {x} diterima"); await pg.wait_for_timeout(100)
+    await pg.fill("#f-hpIbu", ORTU["hpIbu"])
+    await pg.click(".pil >> text=Lainnya"); await pg.click(".pil >> text=Teman"); await pg.fill("#f-rekomendasi", "Teman Contoh"); await pg.wait_for_timeout(300)
+    await pg.reload(); await pg.wait_for_selector("#f-ayah"); cek(await pg.input_value("#f-hpIbu") == ORTU["hpIbu"], f"{n} isian hilang saat dimuat ulang"); await foto("2")
+    await pg.click("text=Lanjut"); await pg.wait_for_selector(".bayar"); g = gambar(); await foto("3a"); await pg.check(".setuju input"); await pg.click("text=Kirim pendaftaran"); cek("bukti" in await pg.inner_text(".gp") and not terima, f"{n} bukti wajib"); await pg.uncheck(".setuju input")
+    await pg.locator("input[type=file]").nth(0).set_input_files({"name": "bukti.jpg", "mimeType": "image/jpeg", "buffer": g})
+    await pg.wait_for_function("document.querySelectorAll('.u .ok').length===1"); await foto("3")
     await pg.click("text=Kirim pendaftaran"); cek("Centang" in await pg.inner_text(".gp") and not terima, f"{n} pernyataan wajib")
     await pg.check(".setuju input"); await pg.click("text=Kirim pendaftaran"); await pg.wait_for_selector("text=ada gangguan"); jawab[0] = 200
     await pg.click("text=Kirim pendaftaran"); await pg.wait_for_selector(".nomor"); await foto("4"); a, z = terima[-2]["writes"], terima[-1]["writes"]
-    cek(len(z) == 3 and a[0]["update"]["name"] == z[0]["update"]["name"], f"{n} kiriman ulang harus id yang sama"); cek(z[1]["update"]["name"].endswith("_bukti") and len(z[1]["update"]["fields"]["isi"]["stringValue"]) <= 900000, f"{n} bukti")
+    cek(len(z) == 2 and a[0]["update"]["name"] == z[0]["update"]["name"], f"{n} kiriman ulang harus id yang sama"); cek(z[1]["update"]["name"].endswith("_bukti") and len(z[1]["update"]["fields"]["isi"]["stringValue"]) <= 900000, f"{n} bukti")
     cek(await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('mqd:')).length") == 0, f"{n} isian tertinggal di HP"); wa = await pg.get_attribute(".jadi a", "href"); cek("6281244254425" in wa and (await pg.inner_text(".nomor")) in wa, f"{n} tautan WA"); await c.close()
     pol = lambda v: v.get("stringValue", int(v["integerValue"]) if "integerValue" in v else [x["stringValue"] for x in v.get("arrayValue", {}).get("values", [])])
     return {x["update"]["name"].split("/documents/mk_")[1]: {k: pol(v) for k, v in x["update"]["fields"].items()} for x in z}
@@ -43,15 +48,15 @@ async def main():
             await g.add_init_script("window.__AI_MOCK=async()=>JSON.stringify({berhasil:true,jumlah:250000,tanggal:new Date(Date.now()+252e5).toISOString().slice(0,10),penerima:'YAYASAN WAKAF HARTATI SUYOKO',rekening:'7158558558',ref:'FT123'})")
             async def akun(k, u): await g.evaluate("([k,u,t])=>{localStorage.setItem('mk_user',JSON.stringify({kind:k,id:u}));localStorage.setItem('mk_tema',t);localStorage.setItem('mq:adzan','0')}", [k, u, tema]); await g.goto("http://localhost:8765/"); await g.wait_for_function("window.__nav&&window.__mqS&&window.__mqS.ready", timeout=30000); await g.wait_for_timeout(900)
             foto = lambda k: g.screenshot(path=str(OUT / f"daftar_admin_{w}_{k}.png"))
-            await akun("tamu", "tamu"); await g.evaluate("__nav.setTab('info')"); await g.wait_for_selector("#tm-psb"); cek(await g.locator("#tm-psb a[href*='daftars']").count() == 2, "tombol daftar tamu"); await g.locator("#tm-psb .btn-row").scroll_into_view_if_needed(); await g.wait_for_timeout(400); await foto("tamu")
+            await akun("tamu", "tamu"); await g.evaluate("__nav.setTab('info')"); await g.wait_for_selector("#tm-psb"); cek(await g.locator("#tm-psb a[href*='daftars']").count() == (2 if AKTIF else 0), "tombol daftar tamu"); await g.locator("#tm-psb a").last.scroll_into_view_if_needed(); await g.wait_for_timeout(400); await foto("tamu")
             await akun("staff", "syamsul"); await g.evaluate("__nav.go('pendaftarAdmin')"); await g.wait_for_selector("text=Halaman ini hanya untuk Admin")
             await akun("staff", "admin"); await g.evaluate("""d=>{const k='muawanahku_demo_v1',o=JSON.parse(localStorage.getItem(k)||'{}');for(const [n,v] of Object.entries(d)){const [c,i]=n.split('/');(o[c]=o[c]||{})[i]=v}localStorage.setItem(k,JSON.stringify(o))}""", d); await akun("staff", "admin")
             await g.evaluate("__nav.go('dataMaster')"); await g.click("text=Pendaftar Santri Baru"); await g.wait_for_selector(".ia-baris"); cek(await g.locator(".ia-baris").count() == 2, "dua pendaftar"); await g.wait_for_selector("text=Bukti berbeda", timeout=8000); await foto("daftar")
             cek(await g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, "admin melebar")
             await g.locator(".seg button", has_text="SMA").click(); await g.wait_for_timeout(400); cek(await g.locator(".ia-baris").count() == 1, "saring SMA"); await g.click(".ia-baris"); await g.wait_for_selector(".ia-bukti li"); await g.wait_for_timeout(700); await foto("rincian")
-            t = await g.inner_text(".sheet"); cek(all(x in t for x in ["SMP Contoh", "Ayah Contoh", "Kartu keluarga (PDF)", "Rp250.000"]), "rincian kurang")
+            t = await g.inner_text(".sheet"); cek(all(x in t for x in ["2012", "SMP Contoh", "Ayah Contoh", "Teman: Teman Contoh", "Rp250.000"]), "rincian kurang")
             await g.select_option(".sheet select", "bayar"); await g.fill(".sheet textarea", "Lunas"); await g.click("text=Simpan catatan"); await g.wait_for_timeout(500); x = [v for k, v in (await g.evaluate("__mqS.data.pendaftar")).items() if v["jenjang"] == "SMA"][0]; cek(x["status"] == "bayar" and x["catatan"] == "Lunas" and x["nama"] == "Fulan Contoh", f"status {x['status']}")
-            await g.click("text=Hapus pendaftar"); await g.wait_for_timeout(300); await g.locator("button", has_text="Hapus").last.click(); await g.wait_for_timeout(800); cek(await g.evaluate("Object.keys(__mqS.data.pendaftar).length+'/'+Object.keys(__mqS.data.pendaftarBerkas).length") == "1/2", "hapus beserta berkas"); await c.close()
+            await g.click("text=Hapus pendaftar"); await g.wait_for_timeout(300); await g.locator("button", has_text="Hapus").last.click(); await g.wait_for_timeout(800); cek(await g.evaluate("Object.keys(__mqS.data.pendaftar).length+'/'+Object.keys(__mqS.data.pendaftarBerkas).length") == "1/1", "hapus beserta berkas"); await c.close()
         await b.close()
     print("DAFTAR SALAH", len(SALAH))
 asyncio.run(main())

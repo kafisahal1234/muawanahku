@@ -17,7 +17,7 @@ const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n =
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
 // layar konten dan pantauan aplikasi: pindah ke Akun Server begitu akun itu aktif
-export const KONTEN = new Set(["berandaAtur", "sloganAdmin", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauanAplikasi"]);
+export const KONTEN = new Set(["berandaAtur", "sloganAdmin", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauanAplikasi", "logUbah", "laporanIsi"]);
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
@@ -30,7 +30,7 @@ const MENU_DATA = [
     ["home2", "teal", "Asrama & Kelas", "Tempat santri dan wali asrama", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
   ]],
   ["Tamu & aplikasi", [
-    ["image", "purple", "Poster & Slogan", "Tampilan halaman tamu dan penyemangat", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan & penyemangat", "kalimat motivasi"]]],
+    ["image", "purple", "Poster & Slogan", "Poster halaman tamu dan slogan", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan", "motto kalimat motivasi penyemangat kinerja"]]],
     ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
     ["file", "teal", "Artikel Islami", "Tambah atau hapus tautan artikel", null, [["artikel", "Artikel Islami", "tautan bacaan"]]],
     ["play", "blue", "Video Islami", "Tambah atau sembunyikan video", null, [["video", "Video Islami", "tautan kajian"]]],
@@ -42,7 +42,7 @@ const MENU_DATA = [
 ];
 export function DataMaster() {
   useApp();
-  const kt = kelolaKonten(), menu = MENU_DATA.map(([j, l]) => [kt ? j : j.replace("Tamu & aplikasi", "Riwayat"), l.map(b => [...b.slice(0, 5), b[5].filter(([s]) => (kt || !KONTEN.has(s)) && !(s === "halaqahAdmin" && L.adminAkunSaja(me())))]).filter(b => b[5].length).map(b => (!kt && b[4] === "pantau" ? [b[0], b[1], "Riwayat & Laporan", "Riwayat perubahan dan laporan konten", b[4], b[5]] : b))]).filter(x => x[1].length);
+  const kt = kelolaKonten(), menu = MENU_DATA.map(([j, l]) => [j, l.map(b => [...b.slice(0, 5), b[5].filter(([s]) => (kt || !KONTEN.has(s)) && !(s === "halaqahAdmin" && L.adminAkunSaja(me())))]).filter(b => b[5].length)]).filter(x => x[1].length);
   const ss = L.santriList(), [q, setQ] = useState("");
   const buka = (jenis, layar) => jenis ? nav.go("adminGabung", { jenis, ...(layar ? { k: layar } : {}) }) : nav.go(layar);
   const baris = (ic, warna, t, ket, go) => html`<button class="menu-row" key=${t} onClick=${go}><span class=${"mr-ic " + warna}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}<small>${ket}</small></span><${Icon} n="right" s=${18} /></button>`;
