@@ -510,7 +510,7 @@ class Data {
 
   /// Halaqah yang dipegang guru ini beserta santrinya; null = akun ini tidak punya halaqah. [halaqah] = halaqah ustadz yang sedang
   /// digantikan; [sid] = santri yang diisi, dipakai bila ia tidak ada di halaqah guru ini.
-  static Future<Halaqah?> muatHalaqah(String idGuru, {String? halaqah, String? sid}) async {
+  static Future<Halaqah?> muatHalaqah(String idGuru, {String? halaqah, String? sid, String? tanggal}) async {
     final edit = await _isi('halaqahEdit');
     final semua = gabungMaster(halaqahBawaan, edit);
     var h = semua.where((x) => halaqah != null ? x['id'] == halaqah : x['guru'] == idGuru).firstOrNull;
@@ -523,9 +523,9 @@ class Data {
       santri = santriHalaqah('${h['id']}', daftar, semua, asrama);
     }
     if (h == null) return null;
-    final tgl = sekarang();
+    final tgl = tanggal == null ? sekarang() : DateTime.parse('${tanggal}T00:00:00Z');
     final kalender = await _isi('kalender');
-    final izin = await _izinDekat();
+    final izin = tanggal == null ? await _izinDekat() : await _isi('izin');
     final s = sesiAktif(tgl, pondokHalaqah(h, asrama), kalender);
     return Halaqah(
       id: h['id'] as String,

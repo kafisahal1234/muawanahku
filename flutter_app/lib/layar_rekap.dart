@@ -6,12 +6,14 @@ import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
+import 'gaya.dart' show BarisMenu, GrupBaris;
 import 'evaluasi.dart' hide namaHalaqah, namaAsrama;
 import 'layar_laporan.dart' show EvaluasiRekap;
 import 'material.dart';
 import 'panel.dart';
 import 'beranda.dart' show pondokSantri;
 import 'rencana.dart' show fmtBaris;
+import 'tema.dart';
 import 'unduh.dart';
 import 'unduh_ziyadah.dart';
 
@@ -51,7 +53,8 @@ int _jml<T>(Iterable<T> xs, num Function(T) f) => xs.fold<num>(0, (n, x) => n + 
 
 /// Kerangka layar rekap: pilihan periode di atas, lalu isi yang dihitung ulang saat periode atau data berubah.
 class _Rekap extends StatefulWidget {
-  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi, this.evaluasi, required this.unduh});
+  const _Rekap({required this.judul, required this.sub, required this.bantuan, required this.kol, required this.fokus, required this.isi, this.evaluasi, required this.unduh, this.per});
+  final Periode? per; // waktu yang sedang dipilih di Laporan
   final String Function() judul, sub;
   final String bantuan, fokus;
   final List<String> kol;
@@ -64,7 +67,8 @@ class _Rekap extends StatefulWidget {
 }
 
 class _RekapState extends State<_Rekap> {
-  final p = Periode();
+  late final p = Periode(jenis: widget.per?.jenis, ref: widget.per?.ref, fokus: widget.fokus);
+  bool rinci = false;
 
   @override
   void dispose() {
@@ -87,9 +91,14 @@ class _RekapState extends State<_Rekap> {
               PilihPeriode(p: p, fokus: widget.fokus),
               if (ev != null) ...[
                 EvaluasiRekap(kunci: '${widget.judul()}|${widget.sub()}', jenis: p.jenis, rg: p.rg, buat: ev),
-                const Padding(padding: EdgeInsets.fromLTRB(4, 4, 4, 10), child: Text('Rincian per aspek', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
+                GrupBaris([
+                  BarisMenu(
+                    key: const Key('buka-rinci'), ikon: Icons.view_agenda_outlined, nada: 'teal', judul: rinci ? 'Tutup rincian' : 'Rincian per aspek', ket: 'Angka tiap santri, halaqah, atau kelas',
+                    kanan: Icon(rinci ? Icons.expand_less : Icons.expand_more, size: 20, color: Warna.redup), ketuk: () => setState(() => rinci = !rinci),
+                  ),
+                ]),
               ],
-              ...widget.isi(p.rg),
+              if (ev == null || rinci) ...widget.isi(p.rg),
               if (widget.unduh(p) case final u?) u,
             ];
           },
@@ -99,14 +108,16 @@ class _RekapState extends State<_Rekap> {
 
 // ================= TAHFIDZ =================
 class LayarRekapTahfidz extends StatelessWidget {
-  const LayarRekapTahfidz({super.key, this.halaqah});
+  const LayarRekapTahfidz({super.key, this.halaqah, this.per});
+  final Periode? per;
   final String? halaqah;
 
   List<Dok> get _hq => halaqah != null ? [if (L.halaqah(halaqah) != null) L.halaqah(halaqah)!] : lingkupRekap().halaqah;
 
   @override
   Widget build(BuildContext context) => _Rekap(
-        judul: () => _hq.length == 1 ? 'Rekap ${_hq.first['nama']}' : 'Rekap Tahfidz',
+        per: per,
+        judul: () => _hq.length == 1 ? 'Laporan ${_hq.first['nama']}' : 'Laporan Tahfidz',
         sub: () {
           final n = _jml(_hq, (h) => L.santriHalaqahId(h['id']).length);
           return _hq.length == 1 ? '${L.pendek(_hq.first['guru'])} · $n santri' : '${_hq.length} halaqah · $n santri';
@@ -119,7 +130,7 @@ class LayarRekapTahfidz extends StatelessWidget {
         unduh: (p) => _hq.isEmpty
             ? null
             : UnduhRekap(
-                judul: _hq.length == 1 ? 'Rekap ${_hq.first['nama']}' : 'Rekap Tahfidz',
+                judul: _hq.length == 1 ? 'Laporan ${_hq.first['nama']}' : 'Laporan Tahfidz',
                 rg: p.rg,
                 ttd: 'tahfidz',
                 tabel: () => tabelTahfidz(_hq, p.rg),
@@ -255,7 +266,8 @@ _Kelas _dataKelas(String mp, String k, Rentang rg) {
 String _nadaNilai(num? v) => v == null ? 'muted' : v < L.kkmNilai ? 'red' : v >= 90 ? 'green' : v >= 80 ? 'blue' : 'gold';
 
 class LayarRekapMapel extends StatelessWidget {
-  const LayarRekapMapel({super.key, this.mapel, this.kelas, this.milikSaya = false, this.kurikulum = false});
+  const LayarRekapMapel({super.key, this.mapel, this.kelas, this.milikSaya = false, this.kurikulum = false, this.per});
+  final Periode? per;
   final String? mapel, kelas;
   final bool milikSaya, kurikulum;
 
@@ -268,7 +280,8 @@ class LayarRekapMapel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Rekap(
-        judul: () => _pasang.length == 1 ? '${_nm(_pasang.first.$1)} · Kelas ${_pasang.first.$2}' : (kurikulum ? 'Rekap KBM' : 'Rekap Mapel'),
+        per: per,
+        judul: () => _pasang.length == 1 ? '${_nm(_pasang.first.$1)} · Kelas ${_pasang.first.$2}' : (kurikulum ? 'Laporan KBM' : 'Laporan Mapel'),
         sub: () => _pasang.length == 1 ? '${L.santriKelas(_pasang.first.$2).length} santri' : '${_pasang.length} kelas · ${{for (final x in _pasang) x.$1}.length} mapel',
         bantuan: 'rekapMapel',
         fokus: 'kbm',
@@ -278,7 +291,7 @@ class LayarRekapMapel extends StatelessWidget {
         unduh: (p) => _pasang.isEmpty
             ? null
             : UnduhRekap(
-                judul: _pasang.length == 1 ? 'Rekap ${_nm(_pasang.first.$1)} Kelas ${_pasang.first.$2}' : (kurikulum ? 'Rekap KBM' : 'Rekap Mapel'),
+                judul: _pasang.length == 1 ? 'Laporan ${_nm(_pasang.first.$1)} Kelas ${_pasang.first.$2}' : (kurikulum ? 'Laporan KBM' : 'Laporan Mapel'),
                 rg: p.rg,
                 ttd: 'mapel',
                 tabel: () => tabelMapel(_pasang, p.rg),
@@ -344,13 +357,15 @@ class LayarRekapMapel extends StatelessWidget {
 
 // ================= ASRAMA =================
 class LayarRekapAsrama extends StatelessWidget {
-  const LayarRekapAsrama({super.key, this.asrama});
+  const LayarRekapAsrama({super.key, this.asrama, this.per});
+  final Periode? per;
   final String? asrama;
   List<Dok> get _asr => asrama != null ? [if (L.asrama(asrama) != null) L.asrama(asrama)!] : lingkupRekap().asrama;
 
   @override
   Widget build(BuildContext context) => _Rekap(
-        judul: () => _asr.length == 1 ? 'Rekap Asrama ${_asr.first['nama']}' : 'Rekap Asrama',
+        per: per,
+        judul: () => _asr.length == 1 ? 'Laporan Asrama ${_asr.first['nama']}' : 'Laporan Asrama',
         sub: () => '${_asr.length == 1 ? L.pendek(_asr.first['musyrif']) : '${_asr.length} asrama'} · ${_jml(_asr, (a) => L.santriAsrama(a['id']).length)} santri',
         bantuan: 'rekapAsrama',
         fokus: 'asrama',
@@ -358,7 +373,7 @@ class LayarRekapAsrama extends StatelessWidget {
         kol: const [..._induk, 'mutabaah', 'mutLibur', 'izinGuru', 'izin'],
         unduh: (p) => _asr.isEmpty
             ? null
-            : UnduhRekap(judul: _asr.length == 1 ? 'Rekap Asrama ${_asr.first['nama']}' : 'Rekap Asrama', rg: p.rg, ttd: 'asrama', tabel: () => tabelAsrama(_asr, p.rg)),
+            : UnduhRekap(judul: _asr.length == 1 ? 'Laporan Asrama ${_asr.first['nama']}' : 'Laporan Asrama', rg: p.rg, ttd: 'asrama', tabel: () => tabelAsrama(_asr, p.rg)),
         isi: (rg) {
           final asr = _asr;
           if (asr.isEmpty) return const [Keadaan('Akun ini belum memegang asrama.')];
@@ -395,7 +410,8 @@ class LayarRekapAsrama extends StatelessWidget {
 // ================= CEKLIS MUSYRIF =================
 /// Rekap ceklis harian semua wali asrama, untuk Mudir (RekapKhidmah di src/s_khidmah.js).
 class LayarRekapCeklis extends StatelessWidget {
-  const LayarRekapCeklis({super.key, this.pondok});
+  const LayarRekapCeklis({super.key, this.pondok, this.per});
+  final Periode? per;
   final String? pondok;
 
   List<(Dok, Dok)> get _wali => [
@@ -406,7 +422,8 @@ class LayarRekapCeklis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Rekap(
-        judul: () => 'Rekap Ceklis Musyrif',
+        per: per,
+        judul: () => 'Laporan Ceklis Musyrif',
         sub: () => 'Ceklis harian wali asrama${pondok == null ? '' : ' · Pondok $pondok'}',
         bantuan: 'rekapKhidmah',
         fokus: 'asrama',
@@ -415,7 +432,7 @@ class LayarRekapCeklis extends StatelessWidget {
         unduh: (p) => _wali.isEmpty
             ? null
             : UnduhRekap(
-                judul: 'Rekap Ceklis Musyrif',
+                judul: 'Laporan Ceklis Musyrif',
                 rg: p.rg,
                 ttd: 'kesantrian',
                 tabel: () {
@@ -452,13 +469,15 @@ class LayarRekapCeklis extends StatelessWidget {
 
 // ================= KESANTRIAN =================
 class LayarRekapKesantrian extends StatelessWidget {
-  const LayarRekapKesantrian({super.key, this.asrama, this.pondok});
+  const LayarRekapKesantrian({super.key, this.asrama, this.pondok, this.per});
+  final Periode? per;
   final String? asrama, pondok;
   List<Dok> get _asr => asrama != null ? [if (L.asrama(asrama) != null) L.asrama(asrama)!] : [for (final a in lingkupRekap().asrama) if (pondok == null || a['pondok'] == pondok) a];
 
   @override
   Widget build(BuildContext context) => _Rekap(
-        judul: () => _asr.length == 1 ? 'Kesantrian · Asrama ${_asr.first['nama']}' : pondok != null ? 'Rekap Kesantrian · Pondok $pondok' : 'Rekap Kesantrian',
+        per: per,
+        judul: () => _asr.length == 1 ? 'Kesantrian · Asrama ${_asr.first['nama']}' : pondok != null ? 'Laporan Kesantrian · Pondok $pondok' : 'Laporan Kesantrian',
         sub: () => 'Izin dan pelanggaran · ${_jml(_asr, (a) => L.santriAsrama(a['id']).length)} santri',
         bantuan: 'rekapKesantrian',
         fokus: 'asrama',
@@ -467,7 +486,7 @@ class LayarRekapKesantrian extends StatelessWidget {
         unduh: (p) => _asr.isEmpty
             ? null
             : UnduhRekap(
-                judul: _asr.length == 1 ? 'Kesantrian · Asrama ${_asr.first['nama']}' : pondok != null ? 'Rekap Kesantrian · Pondok $pondok' : 'Rekap Kesantrian',
+                judul: _asr.length == 1 ? 'Kesantrian · Asrama ${_asr.first['nama']}' : pondok != null ? 'Laporan Kesantrian · Pondok $pondok' : 'Laporan Kesantrian',
                 rg: p.rg,
                 ttd: 'kesantrian',
                 tabel: () => tabelKesantrian(_asr, p.rg),

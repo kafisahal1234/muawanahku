@@ -13,7 +13,6 @@ import 'layar_impor.dart';
 import 'layar_kalender.dart';
 import 'layar_laporan.dart';
 import 'layar_nilai.dart';
-import 'layar_rekap.dart';
 import 'layar_silabus.dart';
 import 'material.dart';
 import 'panel.dart';
@@ -78,27 +77,28 @@ class LayarKurikulum extends StatelessWidget {
               MenuPantau([
                 pantau(Icons.checklist, 'Papan Kelengkapan', 'Absen kelas, jurnal, nilai, dan progres silabus tiap mapel & kelas. Ingatkan guru lewat WhatsApp.', LayarPapan.new),
                 pantau(Icons.description_outlined, 'Silabus', 'Daftar materi tiap mapel per semester, persetujuan, dan kemajuannya menurut jurnal.', LayarSilabus.new),
-                pantau(Icons.insert_chart_outlined, 'Rekap KBM & Jurnal', 'Keterlaksanaan KBM, kehadiran santri di kelas, dan isi jurnal mengajar per guru & mapel.', () => const LayarRekapMapel(kurikulum: true)),
                 pantau(Icons.workspace_premium_outlined, 'Rekap Nilai', 'Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.', LayarRekapNilai.new),
                 pantau(Icons.star_outline, 'Ranking Prestasi', "Peringkat santri gabungan tahfidz, nilai mapel, mutaba'ah, dan kehadiran. Umum dan per kelas.", LayarRanking.new),
                 pantau(Icons.calendar_month_outlined, 'Jadwal & Pengampu', 'Jadwal mengajar tiap hari, guru pengampu tiap mapel, dan jam pelajaran.', () => const LayarJadwal(lihatSaja: true)),
                 pantau(Icons.work_off_outlined, 'Izin Guru', 'Guru yang izin tidak mengajar beserta alasannya.', LayarRekapIzinGuru.new, angka: '$izin hari ini', nada: izin > 0 ? 'gold' : 'muted'),
                 pantau(Icons.event_outlined, 'Kalender', 'Hari libur, jadwal khusus, dan tanggal semester.', LayarKalender.new),
               ])
-            else
+            else ...[
               Kartu(judul: 'Menu Kurikulum', anak: [
                 DeretUbin(anak: [
                   Ubin(label: 'Jadwal & Pengampu', ikon: 'calendar', warna: 'orange', ketuk: () => ke(const LayarJadwal())),
                   Ubin(label: 'Papan Kelengkapan', ikon: 'checksq', warna: 'indigo', ketuk: () => ke(const LayarPapan())),
                   Ubin(label: 'Silabus', ikon: 'file', warna: 'blue', ketuk: () => ke(const LayarSilabus())),
-                  Ubin(label: 'Rekap KBM', ikon: 'chart', warna: 'teal', ketuk: () => ke(const LayarRekapMapel(kurikulum: true))),
-                  Ubin(label: 'Rekap Nilai', ikon: 'award', warna: 'gold', ketuk: () => ke(const LayarRekapNilai())),
-                  Ubin(label: 'Ranking Prestasi', ikon: 'star', warna: 'emerald', ketuk: () => ke(const LayarRanking())),
                   Ubin(label: 'Izin Guru', ikon: 'briefcase', warna: 'slate', angka: izin, ketuk: () => ke(const LayarRekapIzinGuru())),
-                  Ubin(label: 'Kalender', ikon: 'cal2', warna: 'pink', ketuk: () => ke(const LayarKalender())),
-                  Ubin(label: 'Koreksi Input Mapel', ikon: 'clock', warna: 'coral', ketuk: () => ke(const LayarRiwayatModul(modul: 'mapel'))),
                 ]),
               ]),
+              MenuBaris([
+                barisMenu('Rekap nilai', () => ke(const LayarRekapNilai())),
+                barisMenu('Ranking prestasi', () => ke(const LayarRanking())),
+                barisMenu('Kalender', () => ke(const LayarKalender()), ket: 'Hari libur dan tanggal semester'),
+                barisMenu('Koreksi input mapel', () => ke(const LayarRiwayatModul(modul: 'mapel'))),
+              ]),
+            ],
             Kartu(
               judul: 'Keterlaksanaan hari ini',
               anak: slot.isEmpty

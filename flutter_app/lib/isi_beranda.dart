@@ -320,6 +320,32 @@ class BagianTugas extends StatelessWidget {
   }
 }
 
+/// Pintu pimpinan ke keadaan pondok saat tidak ada tugas (bila ada, pintunya di dalam kartu tugas).
+class BarisKeadaan extends StatelessWidget {
+  const BarisKeadaan({super.key, required this.buka});
+  final VoidCallback buka;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Material(
+          color: Warna.kartu,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Warna.garisTipis)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: buka,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(children: [
+                Expanded(child: Text('Keadaan pondok hari ini', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Warna.hijau))),
+                Icon(Icons.chevron_right, size: 20, color: Warna.hijau),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
 class KartuLaporan extends StatelessWidget {
   const KartuLaporan({super.key, required this.laporan, required this.buka});
   final List<Laporan> laporan;

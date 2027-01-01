@@ -144,7 +144,7 @@ class _LayarHariIniState extends State<LayarHariIni> {
   Widget build(BuildContext context) {
     final semua = pondokPimpinan();
     return LayarData(
-      judul: 'Hari Ini',
+      judul: 'Keadaan pondok hari ini',
       bantuan: 'hariIni',
       sub: () => '${L.fmtTgl(L.today())}, pukul ${L.fmtJam(L.kini())}',
       kol: [...kolEvaluasi(), 'izinAju', if (bolehLihatSehat) 'cekSehat'],

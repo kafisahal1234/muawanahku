@@ -32,12 +32,10 @@ import 'layar_artikel.dart';
 import 'layar_atur.dart';
 import 'layar_bantuan.dart';
 import 'layar_bap.dart' show gambarSimpan;
-import 'layar_cari.dart';
 import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_google.dart' show logoGoogle;
 import 'layar_kabar.dart' show bagikanKabar, lembarLapor;
-import 'layar_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_quran.dart';
 import 'layar_sholat.dart';
@@ -125,7 +123,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     super.initState();
     if (LayarUtamaTamu.tab.contains(Tema.tabAwal)) tab = Tema.tabAwal;
     Tema.tabAwal = 'Beranda';
-    bacaUrutan(idTamu).then((u) => mounted ? setState(() => urutan = u) : null);
+    bacaUrutan(idTamu, menuTamu).then((u) => mounted ? setState(() => urutan = u) : null);
     KabarTamu.i.ikuti(8);
     NamaTamu.kirim();
     SimpanTamu.berubah.addListener(_segar);
@@ -192,10 +190,8 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const DenganAjakan(wali: false, child: LayarTajwid()));
       case 'Kamus Bahasa':
         pergi(const LayarBahasa());
-      case 'Fiqih':
-        pergi(const LayarFiqih());
       case 'Kitab':
-        pergi(const DenganAjakan(wali: false, child: LayarMaktabah()));
+        pergi(const DenganAjakan(wali: false, child: LayarFiqih()));
       case 'Games Islami':
         bukaGames(context, MainKuis.mode == 'anak' ? const LayarKuis() : const DenganAjakan(wali: false, child: LayarKuis()));
       case 'Infaq':
@@ -206,8 +202,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const LayarTafsirAyat());
       case 'Tanya Kitab':
         pergi(const LayarTanyaKitab());
-      case 'Hadits':
-        pergi(const LayarInfoKitab(k: 'arbain'));
       case 'Video' || 'Video Islami':
         pergi(const LayarVideo());
       case 'Artikel' || 'Artikel Islami':
@@ -264,7 +258,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
           padding: const EdgeInsets.fromLTRB(16, 13, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al\u00A0Muawanah", key: const Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al\u00A0Muawanah", key: const Key('nama-pondok'), textAlign: TextAlign.center, style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
             KartuSholat(buka: () => _buka('Jadwal Sholat')),
           ]),
         ),
@@ -277,29 +271,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
             angka: (_) => 0,
             ketuk: (m) => m.label == 'Lainnya' ? bukaLainnya(context, menu: lain, angka: (_) => 0, ketuk: (x) => _buka(x.label)) : _buka(m.label),
             atur: _atur,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Material(
-              color: WarnaTamu.kartu,
-              borderRadius: BorderRadius.circular(25),
-              child: InkWell(
-                key: const Key('cari-tamu'),
-                borderRadius: BorderRadius.circular(25),
-                onTap: () => buka<void>(context, LayarCari(bukaMenu: _buka)),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 50),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                    child: Row(children: [
-                      ikonGarisSvg('search', 20, WarnaTamu.teks),
-                      const SizedBox(width: 11),
-                      Expanded(child: Text('Cari surah, doa, kitab, atau pertanyaan', style: TextStyle(fontSize: 14.5, height: 1.3, letterSpacing: 0, color: WarnaTamu.redup))),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),

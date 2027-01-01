@@ -1,5 +1,5 @@
-// Data Master bagian tamu & aplikasi: poster tamu, slogan, daftar tamu, ulasan, data infaq, pantauan, riwayat perubahan,
-// dan laporan konten (src/beranda_atur.js, slogan.js, tamu_admin.js, ulasan.js, infaq_admin.js, pantauan_aplikasi.js, s_koreksi.js, lapor_isi.js).
+// Data Master bagian tamu & aplikasi: poster tamu, daftar tamu, ulasan, data infaq, pantauan, riwayat perubahan,
+// dan laporan konten (src/beranda_atur.js, tamu_admin.js, ulasan.js, infaq_admin.js, pantauan_aplikasi.js, s_koreksi.js, lapor_isi.js).
 import 'dart:convert';
 import 'dart:io';
 
@@ -278,88 +278,6 @@ class LayarPosterTamu extends StatelessWidget {
                 if (boleh) aksi(s, null, sebab == 'status' && s['aktif'] == true),
               ]),
             const Catatan('Halaman tamu ikut berubah setelah aplikasi web dibuka oleh pengelolanya.'),
-          ];
-        },
-      );
-}
-
-// ================= SLOGAN =================
-// Hanya yang memang tampil (web v26.6): motto resmi di poster pertama tamu, dan kalimat budaya kerja di menu Kinerja.
-// Entri lama jenis pondok, dalil, atau untuk wali dibiarkan di database tetapi tidak ditampilkan.
-const mottoPondok = "Mencetak Generasi Qur'ani yang Kokoh Imannya, Mulia Akhlaknya, Terampil dan Mandiri";
-const _sloganAwal = [
-  'Bekerja sebagai ibadah, bergerak sebagai tim, berkembang sebagai lembaga.',
-  'Jangan bertanya "ini tugas siapa?" Bertanyalah, "apa yang bisa saya bantu agar tujuan pondok tercapai?"',
-  'Budaya kerja adalah kebiasaan nyata setiap hari, bahkan ketika tidak ada yang mengawasi.',
-  'Jangan hanya mengulang pekerjaan yang sama setiap hari, belajarlah agar menghasilkan kualitas lebih baik.',
-  'Jangan hanya menggugurkan kewajiban. Pastikan amanah ditunaikan dengan kualitas terbaik dan memberikan manfaat.',
-];
-
-bool _sloganDipakai(Dok x) => ada(x['t']) && x['j'] == 'budaya' && x['u'] != 'wali';
-List<Dok> _sloganTersimpan() => switch (L.kalender['setelan']?['slogan']) { final List l => [for (final x in l) if (x is Map) x.cast<String, dynamic>()], _ => const [] };
-
-List<Dok> daftarSlogan() {
-  final l = [for (final x in _sloganTersimpan()) if (_sloganDipakai(x)) x];
-  return l.isNotEmpty ? l : [for (final (i, t) in _sloganAwal.indexed) {'id': 'kerja${i + 1}', 't': t, 's': 'Budaya Kerja', 'j': 'budaya', 'u': 'staf', 'on': true}];
-}
-
-/// Kalimat hari ini di menu Kinerja, bergantian tiap hari; semua disembunyikan = tidak ada.
-Dok? sloganHariIni() {
-  final l = [for (final x in daftarSlogan()) if (x['on'] != false) x];
-  return l.isEmpty ? null : l[DateTime.parse('${L.today()}T00:00:00Z').millisecondsSinceEpoch ~/ 864e5 % l.length];
-}
-
-class LayarSlogan extends StatelessWidget {
-  const LayarSlogan({super.key});
-
-  Future<bool> _simpan(BuildContext c, List<Dok> l, String pesan) =>
-      simpan(c, () => Simpan.tulis('kalender', 'setelan', {'slogan': [for (final x in _sloganTersimpan()) if (!_sloganDipakai(x)) x, ...l]}, gabung: true), pesan);
-
-  Future<void> _form(BuildContext layar, Dok awal) {
-    final f = {...awal};
-    return lembar<void>(layar, ada(awal['id']) ? 'Ubah kalimat' : 'Tambah kalimat', (c, set) => [
-          IsianTeks(key: const Key('slogan-t'), label: 'Kalimat', baris: 3, maks: 160, contoh: 'Contoh: Bekerja sebagai ibadah, bergerak sebagai tim.', nilai: '${f['t'] ?? ''}', ubah: (v) => f['t'] = v),
-          IsianTeks(label: 'Sumber (boleh kosong)', maks: 60, contoh: 'Budaya Kerja', nilai: '${f['s'] ?? ''}', ubah: (v) => f['s'] = v),
-          const SizedBox(height: 14),
-          TombolUtama(
-            key: const Key('slogan-simpan'),
-            teks: 'Simpan',
-            ketuk: () async {
-              final t = '${f['t'] ?? ''}'.trim();
-              if (t.isEmpty) return pesan(layar, 'Tulis kalimatnya dulu.');
-              final x = {...f, 't': t, 's': '${f['s'] ?? ''}'.trim(), 'on': f['on'] != false, 'id': ada(f['id']) ? f['id'] : idBaru('sg')}, l = daftarSlogan(), i = l.indexWhere((o) => o['id'] == x['id']);
-              i >= 0 ? l[i] = x : l.add(x);
-              if (await _simpan(layar, l, 'Tersimpan') && c.mounted) Navigator.pop(c);
-            },
-          ),
-        ]);
-  }
-
-  @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Slogan',
-        bantuan: 'sloganAdmin',
-        sub: () => 'Yang tampil di aplikasi',
-        kol: _induk,
-        aksi: () => TombolUtama(teks: 'Tambah kalimat', ikon: Icons.add, ketuk: () => _form(context, const {'t': '', 's': '', 'j': 'budaya', 'u': 'staf', 'on': true})),
-        isi: (context) {
-          final l = daftarSlogan(), kini = sloganHariIni()?['id'];
-          return [
-            const Kartu(judul: 'Motto pondok', anak: [Text(mottoPondok, style: TextStyle(fontSize: 15, height: 1.45)), SizedBox(height: 6), Text('Tampil di poster pertama halaman tamu.', style: TextStyle(fontSize: 12.5, color: Warna.redup))]),
-            const Kartu(judul: 'Kalimat di menu Kinerja', anak: [Text('Tampil untuk ustadz, satu kalimat per hari bergantian.', style: TextStyle(fontSize: 14, color: Warna.redup))]),
-            for (final (i, x) in l.indexed)
-              Opacity(
-                opacity: x['on'] == false ? .55 : 1,
-                child: Kartu(anak: [
-                  InkWell(onTap: () => _form(context, x), child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${x['t']}', style: const TextStyle(fontSize: 15, height: 1.45)), const SizedBox(height: 4), Text([if (ada(x['s'])) '${x['s']}', if (x['id'] == kini) 'Tampil hari ini', if (x['on'] == false) 'Disembunyikan'].join(' · '), style: const TextStyle(fontSize: 12.5, color: Warna.redup))]))),
-                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    IconButton(tooltip: 'Naik', onPressed: i == 0 ? null : () => _simpan(context, [...l]..insert(i - 1, l[i])..removeAt(i + 1), 'Urutan disimpan'), icon: const Icon(Icons.arrow_upward, size: 20)),
-                    IconButton(tooltip: 'Turun', onPressed: i == l.length - 1 ? null : () => _simpan(context, [...l]..removeAt(i)..insert(i + 1, l[i]), 'Urutan disimpan'), icon: const Icon(Icons.arrow_downward, size: 20)),
-                    IconButton(tooltip: x['on'] == false ? 'Tampilkan' : 'Sembunyikan', onPressed: () => _simpan(context, [for (final o in l) o['id'] == x['id'] ? {...o, 'on': o['on'] == false} : o], x['on'] == false ? 'Ditampilkan' : 'Disembunyikan'), icon: Icon(x['on'] == false ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20)),
-                    IconButton(tooltip: 'Hapus', onPressed: () async { if (await tanya(context, 'Hapus kalimat ini?', '${x['t']}', 'Hapus') && context.mounted) await _simpan(context, [for (final o in l) if (o['id'] != x['id']) o], 'Kalimat dihapus'); }, icon: const Icon(Icons.delete_outline, size: 20)),
-                  ]),
-                ]),
-              ),
           ];
         },
       );

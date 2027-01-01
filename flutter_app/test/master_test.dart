@@ -1,4 +1,4 @@
-// Data Master dengan akun Admin contoh: santri, akun guru, mengeluarkan santri, arsip, slogan, dan infaq (data di memori).
+// Data Master dengan akun Admin contoh: santri, akun guru, mengeluarkan santri, arsip, dan infaq (data di memori).
 import 'dart:convert';
 import 'dart:io';
 
@@ -136,13 +136,7 @@ void main() {
     expect(L.santri(sid)!['kelas'], '8');
   });
 
-  testWidgets('slogan ditambah, infaq ditandai masuk tanpa membuka nama', (t) async {
-    await bukaLayar(t, const LayarSlogan());
-    final n = daftarSlogan().length;
-    await ketuk(t, find.text('Tambah kalimat'));
-    await tulis(t, 'slogan-t', 'Kalimat contoh');
-    await ketuk(t, find.byKey(const Key('slogan-simpan')));
-    expect(daftarSlogan().length, n + 1);
+  testWidgets('infaq ditandai masuk tanpa membuka nama', (t) async {
     await bukaLayar(t, const LayarInfaqAdmin());
     await ketuk(t, find.text('Contoh'));
     await ketuk(t, find.byKey(const Key('infaq-simpan')));

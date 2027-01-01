@@ -161,7 +161,7 @@ class _LayarTajwidState extends State<LayarTajwid> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([MajuTajwid.berubah, Toko.i]),
         builder: (context, _) => KerangkaTajwid(
-          judul: [Data.aktif == null ? 'Tajwid' : 'Tajwid & Iqra', 'Pelajaran', 'Buku Iqra', 'Latihan'][tab],
+          judul: const ['Tajwid', 'Pelajaran', 'Buku Iqra', 'Latihan'][tab],
           sub: ['Mengikuti Muqaddimah Al-Jazariyah', if (Tajwid.siap) '${Tajwid.bab.length} bab, ${Tajwid.bab.fold(0, (a, b) => a + b.materi.length)} materi' else '', 'Materi tiap jilid dan cara mengajarnya', 'Dengan ayat asli, tanpa batas waktu'][tab],
           pemuat: () async {
             await Tajwid.muat();

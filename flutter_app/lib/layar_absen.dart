@@ -10,7 +10,6 @@ import 'gerak_tampil.dart';
 import 'material.dart';
 import 'waktu.dart';
 import 'layar_izin_guru.dart';
-import 'layar_rekap.dart';
 import 'layar_tahsin.dart';
 import 'layar_ujian.dart';
 import 'riwayat.dart';
@@ -89,12 +88,7 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
     ('Absen Halaqah', 'checksq', 'emerald'),
     ('Ziyadah', 'bookopen', 'blue'),
     ('Murojaah', 'repeat', 'teal'),
-    ("Tahsin (Iqro')", 'iqro', 'emerald'),
     ('Manzil', 'layers', 'indigo'),
-    ('Tasmi\'', 'mic', 'orange'),
-    ('Nilai Mid/Smt', 'award', 'gold'),
-    ('Rekap Halaqah', 'chart', 'teal'),
-    ('Izin Guru', 'briefcase', 'slate'),
   ];
 
   int _tanda(String nama) {
@@ -114,16 +108,10 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
         warna: m.$3,
         angka: _tanda(m.$1),
         ketuk: () {
-          final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil', "Tasmi'": 'tasmi'}[m.$1];
+          final jenis = const {'Ziyadah': 'ziyadah', 'Murojaah': 'murojaah', 'Manzil': 'manzil'}[m.$1];
           _buka(jenis != null
               ? DaftarSetor(jenis: jenis, idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah)
-              : switch (m.$1) {
-                  'Absen Halaqah' => LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah),
-                  "Tahsin (Iqro')" => LayarTahsin(halaqah: widget.halaqah),
-                  'Nilai Mid/Smt' => LayarUjianTahfidz(halaqah: h?.id ?? ''),
-                  'Rekap Halaqah' => LayarRekapTahfidz(halaqah: h?.id),
-                  _ => const LayarIzinGuru(),
-                });
+              : LayarAbsen(idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah));
         },
       );
 
@@ -191,9 +179,14 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
               ]),
             Kartu(judul: 'Menu Tahfidz', anak: [
               DeretUbin(anak: [
-                for (final m in _menu)
-                  if (m.$1 != "Tahsin (Iqro')" || (data?.santri.any((s) => s.iqra) ?? false)) _ubin(m),
+                for (final m in _menu) _ubin(m),
               ]),
+            ]),
+            MenuBaris([
+              if (data?.santri.where((s) => s.iqra).length case final n? when n > 0) barisMenu("Tahsin (Iqro')", () => _buka(LayarTahsin(halaqah: widget.halaqah)), ket: "$n santri masih Iqro'"),
+              barisMenu("Tasmi'", () => _buka(DaftarSetor(jenis: 'tasmi', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah)), ket: 'Ujian hafalan per juz', angka: _tanda("Tasmi'")),
+              barisMenu('Nilai tengah dan akhir semester', () => _buka(LayarUjianTahfidz(halaqah: h?.id ?? ''))),
+              barisMenu('Izin tidak mengajar', () => _buka(const LayarIzinGuru())),
             ]),
             if (!memuat && data != null) _belum(data!) ?? const SizedBox(),
           ]),
@@ -204,7 +197,8 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
 }
 
 class LayarAbsen extends StatefulWidget {
-  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru, this.sesiAwal, this.halaqah});
+  const LayarAbsen({super.key, required this.idGuru, required this.namaGuru, this.sesiAwal, this.halaqah, this.tanggal});
+  final String? tanggal; // mengisi hari yang terlewat; null = hari ini
   final String idGuru, namaGuru;
   final String? halaqah; // halaqah ustadz yang sedang digantikan
   final String? sesiAwal; // dibuka dari "Tugas hari ini"
@@ -248,7 +242,7 @@ class _LayarAbsenState extends State<LayarAbsen> {
       galat = '';
     });
     try {
-      h = await Data.muatHalaqah(widget.idGuru, halaqah: widget.halaqah);
+      h = await Data.muatHalaqah(widget.idGuru, halaqah: widget.halaqah, tanggal: widget.tanggal);
       final x = h;
       if (x != null && x.sesi.isNotEmpty) {
         terisi.clear();
