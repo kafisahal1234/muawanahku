@@ -2782,5 +2782,21 @@
 "Jadwal masih untuk Metro, Lampung. Pakai lokasi HP supaya waktunya sesuai tempat Anda.": [
 "Times are still for Metro, Lampung. Use your phone location so they match where you are.",
 "المواقيت ما زالت لمدينة ميترو، لامبونغ. استخدم موقع هاتفك لتوافق مكانك."
+],
+"Server belum menjawab. Coba lagi.": [
+"The server has not answered yet. Try again.",
+"لم يرد الخادم بعد. حاول مرة أخرى."
+],
+"Isi kata sandi baru Anda.": [
+"Enter your new password.",
+"أدخل كلمة مرورك الجديدة."
+],
+"Lupa kata sandi": [
+"Forgot password",
+"نسيت كلمة المرور"
+],
+"Server sedang bermasalah. Coba lagi sebentar.": [
+"The server has a problem. Try again shortly.",
+"الخادم يواجه مشكلة. حاول بعد قليل."
 ]
 }

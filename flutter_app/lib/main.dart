@@ -22,6 +22,7 @@ import 'layar_video.dart';
 import 'material.dart';
 import 'memori.dart';
 import 'pemutar_video.dart';
+import 'lupa_sandi.dart' show SandiEmail;
 import 'push.dart';
 import 'sambungan.dart';
 import 'tamu.dart' show KabarTamu;
@@ -183,7 +184,14 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
   }
 
   Future<void> _masuk(String u, String s) => _dengan(() async {
-        final p = await Data.masuk(u, s);
+        Pengguna p;
+        try {
+          p = await Data.masuk(u, s);
+        } on GagalMasuk {
+          // sandi baru dari tautan Lupa kata sandi langsung diketik di kotak masuk
+          if (!await SandiEmail.coba(u, s)) rethrow;
+          p = await Data.masuk(u, s);
+        }
         await AkunTerakhir.ingat(u, s, p);
         return p;
       });
