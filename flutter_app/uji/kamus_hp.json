@@ -1,4 +1,28 @@
 {
+"Pembaruan aplikasi": [
+"App updates",
+"تحديث التطبيق"
+],
+"Ketuk untuk memeriksa": [
+"Tap to check",
+"انقر للتحقق"
+],
+"Memeriksa versi baru": [
+"Checking for a new version",
+"جارٍ التحقق من وجود إصدار جديد"
+],
+"Sudah versi terbaru": [
+"You have the latest version",
+"لديك أحدث إصدار"
+],
+"Versi baru siap, ketuk untuk memperbarui": [
+"New version ready, tap to update",
+"الإصدار الجديد جاهز، انقر للتحديث"
+],
+"Belum bisa memeriksa, periksa internet": [
+"Could not check, check your internet",
+"تعذّر التحقق، تحقق من الإنترنت"
+],
 "Tampilan": [
 "Display",
 "العرض"

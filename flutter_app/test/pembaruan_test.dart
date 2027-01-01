@@ -8,7 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'quran_test.dart' show tampil;
 
 void main() {
-  tearDown(() => Pembaruan.uji = null);
+  tearDown(() {
+    Pembaruan.uji = null;
+    Pembaruan.siap.value = false;
+  });
 
   testWidgets('sekali tiap versi, tombolnya membuka tempat memperbarui', (t) async {
     SharedPreferences.setMockInitialValues({});
@@ -45,5 +48,30 @@ void main() {
     await jalan(7, () async => 7);
     expect(find.textContaining('Aplikasi diperbarui ke'), findsOneWidget);
     await jalan(7, () async => 7);
+  });
+
+  testWidgets('baris Pembaruan aplikasi: periksa, lalu perbarui', (t) async {
+    var buka = 0;
+    Future<int?> Function() f = () async => throw Exception('tanpa internet');
+    Pembaruan.uji = (ini: 5, terbaru: () => f(), buka: () async => buka++);
+    await tampil(t, Scaffold(body: BarisPembaruan(bangun: (ket, ketuk) => TextButton(onPressed: ketuk, child: Text(ket)))));
+    Future<void> ketuk() async {
+      await t.tap(find.byType(TextButton));
+      await t.pumpAndSettle();
+    }
+
+    expect(BarisPembaruan.ada, true);
+    expect(find.text('Ketuk untuk memeriksa'), findsOneWidget);
+    await ketuk();
+    expect(find.text('Belum bisa memeriksa, periksa internet'), findsOneWidget);
+    f = () async => 5;
+    await ketuk();
+    expect(find.text('Sudah versi terbaru'), findsOneWidget);
+    f = () async => 6;
+    await ketuk();
+    expect(find.text('Versi baru siap, ketuk untuk memperbarui'), findsOneWidget);
+    expect(buka, 0);
+    await ketuk();
+    expect(buka, 1);
   });
 }
