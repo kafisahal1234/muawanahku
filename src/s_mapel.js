@@ -7,42 +7,34 @@ import { AbsenSelesai } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
 import { me } from "./common.js";
 import { ImporNilai } from "./s_ai.js";
-import { usePeriode } from "./s_rekap.js";
-import { Panel } from "./s_rekapmodul.js";
-import { Evaluasi, SekatRinci } from "./s_laporan.js";
-import { evMapel, denganLalu } from "./evaluasi.js";
 import { silabusDari, ProgresMini, PilihButir, labelCapai, susunMateri, ringkasCapai, bolehUbahSilabus, jumlahRevisi } from "./silabus.js";
-import { samaMateri } from "./silabus_hitung.js";
+import { samaMateri, progresSilabus, kataProgres } from "./silabus_hitung.js";
 import { temaDari } from "./tema_pekan.js";
+import { barisPertemuan, DaftarIsi } from "./laporan_mapel.js";
 
 const kelasAjar = (st, mapel) => st.ajar.filter(([m]) => m === mapel).map(([, k]) => k);
 
+// Menu Mapel (disetujui pemilik 1 Jan 2027, menggantikan enam kotak menu): yang harus dikerjakan dulu, lalu kelasnya.
 export function Mapel({ mapel }) {
   useApp();
-  const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni();
+  const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni(), revisi = jumlahRevisi(st, mapel);
   const slots = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel).sort((a, b) => a.jam.localeCompare(b.jam)), lk = L.liburKbm(tgl); // v6.74: libur = tanpa jadwal
-  const done = slots.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length;
-  const jurnal = slots.filter(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return d && d.materi; }).length;
-  return html`<${SubHeader} title=${"Mapel " + m.nama} sub=${`${st.pendek} · Kelas ${kelas.join(", ")}`} />
-    <div class="wrap">
-      <${Card}><div class="stats"><${Stat} label="Jadwal hari ini" value=${slots.length} sub=${hari} /><${Stat} label="Absen kelas" value=${`${done}/${slots.length}`} tone=${done < slots.length ? "gold" : ""} /><${Stat} label="Jurnal" value=${`${jurnal}/${slots.length}`} tone=${jurnal < slots.length ? "gold" : ""} /></div></${Card}>
-      <${Card} title="Jadwal mengajar hari ini" right=${html`<small>${hari}</small>`}>
-        ${slots.length ? slots.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), jm = L.jamById(j.jam);
-          return html`<button class="sched" onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span class="tm">${jm.nama}<small>${jm.mulai}–${jm.selesai}</small></span>
-            <span style="flex:1"><b>${m.nama} · ${j.kelas}</b><div class="small">${L.santriKelas(j.kelas).length} santri · Pondok ${j.kelas.startsWith("9") ? "21" : "29"}</div></span>
-            ${d ? html`<${Pill} t=${d.materi ? "Selesai" : "Isi jurnal"} tone=${d.materi ? "green" : "gold"} />` : html`<${Pill} t="Isi absen" tone="blue" />`}</button>`; })
-        : html`<${Empty} t=${lk ? `${lk.nama || "Libur"} · tidak ada KBM hari ini.` : `Tidak ada jadwal ${m.nama} hari ${hari}.`} icon="calendar" />`}
-        ${lk ? null : html`<div class="mt8"><${Btn} kind="ghost" icon="plus" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</${Btn}></div>`}</${Card}>
-      <${Card} title="Menu"><div class="tiles">
-        <${Tile} icon="checksq" label="Absen Kelas" color="blue" onClick=${() => nav.go("absenKelasPilih", { mapel })} />
-        <${Tile} icon="bookopen" label="Jurnal Mengajar" color="green" badge=${jurnalKosong(st, mapel).length || null} onClick=${() => nav.go("jurnalPilih", { mapel })} />
-        <${Tile} icon="file" label="Silabus" color="indigo" badge=${jumlahRevisi(st, mapel) || null} onClick=${() => nav.go("silabus", { mapel })} />
-        <${Tile} icon="edit" label="Input Nilai" color="orange" onClick=${() => nav.go("nilaiPilih", { mapel })} />
-        <${Tile} icon="chart" label="Rekap Kelas" color="teal" onClick=${() => nav.go("rekapMapel", { modul: "mapel" })} />
-        <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
-</div></${Card}>
-      ${kelas.length ? html`<${Card} title="Silabus kelas Anda"><div class="slb-list">${kelas.map(k => html`<${ProgresMini} mapel=${mapel} kelas=${k} onClick=${() => nav.go("silabusEdit", { mapel, kelas: k })} />`)}</div></${Card}>` : null}
-      </div>`;
+  const belum = barisPertemuan(st.id, { dari: L.addDays(tgl, -HARI_JURNAL), sampai: L.addDays(tgl, -1) }, mapel);
+  const buka = (layar, k) => nav.go(layar, { mapel, kelas: k });
+  return html`<${SubHeader} title=${m.nama} sub=${`${st.pendek}, ${kelas.length} kelas`} />
+    <div class="wrap lm">
+      <${Card} title=${`Hari ini, ${hari}`}>
+        ${slots.length ? slots.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), jm = L.jamById(j.jam), selesai = d && d.materi;
+          return html`<button type="button" class="lm-r bisa" key=${j.id} onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span><b>Kelas ${j.kelas}</b><small>${jm.nama}, ${jm.mulai} sampai ${jm.selesai}, ${L.santriKelas(j.kelas).length} santri</small></span><i class=${"lm-isi" + (selesai ? " ok" : "")}>${selesai ? "Selesai" : d ? "Isi jurnal" : "Isi absen"}</i></button>`; })
+        : html`<p class="lm-ket">${lk ? `${lk.nama || "Libur"}. Tidak ada pelajaran hari ini.` : `Tidak ada jadwal ${m.nama} hari ini.`}</p>`}
+        ${lk ? null : html`<button type="button" class="lm-semua" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</button>`}</${Card}>
+      <${DaftarIsi} judul="Belum selesai" rows=${belum} />
+      <${Card} title="Kelas saya">${kelas.map(k => { const p = progresSilabus(mapel, k), [kata, nada] = kataProgres(p);
+        return html`<div class="lm-k" key=${k}><b>Kelas ${k}</b><small>${L.santriKelas(k).length} santri</small>
+          <div><button type="button" aria-label=${`Nilai kelas ${k}`} onClick=${() => buka("nilaiMapel", k)}>Nilai</button><button type="button" aria-label=${`Silabus kelas ${k}, ${kata}`} class=${nada === "merah" ? "merah" : ""} onClick=${() => buka("silabusEdit", k)}>Silabus</button><button type="button" aria-label=${`Laporan kelas ${k}`} onClick=${() => buka("laporanMapel", k)}>Laporan</button></div>
+          ${nada === "merah" ? html`<small class="merah">Silabus: ${kata.toLowerCase()}</small>` : null}</div>`; })}</${Card}>
+      <${Card}>${[["Jurnal yang sudah diisi", "jurnalPilih"], ["Semua silabus", "silabus", revisi ? `${revisi} perlu diperbaiki` : ""], ["Izin tidak mengajar", "izinGuru"]].map(([t, l, s]) => html`<button type="button" class="lm-b" key=${l} onClick=${() => nav.go(l, { mapel })}><span><b>${t}</b>${s ? html`<small>${s}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`)}</${Card}>
+    </div>`;
 }
 
 export function AbsenKelasPilih({ mapel }) {
@@ -62,7 +54,7 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
     const rec = { ...(cur || {}), jadwal: jid, kelas, mapel, surat: sr, guru: (cur && cur.guru) || me().id, tanggal: tgl, ...L.statusSimpan(st), materi: cur ? cur.materi || "" : "", target: cur ? cur.target || "" : "", ts: cur ? cur.ts : Date.now(), ...(cur ? { diubah: { oleh: me().id, ts: Date.now() } } : {}) };
     if (await put("absenKelas", key, rec)) {
       if (ex) { await logUbah("ubah", "absenKelas", key, `Absen kelas ${kelas} ${m.nama} ${L.fmtTgl(tgl)}`, ex); toast("Absen kelas diperbarui"); nav.back(); return; }
-      toast("Absen kelas tersimpan. Jurnal bisa diisi di menu Jurnal Mengajar.");
+      toast("Absen tersimpan. Lanjut isi jurnal."); nav.replace("jurnalKelas", { jid, kelas, mapel, tgl });
     }
   };
   // v6.74: hari tanpa KBM (Semua libur / libur nasional / KBM libur) → absen kelas baru ditutup; yang sudah ada tetap bisa dilihat
@@ -88,9 +80,7 @@ export function JurnalPilih({ mapel }) {
   const belumAbsen = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel && !get("absenKelas", L.absenKelasKey(j.id, tgl)));
   const baris = d => html`<${Row} name=${`Kelas ${d.kelas}`} sub=${d.materi ? `${labelPertemuan(d)} · ${d.materi}` : labelPertemuan(d)} icon=${html`<${Icon} n="bookopen" s=${18} />`}
     right=${html`<${Pill} t=${d.materi ? "Terisi" : "Isi jurnal"} tone=${d.materi ? "green" : "gold"} />`} onClick=${() => nav.go("jurnalKelas", { jid: d.jadwal, kelas: d.kelas, mapel, tgl: d.tanggal })} />`;
-  const kls = kelasAjar(st, mapel);
   return html`<${SubHeader} title="Jurnal Mengajar" sub=${`${m.nama} · ${HARI_JURNAL} hari terakhir`} /><div class="wrap">
-    ${kls.length ? html`<${Card} title="Silabus kelas Anda"><div class="slb-list">${kls.map(k => html`<${ProgresMini} mapel=${mapel} kelas=${k} onClick=${() => nav.go("silabusEdit", { mapel, kelas: k })} />`)}</div></${Card}>` : null}
     <${Card} title=${`Belum diisi (${kosong.length})`}>${kosong.length ? html`<div class="list">${kosong.map(baris)}</div>` : html`<${Empty} t="Semua jurnal sudah diisi." icon="check" />`}</${Card}>
     ${belumAbsen.length ? html`<${Card} title="Jadwal hari ini — absen dulu"><p class="small" style="margin:-4px 0 6px">Jurnal diisi setelah absen kelas pada pertemuan tersebut.</p><div class="list">${belumAbsen.map(j => { const jm = L.jamById(j.jam); return html`<${Row} name=${`Kelas ${j.kelas}`} sub=${`${hari} · ${jm.nama} ${jm.mulai}–${jm.selesai}`} icon=${html`<${Icon} n="checksq" s=${18} />`} right=${html`<${Pill} t="Isi absen" tone="blue" />`} onClick=${() => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel })} />`; })}</div></${Card}>` : null}
     ${isi.length ? html`<${Card} title=${`Sudah diisi (${isi.length})`}><div class="list">${isi.map(baris)}</div></${Card}>` : null}
@@ -237,19 +227,4 @@ export function NilaiMapel({ mapel, kelas }) {
       <${Field} label="Tanggal projek" hint="Dipakai untuk rekap projek per pekan/bulan"><input class="in" type="date" value=${ed.tgl || ""} onInput=${e => setEd({ ...ed, tgl: e.target.value })} /></${Field}>
       <div class="btn-row">${!ed.baru ? html`<${Btn} kind="outline" icon="trash" onClick=${hapusP}>Hapus projek</${Btn}>` : null}<${Btn} disabled=${!ed.nama.trim()} onClick=${simpanP}>${ed.baru ? "Tambah" : "Simpan"}</${Btn}></div>
       ${!ed.baru ? html`<p class="small mt8">Menghapus projek juga menghapus nilainya. Perubahan tersimpan setelah menekan Simpan nilai.</p>` : null}` : null}</${Sheet}>`;
-}
-
-export function RekapKelasPilih({ mapel }) {
-  const st = me();
-  return html`<${SubHeader} title="Rekap Kehadiran" sub=${L.mapelById(mapel).nama} /><div class="wrap"><${Card}><div class="list">
-    ${kelasAjar(st, mapel).map(k => html`<${Row} name=${"Kelas " + k} sub=${L.santriKelas(k).length + " santri"} icon=${html`<${Icon} n="chart" s=${18} />`} onClick=${() => nav.go("rekapKelas", { mapel, kelas: k })} />`)}</div></${Card}></div>`;
-}
-export function RekapKelas({ mapel, kelas }) {
-  useApp();
-  const p = usePeriode("bulanan", null, "kbm"), list = L.santriKelas(kelas);
-  return html`<${SubHeader} title=${`Kehadiran Kelas ${kelas}`} sub=${(mapel ? L.mapelById(mapel).nama : "Semua mapel") + ` · ${list.length} santri`} />
-    <div class="wrap rp-wrap">${p.bar}
-      ${mapel ? html`<${Evaluasi} judulLuar=${false} ev=${denganLalu(x => evMapel([[mapel, kelas]], x, { nilai: p.jenis !== "bulanan" }), p.jenis, p.rg)} /><${SekatRinci} t="Rincian per santri" />` : null}
-      <${Panel} ic="users" warna="hijau" judul="Kehadiran santri" ket="Dari pertemuan yang sudah diabsen" persen besar=${(v => (v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + "%" : null))(list.map(s => L.kehadiranKelas(s.id, mapel, p.rg).pct).filter(x => x != null))}
-        rows=${list.map(s => { const k = L.kehadiranKelas(s.id, mapel, p.rg); return { nama: s.nama, sub: k.sesi ? `${L.lengkapAbsen(k, "pertemuan").teks}${k.A ? ` · alpa ${k.A}` : ""}` : "", nilai: k.pct, v: k.pct == null ? "—" : k.pct + "%" }; })} /></div>`;
 }

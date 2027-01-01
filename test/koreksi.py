@@ -41,7 +41,7 @@ async def main():
         print("after delete rows:", [r.split("\n")[0] for r in (await pg.locator(".card .row").all_inner_texts())[:3]])
         await keUtama(pg); await pg.locator(".bnav button").nth(4).click(); await pg.wait_for_timeout(200); await pg.click("text=Log perubahan data"); await pg.wait_for_timeout(300); print("log:", [r.split("\n")[0] for r in await pg.locator(".card .row").all_inner_texts()])
         # rekap mutabaah pekanan & harian
-        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(200); await tile("Asrama Saya"); await tile("Rekap Asrama"); await pg.wait_for_timeout(300)
+        await keUtama(pg); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(200); await tile("Asrama Saya"); await pg.evaluate("__nav.go('rekapAsrama')"); await pg.wait_for_timeout(300)
         print("pekanan:", (await pg.locator(".rx-hero").first.inner_text()).replace("\n", " | "))
         await pg.click(".periode .seg button:text-is('Hari ini')"); await pg.wait_for_timeout(200)
         print("harian:", (await pg.locator(".rx-hero").first.inner_text()).replace("\n", " | "))

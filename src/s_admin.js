@@ -17,7 +17,7 @@ const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n =
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
 // layar konten dan pantauan aplikasi: pindah ke Akun Server begitu akun itu aktif
-export const KONTEN = new Set(["berandaAtur", "sloganAdmin", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauPengguna", "laporanGalat", "pantauBiaya", "logUbah", "laporanIsi"]);
+export const KONTEN = new Set(["berandaAtur", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauPengguna", "laporanGalat", "pantauBiaya", "logUbah", "laporanIsi"]);
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
@@ -30,7 +30,7 @@ const MENU_DATA = [
     ["home2", "teal", "Asrama & Kelas", "Tempat santri dan wali asrama", "pondok", [["asramaAdmin", "Asrama", "musyrif wali asrama"], ["halaqahAdmin", "Halaqah", "guru tahfidz"], ["kelasAdmin", "Kelas", ""]]],
   ]],
   ["Tamu & aplikasi", [
-    ["image", "purple", "Poster & Slogan", "Poster halaman tamu dan slogan", "tampilan", [["berandaAtur", "Poster tamu", "banner slide psb beranda"], ["sloganAdmin", "Slogan", "motto kalimat motivasi penyemangat kinerja"]]],
+    ["image", "purple", "Poster", "Poster di halaman tamu", null, [["berandaAtur", "Poster", "banner slide psb beranda tamu"]]],
     ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
     ["file", "teal", "Artikel Islami", "Tambah atau hapus tautan artikel", null, [["artikel", "Artikel Islami", "tautan bacaan"]]],
     ["play", "blue", "Video Islami", "Tambah atau sembunyikan video", null, [["video", "Video Islami", "tautan kajian"]]],

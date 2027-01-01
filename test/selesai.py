@@ -57,7 +57,7 @@ async def main():
             await pg.locator("button:has-text('Unduh PDF')").click()
         d = await dl.value; await d.save_as(f"{O}/perolehan.pdf"); notes.append(("hb pdf", d.suggested_filename))
         await pg.go_back(); await pg.wait_for_timeout(500)
-        await tile(pg, "Rekap Halaqah"); notes.append(("rekap tahfidz", await h1(pg), await pg.locator(".rk-tabs").count())); await pg.go_back(); await pg.wait_for_timeout(500)
+        await pg.evaluate("__nav.go('rekapTahfidz')"); notes.append(("rekap tahfidz", await h1(pg), await pg.locator(".rk-tabs").count())); await pg.go_back(); await pg.wait_for_timeout(500)
         await pg.go_back(); await pg.wait_for_timeout(500)
         # ---- Asrama Saya: MOTD + Mutabaah
         await tile(pg, "Asrama Saya"); notes.append(("asrama tiles", [x.split("\n")[0] for x in await pg.locator(".tile").all_inner_texts()]))
@@ -66,7 +66,7 @@ async def main():
         await tile(pg, "Mutaba'ah"); await pg.locator(".sticky-act button").first.click(); await pg.wait_for_timeout(800)
         notes.append(("mut after save sub", (await pg.locator(".sub-h small, .sub-t p, .sub-t small").first.inner_text())[:80]))
         await pg.go_back(); await pg.wait_for_timeout(500)
-        await tile(pg, "Rekap Asrama"); notes.append(("rekap asrama", await h1(pg), await pg.locator(".rk-tabs button").all_inner_texts())); await pg.go_back(); await pg.wait_for_timeout(500)
+        await pg.evaluate("__nav.go('rekapAsrama')"); notes.append(("rekap asrama", await h1(pg), await pg.locator(".rk-tabs button").all_inner_texts())); await pg.go_back(); await pg.wait_for_timeout(500)
         # ---- Riwayat & Koreksi -> ubah MOTD
         await pg.evaluate("__nav.go('riwayatModul',{modul:'asrama'})"); await pg.wait_for_timeout(500); await pg.wait_for_timeout(300)
         r = pg.locator(".row:has-text(\"Mutaba'ah\")").first

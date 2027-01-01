@@ -4,7 +4,7 @@ import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { logUbah, KoreksiSheet } from "./s_koreksi.js";
-import { AbsenSelesai } from "./common.js";
+import { AbsenSelesai, MenuBaris } from "./common.js";
 import { me, StatusPill } from "./common.js";
 import { PilihPengganti } from "./pengganti.js";
 
@@ -49,13 +49,8 @@ export function Tahfidz() {
         <${Tile} icon="checksq" label="Absen Halaqah" color="emerald" onClick=${() => nav.go("absenHalaqah", { sesi: L.sesiNow() })} />
         <${Tile} icon="bookopen" label="Ziyadah" color="blue" badge=${(!L.khususManzil() && L.adaHalaqah(L.today(), pH()) && belum.length) || null} onClick=${() => nav.go("setorList", { jenis: "ziyadah" })} />
         <${Tile} icon="repeat" label="Murojaah" color="teal" onClick=${() => nav.go("setorList", { jenis: "murojaah" })} />
-        ${tahsin.length ? html`<${Tile} icon="iqro" label="Tahsin (Iqro')" color="emerald" badge=${tBelum || null} onClick=${() => nav.go("tahsinList")} />` : null}
-        <${Tile} icon="layers" label="Manzil" color="indigo" badge=${(!lt && manzil) || null} onClick=${() => nav.go("manzilList")} />
-        <${Tile} icon="mic" label="Tasmi'" color="orange" badge=${(!lt && siap) || null} onClick=${() => nav.go("tasmiList")} />
-        <${Tile} icon="award" label="Nilai Mid/Smt" color="gold" onClick=${() => nav.go("ujianList")} />
-        <${Tile} icon="chart" label="Rekap Halaqah" color="teal" onClick=${() => nav.go("rekapTahfidz")} />
-        <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} />
-</div></${Card}>
+        <${Tile} icon="layers" label="Manzil" color="indigo" badge=${(!lt && manzil) || null} onClick=${() => nav.go("manzilList")} /></div></${Card}>
+      <${MenuBaris} items=${[tahsin.length ? ["Tahsin (Iqro')", "tahsinList", null, tBelum, `${tahsin.length} santri masih Iqro'`] : null, ["Tasmi'", "tasmiList", null, lt ? 0 : siap, "Ujian hafalan per juz"], ["Nilai tengah dan akhir semester", "ujianList"], ["Izin tidak mengajar", "izinGuru"]]} />
       ${L.khususManzil() ? html`<${Card} title="Sabtu · khusus manzil"><p class="small" style="margin:0 0 10px">Hari Sabtu halaqah hanya Shubuh dan khusus setoran manzil. Tidak ada ziyadah dan murojaah.</p><${Btn} icon="layers" onClick=${() => nav.go("manzilList")}>Buka Manzil</${Btn}></${Card}>` : !L.adaHalaqah(L.today(), pH()) ? null : html`<${Card} title=${`Belum setor ziyadah · ${belum.length}`} right=${belum.length > 4 ? html`<button class="link" onClick=${() => nav.go("setorList", { jenis: "ziyadah" })}>Lihat semua</button>` : null}>
         ${belum.length ? html`<div class="list">${belum.slice(0, 4).map(s => { const h = L.hafalan(s), k = L.kunci(s);
           return html`<${Row} name=${s.nama} sub=${L.posLabel(h.aktif, h.baris)} right=${k.kunci ? html`<${Pill} t="Terkunci" tone="gold" />` : html`<${Pill} t="Input" tone="green" />`} onClick=${() => nav.go("ziyadah", { sid: s.id })} />`; })}</div>`

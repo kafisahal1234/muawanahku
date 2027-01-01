@@ -10,7 +10,7 @@ import { daftarTerbit, cariLaporan, susunLaporan, belumDibaca, sudahDibaca, tand
 import { Banding } from "./s_yayasan.js";
 import { bukaRincian } from "./rincian_nilai.js";
 import { aiAda } from "./ai.js";
-import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj, bolehRapat } from "./tindak_lanjut.js";
+import { konteksTL, PilTL, LembarTL, LaluTL, hitungTL, docTL, statusTL, STATUS_TL, namaPj } from "./tindak_lanjut.js";
 
 const HARI = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const fmtTerbit = d => (d ? `${HARI[d.getDay()]}, ${L.fmtTgl(L.ymd(d), false)} pukul ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}` : "");
@@ -49,23 +49,29 @@ export function vonis(ev) {
   if (e.length) return { nada: "emas", t: `Cukup baik. Perlu ditingkatkan: ${e.join(", ")}.${tindak}` };
   return { nada: "hijau", t: `Alhamdulillah, secara umum baik.${tindak}` };
 }
-export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci }) {
+// bagian: "atas" = kalimat, angka, dan yang perlu ditindak; "bawah" = sisanya (di balik "Buka rincian"); kosong = semuanya
+export function Evaluasi({ ev, link = false, buka = true, judulLuar, tanpaRinci, bagian }) {
   const [rinci, setRinci] = useState(false), [kesAll, setKesAll] = useState(false);
   if (!ev) return null;
   const v = vonis(ev), kes = kesAll ? ev.kesimpulan : ev.kesimpulan.slice(0, 2), tl = konteksTL(ev);
+  if (bagian === "bawah") return html`<section class="evx rp-card">
+    ${ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${ev.kesimpulan.map(k => html`<li>${k}</li>`)}</ul></div>` : null}
+    <${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${3} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />
+    ${ev.catatan ? html`<p class="evx-cat">${ev.catatan}</p>` : null}</section>`;
+  const atas = bagian === "atas";
   return html`<section class="evx" id=${"evx-" + ev.kunci}>
     ${judulLuar === false ? null : html`<header class="evx-h"><span class="evx-ic"><${Icon} n=${ev.ikon || "chart"} s=${19} /></span><div><h3>${ev.judul}</h3>${ev.lingkup ? html`<small>${ev.lingkup}</small>` : null}</div></header>`}
     ${v ? html`<p class=${"evx-vonis " + v.nada}><${Icon} n=${v.nada === "hijau" ? "check" : "alert"} s=${18} /><span>${v.t}</span></p>` : null}
     <${LaluTL} ev=${ev} link=${!!link} />
     ${ev.banding ? html`<div class="evx-bd">${ev.banding.map(b => html`<${Banding} t=${b.t} v=${[b.v["29"], b.v["21"]]} fmt=${b.f} rendahBaik=${b.rendahBaik} maks=${/%|capaian|Kehadiran|Ibadah|Adab|terisi|terlaksana/i.test(b.t) ? 100 : undefined} />`)}</div>`
       : ev.ringkas.length ? html`<div class=${"evx-ang n" + Math.min(4, ev.ringkas.length)}>${ev.ringkas.map(r => html`<${Angka} r=${r} laluLabel=${ev.laluLabel} />`)}</div>` : null}
-    ${ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${kes.map(k => html`<li>${k}</li>`)}</ul>
+    ${!atas && ev.kesimpulan.length ? html`<div class="evx-kes"><p class="evx-lb">Kesimpulan</p><ul>${kes.map(k => html`<li>${k}</li>`)}</ul>
       ${ev.kesimpulan.length > 2 ? html`<button type="button" class="evx-kes-more" onClick=${() => setKesAll(!kesAll)}>${kesAll ? "Ringkas" : `Selengkapnya (${ev.kesimpulan.length - 2} lagi)`}</button>` : null}</div>` : null}
     ${buka !== false ? html`
       <${Daftar} judul=${ev.labelPerhatian || "Perlu ditindak"} nada="merah" items=${ev.perhatian} link=${link} awal=${3} tl=${tl} isi=${p => html`<span class="evx-isu">${p.isu.map(t => html`<span>${t}</span>`)}</span>`} />
-      <${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${2} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />
+      ${atas ? null : html`<${Daftar} judul=${ev.labelBaik || "Kabar baik"} nada="hijau" items=${ev.baik} link=${link} awal=${2} isi=${p => html`<span class="evx-isu baik"><span>${p.t}</span></span>`} />`}
       ${!ev.perhatian.length && !ev.kosong && !ev.banding && !ev.tanpaAman ? html`<p class="evx-aman"><${Icon} n="check" s=${16} /> Tidak ada yang perlu ditindaklanjuti.</p>` : null}` : null}
-    ${!tanpaRinci && ev.rinci && ev.rinci.rows.length ? html`<button type="button" class=${"evx-rb" + (rinci ? " on" : "")} aria-expanded=${rinci} onClick=${() => setRinci(!rinci)}>
+    ${!atas && !tanpaRinci && ev.rinci && ev.rinci.rows.length ? html`<button type="button" class=${"evx-rb" + (rinci ? " on" : "")} aria-expanded=${rinci} onClick=${() => setRinci(!rinci)}>
         <${Icon} n="grid" s=${16} /><span>${rinci ? "Tutup rincian" : `Rincian lengkap (${ev.rinci.rows.length} baris)`}</span><${Icon} n="down" s=${16} /></button>
       ${rinci ? html`<div class="evx-tb"><table><thead><tr>${ev.rinci.kol.map(k => html`<th>${k}</th>`)}</tr></thead><tbody>${ev.rinci.rows.map(r => html`<tr>${r.map(v => html`<td>${v}</td>`)}</tr>`)}</tbody></table></div>
         ${ev.catatan ? html`<p class="evx-cat">${ev.catatan}</p>` : null}` : null}` : null}
@@ -140,7 +146,6 @@ export function Laporan() {
     ${baca.has(x.id) ? null : html`<span class="lap-baru">Baru</span>`}<${Icon} n="right" s=${17} c="#9AB0A5" /></button>`;
   return html`<${SubHeader} title="Laporan Berkala" sub="Bahan evaluasi yang terbit otomatis" />
     <div class="wrap lap-wrap">
-      ${bolehRapat() ? html`<div class="group lap-rapat"><button type="button" class="menu-row" onClick=${() => nav.go("rapatEvaluasi")}><span class="mr-ic indigo"><${Icon} n="clipboard" s=${20} /></span><span class="mr-t">Rapat Evaluasi Bulanan<small>Angka utama tiap bidang, tindak lanjut, dan keputusan rapat</small></span><${Icon} n="right" s=${18} /></button></div>` : null}
       ${atas ? html`<button type="button" class="lap-hero" onClick=${() => nav.go("laporanBaca", { id: atas.id })}>
         <span class="lap-h-tag">${baca.has(atas.id) ? "Terbaru" : "Baru terbit"}</span>
         <b>${atas.judul}</b><span class="lap-h-per">${atas.label}</span>
@@ -156,37 +161,22 @@ export function Laporan() {
 // ---------- hitung bagian (disimpan sementara agar pindah blok ↔ rincian tidak menghitung ulang) ----------
 const _hasil = new Map();
 const kunciHasil = (id, i) => `${id}|${nav.user ? nav.user.kind + nav.user.id : ""}|${verInti()}|${i}`;
-function hitungBagian(id, tugas, i) {
+export function hitungBagian(id, tugas, i) {
   const k = kunciHasil(id, i); if (_hasil.has(k)) return _hasil.get(k);
   if (_hasil.size > 80) _hasil.clear();
   const x = tugas[i], e = x ? (x.tunda ? x.tunda() : x) : null; _hasil.set(k, e); return e;
 }
-const sudahDihitung = (id, i) => _hasil.has(kunciHasil(id, i));
+export const sudahDihitung = (id, i) => _hasil.has(kunciHasil(id, i));
 const KEL = Object.fromEntries(KELOMPOK.map(([k, t, ic, w], i) => [k, { t, ic, w, i }]));
 function kelompokkan(tugas) {
   const g = new Map(); tugas.forEach((x, i) => { const k = x.kelompok || "lain"; if (!g.has(k)) g.set(k, []); g.get(k).push(i); });
   return [...g.entries()].sort((a, b) => ((KEL[a[0]] || { i: 99 }).i - (KEL[b[0]] || { i: 99 }).i));
 }
-function useTugas(lap) {
+export function useTugas(lap) {
   return useMemo(() => (lap ? susunLaporan(lap.jenis, lap.rg, { tunda: true }) : []), [lap && lap.id, verInti(), nav.user && nav.user.id]);
 }
-// Satu blok bidang di halaman laporan
-function Blok({ x, ev, onBuka }) {
-  const kel = KEL[x.kelompok] || { ic: "chart", w: "hijau" }, n = ev ? ev.perhatian.length : null, nb = ev ? ev.baik.length : 0;
-  const angka = ev ? (ev.banding ? ev.banding.slice(0, 2).map(b => ({ label: b.t, teks: `${b.f(b.v["29"])} · ${b.f(b.v["21"])}`, nada: "" })) : ev.ringkas.slice(0, 2)) : [];
-  const status = !ev ? "" : ev.banding ? "info" : ev.kosong ? "kosong" : n ? "perlu" : "aman";
-  return html`<button type="button" class=${"lb " + kel.w + " " + status} onClick=${onBuka} aria-label=${`${x.judul}${n ? `, ${n} perlu tindak lanjut` : ""}`}>
-    <span class="lb-top"><span class="lb-ic"><${Icon} n=${kel.ic} s=${19} /></span>
-      <span class="lb-t"><b>${x.judul}</b>${x.lingkup ? html`<small>${x.lingkup}</small>` : null}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></span>
-    ${ev ? html`<span class="lb-ang">${angka.map(r => { const d = r.lalu != null && r.v != null ? Math.round((r.v - r.lalu) * 10) / 10 : null, baik = selisihBaik(r);
-        return html`<span class=${"lb-a " + (r.nada || "")}><b>${r.teks}</b><small>${r.label}</small>${d ? html`<em class=${baik ? "naik" : "turun"}>${d > 0 ? "▲" : "▼"}</em>` : null}</span>`; })}</span>
-      <span class="lb-st">${status === "perlu" ? html`<span class="lb-p merah"><i></i>${n} ${x.kelompok === "ananda" ? "perlu perhatian" : "perlu tindak lanjut"}</span>` : status === "aman" ? html`<span class="lb-p hijau"><${Icon} n="check" s=${13} w=${3} />Aman</span>` : status === "kosong" ? html`<span class="lb-p abu">Belum ada data</span>` : html`<span class="lb-p abu">Pondok 29 · Pondok 21</span>`}
-        ${nb ? html`<span class="lb-p hijau">${nb} kabar baik</span>` : null}</span>`
-      : html`<span class="lb-skel"><i></i><i></i></span>`}
-  </button>`;
-}
 // Lembar unduh: per bagian (PDF terpisah) atau gabungan
-function LembarUnduh({ open, onClose, lap, tugas }) {
+export function LembarUnduh({ open, onClose, lap, tugas }) {
   const unduhBagian = i => { onClose(); unduhLaporan(lap, [hitungBagian(lap.id, tugas, i)].filter(Boolean), { satu: true }); };
   const semua = () => { onClose(); unduhLaporan(lap, tugas.map((_, i) => hitungBagian(lap.id, tugas, i)).filter(Boolean)); };
   return html`<${Sheet} open=${open} title="Unduh laporan" onClose=${onClose}>
@@ -197,11 +187,9 @@ function LembarUnduh({ open, onClose, lap, tugas }) {
   </${Sheet}>`;
 }
 
-// ---------- baca satu laporan: blok-blok per bidang ----------
-export function LaporanBaca({ id }) {
-  useApp();
-  const lap = cariLaporan(id), tugas = useTugas(lap), [, paksa] = useState(0), [unduh, setUnduh] = useState(false);
-  // hitung blok bertahap setelah layar tampil (perpindahan layar tetap mulus)
+// hitung semua bagian bertahap setelah layar tampil (perpindahan layar tetap mulus); hasil: satu evaluasi per tugas, null = belum selesai
+export function useBertahap(lap, tugas) {
+  const [, paksa] = useState(0);
   useEffect(() => {
     if (!lap) return; let batal = false, i = 0;
     const lanjut = () => { if (batal) return; const t0 = performance.now(); let ada = false;
@@ -210,28 +198,13 @@ export function LaporanBaca({ id }) {
     const r = requestAnimationFrame(() => setTimeout(lanjut, 0));
     return () => { batal = true; cancelAnimationFrame(r); };
   }, [tugas]);
-  useEffect(() => { if (lap) tandaiDibaca(lap.id); }, [id]);
-  if (!lap) return html`<${SubHeader} title="Laporan" /><div class="wrap"><${Empty} t="Laporan tidak ditemukan." icon="chart" /></div>`;
-  const wali = nav.user && nav.user.kind === "wali", evs = tugas.map((_, i) => (sudahDihitung(lap.id, i) ? hitungBagian(lap.id, tugas, i) : null));
-  const siap = evs.filter(Boolean), nPerlu = siap.reduce((n, b) => n + (b.banding ? 0 : b.perhatian.length), 0), nBaik = siap.reduce((n, b) => n + b.baik.length, 0), selesai = siap.length === tugas.length;
-  // satu bagian saja (mis. wali santri): langsung tampil utuh
-  if (tugas.length === 1) return html`<${LaporanBagian} id=${id} i=${0} tunggal=${true} />`;
-  return html`<${SubHeader} title=${lap.judul} sub=${lap.label} right=${html`<button type="button" class="hdr-btn" aria-label="Unduh laporan" onClick=${() => setUnduh(true)} disabled=${!tugas.length}><${Icon} n="download" s=${21} /></button>`} />
-    <div class="wrap lap-wrap">
-      <div class="lap-head">
-        <div class="lap-hd-t"><span class="lap-h-tag">${JENIS_LABEL[lap.jenis]}</span><b>${rentang(lap.rg)}</b>
-          <small>${lap.terbit ? `Terbit ${fmtTerbit(lap.terbit)}` : "Belum terbit"}</small></div>
-        <div class="lap-hd-n"><span><b>${tugas.length}</b>bagian</span><span class=${nPerlu ? "merah" : ""}><b>${selesai ? nPerlu : "…"}</b>tindak lanjut</span><span class="hijau"><b>${selesai ? nBaik : "…"}</b>kabar baik</span></div>
-      </div>
-      ${!tugas.length ? html`<${Empty} t="Akun ini belum memegang halaqah, asrama, atau kelas, jadi belum ada isi laporan." icon="chart" />` : null}
-      ${kelompokkan(tugas).map(([k, idx]) => html`<section class="lg">
-        <h3 class="lg-h"><span class=${"lg-dot " + ((KEL[k] || {}).w || "")}></span>${(KEL[k] || { t: "Lainnya" }).t}<small>${idx.length > 1 ? idx.length + " bagian" : ""}</small></h3>
-        <div class="lg-isi">${idx.map(i => html`<${Blok} key=${i} x=${tugas[i]} ev=${evs[i]} onBuka=${() => nav.go("laporanBagian", { id, i })} />`)}</div></section>`)}
-      ${tugas.length ? html`<div class="lap-aksi">
-        ${aiAda() ? html`<${Btn} icon="sparkle" onClick=${() => nav.go("asisten", { tanya: `Bahas ${lap.judul.toLowerCase()} ${lap.label} ini: apa 3 hal terpenting untuk dievaluasi dan langkah tindak lanjut yang paling tepat?`, lampiran: { nama: `${lap.judul} · ${lap.label}`, teks: teksLaporan(lap, siap) } })} disabled=${!selesai}>Bahas semua dengan Asisten AI</${Btn}>` : null}
-        <${Btn} kind="ghost" icon="download" onClick=${() => setUnduh(true)}>Unduh PDF per bagian</${Btn}></div>` : null}
-      <${LembarUnduh} open=${unduh} onClose=${() => setUnduh(false)} lap=${lap} tugas=${tugas} />
-    </div>`;
+  return tugas.map((_, i) => (lap && sudahDihitung(lap.id, i) ? hitungBagian(lap.id, tugas, i) : null));
+}
+// ---------- baca satu laporan (wali santri; staf memakai laporan_staf.js) ----------
+export function LaporanBaca({ id }) {
+  useApp();
+  const lap = cariLaporan(id), tugas = useTugas(lap);
+  return tugas.length ? html`<${LaporanBagian} id=${id} i=${0} tunggal=${true} />` : html`<${SubHeader} title="Laporan" /><div class="wrap"><${Empty} t="Laporan tidak ditemukan." icon="chart" /></div>`;
 }
 
 // ---------- satu bagian: tab Ringkasan · Tindak lanjut · Kabar baik · Rincian ----------
