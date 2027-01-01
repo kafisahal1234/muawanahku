@@ -123,8 +123,8 @@ abstract final class Warna {
 /// Warna Beranda dan tab tamu di web (toska, `--tb-*`): terang dan gelap ditulis berpasangan.
 abstract final class WarnaTamu {
   static Color _w(int terang, int gelap) => Color(Tema.gelap ? gelap : terang);
-  static Color get dasar => _w(0xFFE6F1ED, 0xFF11181F);
-  static Color get muda => _w(0xFFCFE5DE, 0xFF1B302F); // pita pemisah dan "Hari ini"
+  static Color get dasar => _w(0xFFFFFFFF, 0xFF11181F);
+  static Color get muda => _w(0xFFEEF4F2, 0xFF1B302F); // pita pemisah dan "Hari ini"
   static Color get kartu => _w(0xFFFFFFFF, 0xFF1A242E);
   static Color get tinta => _w(0xFF17222D, 0xFFE8EDF2);
   static Color get redup => _w(0xFF4A6064, 0xFFA9B7C4);
@@ -133,6 +133,14 @@ abstract final class WarnaTamu {
   static Color get u => _w(0xFF0B5F55, 0xFF0A4D45);
   static Color get u2 => _w(0xFF0F7466, 0xFF0E6055);
   static Color get garis => _w(0x210B3B3B, 0x1FFFFFFF);
+  static Color get garisKartu => _w(0xFFE1EBE8, 0x00000000); // kartu putih di atas latar putih
+  static BoxBorder get tepi => Border.all(color: garisKartu);
+}
+
+/// Kotak sholat Beranda: toska sedang, sama untuk semua akun dan tamu (pilihan Kafi 1 Jan 2027).
+abstract final class WarnaSholat {
+  static List<Color> get latar => Tema.gelap ? const [Color(0xFF17695F), Color(0xFF0F5149)] : const [Color(0xFF238A7F), Color(0xFF197A70)];
+  static const redup = Color(0xFFE6F7F3), utama = Color(0xFFFFE3A1), alur = Color(0x42FFFFFF), jejak = Color(0xFFFFD276);
 }
 
 /// Menandai bagian layar yang memakai warna tamu, supaya kartu Beranda yang sama bisa dipakai tamu dan akun pondok.

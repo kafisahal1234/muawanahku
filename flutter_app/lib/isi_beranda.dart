@@ -97,7 +97,7 @@ class BagianMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final tamu = Nuansa.tamu(context), aksen = tamu ? WarnaTamu.teks : Warna.hijau, sisi = tamu ? 16.0 : 12.0;
     return Padding(
-        padding: EdgeInsets.fromLTRB(sisi, tamu ? 14 : 4, sisi, 14),
+        padding: EdgeInsets.fromLTRB(sisi, tamu && layarLebar(context) ? 14 : 4, sisi, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.only(left: 4),
@@ -115,7 +115,7 @@ class BagianMenu extends StatelessWidget {
                 const SizedBox(height: 44),
             ]),
           ),
-          SizedBox(height: tamu ? 10 : 2),
+          SizedBox(height: tamu ? 5 : 2),
           LayoutBuilder(builder: (context, batas) {
             // huruf sangat besar: 3 kolom agar label tidak terpotong
             final n = tampil.length, kolom = MediaQuery.textScalerOf(context).scale(13) > 18 ? 3 : !layarLebar(context) ? 4 : n <= 8 ? max(n, 4) : (n / 2).ceil();

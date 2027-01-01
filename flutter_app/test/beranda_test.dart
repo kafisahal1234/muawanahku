@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/hp.dart';
+import 'package:muawanahqu/kartu_sholat.dart';
 import 'package:muawanahqu/layar.dart';
 import 'package:muawanahqu/menu.dart';
 import 'package:muawanahqu/tema.dart';
@@ -55,7 +56,7 @@ void main() {
     }
 
     await jalan(12);
-    await t.tap(find.textContaining('Jadwal lengkap'));
+    await t.tap(find.byType(KartuSholat));
     await jalan();
     expect(find.byKey(const Key('kembali')), findsOneWidget);
     await t.tap(find.byKey(const Key('kembali')));
