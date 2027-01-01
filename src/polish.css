@@ -9825,3 +9825,6 @@ html[data-tema=gelap] .shj-ajak{background:#2A2413;border-color:#5A4A1E;color:#F
 html[data-tema=gelap] .adz-segera{background:#1E1E1E;border-color:#5A4A1E;color:#F2F2F2}
 @keyframes adzSegera{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.adz-segera{animation:none}}
+/* v27.6 Gelombang yang sedang dibuka di tab Pondok: keterangan khusus dan poster 4:5 */
+.tmp-gel li p{grid-column:1/-1;margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink)}
+.tmp-ps.p45 img{aspect-ratio:4/5}
