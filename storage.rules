@@ -10,11 +10,14 @@ service firebase.storage {
     function akunSah(u, h) { let a = firestore.get(/databases/(default)/documents/mk_akun/$(u)).data; return (a.get('kuat', false) == true ? a.hash == hashing.sha256(h).toHexString().lower() : a.hash == h) && a.get('hapus', false) != true && a.get('nonaktif', false) != true; }
     function staf() { return adaSesi() && sesi().jenis == 'staff' && akunSah(sesi().u, sesi().h); }
     function wali() { return adaSesi() && sesi().jenis == 'wali' && firestore.exists(/databases/(default)/documents/mk_kodeWali/$(sesi().kode)); }
-    function peran() { return firestore.get(/databases/(default)/documents/mk_staffEdit/$(sesi().sid)).data; }
-    function admin() { return staf() && peran().username == sesi().u && ('admin' in peran().roles); }
-    function pemoderasi() { return staf() && peran().username == sesi().u && peran().roles.hasAny(['server', 'admin', 'mudir']); }
-    // konten aplikasi (poster tamu, suara adzan): Akun Server, atau Admin selama Akun Server belum aktif (mk_server/aktif)
-    function konten() { return staf() && peran().username == sesi().u && (('server' in peran().roles) || (('admin' in peran().roles) && !firestore.exists(/databases/(default)/documents/mk_server/aktif))); }
+    // PENTING: Firebase hanya mengizinkan 2 dokumen Firestore per pemeriksaan aturan Storage; lebih dari itu selalu DITOLAK di server asli,
+    // padahal emulator meloloskannya. staf() sudah memakai dua (mk_sesi dan mk_akun), jadi peran dibaca dari tanda `tk` di mk_akun
+    // ('server' atau 'admin', ditulis saat akunnya dibuat; lihat firestore.rules). Jangan menambah dokumen ketiga (mk_staffEdit, mk_server).
+    function tanda() { return firestore.get(/databases/(default)/documents/mk_akun/$(sesi().u)).data.get('tk', ''); }
+    function admin() { return staf() && tanda() == 'admin'; }
+    function pemoderasi() { return staf() && tanda() in ['server', 'admin']; }
+    // konten aplikasi (poster tamu, suara adzan): Akun Server saja
+    function konten() { return staf() && tanda() == 'server'; }
     function gambar(maks) { return request.resource.contentType == 'image/jpeg' && request.resource.size <= maks; }
 
     // Story "Hanya Ustadz" (untuk = staf) tidak boleh terbaca wali: sasaran disimpan di metadata berkas saat unggah.
@@ -48,16 +51,15 @@ service firebase.storage {
       allow update: if false;
       allow delete: if konten();
     }
-    // v6.80 Buku PDF (menu Buku Iqra & Tajwid): diunggah Admin/pimpinan, dibaca semua akun pondok (bukan tamu)
-    function pengelolaBuku() { return staf() && peran().username == sesi().u && peran().roles.hasAny(['admin', 'mudir', 'wadir_tahfidz', 'wadir_kurikulum']); }
+    // v6.80 Buku PDF (menu Buku Iqra & Tajwid): dikelola Admin dan Akun Server, dibaca semua akun pondok (bukan tamu)
     match /buku/{f} {
       allow get: if staf() || wali();
       allow list: if staf();
-      allow create: if pengelolaBuku() && ((request.resource.contentType == 'application/pdf' && request.resource.size <= 40 * 1024 * 1024) || gambar(1024 * 1024));
+      allow create: if pemoderasi() && ((request.resource.contentType == 'application/pdf' && request.resource.size <= 40 * 1024 * 1024) || gambar(1024 * 1024));
       allow update: if false;
-      allow delete: if pengelolaBuku();
+      allow delete: if pemoderasi();
     }
-    // v25.8 suara adzan (adzan/subuh dan adzan/biasa): dipilih Admin, berlaku untuk semua akun dan tamu, jadi dibaca siapa saja
+    // v25.8 suara adzan (adzan/subuh dan adzan/biasa): dipilih Akun Server, berlaku untuk semua akun dan tamu, jadi dibaca siapa saja
     match /adzan/{f} {
       allow get: if true;
       allow list: if false;
