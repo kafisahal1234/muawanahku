@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.7", tgl: "1 Jan 2027", penting: false,
+    staf: ["Pengingat sholat: HP diberi tahu 15 menit sebelum masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya, lalu sekali lagi saat waktunya tiba.", "Jadwal Sholat lebih tepat menurut tempat Anda: nama kecamatan tampil, zona waktunya benar, lokasinya ikut berpindah, dan kecamatan bisa dicari."],
+    wali: ["Pengingat sholat: HP diberi tahu 15 menit sebelum masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya, lalu sekali lagi saat waktunya tiba.", "Jadwal Sholat lebih tepat menurut tempat Anda: nama kecamatan tampil, zona waktunya benar, lokasinya ikut berpindah, dan kecamatan bisa dicari."] },
   { v: "v27.6", tgl: "1 Jan 2027", penting: false,
     staf: ["Halaman tamu memuat pengumuman pendaftaran Gelombang 2 (1 Januari sampai 31 Maret 2027) beserta empat posternya. Tautan pendaftaran kini menuju website pondok, muawanahqu.com."],
     wali: [] },

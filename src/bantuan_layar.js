@@ -145,7 +145,7 @@ export const BANTUAN_LAYAR = {
   quran: ["Al-Qur'an", ["Pilih surah atau juz, lalu baca per halaman mushaf atau per ayat dengan terjemah.", "Ketuk ayat untuk menyimpan, mendengar, atau membuka tafsirnya.", "Suara bisa diunduh supaya terdengar tanpa sinyal."]],
   tafsir: ["Tafsir", ["Terjemah dan tafsir Kemenag untuk setiap ayat.", "Cari satu kata untuk menemukan ayat yang membahasnya."]],
   dzikir: ["Dzikir & Doa", ["Kotak cari mengerti kalimat biasa, misalnya doa mau tidur atau doa orang tua.", "Tab Wirid, Doa, dan Hadits ada di bawahnya.", "Ketuk tombol hitung setiap selesai satu bacaan."]],
-  sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa diganti ke kota lain atau posisi HP."]],
+  sholat: ["Jadwal Sholat", ["Jadwal Kemenag untuk pondok. Lokasi bisa memakai posisi HP atau dicari menurut kecamatan. HP diberi tahu 15 menit sebelum dan saat masuk waktu."]],
   ebook: ["Buku bacaan", ["Ketuk judul halaman untuk membaca. Halaman yang sudah dibaca diberi tanda centang.", "Huruf Arab bisa dibesarkan dengan A+ atau dengan mencubit layar."]],
   kamusBahasa: ["Kamus Bahasa", ["Ketik satu kata dalam bahasa Indonesia, Arab, atau Inggris, artinya langsung tampil. Kata Arab boleh ditulis dengan huruf biasa, misalnya miftah.", "Pilih Pondok, Rumah, Sekolah, atau Kantor untuk mencari kata lewat gambar.", "Kata yang pernah dibuka bisa dilatih."]],
   tajwid: ["Tajwid & Iqra", ["Ketuk Mulai belajar atau Lanjutkan di kartu paling atas, atau cari topik lewat kotak cari.", "Peta hukum menggambarkan tiap hukum bacaan dengan huruf dan contohnya.", "Latihan tersedia setelah tiap bab."]],
