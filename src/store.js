@@ -141,7 +141,7 @@ let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
-const TANPA_WALI = ["server", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus", "hafalanTitik"]; // v28.4 hafalanTitik: setoran ananda selalu diunduh utuh, titik awal tidak perlu
+const TANPA_WALI = ["server", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus", "hafalanTitik"]; // v28.7 hafalanTitik: setoran ananda selalu diunduh utuh, titik awal tidak perlu
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { setoran: "kabar", cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
@@ -158,7 +158,7 @@ export const PERAN_KOL = { cekSehat: PERAN_SEHAT, kesehatan: PERAN_SEHAT,
 export const cerminSakit = r => ({ santri: r.santri || "", mulai: r.mulai || "", sembuh: r.sembuh || "", dicek: r.dicek || "", ts: r.ts || Date.now() });
 const peranStaf = () => { try { return typeof S.peranStaf === "function" ? S.peranStaf() : null; } catch (e) { return null; } }; // null = belum diketahui
 const bolehKolPeran = c => { const r = peranStaf(); return !!r && r.some(x => PERAN_KOL[c].includes(x)); };
-// v28.4 setoran untuk akun wali: seluruh setoran ananda + yang tampil di Kabar saja (tasmi' dan selesai juz santri lain), bukan setoran semua santri.
+// v28.7 setoran untuk akun wali: seluruh setoran ananda + yang tampil di Kabar saja (tasmi' dan selesai juz santri lain), bukan setoran semua santri.
 // Tiga kueri digabung menjadi satu hasil; baru diteruskan setelah ketiganya terbaca supaya angka hafalan tidak berubah-ubah di layar. Sama dengan setoranKabar() di aplikasi HP.
 const setoranWali = (kol, sid) => ({ onSnapshot: (cb, err) => {
   const q = [["santri", "==", sid], ["jenis", "==", "tasmi"], ["sesudah", ">=", 300]], isi = q.map(() => null); let pernah = false; // 300 = baris juz terpendek (L.juzLines)
@@ -181,7 +181,7 @@ let waliAktif = "";
 const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", mutLibur: "tanggal", izin: "ts" };
 const nilaiBatas = (c, b) => (SARING_TGL[c] === "ts" ? new Date(b + "T00:00:00+07:00").getTime() : b);
 let batasAktif = "", batasMuat = "", lamaJanji = null;
-// v28.4 hemat bacaan tahap 3 (akun staf): catatan yang lebih tua dari sepekan disimpan di HP (arsip_hp.js), jadi tiap dibuka hanya 7 sampai 14 hari
+// v28.7 hemat bacaan tahap 3 (akun staf): catatan yang lebih tua dari sepekan disimpan di HP (arsip_hp.js), jadi tiap dibuka hanya 7 sampai 14 hari
 // terakhir yang diunduh. Isi S.data tetap LENGKAP seperti sebelumnya, sehingga semua hitungan (hafalan, rekap, rapor) tidak berubah.
 const HARI_BARU = 7; let arsip = {}, arsipMuat = {}, arsipKe = 0; // arsipMuat = semua yang tersimpan di HP; arsip = yang sedang dipakai (batas semesternya sama)
 // // arsipKe: pendengar lama yang sudah diganti tidak boleh menulis
@@ -348,7 +348,7 @@ function dengar(jenis) {
     cols.filter(c => SARING_TGL[c]).forEach(c => pasang(c)); if (B && titikDariServer) cekTitik(); };
   if (!pakaiArsip) { cols.forEach(c => pasang(c)); return; }
   cols.filter(c => !KOL_ARSIP.includes(c)).forEach(c => pasang(c));
-  // ---- catatan lama di HP (v28.4) ----
+  // ---- catatan lama di HP (v28.7) ----
   const akunKu = (S.sesi && S.sesi.u) || "", kolArsip = cols.filter(c => KOL_ARSIP.includes(c)), hidup = () => ke === arsipKe;
   const unduhPenuh = kol => { if (kol.length) kol.forEach(c => { delete arsipMuat[c]; buangArsip(c); pasang(c); }); }; // ragu sedikit saja → unduh seperti biasa
   const sudahUbah = new Map(); let unUbah = null;

@@ -133,7 +133,7 @@ export function LogPerubahan({ bidang: b0 }) {
   const lain = semua.filter(x => x.milik), dasar = u.kind === "wali" ? semua.filter(x => x.oleh === aku || x.milik) : f === "semua" ? semua.filter(x => x.lihat || x.oleh === aku || x.milik) : f === "lain" ? lain : semua.filter(x => x.oleh === aku);
   const orang = [...new Set(dasar.map(x => x.oleh))].map(o => [o, namaPelaku(o)]).sort((a, b) => a[1].localeCompare(b[1], "id"));
   const dari = kpn ? L.addDays(L.today(), 1 - Number(kpn)) : "", kata = q.trim().toLowerCase();
-  // v28.4 yang diunduh saat aplikasi dibuka hanya 7 hari terakhir; selebihnya dimuat di sini sesuai pilihan "Kapan"
+  // v28.7 yang diunduh saat aplikasi dibuka hanya 7 hari terakhir; selebihnya dimuat di sini sesuai pilihan "Kapan"
   useEffect(() => { if (u.kind !== "staff") return; if (awas) mintaLog(dari); else if (!dari || Number(kpn) > 7) { mintaLogDari("oleh", u.id); mintaLogDari("pemilik", u.id); } }, [dari, awas, u.id]);
   const l = dasar.filter(x => (!bd || bidangCol(x.col) === bd) && (!siapa || x.oleh === siapa) && (!dari || L.ymd(new Date(x.ts)) >= dari) && (!kata || `${x.ket} ${namaPelaku(x.oleh)} ${x.santri ? L.santriAman(x.santri).nama : ""} ${(x.beda || []).map(y => { const r = bacaBeda(x, y); return r.label + " " + r.dari + " " + r.ke; }).join(" ")}`.toLowerCase().includes(kata)));
   const hari = []; l.slice(0, n).forEach(x => { const t = L.ymd(new Date(x.ts)); if (!hari.length || hari[hari.length - 1][0] !== t) hari.push([t, []]); hari[hari.length - 1][1].push(x); });

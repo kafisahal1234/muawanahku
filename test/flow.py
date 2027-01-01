@@ -15,7 +15,8 @@ def catat(m, errs):
     if m.text.startswith("Failed to load resource") and u.startswith("http") and "localhost" not in u: print("jaringan:", u[:120]); return
     errs.append(m.text + " @ " + u[:120])
 async def tile(pg, label):
-    t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\"))").first
+    # kotak menu, atau baris "Lainnya" di layar bidang (MenuBaris, v28.5)
+    t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\")), .lm-b:has(b:text-is(\"{label}\"))").first
     if not await t.count():
         m = pg.locator(".home-menu-more")
         if await m.count(): await m.first.click(); await pg.wait_for_timeout(200)
@@ -78,7 +79,7 @@ async def main():
         await pg.click("text=Isi jurnal"); await pg.wait_for_timeout(300)
         await pg.fill("input[placeholder='Misal: Descriptive text']", "Algoritma dan flowchart"); await pg.click("text=Simpan jurnal"); await pg.wait_for_timeout(400)
         print("jurnal tersimpan:", await pg.locator(".kv b:has-text('Algoritma dan flowchart')").count())
-        await keUtama(pg); await pg.locator(".bnav button").first.click(); await tile(pg, "Mapel IT"); await tile(pg, "Jurnal Mengajar"); await pg.screenshot(path="test/f7c_jurnal.png", full_page=True)
+        await keUtama(pg); await pg.locator(".bnav button").first.click(); await tile(pg, "Mapel IT"); await pg.click(".lm-b:has(b:text-is('Jurnal yang sudah diisi'))"); await pg.screenshot(path="test/f7c_jurnal.png", full_page=True)
         print("jurnal menu:", (await pg.locator(".card").first.inner_text())[:60].replace("\n"," | "))
         # kesantrian izin by izzudin
         await login(pg, "izzudin"); await tile(pg, "Kesantrian"); await tile(pg, "Surat Izin")

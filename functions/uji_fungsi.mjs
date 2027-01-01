@@ -52,7 +52,7 @@ cek("detak basi → cadangan mengambil alih", !(await M.fungsiAktif(db, t + 20 *
   cek("hanya foto data URL yang dipindah", n === 1 && simpan.length === 1 && simpan[0].p === "album/al1_0_pindah.jpg");
   cek("dokumen memuat alamat Storage bertoken", /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/muawanahku-15687\.firebasestorage\.app\/o\/album%2Fal1_0_pindah\.jpg\?alt=media&token=[-0-9a-f]+$/.test(d.foto));
   cek("diulang: tidak ada yang dipindah lagi", (await M.pindahkanFoto({ db, bucket, log })) === 0); }
-// 5) v28.4 penanda perubahan catatan lama (arsip di HP ustadz)
+// 5) v28.7 penanda perubahan catatan lama (arsip di HP ustadz)
 { const U = await import("../tools/notif/ubah_lama.mjs"), A = await import("../src/arsip_hp.js"), n = t, tgl = h => new Date(n + 7 * 3600e3 - h * 864e5).toISOString().slice(0, 10), ada = async id => (await db.doc("mk_ubahLama/" + id).get()).exists;
   cek("daftar koleksi arsip sama di HP dan server", Object.keys(U.KOL_ARSIP).sort().join() === [...A.KOL_ARSIP].sort().join());
   const isi = (kol, id, lama, baru) => U.catatUbahLama({ db, kol, id, lama, baru, now: n });

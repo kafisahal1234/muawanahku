@@ -1,4 +1,4 @@
-// v28.4 hemat bacaan tahap 3: catatan lama disimpan di HP (IndexedDB "mq-arsip"), satu salinan per koleksi.
+// v28.7 hemat bacaan tahap 3: catatan lama disimpan di HP (IndexedDB "mq-arsip"), satu salinan per koleksi.
 // Pendengar hanya mengunduh catatan sejak tanggal `sampai` (7 sampai 14 hari terakhir); yang lebih tua diambil dari sini tanpa biaya baca.
 // Perubahan pada catatan lama diberitahukan server lewat mk_ubahLama (tools/notif/ubah_lama.mjs). Diatur di store.js; dihapus saat keluar akun.
 // Rekaman: {kol, akun, b (batas semester), sampai (YYYY-MM-DD), cek (ms, perubahan sudah dibaca sampai sini), buat, isi: {id: catatan}}

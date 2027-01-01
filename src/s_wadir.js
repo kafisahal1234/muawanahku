@@ -3,7 +3,8 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { S, all, get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, MenuEvaluasi } from "./common.js";
+import { me, MenuEvaluasi, MenuBaris } from "./common.js";
+import { siapUjianSemua } from "./s_tahsin.js";
 import { AwalSheet } from "./s_ai.js";
 import { usePeriode } from "./s_rekap.js";
 import { Evaluasi } from "./s_laporan.js";
@@ -32,19 +33,15 @@ export function Pengelolaan({ ro }) {
   return html`<${SubHeader} title="Pengelolaan Tahfidz" sub=${ro ? (mp && mp.length === 1 ? "Pemantauan Mudir · Pondok " + mp[0] : "Pemantauan Mudir") : `Wadir Tahfidz · ${me().pendek}`} />
     <div class="wrap"><${Card}><div class="stats">${jalan.length ? html`<${Stat} label=${"Absen " + sesi} value=${`${sudah}/${jalan.length}`} sub="halaqah" tone=${sudah < jalan.length ? "gold" : ""} />` : html`<${Stat} label="Halaqah" value="Libur" sub=${(L.liburPada(tgl)[0] || {}).nama || (L.hariDari(tgl) === 0 ? "Ahad" : "hari ini")} />`}<${Stat} label="Rata hafalan" value=${koma(avg, 1)} sub="juz" /><${Stat} label="Siap tasmi'" value=${siap} tone="gold" /></div></${Card}>
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
-      { ic: "chart", w: "teal", t: "Rekap Tahfidz", d: "Kehadiran halaqah, ziyadah, murojaah per halaqah & per santri. Bulanan, tengah semester, semester.", go: () => nav.go("rekapTahfidz") },
       { ic: "star", w: "gold", t: "Peringkat & Tasmi'", d: "Urutan hafalan santri per kelas, dan hasil ujian tasmi' (lulus / ulang).", n: [...all("setoran"), ...L.prestasiLama()].filter(r => r.jenis === "tasmi" && r.lulus && dipP(r.santri)).length, nl: "lulus tasmi'", go: () => nav.go("gabung", { jenis: "peringkatTasmi" }) },
       { ic: "iqro", w: "emerald", t: "Tahsin (Iqro')", d: "Santri yang masih belajar Iqro': jilid, halaman, dan yang siap ujian kenaikan.", n: L.santriList().filter(x => L.santriIqra(x) && dipP(x.id)).length, nl: "santri", go: () => nav.go("rekapTahsin") },
       { ic: "alert", w: "coral", t: "Perlu perhatian", d: "Setoran hari ini yang nilainya di bawah KKM.", n: gagal, nl: "hari ini", tone: gagal ? "red" : "", go: () => nav.go("bawahKkm") }]} />`
     : html`<${Card} title="Menu Pengelolaan"><div class="tiles">
-      ${!ro ? html`<${Tile} icon="edit" label="Data Awal Hafalan" color="emerald" onClick=${() => nav.go("dataAwal")} />
-      <${Tile} icon="target" label="Target Hafalan" color="orange" onClick=${() => nav.go("targetHafalan")} />
-      <${Tile} icon="users" label="Kelola Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />` : null}
-      <${Tile} icon="chart" label="Rekap Tahfidz" color="teal" onClick=${() => nav.go("rekapTahfidz")} />
-      <${Tile} icon="iqro" label="Rekap Tahsin" color="emerald" onClick=${() => nav.go("rekapTahsin")} />
-      <${Tile} icon="star" label="Peringkat & Tasmi'" color="gold" onClick=${() => nav.go("gabung", { jenis: "peringkatTasmi" })} />
-      <${Tile} icon="alert" label="Di bawah KKM" color="coral" badge=${gagal || null} onClick=${() => nav.go("bawahKkm")} />
-      ${!ro ? html`<${Tile} icon="clock" label="Koreksi Input Tahfidz" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} />` : null}</div></${Card}>`}
+      <${Tile} icon="users" label="Kelola Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
+      <${Tile} icon="award" label="Ujian Iqro'" color="gold" badge=${siapUjianSemua().length || null} onClick=${() => nav.go("ujianIqra")} />
+      <${Tile} icon="star" label="Peringkat & Tasmi'" color="orange" onClick=${() => nav.go("gabung", { jenis: "peringkatTasmi" })} />
+      <${Tile} icon="alert" label="Di bawah KKM" color="coral" badge=${gagal || null} onClick=${() => nav.go("bawahKkm")} /></div></${Card}>
+      <${MenuBaris} items=${[["Santri Tahsin (Iqro')", "rekapTahsin"], ["Target hafalan", "targetHafalan"], ["Data awal hafalan", "dataAwal"], ["Koreksi input tahfidz", "riwayatModul", { modul: "tahfidz" }]]} />`}
     <${Card} title="Capaian per halaqah" right=${html`<small>vs target semester</small>`}><div class="list">${HQ.map(a => { const st = halaqahStat(a), g = L.staffById(a.guru) || { pendek: "—" };
       return html`<button class="row" onClick=${() => nav.go("progres", { hid: a.id })}><span class="av">${L.initials(g.pendek.replace(/^Ust\.\s*/, ""))}</span><span class="row-t"><b>${a.nama}</b>
         <small>${st.n} santri · capaian target semester ${st.cap}% · rata total ${koma(st.avg, 1)} juz${st.hadir != null ? " · hadir " + st.hadir + "%" : ""}</small><span style="display:block;margin-top:6px"><${Bar} v=${st.cap} tone=${st.cap >= 75 ? "green" : st.cap >= 50 ? "gold" : "red"} /></span></span><b style="font-size:13px;color:var(--g-teks)">${st.cap}%</b></button>`; })}</div></${Card}></div>`;

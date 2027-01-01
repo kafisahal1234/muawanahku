@@ -95,7 +95,7 @@ export const masukGoogle = onDocumentCreated({ document: "mk_googleMinta/{uid}/m
   await olahGoogle({ db, uid: ev.params.uid, id: ev.params.id, periksaToken: t => getAuth().verifyIdToken(t), log });
 });
 
-// v28.4 satu pemicu per koleksi (KOL_ARSIP di tools/notif/ubah_lama.mjs). Catatan yang masih baru tidak menulis apa-apa. Dicoba ulang bila gagal: penandanya tidak boleh hilang.
+// v28.7 satu pemicu per koleksi (KOL_ARSIP di tools/notif/ubah_lama.mjs). Catatan yang masih baru tidak menulis apa-apa. Dicoba ulang bila gagal: penandanya tidak boleh hilang.
 const pemicuLama = kol => onDocumentWritten({ document: `mk_${kol}/{id}`, retry: true, concurrency: 20, maxInstances: 2, timeoutSeconds: 30 }, ev =>
   catatUbahLama({ db, kol, id: ev.params.id, lama: ev.data && ev.data.before.exists ? ev.data.before.data() : null, baru: ev.data && ev.data.after.exists ? ev.data.after.data() : null }));
 export const ubahLamaSetoran = pemicuLama("setoran"), ubahLamaAbsenHalaqah = pemicuLama("absenHalaqah"), ubahLamaAbsenKelas = pemicuLama("absenKelas"), ubahLamaMotd = pemicuLama("motd"),

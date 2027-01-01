@@ -38,7 +38,7 @@ function waktuPengingat() {
 }
 try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqKabar = () => kabarItems(); } catch (e) { } // uji emulator saja
 export const slotPengingat = () => waktuPengingat().slot;
-// akun wali tidak mengunduh setoran harian santri lain (v28.4), jadi jumlah hafalan santri lain tidak ditulis daripada keliru
+// akun wali tidak mengunduh setoran harian santri lain (v28.7), jadi jumlah hafalan santri lain tidak ditulis daripada keliru
 const milikKu = sid => { const m = nav.user; return !m || m.kind !== "wali" || m.id === sid; };
 export function kabarItems() {
   const { T, jm, hr, kahfi, dzPagi, dzPetang, slot } = waktuPengingat();

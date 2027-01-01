@@ -48,48 +48,48 @@ const nilaiIkut = jenis => ["mid", "semester", "tahunan"].includes(jenis);
 export function bidangPondok(p, jenis, lk = "") {
   const ss = santriPondok(p);
   return [
-    { kelompok: "tahfidz", judul: `Tahfidz${lk}`, lingkup: `Seluruh halaqah Pondok ${p}`, fn: x => evTahfidz(ss, x, { jenis, kinerjaHalaqah: L.HALAQAH.filter(h => L.pondokHalaqah(h) === p).map(h => h.id) }) },
-    { kelompok: "kbm", judul: `KBM & nilai${lk}`, lingkup: `Seluruh kelas Pondok ${p}`, fn: x => evMapel(pasanganSemua().filter(([, k]) => L.pondokKelas(k) === p), x, { nilai: nilaiIkut(jenis) }) },
-    { kelompok: "asrama", judul: `Mutaba'ah${lk}`, lingkup: `Seluruh asrama Pondok ${p}`, fn: x => evAsrama(ss, x, { asrama: L.ASRAMA.filter(a => a.pondok === p) }) },
-    { kelompok: "kesantrian", judul: `Kesantrian${lk}`, lingkup: `Seluruh santri Pondok ${p}`, fn: x => evKesantrian(ss, x) },
-    { kelompok: "kinerja", judul: `Kinerja ustadz${lk}`, lingkup: `Seluruh ustadz Pondok ${p}`, fn: x => evKinerja(stafPondok(p).filter(punyaTugas), x) },
+    { kelompok: "tahfidz", buka: ["rekapTahfidz", {}], judul: `Tahfidz${lk}`, lingkup: `Seluruh halaqah Pondok ${p}`, fn: x => evTahfidz(ss, x, { jenis, kinerjaHalaqah: L.HALAQAH.filter(h => L.pondokHalaqah(h) === p).map(h => h.id) }) },
+    { kelompok: "kbm", buka: ["rekapMapel", { modul: "kurikulum" }], judul: `KBM & nilai${lk}`, lingkup: `Seluruh kelas Pondok ${p}`, fn: x => evMapel(pasanganSemua().filter(([, k]) => L.pondokKelas(k) === p), x, { nilai: nilaiIkut(jenis) }) },
+    { kelompok: "asrama", buka: ["rekapAsrama", {}], judul: `Mutaba'ah${lk}`, lingkup: `Seluruh asrama Pondok ${p}`, fn: x => evAsrama(ss, x, { asrama: L.ASRAMA.filter(a => a.pondok === p) }) },
+    { kelompok: "kesantrian", buka: ["rekapKesantrian", {}], judul: `Kesantrian${lk}`, lingkup: `Seluruh santri Pondok ${p}`, fn: x => evKesantrian(ss, x) },
+    { kelompok: "kinerja", buka: ["kinerja", { tab: "ustadz" }], judul: `Kinerja ustadz${lk}`, lingkup: `Seluruh ustadz Pondok ${p}`, fn: x => evKinerja(stafPondok(p).filter(punyaTugas), x) },
   ];
 }
 // Susun bagian laporan untuk akun yang sedang masuk. Setiap bagian = hasil ev* + periode lalu.
 // { tunda: true } → kembalikan tugas { judul, tunda() } agar layar bisa menghitung bertahap (tidak membeku)
 export function susunLaporan(jenis, rg, { tunda = false } = {}) {
   const B = [], hitung = (fn, meta) => { try { const e = denganLalu(fn, jenis, rg); Object.assign(e, meta); return e; } catch (er) { console.warn("laporan", er); return null; } };
-  const ev = (fn, meta = {}) => { if (tunda) B.push({ judul: meta.judul, lingkup: meta.lingkup, kelompok: meta.kelompok, tunda: () => hitung(fn, meta) }); else { const e = hitung(fn, meta); if (e) B.push(e); } };
+  const ev = (fn, meta = {}) => { if (tunda) B.push({ judul: meta.judul, lingkup: meta.lingkup, kelompok: meta.kelompok, buka: meta.buka, tunda: () => hitung(fn, meta) }); else { const e = hitung(fn, meta); if (e) B.push(e); } };
   if (nav.user && nav.user.kind === "wali") { const s = L.santriById(nav.user.id); if (s) ev(r => evAnanda(s, r, { jenis }), { kelompok: "ananda", judul: `Perkembangan ${s.panggilan || s.nama.split(" ")[0]}` }); return B; }
   const m = me(); if (!m) return B;
   const r = m.roles || [], mp = L.mudirPondok(m), hq = L.HALAQAH.filter(h => h.guru === m.id), asr = L.ASRAMA.filter(a => a.musyrif === m.id);
   const yys = r.includes("yayasan") && r.every(x => x === "yayasan" || x === "admin");
-  if (r.includes("yayasan")) { if (tunda) { let yy = null; const ambil = () => (yy = yy || laporanYayasan(jenis, rg)); ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & guru"].forEach((j, i) => B.push({ judul: j, kelompok: "yayasan", tunda: () => ambil()[i] })); } else B.push(...laporanYayasan(jenis, rg)); }
+  if (r.includes("yayasan")) { if (tunda) { let yy = null; const ambil = () => (yy = yy || laporanYayasan(jenis, rg)); ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & guru"].forEach((j, i) => B.push({ judul: j, kelompok: "yayasan", buka: [["yyTahfidz", "yyKurikulum", "yyKesantrian", "yySdm"][i], {}], tunda: () => ambil()[i] })); } else B.push(...laporanYayasan(jenis, rg)); }
   if (yys) return B;
   // tugas pribadi lebih dulu
-  hq.forEach(h => ev(x => evTahfidz(L.santriHalaqah(h.id), x, { jenis, kinerjaHalaqah: [h.id] }), { kelompok: "tahfidz", judul: `Halaqah ${h.nama.replace(/^Halaqah\s*/i, "")}`, lingkup: "Halaqah yang Anda ampu" }));
+  hq.forEach(h => ev(x => evTahfidz(L.santriHalaqah(h.id), x, { jenis, kinerjaHalaqah: [h.id] }), { kelompok: "tahfidz", judul: `Halaqah ${h.nama.replace(/^Halaqah\s*/i, "")}`, lingkup: "Halaqah yang Anda ampu" , buka: ["rekapTahfidz", { hid: h.id }]}));
   asr.forEach(a => { const ss = L.santriAsrama(a.id);
-    ev(x => evAsrama(ss, x, { asrama: [a] }), { kelompok: "asrama", judul: `Mutaba'ah Asrama ${a.nama}`, lingkup: "Asrama binaan Anda" });
-    ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Izin & pelanggaran Asrama ${a.nama}`, lingkup: "Asrama binaan Anda" }); });
-  if ((m.ajar || []).length) ev(x => evMapel(m.ajar.map(p => [...p]), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: "Kelas yang Anda ajar", lingkup: (m.ajar || []).map(([mp2, k]) => `${(L.mapelById(mp2) || {}).nama} ${k}`).join(", ") });
+    ev(x => evAsrama(ss, x, { asrama: [a] }), { kelompok: "asrama", judul: `Mutaba'ah Asrama ${a.nama}`, lingkup: "Asrama binaan Anda" , buka: ["rekapAsrama", { aid: a.id }]});
+    ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Izin & pelanggaran Asrama ${a.nama}`, lingkup: "Asrama binaan Anda" , buka: ["rekapKesantrian", { aid: a.id }]}); });
+  if ((m.ajar || []).length) ev(x => evMapel(m.ajar.map(p => [...p]), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: "Kelas yang Anda ajar", lingkup: (m.ajar || []).map(([mp2, k]) => `${(L.mapelById(mp2) || {}).nama} ${k}`).join(", ") , buka: ["laporanMapel", {}]});
   // pimpinan
   if (mp) mp.forEach(p => bidangPondok(p, jenis, mp.length > 1 ? ` · Pondok ${p}` : "").forEach(({ fn, ...meta }) => ev(fn, meta)));
   if (!mp && r.includes("wadir_tahfidz")) {
-    ev(x => evTahfidz(L.santriList(), x, { jenis, kinerjaHalaqah: L.HALAQAH.map(h => h.id) }), { kelompok: "tahfidz", judul: "Tahfidz seluruh halaqah", lingkup: `${L.HALAQAH.length} halaqah` });
-    ev(x => evKinerja(L.staffAktif().filter(st => L.HALAQAH.some(h => h.guru === st.id)), x), { kelompok: "kinerja", judul: "Kinerja guru halaqah", lingkup: "Absen halaqah per sesi" });
+    ev(x => evTahfidz(L.santriList(), x, { jenis, kinerjaHalaqah: L.HALAQAH.map(h => h.id) }), { kelompok: "tahfidz", judul: "Tahfidz seluruh halaqah", lingkup: `${L.HALAQAH.length} halaqah` , buka: ["rekapTahfidz", {}]});
+    ev(x => evKinerja(L.staffAktif().filter(st => L.HALAQAH.some(h => h.guru === st.id)), x), { kelompok: "kinerja", judul: "Kinerja guru halaqah", lingkup: "Absen halaqah per sesi" , buka: ["kinerja", { tab: "ustadz" }]});
   }
   if (!mp && r.includes("wadir_kurikulum")) {
-    ev(x => evMapel(pasanganSemua(), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: "KBM & nilai seluruh kelas", lingkup: "Semua mapel dan kelas" });
-    ev(x => evKinerja(L.staffAktif().filter(st => (st.ajar || []).length || L.jadwalAll().some(j => j.guru === st.id)), x), { kelompok: "kinerja", judul: "Kinerja guru mapel", lingkup: "Absen & jurnal per pertemuan" });
+    ev(x => evMapel(pasanganSemua(), x, { nilai: nilaiIkut(jenis) }), { kelompok: "kbm", judul: "KBM & nilai seluruh kelas", lingkup: "Semua mapel dan kelas" , buka: ["rekapMapel", { modul: "kurikulum" }]});
+    ev(x => evKinerja(L.staffAktif().filter(st => (st.ajar || []).length || L.jadwalAll().some(j => j.guru === st.id)), x), { kelompok: "kinerja", judul: "Kinerja guru mapel", lingkup: "Absen & jurnal per pertemuan" , buka: ["kinerja", { tab: "ustadz" }]});
   }
   if (!mp && r.includes("wadir_kesantrian")) {
     const p = m.pondok, ss = p ? santriPondok(p) : L.santriList(), as = L.ASRAMA.filter(a => !p || a.pondok === p), lk = p ? ` Pondok ${p}` : "";
-    ev(x => evAsrama(ss, x, { asrama: as }), { kelompok: "asrama", judul: `Mutaba'ah seluruh asrama${lk}`, lingkup: `${as.length} asrama` });
-    ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Kesantrian${lk}`, lingkup: `${ss.length} santri` });
-    ev(x => evKinerja(L.staffAktif().filter(st => as.some(a => a.musyrif === st.id)), x), { kelompok: "kinerja", judul: `Kinerja wali asrama${lk}`, lingkup: "Mutaba'ah & ceklis musyrif" });
+    ev(x => evAsrama(ss, x, { asrama: as }), { kelompok: "asrama", judul: `Mutaba'ah seluruh asrama${lk}`, lingkup: `${as.length} asrama` , buka: ["rekapAsrama", {}]});
+    ev(x => evKesantrian(ss, x), { kelompok: "kesantrian", judul: `Kesantrian${lk}`, lingkup: `${ss.length} santri` , buka: ["rekapKesantrian", {}]});
+    ev(x => evKinerja(L.staffAktif().filter(st => as.some(a => a.musyrif === st.id)), x), { kelompok: "kinerja", judul: `Kinerja wali asrama${lk}`, lingkup: "Mutaba'ah & ceklis musyrif" , buka: ["kinerja", { tab: "ustadz" }]});
   }
   // kinerja pribadi untuk ustadz yang bukan pimpinan
-  if (!pimpinan(m) && punyaTugas(m)) ev(x => evKinerja([m], x), { kelompok: "kinerja", judul: "Kinerja saya", lingkup: "Input yang menjadi tugas Anda" });
+  if (!pimpinan(m) && punyaTugas(m)) ev(x => evKinerja([m], x), { kelompok: "kinerja", judul: "Kinerja saya", lingkup: "Input yang menjadi tugas Anda" , buka: ["kinerja", { tab: "saya" }]});
   return B;
 }
 

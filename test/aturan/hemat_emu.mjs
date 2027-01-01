@@ -30,7 +30,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "mk_setoran/L1"), TITIK.t001.titik[B].prestasi[0]);
   await setDoc(doc(d, "mk_setoran/L2"), TITIK.t001.titik[B].prestasi[1]);
   await setDoc(doc(d, "mk_setoran/N1"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
-  // v28.4 setoran santri lain: harian (tidak boleh terunduh wali), tasmi' dan selesai juz (tampil di Kabar)
+  // v28.7 setoran santri lain: harian (tidak boleh terunduh wali), tasmi' dan selesai juz (tampil di Kabar)
   await setDoc(doc(d, "mk_setoran/X1"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
   await setDoc(doc(d, "mk_setoran/X2"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-12-28", ts: Date.parse("2026-12-28T08:00:00+07:00"), sebelum: 320, sesudah: 345, lulus: true, nilai: 85 });
   await setDoc(doc(d, "mk_setoran/X3"), { santri: "t002", jenis: "tasmi", juz: 30, tanggal: "2026-12-29", ts: Date.parse("2026-12-29T08:00:00+07:00"), nilai: 90, lulus: true });
@@ -98,7 +98,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_hafalanTitik/t001"), TITIK.t001); });
   await cx.close(); }
 
-// 3b) v28.4 catatan lama disimpan di HP ustadz: dibuka lagi = hanya sepekan terakhir yang diunduh, isi dan hitungan tetap sama
+// 3b) v28.7 catatan lama disimpan di HP ustadz: dibuka lagi = hanya sepekan terakhir yang diunduh, isi dan hitungan tetap sama
 { const hari = n => new Date(Date.now() + 7 * 3600e3 - n * 864e5).toISOString().slice(0, 10), kini = Date.now();
   const tulis = o => env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const [k, v] of Object.entries(o)) v === null ? await deleteDoc(doc(d, k)) : await setDoc(doc(d, k), v); });
   await tulis({ "mk_setoran/N1": { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: hari(20), ts: kini - 20 * 864e5, sebelum: 0, sesudah: 30, lulus: true, nilai: 85 },
@@ -139,7 +139,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   await cx.close();
   await tulis({ "mk_setoran/N3": null, "mk_setoran/H1": null, "mk_setoran/H2": null, "mk_setoran/N1": { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 } }); }
 
-// 4) wali (v28.4): seluruh setoran ananda + tasmi' dan selesai juz santri lain untuk Kabar; setoran harian santri lain tidak diunduh
+// 4) wali (v28.7): seluruh setoran ananda + tasmi' dan selesai juz santri lain untuk Kabar; setoran harian santri lain tidak diunduh
 { const { cx, pg } = await konteks();
   const benar = async (ket) => { const x = await st(pg), y = await pg.evaluate(() => { const S = self.__mqUji.S; return { da: Object.keys(S.data.dataAwal || {}), tt: Object.keys(S.data.hafalanTitik || {}).length }; });
     cek(ket + ": setoran ananda lengkap + kabar santri lain, tanpa setoran harian santri lain", x.setoran.join() === "L1,L2,N1,X2,X3", x.setoran);

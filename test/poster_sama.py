@@ -1,4 +1,4 @@
-# v26.6: daftar di Poster & Slogan harus sama dengan poster yang dilihat tamu; slogan lama tidak ada. Harus "POSTER SALAH 0". Server dist :8765 → test/out/poster_*.png
+# v26.6, v28.3 (slogan dilepas): daftar di menu Poster harus sama dengan poster yang dilihat tamu; tidak ada slogan di mana pun. Harus "POSTER SALAH 0". Server dist :8765 → test/out/poster_*.png
 import asyncio, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
 from _jalur import OUT
@@ -24,7 +24,7 @@ async def main():
         pg = await c.new_page(); pg.on("pageerror", lambda e: cek(False, f"galat {str(e)[:200]}")); await pg.goto(URL); await pg.wait_for_timeout(1500); await pg.evaluate(ISI, LAMA)
         foto = lambda k, **a: pg.screenshot(path=str(OUT / f"poster_{k}.png"), **a)
         async def atur():
-            await pg.evaluate("__nav.go('adminGabung',{jenis:'tampilan'})"); await pg.wait_for_selector(".ba-pt", timeout=8000); await pg.wait_for_timeout(1200); return await pg.evaluate(JUDUL)
+            await pg.evaluate("__nav.go('berandaAtur')"); await pg.wait_for_selector(".ba-pt", timeout=8000); await pg.wait_for_timeout(1200); return await pg.evaluate(JUDUL)
         async def tamu():
             await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL); await pg.wait_for_selector("input[autocomplete=username]", timeout=20000); await pg.evaluate("__nav.setUser({kind:'tamu',id:'tamu'},{splash:false})"); await pg.wait_for_selector(".pt-k", timeout=15000); return await pg.evaluate(TAMU)
         await masuk(pg, "admin123", "contoh123"); l = await atur(); print("pengaturan:", l); await foto("atur"); t = await pg.evaluate(TX)
@@ -32,14 +32,11 @@ async def main():
         await pg.get_by_label("Turunkan").first.click(); await pg.wait_for_timeout(600); l2 = await pg.evaluate(JUDUL); cek(l2[-2:] == ["Kegiatan dua", "Kegiatan satu"], f"urutan {l2}")
         await pg.evaluate("document.querySelector('.ba-list:last-of-type').scrollIntoView({block:'end'})"); await pg.wait_for_timeout(500); await foto("atur_bawah")
         cek(await pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, "meluber")
-        await pg.locator(".gb-seg button", has_text="Slogan").click(); await pg.wait_for_timeout(600); await foto("slogan"); t = await pg.evaluate(TX)
-        cek("Berilmu" not in t and "Kokoh Imannya" in t and "Kalimat kerja uji" in t, f"slogan {t[:200]!r}")
-        await pg.get_by_role("button", name="Tambah kalimat").click(); await pg.locator(".sheet textarea").fill("Kalimat baru uji"); await pg.get_by_role("button", name="Simpan", exact=True).click(); await pg.wait_for_timeout(900); cek("Kalimat baru uji" in await pg.evaluate(TX), "kalimat baru tidak masuk")
         await pg.set_viewport_size({"width": 1366, "height": 768}); await pg.evaluate("localStorage.setItem('mk_tema','gelap')"); await pg.reload(); await pg.wait_for_timeout(2500); await atur(); await foto("atur_pc_gelap"); await pg.set_viewport_size({"width": 390, "height": 844}); await pg.evaluate("localStorage.setItem('mk_tema','terang')")
         g = await tamu(); print("tamu:", g); await pg.wait_for_timeout(2500); await foto("tamu"); cek(g == l2, f"beda: pengaturan {l2} tamu {g}")
         # PSB lama dinyalakan lagi → menggantikan PSB bawaan di kedua tempat
         await masuk(pg, "admin123", "contoh123"); await atur(); await pg.get_by_label("Tayangkan").first.click(); await pg.wait_for_timeout(600); l = await pg.evaluate(JUDUL); cek("Poster" in l[1:3] and not any("Penerimaan" in x for x in l), f"PSB lama dinyalakan {l}")
         g = await tamu(); cek(g == l, f"beda sesudah dinyalakan: {l} tamu {g}")
-        await masuk(pg, "syamsul", "syamsul-uji"); await pg.evaluate("__nav.go('kinerja')"); await pg.wait_for_selector(".kj-kutip", timeout=8000); q = await pg.locator(".kj-kutip").inner_text(); cek(q in ("Kalimat kerja uji", "Kalimat baru uji"), f"kinerja {q}")
+        await masuk(pg, "syamsul", "syamsul-uji"); await pg.evaluate("__nav.go('kinerja')"); await pg.wait_for_selector(".kj-bulan", timeout=8000); cek(await pg.locator(".kj-kutip").count() == 0 and "Kalimat kerja uji" not in await pg.evaluate(TX), "kalimat slogan masih tampil di Kinerja")
         await b.close(); print("POSTER SALAH", len(SALAH))
 asyncio.run(main())

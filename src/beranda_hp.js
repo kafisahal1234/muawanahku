@@ -22,7 +22,7 @@ export const tugasBerikut = l => l.filter(x => !x.ok && !x.info && berjam(x)).so
 // ---------- Tugas hari ini ----------
 export function DaftarTugas({ l, onTugas, bawah }) {
   const kini = useMenit(), [buka, setBuka] = useState(false);
-  if (!l.length) return null;
+  if (!l.length) return bawah ? html`<section class="tg-kartu" aria-label="Tugas hari ini">${bawah}</section>` : null;
   const wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length, semua = wajib.length && n === wajib.length, jadi = tugasBerikut(l);
   // ringkas: 4 baris pertama yang belum selesai; lengkap: menurut jam, lalu yang tanpa jam di bawah garis
   const tampil = buka ? l : [...l.filter(x => !x.ok), ...l.filter(x => x.ok)].slice(0, 4), waktu = tampil.filter(berjam), tanpa = tampil.filter(x => !berjam(x));

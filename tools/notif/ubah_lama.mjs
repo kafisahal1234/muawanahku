@@ -1,4 +1,4 @@
-// v28.4 hemat bacaan tahap 3: penanda perubahan catatan LAMA.
+// v28.7 hemat bacaan tahap 3: penanda perubahan catatan LAMA.
 // Akun ustadz menyimpan catatan yang lebih tua dari sepekan di HP (src/arsip_hp.js) dan tidak mengunduhnya ulang tiap aplikasi dibuka.
 // Supaya simpanan itu tetap sama dengan database, setiap catatan lama yang ditambah, diubah, atau dihapus (dari versi aplikasi mana pun)
 // ditandai di mk_ubahLama/<koleksi>~<id> {kol, id, ts}; HP lalu membaca ulang catatan itu saja. Isi catatannya tidak ikut disalin.

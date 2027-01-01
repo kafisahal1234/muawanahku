@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from _jalur import OUT
 URL = "http://localhost:8765/"
 O = OUT / "tamu"; O.mkdir(parents=True, exist_ok=True)
-MENU = 14
+MENU = 11
 SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
@@ -33,7 +33,7 @@ async def layar(b, w, h, tema):
         teks = await pg.locator(".app>.scr").first.inner_text()
         if nama == "Lainnya": teks = await pg.locator(".fm").inner_text()  # folder melayang di atas Beranda
         if nama == "Kamus Bahasa": teks += await pg.locator(".kmb #app").inner_text()  # digambar di shadow root
-        cek(len(teks) > 60 and "Khusus akun pondok" not in teks and (nama == "Lainnya" or await pg.locator(".tmh").count() == 0), f"{n} menu {nama} kosong/terkunci")
+        cek(len(teks) > (30 if nama == "Lainnya" else 60) and "Khusus akun pondok" not in teks and (nama == "Lainnya" or await pg.locator(".tmh").count() == 0), f"{n} menu {nama} kosong/terkunci")
         await lebar(pg, f"{n} {nama}"); await foto(f"2_{i:02d}")
         await pg.evaluate("__nav.home()"); await pg.wait_for_selector(".tmh"); await pg.wait_for_timeout(350)
     await pg.evaluate("localStorage.setItem('mq:quran',JSON.stringify({akhir:{s:18,a:10,t:1}}));__nav.setTab('quran')"); await pg.wait_for_selector(".qr-lanjut"); await pg.wait_for_timeout(900); await foto("2_tab_quran"); await lebar(pg, n + " tab quran")

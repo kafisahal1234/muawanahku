@@ -130,7 +130,7 @@ export function FiqihApp({ tab: tabAwal } = {}) {
   const tabs = html`<nav class=${"tja-nav n5 fq-nav" + (lebar ? " atas" : "")} role="tablist">${TABS.map(([id, t, ic]) => html`<button type="button" role="tab" aria-selected=${tab === id} class=${(tab === id ? "on" : "") + (id === "tanya" ? " tanya" : "")} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${lebar ? 18 : 22} w=${2.1} /><span>${t}</span></button>`)}</nav>`;
   return html`<div class="tja fq">
-    <${Kepala} judul=${tab === "cari" ? "Fiqih & Kitab" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i" : tab === "kitab" ? "Maktabah pondok" : tab === "belajar" ? `${MASALAH.length} pertanyaan dari ${BAB_FQ.length} topik` : null} kanan=${html`<${TombolTema} />`} />
+    <${Kepala} judul=${tab === "cari" ? "Kitab" : j[1]} sub=${tab === "cari" ? "Mazhab Syafi'i" : tab === "kitab" ? "Maktabah pondok" : tab === "belajar" ? `${MASALAH.length} pertanyaan dari ${BAB_FQ.length} topik` : null} kanan=${html`<${TombolTema} />`} />
     ${lebar ? tabs : null}
     <div class="tja-isi wrap" key=${tab}>
       ${tab === "cari" ? html`<${TabBeranda} keTab=${setTab} siap=${siap} />` : tab === "belajar" ? html`<${TabBelajar} />` : tab === "kitab" ? html`<${MaktabahIsi} tanam />${tamuKah() ? null : html`<${TabKitab} />`}` : html`<${TabSaya} keTab=${setTab} />`}
@@ -159,13 +159,13 @@ function TabBeranda({ keTab, siap }) {
       ${obrol && !hasil ? html`<button type="button" class="tq-lalu" onClick=${() => bukaRiwayatTanya(obrol.id)}><${Icon} n="clock" s=${16} /><span>${obrol.judul}</span><b>Lanjutkan</b></button>` : null}
     </section>
     ${hasil ? html`<${HasilCari} h=${hasil} q=${q} bukaIstilah=${setIstilah} />` : html`
-      <section class="tq-bank"><h3>Sudah ada jawabannya</h3>
-        <${PilihSoal} n=${5} onPilih=${bukaSoal} onSemua=${id => (id ? nav.go("fiqihBab", { id }) : keTab("belajar"))} /></section>
       <section class="tq-baca"><h3>Baca kitabnya</h3>
         <${BelajarHariIni} />
         ${mAkhir && !sedangDipelajari(akhir.k) ? html`<button type="button" class="tq-terus" onClick=${() => nav.go("maktabahBaca", { k: akhir.k, n: akhir.n })}><${Sampul} m=${mAkhir} /><span><small>Terakhir dibaca</small><b>${mAkhir.judul}</b><em>${akhir.j || ""}</em></span><${Icon} n="right" s=${17} /></button>` : null}
         <div class="fb-rak">${rak.map(m => html`<button type="button" onClick=${() => nav.go("maktabahKitab", { k: m.k })}><${Sampul} m=${m} /><b>${m.judul}</b></button>`)}</div>
-        <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>`}
+        <button type="button" class="tq-semua" onClick=${() => keTab("kitab")}>Semua kitab<${Icon} n="right" s=${15} /></button></section>
+      <section class="tq-bank"><h3>Sudah ada jawabannya</h3>
+        <${PilihSoal} n=${5} onPilih=${bukaSoal} onSemua=${id => (id ? nav.go("fiqihBab", { id }) : keTab("belajar"))} /></section>`}
     <p class="bt-catat">${PENGINGAT.isi}</p>
     <${LembarIstilah} k=${istilah} tutup=${() => setIstilah(null)} />
   </div>`;
@@ -268,7 +268,7 @@ export function FiqihBab({ id, sub: subAwal }) {
   useApp(); useTemaKitab();
   const b = babFq(id), siap = useKitab(), [sub, setSub] = useState(subAwal || "");
   useEffect(() => setSub(subAwal || ""), [id]);
-  if (!b) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Bab tidak ditemukan.</p></div></div></div>`;
+  if (!b) return html`<div class="tja fq"><${Kepala} judul="Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Bab tidak ditemukan.</p></div></div></div>`;
   const ms = soalBab(b.id), urut = KELOMPOK_FQ.flatMap(x => x[1]), i = urut.indexOf(b.id), sblm = babFq(urut[i - 1]), ssdh = babFq(urut[i + 1]);
   const subs = [...new Set(ms.map(m => m.sub || ""))], tampil = subs.includes(sub) ? [sub] : subs;
   return html`<div class="tja fq">
@@ -314,7 +314,7 @@ export function FiqihMasalah({ id }) {
   useEffect(() => { setGagal(false); if (!besar.length) return; let on = true; Promise.all(besar.map(muatTeks)).then(() => on && segar(x => x + 1), () => on && setGagal(true)); return () => { on = false; }; }, [id, !!m]);
   const { dasar, luas } = useMemo(() => { if (!(m && m.bank && siap && !perluDz && !nanti)) return { dasar: [], luas: [] }; const isi = { kitab: isiKitab(), dzikir: dz }, dasar = dasarMasalah(m, isi); return { dasar, luas: luasMasalah(m, isi, dasar) }; }, [id, siap, semuaKitabSiap(), dz, nanti]);
   if (!m && !siap) return html`<div class="tja fq"><${Kepala} judul="Tanya jawab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><${Kerangka} n=${5} /></div></div>`;
-  if (!m) return html`<div class="tja fq"><${Kepala} judul="Fiqih & Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
+  if (!m) return html`<div class="tja fq"><${Kepala} judul="Kitab" kanan=${html`<${TombolTema} />`} /><div class="wrap"><div class="fq-kosong"><p>Masalah tidak ditemukan.</p></div></div></div>`;
   const b = babFq(m.bab), simpan = tersimpan(m.id);
   const video = cocok(m.cari, layakVideo(m.bab === "tajwid")).slice(0, 6), artikel = cocok(m.cari, daftarArtikel()).filter(a => !BERITA.test(a.j)).slice(0, 4);
   const lain = terkaitBank(m, 4), adaMz = m.mazhab && MAZHAB.some(([k]) => m.mazhab[k]);
