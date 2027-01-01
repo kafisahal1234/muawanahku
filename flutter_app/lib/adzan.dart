@@ -1,4 +1,4 @@
-// Waktu sholat dan suara adzan, juga ketika aplikasi ditutup (Android). Keputusan pemilik 31 Des 2026: suaranya kosong sampai Admin memilih,
+// Pengingat 15 menit sebelum sholat (Kafi 1 Jan 2027), waktu sholat, dan suara adzan, juga ketika aplikasi ditutup (Android). Keputusan pemilik 31 Des 2026: suaranya kosong sampai Admin memilih,
 // lalu berlaku untuk semua akun dan tamu, tanpa pilihan per orang. Yang tidak ingin mendengar mematikan "Pengingat masuk waktu".
 // Rekamannya dua berkas di penyimpanan pondok, adzan/subuh dan adzan/biasa (sama dengan src/adzan.js di web); diunduh sendiri lalu diputar dari HP.
 // Jadwalnya dihitung di sini dengan waktu.dart, lalu diserahkan ke Android untuk 60 hari (uji/adzan/Adzan.kt); diperpanjang tiap aplikasi dibuka.
@@ -25,7 +25,7 @@ const jenisAdzan = [('biasa', 'Adzan', 'Zuhur, Ashar, Maghrib, dan Isya'), ('sub
 String jenisUntuk(String waktu) => waktu == 'Subuh' ? 'subuh' : 'biasa';
 
 abstract final class Adzan {
-  static const saluran = MethodChannel('muawanahqu/adzan'), _kunci = 'mq:adzan-pondok', hari = 60;
+  static const saluran = MethodChannel('muawanahqu/adzan'), _kunci = 'mq:adzan-pondok', hari = 60, jelang = 15;
   static const _emulator = String.fromEnvironment('EMULATOR') != '';
   @visibleForTesting
   static bool uji = false;
@@ -46,11 +46,15 @@ abstract final class Adzan {
   static bool punya(String jenis) => rekaman[jenis] is Map;
   static bool get ada => _hp && rekaman.isNotEmpty;
 
+  static bool _tepat = false; // izin alarm tepat waktu, dibaca tiap aplikasi dibuka
   static bool _tamu = true; // bukan Data.aktif: isinya tertinggal sesudah akun keluar
 
-  /// HP ini memberi tahu waktu sholat sendiri. Tamu selalu, karena tidak mendapat kiriman server; akun begitu Admin memilih adzannya
-  /// (sebelum itu kiriman server yang memberi tahu, supaya tidak dua kali).
-  static bool get nyala => _hp && pengingatSholat && (_tamu || ada);
+  /// HP ini memberi tahu waktu sholat sendiri. Tamu selalu, karena tidak mendapat kiriman server; akun begitu alarmnya diizinkan
+  /// atau Admin memilih adzannya. Selain itu kiriman server yang memberi tahu (jadwal Metro), supaya tidak terlambat dan tidak dua kali.
+  static bool get nyala => _hp && pengingatSholat && (_tamu || _tepat || ada);
+
+  /// Server tidak perlu mengirim waktu sholat ke HP ini: sudah ditangani sendiri, atau pengingatnya dimatikan.
+  static bool get tanpaKiriman => nyala || !pengingatSholat;
   static bool untuk(String k) => nyala && punya(jenisUntuk(k));
 
   static Future<File> berkas(String jenis) async => File('${(await Berkas.folder('adzan')).path}/$jenis');
@@ -59,8 +63,16 @@ abstract final class Adzan {
   static Future<void> siap({bool tamu = true}) async {
     _tamu = tamu;
     if (!_hp) return;
+    final sebelum = nyala;
+    _tepat = (await keadaan()).tepat;
     await pasang();
     await segarkan();
+    if (nyala != sebelum) unawaited(Push.segarkan());
+  }
+
+  /// Kembali ke aplikasi, mis. sesudah mengizinkan alarm di pengaturan HP.
+  static Future<void> lanjut() async {
+    if (_hp && (await keadaan()).tepat != _tepat) await siap(tamu: _tamu);
   }
 
   static Future<Map<String, Object?>?> _keterangan(String jenis) async {
@@ -106,14 +118,17 @@ abstract final class Adzan {
     if (nyala != sebelum) unawaited(Push.segarkan()); // supaya pengirim tahu HP ini sudah memberi tahu waktu sholat sendiri
   }
 
-  /// "milidetik:ke:adzan" untuk [hari] hari sejak [sejak], dipisah koma. Waktu yang rekamannya belum ada tetap diberi tahu tanpa adzan.
+  /// "milidetik:ke:jenis:jam" untuk [hari] hari sejak [sejak], dipisah koma. Jenis 1 = masuk waktu dengan adzan, 0 = masuk waktu tanpa adzan
+  /// (rekamannya belum ada), 2 = pengingat [jelang] menit sebelumnya.
   static String jadwal(DateTime sejak, {LokasiSholat? lokasi, Set<String>? bersuara, int hari = Adzan.hari}) {
     final l = lokasi ?? lokasiSholat, pilih = bersuara ?? {for (final k in wajib) if (punya(jenisUntuk(k))) k}, awal = sejak.toUtc().add(Duration(hours: l.zona)), mulai = sejak.millisecondsSinceEpoch, out = <String>[];
     for (var h = 0; h < hari; h++) {
       final d = DateTime.utc(awal.year, awal.month, awal.day + h), j = jadwalSholat(d, l);
       for (final (i, k) in wajib.indexed) {
         final w = d.millisecondsSinceEpoch + (j[i] - l.zona * 60) * 60000;
-        if (w > mulai) out.add('$w:$i:${pilih.contains(k) ? 1 : 0}');
+        final jam = '${jamTeks(j[i])} ${namaZona(l.zona)}', awalan = w - jelang * 60000;
+        if (awalan > mulai) out.add('$awalan:$i:2:$jam');
+        if (w > mulai) out.add('$w:$i:${pilih.contains(k) ? 1 : 0}:$jam');
       }
     }
     return out.join(',');
@@ -130,7 +145,7 @@ abstract final class Adzan {
   }
 
   /// Dipanggil saat aplikasi dibuka, dan tiap pengingat, akun, rekaman, atau lokasinya berganti.
-  static Future<void> pasang() => _minta<void>('atur', {'jadwal': nyala ? jadwal(DateTime.now()) : '', 'tempat': lokasiSholat.id == 'gps' ? 'Menurut lokasi HP' : '${lokasiSholat.pendek} dan sekitarnya'});
+  static Future<void> pasang() => _minta<void>('atur', {'jadwal': nyala ? jadwal(DateTime.now()) : '', 'tempat': '${lokasiSholat.pendek} dan sekitarnya'});
 
   static Future<KeadaanAdzan> keadaan() async {
     final x = await _minta<Map<Object?, Object?>>('keadaan') ?? const {};
@@ -153,15 +168,14 @@ abstract final class Adzan {
 /// "Pengingat masuk waktu" (mq:adzan), awalnya menyala. Satu-satunya saklar: mematikannya ikut mematikan adzan.
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
 Future<void> aturPengingatSholat(bool v) async {
-  final sebelum = Adzan.nyala;
   await Hp.tulis('mq:adzan', v ? '1' : '0');
   if (!v) await Adzan.henti();
   await Adzan.pasang();
-  if (Adzan.nyala != sebelum) unawaited(Push.segarkan());
+  unawaited(Push.segarkan()); // supaya server berhenti atau mulai lagi mengirim waktu sholat ke HP ini
 }
 
 /// Keterangan di bawah saklar pengingat, sesuai yang benar-benar terjadi di HP ini.
-String ketPengingat() => !Adzan.nyala ? 'Bunyi dan tampilan saat aplikasi terbuka' : Adzan.ada ? 'Adzan berbunyi walau aplikasi ditutup' : 'Diberi tahu walau aplikasi ditutup';
+String ketPengingat() => !pengingatSholat ? 'Mati, tidak ada pemberitahuan waktu sholat' : Adzan.ada ? '15 menit sebelumnya, lalu adzan saat masuk waktu' : '15 menit sebelumnya dan saat masuk waktu';
 
 typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi});
 

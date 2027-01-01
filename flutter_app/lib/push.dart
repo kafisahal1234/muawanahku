@@ -119,7 +119,7 @@ abstract final class Push {
       }
       akun.clear();
     }
-    await _tulis(idAlamat(alamat, uid), {'token': alamat, 'jenis': p.wali ? 'wali' : 'staff', 'uid': uid, 'perangkat': Platform.isIOS ? 'Aplikasi HP iPhone' : 'Aplikasi HP Android', if (Adzan.nyala) 'adzan': true, 'ts': kini}); // adzan: HP ini memberi tahu waktu sholat sendiri
+    await _tulis(idAlamat(alamat, uid), {'token': alamat, 'jenis': p.wali ? 'wali' : 'staff', 'uid': uid, 'perangkat': Platform.isIOS ? 'Aplikasi HP iPhone' : 'Aplikasi HP Android', if (Adzan.tanpaKiriman) 'adzan': true, 'ts': kini}); // adzan: HP ini memberi tahu waktu sholat sendiri
     akun[uid] = kini;
     await Hp.tulis(_kunci, {'t': alamat, 'akun': akun});
   }

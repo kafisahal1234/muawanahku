@@ -56,6 +56,7 @@ import 'poster_tamu.dart';
 import 'tamu.dart';
 import 'tamu_simpan.dart';
 import 'tema.dart';
+import 'lokasi_sholat.dart' show tanyaLokasiTamu;
 import 'waktu.dart' show lokasiSholat;
 
 const _akunPondok = 'muawanah.official', _merahHati = Color(0xFFE0245E);
@@ -133,7 +134,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     }
     _muat();
     if (!Data.contoh) Future<void>.delayed(const Duration(milliseconds: 3500), () => mounted ? Pembaruan.kabari(context) : null);
-    if (!Data.contoh) Adzan.tanyaTamu();
+    if (!Data.contoh) Adzan.tanyaTamu().then((_) => tanyaLokasiTamu());
   }
 
   List<Timer> _simpan = const [];

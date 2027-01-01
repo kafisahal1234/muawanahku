@@ -51,7 +51,7 @@ Dibaca dari halaman resmi Play Console Help, Desember 2026. Periksa lagi sebelum
 | Adzan (juga mediaPlayback) | adzan yang rekamannya dipilih Admin pondok, berbunyi saat masuk waktu dan ada tombol Hentikan; pengguna mematikannya lewat Pengingat masuk waktu; sebutkan di isian yang sama dengan murottal, dan ikutkan di videonya |
 | Alarm tepat waktu | memakai `SCHEDULE_EXACT_ALARM` (pengguna memberi izin sendiri), **bukan** `USE_EXACT_ALARM` yang hanya untuk aplikasi alarm dan kalender. Tidak ada formulir khusus; di Android 14 ke atas izinnya awalnya mati dan diminta di layar Suara adzan |
 | Mikrofon | merekam latihan bacaan (hanya di HP) dan mengucapkan pertanyaan |
-| Lokasi perkiraan | menghitung jadwal sholat di HP, tidak dikirim |
+| Lokasi (perkiraan dan tepat) | nama kecamatan dan jadwal sholat, dihitung di HP dan tidak dikirim; pengguna boleh memilih perkiraan saja |
 | Notifikasi | pengingat dan kabar pondok |
 | Data yang dikumpulkan | nama, email (bila masuk Google), kontak wali, foto, pesan dan komentar, status sakit (dan cek kesehatan, bila tetap ada), pemakaian aplikasi, catatan kesalahan, jenis HP |
 | Dijual atau untuk iklan | tidak. Terenkripsi saat dikirim: ya. Bisa minta dihapus: ya |
