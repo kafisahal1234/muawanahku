@@ -9757,13 +9757,13 @@ html:not([data-tema=gelap]) body:has(.app.tamu:not(.sub)){background:#fff!import
 html:not([data-tema=gelap]) .app.tamu{--tb-muda:#EEF4F2}
 html:not([data-tema=gelap]) .app.tamu:not(.sub){--bg:#fff}
 html:not([data-tema=gelap]) body:has(.app.tamu:not(.sub)){background:#fff!important}
-html .app.tamu .hc .ks.ks3{--ks-1:#238A7F;--ks-2:#197A70;background:linear-gradient(135deg,var(--ks-1),var(--ks-2));border:0;padding-bottom:15px;box-shadow:0 8px 20px -14px rgba(8,60,52,.45)}
+html .app.tamu .hc .ks.ks3{--ks-1:#1C7F74;--ks-2:#146A61;background:linear-gradient(135deg,var(--ks-1),var(--ks-2));border:0;padding-bottom:15px;box-shadow:0 8px 20px -14px rgba(8,60,52,.45)}
 html[data-tema=gelap] .app.tamu .hc .ks.ks3{--ks-1:#17695F;--ks-2:#0F5149}
 html .app.tamu .hc .ks.ks3 .ks-tgl b{color:#fff}
-html .app.tamu .hc .ks.ks3 :is(.ks-tgl em,small,.ks3-kiri em){color:#E6F7F3}
-html .app.tamu .hc .ks.ks3 :is(.ks3-kiri>b,.ks3-cd>b){color:#FFE3A1}
+html .app.tamu .hc .ks.ks3 :is(.ks-tgl em,small,.ks3-kiri em){color:#fff}
+html .app.tamu .hc .ks.ks3 :is(.ks3-kiri>b,.ks3-cd>b){color:#FFCF3D}
 html .app.tamu .hc .ks.ks3 :is(.ks-garis,.ks-bar){background:rgba(255,255,255,.26)}
-html .app.tamu .hc .ks.ks3 .ks-bar i{background:#FFD276}
+html .app.tamu .hc .ks.ks3 .ks-bar i{background:#FFCF3D}
 html[data-tema=gelap] .ht-pin .ks3 .ks-tgl{border-color:rgba(255,255,255,.14)}
 html:not([data-tema=gelap]) .app.tamu:not(.sub) .tmu :is(.ps-ajak,.ul-ajak,.tq-l,.tmu-masuk,.tmp-l,.tmu-at>section){box-shadow:inset 0 0 0 1px #E1EBE8}
 html .app:not(.tamu) .hc .ks.ks3{padding-bottom:14px}
@@ -9777,3 +9777,9 @@ html .app:not(.tamu) .hc .ks.ks3{padding-bottom:14px}
 .lupa-bawah{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
 .lupa-bawah .link{min-height:44px}
 .lupa-bawah .link:disabled{opacity:.55}
+
+/* v29.2 sebutan lain kitab (`kenal` di maktabah_data.js) di bawah judul aslinya */
+.sp-kaki>.sp-kenal{display:none}
+@container (min-width:140px){.sp-kaki>.sp-kenal{display:block;margin-top:-.8cqw;font-size:5.4cqw;line-height:1.3;color:#FFF6DF}}
+.mk-info>.mk-info-kiri>.mk-kenal,.mk-dp-judul>.mk-kenal{margin:3px 0 0;text-align:center;font-size:14.5px;line-height:1.4;color:#4A5A52}
+html[data-tema=gelap] .mk-info>.mk-info-kiri>.mk-kenal,html[data-tema=gelap] .mk-dp-judul>.mk-kenal{color:#B9C7BF}

@@ -10,6 +10,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.2", tgl: "2 Jan 2027", penting: false,
+    staf: ["Kitab: Matan Abi Syuja' sekarang memakai nama aslinya, Al-Ghayah wat Taqrib. Sebutan Matan Abi Syuja' tetap tertulis di bawah judulnya, dan kitabnya tetap ketemu bila dicari dengan nama Abi Syuja' atau Taqrib. Isi, tanda baca, dan catatan Anda tidak berubah."],
+    wali: ["Kitab: Matan Abi Syuja' sekarang memakai nama aslinya, Al-Ghayah wat Taqrib. Isinya tidak berubah."] },
+  { v: "v29.1", tgl: "2 Jan 2027", penting: false,
+    staf: ["Beranda tamu: tulisan di kotak waktu sholat lebih putih dan jamnya berwarna emas, supaya lebih jelas dibaca."],
+    wali: ["Beranda sebelum masuk akun: tulisan di kotak waktu sholat lebih jelas dibaca."] },
+  { v: "v28.10", tgl: "2 Jan 2027", penting: false,
+    staf: ["Laporan, bagian Perlu ditindak: santri yang sama pada bidang yang sama sekarang tampil satu kali saja."],
+    wali: [] },
   { v: "v28.9", tgl: "1 Jan 2027", penting: true,
     staf: ["Lupa kata sandi bisa diatur sendiri: isi email pemulihan Anda di halaman masuk, buka tautan yang dikirim ke email itu, lalu buat sandi baru.", "Keamanan: terlihat apakah email pemulihan Anda sudah diverifikasi. Pasang atau verifikasi sekarang, sebelum sandinya terlupa.", "Keamanan, Pasang email pemulihan: diberi keterangan bahwa yang diisi adalah sandi akun MuawanahQu, bukan sandi email."],
     wali: [] },

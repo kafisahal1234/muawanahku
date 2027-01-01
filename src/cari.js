@@ -92,7 +92,7 @@ function kelompok(q, dz) {
   const frasa = kata.filter(w => w.length > 2).length ? cariTanya(q, 12).filter(cocokDekat) : [];
   add("tanya", "Tanya jawab", frasa.map(x => ({ t: x.m.t, s: x.m.sub || "Kitab", ic: "chat", go: lgk("fiqihMasalah", { id: x.m.id }) })));
   add("tajwid", "Tajwid", cariMateri(q).slice(0, 10).map(o => ({ t: o.m.judul, s: o.b.judul, ic: "book", go: lgk("tajwidMateri", { bab: o.b.id, i: o.i }) })));
-  add("kitab", "Kitab", KITAB.filter(k => k.status !== "segera" && k.status !== "rujukan" && !(tamu && k.src === "pdf") && punya(`${k.judul} ${k.jl || ""} ${(PENGARANG[k.pg] || {}).nama || ""}`, kata)).map(k => ({ t: k.judul, s: (PENGARANG[k.pg] || {}).nama || k.jenis, ic: "book", go: lgk("maktabahKitab", { k: k.k }) })));
+  add("kitab", "Kitab", KITAB.filter(k => k.status !== "segera" && k.status !== "rujukan" && !(tamu && k.src === "pdf") && punya(`${k.judul} ${k.kenal || ""} ${k.jl || ""} ${(PENGARANG[k.pg] || {}).nama || ""}`, kata)).map(k => ({ t: k.judul, s: k.kenal || (PENGARANG[k.pg] || {}).nama || k.jenis, ic: "book", go: lgk("maktabahKitab", { k: k.k }) })));
   add("artikel", "Artikel", daftarArtikel().filter(a => punya(a.j, kata)).slice(0, 40).map(a => ({ t: a.j, s: "Artikel Islami", ic: "file", go: () => bukaArtikel(a) })));
   add("video", "Video", daftarVideo().filter(v => punya(v.j, kata)).slice(0, 40).map(v => ({ t: v.j, s: "Video Islami", ic: "video", go: lgk("videoTonton", { i: v.i }) })));
   return out;
