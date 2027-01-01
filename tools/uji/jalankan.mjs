@@ -51,6 +51,7 @@ const UJI = {
     { nama: "Suara adzan pilihan Admin", cmd: ["python3", "test/adzan_layar.py"], env: PY, harus: /ADZAN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Judul kitab, folder Lainnya, kembali, suara kuis, unduh sendiri", cmd: ["python3", "test/baca_layar.py"], env: PY, harus: /BACA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Pembaruan aplikasi di Akun dan Pengaturan tamu", cmd: ["python3", "test/pembaruan_layar.py"], env: PY, harus: /PEMBARUAN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Geser tab dan kembali dari tepi kiri", cmd: ["python3", "test/geser_layar.py"], env: PY, harus: /GESER SALAH 0\b/, ulang: 1, server: true },
   ],
 };
