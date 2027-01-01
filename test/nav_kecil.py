@@ -1,4 +1,4 @@
-# Dengan "menu": navigasi bawah di dalam menu (Fiqih & Kitab, Tajwid, Games, pembaca kitab, dzikir), HP terang dan gelap.
+# Dengan "menu": navigasi mengambang di dalam menu (Fiqih & Kitab, Tajwid) mengecil; bilah kotak (Games, pembaca kitab, dzikir) tetap diam. HP terang dan gelap.
 # v25.10 tab bawah mengecil saat digulir dan kembali saat berhenti: admin, ustadz, wali, tamu. Harus "NAV SALAH 0". Server dist :8765 → test/out/nav/
 import asyncio, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
@@ -28,6 +28,7 @@ async def alur(b, akun, w, h, tema):
     await c.close()
 MENU = [("fiqih", "__nav.go('fiqih')", ".tja-nav"), ("tajwid", "__nav.go('tajwid')", ".tja-nav"), ("subbab", "__nav.go('tajwidMateri',{bab:'mad',i:1})", ".tjbk-nav"), ("games", "__nav.go('kuis')", ".lb-tab"),
     ("kitab", "__nav.go('maktabahBaca',{k:'safinah',n:5})", ".mk-bilah"), ("dzikir", "__nav.go('dzikirBaca',{k:'kitab',s:'pagi-petang',i:2})", ".dz-dok")]
+DIAM = ("games", "kitab", "dzikir")  # bilah kotak yang menempel di tepi bawah
 async def menu(b, akun, tema):
     c, pg = await (wali(b, 390, 700, tema) if akun == "wali" else G.masuk(b, 390, 700, akun, tema)); s = pg._cdp
     T = lambda k, p: s.send("Input.dispatchTouchEvent", {"type": k, "touchPoints": p})
@@ -47,7 +48,7 @@ async def menu(b, akun, tema):
             await T("touchStart", [{"x": 200, "y": y if arah < 0 else 200, "id": 1}])
             for k in range(1, 31): await T("touchMove", [{"x": 200, "y": (y if arah < 0 else 200) + arah * k * 6, "id": 1}]); await pg.wait_for_timeout(14)
             k = await pg.evaluate(K, sel); arah < 0 and await pg.screenshot(path=str(O / f"menu_{n}_gulir.png"))
-            cek(abs(k[3] / a[3] - .82) < .03 and k[4] <= a[4] + (400 if nama in ("fiqih", "tajwid") else 1) and k[5] == 0, f"saat digulir {a} {k}")
+            cek((k[:4] == a[:4] and not await pg.locator(".nav-kecil").count() if nama in DIAM else abs(k[3] / a[3] - .82) < .03) and k[4] <= a[4] + (400 if nama in ("fiqih", "tajwid") else 1) and k[5] == 0, f"saat digulir {a} {k}")
             await T("touchEnd", []); await pg.wait_for_timeout(1300); k = await pg.evaluate(K, sel); cek(k[0] == a[0] and k[3] == a[3], f"sesudah berhenti {a} {k}")
         print(n, "selesai")
     await c.close()
