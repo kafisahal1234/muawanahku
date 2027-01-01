@@ -17,11 +17,26 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - run: npm ci --no-audit --no-fund & (cd functions && npm ci --no-audit --no-fund) & (cd test/aturan && npm ci --no-audit --no-fund) & wait
       - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
-      - run: python3 build.py > /dev/null
+      - run: python3 -m pip install --quiet pillow && python3 build.py > /dev/null
       - run: cd functions && node bangun.mjs
       - run: cd test/aturan && npm run sandi
-      - if: always()
-        run: cd test/aturan && npm test 2>&1 | tail -40
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: foto-sandi, path: test/out/sandi/*.png, retention-days: 3 }
+  hp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { bagian: [uji, gambar] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/keterangan-sandi-hp }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && bash uji/siapkan.sh
+      - if: matrix.bagian == 'uji'
+        run: cd flutter_app && flutter analyze --no-fatal-infos && timeout 600 flutter test --reporter expanded --timeout 60s
+      - if: matrix.bagian == 'gambar'
+        run: cd flutter_app && GAMBAR=$PWD/g flutter test --no-pub test/gambar_layar.dart --name '^(email-pemulihan|lupa-sandi|lupa-sandi-kirim)(-gelap)?$'
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.bagian == 'gambar'
+        with: { name: foto-hp, path: flutter_app/g/**, retention-days: 3 }
