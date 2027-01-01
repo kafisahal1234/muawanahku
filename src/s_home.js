@@ -58,7 +58,6 @@ import { akunSembunyi } from "./lapor_isi.js";
 import { KajianBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
-import { KartuKuis } from "./kuis.js";
 import { CariHasil } from "./cari.js";
 import { KartuTema } from "./tema_pekan.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
@@ -439,10 +438,10 @@ export function Beranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class=${"wrap bb-isi" + (!pc && l && adaBilah(l) ? " dok" : "")}>
     <${KartuMenu} m=${m} />${umum ? html`<${KartuInfaq} />` : null}
-    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} />${umum ? html`<${KartuKuis} />` : null}<${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
+    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} l=${l} onTugas=${onTugas} />
     <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-    <div class="bb-grup">${umum ? html`<${KartuKuis} />` : null}
+    <div class="bb-grup">
     <${KartuLaporan} />
     <${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div>`}
     ${umum ? html`<${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>` : null}
@@ -669,13 +668,13 @@ export function WaliBeranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap bb-isi">
       <${KartuMenu} m=${menuBeranda(null)} /><${KartuInfaq} />
-      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
+      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
       <div class="bb-grup"><${KartuSurvei} s=${s} />
       ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} /></div>
       <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-      <div class="bb-grup"><${KartuKuis} />
+      <div class="bb-grup">
       <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />${ai}</div>`}
       <${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>
     </div>${layarLebar() ? null : html`<${KotakTempel} />`}`;
