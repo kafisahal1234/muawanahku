@@ -634,14 +634,8 @@ service cloud.firestore {
         && request.resource.data.get('hp', '') is string && request.resource.data.get('hp', '').size() <= 80
         && request.resource.data.n is int && request.resource.data.ts is number && id.size() <= 60;
     }
-    // v6.55 ringkasan rapor untuk website latihan presentasi santri (panduan-rapor): dibaca siapa pun, disusun HP staf
-    match /mk_raporPublik/{id} {
-      allow read: if true;
-      allow delete: if staf();
-      allow create, update: if staf() && request.resource.data.keys().hasOnly(['k', 'd', 'ts'])
-        && request.resource.data.k is string && request.resource.data.k.size() <= 10
-        && request.resource.data.d is string && request.resource.data.d.size() <= 6000;
-    }
+    // v27.9 ringkasan rapor untuk website latihan presentasi: dihentikan pemilik 1 Jan 2027, tertutup untuk semua
+    match /mk_raporPublik/{id} { allow read, write: if false; }
     // v7.8/v7.9 Kuis Islami: skor milik sendiri (sekali per putaran 2 harian, tidak bisa diubah); papan juara dibaca akun pondok
     match /mk_kuis/{id} {
       allow read: if masuk();
@@ -692,9 +686,7 @@ service cloud.firestore {
         && request.resource.data.item is list && request.resource.data.item.size() <= 300
         && request.resource.data.ts is number;
     }
-    match /mk_raporPublikIndeks/{id} {
-      allow read, write: if staf();
-    }
+    match /mk_raporPublikIndeks/{id} { allow read, write: if false; }
     match /mk_publikIndeks/{id} {
       allow read, write: if staf();
     }
