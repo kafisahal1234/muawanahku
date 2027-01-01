@@ -46,15 +46,18 @@ void main() {
     expect(Psb.tayang('2027-07-01'), isFalse);
     expect(Psb.posterGelombang[Psb.status('2027-01-01').kini]!.length, 4);
     expect(Psb.posterGelombang[Psb.status('2027-04-01').kini], isNull);
+    expect(Psb.spanduk.containsKey(Psb.status('2027-03-31').kini), isTrue);
+    expect(Psb.spanduk.containsKey(Psb.status('2027-04-01').kini), isFalse);
   });
 
   test('poster PSB Admin yang baru menggantikan bawaan, yang lama tidak dobel', () {
     List<String> id(List<Dok> l) => [for (final s in daftarPosterTamu(l)) '${s['id']}'];
     if (!Psb.tayang()) return;
-    expect(id(const []), ['kenali', 'psb', 'jadwal']);
-    expect(id([{'id': 'a', 'tipe': 'poster', 'judul': 'PSB', 'ts': 1}]), ['kenali', 'psb', 'jadwal']);
-    expect(id([{'id': 'a', 'tipe': 'poster', 'judul': 'PSB', 'ts': Psb.dibuat + 1}, {'id': 'b', 'tipe': 'polos', 'judul': 'Haflah'}]), ['kenali', 'a', 'jadwal', 'b']);
-    expect(id([{'id': 'c', 'tipe': 'polos', 'judul': 'Lama', 'akhir': '2020-01-01'}]), ['kenali', 'psb', 'jadwal']);
+    final glb = Psb.spanduk.containsKey(Psb.status().kini), awal = glb ? ['gelombang', 'kenali', 'jadwal'] : ['kenali', 'psb', 'jadwal'];
+    expect(id(const []), awal);
+    expect(id([{'id': 'a', 'tipe': 'poster', 'judul': 'PSB', 'ts': 1}]), awal);
+    expect(id([{'id': 'a', 'tipe': 'poster', 'judul': 'PSB', 'ts': Psb.dibuat + 1}, {'id': 'b', 'tipe': 'polos', 'judul': 'Haflah'}]), [if (glb) 'gelombang', 'kenali', 'a', 'jadwal', 'b']);
+    expect(id([{'id': 'c', 'tipe': 'polos', 'judul': 'Lama', 'akhir': '2020-01-01'}]), awal);
   });
 
   // bingkai pertama hanya memulai gerakan, jadi lembar baru selesai terbuka pada bingkai berikutnya

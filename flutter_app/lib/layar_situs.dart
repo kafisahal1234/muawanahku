@@ -196,7 +196,8 @@ class LayarPosterTamu extends StatelessWidget {
   }
 
   static const _bawaan = {
-    'kenali': ('Gedung dan motto pondok', 'Selalu di urutan pertama.'),
+    'gelombang': ('Spanduk gelombang pendaftaran', 'Tampil paling depan selama gelombangnya dibuka, lalu hilang sendiri.'),
+    'kenali': ('Gedung dan motto pondok', 'Selalu tampil, di depan poster lainnya.'),
     'psb': ('Penerimaan Santri Baru ${Psb.tahun}', 'Diganti sendiri bila Anda menayangkan poster atau video PSB yang baru.'),
     'jadwal': ('Jadwal PSB ${Psb.tahun}', 'Gelombang dan sisa hari dihitung sendiri.'),
   };

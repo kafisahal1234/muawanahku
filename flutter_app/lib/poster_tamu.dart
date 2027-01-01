@@ -23,6 +23,9 @@ abstract final class Psb {
 
   /// Keterangan dan poster khusus selama satu gelombang dibuka (web: PSB.gelombang[].info dan .poster); gambarnya dari situs, `tamu/<nama>.webp`.
   static const info = {2: "Gratis biaya bangunan bagi yang memiliki hafalan Al-Qur'an minimal 5 juz."};
+
+  /// Gelombang yang punya spanduk melebar sendiri, paling depan selama dibuka (web v27.8: PSB.gelombang[].spanduk).
+  static const spanduk = {2: '1 Januari – 31 Maret 2027'};
   static const posterUmum = [('psb1', 'Poster penerimaan santri baru'), ('psb2', 'Poster jadwal dan informasi PSB')];
   static const posterGelombang = {
     2: [
@@ -55,7 +58,7 @@ bool posterLama(Dok s) => s['foto'] == 'bawaan:gedung' || s['id'] == 'bawaan2' |
 const _haditsLama = "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya";
 
 /// Satu susunan untuk halaman tamu dan layar pengaturan, supaya keduanya selalu sama (susunPoster di web v26.6).
-/// Urutan: gedung, PSB, jadwal PSB, lalu poster pengelola. Poster PSB yang lebih baru dari bawaan menggantikannya, yang lebih lama tidak tampil.
+/// Urutan: spanduk gelombang yang dibuka (menggantikan slide PSB umum), gedung, PSB, jadwal PSB, lalu poster pengelola. Poster PSB yang lebih baru dari bawaan menggantikannya, yang lebih lama tidak tampil.
 /// lewat = tersimpan tetapi tidak dilihat tamu, sebabnya: status, psb, atau penuh.
 ({List<Dok> tampil, List<({Dok s, String sebab})> lewat}) susunPoster(List<Dok> semua) {
   const kenali = <String, dynamic>{'id': 'kenali', 'bawaan': 'kenali'};
@@ -71,11 +74,12 @@ const _haditsLama = "Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengaj
   if (Psb.tayang()) l = [for (final s in l) if (!psb(s) || (angka(s['ts']) ?? 0) > Psb.dibuat || buang(s, 'psb')) s];
   l = [for (final (n, s) in l.indexed) if (n < maksPoster || buang(s, 'penuh')) s];
   if (!Psb.tayang()) return (tampil: [kenali, ...l], lewat: lewat);
-  final adm = [for (final s in l) if (psb(s)) s];
+  final adm = [for (final s in l) if (psb(s)) s], glb = Psb.spanduk.containsKey(Psb.status().kini);
   return (
     tampil: [
+      if (glb) const <String, dynamic>{'id': 'gelombang', 'bawaan': 'gelombang'},
       kenali,
-      if (adm.isEmpty) const <String, dynamic>{'id': 'psb', 'bawaan': 'psb'} else ...adm,
+      if (adm.isEmpty && !glb) const <String, dynamic>{'id': 'psb', 'bawaan': 'psb'} else ...adm,
       const <String, dynamic>{'id': 'jadwal', 'bawaan': 'jadwal'},
       for (final s in l) if (!psb(s)) s,
     ],
@@ -119,7 +123,7 @@ Widget _satuPoster(BuildContext context, Dok s, Animation<double> t, double w, d
       button: true,
       label: 'Penerimaan santri baru ${Psb.tahun}, tingkat ${Psb.tingkat}. ${Psb.status().teks}. Buka website pendaftaran',
       excludeSemantics: true,
-      child: InkWell(onTap: () => bukaTautan(context, Psb.web), child: s['bawaan'] == 'psb' ? _SlidePsb(t: t, w: w, atas: atas) : _SlideJadwal(t: t, w: w, atas: atas)),
+      child: InkWell(onTap: () => bukaTautan(context, Psb.web), child: s['bawaan'] == 'gelombang' ? _SlideGelombang(t: t, w: w, atas: atas) : s['bawaan'] == 'psb' ? _SlidePsb(t: t, w: w, atas: atas) : _SlideJadwal(t: t, w: w, atas: atas)),
     );
   }
   final link = '${s['link'] ?? ''}'.trim().startsWith('https://') ? '${s['link']}'.trim() : _tentangPsb(s) ? Psb.web : '';
@@ -431,6 +435,53 @@ class _SlidePsb extends StatelessWidget {
         ),
       ]),
     );
+  }
+}
+
+/// Spanduk gelombang yang sedang dibuka: gedung pondok, dua santri, tulisan di bidang hijau (SlideGelombang di web).
+class _SlideGelombang extends StatelessWidget {
+  const _SlideGelombang({required this.t, required this.w, required this.atas});
+  final Animation<double> t;
+  final double w, atas;
+
+  @override
+  Widget build(BuildContext context) {
+    final u = w * .00836, n = Psb.status().kini, kiri = 4.5 * u > 16 ? 4.5 * u : 16.0, kecil = 3.9 * u > 13 ? 3.9 * u : 13.0;
+    Widget judul(String x, Color warna) => Text(x, maxLines: 1, softWrap: false, style: _anton.copyWith(fontSize: 10.4 * u, height: 1.16, color: warna));
+    return Stack(clipBehavior: Clip.hardEdge, children: [
+      Positioned.fill(child: Image.asset('assets/gedung.webp', fit: BoxFit.cover, alignment: const Alignment(.2, .4))),
+      const Positioned.fill(
+        child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF07483F), Color(0xDB07483F), Color(0x1F07483F)], stops: [.3, .47, .78]))),
+      ),
+      Positioned(right: -3 * u, bottom: 0, width: 57 * u, child: _Muncul(t: t, mulai: .5, dy: 2 * u, anak: Image.asset('assets/psb-santri.webp', fit: BoxFit.fitWidth))),
+      Positioned(
+        left: kiri,
+        top: atas + 6 * u,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _Muncul(t: t, mulai: .3, dx: -4 * u, anak: judul('GELOMBANG $n', const Color(0xFFFFC233))),
+          _Muncul(t: t, mulai: .6, dx: -4 * u, anak: judul('SUDAH DIBUKA', Colors.white)),
+        ]),
+      ),
+      Positioned(
+        left: kiri,
+        top: atas + 31.6 * u,
+        child: _Muncul(t: t, mulai: 1, dy: 2 * u, anak: Text(Psb.spanduk[n] ?? '', style: TextStyle(fontSize: kecil, height: 1.3, fontWeight: FontWeight.w700, color: Colors.white))),
+      ),
+      Positioned(
+        left: kiri,
+        top: atas + 39 * u,
+        child: _Muncul(
+          t: t,
+          mulai: 1.4,
+          dy: 2 * u,
+          anak: Container(
+            padding: EdgeInsets.symmetric(horizontal: 4.4 * u, vertical: 2.1 * u),
+            decoration: BoxDecoration(color: const Color(0xFFFFC233), borderRadius: BorderRadius.circular(99)),
+            child: Text('Daftar sekarang', style: TextStyle(fontSize: kecil, height: 1.3, fontWeight: FontWeight.w700, color: _tuaPsb)),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 
