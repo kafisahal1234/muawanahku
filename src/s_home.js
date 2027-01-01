@@ -160,7 +160,7 @@ export function tilesFor(st) {
       add("image", "Poster & Slogan", "purple", () => nav.go("adminGabung", { jenis: "tampilan" })); add("bell", "Suara Adzan", "green", () => nav.go("aturAdzan"));
       add("artikelI", "Artikel Islami", "teal", () => nav.go("artikel")); add("videoI", "Video Islami", "teal", () => nav.go("video"));
       add("obrolan", "Tamu & Ulasan", "blue", () => nav.go("adminGabung", { jenis: "tamu" })); add("flag", "Koreksi Kitab", "gold", () => nav.go("koreksiKitab"));
-      add("shield", "Akun Admin", "slate", () => nav.go("akunAdmin")); if (!L.akunSistem(st)) add("eye", "Pantauan Aplikasi", "indigo", () => nav.go("adminGabung", { jenis: "pantau" }));
+      add("shield", "Akun Admin", "slate", () => nav.go("akunAdmin")); if (!L.akunSistem(st)) add("eye", "Pantauan & Riwayat", "indigo", () => nav.go("pantau"));
     }
     add("hati", "Infaq", "coral", () => nav.go("infaqAdmin")); // langsung ke data pemberi, bukan halaman membayar
   }
