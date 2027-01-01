@@ -17,7 +17,7 @@ const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n =
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
 // layar konten dan pantauan aplikasi: pindah ke Akun Server begitu akun itu aktif
-export const KONTEN = new Set(["berandaAtur", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauanAplikasi", "logUbah", "laporanIsi"]);
+export const KONTEN = new Set(["berandaAtur", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauPengguna", "laporanGalat", "pantauBiaya", "logUbah", "laporanIsi"]);
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
@@ -37,14 +37,14 @@ const MENU_DATA = [
     ["flag", "gold", "Koreksi Kitab", "Laporan salah ketik dari pembaca", null, [["koreksiKitab", "Koreksi Kitab", "salah ketik harakat"]]],
     ["obrolan", "teal", "Tamu & Ulasan", "Daftar tamu dan penilaian aplikasi", "tamu", [["daftarTamu", "Daftar tamu", "pengunjung"], ["ulasanAdmin", "Ulasan pengguna", "bintang penilaian"]]],
     ["heart", "green", "Data Infaq", "Pemberi, konfirmasi, dan pendapatan", null, [["infaqAdmin", "Data Infaq", "donasi pendapatan qris pemberi uang"]]],
-    ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, riwayat, laporan", "pantau", [["pantauanAplikasi", "Pantauan aplikasi", "pengguna aktif galat biaya hp"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
+    ["shield", "blue", "Pantauan & Riwayat", "Pengguna, galat, biaya, riwayat", "pantau", [["pantauPengguna", "Pengguna", "aktif online statistik hp tamu"], ["laporanGalat", "Galat", "error kesalahan rusak"], ["pantauBiaya", "Biaya", "tagihan google firebase database ai"], ["logUbah", "Riwayat perubahan", "log siapa mengubah"], ["laporanIsi", "Laporan konten", "komentar story dilaporkan"]]],
   ]],
 ];
 export function DataMaster() {
   useApp();
   const kt = kelolaKonten(), menu = MENU_DATA.map(([j, l]) => [j, l.map(b => [...b.slice(0, 5), b[5].filter(([s]) => (kt || !KONTEN.has(s)) && !(s === "halaqahAdmin" && L.adminAkunSaja(me())))]).filter(b => b[5].length)]).filter(x => x[1].length);
   const ss = L.santriList(), [q, setQ] = useState("");
-  const buka = (jenis, layar) => jenis ? nav.go("adminGabung", { jenis, ...(layar ? { k: layar } : {}) }) : nav.go(layar);
+  const buka = (jenis, layar) => jenis === "pantau" ? nav.go(layar || "pantau") : jenis ? nav.go("adminGabung", { jenis, ...(layar ? { k: layar } : {}) }) : nav.go(layar);
   const baris = (ic, warna, t, ket, go) => html`<button class="menu-row" key=${t} onClick=${go}><span class=${"mr-ic " + warna}><${Icon} n=${ic} s=${20} /></span><span class="mr-t">${t}<small>${ket}</small></span><${Icon} n="right" s=${18} /></button>`;
   const x = q.trim().toLowerCase();
   const hasil = x ? menu.flatMap(([, l]) => l.flatMap(([ic, warna, t, , jenis, isi]) => isi.filter(([, n, kata]) => `${t} ${n} ${kata}`.toLowerCase().includes(x)).map(([layar, n]) => baris(ic, warna, n, "Di menu " + t, () => buka(jenis, layar))))) : null;
