@@ -1,0 +1,40 @@
+OK  terang: cari «qunut» → ['Bagaimana hukum qunut pada sholat Subuh?', 'Apa itu qunut, dan harus dengan doa tertentu?']
+OK  terang: cari «hutang» → ['Apakah utang piutang termasuk jual beli?', 'Apa hadits tentang utang orang yang meninggal?']
+OK  terang: cari «bunga bank» → ['Apakah bunga pinjaman (termasuk bunga bank) itu riba?', 'Apa hukum pinjol (pinjaman online)?']
+OK  terang: cari «salat musafir» → ['Apa syarat mengqashar sholat?', 'Kapan boleh menjamak sholat?']
+OK  terang: cari «dropship» → ['Bolehkah menjual barang yang belum dimiliki?', 'Barang yang sudah dibeli tapi belum diterima, bolehkah dijual lagi?']
+OK  terang: cari «salaman» → ['Bolehkah berjabat tangan dengan lawan jenis? Bagaimana dengan sesama?', 'Apa hadits tentang berjabat tangan?']
+OK  terang: cari «nikah tanpa wali» → ['Sahkah nikah tanpa wali?', 'Menikah tanpa izin wali, bagaimana hukumnya?']
+OK  terang: cari «anjing» → ['Berjualan anjing, bolehkah?', 'Bolehkah memelihara anjing?']
+OK  terang: cari «riba emas» → ['Pada barang apa saja riba berlaku, dan bagaimana tukar-menukar yang benar?', 'Apa itu riba, dan barang apa saja yang terkena?']
+OK  terang: cari tanpa hasil
+OK  terang: jawaban singkat
+OK  terang: 4 vonis
+OK  terang: masalah 4 mazhab
+OK  terang: teks kitab
+OK  terang: bab muamalah (284)
+OK  terang: bunga bank: praktik Indonesia
+OK  gelap: layar Fiqih terbuka
+OK  gelap: tab Beranda
+OK  gelap: soal siap jawab
+OK  gelap: cari «qunut» → ['Bagaimana hukum qunut pada sholat Subuh?', 'Apa itu qunut, dan harus dengan doa tertentu?']
+OK  gelap: cari «hutang» → ['Apakah utang piutang termasuk jual beli?', 'Apa hadits tentang utang orang yang meninggal?']
+OK  gelap: cari «bunga bank» → ['Apakah bunga pinjaman (termasuk bunga bank) itu riba?', 'Apa hukum pinjol (pinjaman online)?']
+OK  gelap: cari «salat musafir» → ['Apa syarat mengqashar sholat?', 'Kapan boleh menjamak sholat?']
+OK  gelap: cari «dropship» → ['Bolehkah menjual barang yang belum dimiliki?', 'Barang yang sudah dibeli tapi belum diterima, bolehkah dijual lagi?']
+OK  gelap: cari «salaman» → ['Bolehkah berjabat tangan dengan lawan jenis? Bagaimana dengan sesama?', 'Apa hadits tentang berjabat tangan?']
+OK  gelap: cari «nikah tanpa wali» → ['Sahkah nikah tanpa wali?', 'Menikah tanpa izin wali, bagaimana hukumnya?']
+OK  gelap: cari «anjing» → ['Berjualan anjing, bolehkah?', 'Bolehkah memelihara anjing?']
+OK  gelap: cari «riba emas» → ['Pada barang apa saja riba berlaku, dan bagaimana tukar-menukar yang benar?', 'Apa itu riba, dan barang apa saja yang terkena?']
+OK  gelap: cari tanpa hasil
+OK  gelap: jawaban singkat
+OK  gelap: 4 vonis
+OK  gelap: masalah 4 mazhab
+OK  gelap: teks kitab
+OK  gelap: bab muamalah (284)
+OK  gelap: bunga bank: praktik Indonesia
+OK  wali: layar Fiqih terbuka
+GAGAL wali: masalah tampil
+ERR []
+GAGAL ['wali: masalah tampil']
+kode 0

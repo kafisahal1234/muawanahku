@@ -1,0 +1,40 @@
+OK  wali_gelap: 22 topik
+OK  wali_gelap: bab haji ada fasal
+OK  wali_gelap: fasal terbuka dengan terjemah
+OK  wali_gelap: kosong tidak luber
+OK  wali_gelap: jawaban & status
+OK  wali_gelap: 2 rujukan
+OK  wali_gelap: teks Arab kitab
+OK  wali_gelap: sisa jatah
+OK  wali_gelap: jawaban tidak luber
+OK  wali_gelap: rujukan membuka fiqihMasalah
+OK  wali_gelap: percakapan tetap ada
+OK  wali_gelap: jatah tetap saat AI gagal
+OK  wali_gelap: jatah habis → tanpa AI
+OK  wali_gelap: riwayat
+OK  wali_gelap: cari tetap ada hasil
+OK  wali_gelap: pertanyaan baru dari Beranda
+OK  wali_gelap: soal bank dijawab tanpa AI
+OK  wali_terang_pc: 5 tab
+OK  wali_terang_pc: soal siap jawab
+OK  wali_terang_pc: beranda tidak luber
+OK  wali_terang_pc: 22 topik
+OK  wali_terang_pc: bab haji ada fasal
+OK  wali_terang_pc: fasal terbuka dengan terjemah
+OK  wali_terang_pc: kosong tidak luber
+OK  wali_terang_pc: jawaban & status
+OK  wali_terang_pc: 2 rujukan
+OK  wali_terang_pc: teks Arab kitab
+OK  wali_terang_pc: sisa jatah
+OK  wali_terang_pc: jawaban tidak luber
+OK  wali_terang_pc: rujukan membuka fiqihMasalah
+OK  wali_terang_pc: percakapan tetap ada
+OK  wali_terang_pc: jatah tetap saat AI gagal
+OK  wali_terang_pc: jatah habis → tanpa AI
+OK  wali_terang_pc: riwayat
+OK  wali_terang_pc: cari tetap ada hasil
+OK  wali_terang_pc: pertanyaan baru dari Beranda
+OK  wali_terang_pc: soal bank dijawab tanpa AI
+ERR []
+GAGAL []
+kode 0
