@@ -46,6 +46,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Poster tamu, slogan | `poster_sama` (POSTER SALAH 0) |
+| Poster milad | `poster_milad.mjs` (MILAD SALAH 0) |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
@@ -54,6 +55,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Navigasi bawah mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
 | Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
+| Potong video story | `potong_video_uji` (POTONG SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
 
 Uji lain ada di `test/`; cara menjalankan dan hasil yang diharapkan tertulis di kepala berkasnya atau di `docs/RIWAYAT.md`. Akun uji: `<username>` / `<username>-uji`, admin `admin123` / `contoh123`.
@@ -197,6 +199,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - **Tab yang mengganti isi layar bisa digeser kiri-kanan** (`src/geser_isi.js`, aturannya sama dengan aplikasi HP) dan berhenti tepat di tempatnya. `role="tablist"` dan `<Seg>` di dalam `SubHeader` ikut sendiri; `<Seg geser="ya">` untuk tab di tubuh layar; isian formulir ditandai `diam`/`data-diam`. Kartu selebar layar memakai `.gsr-rak`, bukan gulir browser. Tidak digeser: tab bawah utama, formulir, lembar.
 - Semua bacaan terunduh sendiri di belakang layar (`src/bekal.js`), **kecuali murottal** yang diunduh manual. Berkas bacaan baru yang besar didaftarkan di `daftarBekal`. Keluar akun wajib menghapus salinan data pondok di browser.
 - Huruf ayat tetap LPMQ. **Kerapian semua halaman mengikuti NU Online** (baris rata, tanda waqaf kecil dan rapat di akhir kata); teks dan jenis tanda waqaf tetap Mushaf Kemenag.
+- **Poster milad** (permintaan pemilik 1 Jan 2027): ustadz dan santri berbeda gambar. Ustadz: foto di kiri, judul besar, jabatan, doa di kotak. Santri: judul dan umur di kiri, foto di kanan, nama dan doa di bidang bawah. Fotonya tanpa bingkai; yang belum dipotong tepinya memudar (`FotoMilad`). Di bawah nama ustadz tidak ditulis "Al Muawanah". Doanya sama dengan keterangan kabar, berbeda untuk ustadz dan santri (`DOA_MILAD` di `src/poster.js`). Tanpa foto gedung dan kaki situs/IG/TikTok. Umur tampil untuk staf, dan bagi wali hanya umur anaknya; tidak untuk tamu, karena tahun lahir bagian kata sandi wali.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
 - Kamus Bahasa: pencarian kata yang utama, gambar hanya membantu. **Tanpa suara mesin**; tombol Dengar hanya untuk rekaman orang yang disetujui guru. Kata baru ditandai belum diperiksa sampai guru bahasa memeriksanya.
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.

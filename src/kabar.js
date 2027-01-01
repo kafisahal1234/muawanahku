@@ -9,12 +9,13 @@ import * as L from "./logic.js";
 import { me, FotoAv, fotoUser, fotoSantri } from "./common.js";
 import { ymdWib } from "./waktu.js";
 import { APP_LOGO } from "./logo_app.js";
-import { PosterSvg, posterJPG } from "./poster.js";
+import { PosterSvg, posterJPG, doaMilad } from "./poster.js";
 import { jadwalMenit, LOKASI_PONDOK } from "./sholat.js";
 import * as SE from "./story_edit.js";
 import { tolakKasar, tampilIsi, LaporSheet, sembunyikanAkun, akunSembunyi, pengurusKabar } from "./lapor_isi.js";
 import { unggahBerkas, hapusBerkas, diStorage } from "./cloud.js";
 import { potongVideo, kecilkanVideo } from "./potong_video.js";
+import { PilihanPotong, pengambilBingkai } from "./pilih_potong.js";
 
 const amanUrl = v => { const u = String(v || "").trim(); return u.startsWith("https://") ? u : ""; };
 const tglKabar = ms => ymdWib(ms);
@@ -60,18 +61,19 @@ export function kabarItems() {
   // v6.2 (keputusan pengguna): posting milad TIDAK hilang setelah harinya — setiap milad sejak Kabar dimulai tetap tampil (masa simpan 2,5 tahun)
   // selama masih santri/ustadz aktif (santri lulus/dihapus → postingnya ikut tidak tampil). id tetap per tanggal milad agar Barakallah & komentar tidak hilang.
   const mulaiYmd = ymdWib(MULAI), batasYmd = L.addDays(T, -HARI_SIMPAN);
-  const milad = (a, kind, tgl) => {
+  const milad = (a, kind, tgl, lahirTh) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return; const md = tgl.slice(5, 10);
     for (let y = Number(mulaiYmd.slice(0, 4)); y <= Number(T.slice(0, 4)); y++) {
       const D = `${y}-${md}`, dt = new Date(D + "T06:00:00+07:00"); if (isNaN(dt) || ymdWib(dt.getTime()) !== D || D < mulaiYmd || D > T || D < batasYmd) continue;
-      const kini = D === T;
+      const kini = D === T, umur = /^\d{4}$/.test(lahirTh || "") ? y - Number(lahirTh) : 0;
       items.push({ id: `milad-${kind}-${a.id}-${D}`, tipe: "milad", label: kini ? "Milad hari ini" : "Milad", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
-        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Keluarga besar Al Muawanah bersyukur atas bertambahnya usia ${a.nama}. Semoga Allah memberi umur yang berkah, kesehatan, dan istiqamah dalam kebaikan.`,
-        detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
+        judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Barakallahu fii umrik, ${a.nama}. ${doaMilad(kind, a.nama)}`,
+        umur: umur > 0 && umur < 110 ? umur : 0, jabatan: kind === "staff" ? L.ROLE_LABEL[Object.keys(L.ROLE_LABEL).find(r => r !== "admin" && r !== "server" && (a.roles || []).includes(r))] || "" : "", detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
     }
   };
-  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md); }); // hanya bulan-tanggal yang dipakai (wali tidak menerima tahun lahir santri lain)
-  L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => milad(g, "staff", String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || "")));
+  const wl = nav.user && nav.user.kind === "wali" ? nav.user.id : "";
+  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md, s.lahir && (!wl || wl === s.id) ? String(s.lahir).slice(0, 4) : ""); }); // umur di poster: staf, dan wali hanya untuk anaknya (tahun lahir bagian kata sandi wali; tidak ikut ke tamu)
+  L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => { const t = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || ""); milad(g, "staff", t, t.slice(0, 4)); });
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";
     items.push({ id: "peng-" + p.id, tipe, label: { resmi: "Informasi resmi", pengumuman: "Pengumuman", kegiatan: "Kegiatan", pengingat: "Pengingat" }[tipe], rubrik: "Informasi Pondok",
@@ -253,13 +255,20 @@ const EMOJI = ["🤲", "💚", "🌟", "👏", "📖", "🎉"];
 export function KabarBaca({ id: idAsal, komen }) {
   useApp();
   const semua = kabarItems(), id = kembar.get(idAsal) || idAsal, x = semua.find(k => k.id === id);
-  const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [lapor, setLapor] = useState(null), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false), [fokus, setFokus] = useState(false);
+  const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [bagi, setBagi] = useState(false), [suka, setSuka] = useState(false), [lapor, setLapor] = useState(null), [hapus, setHapus] = useState(null), [hati, setHati] = useState(false), [fokus, setFokus] = useState(false), [bukaBalas, setBukaBalas] = useState({});
   const komRef = useRef(null), inRef = useRef(null), ketuk = useRef(0);
   useEffect(() => { if (komen && komRef.current) setTimeout(() => { komRef.current.scrollIntoView({ behavior: "smooth", block: "start" }); inRef.current && inRef.current.focus(); }, 350); }, []);
   if (!x) return html`<div class="kb-page"><header class="kb-top"><button type="button" class="kb-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Kabar Pondok</b><span class="kb-ib"></span></header>
     <div class="wrap"><${Empty} t="Kabar ini sudah tidak tersedia (lebih dari 2,5 tahun)." icon="megaphone" /></div></div>`;
   const km = komenKabar(id), mod = moderator(), saya = pelaku(), sayaInfo = infoPelaku(saya);
   const ketukPoster = () => { const t = Date.now(); if (t - ketuk.current < 320) { setHati(true); setTimeout(() => setHati(false), 800); toggleBarakallah(id, true); ketuk.current = 0; } else ketuk.current = t; };
+  const idKm = new Set(km.map(c => c.id)), indukKm = c => !c.balas || !idKm.has(c.balas);
+  const barisKomen = (c, anak) => { const p = infoPelaku(c.oleh), milik = c.oleh === saya; return html`<div key=${c.id} class=${"kb-c" + (c.sematkan ? " pin" : "") + (anak ? " balasan" : "")}>
+        <span class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}><${FotoAv} src=${p.foto} nama=${p.nama} size=${anak ? 28 : 38} /></span>
+        <div class="kb-c-isi"><div class="kb-c-bubble"><b class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}>${p.nama}</b><span class=${"kb-peran " + (p.wali ? "wali" : p.peran === "Ustadz" ? "" : "pim")}>${p.peran}</span><p>${c.teks}</p></div>
+          <small>${waktuRelatif(c.ts)}${c.sematkan ? " · disematkan" : ""}
+            ${mod ? html`<button type="button" onClick=${() => sematkan(c)}>${c.sematkan ? "Lepas sematan" : "Sematkan"}</button>` : null}
+            ${milik || mod ? html`<button type="button" class="hapus" onClick=${() => setHapus(c)}>Hapus</button>` : html`<button type="button" onClick=${() => setLapor(c)}>Laporkan</button>`}</small></div></div>`; }
   const kirimKu = async () => { if (kirim) return; setKirim(true); if (await kirimKomen(id, teks)) { setTeks(""); if (inRef.current) inRef.current.style.height = ""; } setKirim(false); };
   const sematkan = c => put("kabarKomen", c.id, { ...c, sematkan: !c.sematkan, id: undefined });
   const fakta = [["Nama santri", x.nama], ["Bin", x.ayah], ["Kelas", x.kelas], ["Asrama", x.asrama], ["Halaqah", x.halaqah], [x.tipe === "tasmi" ? "Tasmi' juz" : "Juz yang diselesaikan", x.juz ? "Juz " + x.juz : ""], ["Total hafalan", x.totalHafalan], ["Penguji", x.penguji], ["Nilai", x.nilai != null ? String(x.nilai) : ""]].filter(([, v]) => v && v !== "—" && v !== "Belum tercatat");
@@ -284,12 +293,8 @@ export function KabarBaca({ id: idAsal, komen }) {
     </article>
     <section class="kb-komen" ref=${komRef} aria-label="Komentar">
       <h2>Komentar <span>${km.length}</span></h2>
-      ${km.length ? km.map(c => { const p = infoPelaku(c.oleh), milik = c.oleh === saya; return html`<div key=${c.id} class=${"kb-c" + (c.sematkan ? " pin" : "")}>
-          <span class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}><${FotoAv} src=${p.foto} nama=${p.nama} size=${38} /></span>
-          <div class="kb-c-isi"><div class="kb-c-bubble"><b class="kpf-tap" onClick=${e => bukaProfil(c.oleh, e)}>${p.nama}</b><span class=${"kb-peran " + (p.wali ? "wali" : p.peran === "Ustadz" ? "" : "pim")}>${p.peran}</span><p>${c.teks}</p></div>
-            <small>${waktuRelatif(c.ts)}${c.sematkan ? " · disematkan" : ""}
-              ${mod ? html`<button type="button" onClick=${() => sematkan(c)}>${c.sematkan ? "Lepas sematan" : "Sematkan"}</button>` : null}
-              ${milik || mod ? html`<button type="button" class="hapus" onClick=${() => setHapus(c)}>Hapus</button>` : html`<button type="button" onClick=${() => setLapor(c)}>Laporkan</button>`}</small></div></div>`; })
+      ${km.length ? km.filter(indukKm).map(c => { const a = km.filter(y => y.balas === c.id), buka = !!bukaBalas[c.id];
+          return html`<div key=${c.id}>${barisKomen(c)}${buka ? a.map(b => barisKomen(b, true)) : null}${a.length ? html`<${BarisBalasan} n=${a.length} buka=${buka} onKlik=${() => setBukaBalas(o => ({ ...o, [c.id]: !buka }))} />` : null}</div>`; })
         : html`<p class="kb-kosong">Belum ada komentar. Jadilah yang pertama mendoakan 🤲</p>`}
     </section>
     <div class=${"kb-tulis" + (fokus || teks ? " aktif" : "")}>
@@ -335,12 +340,12 @@ async function ukurDurasiVideo(file) {
     return await new Promise((ok, no) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok(v.duration); v.onerror = () => no(new Error("Video tidak bisa diputar. Gunakan MP4 (H.264).")); v.src = url; });
   } finally { URL.revokeObjectURL(url); }
 }
-async function periksaVideoStory(file) {
+async function periksaVideoStory(file, lebih = .5) {
   if (file.size > MAKS_VIDEO_STORY) throw new Error(`Video ${Math.round(file.size / 1024 / 1024)} MB, terlalu besar. Maksimal ${Math.round(MAKS_VIDEO_STORY / 1024 / 1024)} MB.`);
   const url = URL.createObjectURL(file);
   try {
     const m = await new Promise((ok, no) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok({ d: v.duration }); v.onerror = () => no(new Error("Video tidak bisa diputar. Gunakan MP4 (H.264).")); v.src = url; });
-    if (m.d > MAKS_DETIK_STORY + .5) throw new Error(`Video ${Math.round(m.d)} detik, terlalu panjang. Maksimal ${MAKS_DETIK_STORY} detik.`);
+    if (m.d > MAKS_DETIK_STORY + lebih) throw new Error(`Video ${Math.round(m.d)} detik, terlalu panjang. Maksimal ${MAKS_DETIK_STORY} detik.`);
     return { tipe: "video", file, url, durasi: Math.min(MAKS_DETIK_STORY, Math.max(1, m.d)) };
   } catch (e) { URL.revokeObjectURL(url); throw e; }
 }
@@ -365,68 +370,93 @@ const PilihFoto = ({ onPilih, children, cls }) => html`<label class=${cls}>${chi
     if (/^video\//.test(f.type)) {
       if (!L.blazeAktif()) return toast("Video Story perlu fitur Blaze dinyalakan dulu (lonceng, lalu tombol gerigi).", "err");
       if (sisaJatahVideoStory() <= 0) return toast(`Jatah ${JATAH_VIDEO_STORY} video Story hari ini sudah habis. Besok bisa unggah lagi (foto tetap bebas).`, "err");
+      if (f.size > MAKS_VIDEO_ASLI) return toast(`Video ${Math.round(f.size / 1024 / 1024)} MB, terlalu besar untuk dipotong. Gunakan video ≤ ${Math.round(MAKS_VIDEO_ASLI / 1024 / 1024)} MB.`, "err");
+      // semua video lewat layar potong, juga yang pendek (permintaan pemilik 1 Jan 2027)
       const durasi = await ukurDurasiVideo(f);
-      if (durasi > MAKS_DETIK_STORY + .5 || f.size > MAKS_VIDEO_STORY) {
-        if (f.size > MAKS_VIDEO_ASLI) return toast(`Video ${Math.round(f.size / 1024 / 1024)} MB, terlalu besar untuk dipotong. Gunakan video ≤ ${Math.round(MAKS_VIDEO_ASLI / 1024 / 1024)} MB.`, "err");
-        draftPotong = { file: f, durasi }; nav.go("storyPotong"); return;
-      }
-      onPilih(await periksaVideoStory(f));
+      if (!(durasi > 0 && durasi < Infinity)) return toast("Video ini tidak bisa dipotong. Gunakan MP4 lain.", "err");
+      draftPotong = { file: f, durasi }; nav.go("storyPotong");
     }
     else if (/^image\//.test(f.type)) onPilih(await kecilkanFoto(f));
     else toast("Pilih foto atau video (MP4).", "err");
   } catch (er) { toast(er.message, "err"); } }} /></label>`;
-// v6.95: layar potong video Story (geser pilih bagian ≤30 detik, seperti WA/IG) sebelum dikirim ke komposer
+// v6.95: layar potong video Story (≤30 detik, seperti WA/IG). Sejak 1 Jan 2027 sama dengan aplikasi HP: gambar isi video, bagian terpilih diputar berulang
+const jamVideo = d => `${Math.floor(d / 60)}:${String(Math.floor(d) % 60).padStart(2, "0")}`;
 export function StoryPotongBaru() {
   const d = draftPotong;
-  const [url] = useState(() => d ? URL.createObjectURL(d.file) : "");
-  const [dur] = useState(() => d ? d.durasi : 0);
-  const [mulai, setMulai] = useState(0);
-  const [akhir, setAkhir] = useState(() => Math.min(dur, MAKS_DETIK_STORY));
-  const [sibuk, setSibuk] = useState(false), [progres, setProgres] = useState(0), [tahap, setTahap] = useState("");
-  const trackRef = useRef(null), vidRef = useRef(null);
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const [url] = useState(() => d ? URL.createObjectURL(d.file) : ""), [p] = useState(() => new PilihanPotong(d ? d.durasi : 1, MAKS_DETIK_STORY));
+  const [, segar] = useState(0), gambar = () => segar(n => n + 1);
+  const [sibuk, setSibuk] = useState(false), [progres, setProgres] = useState(0), [tahap, setTahap] = useState(""), [jeda, setJeda] = useState(false);
+  const filmRef = useRef(null), vidRef = useRef(null), jarumRef = useRef(null), seret = useRef(false), bingkai = useRef(new Map()), ambil = useRef(null), hidup = useRef(true);
+  const px = () => filmRef.current.clientWidth / p.tampak, jarak = p.tampak / 8;
+  const cari = t => { const v = vidRef.current; if (v) v.currentTime = t; };
+  useEffect(() => { hidup.current = true; if (!d) return; ambil.current = pengambilBingkai(url, d.durasi, (i, g) => { bingkai.current.set(i, g); gambar(); }); return () => { hidup.current = false; ambil.current.tutup(); URL.revokeObjectURL(url); }; }, [url]);
+  const nomor = []; for (let i = Math.floor(p.awal / jarak); i < Math.min(Math.ceil((p.awal + p.tampak) / jarak - 1e-6), Math.ceil(p.durasi / jarak - 1e-6)); i++) nomor.push(i);
+  useEffect(() => { if (ambil.current) ambil.current.minta(nomor, jarak); }, [nomor[0], nomor.length]);
+  useEffect(() => { // hanya bagian yang dipilih yang diputar, dengan jarum penunjuk
+    let id; const jalan = () => {
+      id = requestAnimationFrame(jalan); const v = vidRef.current, j = jarumRef.current; if (!v || !j || !filmRef.current) return;
+      if (!seret.current && !v.seeking && (v.currentTime >= p.akhir - .03 || v.currentTime < p.mulai - .7 || v.ended)) { cari(p.mulai); if (v.ended) v.play().catch(() => { }); }
+      j.style.opacity = seret.current ? 0 : 1; j.style.transform = `translateX(${(Math.max(p.mulai, Math.min(p.akhir, v.currentTime)) - p.awal) * px()}px)`;
+    }; id = requestAnimationFrame(jalan); return () => cancelAnimationFrame(id);
+  }, []);
   const keluar = () => { draftPotong = null; nav.back(); };
   if (!d) return html`<div class="wrap"><${Empty} t="Pilih video dulu." icon="camera" /></div>`;
-  const fraksi = det => Math.max(0, Math.min(1, det / dur));
-  const detDari = clientX => { const r = trackRef.current.getBoundingClientRect(); return Math.max(0, Math.min(dur, ((clientX - r.left) / r.width) * dur)); };
-  const geser = (sisi, e) => {
-    e.target.setPointerCapture(e.pointerId);
-    const onMove = ev => {
-      const t = detDari(ev.clientX);
-      if (sisi === "kiri") { let m = Math.min(t, akhir - 1); if (akhir - m > MAKS_DETIK_STORY) m = akhir - MAKS_DETIK_STORY; setMulai(Math.max(0, m)); if (vidRef.current) vidRef.current.currentTime = Math.max(0, m); }
-      else if (sisi === "kanan") { let a = Math.max(t, mulai + 1); if (a - mulai > MAKS_DETIK_STORY) a = mulai + MAKS_DETIK_STORY; setAkhir(Math.min(dur, a)); if (vidRef.current) vidRef.current.currentTime = Math.min(dur, a); }
-      else { const lebar = akhir - mulai, tengah = t, m0 = Math.max(0, Math.min(dur - lebar, tengah - lebar / 2)); setMulai(m0); setAkhir(m0 + lebar); if (vidRef.current) vidRef.current.currentTime = m0; }
+  const pegang = (sisi, e) => {
+    if (sibuk) return;
+    const el = e.currentTarget, v = vidRef.current; let x = e.clientX; const putar = v && !v.paused;
+    try { el.setPointerCapture(e.pointerId); } catch (er) { }
+    seret.current = true; if (v) v.pause();
+    const gerak = ev => {
+      const dt = (ev.clientX - x) / px(); x = ev.clientX;
+      if (sisi === "kiri") p.kiri(p.mulai + dt); else if (sisi === "kanan") p.kanan(p.akhir + dt); else p.geser(dt);
+      cari(sisi === "kanan" ? Math.max(p.mulai, p.akhir - .05) : p.mulai); gambar();
     };
-    const onUp = ev => { e.target.releasePointerCapture(e.pointerId); e.target.removeEventListener("pointermove", onMove); e.target.removeEventListener("pointerup", onUp); };
-    e.target.addEventListener("pointermove", onMove); e.target.addEventListener("pointerup", onUp);
+    const lepas = () => {
+      el.removeEventListener("pointermove", gerak); el.removeEventListener("pointerup", lepas); el.removeEventListener("pointercancel", lepas);
+      seret.current = false; cari(p.mulai); if (putar && v) v.play().catch(() => { });
+    };
+    el.addEventListener("pointermove", gerak); el.addEventListener("pointerup", lepas); el.addEventListener("pointercancel", lepas);
   };
-  const perluPotong = dur > MAKS_DETIK_STORY + .5 || mulai > .3 || akhir < dur - .3;
+  const tombol = (ubah, e) => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k || sibuk) return; e.preventDefault(); ubah(k); cari(p.mulai); gambar(); };
+  const besar = d.file.size > MAKS_VIDEO_STORY, dipotong = p.mulai > .1 || p.akhir < p.durasi - .1;
+  const perluPotong = dipotong && !(p.durasi <= MAKS_DETIK_STORY + .5 && p.mulai === 0 && p.akhir >= MAKS_DETIK_STORY);
   const potong = async () => {
     if (sibuk) return;
-    setSibuk(true); setProgres(0);
+    setSibuk(true); setProgres(0); if (vidRef.current) vidRef.current.pause();
     try {
       let hasil = d.file;
-      if (perluPotong) { setTahap("Memotong video…"); hasil = await potongVideo(d.file, mulai, akhir, setProgres); }
+      if (perluPotong) { setTahap("Memotong video…"); hasil = await potongVideo(d.file, p.mulai, p.akhir, setProgres); }
       // v8.5: masih > 30 MB → dikecilkan otomatis
       if (hasil.size > MAKS_VIDEO_STORY) { setProgres(0); setTahap("Mengecilkan video… (±1–3 menit, jangan tutup aplikasi)"); hasil = await kecilkanVideo(hasil, MAKS_VIDEO_STORY, setProgres); }
-      const info = await periksaVideoStory(hasil);
+      // potongan mulai dari gambar utuh terdekat, jadi hasilnya bisa lebih panjang beberapa detik
+      const info = await periksaVideoStory(hasil, perluPotong ? 5 : .5);
+      if (!hidup.current) return URL.revokeObjectURL(info.url); // layarnya sudah ditutup
       draftFoto = info; draftPotong = null; nav.replace("storyBaru");
-    } catch (e) { toast(e.message || "Video gagal dipotong.", "err"); setSibuk(false); }
+    } catch (e) { if (hidup.current) { toast(e.message || "Video gagal dipotong.", "err"); setSibuk(false); } }
   };
+  const pc = t => (t - p.awal) / p.tampak * 100, a = pc(p.mulai), b = pc(p.akhir);
   return html`<div class="se sv-potong">
     <button type="button" class="se-ib se-tutup" aria-label="Tutup" onClick=${keluar} disabled=${sibuk}><${Icon} n="x" s=${26} w=${2.2} /></button>
-    <div class="sp-kanvas"><video ref=${vidRef} class="sp-video" src=${url} playsInline muted loop autoplay></video></div>
+    <div class="sp-kanvas"><video ref=${vidRef} class="sp-video" src=${url} playsInline muted autoplay onPlay=${() => setJeda(false)} onPause=${() => setJeda(true)}></video>
+      <button type="button" class=${"sp-putar" + (jeda && !seret.current && !sibuk ? "" : " main")} aria-label=${jeda ? "Putar video" : "Jeda video"} disabled=${sibuk} onClick=${() => { const v = vidRef.current; if (v.paused) v.play().catch(() => { }); else v.pause(); }}><span><${Icon} n="play" s=${30} w=${2.2} /></span></button></div>
     <div class="sp-bawah" onPointerDown=${e => e.stopPropagation()}>
-      <small class="sp-ket">${d.file.size > MAKS_VIDEO_STORY && dur <= MAKS_DETIK_STORY + .5 ? `Video ${Math.round(d.file.size / 1048576)} MB akan dikecilkan otomatis · boleh juga geser untuk memendekkan` : `Geser untuk pilih bagian video (maks. ${MAKS_DETIK_STORY} detik)`} · dipilih ${(akhir - mulai).toFixed(1)} dtk</small>
-      <div class="sp-track" ref=${trackRef}>
-        <div class="sp-luar kiri" style=${`width:${fraksi(mulai) * 100}%`}></div>
-        <div class="sp-luar kanan" style=${`width:${(1 - fraksi(akhir)) * 100}%`}></div>
-        <div class="sp-pilih" style=${`left:${fraksi(mulai) * 100}%;width:${(fraksi(akhir) - fraksi(mulai)) * 100}%`} onPointerDown=${e => geser("tengah", e)}></div>
-        <div class="sp-pegangan kiri" style=${`left:${fraksi(mulai) * 100}%`} onPointerDown=${e => geser("kiri", e)}></div>
-        <div class="sp-pegangan kanan" style=${`left:${fraksi(akhir) * 100}%`} onPointerDown=${e => geser("kanan", e)}></div>
+      <div class="sp-angka"><span>${jamVideo(p.mulai)}</span><b>${p.lama.toFixed(1).replace(".", ",")} detik dipilih</b><span>${jamVideo(p.akhir)}</span></div>
+      <div class=${"sp-track" + (sibuk ? " diam" : "")} data-diam>
+        <div class="sp-film" ref=${filmRef} onPointerDown=${e => pegang("tengah", e)}>
+          ${nomor.map(i => bingkai.current.has(i) ? html`<img key=${i} alt="" draggable=${false} src=${bingkai.current.get(i)} style=${`left:${(i * jarak - p.awal) / p.tampak * 100}%`} />` : null)}
+          <div class="sp-luar kiri" style=${`width:${Math.max(0, a)}%`}></div>
+          <div class="sp-luar kanan" style=${`width:${Math.max(0, 100 - b)}%`}></div>
+          <div class="sp-pilih" style=${`left:${a}%;width:${b - a}%`}></div>
+          <i class="sp-jarum" ref=${jarumRef}></i>
+        </div>
+        <div class="sp-rel">
+          <div class="sp-pegangan kiri" role="slider" tabindex="0" aria-label="Awal potongan" aria-valuemin="0" aria-valuemax=${Math.round(p.durasi)} aria-valuenow=${Math.round(p.mulai)} aria-valuetext=${jamVideo(p.mulai)} style=${`left:${a}%`} onPointerDown=${e => pegang("kiri", e)} onKeyDown=${e => tombol(k => p.kiri(p.mulai + k), e)}></div>
+          <div class="sp-pegangan kanan" role="slider" tabindex="0" aria-label="Akhir potongan" aria-valuemin="0" aria-valuemax=${Math.round(p.durasi)} aria-valuenow=${Math.round(p.akhir)} aria-valuetext=${jamVideo(p.akhir)} style=${`left:${b}%`} onPointerDown=${e => pegang("kanan", e)} onKeyDown=${e => tombol(k => p.kanan(p.akhir + k), e)}></div>
+        </div>
       </div>
+      <small class="sp-ket">${p.durasi > p.tampak ? "Geser gambar untuk mencari bagiannya, tarik garis kuning untuk memotong." : "Tarik garis kuning untuk memotong."} Paling lama ${MAKS_DETIK_STORY} detik.${besar && !perluPotong ? ` Video ${Math.round(d.file.size / 1048576)} MB akan dikecilkan sendiri.` : ""}</small>
       ${sibuk ? html`<div class="sp-proses"><div class="sp-bar"><i style=${`width:${Math.round(progres * 100)}%`}></i></div><small>${tahap || "Memproses video…"} ${Math.round(progres * 100)}%</small></div>`
-        : html`<button type="button" class="se-tujuan sp-lanjut" onClick=${potong}><b>${perluPotong ? "Potong & Lanjut" : "Kecilkan & Lanjut"}</b></button>`}
+        : html`<button type="button" class="se-tujuan sp-lanjut" onClick=${potong}><b>${perluPotong ? "Potong dan lanjut" : "Lanjut"}</b></button>`}
     </div>
   </div>`;
 }
@@ -573,6 +603,8 @@ function useTarikLembar(onClose, gulirRef) {
   return { lembar, latar, penuh, tutup, tutupHalus, seret: { onTouchStart: mulai, onTouchMove: gerak, onTouchEnd: lepas, onTouchCancel: lepas } };
 }
 // Lembar komentar gaya Instagram: balas, ❤ komentar, sematkan (Admin/Mudir), tarik ke bawah untuk menutup
+// v27.1: balasan tertutup dulu di semua lembar komentar (akun dan tamu); baris ini membukanya, lalu pindah ke bawah balasan untuk menutup
+export const BarisBalasan = ({ n, buka, onKlik }) => html`<button type="button" class="ig-km-lihat" aria-expanded=${buka} onClick=${onKlik}><i></i>${buka ? "Sembunyikan balasan" : `Lihat ${n} balasan lainnya`}</button>`;
 function KomenSheet({ id, onClose }) {
   useApp();
   const [teks, setTeks] = useState(""), [kirim, setKirim] = useState(false), [lapor, setLapor] = useState(null), [hapus, setHapus] = useState(null), [balas, setBalas] = useState(null), [bukaBalas, setBukaBalas] = useState({}), inRef = useRef(null), listRef = useRef(null);
@@ -585,7 +617,7 @@ function KomenSheet({ id, onClose }) {
   const kirimKu = async () => { if (kirim || !teks.trim()) return; setKirim(true); const b = balas;
     if (await kirimKomen(id, teks, b ? b.induk : null)) { setTeks(""); setBalas(null); if (b) setBukaBalas(o => ({ ...o, [b.induk]: true })); else setTimeout(() => listRef.current && (listRef.current.scrollTop = listRef.current.scrollHeight), 80); }
     setKirim(false); };
-  const mulaiBalas = (c, indukId) => { const n = infoPelaku(c.oleh).nama; setBalas({ induk: indukId, nama: n }); setTeks(t => (t.startsWith("@") ? "" : t) ? `@${n} ${t}` : `@${n} `); setBukaBalas(o => ({ ...o, [indukId]: true }));
+  const mulaiBalas = (c, indukId) => { const n = infoPelaku(c.oleh).nama; setBalas({ induk: indukId, nama: n }); setTeks(t => (t.startsWith("@") ? "" : t) ? `@${n} ${t}` : `@${n} `);
     setTimeout(() => { const el = inRef.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 30); };
   const sematkan = c => put("kabarKomen", c.id, { ...c, sematkan: !c.sematkan, id: undefined });
   const Komen = ({ c, indukId, kecil }) => { const p = infoPelaku(c.oleh), milik = c.oleh === saya, sk = sukaKomen(c.id), aku = sk.some(x => x.oleh === saya);
@@ -596,10 +628,10 @@ function KomenSheet({ id, onClose }) {
   return html`<div class=${"ig-ks-bg" + (tl.tutup ? " tutup" : "")} ref=${tl.latar} onClick=${e => e.target === e.currentTarget && tl.tutupHalus()}>
     <section class=${"ig-ks" + (tl.penuh ? " penuh" : "")} ref=${tl.lembar} role="dialog" aria-modal="true" aria-label="Komentar" ...${tl.seret}><${TahanKembali} onBack=${tl.tutupHalus} />
       <header class="ig-ks-h"><i class="ig-ks-pegang"></i><b>Komentar</b></header>
-      <div class="ig-ks-list" ref=${listRef}>${induk.length ? induk.map(c => { const a = anak(c.id), buka = bukaBalas[c.id] ?? a.length <= 2;
+      <div class="ig-ks-list" ref=${listRef}>${induk.length ? induk.map(c => { const a = anak(c.id), buka = !!bukaBalas[c.id];
         return html`<div key=${c.id} class="ig-kt">${Komen({ c, indukId: c.id })}
-          ${a.length > 2 ? html`<button type="button" class="ig-km-lihat" onClick=${() => setBukaBalas(o => ({ ...o, [c.id]: !buka }))}><i></i>${buka ? "Sembunyikan balasan" : `Lihat ${a.length} balasan`}</button>` : null}
-          ${buka ? a.map(b => Komen({ c: b, indukId: c.id, kecil: true })) : null}</div>`; })
+          ${buka ? a.map(b => Komen({ c: b, indukId: c.id, kecil: true })) : null}
+          ${a.length ? html`<${BarisBalasan} n=${a.length} buka=${buka} onKlik=${() => setBukaBalas(o => ({ ...o, [c.id]: !buka }))} />` : null}</div>`; })
         : html`<div class="ig-ks-kosong"><b>Belum ada komentar</b><span>Mulai percakapan dengan doa terbaik 🤲</span></div>`}</div>
       ${balas ? html`<div class="ig-ks-balas"><span>Membalas <b>${balas.nama}</b></span><button type="button" aria-label="Batal membalas" onClick=${() => { setBalas(null); setTeks(t => t.replace(/^@\S+(\s\S+)?\s/, "")); }}><${Icon} n="x" s=${16} /></button></div>` : null}
       <div class="ig-ks-emoji">${EMOJI.map(e => html`<button type="button" aria-label=${"Tambah " + e} onMouseDown=${ev => ev.preventDefault()} onClick=${() => { setTeks((teks + e).trim()); inRef.current && inRef.current.focus(); }}>${e}</button>`)}</div>

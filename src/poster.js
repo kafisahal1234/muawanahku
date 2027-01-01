@@ -115,15 +115,68 @@ function Khatam({ x, k }) {
     <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Satu juz telah terjaga di dada. Semoga Allah", "mudahkan menuju Tasmi' dan juz berikutnya."]} warna="#F2F8F3" />
     <${Kaki} />`;
 }
+// v27: poster Milad tanpa foto gedung dan kaki situs/IG/TikTok (permintaan pemilik 1 Jan 2027); ustadz dan santri berbeda gambar dan doanya.
+// Umur (x.umur) hanya ada bila tahun lahirnya boleh dilihat akun itu: tamu dan wali santri lain tidak menerimanya, karena tahun lahir
+// bagian dari kata sandi wali.
+const WARNA_SANTRI = [{ u: "#17406D", t: "#0F2E52" }, { u: "#0F6460", t: "#094744" }, { u: "#7C3030", t: "#581F20" }];
+// Doa milad: di keterangan kabar, dan di posternya. Tanpa umur, karena keterangan ikut tampil untuk tamu.
+export const DOA_MILAD = {
+  santri: ["Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.", "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", "Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan."],
+  staff: ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
+};
+export const doaMilad = (jenis, nama) => { const l = DOA_MILAD[jenis]; return l[jumlahHuruf(nama) % l.length]; };
+const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+// memecah kalimat menjadi baris yang panjangnya hampir sama
+const barisRata = (t, maks) => { const n = pecah(t, maks).length; let m = Math.ceil(t.length / n); while (pecah(t, m).length > n) m++; return pecah(t, m); };
+const inisial = n => { const p = String(n || "").replace(/^(ust(adz|\.)?|kh\.?|h\.?)\s+/i, "").replace(/,.*$/, "").split(" ").filter(k => /^[a-z]/i.test(k)); return p.slice(0, 2).map(k => k[0].toUpperCase()).join(""); };
+// Poster ustadz (konsep pilihan pemilik 1 Jan 2027): foto di kiri, judul besar di kanan, doa di kotak bawah.
+const ANTON = "'MQ Anton', 'Anton', 'Arial Narrow', Impact, sans-serif", SAGE = "#6E8B5E", EMAS = "#E2B21C";
+const lebarAnton = t => [...t].reduce((a, c) => a + (/[MW@]/.test(c) ? 0.75 : /[mw]/.test(c) ? 0.76 : /[A-Z0-9]/.test(c) ? 0.5 : /[iljtr.,' I]/.test(c) ? 0.27 : 0.49), 0);
+const Kepala = ({ warna }) => html`<text x="76" y="112" font-family=${ISI} font-weight="700" font-size="28" fill=${warna}>Keluarga Besar</text><text x="76" y="146" font-family=${ISI} font-weight="700" font-size="24" fill=${warna} opacity=".8">Al Muawanah</text>
+    <image href=${aset("pondok")} x="864" y="66" width="140" height="100" preserveAspectRatio="xMaxYMid meet" />`;
+// Foto milad tanpa bingkai (permintaan pemilik 1 Jan 2027): orangnya langsung di latar; foto yang belum dipotong tepinya memudar.
+function FotoMilad({ x, k, cx, h, y2, cy, kotak, warna }) {
+  if (x.fotoBadan && x.fotoMasker) { const l = h * 0.8, a = cx - l / 2, b = y2 - h; return html`<defs><mask id=${k + "mb"} maskUnits="userSpaceOnUse" x=${a} y=${b} width=${l} height=${h}><image href=${x.fotoMasker} x=${a} y=${b} width=${l} height=${h} preserveAspectRatio="none" /></mask></defs>
+    <image href=${x.fotoBadan} x=${a} y=${b} width=${l} height=${h} preserveAspectRatio="none" mask=${`url(#${k}mb)`} />`; }
+  if (x.foto) { const [a, b, l, t] = kotak, pd = (id, arah, titik) => html`<linearGradient id=${k + id} x1="0" y1="0" x2=${arah ? 0 : 1} y2=${arah ? 1 : 0}>${titik.map(([o, q]) => html`<stop offset=${o} stop-color="#fff" stop-opacity=${q} />`)}</linearGradient><mask id=${k + id + "m"} maskUnits="userSpaceOnUse" x=${a} y=${b} width=${l} height=${t}><rect x=${a} y=${b} width=${l} height=${t} fill=${`url(#${k}${id})`} /></mask>`;
+    return html`<defs>${pd("ph", 0, a > 0 ? [[0, 0], [.2, 1]] : [[.8, 1], [1, 0]])}${pd("pv", 1, [[0, 0], [.22, 1], [.82, 1], [1, a > 0 ? 1 : 0]])}</defs>
+    <g mask=${`url(#${k}phm)`}><image href=${x.foto} x=${a} y=${b} width=${l} height=${t} preserveAspectRatio="xMidYMin slice" mask=${`url(#${k}pvm)`} /></g>`; }
+  const n = inisial(x.nama); return html`<text x=${cx} y=${cy + 118} text-anchor="middle" font-family=${ANTON} font-size=${Math.min(320, Math.floor(385 / Math.max(0.5, lebarAnton(n))))} fill=${warna}>${n}</text>`;
+}
+const NODA = [[150, 130, 300, 150], [960, 90, 260, 170], [1010, 640, 200, 260], [60, 820, 180, 240], [520, 1240, 420, 130], [990, 1210, 220, 170]];
+function MiladUstadz({ x, k }) {
+  const x1 = 76, kn = 1004, lb = 456, ck = kn - lb / 2;
+  const nm = String(x.nama || "").trim(), un = Math.min(46, Math.floor((lb - 40) / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("staff", x.nama), 49), yd = 1152 - ((doa.length - 1) * 44) / 2 + 11;
+  return html`<defs><radialGradient id=${k + "nd"}><stop offset="0" stop-color="#5B6652" stop-opacity=".09" /><stop offset="1" stop-color="#5B6652" stop-opacity="0" /></radialGradient>
+      <linearGradient id=${k + "kt"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64825A" /><stop offset="1" stop-color="#86A172" /></linearGradient>
+      <radialGradient id=${k + "by"}><stop offset="0" stop-color="#000" stop-opacity=".3" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient></defs>
+    <rect width=${W} height=${H} fill="#F6F6F2" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
+    <${Kepala} warna=${SAGE} />
+    <${FotoMilad} x=${x} k=${k} cx=${290} h=${690} y2=${1060} cy=${680} kotak=${[0, 270, 560, 830]} warna=${EMAS} />
+    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
+    <text x=${ck} y="592" text-anchor="middle" font-family=${ANTON} font-size="134" fill=${SAGE}>SELAMAT</text><text x=${ck} y="784" text-anchor="middle" font-family=${ANTON} font-size="193" fill=${SAGE}>MILAD</text>
+    <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text>
+    ${x.jabatan ? html`<text x=${ck} y=${x.umur ? 912 : 940} text-anchor="middle" font-family=${ISI} font-weight="700" font-size=${x.umur ? 22 : 30} fill=${SAGE}>${x.jabatan}</text>` : null}
+    ${x.umur ? html`<text data-umur=${x.umur} x=${ck} y=${x.jabatan ? 976 : 964} text-anchor="middle" font-family=${ANTON} font-size=${x.jabatan ? 56 : 68} fill=${SAGE}>yang ke-${x.umur}</text>` : null}
+    <ellipse cx=${C} cy="1258" rx="400" ry="22" fill=${`url(#${k}by)`} /><rect x=${x1 + 3} y="1050" width=${kn - x1 - 6} height="204" rx="26" fill=${`url(#${k}kt)`} />
+    ${doa.map((t, i) => html`<text x=${C} y=${yd + i * 44} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="31" fill="#fff">${(i ? "" : "“") + t + (i === doa.length - 1 ? "”" : "")}</text>`)}`;
+}
+// Poster santri: sekeluarga dengan poster ustadz tetapi susunannya lain: judul dan umur di kiri, foto di kanan, nama dan doa di bidang bawah.
 function Milad({ x, k }) {
-  return html`<${Defs} k=${k} /><${Latar} k=${k} warna=${[[0, "#FBF3F6", .97], [.3, "#F3D6C2", .78], [.62, "#3E8E73", .6], [1, "#0B5D3B", .95]]} />
-    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${C} y="200" size="96" fill="#7A3E28" />
-    <${Judul} y=${352} ukuran=${112} bagian=${[["SELAMAT ", "#0B5D3B"], ["MILAD", `url(#${k}emas)`]]} lebar=${820} />
-    <${Kertas} k=${k} titik=${KERTAS} />
-    <${Foto} k=${k} x=${x} y0=${380} y1=${1122} />
-    <${Pita} nama=${x.nama} bin=${x.ayah} y=${1010} warna="#0F7A55" />
-    <${Baris} y=${1170} ukuran=${28} jarak=${36} l=${["Semoga Allah memberkahi umurnya, menjaga", "kesehatannya, dan menguatkan langkah kebaikannya."]} warna="#F2F8F3" />
-    <${Kaki} />`;
+  if (String(x.id).startsWith("milad-staff")) return MiladUstadz({ x, k });
+  const w = WARNA_SANTRI[jumlahHuruf(x.nama) % WARNA_SANTRI.length], lk = 380, ck = 76 + lk / 2, dy = x.umur ? 0 : 90;
+  const nm = singkatNama(x.nama), un = Math.min(96, Math.floor(920 / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("santri", x.nama), 52);
+  return html`<defs><radialGradient id=${k + "nd"}><stop offset="0" stop-color=${w.u} stop-opacity=".1" /><stop offset="1" stop-color=${w.u} stop-opacity="0" /></radialGradient>
+      <linearGradient id=${k + "bw"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color=${w.u} /><stop offset="1" stop-color=${w.t} /></linearGradient></defs>
+    <rect width=${W} height=${H} fill="#F6F7F8" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
+    <${Kepala} warna=${w.u} />
+    <${FotoMilad} x=${x} k=${k} cx=${770} h=${800} y2=${970} cy=${590} kotak=${[450, 170, 630, 800]} warna=${w.u} />
+    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y=${356 + dy} size="66" fill=${w.u} />
+    <text x=${ck} y=${506 + dy} text-anchor="middle" font-family=${ANTON} font-size="112" fill=${w.u}>SELAMAT</text><text x=${ck} y=${666 + dy} text-anchor="middle" font-family=${ANTON} font-size="161" fill=${w.u}>MILAD</text>
+    ${x.umur ? html`<g data-umur=${x.umur}><text x="78" y="860" font-family=${ANTON} font-size="56" fill=${w.u}>yang ke-</text><text x="268" y="860" font-family=${ANTON} font-size="180" fill=${EMAS}>${x.umur}</text></g>` : null}
+    <path d="M0 936 L1080 866 V1350 H0Z" fill=${EMAS} /><path d="M0 950 L1080 880 V1350 H0Z" fill=${`url(#${k}bw)`} />
+    <text data-nama="1" x="76" y="1092" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text><rect x="78" y="1122" width="120" height="8" rx="4" fill=${EMAS} />
+    ${doa.map((t, i) => html`<text x="76" y=${1196 + i * 52} font-family=${ISI} font-weight="700" font-size="36" fill="#fff">${t}</text>`)}`;
 }
 const INFO = {
   kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },

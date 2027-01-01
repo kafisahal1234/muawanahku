@@ -148,12 +148,13 @@ function AjakMasuk({ apa, onClose }) {
 function KomenTamu({ x, onClose, onAjak }) {
   const semua = (x.komen || []).filter(c => tampilIsi(c.id)).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || a.ts - b.ts), ids = new Set(semua.map(c => c.id));
   const induk = semua.filter(c => !c.b || !ids.has(c.b)), anak = id => semua.filter(c => c.b === id).sort((a, b) => a.ts - b.ts);
-  const [lapor, setLapor] = useState(null);
+  const [lapor, setLapor] = useState(null), [bukaBalas, setBukaBalas] = useState({});
   const K = (c, kecil) => html`<div key=${c.id} class=${"ig-km" + (c.p ? " pin" : "") + (kecil ? " balasan" : "")}><${FotoAv} nama=${c.n} size=${kecil ? 26 : 34} />
     <div class="ig-km-t"><p><b>${c.n}</b> <span class="ig-km-w">${KB.waktuRelatif(c.ts)}${c.p ? " · disematkan" : ""}</span></p><p class="ig-km-isi">${c.t}</p><span class="ig-km-a">${c.s ? html`<span>${c.s} suka</span>` : null}<button type="button" onClick=${() => setLapor(c)}>Laporkan</button></span></div></div>`;
   if (lapor) return html`<${LaporSheet} x=${{ jenis: "komentar", target: lapor.id, kabar: x.id, isi: lapor.t, tamu: 1 }} onClose=${() => setLapor(null)} />`;
   return html`<${Sheet} open=${true} title=${`Komentar · ${semua.length}`} onClose=${onClose}>
-    <div class="tm-komen">${induk.length ? induk.map(c => html`<div class="ig-kt">${K(c)}${anak(c.id).map(b => K(b, true))}</div>`)
+    <div class="tm-komen">${induk.length ? induk.map(c => { const a = anak(c.id), buka = !!bukaBalas[c.id];
+        return html`<div key=${c.id} class="ig-kt">${K(c)}${buka ? a.map(b => K(b, true)) : null}${a.length ? html`<${KB.BarisBalasan} n=${a.length} buka=${buka} onKlik=${() => setBukaBalas(o => ({ ...o, [c.id]: !buka }))} />` : null}</div>`; })
       : html`<div class="ig-ks-kosong"><b>Belum ada komentar</b></div>`}</div>
     <button type="button" class="btn primary full tm-komen-masuk" onClick=${() => { onClose(); onAjak("Menulis komentar"); }}><${Icon} n="chat" s=${18} /> Masuk untuk berkomentar</button></${Sheet}>`;
 }
