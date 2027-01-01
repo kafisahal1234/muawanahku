@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.6", tgl: "1 Jan 2027", penting: false,
+    staf: ["Halaman tamu memuat pengumuman pendaftaran Gelombang 2 (1 Januari sampai 31 Maret 2027) beserta empat posternya. Tautan pendaftaran kini menuju website pondok, muawanahqu.com."],
+    wali: [] },
   { v: "v27.5", tgl: "1 Jan 2027", penting: false,
     staf: ["Menu Akun punya baris Pembaruan aplikasi. Ketuk untuk memeriksa versi baru, lalu ketuk lagi untuk memperbarui. Tamu mendapatkannya di tab Pengaturan."],
     wali: ["Menu Akun punya baris Pembaruan aplikasi. Ketuk untuk memeriksa versi baru, lalu ketuk lagi untuk memperbarui."] },
