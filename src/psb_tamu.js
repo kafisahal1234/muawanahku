@@ -13,6 +13,12 @@ export const SlidePsb = () => html`<span class="psb"><i class="psb-atap"></i>
   <b class="psb-j"><span>Penerimaan</span><span>Santri Baru</span></b><img class="psb-kuas" src="tamu/kuas.webp?v=1" alt="" />
   <img class="psb-santri" src="tamu/santri.webp?v=1" alt="Dua santri membawa mushaf dan laptop" />
   <span class="psb-pita"><span class="em">Tingkat ${PSB.tingkat}</span><span class="tk">${PSB.tahun.replace("/", "–")}</span></span></span>`;
+// v27.8: spanduk gelombang yang sedang dibuka, paling depan di Beranda tamu. Gelombang tanpa `spanduk` (PSB.gelombang) memakai SlidePsb
+export const spandukKini = () => PSB.gelombang.find(g => g.n === statusPsb().kini && g.spanduk) || null;
+export function SlideGelombang({ g = spandukKini() }) {
+  return g ? html`<span class="psb glb"><img class="glb-gd" src="tamu/gedung.webp?v=1" alt="" /><img class="glb-st" src="tamu/santri.webp?v=1" alt="" />
+    <b class="glb-j"><span>Gelombang ${g.n}</span><span>Sudah dibuka</span></b><span class="glb-t">${g.spanduk}</span><span class="glb-d">Daftar sekarang</span></span>` : null;
+}
 export function SlideJadwal({ foto }) {
   const s = statusPsb();
   return html`<span class="psb jdw"><i class="psb-atap"></i><span class="jdw-foto">${foto}</span>
