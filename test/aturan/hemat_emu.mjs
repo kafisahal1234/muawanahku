@@ -30,7 +30,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "mk_setoran/L1"), TITIK.t001.titik[B].prestasi[0]);
   await setDoc(doc(d, "mk_setoran/L2"), TITIK.t001.titik[B].prestasi[1]);
   await setDoc(doc(d, "mk_setoran/N1"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
-  // v28.3 setoran santri lain: harian (tidak boleh terunduh wali), tasmi' dan selesai juz (tampil di Kabar)
+  // v28.4 setoran santri lain: harian (tidak boleh terunduh wali), tasmi' dan selesai juz (tampil di Kabar)
   await setDoc(doc(d, "mk_setoran/X1"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
   await setDoc(doc(d, "mk_setoran/X2"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-12-28", ts: Date.parse("2026-12-28T08:00:00+07:00"), sebelum: 320, sesudah: 345, lulus: true, nilai: 85 });
   await setDoc(doc(d, "mk_setoran/X3"), { santri: "t002", jenis: "tasmi", juz: 30, tanggal: "2026-12-29", ts: Date.parse("2026-12-29T08:00:00+07:00"), nilai: 90, lulus: true });
@@ -98,7 +98,48 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_hafalanTitik/t001"), TITIK.t001); });
   await cx.close(); }
 
-// 4) wali (v28.3): seluruh setoran ananda + tasmi' dan selesai juz santri lain untuk Kabar; setoran harian santri lain tidak diunduh
+// 3b) v28.4 catatan lama disimpan di HP ustadz: dibuka lagi = hanya sepekan terakhir yang diunduh, isi dan hitungan tetap sama
+{ const hari = n => new Date(Date.now() + 7 * 3600e3 - n * 864e5).toISOString().slice(0, 10), kini = Date.now();
+  const tulis = o => env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const [k, v] of Object.entries(o)) v === null ? await deleteDoc(doc(d, k)) : await setDoc(doc(d, k), v); });
+  await tulis({ "mk_setoran/N1": { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: hari(20), ts: kini - 20 * 864e5, sebelum: 0, sesudah: 30, lulus: true, nilai: 85 },
+    "mk_setoran/N3": { santri: "t001", jenis: "murojaah", juz: 1, tanggal: hari(1), ts: kini - 864e5, nilai: 80, lulus: true },
+    "mk_setoran/H1": { santri: "t001", jenis: "murojaah", juz: 1, tanggal: hari(15), ts: kini - 15 * 864e5, nilai: 80, lulus: true },
+    "mk_izin/Z1": { santri: "t001", jenis: "Pulang", ts: kini - 12 * 864e5, keluar: hari(12) + "T08:00", kembali: hari(11) + "T08:00" },
+    "mk_log/R1": { aksi: "ubah", col: "setoran", id: "N1", ket: "Riwayat lama", oleh: "syamsul", ts: kini - 20 * 864e5 }, "mk_log/R2": { aksi: "ubah", col: "setoran", id: "N3", ket: "Riwayat baru", oleh: "syamsul", ts: kini - 864e5 } });
+  const { cx, pg } = await konteks(), siap = () => tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.santriById("t001") && (self.__mqUji.S.data.setoran || {}).N3);
+  const arsip = () => pg.evaluate(() => new Promise(ok => { const r = indexedDB.open("mq-arsip", 1); r.onupgradeneeded = () => r.result.createObjectStore("a", { keyPath: "kol" }); r.onsuccess = () => { const q = r.result.transaction("a").objectStore("a").getAll(); q.onsuccess = () => { r.result.close(); ok(Object.fromEntries(q.result.map(x => [x.kol, { ...x, isi: Object.keys(x.isi).sort() }]))); }; }; }));
+  const isi = () => pg.evaluate(() => { const S = self.__mqUji.S; return { set: Object.keys(S.data.setoran).sort().join(), izin: Object.keys(S.data.izin).join(), log: Object.keys(S.data.log).filter(k => /^R/.test(k)).sort().join(), nilaiH1: (S.data.setoran.H1 || {}).nilai }; });
+  await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  if (await pg.locator(".l3-buka").count()) await pg.click(".l3-buka"); await pg.fill("input[autocomplete=username]", "syamsul"); await pg.fill("input[type=password]", "syamsul-uji"); await pg.click("button[type=submit]");
+  await siap(); await pg.waitForTimeout(4000);
+  cek("arsip: pemicu server belum terbukti berjalan → tidak menyimpan di HP", !Object.keys(await arsip()).length, JSON.stringify(await arsip()));
+  await tulis({ "mk_ubahLama/_aktif": { ts: kini } });
+  await pg.reload(); await siap(); await tunggu(pg, () => localStorage.getItem("mk_titik_ok")); await pg.waitForTimeout(4000); let a = await arsip(), x = await st(pg);
+  const penuh = await isi(), h0 = JSON.stringify(x.h);
+  cek("arsip: catatan lebih dari sepekan disimpan, yang baru tidak", a.setoran && a.setoran.isi.includes("N1") && a.setoran.isi.includes("H1") && !a.setoran.isi.includes("N3") && a.izin.isi.join() === "Z1" && a.setoran.sampai === hari(7), JSON.stringify(a.setoran));
+  cek("arsip: riwayat hanya 7 hari terakhir yang diunduh", penuh.log === "R2", penuh.log);
+  // bukti tidak diunduh ulang: catatan lama diubah TANPA penanda → HP masih memakai simpanannya
+  await tulis({ "mk_setoran/H1": { santri: "t001", jenis: "murojaah", juz: 1, tanggal: hari(15), ts: kini - 15 * 864e5, nilai: 99, lulus: true } });
+  await pg.reload(); await siap(); await pg.waitForTimeout(2500); x = await st(pg); let y = await isi();
+  cek("arsip: dibuka lagi, catatan lama tidak diunduh ulang dan tetap lengkap", y.set === penuh.set && y.izin === "Z1" && y.nilaiH1 === 80, JSON.stringify([y, penuh]));
+  cek("arsip: hafalan tetap sama", JSON.stringify(x.h) === h0 && hafalBenar(x), JSON.stringify(x.h));
+  // penanda datang saat aplikasi terbuka: diubah, ditambah susulan, dihapus
+  await tulis({ "mk_ubahLama/setoran~H1": { kol: "setoran", id: "H1", ts: Date.now() } });
+  cek("arsip: catatan lama yang dikoreksi langsung ikut berubah", await tunggu(pg, () => self.__mqUji.S.data.setoran.H1.nilai === 99, 8000));
+  // penanda datang saat aplikasi tertutup
+  await pg.goto("about:blank");
+  await tulis({ "mk_setoran/H2": { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: hari(14), ts: kini - 14 * 864e5, sebelum: 30, sesudah: 45, lulus: true, nilai: 90 }, "mk_ubahLama/setoran~H2": { kol: "setoran", id: "H2", ts: Date.now() },
+    "mk_izin/Z1": null, "mk_ubahLama/izin~Z1": { kol: "izin", id: "Z1", ts: Date.now() } });
+  await pg.goto(URL_APP); await siap(); await pg.waitForTimeout(1500); x = await st(pg); y = await isi();
+  cek("arsip: susulan dan penghapusan saat aplikasi tertutup ikut terbaca", y.set.includes("H2") && y.izin === "" && x.h.baris === 45 && y.nilaiH1 === 99, JSON.stringify([y, x.h]));
+  a = await arsip(); cek("arsip: perubahan tersimpan di HP", a.setoran.isi.includes("H2") && !a.izin.isi.length, JSON.stringify([a.setoran.isi, a.izin.isi]));
+  await pg.evaluate(() => self.__mqUjiLog("")); y = await isi(); cek("arsip: riwayat lama dimuat saat diminta", y.log === "R1,R2", y.log);
+  await pg.evaluate(() => self.__mqUjiKeluar()); await pg.waitForTimeout(1500); cek("arsip: keluar akun menghapus simpanan di HP", !Object.keys(await arsip()).length);
+  cek("arsip: tanpa galat JS", !pg._err.length, pg._err.join(" | "));
+  await cx.close();
+  await tulis({ "mk_setoran/N3": null, "mk_setoran/H1": null, "mk_setoran/H2": null, "mk_setoran/N1": { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 } }); }
+
+// 4) wali (v28.4): seluruh setoran ananda + tasmi' dan selesai juz santri lain untuk Kabar; setoran harian santri lain tidak diunduh
 { const { cx, pg } = await konteks();
   const benar = async (ket) => { const x = await st(pg), y = await pg.evaluate(() => { const S = self.__mqUji.S; return { da: Object.keys(S.data.dataAwal || {}), tt: Object.keys(S.data.hafalanTitik || {}).length }; });
     cek(ket + ": setoran ananda lengkap + kabar santri lain, tanpa setoran harian santri lain", x.setoran.join() === "L1,L2,N1,X2,X3", x.setoran);

@@ -3,12 +3,13 @@
 //   notifPutaran  — tiap 5 menit tepat (Cloud Scheduler), menggantikan putaran GitHub Actions (Actions tetap jadi cadangan)
 //   notifPesan    — pesan (DM) baru → notifikasi ke penerima saat itu juga
 //   notifBalasan  — balasan komentar Kabar → notifikasi ke pemilik komentar saat itu juga
+//   ubahLama…     — catatan yang lebih tua dari sepekan berubah → ditandai di mk_ubahLama supaya HP ustadz membaca ulang catatan itu saja
 //   rawatHarian   — 03.10 WIB: pindahkan foto lama (data URL) ke Cloud Storage sedikit demi sedikit
 //   sidikJari     — masuk dengan Face ID / sidik jari (lihat sidik.mjs)
 //   masukGoogle   — masuk dengan akun Google yang sudah ditautkan ke akun pondok (lihat google.mjs)
 //   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): tagihan dicatat ke mk_biaya dan Admin diberi tahu; bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onMessagePublished } from "firebase-functions/v2/pubsub";
 import { setGlobalOptions, logger } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
@@ -19,6 +20,7 @@ import { getStorage } from "firebase-admin/storage";
 import * as I from "../../tools/notif/inti.js";
 import { catatPakaiGoogle, catatTagihan, pembacaMonitoring } from "../../tools/pantau/biaya.mjs";
 import { putaran, kirimEv, pembaca, dec, KECIL, DETAK, pindahkanFoto } from "../../tools/notif/mesin.mjs";
+import { catatUbahLama } from "../../tools/notif/ubah_lama.mjs";
 import { olahSidik } from "./sidik.mjs";
 import { olahGoogle } from "./google.mjs";
 
@@ -92,6 +94,12 @@ export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{i
 export const masukGoogle = onDocumentCreated({ document: "mk_googleMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
   await olahGoogle({ db, uid: ev.params.uid, id: ev.params.id, periksaToken: t => getAuth().verifyIdToken(t), log });
 });
+
+// v28.4 satu pemicu per koleksi (KOL_ARSIP di tools/notif/ubah_lama.mjs). Catatan yang masih baru tidak menulis apa-apa. Dicoba ulang bila gagal: penandanya tidak boleh hilang.
+const pemicuLama = kol => onDocumentWritten({ document: `mk_${kol}/{id}`, retry: true, concurrency: 20, maxInstances: 2, timeoutSeconds: 30 }, ev =>
+  catatUbahLama({ db, kol, id: ev.params.id, lama: ev.data && ev.data.before.exists ? ev.data.before.data() : null, baru: ev.data && ev.data.after.exists ? ev.data.after.data() : null }));
+export const ubahLamaSetoran = pemicuLama("setoran"), ubahLamaAbsenHalaqah = pemicuLama("absenHalaqah"), ubahLamaAbsenKelas = pemicuLama("absenKelas"), ubahLamaMotd = pemicuLama("motd"),
+  ubahLamaMutabaah = pemicuLama("mutabaah"), ubahLamaKhidmah = pemicuLama("khidmah"), ubahLamaIzin = pemicuLama("izin");
 
 export const rawatHarian = onSchedule({ schedule: "10 3 * * *", timeZone: "Asia/Jakarta", timeoutSeconds: 300, retryCount: 0 }, async () => {
   await pindahkanFoto({ db, bucket: getStorage().bucket(), log });

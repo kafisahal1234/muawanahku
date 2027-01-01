@@ -13,9 +13,7 @@ import { BerandaAtur } from "./beranda_atur.js";
 import { SloganAdmin } from "./slogan.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { UlasanAdmin } from "./ulasan.js";
-import { PantauanAplikasi } from "./pantauan_aplikasi.js";
-import { LogPerubahan } from "./s_koreksi.js";
-import { LaporanIsi } from "./lapor_isi.js";
+import { PantauDaftar } from "./pantauan_aplikasi.js";
 import { PemakaianAkun } from "./perangkat.js";
 import { me, kelolaKonten } from "./common.js";
 import * as L from "./logic.js";
@@ -29,9 +27,10 @@ const JENIS = {
   tahun: { t: "Akhir Tahun", tabs: [["naikKelas", "Naik kelas", NaikKelas], ["tutupTahun", "Tutup tahun", TutupTahun], ["arsipSantri", "Arsip", ArsipSantri]] },
   tampilan: { t: "Poster & Slogan", tabs: [["berandaAtur", "Poster tamu", BerandaAtur], ["sloganAdmin", "Slogan", SloganAdmin]] },
   tamu: { t: "Tamu & Ulasan", tabs: [["daftarTamu", "Daftar tamu", DaftarTamu], ["ulasanAdmin", "Ulasan", UlasanAdmin]] },
-  pantau: { t: "Pantauan & Riwayat", tabs: [["pantauanAplikasi", "Aplikasi", PantauanAplikasi], ["logUbah", "Riwayat", LogPerubahan], ["laporanIsi", "Laporan", LaporanIsi]] },
 };
-export function AdminGabung({ jenis, k: awal }) {
+// Pantauan & Riwayat bukan halaman bertab lagi, tetapi daftar baris (permintaan pemilik 1 Jan 2027)
+export const AdminGabung = p => p.jenis === "pantau" && kelolaKonten() ? html`<${PantauDaftar} />` : html`<${Bertab} ...${p} />`;
+function Bertab({ jenis, k: awal }) {
   useApp();
   // tab aplikasi hanya untuk pengelola konten; "HP masuk" jadi tab sendiri bagi Admin yang tidak lagi membuka Pantauan aplikasi
   const kt = kelolaKonten(), J0 = JENIS[jenis] || JENIS.akun, tabs = J0.tabs.filter(([id]) => (id === "pemakaianAkun" ? !kt : (kt || !KONTEN.has(id)) && !(id === "halaqahAdmin" && L.adminAkunSaja(me()))));

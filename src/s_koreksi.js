@@ -1,7 +1,7 @@
 // Koreksi data: ubah & hapus data yang sudah diinput, dengan jejak perubahan (log)
-import { useState, useMemo } from "preact/hooks";
+import { useState, useMemo, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Row, Pill, Btn, Empty, Sheet, Confirm, Hint, Seg, SearchBox, Section } from "./ui.js";
-import { S, all, get, put, del, toast, uid } from "./store.js";
+import { S, all, get, put, del, toast, uid, mintaLog, mintaLogDari } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { logUbah, BIDANG, bidangCol, bolehLihat, lihatSemua, bacaBeda } from "./jejak.js";
@@ -133,6 +133,8 @@ export function LogPerubahan({ bidang: b0 }) {
   const lain = semua.filter(x => x.milik), dasar = u.kind === "wali" ? semua.filter(x => x.oleh === aku || x.milik) : f === "semua" ? semua.filter(x => x.lihat || x.oleh === aku || x.milik) : f === "lain" ? lain : semua.filter(x => x.oleh === aku);
   const orang = [...new Set(dasar.map(x => x.oleh))].map(o => [o, namaPelaku(o)]).sort((a, b) => a[1].localeCompare(b[1], "id"));
   const dari = kpn ? L.addDays(L.today(), 1 - Number(kpn)) : "", kata = q.trim().toLowerCase();
+  // v28.4 yang diunduh saat aplikasi dibuka hanya 7 hari terakhir; selebihnya dimuat di sini sesuai pilihan "Kapan"
+  useEffect(() => { if (u.kind !== "staff") return; if (awas) mintaLog(dari); else if (!dari || Number(kpn) > 7) { mintaLogDari("oleh", u.id); mintaLogDari("pemilik", u.id); } }, [dari, awas, u.id]);
   const l = dasar.filter(x => (!bd || bidangCol(x.col) === bd) && (!siapa || x.oleh === siapa) && (!dari || L.ymd(new Date(x.ts)) >= dari) && (!kata || `${x.ket} ${namaPelaku(x.oleh)} ${x.santri ? L.santriAman(x.santri).nama : ""} ${(x.beda || []).map(y => { const r = bacaBeda(x, y); return r.label + " " + r.dari + " " + r.ke; }).join(" ")}`.toLowerCase().includes(kata)));
   const hari = []; l.slice(0, n).forEach(x => { const t = L.ymd(new Date(x.ts)); if (!hari.length || hari[hari.length - 1][0] !== t) hari.push([t, []]); hari[hari.length - 1][1].push(x); });
   const bidangAda = Object.entries(BIDANG).filter(([k]) => dasar.some(x => bidangCol(x.col) === k));
@@ -142,12 +144,13 @@ export function LogPerubahan({ bidang: b0 }) {
         <label><span>Kapan</span><select value=${kpn} onChange=${e => setKpn(e.target.value)}>${KAPAN.map(([k, t]) => html`<option value=${k}>${t}</option>`)}</select></label>
         ${bidangAda.length > 1 ? html`<label><span>Data</span><select value=${bd} onChange=${e => setBd(e.target.value)}><option value="">Semua data</option>${bidangAda.map(([k, x]) => html`<option value=${k}>${x.n}</option>`)}</select></label>` : null}</div>` : null}
       ${l.length ? hari.map(([t, xs]) => html`<${Card} key=${t} title=${t === L.today() ? "Hari ini" : L.fmtTgl(t)}><div class="jj-l">${xs.map(x => html`<${BarisJejak} key=${x.id + x.ts} x=${x} onClick=${() => setSel(x)} />`)}</div></${Card}>`)
-        : html`<${Card}><${Empty} t=${q || siapa || bd || (kpn && dasar.length) ? "Tidak ada perubahan yang cocok. Coba longgarkan pilihan waktu atau orangnya." : f === "lain" ? "Belum ada input Anda yang dikoreksi akun lain." : "Belum ada perubahan data yang tercatat."} icon="clipboard" /></${Card}>`}
+        : html`<${Card}><${Empty} t=${q || siapa || bd || (kpn && dasar.length) ? "Tidak ada perubahan yang cocok. Coba longgarkan pilihan waktu atau orangnya." : S.memuatLog ? "Memuat riwayat…" : f === "lain" ? "Belum ada input Anda yang dikoreksi akun lain." : "Belum ada perubahan data yang tercatat."} icon="clipboard" /></${Card}>`}
       ${l.length > n ? html`<${Btn} kind="ghost" onClick=${() => setN(n + 60)}>Tampilkan lebih banyak</${Btn}>` : null}</div>
     ${sel ? html`<${LembarJejak} x=${sel} onClose=${() => setSel(null)} />` : null}`;
 }
 // jejak satu data (di lembar koreksi)
 function JejakData({ col, ids }) {
+  useApp(); useEffect(() => { ids.slice(0, 5).forEach(id => mintaLogDari("id", id)); }, [ids.join()]);
   const l = all("log").filter(x => x.col === col && ids.includes(x.id)).sort((a, b) => b.ts - a.ts).slice(0, 5); const [sel, setSel] = useState(null);
   if (!l.length) return null;
   return html`<div class="mt12"><${Section} t="Riwayat data ini" /><div class="jj-l">${l.map(x => html`<button type="button" class="jj" onClick=${() => setSel(x)}><span class="jj-t"><span class="jj-s"><b>${namaPelaku(x.oleh)}</b> · ${L.fmtDT(new Date(x.ts).toISOString())}</span><small>${ringkasBeda(x) || x.ket}</small></span></button>`)}</div></div>${sel ? html`<${LembarJejak} x=${sel} onClose=${() => setSel(null)} />` : null}`;
