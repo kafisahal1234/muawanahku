@@ -166,7 +166,7 @@ void main() {
   testWidgets('Admin yang hanya mengurus akun tidak melihat riwayat dan laporan konten', (t) async {
     List<String> isi() => [for (final (_, l) in menuMaster()) for (final m in l) for (final x in m.isi) x.$1];
     expect(isi(), containsAll(['Pendaftar Santri Baru', 'Pemakaian akun', 'Unduh ke Excel']));
-    for (final n in ['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Poster']) {
+    for (final n in ['Riwayat perubahan', 'Laporan konten', 'Pengguna', 'Galat', 'Biaya', 'Poster']) {
       expect(isi(), isNot(contains(n)));
     }
     expect((KabarData.pengurus, layarNotif({'b': '{"s":"laporanIsi"}'})), (false, null));
@@ -175,7 +175,7 @@ void main() {
     masuk(['admin'], ajar: true);
     expect(KabarData.pengurus, isTrue);
     masuk(['server']);
-    expect(isi(), containsAll(['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Poster', 'Pendaftar Santri Baru']));
+    expect(isi(), containsAll(['Riwayat perubahan', 'Laporan konten', 'Pengguna', 'Galat', 'Biaya', 'Poster', 'Pendaftar Santri Baru']));
     expect(KabarData.pengurus, isTrue);
   });
 }

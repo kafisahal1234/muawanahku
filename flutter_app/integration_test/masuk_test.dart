@@ -824,7 +824,7 @@ void main() {
       expect((await Data.terbaru('perangkat', 'ts', 50)).any((x) => x['id'] == u && '${x['hp']}'.startsWith('Android ')), isTrue);
       await Data.tulisLangsung('umpanAI', 'uji-um', {'nilai': 'naik', 'tanya': '[Tanya Kitab] contoh', 'jawab': 'x', 'alasan': '', 'catatan': '', 'oleh': 'khanza', 'peran': 'staf', 'ts': kini, 'selesai': true});
     });
-    await lihat(t, '22d-admin-pantauan', const LayarPantauanAplikasi());
+    await lihat(t, '22d-admin-pantauan', const LayarPantauPengguna());
     await lihat(t, '22e-admin-pemakaian-akun', const LayarPemakaianAkun(), ada: 'Pemakaian Akun');
     const foto = 'data:image/jpeg;base64,/9j/4AAQ';
     final admin = <(String, String, Map<String, dynamic>, Map<String, dynamic>?)>[
