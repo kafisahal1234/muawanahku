@@ -37,7 +37,6 @@ import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_google.dart' show logoGoogle;
 import 'layar_kabar.dart' show bagikanKabar, lembarLapor;
-import 'layar_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_quran.dart';
 import 'layar_sholat.dart';
