@@ -233,7 +233,7 @@ void main() {
       final semantik = t.ensureSemantics();
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       semantik.dispose();
-      await t.tap(find.textContaining('Jadwal lengkap'));
+      await t.tap(find.textContaining('Menuju '));
       await tunggu(t, find.byKey(const Key('kembali')));
       await gambar(t, '2f-jadwal-sholat');
       await kembali(t);

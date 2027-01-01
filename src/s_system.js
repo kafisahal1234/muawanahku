@@ -4,7 +4,6 @@ import { TIM_IT } from "./libur.js";
 // Fitur sistem standar Google Play & App Store: kata sandi, hapus akun, privasi, bantuan, tentang, unduhan
 import { useState, useEffect } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Row, Pill, Btn, Empty, Field, Confirm, Hint, Section, PassInput, Sheet } from "./ui.js";
-import { fbSiap, fbUbahSandi, pesanAuth, salahSandi } from "./cloud.js";
 import { S, all, get, put, toast, uid } from "./store.js";
 import { LOGO } from "./data.js";
 import { APP_LOGO } from "./logo_app.js";
@@ -12,7 +11,7 @@ import * as L from "./logic.js";
 import { me, has } from "./common.js";
 
 // Versi aplikasi: angka belakang 1–10, lalu angka depan naik (v11.9 → v11.10 → v12.1). Tanpa .0 / .11. Lihat CLAUDE.md.
-export const VERSI = "v28.7";
+export const VERSI = "v28.9";
 const BUILD = typeof __BUILD__ !== "undefined" ? __BUILD__ : "";
 // tanggal pembaruan dari kode build (DDMMYY.HHMM) → "27 Nov 2026"; dipakai untuk memastikan aplikasi sudah versi terbaru
 export const TGL_PEMBARUAN = (() => { const m = /^(\d{2})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(BUILD); if (!m) return ""; const bl = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"][+m[2] - 1]; return `${+m[1]} ${bl} 20${m[3]}, ${m[4]}.${m[5]}`; })();
@@ -67,11 +66,7 @@ export function UbahSandi() {
     if (f.baru !== f.ulang) return setErr("Ulangi kata sandi baru dengan benar.");
     const ov = L.akunOv(u) || {};
     setBusy(true);
-    if (ov.email) {
-      if (!fbSiap()) { setBusy(false); return setErr("Akun ini memakai email pemulihan, jadi ubah sandi butuh koneksi internet."); }
-      try { await fbUbahSandi(ov.email, f.lama, f.baru); }
-      catch (e) { setBusy(false); return setErr(salahSandi(e) && ov.menungguReset ? "Sandi di email pemulihan belum diatur. Buka email dari Firebase dan atur sandi lewat tautannya, atau pakai Lupa kata sandi." : pesanAuth(e)); }
-    }
+    // v28.9 sandi di email pemulihan (Firebase) terpisah: diacak server setiap kali tautan Lupa kata sandi diminta, jadi tidak ikut diubah di sini
     const h = await L.sha(u + ":" + f.baru), o = { ...ov, ...(await L.sidikSimpan(h, ov.kuat)), diubah: Date.now() }; delete o.menungguReset;
     L.mulaiGantiSandi(u); const ok = await put("akun", u, o); if (ok) await L.sesiSandiBaru(u, h);
     setBusy(false); if (ok) { toast("Kata sandi berhasil diubah"); nav.back(); }
@@ -119,7 +114,7 @@ export function Privasi() {
 }
 
 const FAQ = [
-  ["Lupa kata sandi?", "Minta Admin pondok mengatur ulang kata sandi (kembali ke nama panggilan + 123), lalu ganti sendiri di Akun → Keamanan. Bila ada kendala, chat Tim IT Pondok lewat tombol WhatsApp di atas."],
+  ["Lupa kata sandi?", "Ustadz dan staf yang sudah memasang email pemulihan: ketuk Lupa kata sandi di halaman masuk, isi emailnya, lalu buat sandi baru lewat tautan yang dikirim. Tanpa email, minta Admin pondok mengatur ulang kata sandi, lalu ganti sendiri di Akun → Keamanan. Bila ada kendala, chat Tim IT Pondok lewat tombol WhatsApp di atas."],
   ["Bagaimana menyimpan tanda tangan?", "Mudir, Wadir, dan wali asrama: buka Akun → Tanda Tangan. Tulis langsung di layar (layar penuh, bisa dimiringkan) atau foto tanda tangan di kertas putih; latar kertas dihapus otomatis. Tanda tangan langsung terpasang di surat, rapor, dan rekap PDF."],
   ["Kenapa ziyadah santri terkunci?", "Ziyadah terkunci bila santri belum lulus tasmi' juz yang selesai, belum lulus manzil pekan lalu, atau sudah setor ziyadah hari ini."],
   ["Bagaimana menghitung nilai setoran?", "Nilai dimulai dari 100 dan berkurang 3 untuk setiap kesalahan. KKM " + L.KKM + ". Di bawah " + L.KKM + ", setoran diulang hari itu juga."],

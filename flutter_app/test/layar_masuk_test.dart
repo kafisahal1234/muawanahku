@@ -1,8 +1,11 @@
 // Layar masuk: santri, akun terakhir, batas lima kali salah, lupa kata sandi, dan tetap rapi saat papan ketik terbuka.
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_masuk.dart';
+import 'package:muawanahqu/logika.dart' show sidik;
+import 'package:muawanahqu/lupa_sandi.dart';
 import 'package:muawanahqu/santri_masuk.dart';
 import 'package:muawanahqu/tema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,7 +107,51 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
-    expect(find.textContaining('direset oleh Admin pondok'), findsOneWidget);
+    expect(find.byKey(const Key('lupa-email')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('lupa kata sandi: isi email, lalu sandi baru menjadi sandi masuk', (t) async {
+    final minta = <Map<String, dynamic>>[];
+    SandiEmail.serverUji = (d) async {
+      minta.add(d);
+      return d['aksi'] == 'cari' ? {'ok': true, 'akun': [{'u': 'contohsatu', 'nama': 'Ust. Contoh Satu', 'min': 8}]} : {'ok': true};
+    };
+    SandiEmail.buktiUji = (e, s) async => s == 'sandiBaru2027' || s == 'pendek1' ? 'token' : throw FirebaseAuthException(code: 'invalid-credential');
+    addTearDown(() => SandiEmail.serverUji = SandiEmail.buktiUji = null);
+    await SandiEmail.lupakan();
+    (String, String)? kirim;
+    await tampil(t, masuk: (u, s) => kirim = (u, s));
+    Future<void> ketuk(String k) async {
+      await t.ensureVisible(find.byKey(Key(k)));
+      await t.tap(find.byKey(Key(k)));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    await ketuk('lupa-sandi');
+    await t.enterText(find.byKey(const Key('lupa-email')), 'bukan email');
+    await ketuk('lupa-kirim');
+    expect(find.text('Format email tidak benar.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('lupa-email')), ' Contoh@Gmail.com ');
+    await ketuk('lupa-kirim');
+    expect(minta.single['email'], 'contoh@gmail.com');
+    expect(find.textContaining('Kirim lagi ('), findsOneWidget);
+    final kotak = find.descendant(of: find.byKey(const Key('lupa-sandi-baru')), matching: find.byType(EditableText));
+    for (final (s, p) in const [('salah123456', 'belum cocok'), ('pendek1', 'minimal 8 karakter')]) {
+      await t.enterText(kotak, s);
+      await ketuk('lupa-masuk');
+      expect(find.textContaining(p), findsWidgets);
+      expect(minta.where((x) => x['aksi'] == 'ganti'), isEmpty);
+    }
+    await t.enterText(kotak, 'sandiBaru2027');
+    await ketuk('lupa-masuk');
+    final g = minta.last;
+    expect((g['aksi'], g['u'], g['h']), ('ganti', 'contohsatu', sidik('contohsatu:sandiBaru2027')));
+    expect(g.values, isNot(contains('sandiBaru2027')));
+    expect(kirim, ('contohsatu', 'sandiBaru2027'));
+    expect(SandiEmail.menunggu, isNull);
     await t.pumpWidget(const SizedBox());
   });
 

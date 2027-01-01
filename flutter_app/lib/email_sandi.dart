@@ -25,7 +25,9 @@ abstract final class EmailSandi {
     } on FirebaseAuthException catch (e) {
       if (e.code != 'email-already-in-use') rethrow;
       try {
-        await a.signInWithEmailAndPassword(email: email, password: sandi);
+        final c = await a.signInWithEmailAndPassword(email: email, password: sandi);
+        // email yang sama dipasang lagi: email verifikasinya dikirim ulang bila belum dibuka
+        if (c.user?.emailVerified == false) await c.user!.sendEmailVerification().catchError((Object e) => debugPrint('verifikasi: $e'));
       } on FirebaseAuthException catch (e) {
         if (!sandiSalah(e)) rethrow;
         await a.sendPasswordResetEmail(email: email);
@@ -37,11 +39,12 @@ abstract final class EmailSandi {
     return false;
   }
 
-  static Future<void> ubah(String email, String lama, String baru) async {
+  /// Token Firebase sesudah masuk dengan email dan sandi yang dibuat lewat tautan: bukti untuk server (lupa_sandi.dart).
+  static Future<String> bukti(String email, String sandi) async {
     final a = await _auth();
     try {
-      final c = await a.signInWithEmailAndPassword(email: email, password: lama);
-      await c.user!.updatePassword(baru);
+      final c = await a.signInWithEmailAndPassword(email: email, password: sandi);
+      return (await c.user!.getIdToken(true))!;
     } finally {
       await _keluar(a);
     }

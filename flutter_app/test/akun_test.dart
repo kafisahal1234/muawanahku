@@ -123,6 +123,19 @@ void main() {
     expect(L.get('akun', 'yudistira')?['hash'], sidik('yudistira:baruContoh1'));
   });
 
+  testWidgets('email pemulihan: dijelaskan bahwa yang diisi sandi akun, bukan sandi email', (t) async {
+    masuk('yudistira');
+    await tampil(t, const LayarKeamanan(), ukuran: const Size(400, 1400));
+    await t.tap(find.text('Pasang email pemulihan'));
+    await jalan(t);
+    expect(find.text('Sandi akun MuawanahQu, bukan sandi email'), findsOneWidget);
+    await t.enterText(find.byType(EditableText).first, 'contoh@gmail.com');
+    await t.enterText(find.byType(EditableText).last, 'sandi-email');
+    await t.tap(find.text('Simpan email'));
+    await jalan(t);
+    expect(find.text('Kata sandi salah. Isi sandi akun MuawanahQu, bukan sandi email.'), findsOneWidget);
+  });
+
   testWidgets('kunci aplikasi menutup layar sampai wajah atau sidik jari cocok', (t) async {
     masuk('yudistira');
     await tampil(t, const LayarKunci());

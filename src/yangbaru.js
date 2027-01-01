@@ -10,6 +10,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.9", tgl: "1 Jan 2027", penting: true,
+    staf: ["Lupa kata sandi bisa diatur sendiri: isi email pemulihan Anda di halaman masuk, buka tautan yang dikirim ke email itu, lalu buat sandi baru.", "Keamanan: terlihat apakah email pemulihan Anda sudah diverifikasi. Pasang atau verifikasi sekarang, sebelum sandinya terlupa.", "Keamanan, Pasang email pemulihan: diberi keterangan bahwa yang diisi adalah sandi akun MuawanahQu, bukan sandi email."],
+    wali: [] },
+  { v: "v28.8", tgl: "1 Jan 2027", penting: false,
+    staf: ["Kotak waktu sholat di Beranda akun kembali putih, dengan ukuran yang lebih ringkas."],
+    wali: ["Kotak waktu sholat di Beranda kembali putih, dengan ukuran yang lebih ringkas."] },
   { v: "v28.7", tgl: "1 Jan 2027", penting: false,
     staf: ["Lebih ringan dan hemat kuota: catatan yang lebih lama dari sepekan disimpan di HP, jadi tidak diunduh ulang setiap aplikasi dibuka. Isi dan hitungannya tetap sama.", "Riwayat perubahan: yang dimuat dulu 7 hari terakhir, selebihnya dimuat saat dipilih."],
     wali: ["Lebih ringan dan hemat kuota: yang diunduh hanya setoran ananda. Kabar tasmi' dan selesai juz santri lain tetap tampil, tanpa jumlah total hafalannya."] },
