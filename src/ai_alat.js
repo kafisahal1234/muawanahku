@@ -6,7 +6,7 @@
 // Semua alat hanya MEMBACA. Hasil dipotong agar ringkas.
 import { bolehLihat, lihatSemua, bacaBeda } from "./jejak.js";
 import { namaPelaku } from "./s_koreksi.js";
-import { all, get, tungguLama } from "./store.js";
+import { all, get, tungguLama, mintaLog } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { nav } from "./ui.js";
@@ -309,9 +309,9 @@ Object.assign(ALAT, {
     const kh = all("khidmah");
     return { periode: labelRg(rg), hari_wajib: hari.length, asrama: as.map(x => { const isi = hari.filter(t => kh.some(k => k.musyrif === x.musyrif && k.tanggal === t)); return { asrama: x.nama, wali_asrama: L.staffAman(x.musyrif).nama, hari_diisi: isi.length, tanggal_kosong: hari.filter(t => !isi.includes(t)) }; }) };
   },
-  riwayat_perubahan(a) {
+  async riwayat_perubahan(a) {
     if (!lihatSemua(me())) return { galat: "Hanya untuk Admin dan pimpinan." };
-    const { rg } = bacaPeriode(a.periode || "pekan_ini"), n = a.kata ? norm(a.kata) : "";
+    const { rg } = bacaPeriode(a.periode || "pekan_ini"), n = a.kata ? norm(a.kata) : ""; await mintaLog(rg.dari);
     const boleh = bolehLihat(me()), l = all("log").filter(x => { if (!boleh(x)) return false; const t = x.ts ? L.ymd(new Date(x.ts)) : ""; return t >= rg.dari && t <= rg.sampai && (!n || norm(`${x.ket || ""} ${x.col || ""}`).includes(n)); }).sort((x, y) => (y.ts || 0) - (x.ts || 0));
     return { periode: labelRg(rg), jumlah: l.length, perubahan: l.slice(0, 80).map(x => ({ waktu: L.fmtDT(new Date(x.ts).toISOString()), oleh: namaPelaku(x.oleh), aksi: x.aksi || null, keterangan: x.ket || null, ...(x.beda && x.beda.length ? { rincian: x.beda.slice(0, 8).map(b => { const y = bacaBeda(x, b); return `${y.label}: ${y.dari} → ${y.ke}`; }) } : {}) })) };
   },
@@ -371,7 +371,7 @@ function pangkas(o) {
 export async function jalankanAlat(nama, args) {
   const f = ALAT[nama]; if (!f) return { galat: "Alat tidak dikenal." };
   if (!wali() && yayasanSaja() && !ALAT_YAYASAN.includes(nama)) return { galat: "Untuk akun Yayasan, Asisten AI hanya memberi angka per pondok tanpa nama santri atau ustadz. Pakai ringkasan_pondok atau laporan_berkala." };
-  try { let r = f(args || {}); const lama = tungguLama(); if (lama) { await lama; r = f(args || {}); } // v5.97: periode lama → tunggu data lama dimuat lalu hitung ulang
+  try { let r = await f(args || {}); const lama = tungguLama(); if (lama) { await lama; r = await f(args || {}); } // v5.97: periode lama → tunggu data lama dimuat lalu hitung ulang
     return pangkas(JSON.parse(JSON.stringify(r))); } catch (e) { console.warn("alat AI", nama, e); return { galat: "Gagal membaca data: " + (e && e.message ? e.message : e) }; }
 }
 export const ATURAN_ALAT = `Supaya cepat: bila konteks sudah cukup, jawab langsung tanpa alat; bila butuh beberapa data, panggil SEMUA alat yang diperlukan sekaligus dalam satu giliran (jangan satu per satu). Kamu punya ALAT untuk membaca database aplikasi secara langsung (lintas modul dan lintas akun sesuai hak akses). Gunakan alat bila: data di konteks tidak cukup, ditanya santri/halaqah/asrama/kelas/guru lain, periode lain (pekan lalu, bulan lalu, mid, semester, tanggal tertentu), atau butuh rincian (tanggal tidak setor, sesi alpa, nilai per mapel, isi laporan berkala). Boleh memanggil beberapa alat berturut-turut. Jangan mengarang: bila alat mengembalikan galat atau kosong, katakan apa adanya. Saat menyajikan evaluasi: mulai dari kesimpulan, lalu tabel ringkas, lalu saran tindak lanjut yang konkret (siapa, apa, kapan). Sebut periode dan cara hitung bila penting. Jangan menampilkan ID internal. HEMAT PANGGILAN: jangan memanggil alat berulang untuk tiap santri satu per satu; pakai alat yang bekerja untuk satu lingkup sekaligus (cari_data, peringkat, evaluasi, ulang_tahun). Untuk pertanyaan yang tidak biasa, gabungkan cari_data / peringkat / struktur_pondok / ringkasan_pondok lalu hitung sendiri. Untuk aturan, SOP, profil pondok, biaya, atau hal umum lain, panggil pengetahuan_pondok dulu.`;

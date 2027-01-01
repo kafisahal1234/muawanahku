@@ -187,7 +187,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
     catch (e) { log("Gagal membersihkan data tamu:", String(e.message || e).slice(0, 160)); }
   }
   // v9.48: catatan pemakaian lebih dari 13 bulan dan tanda "sedang aktif" yang basi dibuang
-  if (now.getHours() === 3 && now.getMinutes() < 5) for (const [col, kolom, batas] of [["mk_pakai", "ts", now.getTime() - 400 * 864e5], ["mk_hadir", "ts", now.getTime() - 3 * 864e5]])
+  if (now.getHours() === 3 && now.getMinutes() < 5) for (const [col, kolom, batas] of [["mk_pakai", "ts", now.getTime() - 400 * 864e5], ["mk_hadir", "ts", now.getTime() - 3 * 864e5], ["mk_ubahLama", "ts", now.getTime() - 45 * 864e5]])
     try { const lama = (await db.collection(col).where(kolom, "<", batas).limit(450).get()).docs; if (lama.length) { const bk = db.batch(); lama.forEach(d => bk.delete(d.ref)); await bk.commit(); log(`Dibersihkan dari ${col}: ${lama.length}`); } }
     catch (e) { log("Gagal membersihkan " + col + ":", String(e.message || e).slice(0, 160)); }
   // v8.97: hitungan jatah AI lebih dari 7 hari dibuang

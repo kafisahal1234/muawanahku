@@ -3,7 +3,7 @@
 // mengisi, HP apa saja yang sedang masuk, dan mengeluarkan HP itu (sesinya dihapus di server).
 import { useState, useEffect, useMemo } from "preact/hooks";
 import { html, useApp, Icon, Card, SubHeader, Seg, Btn, Empty, Confirm, Kerangka, Sheet, SearchBox } from "./ui.js";
-import { S, all, sebelumKeluar, toast } from "./store.js";
+import { S, all, sebelumKeluar, toast, mintaLog } from "./store.js";
 import { logUbah } from "./s_koreksi.js";
 import { ymdWib } from "./waktu.js";
 import * as L from "./logic.js";
@@ -40,7 +40,7 @@ export function PemakaianAkun() {
   const [gl, setGl] = useState({}), [lepas, setLepas] = useState(null);
   useEffect(() => (S.cloud ? dengarTerbaru("google", "ts", 2000, d => setGl(Object.fromEntries((d || []).map(x => [x.id, x])))) : undefined), []);
   const lepasGoogle = async a => { setLepas(null); try { await hapusDoc("google", a.id); logUbah("ubah", "akun", a.id, `Akun Google dilepas dari akun ${a.nama}`); toast("Akun Google dilepas"); } catch (e) { toast("Belum bisa dilepas. Periksa internet, lalu coba lagi.", "err"); } };
-  const isi = useMemo(() => inputTerakhir(), [S.ver]);
+  const isi = useMemo(() => inputTerakhir(), [S.ver]); useEffect(() => { mintaLog(L.addDays(L.today(), -30)); }, []);
   // v9.30: akun yang kata sandinya masih bawaan (nama panggilan + 123) ditandai, supaya Admin bisa mengingatkan
   const [bawaan, setBawaan] = useState({});
   useEffect(() => { let hidup = true; Promise.all(L.staffAktif().map(async s => { const o = s.username && L.akunOv(s.username), h = (o && o.hash) || s.sandiHash; return [s.id, !!h && h === await L.sha(s.username + ":" + L.sandiReset(s))]; }))
