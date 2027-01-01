@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.4", tgl: "1 Jan 2027", penting: false,
+    staf: ["Doa di poster dan keterangan milad ustadz dan santri diganti dengan kalimat baru.", "Poster milad ustadz tidak lagi menuliskan umur dan jabatan."],
+    wali: ["Doa di poster dan keterangan milad Ananda diganti dengan kalimat baru."] },
   { v: "v27.3", tgl: "1 Jan 2027", penting: false,
     staf: ["Poster milad di Kabar tampil baru, dengan tulisan milad yang ke berapa. Gambar dan doanya berbeda untuk ustadz dan santri."],
     wali: ["Poster milad di Kabar tampil baru. Pada poster Ananda tertulis milad yang ke berapa."] },
