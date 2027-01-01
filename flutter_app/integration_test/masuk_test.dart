@@ -913,7 +913,7 @@ void main() {
       await gambar(t, '25b-tamu-pondok');
       await t.tap(find.byKey(const Key('tab-Pengaturan')));
       await tunggu(t, find.text('Umum'));
-      expect(find.text('Diberi tahu walau aplikasi ditutup'), Platform.isAndroid ? findsOneWidget : findsNothing, reason: 'tamu diberi tahu waktu sholat sendiri');
+      expect(find.text('15 menit sebelumnya dan saat masuk waktu'), Platform.isAndroid ? findsOneWidget : findsNothing, reason: 'tamu diberi tahu waktu sholat sendiri');
       await gambar(t, '25c-tamu-pengaturan');
       await t.tap(find.byKey(const Key('tab-Pondok')));
       await tunggu(t, find.byKey(const Key('tamu-masuk')));
