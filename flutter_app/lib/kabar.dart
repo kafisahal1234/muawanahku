@@ -26,7 +26,7 @@ class Kabar {
     this.sid, this.staf, this.juz = '', this.fakta = const [], this.catatan = '', this.poster = '', this.link = '', this.album, this.foto = const [], this.ingat, this.tglLabel = '', this.resmi = false, this.umur = 0});
   final String id, tipe, label, rubrik, judul, isi, nama, ayah, juz, catatan, poster, link, tglLabel;
   final int waktu;
-  /// Umur di poster milad; 0 = tidak ditampilkan (tamu dan wali santri lain, karena tahun lahir bagian kata sandi wali).
+  /// Umur di poster milad santri; 0 = tidak ditampilkan (ustadz, tamu dan wali santri lain, karena tahun lahir bagian kata sandi wali).
   final int umur;
   final String? sid, staf, album, ingat;
   final List<(String, String)> fakta;
@@ -135,7 +135,7 @@ abstract final class KabarData {
         final d = '$y-$md', u = DateTime.tryParse('${d}T00:00:00Z');
         if (u == null || ymd(u) != d || d.compareTo(awal) < 0 || d.compareTo(hari) > 0 || d.compareTo(tua) < 0) continue;
         final umur = y - (int.tryParse(tahun) ?? y);
-        o.add(Kabar(id: 'milad-$jenis-$id-$d', umur: umur > 0 && umur < 110 ? umur : 0, tipe: 'milad', label: d == hari ? 'Milad hari ini' : 'Milad', rubrik: 'Keluarga Besar', nama: nama, ayah: ayah, sid: s == null ? null : id, staf: s == null ? id : null, waktu: pukul(d, '06:00'),
+        o.add(Kabar(id: 'milad-$jenis-$id-$d', umur: jenis == 'santri' && umur > 0 && umur < 110 ? umur : 0, tipe: 'milad', label: d == hari ? 'Milad hari ini' : 'Milad', rubrik: 'Keluarga Besar', nama: nama, ayah: ayah, sid: s == null ? null : id, staf: s == null ? id : null, waktu: pukul(d, '06:00'),
             judul: d == hari ? 'Hari ini milad $nama' : 'Milad $nama',
             isi: 'Barakallahu fii umrik, $nama. ${doaMilad(jenis, nama)}',
             fakta: s == null ? const [] : [if (ada(s['kelas'])) ('Kelas', '${s['kelas']}'), if (L.asrama(s['asrama']) != null) ('Asrama', '${L.asrama(s['asrama'])!['nama']}')]));
@@ -150,7 +150,7 @@ abstract final class KabarData {
     for (final g in L.daftarStaf) {
       final t = '${ada(_profil[g['id']]?['tglLahir']) ? _profil[g['id']]!['tglLahir'] : g['tglLahir'] ?? g['lahir'] ?? ''}';
       if (g['id'] != 'admin' && g['nonaktif'] != true && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(t)) {
-        milad('staff', '${g['id']}', '${g['nama']}', '', t.substring(5), tahun: t.substring(0, 4));
+        milad('staff', '${g['id']}', '${g['nama']}', '', t.substring(5));
       }
     }
 

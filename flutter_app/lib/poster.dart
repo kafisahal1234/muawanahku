@@ -333,6 +333,8 @@ class _LukisPoster extends CustomPainter {
     const x1 = 76.0, kn = 1004.0, lb = 456.0, ck = kn - lb / 2;
     _kepalaMilad(c, const Color(0xFFF6F6F2), _sage, 0x175B6652);
     _fotoMilad(c, 290, 690, 1060, 680, const Rect.fromLTWH(0, 270, 560, 830), _emasMilad);
+    c.save();
+    c.translate(0, 45);
     _geser(c, ck - _c, () => _arab(c, 'بَارَكَ اللّٰهُ فِيْ عُمْرِكَ', 424, 74, _sage));
     _anton(c, 'SELAMAT', ck, 592, 134, _sage, 470);
     _anton(c, 'MILAD', ck, 784, 193, _sage, 470);
@@ -340,7 +342,7 @@ class _LukisPoster extends CustomPainter {
     final n = x.nama.trim(), pn = _teks([TextSpan(text: n)], 100, 'Anton', FontWeight.w400), un = min(46.0, (lb - 40) / max(1, pn.width / 100));
     pn.dispose();
     _anton(c, n, ck, 845 + un * .42, un, Colors.white, lb - 30);
-    if (x.umur > 0) _anton(c, 'yang ke-${x.umur}', ck, 964, 68, _sage, lb);
+    c.restore();
     _bayang(c, const Offset(_c, 1258), 400, 22, 0x4D000000);
     const kotak = Rect.fromLTWH(x1 + 3, 1050, kn - x1 - 6, 204);
     final rk = RRect.fromRectAndRadius(kotak, const Radius.circular(26));
