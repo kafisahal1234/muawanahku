@@ -9811,3 +9811,7 @@ html[data-tema=gelap] .psb-saring .on{border-color:#5FD39A;background:#173A2D}ht
 .ig-km-lihat{min-height:36px}
 html[data-tema=gelap] .ig-km-lihat{color:#A8A8A8}html[data-tema=gelap] .ig-km-lihat i{background:#4A4A4A}
 .kb-c.balasan{margin-left:48px}
+
+/* v27.6 Gelombang yang sedang dibuka di tab Pondok: keterangan khusus dan poster 4:5 */
+.tmp-gel li p{grid-column:1/-1;margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink)}
+.tmp-ps.p45 img{aspect-ratio:4/5}
