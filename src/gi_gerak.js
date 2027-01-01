@@ -6,8 +6,7 @@ import { Gb, alamatGambar } from "./kuis_rupa.js";
 import { bunyi, bicara } from "./kuis_suara.js";
 import { getar } from "./kuis_dasar.js";
 import { Adegan } from "./adegan.js";
-import { IsiBalon, KEMBAR, WB } from "./kuis_balita.js";
-import { MAKAN, kalimatAntar } from "./gi_isi.js";
+import { KEMBAR } from "./kuis_balita.js";
 
 const urut = (n, f) => Array.from({ length: n }, (_, i) => f(i)), kd = (k, ...v) => v[Math.min(v.length, Math.max(1, k)) - 1];
 
@@ -33,35 +32,6 @@ function Labirin({ q, ok, benar }) {
   const z = j[j.length - 1], t = p => `${p[0] * U + U / 2} ${p[1] * U + U / 2}`;
   return html`<div class="gi-lab" style=${`aspect-ratio:${w}/${h};--r:${w / h}`} ref=${kk} tabindex="0" role="application" aria-label="Labirin. Seret lebah ke bunga, atau pakai tombol panah." onKeyDown=${papan} onPointerDown=${e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } jari(e); }} onPointerMove=${e => { if (e.buttons || e.pointerType === "touch") jari(e); }}>
     <svg viewBox=${`-4 -4 ${w * U + 8} ${h * U + 8}`} aria-hidden="true"><rect class="lt" x="-4" y="-4" width=${w * U + 8} height=${h * U + 8} rx="10" />${urut(Math.min(14, w * 2), i => html`<circle key=${i} class="rp" cx=${((i * 67) % (w * 10)) / 10 * U + 7} cy=${((i * 43) % (h * 10)) / 10 * U + 9} r=${1.6 + (i % 3) * .5} fill=${["#F6C945", "#fff", "#F29BB4"][i % 3]} />`)}<path class="jl" d=${"M" + j.map(t).join("L")} /><path class="pg" d=${`M0 0H${w * U}V${h * U}H0z` + pagar.join("")} /><image href=${alamatGambar("bunga")} x=${tuju[0] * U + 4} y=${tuju[1] * U + 4} width=${U - 8} height=${U - 8} /><image class="lb" href=${alamatGambar("lebah")} x=${z[0] * U + 3} y=${z[1] * U + 3} width=${U - 6} height=${U - 6} /></svg></div>`;
-}
-
-// ---------- Tangkap buah ----------
-const BUAH_T = ["apel", "pisang", "anggur", "jeruk", "stroberi", "semangka", "nanas", "mangga"], BUKAN = ["sepatu", "kunci", "bola", "buku", "payung"];
-function Tangkap({ q, ok, benar, coba }) {
-  const kk = useRef(null), kr = useRef(null), st = useRef({ x: 0.5, l: [], id: 0, akhir: 0, dapat: 0 }), [, gambar] = useState(0), [dapat, setDapat] = useState(0), selesai = useRef(false);
-  useEffect(() => {
-    let af = 0, lalu = performance.now(); const s = st.current;
-    const langkah = t => { const dt = Math.min(50, t - lalu); lalu = t; af = requestAnimationFrame(langkah); if (selesai.current || document.hidden) return; const K = kk.current; if (!K) return; const H = K.clientHeight, W = K.clientWidth; s.akhir += dt; let ubah = false;
-      if (s.akhir > q.jeda || (!s.l.length && s.akhir > 400)) { s.akhir = 0; const salah = q.jebak && Math.random() < q.jebak; s.l.push({ id: ++s.id, n: salah ? BUKAN[Math.floor(Math.random() * BUKAN.length)] : q.b[Math.floor(Math.random() * q.b.length)], jb: salah, x: 0.09 + Math.random() * 0.82, y: -0.14, v: q.v * (0.85 + Math.random() * 0.35), p: Math.random() * 360 }); ubah = true; }
-      s.l.forEach(o => { o.y += o.v * dt / 1000; const el = K.querySelector(`[data-id="${o.id}"]`); if (el) el.style.transform = `translate(${o.x * W - 32}px,${o.y * H}px) rotate(${Math.sin(o.y * 5 + o.p) * 14}deg)`;
-        if (!o.h && o.y > 0.7 && o.y < 0.84 && Math.abs(o.x - s.x) < q.lebar) { o.h = 1; ubah = true; if (o.jb) coba("j" + o.id); else { s.dapat++; setDapat(s.dapat); bunyi("kata", s.dapat % 8); getar(10); if (kr.current) { kr.current.classList.remove("hap"); void kr.current.offsetWidth; kr.current.classList.add("hap"); } if (s.dapat % 4 === 1 && s.dapat < q.n) bicara("Hap!"); if (s.dapat >= q.n) { selesai.current = true; benar("", 2300); } } } });
-      const n = s.l.filter(o => !o.h && o.y < 1.05); if (n.length !== s.l.length) { s.l = n; ubah = true; } if (ubah) gambar(x => x + 1); };
-    af = requestAnimationFrame(langkah); return () => cancelAnimationFrame(af);
-  }, []);
-  const geser = x => { st.current.x = Math.max(0.1, Math.min(0.9, x)); if (kr.current) kr.current.style.left = st.current.x * 100 + "%"; }, jari = e => { const b = kk.current.getBoundingClientRect(); geser((e.clientX - b.left) / b.width); };
-  return html`<div class="gi-tangkap" ref=${kk} tabindex="0" role="application" aria-label="Geser keranjang untuk menangkap buah" onPointerDown=${e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } jari(e); }} onPointerMove=${e => { if (e.buttons || e.pointerType) jari(e); }} onKeyDown=${e => { const a = e.key === "ArrowLeft" ? -0.09 : e.key === "ArrowRight" ? 0.09 : 0; if (a) { e.preventDefault(); geser(st.current.x + a); } }}>
-    <span class="hit" aria-live="polite">${dapat} dari ${q.n}</span>${st.current.l.map(o => (o.h ? null : html`<span class="bh" key=${o.id} data-id=${o.id} style="transform:translate(-99px,-99px)"><${Gb} n=${o.n} /></span>`))}
-    <span class="kr" ref=${kr} style="left:50%"><svg viewBox="0 0 120 78" aria-hidden="true"><path d="M14 22Q60 -22 106 22" fill="none" stroke="#7A4A22" stroke-width="7" /><path d="M6 22h108l-13 46q-2 8-10 8H29q-8 0-10-8z" fill="#C98A45" /><path d="M10 38h100M15 54h90M36 24l6 50M60 24v50M84 24l-6 50" stroke="#A56A2C" stroke-width="4" /><rect x="2" y="16" width="116" height="13" rx="6.500" fill="#E0A55D" /></svg></span></div>`;
-}
-
-// ---------- Beri makan ----------
-function Makan({ q, ok, benar, coba }) {
-  const [kenyang, setKenyang] = useState([]), [pilih, setPilih] = useState(null), [seret, setSeret] = useState(null), [geleng, setGeleng] = useState("");
-  const antar = (m, h) => { if (ok || kenyang.includes(h)) return; const x = q.l.find(b => b[0] === h); setPilih(null); if (x[2] !== m) { setGeleng(h); setTimeout(() => setGeleng(""), 450); return coba(h + m + Date.now()); } const k = [...kenyang, h]; setKenyang(k); bunyi("kata", k.length + 2); getar(14); if (k.length === q.l.length) benar("Nyam, nyam! Terima kasih!", 2500); else bicara("Nyam, nyam! Terima kasih!"); };
-  const lepas = e => { if (!seret) return; const s = seret; setSeret(null); if (Math.hypot(e.clientX - s.x0, e.clientY - s.y0) < 12) { setPilih(p => (p === s.m ? null : s.m)); bunyi("ketuk"); return; } const el = document.elementsFromPoint(e.clientX, e.clientY).find(z => z.dataset && z.dataset.hewan); if (el) antar(s.m, el.dataset.hewan); };
-  const habis = m => q.l.some(x => x[2] === m && kenyang.includes(x[0]));
-  return html`<div class="gi-lapar" data-n=${q.l.length}>${q.l.map(x => html`<button type="button" key=${x[0]} data-hewan=${x[0]} class=${(kenyang.includes(x[0]) ? "kenyang" : "") + (geleng === x[0] ? " geleng" : "") + (pilih || seret ? " siap" : "")} aria-label=${`${x[1]}${kenyang.includes(x[0]) ? ", sudah kenyang" : ", lapar"}`} onClick=${() => pilih && antar(pilih, x[0])}><${Gb} n=${x[0]} /><i aria-hidden="true">${kenyang.includes(x[0]) ? html`<${Gb} n=${x[2]} />` : html`<b>?</b>`}</i></button>`)}</div>
-    <div class="gi-nampan besar">${q.m.map(m => html`<button type="button" key=${m} class=${(pilih === m ? "pilih" : "") + (habis(m) ? " habis" : "") + (seret && seret.m === m ? " angkat" : "")} disabled=${habis(m)} aria-label=${m} style=${seret && seret.m === m ? `transform:translate(${seret.x - seret.x0}px,${seret.y - seret.y0}px) scale(1.15)` : null} onPointerDown=${e => { if (ok) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { } setSeret({ m, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }); }} onPointerMove=${e => { if (seret && seret.m === m) setSeret({ ...seret, x: e.clientX, y: e.clientY }); }} onPointerUp=${lepas} onPointerCancel=${() => setSeret(null)} onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPilih(m); } }}><${Gb} n=${m} /></button>`)}</div>`;
 }
 
 // ---------- Puzzle ----------
@@ -93,10 +63,7 @@ function Cari({ q, ok, benar, coba, salah }) {
 
 export const GERAK = {
   labirin: { Isi: Labirin, buat: (k, r) => { const [w, h] = kd(k, [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 9], [9, 11], [10, 13], [12, 15]); return urut(k < 5 ? 3 : 2, () => buatLabirin(w, h, r)); } },
-  tangkap: { Isi: Tangkap, buat: (k, r, ak) => [{ b: ak(BUAH_T).slice(0, 4), n: kd(k, 5, 6, 8, 10, 12, 14, 16), v: kd(k, 0.2, 0.26, 0.31, 0.37, 0.43, 0.5, 0.58), jeda: kd(k, 2100, 1750, 1450, 1200, 1050, 900, 780), jebak: kd(k, 0, 0, 0.16, 0.2, 0.25, 0.3, 0.34), lebar: kd(k, 0.17, 0.15, 0.14, 0.13, 0.125) }] },
-  makan: { Isi: Makan, tanya: q => (q.l.length === 1 ? kalimatAntar(q.l[0]) : "Antar makanan ke teman yang lapar!"), ucap: q => [q.l.length === 1 ? kalimatAntar(q.l[0]) : "Antar makanan ke teman yang lapar!"], buat: (k, r, ak) => { const n = kd(k, 1, 1, 2, 2, 3, 3, 4), lain = kd(k, 1, 2, 1, 2, 1, 2, 2); return urut(n === 1 ? 4 : 3, () => { const a = ak(MAKAN), l = a.slice(0, n); return { l, m: ak([...l.map(x => x[2]), ...a.slice(n, n + lain).map(x => x[2])]) }; }); } },
   puzzle: { Isi: Puzzle, buat: (k, r, ak) => { const [x, y] = kd(k, [2, 1], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [5, 4], [5, 5], [6, 5]); return ak(LUKIS).slice(0, k < 4 ? 2 : 1).map(g => { let p; do p = ak(urut(x * y, i => i)); while (p.some((v, i) => v === i) && x * y > 3 || p.every((v, i) => v === i)); return { g, x, y, p, contoh: k < 7 && x * y > 2 }; }); } },
   kembar: { Isi: Kembar, buat: (k, r, ak) => { const n = kd(k, 2, 3, 4, 6, 6, 8, 8, 10, 12), x = kd(k, 2, 3, 4, 4, 4, 4, 4, 4, 4); return urut(k < 3 ? 2 : 1, () => ({ x, l: ak(ak([...KEMBAR, "kelinci", "bunga", "roket", "payung"]).slice(0, n).flatMap(v => [v, v])) })); } },
   cari: { Isi: Cari, buat: (k, r, ak) => { const x = kd(k, 3, 3, 4, 4, 5, 5, 6, 6, 6), y = kd(k, 3, 4, 4, 5, 6, 7, 7, 8, 9), nt = kd(k, 1, 2, 2, 3, 3, 4, 4, 5, 5); return urut(2, () => { const s = ak(SEMUA), t = s.slice(0, nt), jml = kd(k, 3, 4, 5, 6, 7, 8, 9, 10, 10), isi = [...urut(jml, i => t[i % nt])], sisa = s.slice(nt, nt + kd(k, 4, 6, 9, 12, 14, 18, 22, 26, 30)); while (isi.length < x * y) isi.push(sisa[Math.floor(r() * sisa.length)]); return { x, t, jml, l: ak(isi).map(n => ({ n, dx: Math.round((r() - 0.5) * 24), dy: Math.round((r() - 0.5) * 24), p: Math.round((r() - 0.5) * 70), s: (0.8 + r() * 0.35).toFixed(2) })) }; }); } },
-  balon: { Isi: IsiBalon, tanya: q => `Pecahkan balon ${q.w}!`, ucap: q => [`Pecahkan balon ${q.w}!`], buat: (k, r, ak) => ak(WB).slice(0, 5).map(w => { const n = kd(k, 2, 2, 3, 4, 5), lain = ak(WB.filter(x => x !== w)).slice(0, kd(k, 1, 2, 3, 4, 6)); return { w, n, b: ak([...urut(n, () => w), ...urut(kd(k, 2, 4, 5, 6, 7), () => lain[Math.floor(r() * lain.length)])]) }; }) },
 };

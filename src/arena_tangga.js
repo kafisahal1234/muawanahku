@@ -3,7 +3,7 @@
 // Anak tangga terbuka satu per satu; yang sudah selesai boleh diulang. Kemajuan dibaca dari bintang permainan itu sendiri (tidak ada data baru),
 // kecuali hadiah babak yang sudah diberikan: data().tgb = [nomor babak]. Pangkat dari poin (kuis_dasar.js PANGKAT).
 import { useState } from "preact/hooks";
-import { html, nav, Icon } from "./ui.js";
+import { html, Icon } from "./ui.js";
 import { toast } from "./store.js";
 import { data, simpan, catatMain, pangkat, langkah, KELAS_PANGKAT, getar } from "./kuis_dasar.js";
 import { bunyi, bicara } from "./kuis_suara.js";
@@ -63,14 +63,6 @@ export function TanggaJuara() {
     ${BABAK.map((b, bi) => { const l = tangga().filter(x => x.b === bi), dn = l.filter(sudah).length, bukaB = terbuka(l[0]);
       return html`<div key=${bi} class=${"tg-bb" + (dn === l.length ? " tuntas" : bukaB ? "" : " tutup") + (buka === bi ? " buka" : "")} style=${`--kw:${b.w}`}><button type="button" class="tg-bh" aria-expanded=${buka === bi} onClick=${() => { bunyi("ketuk"); setBuka(buka === bi ? -1 : bi); }}><span class="tg-no">${dn === l.length ? html`<${Icon} n="check" s=${20} w=${3.2} />` : bukaB ? bi + 1 : html`<${Icon} n="lock" s=${18} w=${2.4} />`}</span><div><b>Babak ${bi + 1}: ${b.n}</b><small>${b.k} · ${dn === l.length ? `tuntas, +${HADIAH_BABAK} poin` : `${dn} dari ${l.length}`}</small></div>${buka === bi ? html`<${Icon} n="up" s=${20} w=${2.4} />` : html`<span class="tg-ttk" aria-hidden="true">${l.map(x => html`<i key=${x.no} class=${sudah(x) ? "on" : ""}></i>`)}</span>`}</button>
         <ol>${l.map(x => html`<${Simpul} key=${x.no} x=${x} kini=${kini && kini.no === x.no} />`)}</ol></div>`; })}</section>`;
-}
-/** kartu besar di Beranda: anak tangga berikutnya */
-export function PintuTangga() {
-  usePaketGambar(); hadiahBabak(); const x = tanggaKini(), n = jmlSelesai(), b = x ? BABAK[x.b] : BABAK[4];
-  return html`<section class="tg-hero" style=${`--kw:${b.w}`}><div class="tg-hero-gb" aria-hidden="true"><span><${Gb} n=${x ? x.gb : "bintang"} /></span><svg viewBox="0 0 120 70" preserveAspectRatio="none"><path d="M0 70V58h24V46h24V34h24V22h24V10h24v60z" fill="rgba(255,255,255,.16)" /></svg></div>
-    <div class="tg-hero-is"><small>${x ? `Babak ${x.b + 1} · ${b.k} · anak tangga ${x.no} dari ${tangga().length}` : "Tangga Juara tuntas"}</small><h2>${x ? x.nama : "Semua babak selesai"}</h2><p>${x ? `${x.macam} berikutnya di Tangga Juara.` : "Ulangi yang mana saja untuk tiga bintang."}</p>
-      <span class="tg-bar" aria-hidden="true"><i style=${`transform:scaleX(${n / tangga().length})`}></i></span>
-      <div class="tb">${x ? html`<button type="button" class="kl-lanjut" onClick=${() => mainTangga(x)}><${Icon} n="play" s=${19} />${n ? "Lanjutkan" : "Mulai"}</button>` : null}</div></div></section>`;
 }
 
 // ---------- pangkat ----------

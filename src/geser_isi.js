@@ -9,7 +9,7 @@ import { nav, adaPopup } from "./ui.js";
 import { lacakSentuh } from "./transisi.js";
 import { perluKembaliBawah } from "./kembali_bawah.js";
 
-// hi = Ayat, Doa, Kalam: di CSS memakai touch-action: pan-y, jadi browser HP tidak pernah mengambil geseran mendatarnya (v28.2; dulu di Chrome Android
+// hi = Ayat, Doa, Kalam: di CSS memakai touch-action: pan-y, jadi browser HP tidak pernah mengambil geseran mendatarnya (v28.3; dulu di Chrome Android
 // geseran yang agak miring, dari dekat tepi, atau saat halaman belum berhenti bergulir tidak dihitung)
 const TEPI = 24, KURVA = "cubic-bezier(.2,.7,.3,1)";
 const TAB = '[role=tablist]:not([data-diam]),.sub-h .seg:not([data-diam]),[data-geser]';
