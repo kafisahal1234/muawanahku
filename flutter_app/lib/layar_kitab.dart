@@ -197,8 +197,7 @@ class KartuKitab extends StatelessWidget {
             SampulKitab(m, lebar: 104),
             const SizedBox(height: 6),
             Text(m.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w600, color: w.tinta)),
-            if (m.kenal.isNotEmpty) Text(m.kenal, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.4, color: w.redup)),
-            Text(_status[m.status] ?? Maktabah.namaPengarang(m.pengarang), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.4, color: _status[m.status] != null ? w.sorot : w.redup)),
+            Text(_status[m.status] ?? (m.kenal.isNotEmpty ? m.kenal : Maktabah.namaPengarang(m.pengarang)), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.4, color: _status[m.status] != null ? w.sorot : w.redup)),
           ]),
         ),
       );

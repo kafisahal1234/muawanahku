@@ -58,7 +58,7 @@ void main() {
   });
 
   testWidgets('judul asli dengan sebutan yang lebih dikenal, ketemu dengan semua namanya', (t) async {
-    await jalan(t, Maktabah.muat);
+    await Maktabah.muat();
     final m = Maktabah.cari('abisyuja')!;
     expect((m.judul, m.kenal), ('Al-Ghayah wat Taqrib', "Matan Abi Syuja'"));
     await tampil(t, const LayarInfoKitab(k: 'abisyuja'));
