@@ -62,7 +62,7 @@ export const KAMUS2 = {
 "Asrama & Kelas": ["Dorms & Classes", "السكن والفصول"],
 "Asrama, halaqah, dan kelas": ["Dorms, halaqah, and classes", ""],
 "Data awal dan target hafalan": ["Starting data and targets", ""],
-"Poster & Slogan": ["Posters & Slogans", ""],
+"Poster": ["Posters", "الملصقات"],
 "Tampilan halaman tamu dan penyemangat": ["Guest page and daily encouragement", ""],
 "Tamu & Ulasan": ["Guests & Reviews", ""],
 "Daftar tamu dan penilaian aplikasi": ["Guest list and app ratings", ""],
@@ -8288,5 +8288,5 @@ export const KAMUS2 = {
 "Tampil untuk ustadz, satu kalimat per hari bergantian.": ["Shown to teachers, one sentence a day in turn.", "تظهر للمعلمين، عبارة واحدة كل يوم بالتناوب."],
 "Tampil hari ini": ["Showing today", "معروض اليوم"],
 "Yang tampil di aplikasi": ["What the app shows", "ما يعرضه التطبيق"],
-"Poster halaman tamu dan slogan": ["Guest page posters and slogans", "ملصقات صفحة الزوار والشعارات"],
+"Poster di halaman tamu": ["Guest page posters", "ملصقات صفحة الزوار"],
 };

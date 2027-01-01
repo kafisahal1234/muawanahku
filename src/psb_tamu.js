@@ -19,12 +19,14 @@ export function SlideGelombang({ g = spandukKini() }) {
   return g ? html`<span class="psb glb"><img class="glb-gd" src="tamu/gedung.webp?v=1" alt="" /><img class="glb-st" src="tamu/santri.webp?v=1" alt="" />
     <b class="glb-j"><span>Gelombang ${g.n}</span><span>Sudah dibuka</span></b><span class="glb-t">${g.spanduk}</span><span class="glb-d">Daftar sekarang</span></span>` : null;
 }
+// v28.2: satu keterangan saja di bawah kotak gelombang, supaya tidak bertumpuk: "Sedang dibuka · ditutup 89 hari lagi"
+export const ketJadwal = s => s.kini ? "Sedang dibuka · " + s.teks.replace(/^Gelombang \d+ (dibuka, )?/, "") : s.teks;
 export function SlideJadwal({ foto }) {
   const s = statusPsb();
   return html`<span class="psb jdw"><i class="psb-atap"></i><span class="jdw-foto">${foto}</span>
     <b class="psb-j"><span>Jadwal PSB</span></b><span class="jdw-th">${PSB.tahun}</span>
-    <span class="jdw-g">${PSB.gelombang.map(g => html`<span key=${g.n} style=${`--n:${g.n - 1}`} class=${g.n === s.kini ? "kini" : ""}><b>Gelombang ${g.n}</b><em>${g.t[0]}<br />${g.t[1]}</em>${g.n === s.kini ? html`<i>Sedang dibuka</i>` : null}</span>`)}</span>
-    <span class="jdw-k">${s.teks}</span></span>`;
+    <span class="jdw-g">${PSB.gelombang.map(g => html`<span key=${g.n} style=${`--n:${g.n - 1}`} class=${g.n === s.kini ? "kini" : ""}><b>Gelombang ${g.n}</b><em>${g.t[0]}<br />${g.t[1]}</em></span>`)}</span>
+    <span class="jdw-k">${ketJadwal(s)}</span></span>`;
 }
 // poster asli dari pondok, utuh; ketuk = layar penuh. Gelombang yang punya poster sendiri (PSB.gelombang[].poster) menampilkannya selama gelombang itu dibuka
 const POSTER = [["psb1", "Poster penerimaan santri baru"], ["psb2", "Poster jadwal dan informasi PSB"]];

@@ -158,7 +158,7 @@ export function tilesFor(st) {
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   if (L.bolehKonten(st)) { // Akun Server: konten dan pantauan aplikasi. Admin menemukannya di Data Master selama Akun Server belum aktif
     if (r.includes("server")) {
-      add("image", "Poster & Slogan", "purple", () => nav.go("adminGabung", { jenis: "tampilan" })); add("bell", "Suara Adzan", "green", () => nav.go("aturAdzan"));
+      add("image", "Poster", "purple", () => nav.go("berandaAtur")); add("bell", "Suara Adzan", "green", () => nav.go("aturAdzan"));
       add("artikelI", "Artikel Islami", "teal", () => nav.go("artikel")); add("videoI", "Video Islami", "teal", () => nav.go("video"));
       add("obrolan", "Tamu & Ulasan", "blue", () => nav.go("adminGabung", { jenis: "tamu" })); add("flag", "Koreksi Kitab", "gold", () => nav.go("koreksiKitab"));
       add("shield", "Akun Admin", "slate", () => nav.go("akunAdmin")); if (!L.akunSistem(st)) add("eye", "Pantauan Aplikasi", "indigo", () => nav.go("adminGabung", { jenis: "pantau" }));

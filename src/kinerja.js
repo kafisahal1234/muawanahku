@@ -11,7 +11,6 @@ import { me } from "./common.js";
 import { kinerjaStaf, tahfidzSantri, pasangNilaiKinerja } from "./evaluasi.js";
 import { rekapKhidmah } from "./s_khidmah.js";
 import * as KJ from "./kinerja_data.js";
-import { sloganHariIni } from "./slogan.js";
 
 const rata = a => { const v = a.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; };
 const klip = (v, a = 0, b = 100) => (v == null ? null : Math.max(a, Math.min(b, v)));
@@ -188,12 +187,10 @@ export function Kinerja({ tab: tabAwal, fokus }) {
   const tabs = [dinilai && ["saya", "Saya"], ustadzTab && ["ustadz", "Ustadz"]].filter(Boolean);
   const [tab, setTab] = useState(tabs.some(t => t[0] === tabAwal) ? tabAwal : tabs[0][0]);
   const bl = bulanPilihan(), [ym, setYm] = useState(bl[0]);
-  const ki = sloganHariIni();
   return html`<div class="kj"><${SubHeader} title="Kinerja" sub="Budaya kerja & tugas jabatan">
       ${tabs.length > 1 ? html`<div class="kj-tabs"><${Seg} items=${tabs} value=${tab} onChange=${setTab} /></div>` : null}</${SubHeader}>
     <div class="wrap">
       <div class="kj-bulan" data-tanpa-tarik>${bl.map(b => html`<button type="button" class=${b === ym ? "on" : ""} aria-pressed=${b === ym} onClick=${() => setYm(b)}>${namaBulan(b)}</button>`)}</div>
-      ${tab === "saya" && ki ? html`<p class="kj-kutip">${ki.t}</p>` : null}
       ${tab === "saya" ? html`<${TabSaya} ym=${ym} />` : html`<${TabUstadz} ym=${ym} />`}
     </div></div>`;
 }
