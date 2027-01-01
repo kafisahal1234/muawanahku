@@ -2693,9 +2693,9 @@ export const KAMUS2 = {
 "Current password",
 "كلمة المرور الحالية"
 ],
-"Kata sandi saat ini salah.": [
-"Current password is wrong.",
-"كلمة المرور الحالية خاطئة"
+"Kata sandi salah. Isi sandi akun MuawanahQu, bukan sandi email.": [
+"Wrong password. Enter your MuawanahQu account password, not your email password.",
+"كلمة المرور خاطئة. أدخل كلمة مرور حساب MuawanahQu، وليس كلمة مرور البريد الإلكتروني."
 ],
 "Kata sandi salah.": [
 "Wrong password.",
@@ -5921,9 +5921,9 @@ export const KAMUS2 = {
 "For the parent access code",
 "لرمز دخول الولي"
 ],
-"Untuk memastikan ini memang Anda": [
-"To confirm it's really you",
-"للتأكد أنك أنت"
+"Sandi akun MuawanahQu, bukan sandi email": [
+"Your MuawanahQu account password, not your email password",
+"كلمة مرور حساب MuawanahQu، وليس كلمة مرور البريد الإلكتروني"
 ],
 "Untuk pertanyaan & kendala aplikasi. Membuka WhatsApp dengan pesan pembuka.": [
 "For app questions & issues. Opens WhatsApp with an opening message.",

@@ -386,13 +386,13 @@ class _LayarKeamananState extends State<LayarKeamanan> {
             TombolUtama(teks: 'Mengerti', ketuk: () async => Navigator.pop(c)),
           ] else ...[
             IsianTeks(label: 'Email aktif', nilai: email, contoh: 'nama@gmail.com', ubah: (v) => email = v),
-            IsianSandi(label: 'Kata sandi saat ini', petunjuk: 'Untuk memastikan ini memang Anda', ubah: (v) => pw = v),
+            IsianSandi(label: 'Kata sandi saat ini', petunjuk: 'Sandi akun MuawanahQu, bukan sandi email', ubah: (v) => pw = v),
             if (galat.isNotEmpty) Perhatian(galat),
             TombolUtama(teks: 'Simpan email', ketuk: () async {
               final e = email.trim().toLowerCase(), h = ov['hash'] ?? _saya?['sandiHash'];
               void salah(String t) => set(() => galat = t);
               if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(e)) return salah('Format email tidak benar.');
-              if (h != sidikCocok(sidik('$u:$pw'), ov['kuat'] == true)) return salah('Kata sandi saat ini salah.');
+              if (h != sidikCocok(sidik('$u:$pw'), ov['kuat'] == true)) return salah('Kata sandi salah. Isi sandi akun MuawanahQu, bukan sandi email.');
               if (pw.length < 6) return salah('Kata sandi Anda terlalu pendek untuk email pemulihan. Ubah dulu kata sandi (minimal 8 karakter, huruf dan angka).');
               try {
                 final tunggu = await EmailSandi.pasang(e, pw);

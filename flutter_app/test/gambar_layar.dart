@@ -430,6 +430,17 @@ void main() {
     testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', Scaffold(body: Center(child: Builder(builder: (c) => TextButton(onPressed: () => lembarSimpanTamu(c), child: const Text('buka'))))), gelap: gelap, siapkan: () async {
           await t.tap(find.text('buka'));
         }));
+    testWidgets('email-pemulihan$g', (t) {
+      Data.aktif = _staf(d, 'yudistira');
+      return potret(t, 'email-pemulihan$g', const LayarKeamanan(), gelap: gelap, siapkan: () async {
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(find.text('Pasang email pemulihan'));
+        await t.pump(const Duration(milliseconds: 600));
+        await t.enterText(find.byType(EditableText).first, 'contoh@gmail.com');
+        await t.enterText(find.byType(EditableText).last, 'sandi-email');
+        await t.tap(find.text('Simpan email'));
+      });
+    });
     testWidgets('potong-video$g', (t) => potret(t, 'potong-video$g', LayarPotongVideo(berkas: File('x.mp4'), besar: 1000, durasi: 95), gelap: gelap));
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
     testWidgets('jadwal-psb$g', (t) => potret(t, 'jadwal-psb$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, siapkan: () async {
