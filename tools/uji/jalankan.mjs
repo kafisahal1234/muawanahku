@@ -27,6 +27,7 @@ const UJI = {
     { nama: "Video Islami: jatah channel, batas siaran langsung, kategori", cmd: ["node", "test/video_daftar.mjs"], harus: /VIDEO SALAH 0\b/ },
   ],
   layar: [
+    { nama: "Poster milad: tanpa kaki, tulisan muat, umur", cmd: ["node", "test/poster_milad.mjs"], harus: /MILAD SALAH 0\b/, ulang: 1 },
     { nama: "Alur utama", cmd: ["python3", "test/flow.py"], env: PY, harus: /ERR \[\]/, ulang: 1 },
     { nama: "Buka tanpa internet", cmd: ["python3", "test/sw_luring.py"], harus: /tampil tanpa internet: True/, ulang: 1, server: true },
     { nama: "Sinyal lemah dan versi baru yang belum terunduh", cmd: ["python3", "test/sinyal_lemah.py"], env: PY, harus: /LEMAH SALAH 0\b/, ulang: 1 },
