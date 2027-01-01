@@ -46,6 +46,9 @@ abstract final class Psb {
     final s = g.z.isEmpty ? -1 : beda(t, g.z);
     return (kini: g.n, teks: s < 0 ? 'Gelombang ${g.n} dibuka, kuota terbatas' : s == 0 ? 'Gelombang ${g.n} ditutup hari ini' : 'Gelombang ${g.n} ditutup $s hari lagi');
   }
+
+  /// Satu keterangan di bawah kotak gelombang pada slide jadwal (ketJadwal di web): "Sedang dibuka · ditutup 89 hari lagi".
+  static String ketJadwal(({int kini, String teks}) s) => s.kini > 0 ? 'Sedang dibuka · ${s.teks.replaceFirst(RegExp(r'^Gelombang \d+ (dibuka, )?'), '')}' : s.teks;
 }
 
 bool _tentangPsb(Dok s) => RegExp(r'psb|ppdb|santri[\s_-]*baru|daftar', caseSensitive: false).hasMatch([s['judul'], s['kecil'], s['ket'], s['link']].join(' '));
@@ -508,12 +511,12 @@ class _SlideJadwal extends StatelessWidget {
         Positioned.fill(child: CustomPaint(painter: _Atap(u, atas))),
         Positioned(
           left: 4.5 * u,
-          top: atas + 10.6 * u,
+          top: atas + 8.4 * u,
           child: _Muncul(t: t, mulai: .4, dx: -4 * u, anak: Transform(alignment: Alignment.bottomLeft, transform: Matrix4.rotationZ(-.105)..multiply(Matrix4.skewX(-.105)), child: _judulPsb('JADWAL PSB', u, 8.8, _wHijau))),
         ),
         Positioned(
           right: 5.5 * u,
-          top: atas + 8.6 * u,
+          top: atas + 6.8 * u,
           child: _Muncul(
             t: t,
             mulai: .8,
@@ -524,7 +527,7 @@ class _SlideJadwal extends StatelessWidget {
         Positioned(
           left: 4 * u,
           right: 4 * u,
-          top: atas + 21.8 * u,
+          top: atas + 19.4 * u,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final g in Psb.gelombang) ...[
               if (g.n > 1) SizedBox(width: 2 * u),
@@ -538,24 +541,13 @@ class _SlideJadwal extends StatelessWidget {
                       width: double.infinity,
                       constraints: BoxConstraints(minHeight: 18 * u),
                       padding: EdgeInsets.fromLTRB(.6 * u, 2 * u, .6 * u, u),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(3 * u), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: g.n == s.kini ? const [_hijauPsb, Color(0xFF0E8472)] : const [Color(0xFF0B5FA3), Color(0xFF0C93A8)])),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(3 * u), boxShadow: g.n == s.kini ? const [BoxShadow(color: Color(0xFFFDB825), spreadRadius: 2.5)] : null, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: g.n == s.kini ? const [_hijauPsb, Color(0xFF0E8472)] : const [Color(0xFF0B5FA3), Color(0xFF0C93A8)])),
                       child: Column(children: [
                         Text('GELOMBANG ${g.n}', style: _anton.copyWith(fontSize: 4.3 * u, height: 1.2, color: Colors.white)),
                         SizedBox(height: u),
                         FittedBox(fit: BoxFit.scaleDown, child: Text('${g.t.$1}\n${g.t.$2}', textAlign: TextAlign.center, style: TextStyle(fontSize: huruf(12, 3.05), height: 1.35, fontWeight: FontWeight.w700, color: Colors.white))),
                       ]),
                     ),
-                    if (g.n == s.kini)
-                      Transform.translate(
-                        offset: const Offset(0, -2),
-                        child: FittedBox(
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 2.2 * u, vertical: .9 * u),
-                            decoration: BoxDecoration(color: const Color(0xFFFDB825), borderRadius: BorderRadius.circular(20)),
-                            child: Text('Sedang dibuka', style: TextStyle(fontSize: huruf(11.5, 2.85), height: 1.25, fontWeight: FontWeight.w700, color: _tuaPsb)),
-                          ),
-                        ),
-                      ),
                   ]),
                 ),
               ),
@@ -563,16 +555,19 @@ class _SlideJadwal extends StatelessWidget {
           ]),
         ),
         Positioned(
-          right: 4 * u,
-          bottom: 20 + 5 * u,
-          child: _Muncul(
-            t: t,
-            mulai: 2.8,
-            dy: 2 * u,
-            anak: Container(
-              padding: EdgeInsets.symmetric(horizontal: 4 * u, vertical: 1.5 * u),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-              child: Text(s.teks, style: TextStyle(fontSize: huruf(13, 3.4), height: 1.35, fontWeight: FontWeight.w700, color: _tuaPsb)),
+          left: 0,
+          right: 0,
+          bottom: 20 + (5.4 * u > 22 ? 5.4 * u : 22),
+          child: Center(
+            child: _Muncul(
+              t: t,
+              mulai: 2.8,
+              dy: 2 * u,
+              anak: Container(
+                padding: EdgeInsets.symmetric(horizontal: 4 * u, vertical: u),
+                decoration: BoxDecoration(color: const Color(0xFFFDB825), borderRadius: BorderRadius.circular(30)),
+                child: Text(Psb.ketJadwal(s), maxLines: 1, softWrap: false, style: TextStyle(fontSize: huruf(12.5, 3), height: 1.35, fontWeight: FontWeight.w700, color: _tuaPsb)),
+              ),
             ),
           ),
         ),

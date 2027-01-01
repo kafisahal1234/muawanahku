@@ -274,7 +274,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarAkunAdmin());
     } else if (menu == 'Pantauan Aplikasi') {
       _pergi(const LayarPantauServer());
-    } else if (const {'Poster & Slogan', 'Suara Adzan', 'Tamu & Ulasan', 'Koreksi Kitab'}.contains(menu)) {
+    } else if (const {'Poster', 'Suara Adzan', 'Tamu & Ulasan', 'Koreksi Kitab'}.contains(menu)) {
       if (!bukaKonten(context, menu)) _belum(menu);
     } else if (menu == 'Infaq') {
       // pengelola langsung ke data pemberi, bukan halaman membayar

@@ -8,7 +8,6 @@ import 'evaluasi.dart' show pondokStaf, urutStabil;
 import 'gaya.dart';
 import 'kinerja.dart';
 import 'layar_laporan.dart' show HitungBertahap;
-import 'layar_situs.dart' show sloganHariIni;
 import 'material.dart';
 import 'tema.dart';
 
@@ -58,12 +57,6 @@ class _LayarKinerjaState extends State<LayarKinerja> {
 
   List<Widget> _isiSaya(String b) {
     return [
-      if (sloganHariIni() case final Dok x) Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
-        decoration: const BoxDecoration(color: Wl(0xFFF3EFE2), border: Border(left: BorderSide(color: Color(0xFFD9A32E), width: 3))),
-        child: Text('${x['t']}', style: const TextStyle(fontSize: 13.5, height: 1.45, color: Warna.tinta, fontStyle: FontStyle.italic)),
-      ),
       HitungBertahap<HasilKinerja?>(
         key: ValueKey('saya-$b'),
         tugas: [() => nilaiKinerjaStaf(_saya, b)],

@@ -154,7 +154,7 @@ void main() {
   test('Akun Server memegang isi aplikasi; Admin kehilangan Infaq sejak Server aktif', () {
     List<String> m(List<String> r) => [for (final x in menuStaf(r, false)) x.label];
     addTearDown(() => serverAktif = false);
-    expect(m(['server']), ['Poster & Slogan', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Tamu & Ulasan', 'Koreksi Kitab', 'Akun Admin', 'Infaq']);
+    expect(m(['server']), ['Poster', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Tamu & Ulasan', 'Koreksi Kitab', 'Akun Admin', 'Infaq']);
     expect(tabStaf(['server'], false), containsAll(['Beranda', 'Pantauan', 'Akun']));
     expect(tabStaf(['server'], false), isNot(contains('Data Master')));
     expect((bolehKonten(['admin']), bolehKonten(['server']), bolehKonten(['mudir'])), (true, true, false));

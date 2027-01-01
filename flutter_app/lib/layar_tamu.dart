@@ -263,7 +263,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           decoration: BoxDecoration(color: WarnaTamu.dasar, borderRadius: const BorderRadius.vertical(top: Radius.circular(22))),
           padding: const EdgeInsets.fromLTRB(16, 13, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al\u00A0Muawanah", key: const Key('nama-pondok'), style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text("Kampung Qur'an Al\u00A0Muawanah", key: const Key('nama-pondok'), textAlign: TextAlign.center, style: TextStyle(fontSize: 20, height: 1.3, letterSpacing: -.3, fontWeight: FontWeight.w700, color: WarnaTamu.tinta))),
             KartuSholat(buka: () => _buka('Jadwal Sholat')),
           ]),
         ),

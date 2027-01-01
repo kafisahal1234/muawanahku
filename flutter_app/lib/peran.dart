@@ -5,7 +5,7 @@
 /// mk_server/aktif sudah ada. Dibaca saat akun Admin atau Server dibuka dan tiap sambungan pulih (Data).
 bool serverAktif = false;
 
-/// Boleh mengatur isi aplikasi: poster, slogan, adzan, artikel, video, tamu, ulasan, infaq, dan pantauan.
+/// Boleh mengatur isi aplikasi: poster, adzan, artikel, video, tamu, ulasan, infaq, dan pantauan.
 bool bolehKonten(Iterable<String> r) => r.contains('server') || (r.contains('admin') && !serverAktif);
 
 /// Sesudah Server aktif, username, sandi, dan status akun ini hanya diatur Server.

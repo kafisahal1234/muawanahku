@@ -1,4 +1,4 @@
-// Pembaruan web v26.4 sampai v26.10: pendaftar santri baru, poster tamu, slogan, saringan kabar, dan hak Admin (data contoh di memori).
+// Pembaruan web v26.4 sampai v26.10: pendaftar santri baru, poster tamu, saringan kabar, dan hak Admin (data contoh di memori).
 import 'dart:convert';
 import 'dart:io';
 
@@ -153,13 +153,6 @@ void main() {
     expect([for (final s in daftarPosterTamu(L.all('slide').toList())) s['id']], isNot(contains('psb')));
   });
 
-  test('slogan: hanya yang tampil di Kinerja, dan semua boleh disembunyikan', () {
-    expect((daftarSlogan().length, sloganHariIni() != null), (5, true));
-    Toko.i.isiUji({'kalender': {'setelan': {'slogan': [{'id': 'x', 't': 'Dalil lama', 'j': 'dalil', 'u': 'semua', 'on': true}, {'id': 'y', 't': 'Untuk wali', 'j': 'budaya', 'u': 'wali', 'on': true}, {'id': 'z', 't': 'Kerja', 'j': 'budaya', 'u': 'staf', 'on': false}]}}});
-    expect([for (final s in daftarSlogan()) s['id']], ['z']);
-    expect(sloganHariIni(), isNull);
-  });
-
   test('saringan kabar', () {
     Kabar k(String id, String tipe, [String? sid]) => Kabar(id: id, tipe: tipe, label: '', rubrik: '', judul: '', isi: '', waktu: 1, sid: sid);
     final l = [k('1', 'tasmi', 's1'), k('2', 'milad', 's2'), k('3', 'album'), k('4', 'resmi'), k('5', 'pengingat')];
@@ -173,7 +166,7 @@ void main() {
   testWidgets('Admin yang hanya mengurus akun tidak melihat riwayat dan laporan konten', (t) async {
     List<String> isi() => [for (final (_, l) in menuMaster()) for (final m in l) for (final x in m.isi) x.$1];
     expect(isi(), containsAll(['Pendaftar Santri Baru', 'Pemakaian akun', 'Unduh ke Excel']));
-    for (final n in ['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Slogan', 'Poster tamu']) {
+    for (final n in ['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Poster']) {
       expect(isi(), isNot(contains(n)));
     }
     expect((KabarData.pengurus, layarNotif({'b': '{"s":"laporanIsi"}'})), (false, null));
@@ -182,7 +175,7 @@ void main() {
     masuk(['admin'], ajar: true);
     expect(KabarData.pengurus, isTrue);
     masuk(['server']);
-    expect(isi(), containsAll(['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Slogan', 'Pendaftar Santri Baru']));
+    expect(isi(), containsAll(['Riwayat perubahan', 'Laporan konten', 'Pantauan aplikasi', 'Poster', 'Pendaftar Santri Baru']));
     expect(KabarData.pengurus, isTrue);
   });
 }

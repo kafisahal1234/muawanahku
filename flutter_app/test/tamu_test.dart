@@ -42,6 +42,8 @@ void main() {
     expect(Psb.status('2026-12-31').teks, 'Gelombang 1 ditutup hari ini');
     expect(Psb.status('2027-01-01').kini, 2);
     expect(Psb.status('2027-05-01'), (kini: 3, teks: 'Gelombang 3 dibuka, kuota terbatas'));
+    expect(Psb.ketJadwal(Psb.status('2027-01-01')), 'Sedang dibuka · ditutup 89 hari lagi');
+    expect(Psb.ketJadwal(Psb.status('2027-04-01')), 'Sedang dibuka · kuota terbatas');
     expect(Psb.status('2026-09-30').teks, 'Gelombang 1 dibuka 1 hari lagi');
     expect(Psb.tayang('2027-07-01'), isFalse);
     expect(Psb.posterGelombang[Psb.status('2027-01-01').kini]!.length, 4);

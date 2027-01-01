@@ -26,7 +26,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   final t = <String, Menu>{};
   void add(String ikon, String label, String warna) => t.putIfAbsent(label, () => Menu(label, ikon, warna));
   if (r.contains('server')) {
-    add('image', 'Poster & Slogan', 'purple');
+    add('image', 'Poster', 'purple');
     add('bell', 'Suara Adzan', 'green');
     add('artikelI', 'Artikel Islami', 'teal');
     add('videoI', 'Video Islami', 'teal');
