@@ -36,7 +36,10 @@ function waktuPengingat() {
   const kahfi = hr === 5 || (hr === 4 && mnt >= 18 * 60), dzPagi = mnt >= jm.Subuh - 10 && mnt < 9 * 60, dzPetang = mnt >= jm.Ashar - 10 && mnt < jm.Maghrib;
   return { T, jm, mnt, hr, kahfi, dzPagi, dzPetang, slot: T + (kahfi ? "k" : "") + (dzPagi ? "p" : "") + (dzPetang ? "s" : "") };
 }
+try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqKabar = () => kabarItems(); } catch (e) { } // uji emulator saja
 export const slotPengingat = () => waktuPengingat().slot;
+// akun wali tidak mengunduh setoran harian santri lain (v28.3), jadi jumlah hafalan santri lain tidak ditulis daripada keliru
+const milikKu = sid => { const m = nav.user; return !m || m.kind !== "wali" || m.id === sid; };
 export function kabarItems() {
   const { T, jm, hr, kahfi, dzPagi, dzPetang, slot } = waktuPengingat();
   if (_cache.v === S.ver && _cache.t === slot) return _cache.l;
@@ -45,7 +48,7 @@ export function kabarItems() {
   [...all("setoran"), ...L.prestasiLama()].forEach(r => { // v5.97: + tasmi'/selesai juz lama dari titik awal hafalan
     if (r.lulus !== true || !(r.jenis === "tasmi" || (r.jenis === "ziyadah" && r.juz && Number(r.sesudah) >= L.juzLines(r.juz) && Number(r.sebelum) < L.juzLines(r.juz)))) return; // v6.50: saring dulu (ribuan setoran)
     const s = byId.get(r.santri); if (!s) return;
-    const dasar = { foto: fotoAnggota("santri", s.id), ...badanAnggota("santri", s.id), sid: s.id, nama: s.nama, ayah: s.ayah || "", kelas: s.kelas || "—", asrama: L.asramaAman(s.asrama).nama, halaqah: halaqah(s.halaqah), totalHafalan: L.fmtJumlah(L.hafalan(s)), waktu: waktuDari(r) };
+    const dasar = { foto: fotoAnggota("santri", s.id), ...badanAnggota("santri", s.id), sid: s.id, nama: s.nama, ayah: s.ayah || "", kelas: s.kelas || "—", asrama: L.asramaAman(s.asrama).nama, halaqah: halaqah(s.halaqah), totalHafalan: milikKu(s.id) ? L.fmtJumlah(L.hafalan(s)) : "", waktu: waktuDari(r) };
     if (r.jenis === "tasmi") items.push({ ...dasar, id: "tasmi-" + r.id, tipe: "tasmi", label: "Tasmi' lulus", rubrik: "Prestasi Tahfidz",
       judul: `MasyaAllah! ${s.nama} lulus Tasmi' Juz ${r.juz || "—"}`,
       isi: `${s.nama} (kelas ${s.kelas}, Asrama ${dasar.asrama}) telah menyelesaikan Tasmi' Juz ${r.juz || "—"} dan dinyatakan lulus${r.nilai != null ? ` dengan nilai ${r.nilai}` : ""}. Mari ikut mendoakan agar Allah menjaga hafalannya dan memudahkan langkah berikutnya.`,

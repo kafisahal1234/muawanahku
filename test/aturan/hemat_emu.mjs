@@ -1,6 +1,6 @@
 // v5.97 hemat kuota tahap 2 — uji UJUNG KE UJUNG di Firebase Emulator (BUKAN database pondok):
 // aplikasi (dist) dibuka di alamat bukan-localhost (mq.localhost: konteks aman, bukan "localhost") agar memakai jalur database sungguhan, lalu diperiksa:
-// setoran & catatan harian hanya diunduh sejak batas, hafalan tetap benar dari titik awal, data lama bisa dimuat, wali juga, tanpa titik → unduh penuh.
+// setoran & catatan harian hanya diunduh sejak batas, hafalan tetap benar dari titik awal, data lama bisa dimuat, wali hanya setoran ananda (dan kabar santri lain), tanpa titik → unduh penuh.
 // Jalankan (perlu internet untuk pustaka Firebase dari gstatic):  cd test/aturan && npm run hemat   (harus "gagal 0")
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, setDoc, deleteDoc } from "firebase/firestore";
@@ -30,6 +30,13 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "mk_setoran/L1"), TITIK.t001.titik[B].prestasi[0]);
   await setDoc(doc(d, "mk_setoran/L2"), TITIK.t001.titik[B].prestasi[1]);
   await setDoc(doc(d, "mk_setoran/N1"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
+  // v28.3 setoran santri lain: harian (tidak boleh terunduh wali), tasmi' dan selesai juz (tampil di Kabar)
+  await setDoc(doc(d, "mk_setoran/X1"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-11-20", ts: Date.parse("2026-11-20T08:00:00+07:00"), sebelum: 0, sesudah: 30, lulus: true, nilai: 85 });
+  await setDoc(doc(d, "mk_setoran/X2"), { santri: "t002", jenis: "ziyadah", juz: 30, tanggal: "2026-12-28", ts: Date.parse("2026-12-28T08:00:00+07:00"), sebelum: 320, sesudah: 345, lulus: true, nilai: 85 });
+  await setDoc(doc(d, "mk_setoran/X3"), { santri: "t002", jenis: "tasmi", juz: 30, tanggal: "2026-12-29", ts: Date.parse("2026-12-29T08:00:00+07:00"), nilai: 90, lulus: true });
+  await setDoc(doc(d, "mk_dataAwal/t001"), { selesai: [30, 29], aktif: 1, baris: 275 });
+  await setDoc(doc(d, "mk_santriRingkas/t002"), { nama: "Santri Contoh Dua", panggilan: "Dua", kelas: "7", asrama: "a1", halaqah: "h1", ayah: "Ayah Dua", ts: Date.now() });
+  await setDoc(doc(d, "mk_dataAwal/t002"), { selesai: [], aktif: 30, baris: 0 });
   await setDoc(doc(d, "mk_absenHalaqah/lama"), { halaqah: "h1", tanggal: "2025-12-10", sesi: "Shubuh", status: { t001: "H" } });
   await setDoc(doc(d, "mk_absenHalaqah/baru"), { halaqah: "h1", tanggal: "2026-11-20", sesi: "Shubuh", status: { t001: "H" } });
   await setDoc(doc(d, "mk_hafalanTitik/t001"), TITIK.t001);
@@ -61,7 +68,7 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
 { const { cx, pg } = await konteks();
   await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
   if (await pg.locator(".l3-buka").count()) await pg.click(".l3-buka"); await pg.fill("input[autocomplete=username]", "syamsul"); await pg.fill("input[type=password]", "syamsul-uji"); await pg.click("button[type=submit]"); 
-  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && Object.keys(self.__mqUji.S.data.hafalanTitik || {}).length && localStorage.getItem("mk_titik_ok"));
+  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.santriById("t001") && self.__mqUji.S.data.setoran.N1 && Object.keys(self.__mqUji.S.data.hafalanTitik || {}).length && localStorage.getItem("mk_titik_ok"));
   let x = await st(pg);
   cek("staf masuk pertama: batas unduh " + B, x.batasData === B, JSON.stringify(x));
   cek("staf masuk pertama: titik belum dikenal → setoran penuh", x.setoran.includes("L1") && x.setoran.includes("N1"), x.setoran);
@@ -91,22 +98,33 @@ const hafalBenar = x => JSON.stringify(x.h) === JSON.stringify({ selesai: [30, 2
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_hafalanTitik/t001"), TITIK.t001); });
   await cx.close(); }
 
-// 4) wali
+// 4) wali (v28.3): seluruh setoran ananda + tasmi' dan selesai juz santri lain untuk Kabar; setoran harian santri lain tidak diunduh
 { const { cx, pg } = await konteks();
+  const benar = async (ket) => { const x = await st(pg), y = await pg.evaluate(() => { const S = self.__mqUji.S; return { da: Object.keys(S.data.dataAwal || {}), tt: Object.keys(S.data.hafalanTitik || {}).length }; });
+    cek(ket + ": setoran ananda lengkap + kabar santri lain, tanpa setoran harian santri lain", x.setoran.join() === "L1,L2,N1,X2,X3", x.setoran);
+    cek(ket + ": hafalan ananda benar", hafalBenar(x), JSON.stringify(x.h));
+    cek(ket + ": data awal hanya ananda, titik tidak diunduh", y.da.join() === "t001" && !y.tt, JSON.stringify(y));
+    cek(ket + ": tanpa batas tanggal", x.batasData === "" && x.batasSetoran === "", JSON.stringify([x.batasData, x.batasSetoran])); };
   await pg.goto(URL_APP + "#masuk"); await pg.waitForSelector(".l3-panel", { timeout: 30000 }); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.mode === "db" && self.__mqUji.S.perluMasuk); await pg.waitForTimeout(800);
+  // catat angka hafalan pada tiap gambar Beranda: sesudah Beranda tampil tidak boleh mulai dari angka lain
+  await pg.evaluate(() => { self.__angka = []; setInterval(() => { const e = document.querySelector(".khw-t, .hf-main"); if (e) { const t = e.innerText.replace(/\s+/g, " "); if (self.__angka.at(-1) !== t) self.__angka.push(t); } }, 30); });
   if (await pg.locator(".l3-buka").count()) await pg.click(".l3-buka"); await pg.fill("form input.in", "ibrahim040911275"); await pg.click("button[type=submit]");
-  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_titik_ok") && localStorage.getItem("mk_user")); // tunggu masuk selesai sebelum muat ulang
-  await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1 && self.__mqUji.S.data.hafalanTitik.t001);
-  // tangkapan layar: tab Hafalan wali dengan tombol "Tampilkan catatan sebelum …"
-  try { await pg.getByText("Hafalan", { exact: true }).last().click(); await pg.waitForTimeout(1200); await pg.evaluate(() => { const b = document.querySelector(".data-lama"); b && b.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(400);
-    cek("wali: tombol catatan lama tampil di tab Hafalan", await pg.evaluate(() => !!document.querySelector(".data-lama")), "tidak ada .data-lama");
-    await pg.screenshot({ path: join(ROOT, "test/out/hemat_wali_hafalan.png") }); } catch (e) { cek("wali: tab Hafalan", false, String(e)); }
-  let x = await st(pg);
-  cek("wali buka lagi: setoran lama tidak diunduh", !x.setoran.includes("L1") && x.setoran.includes("N1"), x.setoran);
-  cek("wali: hafalan ananda benar dari titik awal", hafalBenar(x), JSON.stringify(x.h));
-  for (let i = 0; i < 3 && !(await pg.evaluate(() => !!self.__mqUji.S.data.setoran.L1)); i++) { await tunggu(pg, () => !self.__mqUji.S.memuatLama, 10000); await pg.evaluate(() => self.__mqUjiMinta && self.__mqUjiMinta("2025-01-01")); await tunggu(pg, () => self.__mqUji.S.data.setoran.L1 && !self.__mqUji.S.memuatLama, 10000); }
-  x = await st(pg);
-  cek("wali: riwayat lama ananda dimuat saat diminta", x.setoran.includes("L1") && x.setoran.includes("L2"), JSON.stringify([x.setoran, x.batasData, x.batasSetoran, await pg.evaluate(() => [self.__mqUji.S.memuatLama, self.__mqUji.S.lamaGalat || ""])]));
+  await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.sesi && localStorage.getItem("mk_user") && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1); await pg.waitForTimeout(2500);
+  await benar("wali masuk pertama");
+  const angka = await pg.evaluate(() => self.__angka); cek("wali masuk pertama: angka hafalan tidak meloncat", angka.length <= 1, JSON.stringify(angka));
+  await pg.reload(); await tunggu(pg, () => self.__mqUji && self.__mqUji.S.ready && self.__mqUji.S.data.setoran && self.__mqUji.S.data.setoran.N1); await pg.waitForTimeout(2500);
+  await benar("wali buka lagi");
+  await pg.screenshot({ path: join(ROOT, "test/out/hemat_wali_beranda.png") });
+  // setoran baru ananda langsung sampai; setoran harian santri lain tidak
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "mk_setoran/N2"), { santri: "t001", jenis: "ziyadah", juz: 2, tanggal: "2026-11-21", ts: Date.parse("2026-11-21T08:00:00+07:00"), sebelum: 30, sesudah: 45, lulus: true, nilai: 88 });
+    await setDoc(doc(d, "mk_setoran/X4"), { santri: "t002", jenis: "ziyadah", juz: 29, tanggal: "2026-11-30", ts: Date.parse("2026-11-30T08:00:00+07:00"), sebelum: 0, sesudah: 15, lulus: true, nilai: 88 }); });
+  cek("wali: setoran baru ananda langsung tampil", await tunggu(pg, () => self.__mqUji.S.data.setoran.N2 && self.__mqUji.hafalan(self.__mqUji.santriById("t001")).baris === 45, 8000));
+  cek("wali: setoran harian baru santri lain tidak terunduh", !(await st(pg)).setoran.includes("X4"));
+  // Kabar: tasmi' dan selesai juz santri lain tetap ada, jumlah hafalannya tidak ditulis
+  const kb = await pg.evaluate(() => (self.__mqKabar ? self.__mqKabar().filter(x => ["tasmi", "khatam"].includes(x.tipe)).map(x => [x.id, x.sid, x.totalHafalan]) : null));
+  cek("wali: Kabar santri lain tetap tampil tanpa jumlah hafalan", !!kb && kb.some(x => x[0] === "tasmi-X3" && !x[2]) && kb.some(x => x[0] === "khatam-X2" && !x[2]), JSON.stringify(kb));
+  try { await pg.getByText("Kabar", { exact: true }).last().click(); await pg.waitForTimeout(1800); await pg.screenshot({ path: join(ROOT, "test/out/hemat_wali_kabar.png") }); } catch (e) { cek("wali: tab Kabar", false, String(e)); }
   cek("wali: tanpa galat JS", !pg._err.length, pg._err.join(" | "));
   await cx.close(); }
 await br.close(); srv.close(); await env.cleanup();
