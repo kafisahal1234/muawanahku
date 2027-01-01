@@ -11,7 +11,7 @@ import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
   { v: "v28.2", tgl: "1 Jan 2027", penting: false,
-    staf: ["Kartu Hari ini di Beranda: Ayat, Doa, dan Kalam lebih mudah diganti dengan menggeser isinya.", "Akun Server: menu Poster & Slogan menjadi Poster saja. Kalimat slogan di menu Kinerja dihilangkan.", "Beranda tamu: nama pondok di tengah, dan keterangan gelombang pendaftaran tidak lagi bertumpuk."],
+    staf: ["Kartu Hari ini di Beranda: Ayat, Doa, dan Kalam lebih mudah diganti dengan menggeser isinya.", "Akun Server: menu Poster & Slogan menjadi Poster saja. Kalimat slogan di menu Kinerja dihilangkan.", "Beranda tamu: nama pondok di tengah, dan keterangan gelombang pendaftaran tidak lagi bertumpuk, dan kotak cari di bawah Menu dihapus."],
     wali: ["Kartu Hari ini di Beranda: Ayat, Doa, dan Kalam lebih mudah diganti dengan menggeser isinya."] },
   { v: "v28.1", tgl: "1 Jan 2027", penting: false,
     staf: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."],
