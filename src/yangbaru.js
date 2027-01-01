@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.1", tgl: "2 Jan 2027", penting: false,
+    staf: ["Beranda tamu: tulisan di kotak waktu sholat lebih putih dan jamnya berwarna emas, supaya lebih jelas dibaca."],
+    wali: ["Beranda sebelum masuk akun: tulisan di kotak waktu sholat lebih jelas dibaca."] },
   { v: "v28.10", tgl: "2 Jan 2027", penting: false,
     staf: ["Laporan, bagian Perlu ditindak: santri yang sama pada bidang yang sama sekarang tampil satu kali saja."],
     wali: [] },
