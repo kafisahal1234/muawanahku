@@ -12,6 +12,9 @@ import 'package:path_provider/path_provider.dart';
 
 typedef _Dok = Map<String, dynamic>;
 
+/// Jam server (ms) saat isinya terakhir lengkap, dan santri siapa saja yang termuat ('' = semua).
+typedef CapArsip = ({int jam, String lingkup});
+
 abstract final class Simpanan {
   /// Koleksi yang boleh disimpan beserta kolomnya; null = semua kolom. Alasan izin (bisa berisi sakit atau
   /// pelanggaran), nomor HP, NIS, dan kode masuk wali tidak ikut.
@@ -71,6 +74,9 @@ abstract final class Simpanan {
 
   /// Kumpulan yang lebih besar dari ini tidak disimpan supaya HP dengan RAM kecil tidak tersendat.
   static const maks = 12000;
+
+  /// Koleksi yang catatan lamanya dipakai dari HP (arsip_hp.dart) boleh lebih besar: tanpa salinannya, semuanya harus diunduh lagi.
+  static const maksArsip = 40000;
 
   /// Salinan yang tidak pernah dicocokkan dengan server selama ini tidak dipakai lagi.
   static const umurMaks = Duration(days: 14);
@@ -183,20 +189,22 @@ abstract final class Simpanan {
         _ => _lain(v),
       };
 
-  static String _tulis((int, Map<String, _Dok>) x) => jsonEncode({'w': x.$1, 'isi': x.$2}, toEncodable: _lain);
-  static (int, Map<String, _Dok>) _baca(String t) {
-    final m = jsonDecode(t) as Map;
-    return (m['w'] as int, {for (final e in (m['isi'] as Map).entries) '${e.key}': (e.value as Map).cast<String, dynamic>()});
+  static String _tulis((int, Map<String, _Dok>, CapArsip?) x) =>
+      jsonEncode({'w': x.$1, if (x.$3 case final c?) ...{'jam': c.jam, 'lingkup': c.lingkup}, 'isi': x.$2}, toEncodable: _lain);
+  static (int, Map<String, _Dok>, CapArsip?) _baca(String t) {
+    final m = jsonDecode(t) as Map, jam = m['jam'];
+    return (m['w'] as int, {for (final e in (m['isi'] as Map).entries) '${e.key}': (e.value as Map).cast<String, dynamic>()}, jam is int ? (jam: jam, lingkup: '${m['lingkup'] ?? ''}') : null);
   }
 
   static final _sandi = DartChacha20.poly1305Aead();
-  static Future<Uint8List> _tulisKunci((int, Map<String, _Dok>, List<int>) x) async =>
-      (await _sandi.encrypt(utf8.encode(_tulis((x.$1, x.$2))), secretKey: SecretKey(x.$3))).concatenation();
-  static Future<(int, Map<String, _Dok>)> _bacaKunci((Uint8List, List<int>) x) async =>
+  static Future<Uint8List> _tulisKunci((int, Map<String, _Dok>, CapArsip?, List<int>) x) async =>
+      (await _sandi.encrypt(utf8.encode(_tulis((x.$1, x.$2, x.$3))), secretKey: SecretKey(x.$4))).concatenation();
+  static Future<(int, Map<String, _Dok>, CapArsip?)> _bacaKunci((Uint8List, List<int>) x) async =>
       _baca(utf8.decode(await _sandi.decrypt(SecretBox.fromConcatenation(x.$1, nonceLength: 12, macLength: 16), secretKey: SecretKey(x.$2))));
 
   /// Menyimpan jawaban server. Ditulis utuh ke berkas sementara dulu, jadi tidak pernah setengah jadi.
-  static Future<void> simpan(String kunci, Map<String, _Dok> isi) {
+  /// [cap] = isinya lengkap sampai jam server itu, jadi boleh dilanjutkan tanpa mengunduh semuanya lagi.
+  static Future<void> simpan(String kunci, Map<String, _Dok> isi, {CapArsip? cap}) {
     final d = _d, ke = _ke;
     if (d == null || !boleh(kunci)) return Future.value();
     final waktu = DateTime.now().millisecondsSinceEpoch;
@@ -205,19 +213,20 @@ abstract final class Simpanan {
         if (ke != _ke) return;
         final kunciHp = _kunci, dikunci = _dikunci(kunci), f = _file(d, kunci, dikunci), lain = _file(d, kunci, !dikunci);
         if (lain.existsSync()) lain.deleteSync();
-        if (isi.length > maks) {
+        if (isi.length > (cap == null ? maks : maksArsip)) {
           if (f.existsSync()) f.deleteSync();
           return;
         }
         if (dikunci) {
           final polos = {for (final e in isi.entries) e.key: {for (final x in e.value.entries) x.key: _biasa(x.value)}};
-          final b = await compute(_tulisKunci, (waktu, polos, kunciHp!));
+          final b = await compute(_tulisKunci, (waktu, polos, cap, kunciHp!));
           if (ke != _ke) return;
           final s = File('${f.path}.sedang')..writeAsBytesSync(b);
           s.renameSync(f.path);
           return;
         }
-        final bersih = saring(kunci, isi), t = isi.length > 200 ? await compute(_tulis, (waktu, bersih)) : _tulis((waktu, bersih));
+        final bersih = saring(kunci, isi), c = kolom[_kol(kunci)] == null ? cap : null; // tidak semua kolomnya tersimpan: jangan dilanjutkan
+        final t = isi.length > 200 ? await compute(_tulis, (waktu, bersih, c)) : _tulis((waktu, bersih, c));
         if (ke != _ke) return;
         final s = File('${f.path}.sedang')..writeAsStringSync(t);
         s.renameSync(f.path);
@@ -228,21 +237,22 @@ abstract final class Simpanan {
   }
 
   /// null = belum pernah disimpan, sudah terlalu lama, atau berkasnya rusak.
-  static Future<({Map<String, _Dok> isi, DateTime waktu})?> baca(String kunci) async {
+  static Future<({Map<String, _Dok> isi, DateTime waktu, CapArsip? cap})?> baca(String kunci) async {
     final f = _punya(kunci), kunciHp = _kunci;
     if (f == null) return null;
     try {
       final int w;
       final Map<String, _Dok> isi;
+      final CapArsip? cap;
       if (f.path.endsWith('.kunci')) {
-        (w, isi) = await compute(_bacaKunci, (await f.readAsBytes(), kunciHp!));
+        (w, isi, cap) = await compute(_bacaKunci, (await f.readAsBytes(), kunciHp!));
       } else {
         final t = await f.readAsString();
-        (w, isi) = t.length > 100000 ? await compute(_baca, t) : _baca(t);
+        (w, isi, cap) = t.length > 100000 ? await compute(_baca, t) : _baca(t);
       }
       final waktu = DateTime.fromMillisecondsSinceEpoch(w);
       if (DateTime.now().difference(waktu) > umurMaks) return null;
-      return (isi: isi, waktu: waktu);
+      return (isi: isi, waktu: waktu, cap: cap);
     } catch (e) {
       debugPrint('simpanan: $e');
       return null;

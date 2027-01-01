@@ -788,6 +788,32 @@ void main() {
         expect(teks, isNot(contains('"$k"')), reason: k);
       }
     });
+    // Hemat bacaan: catatan lama dilanjutkan dari HP, isinya tetap sama persis dengan database.
+    await bagian('catatan lama dari HP', () async {
+      final db = FirebaseFirestore.instance, kini = DateTime.now().millisecondsSinceEpoch;
+      await db.doc('mk_ubahLama/_aktif').set({'ts': kini});
+      Future<void> buka(bool dariHp) async {
+        Toko.i.tutup();
+        await Toko.i.siapkan(const ['santriEdit', 'halaqahEdit', 'asramaEdit', 'staffEdit', 'absenHalaqah', 'mutabaah', 'izin']);
+        for (var i = 0; i < 150 && const ['absenHalaqah', 'mutabaah', 'izin'].any(Toko.i.basi); i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        for (final k in const ['absenHalaqah', 'mutabaah', 'izin']) {
+          expect(Toko.i.dariHpUji(k), dariHp, reason: k);
+          final ada = (await db.collection('mk_$k').get(const GetOptions(source: Source.server))).docs;
+          expect(Toko.i[k].keys.toSet(), {for (final d in ada) d.id}, reason: k);
+        }
+        for (var i = 0; i < 60; i++) {
+          await t.pump(const Duration(milliseconds: 100)); // salinannya ditulis 3 detik kemudian
+        }
+      }
+
+      for (final k in const ['absenHalaqah', 'mutabaah', 'izin']) {
+        await Simpanan.hapus('$k@toko');
+      }
+      await buka(false);
+      await buka(true);
+    });
     await bagian('isi luring', () async {
       for (var i = 0; i < 2400 && !Bekal.lengkap; i++) {
         await t.pump(const Duration(milliseconds: 100));

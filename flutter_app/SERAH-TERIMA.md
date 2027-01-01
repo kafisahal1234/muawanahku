@@ -214,3 +214,10 @@ Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali
 - Mengubah permainannya cukup di web. Soal kuis atau `seru_soal.js` berubah: jalankan `node uji/acuan_kuis.mjs`.
 - Gambar pintunya `assets/seru/` = salinan `aset_adegan/main.webp` dan `lari_*.webp`; letaknya `src/seru/letak.js`.
 - Dihapus mengikuti web: kuis lima soal "Kuis Islami", mode Balita, lembar kerja, dan 15 permainan kecil.
+
+## Hemat bacaan akun staf (v28.7, `lib/arsip_hp.dart`)
+- `setoran`, `absenHalaqah`, `absenKelas`, `mutabaah`, `khidmah`, `izin`: catatan lebih tua dari sepekan dipakai dari salinan `<koleksi>@toko`, yang didengar hanya yang baru. Isi Toko tetap lengkap, jadi hitungan tidak disentuh. Salinan membawa jam server (`CapArsip`); tanpa itu, atau bila diragukan, semuanya diunduh seperti biasa.
+- Catatan lama yang berubah ditandai server di `mk_ubahLama` dan dibaca ulang satu per satu. Koleksi baru: tambahkan di `ArsipHp.kolom`, `Simpanan.kolom`, web, dan pemicunya.
+- Setoran guru: dilanjutkan dari HP hanya bila mengunduh sepekan setoran satu pondok lebih sedikit daripada seluruh setoran santrinya (`_kueriBaru`), karena menyaring santri dan tanggal sekaligus perlu indeks yang belum ada di database.
+- `mk_log` tidak pernah didengar di HP, hanya dimuat saat layarnya dibuka.
+- Uji: `test/arsip_test.dart` (database tiruan) dan bagian "catatan lama dari HP" di `integration_test/masuk_test.dart`.

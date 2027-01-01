@@ -11,9 +11,13 @@ class _Kol {
   Map<String, Dok> dasar = const {}; // tanpa isian yang masih menunggu
   bool langsung = false; // isinya sudah cocok dengan server
   Timer? tulis;
+  bool ditulis = false;
+  bool arsip = false; // bagian[-1] = catatan lama dari HP (arsip_hp.dart)
+  Set<String>? hanya; // santri yang dipakai bila yang diunduh satu pondok
+  String lingkup = '', sejak = '';
 }
 
-class Toko extends ChangeNotifier {
+class Toko extends ChangeNotifier with ArsipHp {
   Toko._();
   static final Toko i = Toko._();
 
@@ -49,11 +53,17 @@ class Toko extends ChangeNotifier {
     Sambungan.berhasil();
     Simpanan.tandaiSegar('$nama@toko');
     if (!Simpanan.boleh(nama)) return;
+    final besar = k.dasar.length > 5000; // yang besar ditulis paling sering semenit sekali supaya HP tidak tersendat
+    if (besar && (k.tulis?.isActive ?? false)) return;
     k.tulis?.cancel();
-    k.tulis = Timer(const Duration(seconds: 3), () {
-      if (Data.aktif != null) Simpanan.simpan('$nama@toko', _untukHp(nama, k.dasar));
+    k.tulis = Timer(besar && k.ditulis ? const Duration(minutes: 1) : jedaTulis, () {
+      k.ditulis = true;
+      if (Data.aktif != null && _kol[nama] == k && k.langsung) Simpanan.simpan('$nama@toko', _untukHp(nama, k.dasar), cap: _cap(nama, k.lingkup));
     });
   }
+
+  @visibleForTesting
+  static Duration jedaTulis = const Duration(seconds: 3);
 
   /// Nilai: di HP guru hanya kelas dan mapel yang ia ampu.
   static Map<String, Dok> _untukHp(String nama, Map<String, Dok> isi) {
@@ -74,6 +84,7 @@ class Toko extends ChangeNotifier {
     if (ada != null && ada.umur < Duration(hours: ada.byte > 2000000 ? 160 : ada.byte > 500000 ? 70 : 20)) return false;
     final kueri = _kueri(nama), sesi = Simpanan.sesi;
     if (kueri == null) return false;
+    if (ArsipHp.kena(nama)) return _bekaliArsip(nama, kueri, sesi);
     if (kueri.length == 1 && ((await Data._tunggu(kueri.single.count().get())).count ?? 0) > Simpanan.maks) return false;
     final isi = <String, Dok>{};
     for (final q in kueri) {
@@ -96,7 +107,7 @@ class Toko extends ChangeNotifier {
     final k = _kol[nama];
     if (k == null) return;
     final polos = isi == null ? null : {...(_polos(isi) as Map).cast<String, dynamic>(), 'id': id};
-    final n = k.bagian.keys.where((x) => k.bagian[x]!.containsKey(id)).firstOrNull ?? k.bagian.keys.firstOrNull;
+    final n = k.bagian.keys.where((x) => k.bagian[x]!.containsKey(id)).firstOrNull ?? k.bagian.keys.where((x) => x >= 0).firstOrNull;
     if (n != null) polos == null ? k.bagian[n]!.remove(id) : k.bagian[n]![id] = polos;
     _pasang(nama, k, {for (final e in k.dasar.entries) if (e.key != id) e.key: e.value, if (polos != null) id: polos});
     versi++;
@@ -235,12 +246,33 @@ class Toko extends ChangeNotifier {
       k.langsung = true;
       return k.siap.complete();
     }
-    k.kurang = kueri.length;
+    k.lingkup = _lingkup(nama);
+    final lama = await _arsip(nama, k.lingkup);
+    if (_kol[nama] != k) return; // akunnya sudah ditutup
+    _dengar(nama, k, kueri, lama);
+    try {
+      await Data._tunggu(k.siap.future);
+    } catch (_) {
+      if (_kol[nama] == k) _kol.remove(nama);
+      for (final s in k.sub) {
+        s.cancel();
+      }
+      rethrow;
+    }
+  }
+
+  /// Mengikuti perubahan [nama]. Dengan [lama], yang lebih tua dari sepekan diambil dari HP dan hanya yang baru diunduh.
+  void _dengar(String nama, _Kol k, List<Query<Map<String, dynamic>>> kueri, ArsipLama? lama) {
+    final sejak = lama == null ? null : ArsipHp.sejak(lama.jam), hemat = sejak == null ? null : _kueriBaru(nama, sejak, lama!.isi);
+    k.arsip = hemat != null;
+    final dipakai = hemat ?? kueri;
+    k.kurang = dipakai.length + (k.arsip ? 1 : 0);
+    if (ArsipHp.kena(nama)) k.arsip ? _pasangLama(nama, k, lama!, sejak!) : unawaited(_pantauUbah(null));
     if (kueri.isEmpty) {
       k.langsung = true;
       if (!k.siap.isCompleted) k.siap.complete();
     }
-    for (final (n, q) in kueri.indexed) {
+    for (final (n, q) in dipakai.indexed) {
       k.sub.add(q.snapshots(includeMetadataChanges: true).listen((s) {
         if (s.docChanges.isEmpty && k.bagian.containsKey(n)) {
           if (k.kurang > 0) return;
@@ -258,11 +290,12 @@ class Toko extends ChangeNotifier {
         final m = baru ? <String, Dok>{} : k.bagian[n]!;
         if (baru) {
           for (final d in s.docs) {
+            if (k.hanya != null && !k.hanya!.contains(d.data()['santri'])) continue;
             m[d.id] = {...(_polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id};
           }
         } else {
           for (final c in s.docChanges) {
-            if (c.type == DocumentChangeType.removed) {
+            if (c.type == DocumentChangeType.removed || k.hanya != null && !k.hanya!.contains(c.doc.data()?['santri'])) {
               m.remove(c.doc.id);
             } else {
               m[c.doc.id] = {...(_polos(c.doc.data()) as Map).cast<String, dynamic>(), 'id': c.doc.id};
@@ -272,22 +305,17 @@ class Toko extends ChangeNotifier {
         k.bagian[n] = m;
         if (baru) k.kurang--;
         if (k.kurang > 0) return; // isi yang belum lengkap tidak ditampilkan
-        _pasang(nama, k, {for (final b in k.bagian.values) ...b});
-        if (!s.metadata.isFromCache) _segar(nama, k);
-        if (nama == 'kalender') pasangKoreksiHijri(k.isi['setelan']?['hijriAwal']);
-        if (!k.siap.isCompleted) k.siap.complete();
-        versi++;
-        L.segarkan();
-        _kabari();
+        _tampil(nama, k, server: !s.metadata.isFromCache);
       }, onError: (Object e) {
         debugPrint('toko $nama: $e');
+        if (k.arsip && !(e is FirebaseException && e.code == 'permission-denied')) return _penuh(nama, k);
         // koleksi yang tidak boleh dibaca peran ini dianggap kosong, sama seperti di web
         if (e is FirebaseException && e.code == 'permission-denied') {
           // haknya dicabut: salinan di HP diganti kosong, jadi layar yang memintanya tetap terbuka tanpa internet
           _pasang(nama, k, const {});
           k.langsung = true;
-          Simpanan.tandaiSegar(kunci);
-          Simpanan.simpan(kunci, const {});
+          Simpanan.tandaiSegar('$nama@toko');
+          Simpanan.simpan('$nama@toko', const {});
           if (!k.siap.isCompleted) k.siap.complete();
           versi++;
           L.segarkan();
@@ -298,15 +326,31 @@ class Toko extends ChangeNotifier {
         if (!k.siap.isCompleted) k.siap.completeError(e);
       }));
     }
-    try {
-      await Data._tunggu(k.siap.future);
-    } catch (_) {
-      if (_kol[nama] == k) _kol.remove(nama);
-      for (final s in k.sub) {
-        s.cancel();
-      }
-      rethrow;
+  }
+
+  /// Salinan di HP diragukan: seluruh isinya diunduh lagi. Sementara itu isi yang sudah tampil dibiarkan.
+  void _penuh(String nama, _Kol k) {
+    for (final s in k.sub) {
+      s.cancel();
     }
+    k
+      ..sub.clear()
+      ..bagian.clear()
+      ..arsip = false
+      ..hanya = null
+      ..langsung = false
+      ..tulis?.cancel();
+    _dengar(nama, k, _kueri(nama)!, null);
+  }
+
+  void _tampil(String nama, _Kol k, {required bool server}) {
+    _pasang(nama, k, {for (final b in k.bagian.values) ...b});
+    if (server) _segar(nama, k);
+    if (nama == 'kalender') pasangKoreksiHijri(k.isi['setelan']?['hijriAwal']);
+    if (!k.siap.isCompleted) k.siap.complete();
+    versi++;
+    L.segarkan();
+    _kabari();
   }
 
   /// Satu dokumen saja (biodata ananda untuk akun wali).
@@ -336,6 +380,7 @@ class Toko extends ChangeNotifier {
       }
     }
     _kol.clear();
+    _tutupUbah();
     versi++;
     L.segarkan();
   }

@@ -44,6 +44,7 @@ part 'data_izin.dart';
 part 'data_mapel.dart';
 part 'bekal_data.dart';
 part 'luring.dart';
+part 'arsip_hp.dart';
 part 'toko.dart';
 
 class Pengguna {
@@ -160,7 +161,9 @@ class Data {
     }
   }
 
-  static FirebaseFirestore get _db => FirebaseFirestore.instance;
+  @visibleForTesting
+  static FirebaseFirestore? dbUji;
+  static FirebaseFirestore get _db => dbUji ?? FirebaseFirestore.instance;
 
   static Future<T> _tunggu<T>(Future<T> f) => f.timeout(const Duration(seconds: 15));
 
