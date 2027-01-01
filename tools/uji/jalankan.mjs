@@ -24,6 +24,7 @@ const UJI = {
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Kiriman notifikasi: web tetap, aplikasi HP tampil sendiri", cmd: ["node", "test/notif_kiriman.mjs"], harus: /SALAH 0\b/ },
     { nama: "Isi notifikasi: siapa, kapan, berapa kali", cmd: ["node", "test/notif_acara.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Jumlah bacaan pengirim notifikasi", cmd: ["node", "test/notif_bacaan.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /BACAAN SALAH 0\b/ },
     { nama: "Lokasi jadwal sholat: kecamatan dan zona waktu", cmd: ["node", "test/wilayah.mjs"], harus: /WILAYAH SALAH 0\b/ },
     { nama: "Video Islami: jatah channel, batas siaran langsung, kategori", cmd: ["node", "test/video_daftar.mjs"], harus: /VIDEO SALAH 0\b/ },
   ],
