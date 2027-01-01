@@ -7,7 +7,7 @@ import { createHash, randomUUID } from "crypto";
 import { createServer } from "http";
 import { createRequire } from "module";
 import { join, extname } from "path";
-import { olahSandi } from "../../functions/src/sandi.mjs";
+import { olahSandi, pengirimFirebase } from "../../functions/src/sandi.mjs";
 const require = createRequire(import.meta.url), rf = createRequire(new URL("../../functions/package.json", import.meta.url));
 const { chromium } = require("playwright"), { initializeApp } = rf("firebase-admin/app"), { getFirestore } = rf("firebase-admin/firestore"), { getAuth } = rf("firebase-admin/auth");
 const ROOT = new URL("../../", import.meta.url).pathname, DIST = join(ROOT, "dist"), OUT = join(ROOT, "test/out/sandi"), P = "muawanahku-15687"; mkdirSync(OUT, { recursive: true });
@@ -92,12 +92,17 @@ await bebas(async d => { const a = await getDoc(doc(d, "mk_akun/syamsul")); awai
 await bebas(async d => { const a = (await getDoc(doc(d, "mk_akun/syamsul"))).data(); delete a.nonaktif; await setDoc(doc(d, "mk_akun/syamsul"), a); });
 await Promise.all((await adb.collectionGroup("c").get()).docs.map(x => x.ref.delete())); await auth.updateUser((await auth.getUserByEmail(E1)).uid, { emailVerified: true });
 
+// pengirim email: isi permintaannya, dan jalan cadangannya
+{ const p = []; await pengirimFirebase({ proyek: "x", kunci: "K", minta: async o => { p.push(o); return {}; }, ambil: async () => { throw new Error("tidak perlu"); } })(E1);
+  cek("pengirim: satu permintaan PASSWORD_RESET", p.length === 1 && p[0].data.requestType === "PASSWORD_RESET" && p[0].data.email === E1 && !("returnOobLink" in p[0].data));
+  const k = []; await pengirimFirebase({ proyek: "x", kunci: "K", minta: async () => { throw Object.assign(new Error("x"), { response: { status: 403 } }); }, ambil: async (u, o) => { k.push([u, JSON.parse(o.body)]); return { ok: true }; } })(E1); cek("pengirim: tanpa izin memakai kunci web", k.length === 1 && /key=K$/.test(k[0][0]) && k[0][1].email === E1); }
+
 // ---------- layar: alur penuh seperti pengguna ----------
 const tombol = (x, t) => x.pg.locator(".sheet button, [role=dialog] button", { hasText: t }).first();
 const lupa = async (x, email, n) => { await layarMasuk(x); await lain(x); await x.pg.locator("button", { hasText: "Lupa kata sandi?" }).click(); await x.pg.waitForSelector("input[type=email]"); if (n) await foto(x, n + "-1-isi-email"); await x.pg.fill("input[type=email]", email); await tombol(x, /^Kirim tautan$/).click(); await x.pg.waitForSelector(".lupa-langkah", { timeout: 30000 }); if (n) await foto(x, n + "-2-periksa-email"); };
 const A = await hp({ ua: AND, w: 412, h: 915 }); await lupa(A, E1, "ustadz"); await A.pg.waitForTimeout(1500);
 await A.pg.locator(".lupa-langkah ~ .field input").fill("salahSalah1"); await tombol(A, "Masuk dengan sandi baru").click(); await A.pg.waitForSelector(".note.red"); await foto(A, "ustadz-3-sandi-belum-cocok");
-await bukaTautan(E1, "sandiKeren2027"); await A.pg.locator(".lupa-langkah ~ .field input").fill("sandiKeren2027"); await tombol(A, "Masuk dengan sandi baru").click(); await sudah(A, "staff"); await A.pg.waitForTimeout(3000);
+await bukaTautan(E1, "sandiKeren2027"); await A.pg.locator(".lupa-langkah ~ .field input").fill("sandiKeren2027"); await tombol(A, "Masuk dengan sandi baru").click(); await sudah(A, "staff"); await A.pg.waitForTimeout(3000); await foto(A, "ustadz-3b-sesudah");
 cek("ustadz: langsung masuk dengan sandi baru", /^staff:/.test(await akun(A)), await akun(A)); cek("ustadz: sidik sandi baru", (await baca("mk_akun/syamsul")).hash === sha("syamsul:sandiKeren2027"));
 cek("bukti, sidik, dan email dihapus dari permintaan", await bebas(async d => { for (const m of permintaan) { const x = (await getDoc(doc(d, `mk_sandiMinta/${m.uid}/m/${m.id}`))).data(); if (x && (x.token || x.h || x.email)) return false; } return permintaan.length > 2; }));
 await ke(A, "keamanan"); await A.pg.waitForTimeout(3000); await foto(A, "ustadz-4-keamanan"); cek("Keamanan: email Aktif", /Aktif/.test(await A.pg.locator(".wrap").last().innerText()));

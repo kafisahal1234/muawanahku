@@ -329,6 +329,7 @@ async function authSandi() {
   if (!AUTH2) AUTH2 = (async () => {
     const [{ initializeApp }, au] = await Promise.all([imp(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), imp(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
     const a = au.initializeAuth(initializeApp(APP.options, "sandi"), { persistence: au.inMemoryPersistence }); a.languageCode = "id";
+    if (typeof self !== "undefined" && self.__MQ_EMU) au.connectAuthEmulator(a, "http://" + self.__MQ_EMU.auth, { disableWarnings: true }); // hanya uji otomatis
     return { au, a };
   })().catch(e => { AUTH2 = null; throw e; });
   return AUTH2;

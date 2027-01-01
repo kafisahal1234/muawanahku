@@ -85,7 +85,9 @@ export async function olahSandi({ db, auth, kirimEmail, uid, id, log = () => { }
   return hasil;
 }
 // email dikirim Firebase Authentication sendiri (gratis, templat "Password reset" di Firebase Console); tanpa layanan email lain
-export const pengirimFirebase = ({ proyek, minta }) => async email => {
-  const kirim = lanjut => minta({ url: `https://identitytoolkit.googleapis.com/v1/projects/${proyek}/accounts:sendOobCode`, method: "POST", headers: { "X-Firebase-Locale": "id" }, data: { requestType: "PASSWORD_RESET", email, ...lanjut } });
+// akun layanan tanpa izin mengirim → lewat kunci web yang memang publik, sama seperti tombol bawaan Firebase
+export const pengirimFirebase = ({ proyek, kunci, minta, ambil = fetch }) => async email => {
+  const isi = lanjut => ({ requestType: "PASSWORD_RESET", email, ...lanjut }), lewatKunci = async lanjut => { const r = await ambil(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${kunci}`, { method: "POST", headers: { "content-type": "application/json", "X-Firebase-Locale": "id" }, body: JSON.stringify(isi(lanjut)) }); if (!r.ok) throw new Error("kunci web: " + (await r.text()).slice(0, 150)); };
+  const kirim = lanjut => minta({ url: `https://identitytoolkit.googleapis.com/v1/projects/${proyek}/accounts:sendOobCode`, method: "POST", headers: { "X-Firebase-Locale": "id" }, data: isi(lanjut) }).catch(e => { if (kunci && /^40[13]$/.test(String((e && e.response && e.response.status) || ""))) return lewatKunci(lanjut); throw e; });
   try { await kirim({ continueUrl: "https://login.muawanahqu.com/" }); } catch (e) { if (/CONTINUE_URI|UNAUTHORIZED_DOMAIN/i.test(JSON.stringify((e && e.response && e.response.data) || "") + String(e && e.message))) await kirim({}); else throw e; }
 };
