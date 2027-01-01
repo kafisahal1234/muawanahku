@@ -24,6 +24,7 @@ import { bacaLokasi, statusSholat, Mundur, KartuSholat, simpanLokasi, namaPendek
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
+import { BarisPembaruan } from "./pembaruan.js"; // v27.5
 import { AjakPasangTamu, perluPasang } from "./pasang.js";
 import { infaqTampil, KartuInfaq } from "./infaq.js";
 import { dariToko, posterDiAtas, TAUTAN_ADZAN } from "./dalam_android.js";
@@ -295,7 +296,7 @@ const bagikanAplikasi = async () => {
   try { if (navigator.share) { await navigator.share({ title: "MuawanahQu", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); toast("Alamat aplikasi disalin"); } catch (e) { toast("Alamatnya: login.muawanahqu.com"); }
 };
-const BarisAtur = ({ ic, t, nilai, onClick, href }) => { const isi = html`<${Icon} n=${ic} s=${22} w=${1.9} /><span>${t}</span>${nilai ? html`<em>${nilai}</em>` : null}<${Icon} n="right" s=${18} />`;
+const BarisAtur = ({ ic, t, ket, nilai, onClick, href }) => { const isi = html`<${Icon} n=${ic} s=${22} w=${1.9} /><span>${t}${ket ? html`<small>${ket}</small>` : null}</span>${nilai ? html`<em>${nilai}</em>` : null}<${Icon} n="right" s=${18} />`;
   return href ? html`<a class="tmu-br" href=${href}>${isi}</a>` : html`<button type="button" class="tmu-br" onClick=${onClick}>${isi}</button>`; };
 const TEMA = [["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti HP"]];
 export function PengaturanTamu() {
@@ -317,6 +318,7 @@ export function PengaturanTamu() {
       : html`<label class="tmu-br tmu-sk"><${Icon} n="bell" s=${22} w=${1.9} /><span>Pengingat waktu sholat<small>Berbunyi saat aplikasi terbuka</small></span><input type="checkbox" role="switch" checked=${adzan} onChange=${e => { setAdzan(e.target.checked); segar(); }} /></label>`}</section>
       <section><header><h2>Tentang aplikasi</h2><small>Versi ${VERSI.replace(/^v/, "")}</small></header>
         ${perluPasang() && !dariToko() ? html`<${BarisAtur} ic="download" t="Pasang aplikasi" onClick=${() => nav.go("pasangAplikasi")} />` : null}
+        <${BarisPembaruan} bangun=${(ket, f) => html`<${BarisAtur} ic="repeat" t="Pembaruan aplikasi" ket=${ket} onClick=${f} />`} />
         <${BarisAtur} ic="share" t="Bagikan aplikasi" onClick=${bagikanAplikasi} />
         <${BarisAtur} ic="star" t="Beri penilaian dan masukan" onClick=${() => nav.go("ulasan")} />
         <${BarisAtur} ic="globe" t="Ikuti media sosial pondok" onClick=${() => { bagianPondok.ke = "sosmed"; nav.setTab("info"); }} />
