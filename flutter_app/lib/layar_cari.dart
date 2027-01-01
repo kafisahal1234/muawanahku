@@ -96,7 +96,7 @@ class HasilCari {
 }
 
 /// Tanpa akun: hanya menu umum, tanpa data santri dan ustadz.
-/// Isi yang digabung ke satu menu tetap ditemukan lewat nama lamanya (web v28.3).
+/// Isi yang digabung ke satu menu tetap ditemukan lewat nama lamanya (web v28.5).
 const _alias = {'Kitab': ' fiqih hadits tanya maktabah', 'Tajwid': ' iqra iqro'};
 
 final _tamu = Pengguna(wali: true, nama: 'Tamu', keterangan: '', menu: menuTamu, tab: const []);

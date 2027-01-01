@@ -11,7 +11,7 @@ import 'tema.dart';
 
 const _ganti = {'Fiqih': 'Kitab', 'Fiqih & Kitab': 'Kitab', 'Hadits': 'Kitab', 'Tanya Kitab': 'Kitab', 'Tajwid & Iqra': 'Tajwid'};
 
-/// Pilihan yang tersimpan, dengan nama menu lama diganti (web v28.3). Bila beberapa menu melebur, tempatnya diisi [bawaan].
+/// Pilihan yang tersimpan, dengan nama menu lama diganti (web v28.5). Bila beberapa menu melebur, tempatnya diisi [bawaan].
 List<String> rapikanUrutan(List<String> l, List<String> bawaan) {
   final baru = {for (final x in l) _ganti[x] ?? x};
   for (final x in bawaan) {

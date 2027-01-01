@@ -19,6 +19,6 @@
 
 **Belum ada:** jawaban AI. Tanya Kitab menjawab dari bank soal dan kitab.
 
-**Baru 1 Januari, sama dengan web v28.3:** laporan semua akun satu bentuk, menu kerja lebih sedikit, layar Mapel baru, dan satu menu Kitab.
+**Baru 1 Januari, sama dengan web v28.5:** laporan semua akun satu bentuk, menu kerja lebih sedikit, layar Mapel baru, dan satu menu Kitab.
 
 **Games Islami, sama dengan web v28.2:** empat permainan bergerak (Lari, Ketapel, Gelembung, Menara), soal terus berganti, dan tiga mode: Anak-anak, Remaja, Dewasa. Kuis Islami lama di Beranda dan di menu, mode Balita, serta lembar kerja dihapus.
