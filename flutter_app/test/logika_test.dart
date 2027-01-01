@@ -139,11 +139,14 @@ void main() {
   test('Admin hanya administrasi; peran lain yang dipegang tetap mendapat menunya', () {
     List<String> m(List<String> r) => [for (final x in menuStaf(r, false)) x.label];
     const wadir = ['Pantauan Santri', 'Tahfidz', 'Pengelolaan Tahfidz', 'Kurikulum', 'Kesantrian', 'Ujian Iqro\'', 'Rapor', 'Hari Ini', 'Laporan', 'Kinerja', 'Cek Kesehatan'];
+    for (final x in const ['Kinerja', 'Hari Ini', "Ujian Iqro'"]) {
+      expect(m(['mudir', 'wadir_tahfidz', 'guru_mapel']), isNot(contains(x)), reason: 'dibuka dari Laporan, kartu tugas, dan Pengelolaan Tahfidz');
+    }
     final admin = m(['admin']);
     expect(admin, containsAll(['Data Master', 'Kalender', 'Infaq', 'Tim', 'Data Alumni', 'Info Pondok']));
     expect(admin.where(wadir.contains), isEmpty);
     expect(tabStaf(['admin'], false), ['Beranda', 'Data Master', 'Kabar', 'Cari', 'Akun']);
-    expect(m(['admin', 'wadir_kurikulum']), containsAll(['Data Master', 'Kurikulum', 'Hari Ini', 'Laporan', 'Kinerja']));
+    expect(m(['admin', 'wadir_kurikulum']), containsAll(['Data Master', 'Kurikulum', 'Laporan']));
     expect(m(['admin', 'wadir_kurikulum']), isNot(contains('Kesantrian')));
     for (final x in const ["Al-Qur'an", 'Kamus Bahasa', 'Artikel Islami', 'Games Islami']) {
       expect(admin, isNot(contains(x)), reason: 'Admin tanpa menu umum');
@@ -154,7 +157,7 @@ void main() {
   test('Akun Server memegang isi aplikasi; Admin kehilangan Infaq sejak Server aktif', () {
     List<String> m(List<String> r) => [for (final x in menuStaf(r, false)) x.label];
     addTearDown(() => serverAktif = false);
-    expect(m(['server']), ['Poster & Slogan', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Tamu & Ulasan', 'Koreksi Kitab', 'Akun Admin', 'Infaq']);
+    expect(m(['server']), ['Poster', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Tamu & Ulasan', 'Koreksi Kitab', 'Akun Admin', 'Infaq']);
     expect(tabStaf(['server'], false), containsAll(['Beranda', 'Pantauan', 'Akun']));
     expect(tabStaf(['server'], false), isNot(contains('Data Master')));
     expect((bolehKonten(['admin']), bolehKonten(['server']), bolehKonten(['mudir'])), (true, true, false));

@@ -415,14 +415,6 @@ class _LayarFiqihState extends State<LayarFiqih> {
             trailing: const Text('Lanjutkan', style: TextStyle(fontWeight: FontWeight.w700, color: WarnaQuran.hijau)),
             onTap: () => buka(context, const LayarTanyaKitab()),
           ),
-        labelFiqih('Sudah ada jawabannya', w),
-        PilihSoal(w: w, topik: topik, ganti: (id) => setState(() => topik = id), pilih: (s) => bukaSoal(context, s)),
-        TautanLanjut(
-          key: const Key('semua-soal'),
-          w: w,
-          ketuk: () => topik.isEmpty ? setState(() => _tab = tab = 1) : buka(context, LayarTopikFiqih(id: topik)),
-          teks: topik.isEmpty ? 'Semua ${Fiqih.soal.length} pertanyaan' : 'Semua ${Fiqih.soalTopik(topik).length} pertanyaan ${Fiqih.topikDari(topik)?.judul ?? ''}',
-        ),
         labelFiqih('Baca kitabnya', w),
         const AjakBelajar(),
         const SizedBox(height: 14),
@@ -431,6 +423,14 @@ class _LayarFiqihState extends State<LayarFiqih> {
           child: ListView(scrollDirection: Axis.horizontal, physics: const FisikaPas(116), children: [for (final m in Maktabah.kitab) if (m.bisaDibaca) Padding(padding: const EdgeInsets.only(right: 12), child: KartuKitab(m, w: w))]),
         ),
         TautanLanjut(w: w, teks: 'Semua kitab', ketuk: () => setState(() => _tab = tab = 2)),
+        labelFiqih('Sudah ada jawabannya', w),
+        PilihSoal(w: w, topik: topik, ganti: (id) => setState(() => topik = id), pilih: (s) => bukaSoal(context, s)),
+        TautanLanjut(
+          key: const Key('semua-soal'),
+          w: w,
+          ketuk: () => topik.isEmpty ? setState(() => _tab = tab = 1) : buka(context, LayarTopikFiqih(id: topik)),
+          teks: topik.isEmpty ? 'Semua ${Fiqih.soal.length} pertanyaan' : 'Semua ${Fiqih.soalTopik(topik).length} pertanyaan ${Fiqih.topikDari(topik)?.judul ?? ''}',
+        ),
       ],
       Padding(padding: const EdgeInsets.only(top: 14), child: KotakIngat(w: w)),
     ]);
@@ -502,7 +502,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
 
   @override
   Widget build(BuildContext context) => KerangkaFiqih(
-        judul: const ['Fiqih & Kitab', 'Topik', 'Kitab', 'Tersimpan'][tab],
+        judul: const ['Kitab', 'Topik', 'Kitab', 'Tersimpan'][tab],
         pemuat: () async {
           await Fiqih.muat();
           unawaited(Tanya.muat().catchError((Object e) => debugPrint('tanya: $e')));

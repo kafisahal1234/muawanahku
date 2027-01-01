@@ -59,6 +59,7 @@ import 'layar_video.dart' show bukaVideo;
 import 'layar_wali.dart';
 import 'infaq_kabar.dart' show LayarInfaq;
 import 'maktabah.dart';
+import 'layar_kinerja.dart';
 import 'material.dart';
 import 'layar_cara_nilai.dart';
 import 'menu.dart';
@@ -95,6 +96,9 @@ class HasilCari {
 }
 
 /// Tanpa akun: hanya menu umum, tanpa data santri dan ustadz.
+/// Isi yang digabung ke satu menu tetap ditemukan lewat nama lamanya (web v28.3).
+const _alias = {'Kitab': ' fiqih hadits tanya maktabah', 'Tajwid': ' iqra iqro'};
+
 final _tamu = Pengguna(wali: true, nama: 'Tamu', keterangan: '', menu: menuTamu, tab: const []);
 const _halTamu = {'Peta hukum tajwid', 'Tasbih digital', 'Games Islami', 'Kuis bertingkat', 'Papan juara', 'Belajar kitab tiap hari', 'Unduh suara murottal', "Pengaturan Al-Qur'an", 'Infaq pengembangan MuawanahQu', 'Penyimpanan HP', 'Beri penilaian', 'Kebijakan privasi'};
 
@@ -162,10 +166,9 @@ List<_Hal> _halaman() {
     ('Pemakaian akun', 'hp perangkat masuk keluarkan hilang terakhir dibuka sandi awal', 'Data Master', () => const LayarPemakaianAkun(), admin),
     ('Daftar akun', 'semua akun guru wali cara masuk', 'Data Master', () => const LayarDaftarAkun(), admin),
     ('Suara adzan', 'azan muadzin rekaman sholat subuh', 'Data Master', () => const LayarAturAdzan(), konten),
-    ('Slogan', 'motto kalimat motivasi penyemangat kinerja', 'Data Master', () => const LayarSlogan(), konten),
     ('Koreksi kitab', 'laporan salah ketik harakat', 'Data Master', () => const LayarKoreksiKitab(), konten),
     ('Kelola artikel', 'tambah hapus tautan artikel', 'Data Master', () => const LayarArtikel(), () => p.konten && !p.umum),
-    ('Poster tamu', 'slide banner psb', 'Data Master', () => const LayarPosterTamu(), konten),
+    ('Poster', 'tamu slide banner psb', 'Data Master', () => const LayarPosterTamu(), konten),
     ('Data infaq', 'infaq donasi pendapatan pemberi qris', 'Data Master', () => const LayarInfaqAdmin(), konten),
     ('Daftar tamu', 'pengunjung nama umur email tanpa akun', 'Data Master', () => const LayarTamu(), konten),
     ('Data awal hafalan', 'hafalan sebelum masuk', 'Data Master', () => const LayarDataAwal(), st(const ['admin', 'wadir_tahfidz'])),
@@ -177,11 +180,12 @@ List<_Hal> _halaman() {
     ('Kuis bersama', 'kuis islami soal baru senin rabu jumat skor', 'Games Islami', () => const LayarKuisBersama(), umum),
     ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), umum),
     ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), umum),
-    ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), umum),
+    ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Kitab', () => const LayarPilihBelajar(), umum),
     ('Unduh suara murottal', 'qori offline', "Al-Qur'an", () => const LayarSuaraHp(), umum),
     ("Pengaturan Al-Qur'an", 'huruf mushaf tajwid warna', "Al-Qur'an", () => const LayarAturQuran(), umum),
     ('Infaq pengembangan MuawanahQu', 'donasi sedekah qris gopay bantu', 'Akun', () => LayarInfaq(wali: p.wali && Data.aktif != null), umum),
-    ('Hari Ini', 'keadaan pondok pimpinan perlu ditindak', 'Beranda', () => const LayarHariIni(), wadir),
+    ('Kinerja', 'kinerja ustadz nilai bulanan budaya kerja amanah kolaboratif bertumbuh', 'Laporan', () => const LayarKinerja(), () => !p.wali && r.any((x) => !const ['admin', 'server', 'petugas_kesehatan'].contains(x))),
+    ('Keadaan pondok hari ini', 'hari ini keadaan pondok pimpinan perlu ditindak', 'Beranda', () => const LayarHariIni(), wadir),
     ('Penyimpanan HP', 'ruang memori penuh kosongkan hapus gambar suara', 'Akun', () => const LayarPenyimpanan(), semua),
     ('Kunci aplikasi', 'face id sidik jari masuk cepat wajah touch id tanpa kata sandi', 'Akun', () => const LayarKunci(), semua),
     ('Bantuan', 'panduan cara pakai tim it', 'Akun', () => const LayarBantuan(), semua),
@@ -203,7 +207,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
 
   void Function(BuildContext) ke(Widget Function() w) => (c) => buka<void>(c, w());
   final p = Data.aktif ?? _tamu;
-  final menu = [for (final m in p.menu) if (punyaKata(m.label, kata)) HasilCari(m.label, 'Menu', (_) => bukaMenu(m.label), menu: m)];
+  final menu = [for (final m in p.menu) if (punyaKata('${m.label}${_alias[m.label] ?? ''}', kata)) HasilCari(m.label, 'Menu', (_) => bukaMenu(m.label), menu: m)];
   final hal = [for (final h in _halaman()) if (punyaKata('${h.$1} ${h.$2}', kata) && (Data.aktif == null ? _halTamu.contains(h.$1) : h.$5()) && !menu.any((m) => rapiCari(m.judul) == rapiCari(h.$1))) h];
   add('menu', 'Menu', [
     ...menu,
@@ -250,7 +254,7 @@ List<KelompokCari> cariSemua(String q, void Function(String) bukaMenu) {
     add('doa', 'Doa & hadits', l.take(40).toList());
   }
   if (Fiqih.siap && Tanya.siap && kata.any((w) => w.length > 2)) {
-    add('tanya', 'Tanya jawab', [for (final x in Tanya.cari(q, maks: 12)) if (Tanya.dekat(x)) if (Fiqih.cari(x.id) case final s?) HasilCari(s.tanya, s.sub.isEmpty ? 'Fiqih & Kitab' : s.sub, ke(() => LayarSoalFiqih(id: s.id)), ikon: Icons.question_answer_outlined)]);
+    add('tanya', 'Tanya jawab', [for (final x in Tanya.cari(q, maks: 12)) if (Tanya.dekat(x)) if (Fiqih.cari(x.id) case final s?) HasilCari(s.tanya, s.sub.isEmpty ? 'Kitab' : s.sub, ke(() => LayarSoalFiqih(id: s.id)), ikon: Icons.question_answer_outlined)]);
   }
   if (Tajwid.siap) add('tajwid', 'Tajwid', [for (final o in Tajwid.cariMateri(q).take(10)) HasilCari(o.b.materi[o.i].judul, o.b.judul, ke(() => LayarBabTajwid(id: o.b.id, materi: o.i)), ikon: Icons.menu_book_outlined)]);
   add('kitab', 'Kitab', [

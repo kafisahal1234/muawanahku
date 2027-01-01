@@ -22,6 +22,7 @@ import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/infaq_kabar.dart';
 import 'package:muawanahqu/kabar_infaq.dart';
 import 'package:muawanahqu/potong_video.dart';
+import 'package:muawanahqu/poster_tamu.dart' show PosterGeser;
 import 'package:muawanahqu/layar.dart';
 import 'package:muawanahqu/layar_asisten.dart';
 import 'package:muawanahqu/layar_google.dart';
@@ -60,7 +61,7 @@ import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
 import 'package:muawanahqu/layar_pendaftar.dart';
 import 'package:muawanahqu/layar_pengelolaan.dart';
-import 'package:muawanahqu/layar_situs.dart' show LayarPosterTamu, LayarSlogan;
+import 'package:muawanahqu/layar_situs.dart' show LayarPosterTamu;
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_santri.dart';
 import 'package:muawanahqu/layar_saran.dart';
@@ -336,7 +337,6 @@ final _dalam = <(String, String, Widget Function())>[
   ('pendaftar', 'khanza', () => _pendaftar(const LayarPendaftar())),
   ('pendaftar-rinci', 'khanza', () => _pendaftar(const LayarRinciPendaftar(id: 'abcde12345abcde12345'))),
   ('poster-tamu', 'khanza', () => const LayarPosterTamu()),
-  ('slogan', 'khanza', () => const LayarSlogan()),
   ('pantauan-pengguna', 'khanza', () => const LayarPantauPengguna()),
   ('pantauan-daftar', 'khanza', () => const LayarPantauServer()),
   ('pantauan-ustadz', 'khanza', () => const LayarPantauKelompok(jenis: 'staff')),
@@ -432,6 +432,14 @@ void main() {
         }));
     testWidgets('potong-video$g', (t) => potret(t, 'potong-video$g', LayarPotongVideo(berkas: File('x.mp4'), besar: 1000, durasi: 95), gelap: gelap));
     testWidgets('beranda-tamu$g', (t) => potret(t, 'beranda-tamu$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [700, 700, 700]));
+    testWidgets('jadwal-psb$g', (t) => potret(t, 'jadwal-psb$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, siapkan: () async {
+          await t.fling(find.byType(PosterGeser), const Offset(-200, 0), 900);
+          await t.pump(const Duration(seconds: 2));
+          await t.fling(find.byType(PosterGeser), const Offset(-200, 0), 900);
+          for (var i = 0; i < 12; i++) {
+            await t.pump(const Duration(milliseconds: 500));
+          }
+        }));
     for (final (tab, n) in const [("Al-Qur'an", 'quran'), ('Kabar', 'kabar'), ('Pondok', 'pondok'), ('Pengaturan', 'pengaturan')]) {
       testWidgets('tamu-$n$g', (t) => potret(t, 'tamu-$n$g', LayarUtamaTamu(masuk: () {}), gelap: gelap, gulir: const [600], siapkan: () => t.tap(find.byKey(Key('tab-$tab')))));
     }

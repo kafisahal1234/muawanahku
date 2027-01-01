@@ -109,7 +109,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       });
     }
     if (widget.p.wali) {
-      bacaUrutan(widget.p.id).then((u) => mounted ? setState(() => urutan = u) : null);
+      bacaUrutan(widget.p.id, widget.p.menu).then((u) => mounted ? setState(() => urutan = u) : null);
       Data.muatKartu(widget.p.id).then((k) => mounted ? setState(() => kartu = k) : null);
       return;
     }
@@ -148,7 +148,7 @@ class _LayarUtamaState extends State<LayarUtama> {
       if (mounted) setState(() => kartu = k);
     });
     try {
-      final u = await bacaUrutan(widget.p.id);
+      final u = await bacaUrutan(widget.p.id, widget.p.menu);
       if (mounted) setState(() => urutan = u);
       final x = await Data.muatBeranda(widget.p);
       if (mounted) {
@@ -266,15 +266,15 @@ class _LayarUtamaState extends State<LayarUtama> {
       _pergi(const LayarDzikir());
     } else if (menu == 'Kamus Bahasa') {
       _pergi(const LayarBahasa());
-    } else if (menu == 'Fiqih & Kitab') {
+    } else if (menu == 'Kitab') {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarFiqih()));
-    } else if (menu == 'Tajwid & Iqra') {
+    } else if (menu == 'Tajwid') {
       _pergi(DenganAjakan(wali: widget.p.wali, child: const LayarTajwid()));
     } else if (menu == 'Akun Admin') {
       _pergi(const LayarAkunAdmin());
     } else if (menu == 'Pantauan Aplikasi') {
       _pergi(const LayarPantauServer());
-    } else if (const {'Poster & Slogan', 'Suara Adzan', 'Tamu & Ulasan', 'Koreksi Kitab'}.contains(menu)) {
+    } else if (const {'Poster', 'Suara Adzan', 'Tamu & Ulasan', 'Koreksi Kitab'}.contains(menu)) {
       if (!bukaKonten(context, menu)) _belum(menu);
     } else if (menu == 'Infaq') {
       // pengelola langsung ke data pemberi, bukan halaman membayar
@@ -463,7 +463,7 @@ class _LayarUtamaState extends State<LayarUtama> {
   List<Widget> _beranda(Pengguna p) {
     final utama = _utama;
     final lain = [for (final m in p.menu) if (!utama.contains(m)) m];
-    final ringkas = lain.isNotEmpty;
+    final ringkas = lain.isNotEmpty, pimpinan = p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains);
     final tampil = ringkas ? [...utama, const Menu('Lainnya', 'lainnya', 'emerald')] : [...utama, ...lain];
     int satu(Menu m) => m.label == 'Laporan' ? _laporanBaru.length : isi?.lencana[m.label] ?? 0;
     int angka(Menu m) => m.label == 'Lainnya' ? lain.fold(0, (n, x) => n + satu(x)) : satu(m);
@@ -512,7 +512,9 @@ class _LayarUtamaState extends State<LayarUtama> {
                         child: Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
                       )
                 : isi!.tugas.isEmpty
-                    ? const SizedBox(key: ValueKey('kosong'), width: double.infinity)
+                    ? pimpinan
+                        ? Column(key: const ValueKey('keadaan'), children: [BarisKeadaan(buka: () => _buka('Hari Ini')), pemisahBagian])
+                        : const SizedBox(key: ValueKey('kosong'), width: double.infinity)
                     : Column(key: const ValueKey('isi'), children: [
                         BagianTugas(
             tugas: isi!.tugas,
@@ -520,7 +522,7 @@ class _LayarUtamaState extends State<LayarUtama> {
             semua: tugasSemua,
             lihat: () => setState(() => tugasSemua = !tugasSemua),
             ketuk: _tugas,
-            keadaan: p.peran.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) ? () => _buka('Hari Ini') : null,
+            keadaan: pimpinan ? () => _buka('Hari Ini') : null,
           ),
                         pemisahBagian,
                       ]),

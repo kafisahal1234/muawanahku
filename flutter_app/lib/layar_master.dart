@@ -34,7 +34,7 @@ import 'tema.dart';
 typedef MenuMaster = ({IconData ikon, String nada, String judul, String ket, String cari, List<(String, Widget Function())> isi});
 
 /// Isi aplikasi: dipegang Akun Server begitu akun itu aktif, sebelumnya Admin.
-const _konten = {'Poster tamu', 'Slogan', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pengguna', 'Galat', 'Biaya', 'Riwayat perubahan', 'Laporan konten'};
+const _konten = {'Poster', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pengguna', 'Galat', 'Biaya', 'Riwayat perubahan', 'Laporan konten'};
 
 List<(String, List<MenuMaster>)> menuMaster() {
   final kt = Data.aktif?.konten ?? false, akunSaja = Data.aktif?.akunSaja ?? false;
@@ -96,7 +96,7 @@ List<(String, List<MenuMaster>)> _menuMaster(bool kt) => [
         (ikon: Icons.track_changes, nada: 'green', judul: 'Hafalan', ket: 'Data awal dan target hafalan', cari: 'juz sebelum masuk semester', isi: [('Data awal hafalan', () => const LayarDataAwal()), ('Target hafalan', () => const LayarTargetHafalan())]),
       ]),
       ('Tamu & aplikasi', [
-        (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster & Slogan', ket: 'Poster halaman tamu dan slogan', cari: 'banner slide psb beranda motto kalimat motivasi penyemangat kinerja', isi: [('Poster tamu', () => const LayarPosterTamu()), ('Slogan', () => const LayarSlogan())]),
+        (ikon: Icons.image_outlined, nada: 'purple', judul: 'Poster', ket: 'Poster di halaman tamu', cari: 'banner slide psb beranda tamu', isi: [('Poster', () => const LayarPosterTamu())]),
         (ikon: Icons.volume_up_outlined, nada: 'green', judul: 'Suara Adzan', ket: 'Rekaman untuk semua akun', cari: 'azan muadzin rekaman sholat subuh', isi: [('Suara Adzan', () => const LayarAturAdzan())]),
         (ikon: Icons.article_outlined, nada: 'teal', judul: 'Artikel Islami', ket: 'Tambah atau hapus tautan artikel', cari: 'tautan bacaan', isi: [('Artikel Islami', () => const LayarArtikel())]),
         (ikon: Icons.play_circle_outline, nada: 'blue', judul: 'Video Islami', ket: 'Tambah atau sembunyikan video', cari: 'tautan kajian', isi: [('Video Islami', () => const LayarVideo())]),
