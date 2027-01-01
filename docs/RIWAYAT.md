@@ -1088,3 +1088,5 @@ v9.38 juga: menu **saling terhubung** — hasil Sambung Ayat → Al-Qur'an / taf
 **v28.10 Perlu ditindak tanpa nama dobel**: wadir yang juga wali asrama mendapat santri yang sama dari laporan asrama dan laporan pondok; `perluTindak` di `src/laporan_staf.js` menggabungkannya per bidang (isunya disatukan). Di HP kunci kembarnya membuat layar Laporan galat.
 
 **v29.1 Tulisan kotak sholat tamu lebih jelas** (permintaan pemilik 2 Jan 2027: putihnya "kurang putih, agak blur", kuningnya "diemaskan"): tulisan kecil `#fff`, jam, hitung mundur, dan bilah `#FFCF3D`, toska terang dituakan sedikit (`#1C7F74` ke `#146A61`) agar kontras. Aplikasi HP: `WarnaSholat` di `tema.dart`.
+
+**v29.2 Al-Ghayah wat Taqrib** (permintaan pemilik 2 Jan 2027: "Pakai nama asli nya saja", "Baru ada keterangan abi syuja nya"): judul kitab `abisyuja` memakai nama aslinya; sebutan "Matan Abi Syuja'" menjadi keterangan lewat kolom baru `kenal` dan `kenalAr` di `KITAB` (kartu, info kitab, sampul besar, halaman judul, hasil cari) dan ikut dicari. Id kitab, nomor fasal, dan isi tidak berubah. Kitab lain yang punya sebutan lain cukup diisi `kenal`.

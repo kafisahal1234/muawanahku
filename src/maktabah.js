@@ -90,7 +90,7 @@ function Lencana({ m }) {
 function KartuKitab({ m, lebar }) {
   const biasa = m.status === "lengkap" || m.status === "aplikasi"; // lencana hanya untuk yang belum lengkap, supaya tidak berulang di semua kitab
   return html`<button type="button" class=${"mk-kk" + (lebar ? " lebar" : "")} onClick=${() => nav.go("maktabahKitab", { k: m.k })}>
-    <${Sampul} m=${m} /><span class="mk-kk-t"><b>${m.judul}</b><small>${(PENGARANG[m.pg] || {}).nama || ""}</small>${lebar && m.isi ? html`<em>${m.isi}</em>` : null}${biasa ? null : html`<${Lencana} m=${m} />`}</span></button>`;
+    <${Sampul} m=${m} /><span class="mk-kk-t"><b>${m.judul}</b>${m.kenal ? html`<small class="mk-kenal">${m.kenal}</small>` : null}<small>${(PENGARANG[m.pg] || {}).nama || ""}</small>${lebar && m.isi ? html`<em>${m.isi}</em>` : null}${biasa ? null : html`<${Lencana} m=${m} />`}</span></button>`;
 }
 // v8.55: setiap layar Maktabah memakai tema kitab + tombol terang/gelap yang selalu terlihat di kepala
 export function Kepala({ judul, sub, kanan, gelap }) {
@@ -129,7 +129,7 @@ export function MaktabahIsi({ tanam }) {
   // v8.61 satu kotak cari: judul kitab, pengarang, dan kalimat di dalam kitab sekaligus
   const n = normal(q), qa = normAr(q.trim()), arab = /[\u0600-\u06FF]/.test(q);
   const hasil = q.trim().length < 2 ? null : {
-    kitab: daftarKitab().filter(m => (n && normal([m.judul, m.jl, (PENGARANG[m.pg] || {}).nama, m.isi, fanById(m.fan).j, m.jenis].join(" ")).includes(n)) || (arab && m.ar && normAr(m.ar).includes(qa))),
+    kitab: daftarKitab().filter(m => (n && normal([m.judul, m.kenal, m.jl, (PENGARANG[m.pg] || {}).nama, m.isi, fanById(m.fan).j, m.jenis].join(" ")).includes(n)) || (arab && m.ar && [m.ar, m.jlAr, m.kenalAr].some(x => x && normAr(x).includes(qa)))),
     pengarang: Object.entries(PENGARANG).filter(([, p]) => (n && normal(p.nama + " " + p.asal).includes(n)) || (arab && normAr(p.ar).includes(qa))),
     ibarat: q.trim().length > 2 ? cariIbarat(q) : [] };
   const akhir = riwayat().filter(x => kitabById(x.k)).slice(0, 3);
@@ -243,14 +243,14 @@ export function MaktabahKitab({ k }) {
   const pdf = m.pdf; // hanya kitab yang belum ada bacaan teksnya
   const bab = T ? T.bagian.map(([j, ar, n, jml]) => [n, j, ar, jml]) : hal ? [...new Map(hal.map(h => [h.bab, h])).values()].map(h => [h.n, h.bab, h.babAr, hal.filter(x => x.bab === h.bab).length]) : [], jmlHal = T ? T.hal : hal ? (k === "arbain" ? 42 : hal.length) : 0;
   const lain = daftarKitab().filter(x => x.k !== k && (x.fan === m.fan || x.pg === m.pg)).slice(0, 8);
-  const info = [["Judul lengkap", m.jl], ["Judul Arab", m.jlAr, 1], ["Pengarang", p.nama], ["Wafat", p.wafat], ["Asal", p.asal], ["Bidang ilmu", f.j], ["Mazhab", m.mazhab], ["Jenis karya", m.jenis],
+  const info = [["Judul lengkap", m.jl], ["Judul Arab", m.jlAr, 1], ["Dikenal sebagai", m.kenal], ["Pengarang", p.nama], ["Wafat", p.wafat], ["Asal", p.asal], ["Bidang ilmu", f.j], ["Mazhab", m.mazhab], ["Jenis karya", m.jenis],
     ["Hubungan karya", m.hub], ["Halaman", ketCetak(cetakan(m.k))], ["Bahasa", m.status === "rujukan" || (T && m.status !== "lengkap" && !m.terjemah) ? "Arab" : T && m.status !== "lengkap" ? "Arab, terjemah Indonesia dipasang bertahap" : "Arab, dengan terjemah Indonesia"], ["Isi", m.isi], ["Sumber teks", m.sumber],
     ["Hak distribusi", m.k === "tafsirkemenag" ? "Data resmi Kementerian Agama RI" : T && m.status !== "lengkap" ? "Karya ulama klasik, bebas hak cipta" : "Karya ulama klasik, bebas hak cipta. Terjemah & penjelasan disusun dengan bantuan AI."]].filter(x => x[1]);
   return html`<div class="mk">
     <${Kepala} judul=${m.judul} sub=${f.j} kanan=${html`<button type="button" class="mk-ib" aria-label="Cari" onClick=${() => nav.go("maktabah")}><${Icon} n="search" s=${20} /></button>`} />
     <div class="wrap mk-info"><div class="mk-info-kiri">
       <div class="mk-info-h">${bisaDibaca(m) ? html`<button type="button" aria-label="Buka kitab dari sampul" onClick=${() => nav.go("maktabahBaca", { k, awal: 1 })}><${Sampul} m=${m} besar /></button>` : html`<${Sampul} m=${m} besar />`}</div>
-      <h1>${m.judul}</h1><p class="mk-info-ar" dir="rtl">${m.jlAr || m.ar}</p>
+      <h1>${m.judul}</h1>${m.kenal ? html`<p class="mk-kenal">${m.kenal}</p>` : null}<p class="mk-info-ar" dir="rtl">${m.jlAr || m.ar}</p>
       <button type="button" class="mk-info-pg" onClick=${() => nav.go("maktabahPengarang", { id: m.pg })}>${p.nama}</button>
       <div class="mk-chip-l"><span>${f.j}</span>${m.mazhab ? html`<span>${m.mazhab}</span>` : null}${m.jenis ? html`<span>${m.jenis}</span>` : null}${jmlHal ? html`<span>${jmlHal} ${satuan(m)}</span>` : null}<${Lencana} m=${m} /></div>
       <div class="mk-aksi">
@@ -608,7 +608,7 @@ function BagianDepan({ m, hal, ke, nomor, cet }) {
   return html`<div style=${`--w:${warnaKitab(m)}`}>
     <section class="mk-dp-sampul" data-depan="1" aria-label=${"Sampul " + m.judul}><${Sampul} m=${m} besar />
       <div class="mk-dp-aksi"><button type="button" class="mk-btn2" onClick=${lompat}><${Icon} n="list" s=${18} />Daftar isi</button><button type="button" class="mk-btn" onClick=${() => ke(0)}><${Icon} n="bookopen" s=${18} />Mulai baca</button></div></section>
-    <section class="mk-dp mk-dp-judul" data-depan="1"><h2 dir="rtl" lang="ar">${m.jlAr || m.ar}</h2><h3>${m.jl || m.judul}</h3>
+    <section class="mk-dp mk-dp-judul" data-depan="1"><h2 dir="rtl" lang="ar">${m.jlAr || m.ar}</h2><h3>${m.jl || m.judul}</h3>${m.kenal ? html`<p class="mk-kenal">Dikenal sebagai ${m.kenal}</p>` : null}
       ${p.nama ? html`<p class="talif" dir="rtl" lang="ar">تأليف</p><p class="pga" dir="rtl" lang="ar">${p.ar}</p><p class="pgl">${p.nama}</p>` : null}
       <dl>${ket.map(([a, b]) => html`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl></section>
     ${g ? html`<section class="mk-dp mk-dp-kata" data-depan="1"><header><h2>Kata pengantar</h2><span dir="rtl" lang="ar">تَمْهِيْدٌ</span></header>

@@ -34,7 +34,7 @@ export const SEHARI = [
     ringkas: "Tidak dianjurkan. Nabi ﷺ menyuruh berjalan dengan tenang; yang sempat diikuti kerjakan, yang tertinggal sempurnakan.",
     src: [["rs", 93, "jangan"]] },
   { id: "b-keutamaan-jamaah", bab: S, sub: "Berjamaah", t: "Apa keutamaan sholat berjamaah, dan wajibkah?", alias: "hukum sholat berjamaah|pahala sholat jamaah|27 derajat|sholat di masjid|sholat sendiri di rumah|hukum sholat jamaah|wajib ke masjid laki laki|sholat munfarid",
-    ringkas: "Pahalanya dua puluh tujuh kali lipat dibanding sholat sendirian. Dalam matan Abi Syuja' hukumnya sunnah muakkad (sangat dianjurkan); sholat sendirian tetap sah.",
+    ringkas: "Pahalanya dua puluh tujuh kali lipat dibanding sholat sendirian. Dalam Al-Ghayah wat Taqrib hukumnya sunnah muakkad (sangat dianjurkan); sholat sendirian tetap sah.",
     src: [["rs", 191, "Shalat berjamaah lebih utama daripada shalat sendirian dua puluh tujuh derajat"], ["as", 24, "berjamaah"]] },
   { id: "b-shaf", bab: S, sub: "Berjamaah", t: "Bagaimana aturan meluruskan shaf?", alias: "shaf|saf|merapatkan shaf|shaf pertama|barisan sholat|shaf bolong|sholat sendirian di belakang shaf|shaf renggang|keutamaan shaf depan|makmum sendirian di belakang",
     ringkas: "Shaf diluruskan dan dirapatkan, dan shaf depan dipenuhi dulu. Nabi ﷺ sangat menekankannya sebelum bertakbir.",

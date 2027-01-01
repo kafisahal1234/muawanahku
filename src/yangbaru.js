@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.2", tgl: "2 Jan 2027", penting: false,
+    staf: ["Kitab: Matan Abi Syuja' sekarang memakai nama aslinya, Al-Ghayah wat Taqrib. Sebutan Matan Abi Syuja' tetap tertulis di bawah judulnya, dan kitabnya tetap ketemu bila dicari dengan nama Abi Syuja' atau Taqrib. Isi, tanda baca, dan catatan Anda tidak berubah."],
+    wali: ["Kitab: Matan Abi Syuja' sekarang memakai nama aslinya, Al-Ghayah wat Taqrib. Isinya tidak berubah."] },
   { v: "v29.1", tgl: "2 Jan 2027", penting: false,
     staf: ["Beranda tamu: tulisan di kotak waktu sholat lebih putih dan jamnya berwarna emas, supaya lebih jelas dibaca."],
     wali: ["Beranda sebelum masuk akun: tulisan di kotak waktu sholat lebih jelas dibaca."] },
