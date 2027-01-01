@@ -699,6 +699,20 @@ class _LayarLaporanState extends State<LayarLaporan> {
 }
 
 /// "Perlu ditindak" semua bidang digilir satu-satu supaya tiap bidang terwakili; yang sudah selesai tidak ditampilkan.
+String kunciTindak(Ev ev, ButirEv b) => '${ev.kunci}-${b.id}-${b.nama}-${b.jenis}';
+
+/// Santri yang sama bisa muncul di laporan asrama dan laporan pondok pada bidang yang sama: cukup satu baris, isunya digabung (web v28.8).
+List<(Ev, ButirEv)> satukanTindak(List<(Ev, ButirEv)> l) {
+  final m = <String, (Ev, ButirEv)>{};
+  for (final (ev, b) in l) {
+    final k = kunciTindak(ev, b), ada = m[k]?.$2;
+    m[k] = ada == null
+        ? (ev, b)
+        : (m[k]!.$1, ButirEv(id: ada.id, jenis: ada.jenis, nama: ada.nama, sub: ada.sub, isu: {...ada.isu, ...b.isu}.toList(), t: ada.t, skor: ada.skor, pj: ada.pj, pondok: ada.pondok, wadir: ada.wadir, subjek: ada.subjek));
+  }
+  return m.values.toList();
+}
+
 class KartuTindak extends StatefulWidget {
   const KartuTindak(this.evs, {super.key, required this.selesai});
   final List<Ev> evs;
@@ -717,23 +731,17 @@ class _KartuTindakState extends State<KartuTindak> {
       for (final ev in widget.evs)
         if (ev.banding == null) [for (final b in ev.perhatian) if (!_pakaiTindak(ev) || _status(_dokTindak(ev.kunciPeriode!, ev.kunci, b)) != 'selesai') (ev, b)]
     ];
-    final l = <(Ev, ButirEv)>[];
+    final urut = <(Ev, ButirEv)>[];
     for (var i = 0; g.any((x) => i < x.length); i++) {
       for (final x in g) {
-        if (i < x.length) l.add(x[i]);
+        if (i < x.length) urut.add(x[i]);
       }
     }
+    final l = satukanTindak(urut);
     if (l.isEmpty) return widget.selesai ? const KartuAman('Alhamdulillah, tidak ada yang perlu ditindak.') : const SizedBox();
-    // Santri yang sama bisa muncul dua kali (misalnya di dua laporan Kesantrian), jadi kuncinya diberi nomor urut.
-    final ada = <String, int>{};
-    ValueKey<String> kunci(Ev ev, ButirEv b) {
-      final k = '${ev.kunci}-${b.id}-${b.nama}-${b.jenis}', n = ada.update(k, (x) => x + 1, ifAbsent: () => 0);
-      return ValueKey(n == 0 ? k : '$k-$n');
-    }
-
     return Kartu(judul: widget.selesai ? 'Perlu ditindak (${l.length})' : 'Perlu ditindak', anak: [
       for (final (ev, b) in semua ? l : l.take(3))
-        BarisButir(key: kunci(ev, b), b: b, bidang: ev.kunci, periode: _pakaiTindak(ev) && !_yayasanSaja ? ev.kunciPeriode : null, ket: ev.judul, maksIsu: semua ? null : 2),
+        BarisButir(key: ValueKey(kunciTindak(ev, b)), b: b, bidang: ev.kunci, periode: _pakaiTindak(ev) && !_yayasanSaja ? ev.kunciPeriode : null, ket: ev.judul, maksIsu: semua ? null : 2),
       if (l.length > 3) TombolSemua(semua: semua, n: l.length, ketuk: () => setState(() => semua = !semua)),
     ]);
   }
