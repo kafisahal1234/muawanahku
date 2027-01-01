@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.5", tgl: "1 Jan 2027", penting: false,
+    staf: ["Menu Akun punya baris Pembaruan aplikasi. Ketuk untuk memeriksa versi baru, lalu ketuk lagi untuk memperbarui. Tamu mendapatkannya di tab Pengaturan."],
+    wali: ["Menu Akun punya baris Pembaruan aplikasi. Ketuk untuk memeriksa versi baru, lalu ketuk lagi untuk memperbarui."] },
   { v: "v27.4", tgl: "1 Jan 2027", penting: false,
     staf: ["Doa di poster dan keterangan milad ustadz dan santri diganti dengan kalimat baru.", "Poster milad ustadz tidak lagi menuliskan umur dan jabatan."],
     wali: ["Doa di poster dan keterangan milad Ananda diganti dengan kalimat baru."] },
