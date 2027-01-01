@@ -153,10 +153,9 @@ function MiladUstadz({ x, k }) {
     <rect width=${W} height=${H} fill="#F6F6F2" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
     <${Kepala} warna=${SAGE} />
     <${FotoMilad} x=${x} k=${k} cx=${290} h=${690} y2=${1060} cy=${680} kotak=${[0, 270, 560, 830]} warna=${EMAS} />
-    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
+    <g transform="translate(0 45)"><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
     <text x=${ck} y="592" text-anchor="middle" font-family=${ANTON} font-size="134" fill=${SAGE}>SELAMAT</text><text x=${ck} y="784" text-anchor="middle" font-family=${ANTON} font-size="193" fill=${SAGE}>MILAD</text>
-    <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text>
-    ${x.umur ? html`<text data-umur=${x.umur} x=${ck} y="964" text-anchor="middle" font-family=${ANTON} font-size="68" fill=${SAGE}>yang ke-${x.umur}</text>` : null}
+    <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text></g>
     <ellipse cx=${C} cy="1258" rx="400" ry="22" fill=${`url(#${k}by)`} /><rect x=${x1 + 3} y="1050" width=${kn - x1 - 6} height="204" rx="26" fill=${`url(#${k}kt)`} />
     ${doa.map((t, i) => html`<text x=${C} y=${yd + i * 44} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="31" fill="#fff">${(i ? "" : "“") + t + (i === doa.length - 1 ? "”" : "")}</text>`)}`;
 }
