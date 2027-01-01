@@ -67,7 +67,7 @@ function useGalat() {
   return [l, setL];
 }
 const waktu = ms => { const m = (Date.now() - ms) / 60e3; return m < 1 ? "baru saja" : m < 60 ? Math.floor(m) + " menit lalu" : m < 1440 ? Math.floor(m / 60) + " jam lalu" : L.fmtTgl(L.ymd(new Date(ms))); };
-export function LaporanGalat({ tanam }) {
+export function LaporanGalat() {
   useApp(); const [l, setL] = useGalat(), [buka, setBuka] = useState(null), [tanya, setTanya] = useState(null);
   const grup = []; (l || []).forEach(d => { const sig = String(d.id).split("_")[0]; let g = grup.find(x => x.sig === sig);
     if (!g) { g = { sig, pesan: d.pesan, lokasi: d.lokasi, stack: d.stack, n: 0, hp: new Set(), akun: new Set(), jenis: new Set(), layar: new Set(), versi: new Set(), ts: 0, docs: [] }; grup.push(g); }
@@ -78,8 +78,8 @@ export function LaporanGalat({ tanam }) {
     toast("Ditandai selesai"); setBuka(null); };
   const hari = grup.filter(g => Date.now() - g.ts < 864e5).length;
   const JENIS = { staff: "Ustadz", wali: "Wali", tamu: "Tamu", masuk: "Layar masuk" };
-  return html`${tanam ? null : html`<${SubHeader} title="Laporan Galat" sub=${l ? `${grup.length} jenis galat, ${hari} dalam 24 jam terakhir` : "Memuat…"} />`}
-    <div class=${tanam ? "gl tanam" : "wrap gl"}>
+  return html`<${SubHeader} title="Galat" sub=${l ? `${grup.length} jenis galat, ${hari} dalam 24 jam terakhir` : "Memuat…"} />
+    <div class="wrap gl">
       <p class="gl-info"><${Icon} n="shield" s=${16} /><span>Kesalahan aplikasi di HP pengguna tercatat otomatis (tanpa data santri), dan yang baru dikirim sebagai notifikasi ke akun Admin. Galat yang sudah diperbaiki: ketuk lalu <b>Tandai selesai</b>. Catatan lebih dari 30 hari dihapus sendiri.</span></p>
       ${l === null ? html`<${Kerangka} n=${4} />` : !grup.length ? html`<div class="gl-kosong"><span><${Icon} n="check" s=${26} w=${2.6} /></span><b>Tidak ada galat</b><small>Aplikasi berjalan normal di semua HP.</small></div>`
         : grup.map(g => html`<button type="button" key=${g.sig} class=${"gl-item" + (Date.now() - g.ts < 864e5 ? " baru" : "")} onClick=${() => setBuka(buka === g.sig ? null : g.sig)}>

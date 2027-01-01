@@ -221,9 +221,10 @@ export async function connectFirestore(cfg) {
 
 // v6.16 Kabar untuk tamu (tanpa akun): mk_publik = salinan kabar siap tampil (disusun akun staf), dibaca tanpa sesi.
 // Kueri terbaru (urut waktu, dibatasi n) + baca/tulis satu dokumen langsung (tidak ikut data aplikasi).
-export function dengarTerbaru(col, field, n, cb) {
+// sejak (pilihan): hanya dokumen yang field-nya mulai dari nilai itu, supaya yang lama tidak ikut dibaca
+export function dengarTerbaru(col, field, n, cb, sejak) {
   if (!FS || !DB) return () => {};
-  try { return FS.onSnapshot(FS.query(FS.collection(DB, "mk_" + col), FS.orderBy(field, "desc"), FS.limit(n)), snap => cb(snap.docs.map(x => ({ id: x.id, ...dec(x.data()) })), null), e => cb(null, e || true)); }
+  try { return FS.onSnapshot(FS.query(FS.collection(DB, "mk_" + col), ...(sejak ? [FS.where(field, ">=", sejak)] : []), FS.orderBy(field, "desc"), FS.limit(n)), snap => cb(snap.docs.map(x => ({ id: x.id, ...dec(x.data()) })), null), e => cb(null, e || true)); }
   catch (e) { return () => {}; }
 }
 export async function bacaDoc(col, id, server) {

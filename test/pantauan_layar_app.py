@@ -27,12 +27,19 @@ async def lebar(b, errs, nama, w, h, tema):
     assert satu[2][0]["on"] is True and satu[2][0]["jenis"] == "staff"
     # layar
     await masuk("admin123", "contoh123"); await g.reload(); await lewat(3500); await g.clock.set_system_time("2027-01-19T09:10:00+07:00"); await g.evaluate(ISI); await g.evaluate("__nav.go('pantauanAplikasi')"); await lewat(900); await foto("pengguna")
-    t = await g.inner_text(".ap"); print(nama, " | ".join(t.split("\n"))[:700]); assert await g.inner_text(".ap-kn>b") == "7", "aktif sekarang"
-    for r in ["Hari ini", "30 hari", "3 bulan"]: await g.get_by_role("button", name=r, exact=True).click(); await lewat(400); await foto("p_" + r.replace(" ", ""))
-    await g.get_by_role("button", name="Wali santri", exact=True).click(); await lewat(300); await g.locator(".ap .seg button", has_text="Belum aktif").click(); await lewat(300); await foto("belum"); await g.get_by_role("button", name="Tamu", exact=True).click(); await lewat(300); await foto("tamu")
-    for r in ["Galat", "Biaya"]: await g.get_by_role("button", name=r, exact=True).click(); await lewat(400); await foto(r.lower())
-    print(nama, " | ".join((await g.inner_text(".ap")).split("\n"))[:900]); await g.get_by_role("button", name="Desember 2026").click(); await lewat(300); await foto("biaya_lalu")
-    await g.evaluate("localStorage.removeItem('mq:biaya-lokal');__nav.back()"); await lewat(400); await g.evaluate("__nav.go('pantauanAplikasi',{tab:'biaya'})"); await lewat(600); await foto("biaya_kosong"); await c.close()
+    t = await g.inner_text(".ap"); print(nama, " | ".join(t.split("\n"))[:700]); assert await g.inner_text(".ap-kini .ap-org b") == "7", "aktif sekarang"
+    for r in ["Hari ini", "30 hari", "3 bulan", "7 hari"]: await g.get_by_role("button", name=r, exact=True).click(); await lewat(400); await foto("p_" + r.replace(" ", ""))
+    for i, k in enumerate(["ustadz", "wali", "tamu"]):
+        await g.locator(".ap-kl button").nth(i).click(); await lewat(500); await foto("k_" + k)
+        if k == "wali": await g.locator(".seg button", has_text="Belum").click(); await lewat(300); await foto("k_wali_belum")
+        await g.evaluate("__nav.back()"); await lewat(400)
+    await g.locator(".ap-ke").first.click(); await lewat(400); await foto("menu"); await g.evaluate("__nav.back()"); await lewat(400)
+    # Pengguna, Galat, dan Biaya baris sendiri di Pantauan & Riwayat; tautan notifikasi lama tetap membuka layar yang benar
+    await g.evaluate("__nav.go('pantau')"); await lewat(500); await foto("daftar"); r = await g.evaluate("[...document.querySelectorAll('.scr .menu-row .mr-t')].map(x=>x.childNodes[0].textContent.trim())"); assert r == ["Pengguna", "Galat", "Biaya", "Riwayat perubahan", "Laporan konten"], r
+    for x in r: await g.locator(".scr .menu-row", has_text=x).first.click(); await lewat(500); j = await g.inner_text(".sub-h h1"); assert j.lower() == x.lower(), (x, j); await foto("b_" + x.split()[0].lower()); await g.evaluate("__nav.back()"); await lewat(400)
+    for k, x in [("galat", "Galat"), ("biaya", "Biaya")]: await g.evaluate(f"__nav.go('pantauanAplikasi',{{tab:'{k}'}})"); await lewat(500); assert await g.inner_text(".sub-h h1") == x; 
+    await g.get_by_role("button", name="Desember 2026").click(); await lewat(300); await foto("biaya_lalu")
+    await g.evaluate("localStorage.removeItem('mq:biaya-lokal');__nav.back()"); await lewat(400); await g.evaluate("__nav.go('pantauBiaya')"); await lewat(600); await foto("biaya_kosong"); await c.close()
 async def main():
     errs = []
     async with async_playwright() as p:
