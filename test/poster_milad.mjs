@@ -16,14 +16,14 @@ await p.evaluate(async () => {
   const orang = (g, kulit, baju) => { g.fillStyle = baju; g.beginPath(); g.ellipse(200, 480, 170, 210, 0, 0, 7); g.fill(); g.fillStyle = kulit; g.beginPath(); g.ellipse(200, 170, 75, 95, 0, 0, 7); g.fill(); };
   const badan = c(400, 500, g => { g.fillStyle = "#99a"; g.fillRect(0, 0, 400, 500); orang(g, "#C98F65", "#fff"); g.fillStyle = "#222"; g.fillRect(130, 60, 140, 60); }), masker = c(400, 500, g => { g.fillStyle = "#000"; g.fillRect(0, 0, 400, 500); orang(g, "#fff", "#fff"); }), foto = c(400, 400, g => { g.fillStyle = "#8AB6A0"; g.fillRect(0, 0, 400, 400); orang(g, "#C98F65", "#345"); });
   const l = [["Ahmad", "santri", 13, { fotoBadan: badan, fotoMasker: masker }], ["Muhammad Zaidan Contoi", "santri", 15, { foto }], ["Fulan Contog", "santri", 0, {}], ["Ust. Contoh Satu, S.Pd", "staff", 41, { fotoBadan: badan, fotoMasker: masker }], ["Ust. Abdurrahman Contohnugraha", "staff", 28, { foto }], ["MUHAMMAD WAHYU MAWWAMAO", "staff", 33, {}]];
-  await window.gambar(l.map(([nama, kind, umur, f], i) => ({ umur, jabatan: kind === "staff" && i < 5 ? "Wadir Kurikulum" : "", id: "milad-" + kind + "-u" + i + "-2026-12-31", tipe: "milad", nama, ayah: "Bapak", judul: "Milad " + nama, ...f })));
+  await window.gambar(l.map(([nama, kind, umur, f], i) => ({ umur, id: "milad-" + kind + "-u" + i + "-2026-12-31", tipe: "milad", nama, ayah: "Bapak", judul: "Milad " + nama, ...f })));
   await document.fonts.ready; await Promise.all([...document.fonts].map(f => f.load()));
 });
 await p.waitForTimeout(500);
 const h = await p.evaluate(() => [...document.querySelectorAll("svg[data-poster]")].map(s => ({ teks: s.textContent, umur: (s.querySelector("[data-umur]") || { dataset: {} }).dataset.umur || "", luar: [...s.querySelectorAll("text")].some(t => { const q = t.getBBox(); return q.x < 40 || q.x + q.width > 1040; }) })));
-cek(h.length === 6, "jumlah poster " + h.length); cek(h.map(x => x.umur).join() === "13,15,,41,28,33", "umur " + h.map(x => x.umur));
+cek(h.length === 6, "jumlah poster " + h.length); cek(h.map(x => x.umur).join() === "13,15,,,,", "umur " + h.map(x => x.umur));
 h.forEach((x, i) => { cek(!/muawanah\.|muawanahqu\.com/i.test(x.teks), "kaki masih ada " + i); cek(!x.luar, "tulisan keluar bingkai " + i); });
-cek(h.every(x => /semoga/i.test(x.teks)), "doa di poster"); cek(!h.slice(3).some(x => /Kurikulum Al Muawanah|Kampung Qur/.test(x.teks)), "Al Muawanah di bawah nama ustadz");
+cek(!h.slice(3).some(x => /yang ke-/.test(x.teks)), "umur di poster ustadz"); cek(h.every(x => /semoga/i.test(x.teks)), "doa di poster"); cek(!h.slice(3).some(x => /Kampung Qur/.test(x.teks)), "Al Muawanah di bawah nama ustadz");
 const j = await p.evaluate(() => window.jpg("milad-santri-u0-2026-12-31")); cek(j[0] === 1080 && j[1] === 1350, "ukuran foto unduhan " + j.slice(0, 2));
 fs.mkdirSync("test/out", { recursive: true }); fs.writeFileSync("test/out/milad_unduh.jpg", Buffer.from(j[2].split(",")[1], "base64")); await p.screenshot({ path: "test/out/milad.png" }); await b.close();
 console.log("MILAD SALAH " + salah); process.exit(salah ? 1 : 0);
