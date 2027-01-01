@@ -1,5 +1,6 @@
 // Penyimpanan: db bersama Claude (artifact) → Firebase (bila dikonfigurasi) → localStorage browser.
-import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, bersihkanSimpanan, tertundaBersih, tundaBersih, dengarDoc, HAPUS } from "./cloud.js";
+import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, sudahTerkirim, tandaiBersih, bersihkanSimpanan, tertundaBersih, tundaBersih, dengarDoc, bacaDoc, HAPUS } from "./cloud.js";
+import { KOL_ARSIP, bacaArsip, simpanArsip, buangArsip, hapusArsip } from "./arsip_hp.js";
 export { HAPUS };
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
   "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "cekSehat", "tindakLanjut", "rapat", "silabus", "rekapPimpinan", "server"];
@@ -140,10 +141,10 @@ let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
-const TANPA_WALI = ["server", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus"];
+const TANPA_WALI = ["server", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus", "hafalanTitik"]; // v28.7 hafalanTitik: setoran ananda selalu diunduh utuh, titik awal tidak perlu
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
-const SARING_WALI = { cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
+const SARING_WALI = { setoran: "kabar", cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
 // v19.8 koleksi yang hanya didengar staf berperan tertentu (aturan database menolak yang lain). Staf tanpa peran itu TIDAK
 // memasang pendengar sama sekali. Peran dibaca dari mk_staffEdit akun yang masuk (S.peranStaf dari logic.js); Admin = "admin".
 // Wali tetap lewat kueri tersaring ananda (SARING_WALI). Harus sama dengan firestore.rules.
@@ -157,41 +158,73 @@ export const PERAN_KOL = { cekSehat: PERAN_SEHAT, kesehatan: PERAN_SEHAT,
 export const cerminSakit = r => ({ santri: r.santri || "", mulai: r.mulai || "", sembuh: r.sembuh || "", dicek: r.dicek || "", ts: r.ts || Date.now() });
 const peranStaf = () => { try { return typeof S.peranStaf === "function" ? S.peranStaf() : null; } catch (e) { return null; } }; // null = belum diketahui
 const bolehKolPeran = c => { const r = peranStaf(); return !!r && r.some(x => PERAN_KOL[c].includes(x)); };
-const kueriWali = (kol, c, sid) => (SARING_WALI[c] === "status" ? kol.where("status." + sid, "!=", null) : kol.where(SARING_WALI[c], "==", sid));
+// v28.7 setoran untuk akun wali: seluruh setoran ananda + yang tampil di Kabar saja (tasmi' dan selesai juz santri lain), bukan setoran semua santri.
+// Tiga kueri digabung menjadi satu hasil; baru diteruskan setelah ketiganya terbaca supaya angka hafalan tidak berubah-ubah di layar. Sama dengan setoranKabar() di aplikasi HP.
+const setoranWali = (kol, sid) => ({ onSnapshot: (cb, err) => {
+  const q = [["santri", "==", sid], ["jenis", "==", "tasmi"], ["sesudah", ">=", 300]], isi = q.map(() => null); let pernah = false; // 300 = baris juz terpendek (L.juzLines)
+  const un = q.map((k, i) => kol.where(...k).onSnapshot(snap => {
+    isi[i] = snap; if (isi.some(x => !x)) return;
+    const m = new Map(); isi.forEach(x => x.docs.forEach(d => m.set(d.id, d)));
+    const berubah = !pernah || snap.berubah !== false; pernah = true;
+    cb({ docs: [...m.values()], berubah, metadata: { fromCache: isi.some(x => x.metadata.fromCache) } });
+  }, err));
+  return () => un.forEach(f => { try { f(); } catch (e) { } });
+} });
+const DOK_WALI = ["santriEdit", "dataAwal"]; // wali: hanya dokumen ananda
+const kueriWali = (kol, c, sid) => (SARING_WALI[c] === "kabar" ? setoranWali(kol, sid) : SARING_WALI[c] === "status" ? kol.where("status." + sid, "!=", null) : kol.where(SARING_WALI[c], "==", sid));
 const sidWaliTersimpan = () => { try { const u = JSON.parse(localStorage.getItem("mk_user") || "null"); return u && u.kind === "wali" ? u.id : ""; } catch (e) { return ""; } };
 let waliAktif = "";
 // v5.97 hemat kuota tahap 2: catatan harian hanya diunduh sejak awal semester lalu (batas dari logic.js lewat S.hitungBatas;
 // "" = tanpa batas, mis. sampai Juli 2027 karena aplikasi baru dipakai Nov 2026). Data lama tetap di database dan dimuat saat dibuka (mintaLama).
 // Setoran hanya dibatasi bila titik awal hafalan dari server (mk_hafalanTitik) sudah ada — tanpa itu hitungan hafalan tidak lengkap.
 // v19.8: BAP tidak dibatasi (dokumennya kecil) — poin pelanggaran & saran tindakan memakai akumulasi sejak awal, jadi semua BAP harus terunduh
-const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", mutLibur: "tanggal", izin: "ts", log: "ts" };
+const SARING_TGL = { setoran: "tanggal", absenHalaqah: "tanggal", absenKelas: "tanggal", motd: "tanggal", mutabaah: "tanggal", khidmah: "tanggal", izinGuru: "tanggal", mutLibur: "tanggal", izin: "ts" };
 const nilaiBatas = (c, b) => (SARING_TGL[c] === "ts" ? new Date(b + "T00:00:00+07:00").getTime() : b);
-let batasAktif = "", batasMuat = "", lamaJanji = null, lamaWaliSetoran = false;
+let batasAktif = "", batasMuat = "", lamaJanji = null;
+// v28.7 hemat bacaan tahap 3 (akun staf): catatan yang lebih tua dari sepekan disimpan di HP (arsip_hp.js), jadi tiap dibuka hanya 7 sampai 14 hari
+// terakhir yang diunduh. Isi S.data tetap LENGKAP seperti sebelumnya, sehingga semua hitungan (hafalan, rekap, rapor) tidak berubah.
+const HARI_BARU = 7; let arsip = {}, arsipMuat = {}, arsipKe = 0; // arsipMuat = semua yang tersimpan di HP; arsip = yang sedang dipakai (batas semesternya sama)
+// // arsipKe: pendengar lama yang sudah diganti tidak boleh menulis
+const ymdMundur = (n, ms = Date.now()) => new Date(ms + 7 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
+const didengar = (c, d, sampai) => { const v = d && d[SARING_TGL[c]], b = nilaiBatas(c, sampai); return typeof v === typeof b && v >= b; }; // sama dengan saringan kueri ">="
+// Riwayat perubahan (mk_log): hanya 7 hari terakhir yang didengar, selebihnya dimuat saat layarnya dibuka (mintaLog).
+let logDari = "", logJanji = null; const logDiminta = new Set();
+export function mintaLog(dari = "") { // dari = YYYY-MM-DD, "" = semua
+  if (!db || !S.cloud || !logDari || dari >= logDari || (typeof navigator !== "undefined" && navigator.onLine === false)) return logJanji || Promise.resolve();
+  if (logJanji) return logJanji.then(() => mintaLog(dari));
+  const sampai = logDari, ke = arsipKe;
+  return (logJanji = muatLog([...(dari ? [["ts", ">=", nilaiBatas("izin", dari)]] : []), ["ts", "<", nilaiBatas("izin", sampai)]]).then(ok => { if (ok && ke === arsipKe) logDari = dari || "0000-00-00"; logJanji = null; }));
+}
+export const mintaLogDari = (kolom, nilai) => { const k = kolom + "=" + nilai; if (!db || !S.cloud || !logDari || logDari === "0000-00-00" || !nilai || logDiminta.has(k)) return; logDiminta.add(k); muatLog([[kolom, "==", nilai]]).then(ok => { if (!ok) logDiminta.delete(k); }); };
+async function muatLog(syarat) {
+  const kol = db.collection("mk_log"), ke = arsipKe; if (typeof kol.cari !== "function") return false; S.memuatLog = (S.memuatLog || 0) + 1; emit(); let ok = false;
+  try { const o = await kol.cari(syarat); if (ke === arsipKe) { S.lama.log = { ...(S.lama.log || {}), ...o }; S.data.log = { ...o, ...S.data.log }; ok = true; } }
+  catch (e) { toast("Riwayat lama belum bisa dimuat. Periksa internet lalu buka lagi.", "err"); }
+  S.memuatLog--; emit(); return ok;
+}
 const kolBatas = {}; // koleksi → batas yang dipakai pendengarnya ("" = penuh)
 S.lama = {}; S.batasSetoran = ""; S.batasData = "";
 const hitungBatas = () => { try { return S.cloud && typeof S.hitungBatas === "function" ? S.hitungBatas() || "" : ""; } catch (e) { return ""; } };
 const titikSiap = b => !!b && Object.values(S.data.hafalanTitik || {}).some(d => d && d.titik && Object.keys(d.titik).some(k => k >= b));
 const gabungLama = (c, o) => (S.lama[c] ? { ...S.lama[c], ...o } : o);
 export const tungguLama = () => lamaJanji;
-try { if (typeof self !== "undefined" && self.__MQ_EMU) self.__mqUjiMinta = d => mintaLama(d); } catch (e) { } // uji emulator saja
+try { if (typeof self !== "undefined" && self.__MQ_EMU) { self.__mqUjiMinta = d => mintaLama(d); self.__mqUjiLog = d => mintaLog(d); self.__mqUjiKeluar = () => keluarSesi(); } } catch (e) { } // uji emulator saja
 // Muat sekali catatan yang lebih tua dari batas unduh (rekap/laporan/riwayat periode lama, Asisten AI). Tidak membuat pendengar baru.
 export function mintaLama(dari) {
   if (!db || !S.cloud || !batasMuat || !dari || dari >= batasMuat) return lamaJanji;
   if (lamaJanji) return lamaJanji;
   if (Date.now() - (S._gagalLama || 0) < 30000) return null; // baru saja gagal: jangan dicoba di setiap gambar ulang layar
   if (typeof navigator !== "undefined" && navigator.onLine === false) { S._gagalLama = Date.now(); if (!S._tLama || Date.now() - S._tLama > 60000) { S._tLama = Date.now(); toast("Catatan lama perlu internet untuk dimuat.", "err"); } return null; }
-  const sampai = batasMuat, wali = S.sesi && S.sesi.jenis === "wali";
+  const sampai = batasMuat;
   lamaJanji = (async () => {
     S.memuatLama = true; emit();
     try {
       for (const c of Object.keys(SARING_TGL)) {
         if (!kolBatas[c]) continue; const kol = db.collection("mk_" + c); if (typeof kol.cari !== "function") continue;
-        let docs;
-        if (wali) { if (c !== "setoran" || lamaWaliSetoran) continue; docs = await kol.cari([["santri", "==", waliAktif || sidWaliTersimpan()]]); lamaWaliSetoran = true; } // wali: seluruh setoran ananda saja
-        else docs = await kol.cari([[SARING_TGL[c], ">=", nilaiBatas(c, dari)], [SARING_TGL[c], "<", nilaiBatas(c, sampai)]]);
+        const docs = await kol.cari([[SARING_TGL[c], ">=", nilaiBatas(c, dari)], [SARING_TGL[c], "<", nilaiBatas(c, sampai)]]);
         S.lama[c] = { ...(S.lama[c] || {}), ...docs }; S.data[c] = { ...docs, ...S.data[c] };
       }
-      batasMuat = wali ? "0000-00-00" : dari; S.batasData = batasMuat;
+      batasMuat = dari; S.batasData = batasMuat;
     } catch (e) { S.lamaGalat = String((e && (e.code || e.message)) || e); console.warn("Data lama belum bisa dimuat:", S.lamaGalat); S._gagalLama = Date.now();
       if (!S._tLama || Date.now() - S._tLama > 60000) { S._tLama = Date.now(); toast("Catatan lama belum bisa dimuat. Periksa internet lalu coba lagi.", "err"); } }
     S.memuatLama = false; lamaJanji = null; emit();
@@ -229,20 +262,21 @@ export function dengarKhusus(col, saring = null) {
 // sudah terbaca? (mode lokal selalu siap) · galat = ditolak server
 export const khususSiap = (col, saring) => S.mode !== "db" || !S.cloud || !!(khusus[col] && khusus[col].k === (saring ? saring.join("=") : "*") && khusus[col].siap);
 export const khususGalat = col => !!(khusus[col] && khusus[col].galat);
-function berhentiDengar() { Object.keys(khusus).forEach(c => { try { khusus[c].un && khusus[c].un(); } catch (e) { } delete khusus[c]; }); waliAktif = ""; S.santriKuSiap = ""; batasAktif = ""; batasMuat = ""; lamaWaliSetoran = false; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
+function berhentiDengar() { Object.keys(khusus).forEach(c => { try { khusus[c].un && khusus[c].un(); } catch (e) { } delete khusus[c]; }); waliAktif = ""; S.santriKuSiap = ""; S.tungguSetoran = false; arsipKe++; arsip = {}; arsipMuat = {}; logDari = ""; logJanji = null; logDiminta.clear(); batasAktif = ""; batasMuat = ""; S.lama = {}; S.batasSetoran = ""; S.batasData = ""; Object.keys(kolBatas).forEach(c => delete kolBatas[c]); try { simakUnsub && simakUnsub(); } catch (e) { } simakUnsub = null; simakUntuk = ""; try { ajuUnsub && ajuUnsub(); } catch (e) { } ajuUnsub = null; ajuUntuk = ""; try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; unsubs.forEach(f => { try { f(); } catch (e) { } }); unsubs = []; Object.keys(unsubKol).forEach(c => { try { unsubKol[c](); } catch (e) { } delete unsubKol[c]; }); }
 const TITIK_OK = "mk_titik_ok"; // batas yang titik awal hafalannya sudah ada (diingat agar setoran langsung diunduh terbatas saat dibuka lagi)
 function dengar(jenis) {
   berhentiDengar();
   const sidW = jenis === "wali" && S.cloud ? sidWaliTersimpan() : ""; waliAktif = sidW;
   // v5.93 wali: biodata hanya dokumen ananda (mk_santriEdit/<sid>); santri lain dari mk_santriRingkas
-  const cols = (jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c) && !(S.cloud && TANPA_WALI.includes(c)) && !(S.cloud && SARING_WALI[c] && !sidW) && !(S.cloud && c === "santriEdit" && !sidW))
+  const cols = (jenis === "wali" ? COLS.filter(c => !KHUSUS_STAF.includes(c) && !(S.cloud && TANPA_WALI.includes(c)) && !(S.cloud && SARING_WALI[c] && !sidW) && !(S.cloud && DOK_WALI.includes(c) && !sidW))
     : COLS.filter(c => !(S.cloud && KHUSUS_WALI.includes(c)) && !(S.cloud && PERAN_KOL[c]))).filter(c => !(S.cloud && TERSARING.includes(c)));
   const kolPeran = jenis !== "wali" && S.cloud ? Object.keys(PERAN_KOL) : []; // dipasang setelah peran akun terbaca (pasangPeran)
   COLS.forEach(c => (S.data[c] = {}));
   S.ready = false;
-  let B = hitungBatas(); batasAktif = B; batasMuat = B; S.batasData = B;
-  // wali: hanya setoran yang dibatasi tanggal (catatan lain sudah tersaring per ananda / berukuran kecil)
-  const kenaBatas = c => !!B && !!SARING_TGL[c] && (jenis !== "wali" || c === "setoran");
+  const batasKini = () => (jenis === "wali" ? "" : hitungBatas()); // wali: catatannya sudah tersaring per ananda, tidak dibatasi tanggal
+  const ke = arsipKe, pakaiArsip = jenis === "staff" && !!S.cloud, kolServer = new Set(); // kolServer: isi pendengar sudah dari server (bukan simpanan HP)
+  let B = batasKini(); batasAktif = B; batasMuat = B; S.batasData = B;
+  const kenaBatas = c => !!B && !!SARING_TGL[c];
   const titikOkTersimpan = () => { try { return localStorage.getItem(TITIK_OK) === B; } catch (e) { return false; } };
   let pending = new Set(cols), belumAda = new Set(cols), siapCepat = null, adaIsi = false, titikDariServer = false;
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; S.note = "Data bersama belum terjangkau, mungkin belum terbaru."; emit(); } }, 10000);
@@ -255,20 +289,24 @@ function dengar(jenis) {
     const kol = db.collection("mk_" + c), bisaSaring = typeof kol.where === "function";
     const b = !qPakai && bisaSaring && kenaBatas(c) && (c !== "setoran" || titikOkTersimpan()) ? B : ""; kolBatas[c] = b;
     if (c === "setoran") S.batasSetoran = b;
+    kolServer.delete(c); let mulai = b; // mulai = tanggal awal yang didengar
+    if (arsip[c]) { delete arsip[c]; delete S.lama[c]; }
+    if (arsipMuat[c] && arsipMuat[c].b === b && bisaSaring && !qPakai) { arsip[c] = arsipMuat[c]; mulai = arsip[c].sampai; S.lama[c] = { ...arsip[c].isi }; adaIsi = true; }
+    if (c === "log" && pakaiArsip && bisaSaring && !qPakai) { mulai = logDari = ymdMundur(HARI_BARU); }
     const q = qPakai || (jenis === "wali" && (c === "story" || c === "dokumen") && bisaSaring ? kol.where("untuk", "==", "semua")
-      : sidW && c === "santriEdit" && S.cloud && kol.doc(sidW).onSnapshot ? kol.doc(sidW)
-      : sidW && SARING_WALI[c] && bisaSaring ? kueriWali(kol, c, sidW) : b ? kol.where(SARING_TGL[c], ">=", nilaiBatas(c, b)) : kol);
+      : sidW && DOK_WALI.includes(c) && S.cloud && kol.doc(sidW).onSnapshot ? kol.doc(sidW)
+      : sidW && SARING_WALI[c] && bisaSaring ? kueriWali(kol, c, sidW) : mulai ? kol.where(SARING_TGL[c] || "ts", ">=", c === "log" ? nilaiBatas("izin", mulai) : nilaiBatas(c, mulai)) : kol);
     const u = q.onSnapshot(snap => {
       const siapDulu = S.ready, ubah = snap.berubah !== false; // false = isinya sama, hanya keterangan simpan/kirim yang berganti: layar tidak digambar ulang
       if (ubah) { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = gabungLama(c, o); tandaRingan(c); if (snap.docs.length) adaIsi = true; }
       if (c === "santriEdit" && sidW) S.santriKuSiap = sidW; // biodata ananda sudah terbaca (sebelum ini akun wali jangan dianggap hilang)
-      if (!snap.metadata.fromCache) pending.delete(c);
+      if (!snap.metadata.fromCache) { pending.delete(c); kolServer.add(c); }
       belumAda.delete(c); cekCepat();
       if (S.cloud && KOL_KERANGKA.includes(c) && !snap.metadata.fromCache) simpanKerangka();
       if (ubah) terapAntrean(c);
       if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); }
       if (c === "hafalanTitik" && !snap.metadata.fromCache) { titikDariServer = true; if (B) cekTitik(); }
-      if (c === "kalender" && !snap.metadata.fromCache && hitungBatas() !== batasAktif) gantiBatas();
+      if (c === "kalender" && !snap.metadata.fromCache && batasKini() !== batasAktif) gantiBatas();
       if (c === "staffEdit" && kolPeran.length) pasangPeran();
       if (jenis !== "wali" && !snap.metadata.fromCache && S.setelahServer) { try { S.setelahServer(c); } catch (e) { console.error(e); } } // v19.9 rekap pimpinan
       if (c === "kesehatan" && jenis !== "wali" && S.cloud && !snap.metadata.fromCache) { clearTimeout(S._tCermin); S._tCermin = setTimeout(cerminSemua, 4000); }
@@ -306,9 +344,49 @@ function dengar(jenis) {
   };
   // tanggal semester di Kalender berubah (atau masuk pertama kali tanpa kerangka: batas awal dihitung dari setelan bawaan)
   // → hanya pendengar koleksi bertanggal yang dipasang ulang; data lain tidak dikosongkan (akun tetap dikenali)
-  const gantiBatas = () => { const nb = hitungBatas(); if (nb === batasAktif) return; S.lama = {}; B = nb; batasAktif = nb; batasMuat = nb; S.batasData = nb;
+  const gantiBatas = () => { const nb = batasKini(); if (nb === batasAktif) return; S.lama = {}; B = nb; batasAktif = nb; batasMuat = nb; S.batasData = nb;
     cols.filter(c => SARING_TGL[c]).forEach(c => pasang(c)); if (B && titikDariServer) cekTitik(); };
-  cols.forEach(c => pasang(c));
+  if (!pakaiArsip) { cols.forEach(c => pasang(c)); return; }
+  cols.filter(c => !KOL_ARSIP.includes(c)).forEach(c => pasang(c));
+  // ---- catatan lama di HP (v28.7) ----
+  const akunKu = (S.sesi && S.sesi.u) || "", kolArsip = cols.filter(c => KOL_ARSIP.includes(c)), hidup = () => ke === arsipKe;
+  const unduhPenuh = kol => { if (kol.length) kol.forEach(c => { delete arsipMuat[c]; buangArsip(c); pasang(c); }); }; // ragu sedikit saja → unduh seperti biasa
+  const sudahUbah = new Map(); let unUbah = null;
+  const bacaUbah = async snap => { // catatan lama yang berubah di server: dibaca ulang satu per satu
+    const l = snap.docs.map(d => ({ k: d.id, ...d.data() })).filter(x => arsipMuat[x.kol] && x.ts > arsipMuat[x.kol].cek && sudahUbah.get(x.k) !== x.ts);
+    if (l.length > 300) { unduhPenuh([...new Set(l.map(x => x.kol))]); return; }
+    const gagal = new Set(), berubah = new Set();
+    await Promise.all(l.map(async x => { try { const a = arsipMuat[x.kol], d = await bacaDoc(x.kol, x.id, true); if (!hidup() || arsipMuat[x.kol] !== a) return;
+      if (d && !didengar(x.kol, d, a.sampai)) a.isi = { ...a.isi, [x.id]: d }; else { const o = { ...a.isi }; delete o[x.id]; a.isi = o; }
+      sudahUbah.set(x.k, x.ts); berubah.add(x.kol); if (arsip[x.kol] !== a) return; // batas semester sedang berganti: tampilan memakai unduhan biasa
+      S.lama[x.kol] = { ...(S.lama[x.kol] || {}) }; const n = { ...S.data[x.kol] }; if (d) n[x.id] = d; else delete n[x.id];
+      if (a.isi[x.id]) S.lama[x.kol][x.id] = d; else delete S.lama[x.kol][x.id];
+      S.data[x.kol] = n; tandaRingan(x.kol); } catch (e) { gagal.add(x.kol); } }));
+    if (!hidup() || snap.metadata.fromCache) return;
+    if (gagal.size && navigator.onLine !== false) unduhPenuh([...gagal]);
+    // memakai jam server (bukan jam HP), dimundurkan sejam karena penanda bisa datang sedikit terlambat
+    const sampai = Math.max(0, ...snap.docs.map(d => Number(d.data().ts) || 0)) - 3600e3; for (const c of Object.keys(arsipMuat)) if (!gagal.has(c) && (berubah.has(c) || sampai - arsipMuat[c].cek > 12 * 3600e3)) { if (sampai > arsipMuat[c].cek) arsipMuat[c].cek = sampai; simpanArsip(arsipMuat[c]); }
+    if (berubah.size) emitNanti();
+  };
+  const dengarUbah = () => { const cek = Math.min(...Object.values(arsipMuat).map(a => a.cek)); if (!Number.isFinite(cek)) { pending.delete("ubahLama"); return; }
+    const beres = () => { pending.delete("ubahLama"); if (pending.size === 0 && !S.ready) { S.ready = true; clearTimeout(timer); emit(); } };
+    unUbah = db.collection("mk_ubahLama").where("ts", ">", cek).onSnapshot(snap => { if (!hidup() || snap.berubah === false) { if (!snap.metadata.fromCache) beres(); return; } const sv = !snap.metadata.fromCache; bacaUbah(snap).then(() => { if (sv && hidup()) beres(); }); },
+      () => { if (!hidup()) return; unduhPenuh(Object.keys(arsipMuat)); beres(); });
+    unsubs.push(unUbah); };
+  // sesudah semuanya terbaca dari server: catatan yang sudah lewat sepekan dipindah ke simpanan HP (dari yang baru diunduh, tanpa membaca lagi)
+  const rawat = async () => { if (!hidup() || S.antrean > 0 || navigator.onLine === false || !kolArsip.every(c => kolServer.has(c))) return;
+    const perlu = kolArsip.filter(c => !arsip[c] || arsip[c].sampai <= ymdMundur(HARI_BARU * 2)); if (!perlu.length) return;
+    let aktif = null; try { aktif = await bacaDoc("ubahLama", "_aktif", true); } catch (e) { return; }
+    if (!aktif || Date.now() - aktif.ts > 30 * 864e5) return; // pemicu di server belum terbukti berjalan: jangan menyimpan
+    const kini = Math.min(Date.now() - 3600e3, aktif.ts), T = ymdMundur(HARI_BARU, kini); // jam server: jam HP yang terlalu maju tidak boleh ikut menyimpan catatan yang masih baru
+    for (const c of perlu) { if (!hidup()) return; const a = arsip[c]; if (a && a.sampai >= T) continue; const b = kolBatas[c] || "", isi = a ? { ...a.isi } : {};
+      for (const [id, d] of Object.entries(S.data[c] || {})) { if (didengar(c, d, T) || (a ? !didengar(c, d, a.sampai) : b && !didengar(c, d, b))) continue; isi[id] = d; }
+      // yang didengar tetap sejak tanggal semula; batas baru dipakai saat aplikasi dibuka berikutnya
+      await simpanArsip({ kol: c, akun: akunKu, b, sampai: T, cek: a ? a.cek : kini - 3600e3, buat: a ? a.buat : Date.now(), isi }); } };
+  pending.add("ubahLama");
+  const mulaiArsip = l => { if (!hidup()) return; arsipMuat = l; kolArsip.forEach(c => pasang(c)); dengarUbah(); };
+  bacaArsip(akunKu).then(mulaiArsip, () => mulaiArsip({}));
+  const tRawat = setInterval(() => { if (!hidup()) { clearInterval(tRawat); return; } if (S.ready && kolArsip.every(c => kolServer.has(c))) { clearInterval(tRawat); setTimeout(rawat, self.__MQ_EMU ? 0 : 15000); } }, 2000);
 }
 // v5.93 Admin: sesi awal belum memuat sid sehingga daftar akun sempat ditolak; setelah sid tercatat, pasang pendengar semua akun
 export function dengarAkunPenuh() {
@@ -325,10 +403,12 @@ export function dengarWali(sid) {
   // biodata ananda saja (aturan menolak membaca biodata santri lain)
   { const k = db.collection("mk_santriEdit").doc(sid); if (typeof k.onSnapshot === "function") { const u = k.onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data.santriEdit = o; S.santriKuSiap = sid; emit(); },
       err => { console.warn("Biodata ananda belum bisa dibaca:", err && (err.code || err.message)); }); if (typeof u === "function") unsubs.push(u); } }
-  Object.keys(SARING_WALI).forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
-    const u = kueriWali(kol, c, sid).onSnapshot(snap => { if (snap.berubah === false) return; const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
-      terapAntrean(c); emitNanti(); },
-      err => { console.warn("Catatan ananda belum bisa dibaca (" + c + "):", err && (err.code || err.message)); });
+  // setoran ananda ditunggu sebentar sebelum Beranda tampil: angka hafalan langsung benar, tidak mulai dari nol
+  S.tungguSetoran = true; const sudahSetoran = () => { if (S.tungguSetoran) { S.tungguSetoran = false; emit(); } }; setTimeout(sudahSetoran, 6000);
+  [...Object.keys(SARING_WALI), "dataAwal"].forEach(c => { const kol = db.collection("mk_" + c); if (typeof kol.where !== "function") return;
+    const u = (DOK_WALI.includes(c) ? kol.doc(sid) : kueriWali(kol, c, sid)).onSnapshot(snap => { if (snap.berubah === false) return; const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[c] = o;
+      terapAntrean(c); if (c === "setoran") sudahSetoran(); emitNanti(); },
+      err => { if (c === "setoran") sudahSetoran(); console.warn("Catatan ananda belum bisa dibaca (" + c + "):", err && (err.code || err.message)); });
     if (typeof u === "function") unsubs.push(u); });
 }
 const tungguSiap = async (ms = 25000) => { for (let i = 0; i < ms / 250 && !S.ready; i++) await new Promise(r => setTimeout(r, 250)); };
@@ -354,7 +434,7 @@ export const sebelumKeluar = new Set(); // dijalankan selagi sesi masih sah (mis
 export async function keluarSesi() {
   if (!S.cloud) return;
   for (const f of sebelumKeluar) { try { await Promise.race([f(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { } }
-  const sisa = S.antrean > 0 || !(await sudahTerkirim()); berhentiDengar(); await hapusSesi(); hapusKerangka();
+  const sisa = S.antrean > 0 || !(await sudahTerkirim()); berhentiDengar(); await hapusArsip(); await hapusSesi(); hapusKerangka();
   if (sisa) tundaBersih(); else if (!(await bersihkanSimpanan())) tandaiBersih(true);
   S.sesi = null; S.perluMasuk = true; S.sesiHabis = false; COLS.forEach(c => (S.data[c] = {})); try { pesanUnsub && pesanUnsub(); } catch (e) { } pesanUnsub = null; pesanUntuk = ""; S.data.dm = {}; S.ready = true; emit();
 }

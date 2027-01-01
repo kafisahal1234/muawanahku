@@ -347,7 +347,7 @@ function App() {
   if (!u && !App.siap) return html`<div class="app nonav"><div class="mq-muat"></div></div>`;
   if (!u) return html`<div class="app nonav"><${HM.Login} /><${ToastHost} /></div>`;
   // wali (database): biodata ananda baru terbaca sesaat setelah masuk — tunggu dulu, jangan langsung dianggap akun hilang
-  const tungguAnanda = u.kind === "wali" && S.cloud && !L.santriById(u.id) && S.santriKuSiap !== u.id;
+  const tungguAnanda = u.kind === "wali" && S.cloud && (S.tungguSetoran || (!L.santriById(u.id) && S.santriKuSiap !== u.id));
   const hilang = (u.kind === "staff" && (!L.staffById(u.id) || L.akunDihapus(L.staffAman(u.id)))) || (u.kind === "wali" && !L.santriById(u.id) && !tungguAnanda);
   if (hilang && S.ready) { nav.setUser(null); L.keluarAkun(); return null; }
   // v5.65: hanya animasi sambutan asli (Splash) — tetap komponen yang sama saat data selesai dimuat (tidak diputar dua kali)
