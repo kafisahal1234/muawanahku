@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.1", tgl: "1 Jan 2027", penting: false,
+    staf: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."],
+    wali: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."] },
   { v: "v27.10", tgl: "1 Jan 2027", penting: false,
     staf: ["Akun Server: rekaman di Suara Adzan sekarang bisa disimpan. Sebelumnya selalu ditolak."],
     wali: [] },

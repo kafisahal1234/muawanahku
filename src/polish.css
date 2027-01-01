@@ -9747,19 +9747,12 @@ html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
 .bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .bb-dok.nav-kecil .bb-bilah,.app.tamu:not(.sub) .qr-lanjut.nav-kecil{transform:translateY(12px) scale(.82)}
 @media (prefers-reduced-motion:reduce){html .bnav.bnav-wa,.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transition:none!important}}
-/* v26.1 navigasi bawah di dalam menu ikut mengecil (HP dan tablet) */
+/* v26.1 navigasi mengambang di dalam menu ikut mengecil (HP dan tablet); bilah kotak yang menempel tidak */
 @media (max-width:1023.98px),(pointer:coarse){
 .tja-nav:not(.atas),.tjbk-nav{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .tja-nav.nav-kecil:not(.atas),.tjbk-nav.nav-kecil{transform:scale(.82)}
-/* bilah selebar layar: turun sedikit dan isinya mengecil, supaya tepinya tetap menempel */
-.kl:has(>.lb-tab){overflow-y:clip}
-.kl .lb-tab,.mk-bilah,.dz-dok,.lb-aksi,.jr-saya,.mk-ruj{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.kl .lb-tab.nav-kecil,.mk-bilah.nav-kecil,.dz-dok.nav-kecil{transform:translateY(18%)}
-.kl .lb-tab>button,.mk-bilah>div,.dz-dok>*{transform-origin:50% 0;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.kl .lb-tab.nav-kecil>button,.mk-bilah.nav-kecil>div,.dz-dok.nav-kecil>*{transform:scale(.82)}
-.lb-aksi.nav-kecil,.jr-saya.nav-kecil{transform:translateY(12px)}.mk-ruj.nav-kecil{transform:translate(-50%,10px)}
 }
-@media (prefers-reduced-motion:reduce){.tja-nav,.tjbk-nav,.kl .lb-tab,.kl .lb-tab>button,.mk-bilah,.mk-bilah>div,.dz-dok,.dz-dok>*,.lb-aksi,.jr-saya,.mk-ruj{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.tja-nav,.tjbk-nav{transition:none!important}}
 
 /* v26.2 Video Islami: durasi di sampul, pilih ustadz atau channel */
 .vd-dur{position:absolute;right:7px;bottom:8px;z-index:2;padding:2px 6px;border-radius:6px;background:rgba(10,20,16,.85);color:#fff;font-size:11.5px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}
