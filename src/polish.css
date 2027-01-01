@@ -9828,3 +9828,12 @@ html[data-tema=gelap] .adz-segera{background:#1E1E1E;border-color:#5A4A1E;color:
 /* v27.6 Gelombang yang sedang dibuka di tab Pondok: keterangan khusus dan poster 4:5 */
 .tmp-gel li p{grid-column:1/-1;margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.45;color:var(--ink)}
 .tmp-ps.p45 img{aspect-ratio:4/5}
+/* v27.8 Spanduk gelombang yang sedang dibuka (Beranda tamu): gedung pondok, dua santri, tulisan di bidang hijau */
+.psb.glb{inset:0;color:#fff}.glb:before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(97deg,#07483F 30%,rgba(7,72,63,.86) 47%,rgba(7,72,63,.12) 78%)}
+.glb>*{z-index:2}.glb .glb-gd{z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 70%}
+.glb-st{right:calc(var(--u)*-3);bottom:0;width:calc(var(--u)*57);height:auto}
+.glb .glb-j{left:max(16px,var(--u)*4.5);top:calc(var(--atas) + var(--u)*6);font-family:inherit;font-size:calc(var(--u)*10.4);line-height:1.16;font-weight:400;letter-spacing:.002em}.glb-j span{display:block;white-space:nowrap}.glb-j span:first-child{color:#FFC233}
+.glb-t{left:max(16px,var(--u)*4.5);top:calc(var(--atas) + var(--u)*31.6);font:700 max(13px,calc(var(--u)*3.9))/1.3 "Inter",sans-serif;text-transform:none;white-space:nowrap}
+.glb-d{left:max(16px,var(--u)*4.5);top:calc(var(--atas) + var(--u)*39);padding:calc(var(--u)*2.1) calc(var(--u)*4.4);border-radius:99px;background:#FFC233;color:#0A3A34;font:700 max(13px,calc(var(--u)*3.9))/1.3 "Inter",sans-serif;text-transform:none;white-space:nowrap}
+.pt-k:is(.a,.k) .glb-j span{--gx:calc(var(--u)*-4);--gy:0;animation:ptMuncul .95s cubic-bezier(.22,.61,.36,1) .3s both}.pt-k:is(.a,.k) .glb-j span+span{animation-delay:.6s}
+.pt-k:is(.a,.k) :is(.glb-t,.glb-d,.glb-st){--gx:0px;--gy:calc(var(--u)*2);animation:ptMuncul .95s cubic-bezier(.22,.61,.36,1) 1s both}.pt-k:is(.a,.k) .glb-d{animation-delay:1.4s}.pt-k:is(.a,.k) .glb-st{animation-delay:.5s}
