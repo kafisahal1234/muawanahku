@@ -10,6 +10,11 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.1", tgl: "1 Jan 2027", penting: true,
+    staf: ["Laporan semua akun sekarang satu bentuk: isian yang belum lengkap (langsung bisa diisi), yang perlu ditindak, lalu per bidang. Laporan terbuka di bulan terakhir yang ada datanya.",
+      "Menu kerja diringkas. Kinerja dan semua rekap dibuka dari Laporan; Ujian Iqro' ada di Pengelolaan Tahfidz; keadaan pondok hari ini ada di kartu tugas Beranda.",
+      "Menu Mapel langsung menampilkan jadwal hari ini dan yang belum selesai, lalu tombol Nilai, Silabus, dan Laporan tiap kelas."],
+    wali: [] },
   { v: "v27.10", tgl: "1 Jan 2027", penting: false,
     staf: ["Akun Server: rekaman di Suara Adzan sekarang bisa disimpan. Sebelumnya selalu ditolak."],
     wali: [] },

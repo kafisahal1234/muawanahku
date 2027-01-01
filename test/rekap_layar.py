@@ -11,14 +11,14 @@ async def main():
     print("absen",await pg.evaluate(SEED))
     out=str(OUT / "rekap")
     os.makedirs(out,exist_ok=True)
-    for u,m,lb,fn in [("syamsul","Tahfidz","Rekap Tahfidz","t"),("syamsul","Kurikulum","Rekap KBM","k"),("syamsul","Kesantrian","Rekap Kesantrian","s"),("syamsul","Kesantrian","Rekap Asrama","a"),("izzudin","Tahfidz","Rekap Halaqah","h"),("kaafi","Mapel IT","Rekap Kelas","m"),("syamsul","Ceklis Musyrif",None,"c")]:
+    for u,m,lb,fn in [("syamsul","Tahfidz","rekapTahfidz","t"),("syamsul","Kurikulum","rekapMapel","k"),("syamsul","Kesantrian","rekapKesantrian","s"),("syamsul","Kesantrian","rekapAsrama","a"),("izzudin","Tahfidz","rekapTahfidz","h"),("kaafi","Mapel IT","laporanMapel","m"),("syamsul","Ceklis Musyrif",None,"c")]:
       await login(pg,u)
       try:
         await buka_menu(pg, m); await pg.wait_for_timeout(700)
-        if lb: await pg.locator(f".tile:has(.tile-lb:text-is(\"{lb}\"))").first.click(timeout=3000); await pg.wait_for_timeout(1200)
+        if lb: await pg.evaluate(f"__nav.go('{lb}')"); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{out}/{fn}.png",full_page=True); print(fn, await pg.evaluate("document.documentElement.scrollWidth - innerWidth"))
       except Exception as e: print("gagal",fn,str(e)[:80])
-    await login(pg,"izzudin"); await pg.locator(".scr .tile:has(.tile-lb:text-is(\"Tahfidz\"))").first.click(); await pg.wait_for_timeout(500); await pg.locator(".tile:has(.tile-lb:text-is(\"Rekap Halaqah\"))").first.click(); await pg.wait_for_timeout(800)
+    await login(pg,"izzudin"); await pg.locator(".scr .tile:has(.tile-lb:text-is(\"Tahfidz\"))").first.click(); await pg.wait_for_timeout(500); await pg.evaluate("__nav.go('rekapTahfidz')"); await pg.wait_for_timeout(800)
     await pg.locator(".per-pick").click(); await pg.wait_for_timeout(400); await pg.screenshot(path=f"{out}/pilih.png")
     await pg.locator(".per-op:has-text('Tengah semester')").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=f"{out}/mid.png")
     print("errs",errs); await b.close()

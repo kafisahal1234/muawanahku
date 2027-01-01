@@ -24,7 +24,7 @@ export function PetunjukApung() {
 const KEL = [
   ["Tahfidz", "guru_tahfidz", ["tahfidz", "absenHalaqah", "ziyadah", "murojaah", "tahsin", "manzil", "tasmi", "ujianList", "izinGuru"]],
   ["Asrama", "musyrif", ["asramaSaya", "mutabaah", "khidmah", "izinCatatan", "cekSehat", "biodataAsrama", "kirimRingkas"]],
-  ["Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "rekapKelas"]],
+  ["Mapel", "guru_mapel", ["mapel", "absenKelas", "jurnalKelas", "nilaiMapel", "laporanMapel"]],
   ["Pengelolaan tahfidz", "wadir_tahfidz mudir", ["pengelolaan", "dataAwal", "targetHafalan", "ujianIqra", "kinerjaTahfidz", "peringkat", "rekapTahfidz"]],
   ["Kurikulum", "wadir_kurikulum mudir", ["kurikulum", "jadwal", "jamPelajaran", "kalender", "rekapNilai", "kinerjaGuru", "rankingPrestasi"]],
   ["Kesantrian", "wadir_kesantrian mudir", ["pantauan", "kesantrian", "suratIzin", "catatKembali", "formBap", "rekapIzin", "rekapPelanggaran", "rekapKhidmah", "cekSehat"]],

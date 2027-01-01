@@ -137,6 +137,8 @@ import { LembarTamu, mulaiTamu } from "./tamu_id.js";
 import { AkunGoogle, selaraskanGoogle } from "./google_akun.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { AdminGabung } from "./s_gabung_admin.js";
+import { LaporanStaf } from "./laporan_staf.js";
+import { LaporanMapel, guruMapelSaja, pasanganSaya } from "./laporan_mapel.js";
 import { AturAdzan } from "./adzan.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
@@ -146,7 +148,7 @@ const SCREENS = {
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
   mutabaah: A.Mutabaah, izinCatatan: A.IzinCatatan, asramaSaya: A.AsramaSaya, khidmah: KH.Khidmah, khidmahRiwayat: KH.KhidmahRiwayat, rekapKhidmah: KH.RekapKhidmah, hafalanBulan: HB.RekapHafalanBulan, tandaTangan: TT.TandaTangan, ujianIqra: TS.UjianIqra, pesanWali: WA.PesanWali, daftarAkun: AK.DaftarAkun, profilAkun: AK.ProfilAkun, tim: AK.Tim, kontakUstadz: WA.KontakUstadz, tahsinList: TS.TahsinList, tahsin: TS.Tahsin, rekapTahsin: TS.RekapTahsin,
-  mapel: M.Mapel, absenKelasPilih: M.AbsenKelasPilih, absenKelas: M.AbsenKelas, jurnalPilih: M.JurnalPilih, jurnalKelas: M.JurnalKelas, nilaiPilih: M.NilaiPilih, nilaiMapel: M.NilaiMapel, rekapKelasPilih: M.RekapKelasPilih, rekapKelas: M.RekapKelas,
+  mapel: M.Mapel, absenKelasPilih: M.AbsenKelasPilih, absenKelas: M.AbsenKelas, jurnalPilih: M.JurnalPilih, jurnalKelas: M.JurnalKelas, nilaiPilih: M.NilaiPilih, nilaiMapel: M.NilaiMapel, laporanMapel: LaporanMapel,
   silabus: SIL.SilabusDaftar, silabusEdit: SIL.SilabusEdit, silabusUnggah: SilabusUnggah, papanKelengkapan: SIL.PapanKelengkapan, papanRinci: SIL.PapanRinci,
   kurikulum: K.Kurikulum, jamPelajaran: K.JamPelajaran, jadwal: K.Jadwal, pengampu: K.Pengampu, kinerjaGuru: K.KinerjaGuru, rekapKehadiran: K.RekapKehadiran, rekapNilai: K.RekapNilai, rankingPrestasi: RankingPrestasi, rekapIzinGuru: K.RekapIzinGuru,
   kesantrian: KS.Kesantrian, suratIzin: KS.SuratIzin, izinView: KS.IzinView, catatKembali: KS.CatatKembali, formBap: KS.FormBap, bapView: KS.BapView, surat: KS.SuratView, histori: KS.Histori, rekapIzin: KS.RekapIzin, rekapPelanggaran: KS.RekapPelanggaran, rekapMotd: KS.RekapMotd,
@@ -166,8 +168,11 @@ const SCREENS = {
 Object.assign(SCREENS, {
   rekapHalaqah: () => html`<${RM.RekapTahfidz} />`, kinerjaTahfidz: () => html`<${RM.RekapTahfidz} />`, kinerjaGuru: () => html`<${RM.RekapMapel} modul="kurikulum" />`,
   rekapKehadiran: () => html`<${RM.RekapMapel} modul="kurikulum" />`, rekapMotd: () => html`<${RM.RekapAsrama} />`, motdAll: () => html`<${RM.RekapAsrama} />`,
-  rekapKelas: () => html`<${RM.RekapMapel} modul="mapel" />`,
+  rekapKelas: () => html`<${LaporanMapel} />`, rekapKelasPilih: () => html`<${LaporanMapel} />`,
 });
+// Staf: satu layar Laporan (laporan_staf.js; Guru Mapel murni: laporan_mapel.js). Wali santri tetap memakai layar laporannya sendiri.
+["laporan", "laporanBaca", "laporanBagian"].forEach(k => { const C = SCREENS[k]; SCREENS[k] = p => (nav.user && nav.user.kind === "staff" ? (guruMapelSaja(me()) ? html`<${LaporanMapel} ...${p} />` : html`<${LaporanStaf} ...${p} />`) : html`<${C} ...${p} />`); });
+{ const C = SCREENS.rekapMapel; SCREENS.rekapMapel = p => (p.modul === "mapel" && pasanganSaya(me()).length ? html`<${LaporanMapel} />` : html`<${C} ...${p} />`); }
 // layar konten dan pantauan aplikasi: Akun Server, atau Admin selama Akun Server belum aktif
 ["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "laporanGalat"].forEach(k => { const C = SCREENS[k];
   SCREENS[k] = p => (L.bolehKonten(me()) ? html`<${C} ...${p} />` : html`<${SubHeader} title="Khusus Akun Server" /><div class="wrap"><div class="card"><${Empty} t="Halaman ini diatur Akun Server." icon="lock" /></div></div>`); });

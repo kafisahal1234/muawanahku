@@ -24,20 +24,20 @@ const P = v => (v == null ? "—" : v + "%");
 // Pemilih periode rekap: hanya Bulanan, Tengah semester (mid), dan Semester. Satu tombol → lembar pilihan.
 const BLN_P = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 export function usePeriode(def = "bulanan", izin = null, fokus = null) {
-  const [pil, setPil] = useState({ jenis: ["bulanan", "mid", "semester"].includes(def) ? def : "bulanan", ref: L.today() }), [buka, setBuka] = useState(false);
+  // dibuka di waktu yang dititipkan layar sebelumnya (per), atau bulan terakhir yang sudah ada isiannya
+  const [pil, setPil] = useState(() => { const t = nav.top && nav.top.params && nav.top.params.per; return t && t.jenis ? t : { jenis: ["bulanan", "mid", "semester"].includes(def) ? def : "bulanan", ref: def === "bulanan" ? L.bulanTerisi(fokus) : L.today() }; }), [buka, setBuka] = useState(false);
   const jenis = pil.jenis, rg = L.periodeRange(jenis, pil.ref), rh = L.rentangHitung(rg), sm = L.semesterKini();
   const hari = fokus ? L.hariAktifDalam(rg, fokus).length : 0, namaHari = { halaqah: "hari halaqah", kbm: "hari KBM", asrama: "hari aktif" }[fokus] || "hari";
-  // bulan-bulan semester berjalan sampai bulan ini (terbaru di atas)
-  const bulan = []; { const a = L.parseYmd(sm.mulai), b = L.parseYmd(L.today()); for (let d = new Date(b.getFullYear(), b.getMonth(), 1); d >= new Date(a.getFullYear(), a.getMonth(), 1); d = new Date(d.getFullYear(), d.getMonth() - 1, 1)) bulan.push(L.ymd(d)); }
-  const pilih = (j, ref) => { setPil({ jenis: j, ref: ref || L.today() }); setBuka(false); };
+  const bulan = L.bulanPilihan();
+  const pilih = (j, ref) => { const n = { jenis: j, ref: ref || L.today() }; if (nav.top && nav.top.params) nav.top.params.per = n; setPil(n); setBuka(false); };
   const aktif = (j, ref) => jenis === j && (j !== "bulanan" || (pil.ref || "").slice(0, 7) === ref.slice(0, 7));
   const opsi = (j, ref, judul, ket) => html`<button type="button" class=${"per-op" + (aktif(j, ref) ? " on" : "")} onClick=${() => pilih(j, ref)}><span><b>${judul}</b><small>${ket}</small></span>${aktif(j, ref) ? html`<${Icon} n="check" s=${20} />` : null}</button>`;
-  const jenisTeks = { bulanan: "Rekap bulanan", mid: "Rekap tengah semester", semester: "Rekap semester" }[jenis];
+  const jenisTeks = { pekanan: "Sepekan", bulanan: "Sebulan", mid: "Tengah semester", semester: "Satu semester", tahunan: "Satu tahun" }[jenis];
   const bar = html`<button type="button" class="per-pick" onClick=${() => setBuka(true)}>
       <span class="per-ic"><${Icon} n="calendar" s=${20} /></span>
       <span class="per-tx"><small>${jenisTeks}</small><b>${rg.label}</b><em>${rh.kosong ? "Belum ada hari yang dihitung" : `${L.fmtShort(rh.dari)} – ${L.fmtShort(rh.sampai)}${fokus ? ` · ${hari} ${namaHari}` : ""}`}</em></span>
       <span class="per-ganti">Ganti <${Icon} n="down" s=${16} /></span></button>
-    <${Sheet} open=${buka} title="Pilih periode rekap" onClose=${() => setBuka(false)}>
+    <${Sheet} open=${buka} title="Pilih waktu" onClose=${() => setBuka(false)}>
       <p class="per-grp">Bulanan</p>
       ${bulan.map(b => { const d = L.parseYmd(b); return opsi("bulanan", b, `${BLN_P[d.getMonth()]} ${d.getFullYear()}`, b.slice(0, 7) === L.today().slice(0, 7) ? "Bulan ini" : "Satu bulan penuh"); })}
       <p class="per-grp">Semester ${sm.nama.toLowerCase()} ${L.setelan().tp}</p>

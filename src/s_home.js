@@ -184,12 +184,11 @@ export function tilesFor(st) {
     const mp = L.mudirPondok(st), pk = mp.length === 1 ? mp[0] : "all";
     const luar = L.izinAktif().filter(i => { const s = L.santriById(i.santri); return s && mp.includes(L.pondokOfSantri(s)); }).length;
     add("users", "Pantauan Santri", "coral", () => nav.go("pantauan"), luar || null);
-    add("bookopen", "Tahfidz", "emerald", () => nav.go("pengelolaan", { ro: true })); add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum", { ro: true }));
+    if (!r.includes("wadir_tahfidz")) add("bookopen", "Tahfidz", "emerald", () => nav.go("pengelolaan", { ro: true })); if (!r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum", { ro: true }));
     add("shield", "Kesantrian", "coral", () => nav.go("kesantrian", { pondok: pk })); add("award", "Rapor", "gold", () => nav.go("raporList"));
     // v6.31: Ceklis Musyrif & Kalender Mudir ada di dalam menu Kesantrian & Kurikulum
   }
-  if (r.includes("wadir_tahfidz")) add("award", "Ujian Iqro'", "gold", () => nav.go("ujianIqra"), TSH.siapUjianSemua().length || null);
-  if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan")); add("award", "Rapor", "gold", () => nav.go("raporList")); }
+  if (r.includes("wadir_tahfidz")) { add("sliders", "Pengelolaan Tahfidz", "emerald", () => nav.go("pengelolaan"), TSH.siapUjianSemua().length || null); add("award", "Rapor", "gold", () => nav.go("raporList")); }
   if (r.includes("wadir_kurikulum")) add("calendar", "Kurikulum", "orange", () => nav.go("kurikulum"));
   if (r.includes("wadir_kesantrian")) add("shield", "Kesantrian", "coral", () => nav.go("kesantrian"), L.izinAktif().filter(i => L.pondokOfSantri(L.santriById(i.santri)) === st.pondok).length || null);
   if (r.includes("petugas_kesehatan")) { const rs = ringkasSehat(st); // v19.8 Petugas Kesehatan: cek bulanan semua santri (catatan sakit dihapus v19.9)
@@ -211,8 +210,8 @@ export function tilesFor(st) {
   if (!akunSaja && r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   const hanyaPetugas = r.length > 0 && r.every(x => x === "petugas_kesehatan"); // v19.8 akun Petugas Kesehatan saja: tanpa Laporan & Kinerja ustadz
   if (r.some(x => x !== "admin") && !hanyaPetugas) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
-  if (!hanyaPetugas && !akunSaja) add("target", "Kinerja", "indigo", () => nav.go("kinerja")); // v6.98 Kinerja Ustadz (semua staf termasuk Yayasan)
-  if (pimpinanHarian(st)) add("clipboard", "Hari Ini", "emerald", () => nav.go("hariIni")); // v9.8
+  // v28.1 Kinerja dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas di Beranda (pemilik: menu kerja terlalu banyak)
+  if (!akunSaja && r.every(x => x === "admin")) add("target", "Kinerja", "indigo", () => nav.go("kinerja"));
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   if (bolehSaran()) add("obrolan", "Saran & Survei Wali", "teal", () => nav.go("saranWali"), jumlahSaranBaru() || null); // v8.97
   add("users", "Tim", "teal", () => nav.go("tim"));

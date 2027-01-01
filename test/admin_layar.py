@@ -38,7 +38,7 @@ async def murni(b, w, h, tema):
     for s in ["kalender", "pengumuman", "saranWali", "halaqahAdmin", "logUbah", "rapatEvaluasi", "riwayatModul"]: await ke(pg, s)
     cek(await pg.locator("text=Semua guru").count() == 0, f"{n} masih mengoreksi input semua guru")
     if w == 390 and tema == "terang":
-        for q, larang in [("bap", "Berita acara pelanggaran"), ("surat izin", "Buat surat izin"), ("ranking", "Ranking prestasi"), ("target hafalan", "Target hafalan"), ("kesehatan", "Cek kesehatan bulanan"), ("rekap nilai", "Rekap nilai"), ("keadaan pondok", "Hari Ini")]:
+        for q, larang in [("bap", "Berita acara pelanggaran"), ("surat izin", "Buat surat izin"), ("ranking", "Ranking prestasi"), ("target hafalan", "Target hafalan"), ("kesehatan", "Cek kesehatan bulanan"), ("rekap nilai", "Rekap nilai"), ("keadaan pondok", "Keadaan pondok hari ini")]:
             l = await cari(pg, q); cek(larang not in l, f"cari '{q}' masih menampilkan {larang}")
         for q, wajib in [("kenaikan kelas", "Kenaikan kelas"), ("data santri", "Data santri"), ("daftar akun", "Daftar akun"), ("pengumuman", "Tulis pengumuman")]:
             l = await cari(pg, q); cek(wajib in l, f"cari '{q}' tidak menampilkan {wajib}: {l}")
@@ -46,7 +46,7 @@ async def murni(b, w, h, tema):
     await c.close()
 async def rangkap(b):
     # Admin + Wadir: hanya menu Wadir miliknya; Admin + Mudir satu pondok: menu Mudir
-    for peran, wajib, larang in [({"roles": ["admin", "wadir_kurikulum"]}, {"Kurikulum", "Data Master", "Hari Ini"}, {"Pengelolaan Tahfidz", "Kesantrian", "Pantauan Santri"}),
+    for peran, wajib, larang in [({"roles": ["admin", "wadir_kurikulum"]}, {"Kurikulum", "Data Master", "Laporan"}, {"Pengelolaan Tahfidz", "Kesantrian", "Pantauan Santri"}),
                                  ({"roles": ["admin", "wadir_tahfidz"]}, {"Pengelolaan Tahfidz", "Data Master"}, {"Kurikulum", "Kesantrian", "Pantauan Santri"}),
                                  ({"roles": ["admin", "wadir_kesantrian"], "pondok": "21"}, {"Kesantrian", "Data Master"}, {"Kurikulum", "Pengelolaan Tahfidz", "Pantauan Santri"}),
                                  ({"roles": ["admin", "mudir"], "mudirPondok": "21"}, {"Tahfidz", "Kurikulum", "Kesantrian", "Data Master"}, {"Pengelolaan Tahfidz"})]:
