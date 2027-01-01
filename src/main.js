@@ -103,7 +103,7 @@ import { aiAda, panaskanAI } from "./ai.js";
 let _posterOto = false; let _ttdVer = -1, _ttdT = 0;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
 import { pasangPakai } from "./pakai.js";
-import { PantauanAplikasi } from "./pantauan_aplikasi.js";
+import { PantauanAplikasi, PantauPengguna, PantauKelompok, PantauMenu, PantauBiaya, PantauDaftar } from "./pantauan_aplikasi.js";
 pasangPakai();
 let _aiPanas = false, _hpAkun = "";
 import { LOGO as LOGO2 } from "./data.js";
@@ -142,7 +142,7 @@ import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js"
 
 const SCREENS = {
   sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin, pendaftarAdmin: PendaftarAdmin, aturAdzan: AturAdzan,
-  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
+  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantau: PantauDaftar, pantauPengguna: PantauPengguna, pantauKelompok: PantauKelompok, pantauMenu: PantauMenu, pantauBiaya: PantauBiaya, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
   mutabaah: A.Mutabaah, izinCatatan: A.IzinCatatan, asramaSaya: A.AsramaSaya, khidmah: KH.Khidmah, khidmahRiwayat: KH.KhidmahRiwayat, rekapKhidmah: KH.RekapKhidmah, hafalanBulan: HB.RekapHafalanBulan, tandaTangan: TT.TandaTangan, ujianIqra: TS.UjianIqra, pesanWali: WA.PesanWali, daftarAkun: AK.DaftarAkun, profilAkun: AK.ProfilAkun, tim: AK.Tim, kontakUstadz: WA.KontakUstadz, tahsinList: TS.TahsinList, tahsin: TS.Tahsin, rekapTahsin: TS.RekapTahsin,
@@ -169,9 +169,9 @@ Object.assign(SCREENS, {
   rekapKelas: () => html`<${RM.RekapMapel} modul="mapel" />`,
 });
 // layar konten dan pantauan aplikasi: Akun Server, atau Admin selama Akun Server belum aktif
-["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "laporanGalat"].forEach(k => { const C = SCREENS[k];
+["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "pantau", "pantauPengguna", "pantauKelompok", "pantauMenu", "pantauBiaya", "laporanGalat"].forEach(k => { const C = SCREENS[k];
   SCREENS[k] = p => (L.bolehKonten(me()) ? html`<${C} ...${p} />` : html`<${SubHeader} title="Khusus Akun Server" /><div class="wrap"><div class="card"><${Empty} t="Halaman ini diatur Akun Server." icon="lock" /></div></div>`); });
-const PantauServer = () => html`<${AdminGabung} jenis="pantau" />`;
+const PantauServer = () => html`<${PantauDaftar} />`;
 const STAFF_TABS = { kabarTab: KB.KabarTab, home: HM.Beranda, jadwal: HM.JadwalSaya, cari: HM.CariSantri, riwayat: HM.RiwayatSaya, akun: HM.Akun,
   pantauServer: PantauServer, pantauan: PT.PantauanSantri, tim: AK.Tim, kalender: RK.Kalender, dataMaster: AD.DataMaster, daftarAkun: AK.DaftarAkun };
 const WALI_TABS = { home: HM.WaliBeranda, hafalan: HM.WaliHafalan, kabarTab: KB.KabarTab, ananda: HM.WaliAnanda, izin: HM.WaliIzin, akun: HM.Akun };
