@@ -6,7 +6,7 @@ from _jalur import OUT
 URL = "http://localhost:8765/"; SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
-UMUM = {"Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat", "Tajwid & Iqra", "Fiqih & Kitab", "Kamus Bahasa", "Games Islami"}
+UMUM = {"Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat", "Tajwid", "Kitab", "Kamus Bahasa", "Games Islami"}
 LB = "[...document.querySelectorAll('.scr .tile-lb')].map(x=>x.textContent.trim())"
 BARIS = "[...document.querySelectorAll('.scr .menu-row .mr-t')].map(x=>x.childNodes[0].textContent.trim())"
 TAB = "[...document.querySelectorAll('.bnav em')].map(x=>x.textContent.trim())"

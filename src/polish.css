@@ -9857,3 +9857,5 @@ html[data-tema=gelap] .lm-isi.ok,html[data-tema=gelap] .lm-k button{background:#
 .lm-menu .card-h+.lm-b{border-top:0}.lm-tl{margin:0}.lm-tl .evx-nm small{white-space:normal}
 html[data-tema=gelap] .lm-n{background:#47262A;color:#FF9D8C}
 .lm-tl .evx-isu small{align-self:center;font-size:12.5px;color:#52645B}html[data-tema=gelap] .lm-tl .evx-isu small{color:#A9BDB3}
+/* v28.2 menu Kitab: rak kitab di atas tanya jawab */
+.fq:not(.tj) .tq-rumah .tq-baca{margin-bottom:20px}

@@ -69,7 +69,7 @@ export function TajwidApp({ tab: tabAwal } = {}) {
   const tabs = html`<nav class=${(tamu ? "tja-nav n4 fq-nav" : "tja-nav n5 fq-nav") + (lebar ? " atas" : "")} role="tablist">${TABS.filter(t => t[0] !== "iqra" || !tamu).map(([id, t, ic]) => html`<button type="button" role="tab" key=${id} aria-selected=${tab === id} class=${(tab === id ? "on" : "") + (id === "tanya" ? " tanya" : "")} onClick=${() => setTab(id)}>
       <${Icon} n=${ic} s=${lebar ? 18 : 22} w=${2.1} /><span>${t}</span></button>`)}</nav>`;
   return html`<div class="tja fq tj">
-    <${Kepala} judul=${tab === "beranda" ? (tamu ? "Tajwid" : "Tajwid & Iqra") : tab === "iqra" ? "Buku Iqra" : TABS.find(t => t[0] === tab)[1]} sub=${sub} />
+    <${Kepala} judul=${tab === "beranda" ? "Tajwid" : tab === "iqra" ? "Buku Iqra" : TABS.find(t => t[0] === tab)[1]} sub=${sub} />
     ${lebar ? tabs : null}
     <div class="tja-isi wrap" key=${tab}>
       ${tab === "beranda" ? html`<${TabBeranda} tamu=${tamu} keTab=${setTab} />` : tab === "jalur" ? html`<${TabPelajaran} tamu=${tamu} />` : tab === "iqra" ? html`<${IqraIsi} />` : html`<${TabMain} />`}
