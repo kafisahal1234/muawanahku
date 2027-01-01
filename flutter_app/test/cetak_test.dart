@@ -44,7 +44,7 @@ void main() {
     for (final (nama, isi) in const [
       ('cetak-pdf', ['pdfkit.js']),
       ('cetak', ['index.html', 'isi.js', 'dok.js', 'poster.js', 'docxkit.js']),
-      ('cetak-lembar', ['lembar.html', 'lembar.js', 'kuis.js', 'huruf-lembar.js']),
+      ('seru', ['seru.html', 'seru.js', 'gambar-seru.js']),
       ('cetak-jawab', ['jawab.html', 'jawab.js', 'huruf-jawab.js']),
     ]) {
       final f = File('../isi-hp/$nama.json.gz');
