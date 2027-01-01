@@ -588,6 +588,18 @@ await cek("staf tandai dirinya tidak dihapus? ubah status sendiri ditolak", asse
   await cek("Google: tautan orang lain dihapus ditolak", assertFails(deleteDoc(doc(wl, "mk_google/w_s002"))));
   await cek("Google: tautan sendiri dilepas", assertSucceeds(deleteDoc(doc(wl, "mk_google/w_s001"))));
   await cek("Google: Admin melepas tautan", assertSucceeds(deleteDoc(doc(ad, "mk_google/w_s002")))); }
+// v28.9 lupa kata sandi: HP hanya menulis permintaan untuk dirinya; catatan server tertutup untuk semua orang, juga Admin
+{ await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "mk_sandiLupa/x/c/kini"), { ts: 1 }); });
+  const mt = { aksi: "minta", ts: 1, email: "contoh@example.com" };
+  await cek("lupa sandi: minta dari HP sendiri", assertSucceeds(setDoc(doc(anon, "mk_sandiMinta/anon1/m/a1"), mt)));
+  await cek("lupa sandi: dibaca sendiri", assertSucceeds(getDoc(doc(anon, "mk_sandiMinta/anon1/m/a1"))));
+  await cek("lupa sandi: diubah ditolak", assertFails(updateDoc(doc(anon, "mk_sandiMinta/anon1/m/a1"), { ts: 2 })));
+  await cek("lupa sandi: jawaban dipalsukan ditolak", assertFails(setDoc(doc(anon, "mk_sandiMinta/anon1/m/a2"), { ...mt, hasil: { ok: true } })));
+  await cek("lupa sandi: untuk HP lain ditolak", assertFails(setDoc(doc(anon, "mk_sandiMinta/lain/m/a1"), mt)));
+  await cek("lupa sandi: permintaan HP lain dibaca Admin ditolak", assertFails(getDoc(doc(ad, "mk_sandiMinta/anon1/m/a1"))));
+  await cek("lupa sandi: aksi asing ditolak", assertFails(setDoc(doc(anon, "mk_sandiMinta/anon1/m/a3"), { ...mt, aksi: "admin" })));
+  await cek("lupa sandi: terlalu besar ditolak", assertFails(setDoc(doc(anon, "mk_sandiMinta/anon1/m/a4"), { ...mt, email: "x".repeat(121) })));
+  for (const [n, d] of [["Admin", ad], ["ustadz", st9], ["tamu", anon]]) { await cek("lupa sandi: catatan server dibaca " + n + " ditolak", assertFails(getDoc(doc(d, "mk_sandiLupa/x/c/kini")))); await cek("lupa sandi: catatan server ditulis " + n + " ditolak", assertFails(setDoc(doc(d, "mk_sandiLupa/x/c/kini"), { ts: 2 }))); } }
 // v9.45 Face ID & sidik jari: HP hanya menulis permintaan untuk dirinya, jawaban & kunci hanya ditulis server
 { await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const p of ["kaafi", "w_s001", "w_s002"]) for (const k of ["k1", "k2"]) await setDoc(doc(d, `mk_sidik/${p}/kunci/${k}`), { pub: "x", uid: "u", ts: 1 }); });
   const mt = { aksi: "masuk", ts: 1, id: "k1", pemilik: "kaafi", cd: "a", ad: "b", sig: "c" };

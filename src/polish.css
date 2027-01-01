@@ -9768,3 +9768,12 @@ html[data-tema=gelap] .ht-pin .ks3 .ks-tgl{border-color:rgba(255,255,255,.14)}
 html:not([data-tema=gelap]) .app.tamu:not(.sub) .tmu :is(.ps-ajak,.ul-ajak,.tq-l,.tmu-masuk,.tmp-l,.tmu-at>section){box-shadow:inset 0 0 0 1px #E1EBE8}
 html .app:not(.tamu) .hc .ks.ks3{padding-bottom:14px}
 @media (max-width:1023.98px){.app.tamu .tmu:not(.tmu-tab):not(.tm-pondok) .tm-isi{padding-top:2px}.app.tamu .tmu .tm-menu .tm-ubin{margin-top:-4px}}
+
+/* v28.9 Lupa kata sandi lewat email pemulihan */
+.lupa-kirim{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-bottom:6px}
+.lupa-kirim small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.lupa-langkah{margin:8px 0 14px;padding-inline-start:22px;font-size:14.5px;line-height:1.5}
+.lupa-langkah li{margin-bottom:5px}
+.lupa-bawah{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.lupa-bawah .link{min-height:44px}
+.lupa-bawah .link:disabled{opacity:.55}
