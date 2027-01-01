@@ -45,7 +45,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Tajwid, ebook | `tajwid_layar`, `ebook_layar`, `node tools/ebook/cek.mjs` |
 | Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
-| Poster tamu, slogan | `poster_sama` (POSTER SALAH 0) |
+| Poster tamu | `poster_sama` (POSTER SALAH 0) |
 | Poster milad | `poster_milad.mjs` (MILAD SALAH 0) |
 | Pembaruan aplikasi (pil, baris di Akun dan Pengaturan tamu) | `pembaruan_layar` (PEMBARUAN SALAH 0), `sinyal_lemah` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
