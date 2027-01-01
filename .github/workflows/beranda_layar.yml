@@ -3,7 +3,7 @@ on:
   push:
     branches: ["claude/beranda-uji-sandi"]
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: uji-sandi, cancel-in-progress: true }
 jobs:
   sandi:
@@ -20,9 +20,11 @@ jobs:
       - run: python3 -m pip install --quiet pillow && python3 build.py > /dev/null
       - run: cd functions && node bangun.mjs
       - run: cd test/aturan && npm run sandi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: foto-sandi, path: test/out/sandi/*.png, retention-days: 3 }
+      - if: always()
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 -c "import glob,os;from PIL import Image;os.makedirs('/tmp/web',exist_ok=True);[Image.open(f).convert('RGB').save('/tmp/web/'+os.path.basename(f)[:-4]+'.jpg',quality=80) for f in glob.glob('test/out/sandi/*.png',recursive=True)]"
+          cd /tmp/web && git init -q -b x && git add . && git -c user.name=uji -c user.email=uji@example.com commit -qm "gambar uji sementara (data fiktif)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:claude/gambar-sementara-web
   hp:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,6 +39,8 @@ jobs:
         run: cd flutter_app && flutter analyze --no-fatal-infos && timeout 600 flutter test --reporter expanded --timeout 60s
       - if: matrix.bagian == 'gambar'
         run: cd flutter_app && GAMBAR=$PWD/g flutter test --no-pub test/gambar_layar.dart --name '^(email-pemulihan|lupa-sandi|lupa-sandi-kirim)(-gelap)?$'
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.bagian == 'gambar'
-        with: { name: foto-hp, path: flutter_app/g/**, retention-days: 3 }
+      - if: always() && matrix.bagian == 'gambar'
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 -c "import glob,os;from PIL import Image;os.makedirs('/tmp/hp',exist_ok=True);[Image.open(f).convert('RGB').save('/tmp/hp/'+os.path.basename(f)[:-4]+'.jpg',quality=80) for f in glob.glob('flutter_app/g/**/*.png',recursive=True)]"
+          cd /tmp/hp && git init -q -b x && git add . && git -c user.name=uji -c user.email=uji@example.com commit -qm "gambar uji sementara (data fiktif)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:claude/gambar-sementara-hp
