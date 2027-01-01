@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.9", tgl: "1 Jan 2027", penting: false,
+    staf: ["Ringkasan nilai santri tidak lagi dikirim ke situs latihan presentasi rapor. Nilai hanya bisa dilihat di dalam aplikasi."],
+    wali: [] },
   { v: "v27.8", tgl: "1 Jan 2027", penting: false,
     staf: ["Beranda tamu: spanduk Gelombang 2 tampil paling depan. Diketuk membuka halaman pendaftaran, dan hilang sendiri setelah 31 Maret 2027."],
     wali: [] },

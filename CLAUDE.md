@@ -209,7 +209,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab **bawah utama**; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
 - Mewajibkan akun Google untuk siapa pun (dibatalkan pemilik 29 Des 2026: merepotkan).
 - Wali membuat sandi sendiri, wajib ganti sandi awal, kunci akun karena salah sandi, perkiraan khatam, syahriah atau tabungan, satu akun banyak anak.
-- Rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.
+- Ringkasan nilai santri di situs umum (situs latihan presentasi rapor dihentikan pemilik 1 Jan 2027); rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.
 
 ## 6. Cara kerja dengan pemilik
 - Kerjakan sesuai permintaan, berurutan dari atas. Jangan menambah fitur yang tidak diminta; usulkan saja. "Bahas dulu" = jangan ubah kode atau rilis.
