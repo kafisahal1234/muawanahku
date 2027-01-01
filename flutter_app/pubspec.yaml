@@ -56,6 +56,7 @@ flutter:
     - assets/logo.png
     - assets/gedung.webp
     - assets/harian.json
+    - assets/wilayah.json
     - assets/bahasa.json
     - assets/qris-infaq.png
     - assets/banner-infaq.webp

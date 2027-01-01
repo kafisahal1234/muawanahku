@@ -1,4 +1,4 @@
-// Suara adzan aplikasi HP: alarm, notifikasi, dan pemutarnya (lib/adzan.dart). Disalin ke folder android oleh uji/siapkan.sh.
+// Pengingat 15 menit sebelum sholat dan suara adzan aplikasi HP: alarm, notifikasi, dan pemutarnya (lib/adzan.dart). Disalin ke folder android oleh uji/siapkan.sh.
 // Jadwalnya dihitung lib/waktu.dart dan dikirim untuk 60 hari, jadi tidak ada hitungan kedua di sini. Hanya satu alarm terpasang (waktu berikutnya).
 package com.muawanahqu.muawanahqu
 
@@ -28,23 +28,28 @@ object Adzan {
     const val ID = 501
     private const val BUNYI = "adzan"
     private const val WAKTU = "waktu"
+    private const val JELANG = "jelang"
+    private const val MENIT = 60000L
+    private const val AWAL = 15 * MENIT // sama dengan Adzan.jelang di lib/adzan.dart
     private const val TERLAMBAT = 10 * 60000L // HP mati atau hemat daya: yang lewat lebih dari 10 menit tidak dibunyikan lagi
 
     private fun simpanan(c: Context) = c.getSharedPreferences("adzan", Context.MODE_PRIVATE)
     private fun notif(c: Context) = c.getSystemService(NotificationManager::class.java)
     private fun suara(c: Context) = c.getSystemService(AudioManager::class.java)
 
-    /** jadwal: "milidetik:ke:adzan" dipisah koma (adzan 1 = berbunyi, 0 = pemberitahuan biasa); kosong = mati. */
+    /** jadwal: "milidetik:ke:jenis:jam" dipisah koma (jenis 1 = adzan berbunyi, 0 = pemberitahuan biasa, 2 = pengingat 15 menit sebelumnya); kosong = mati. */
     fun atur(c: Context, jadwal: String, tempat: String) {
         simpanan(c).edit().putString("jadwal", jadwal).putString("tempat", tempat).apply()
         pasang(c, System.currentTimeMillis())
     }
 
+    private class Butir(val waktu: Long, val ke: Int, val jenis: Int, val jam: String)
+
     private fun daftar(c: Context) = (simpanan(c).getString("jadwal", "") ?: "").split(",").mapNotNull { x ->
         val b = x.split(":")
         val w = b.getOrNull(0)?.toLongOrNull()
         val k = b.getOrNull(1)?.toIntOrNull()
-        if (w == null || k == null || k !in NAMA.indices) null else Triple(w, k, b.getOrNull(2) == "1")
+        if (w == null || k == null || k !in NAMA.indices) null else Butir(w, k, b.getOrNull(2)?.toIntOrNull() ?: 0, b.getOrNull(3) ?: "")
     }
 
     /** Rekaman pilihan Admin yang sudah diunduh lib/adzan.dart; null = belum ada, jadi cukup pemberitahuan. */
@@ -62,14 +67,14 @@ object Adzan {
 
     fun pasang(c: Context, sesudah: Long) {
         val am = c.getSystemService(AlarmManager::class.java)
-        val b = daftar(c).filter { it.first > sesudah }.minByOrNull { it.first }
+        val b = daftar(c).filter { it.waktu > sesudah }.minByOrNull { it.waktu }
         val i = Intent(c, AdzanReceiver::class.java)
-        if (b != null) i.putExtra("waktu", b.first).putExtra("ke", b.second).putExtra("adzan", b.third)
+        if (b != null) i.putExtra("waktu", b.waktu).putExtra("ke", b.ke).putExtra("adzan", b.jenis == 1).putExtra("jelang", b.jenis == 2).putExtra("jam", b.jam)
         val p = PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         when {
             b == null -> am.cancel(p)
-            bolehTepat(c) -> am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, b.first, p)
-            else -> am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, b.first, p) // tanpa izin alarm: bisa mundur beberapa menit
+            bolehTepat(c) -> am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, b.waktu, p)
+            else -> am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, b.waktu, p) // tanpa izin alarm: bisa mundur beberapa menit
         }
     }
 
@@ -80,6 +85,28 @@ object Adzan {
         }
         pasang(c, maxOf(kini, waktu))
     }
+
+    /** Pengingat sebelum masuk waktu. Alarm yang mundur menulis sisa menit yang sebenarnya; yang waktunya sudah tiba tidak ditampilkan. */
+    fun menjelang(c: Context, waktu: Long, ke: Int, jam: String) {
+        val kini = System.currentTimeMillis()
+        val sisa = waktu + AWAL - kini
+        if (ke in NAMA.indices && sisa >= MENIT) notif(c).notify(ID, isiJelang(c, ke, jam, sisa))
+        pasang(c, maxOf(kini, waktu))
+    }
+
+    private fun isiJelang(c: Context, ke: Int, jam: String, sisa: Long): Notification {
+        saluran(c)
+        @Suppress("DEPRECATION")
+        val n = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, JELANG) else Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
+        val tempat = simpanan(c).getString("tempat", "") ?: ""
+        n.setSmallIcon(R.drawable.ic_notif).setColor(c.getColor(R.color.notif)).setContentTitle("${(sisa + MENIT / 2) / MENIT} menit lagi masuk waktu ${NAMA[ke]}")
+            .setContentText(listOf("${NAMA[ke]} $jam".trim(), tempat).filter { it.isNotEmpty() }.joinToString(" · "))
+            .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(buka(c))
+        if (Build.VERSION.SDK_INT >= 26) n.setTimeoutAfter(sisa)
+        return n.build()
+    }
+
+    private fun buka(c: Context) = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let { PendingIntent.getActivity(c, 2, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
 
     /** false = sistem tidak mengizinkan bunyi dari belakang layar (alarm tidak tepat), jadi cukup notifikasinya. */
     fun mulai(c: Context, ke: Int): Boolean {
@@ -104,6 +131,7 @@ object Adzan {
             setSound(null, null) // suaranya diputar AdzanService supaya bisa dihentikan
         })
         notif(c).createNotificationChannel(NotificationChannel(WAKTU, "Waktu sholat", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Pemberitahuan masuk waktu sholat tanpa adzan" })
+        notif(c).createNotificationChannel(NotificationChannel(JELANG, "Menjelang waktu sholat", NotificationManager.IMPORTANCE_HIGH).apply { description = "Pengingat 15 menit sebelum masuk waktu sholat" })
     }
 
     /** Notifikasi masuk waktu. [berbunyi] = adzan sedang diputar, jadi ada tombol Hentikan. */
@@ -111,9 +139,8 @@ object Adzan {
         saluran(c)
         @Suppress("DEPRECATION")
         val n = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, if (berbunyi || diam) BUNYI else WAKTU) else Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH)
-        val buka = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let { PendingIntent.getActivity(c, 2, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         n.setSmallIcon(R.drawable.ic_notif).setColor(c.getColor(R.color.notif)).setContentTitle("Waktu ${NAMA[ke]} telah tiba").setContentText(simpanan(c).getString("tempat", ""))
-            .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setOnlyAlertOnce(diam).setAutoCancel(!berbunyi).setContentIntent(buka)
+            .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setOnlyAlertOnce(diam).setAutoCancel(!berbunyi).setContentIntent(buka(c))
         if (Build.VERSION.SDK_INT >= 26) n.setTimeoutAfter(30 * 60000L)
         if (berbunyi) {
             val h = PendingIntent.getBroadcast(c, 3, Intent(c, AdzanReceiver::class.java).setAction("henti"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -130,6 +157,7 @@ object Adzan {
 class AdzanReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == "henti") return Adzan.henti(c)
+        if (i.getBooleanExtra("jelang", false)) return Adzan.menjelang(c, i.getLongExtra("waktu", 0), i.getIntExtra("ke", -1), i.getStringExtra("jam") ?: "")
         Adzan.tiba(c, i.getLongExtra("waktu", 0), i.getIntExtra("ke", -1), i.getBooleanExtra("adzan", false))
     }
 }

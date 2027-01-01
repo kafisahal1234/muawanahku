@@ -52,4 +52,16 @@ adzan_tertutup() {
   adb shell am broadcast -a henti -n $P/$K.AdzanReceiver || true; sleep 2
   adb shell dumpsys activity services $P | grep -q AdzanService && echo "ADZAN TERTUTUP: belum berhenti" || echo "ADZAN TERTUTUP: berhenti"
 }
+# Pengingat 15 menit: jadwalnya dibuat seakan sudah 14,5 menit menjelang sholat, lalu dilihat notifikasinya muncul saat aplikasi tertutup.
+jelang_tertutup() {
+  P=com.muawanahqu.app.asli; K=com.muawanahqu.muawanahqu
+  W=$(( ($(adb shell date +%s | tr -d '\r') + 12) * 1000 ))
+  printf '<map><string name="jadwal">%s:2:2:15.35 WIB</string><string name="tempat">Metro, Lampung dan sekitarnya</string></map>' "$W" > /tmp/jelang.xml
+  adb push /tmp/jelang.xml /data/local/tmp/jelang.xml >/dev/null; adb shell am kill $P
+  adb shell "run-as $P sh -c 'cat /data/local/tmp/jelang.xml > shared_prefs/adzan.xml'"
+  adb shell am broadcast --include-stopped-packages -n $P/$K.AdzanPasangUlang; adb shell input keyevent HOME; sleep 1; adb shell am kill $P; sleep 17
+  adb exec-out screencap -p > ../hasil-asli/jelang-tertutup.png || true
+  adb shell dumpsys notification --noredact | grep -q "15 menit lagi masuk waktu Ashar" && echo "JELANG TERTUTUP: MUNCUL" || echo "JELANG TERTUTUP: TIDAK MUNCUL"
+}
 ( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"
+( jelang_tertutup ) || echo "JELANG TERTUTUP: langkahnya gagal"

@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'adzan.dart';
+import 'lokasi_sholat.dart';
 import 'antrean.dart';
 import 'bahasa.dart' show Bahasa;
 import 'bekal.dart';
@@ -40,7 +41,7 @@ Future<void> main() async {
   await Tema.muat();
   await Bahasa.muat();
   runApp(const Aplikasi());
-  WidgetsBinding.instance.addPostFrameCallback((_) => Adzan.siap());
+  WidgetsBinding.instance.addPostFrameCallback((_) => Adzan.siap().then((_) => segarkanLokasi()));
   Catat.mulai();
 }
 
@@ -126,6 +127,8 @@ class _AplikasiState extends State<Aplikasi> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       Bekal.mulai();
       Catat.tampil();
+      unawaited(Adzan.lanjut());
+      unawaited(segarkanLokasi());
     }
     if (state != AppLifecycleState.resumed || pengguna == null) return;
     BekalData.mulai();

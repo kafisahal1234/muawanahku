@@ -58,7 +58,7 @@ void main() {
   test('jadwal 60 hari sama dengan Jadwal Sholat, menurut zona lokasinya', () {
     final sejak = DateTime.utc(2027, 1, 4, 0, 0); // 07.00 WIB
     for (final l in [lokasiPondok, daftarLokasi.firstWhere((x) => x.zona == 9)]) {
-      final j = [for (final x in Adzan.jadwal(sejak, lokasi: l, bersuara: {'Subuh', 'Maghrib'}).split(',')) x.split(':').map(int.parse).toList()];
+      final j = [for (final x in Adzan.jadwal(sejak, lokasi: l, bersuara: {'Subuh', 'Maghrib'}).split(',')) if (x.split(':')[2] != '2') x.split(':').take(3).map(int.parse).toList()];
       expect(j.every((x) => x[0] > sejak.millisecondsSinceEpoch), isTrue);
       for (var i = 1; i < j.length; i++) {
         expect(j[i][0], greaterThan(j[i - 1][0]));
@@ -74,12 +74,36 @@ void main() {
     expect(Adzan.jadwal(sejak, lokasi: lokasiPondok, hari: 1).split(',').first.split(':')[1], '1');
   });
 
+  test('pengingat 15 menit sebelum tiap waktu, menurut zona lokasinya', () {
+    final sejak = DateTime.utc(2027, 1, 4, 0, 0);
+    for (final l in [lokasiPondok, daftarLokasi.firstWhere((x) => x.zona == 9)]) {
+      final j = [for (final x in Adzan.jadwal(sejak, lokasi: l, hari: 5).split(',')) x.split(':')];
+      for (final (i, x) in j.indexed) {
+        if (x[2] != '2') continue;
+        expect((j[i + 1][1], j[i + 1][2], int.parse(j[i + 1][0]) - int.parse(x[0])), (x[1], '0', 15 * 60000));
+        final w = DateTime.fromMillisecondsSinceEpoch(int.parse(j[i + 1][0]), isUtc: true).add(Duration(hours: l.zona));
+        expect(x[3], '${jamTeks(w.hour * 60 + w.minute)} ${namaZona(l.zona)}');
+      }
+      expect(j.where((x) => x[2] == '2').length, inInclusiveRange(20, 25));
+    }
+    // sepuluh menit sebelum waktunya: pengingatnya sudah lewat, langsung ke masuk waktu
+    final tiba = int.parse(Adzan.jadwal(sejak, lokasi: lokasiPondok, hari: 1).split(',')[1].split(':')[0]);
+    expect(Adzan.jadwal(DateTime.fromMillisecondsSinceEpoch(tiba - 600000), lokasi: lokasiPondok, hari: 1).split(',').first.split(':')[2], '0');
+  });
+
+  test('akun dengan izin alarm: HP sendiri yang memberi tahu, menurut lokasinya', () async {
+    await Adzan.siap(tamu: false);
+    expect((Adzan.nyala, Adzan.tanpaKiriman), (true, true));
+    await aturPengingatSholat(false);
+    expect((Adzan.nyala, Adzan.tanpaKiriman, jadwalAkhir()), (false, true, ''));
+  });
+
   test('tamu: diberi tahu waktu sholat sejak awal, tanpa suara adzan selama Admin belum memilih', () async {
     await Adzan.siap();
     expect((Adzan.nyala, Adzan.ada, Adzan.untuk('Zuhur')), (true, false, false));
     final j = '${jadwalAkhir()}'.split(',');
-    expect(j.length, greaterThan(290));
-    expect(j.every((x) => x.endsWith(':0')), isTrue);
+    expect(j.length, greaterThan(580));
+    expect(j.every((x) => x.split(':')[2] != '1'), isTrue);
     expect((panggil.last.arguments as Map)['tempat'], 'Metro, Lampung dan sekitarnya');
     await aturPengingatSholat(false);
     expect((Adzan.nyala, jadwalAkhir()), (false, ''));
@@ -88,6 +112,7 @@ void main() {
   });
 
   test('akun: kiriman server yang memberi tahu sampai Admin memilih adzan, sesudah itu HP sendiri', () async {
+    keadaan['tepat'] = false; // tanpa izin alarm
     await Adzan.siap(tamu: false);
     expect((Adzan.nyala, jadwalAkhir()), (false, ''));
     awan['biasa'] = isiAwan("Ustadz Ma'ruf", 1);
@@ -95,7 +120,7 @@ void main() {
     expect((Adzan.nyala, Adzan.untuk('Zuhur'), Adzan.untuk('Subuh')), (true, true, false)); // Subuh tidak memakai adzan biasa
     expect((Adzan.rekaman['biasa']! as Map)['nama'], "Ustadz Ma'ruf");
     for (final x in '${jadwalAkhir()}'.split(',')) {
-      expect(x.split(':')[2], x.split(':')[1] == '0' ? '0' : '1');
+      if (x.split(':')[2] != '2') expect(x.split(':')[2], x.split(':')[1] == '0' ? '0' : '1');
     }
     await Adzan.segarkan();
     expect(unduh, ['biasa'], reason: 'yang sama tidak diunduh lagi');
@@ -109,7 +134,7 @@ void main() {
     expect((Adzan.ada, Adzan.nyala, jadwalAkhir()), (false, false, ''));
     await Adzan.siap(); // akun keluar, HP menjadi tamu lagi
     expect(Adzan.nyala, isTrue);
-    expect(ketPengingat(), 'Diberi tahu walau aplikasi ditutup');
+    expect(ketPengingat(), '15 menit sebelumnya dan saat masuk waktu');
   });
 
   test('tanpa internet rekaman lama tetap dipakai', () async {
