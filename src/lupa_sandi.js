@@ -55,7 +55,7 @@ export function LupaSandi({ onClose, masuk }) {
     toast(`Kata sandi sudah diganti. Username Anda: ${r.u}`); await masuk(r.u, sandi); onClose();
   });
   const salah = err ? html`<div class="note red" role="alert"><${Icon} n="alert" s=${18} />${err}</div>` : null;
-  const bantu = html`<p class="small mt8">Belum pernah memasang email? Hubungi Admin pondok. Wali santri: tanyakan ke wali asrama.</p>`;
+  const bantu = html`<p class="small mt8">Belum pernah memasang email? Hubungi Admin pondok. Sandi akun wali santri juga dari Admin pondok.</p>`;
   return html`<${Sheet} open=${true} title="Lupa kata sandi" onClose=${onClose}>${!kirimTs ? html`<form onSubmit=${e => { e.preventDefault(); kirimTautan(); }}>
       <p class="small" style="margin-top:0">Isi email pemulihan yang terpasang di akun Anda. Kami kirim tautan ke email itu untuk membuat kata sandi baru.</p>
       <${Field} label="Email pemulihan"><input class="in" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value=${email} placeholder="nama@gmail.com" onInput=${e => { setEmail(e.target.value); setErr(""); }} /></${Field}>
