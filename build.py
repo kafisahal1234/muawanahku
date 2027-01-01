@@ -40,6 +40,7 @@ for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.bas
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
 if os.path.isdir("aset_adegan"): shutil.copytree("aset_adegan", "dist/adegan", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
 shutil.copytree("aset_suara", "dist/suara", dirs_exist_ok=True)  # v9.49 suara orang, musik, dan bunyi kuis
+shutil.copy("aset_wilayah/wilayah.json", "dist/wilayah.json")  # v27.7 kecamatan untuk lokasi jadwal sholat
 shutil.copytree("aset_tamu", "dist/tamu", dirs_exist_ok=True)  # v8.80 foto gedung resolusi penuh untuk Beranda tamu
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto

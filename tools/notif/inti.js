@@ -41,6 +41,20 @@ export const semuaAkun = () => ({ staff: L.STAFF.filter(g => !g.hapus && !g.nona
 export const namaAkun = (jenis, uid) => { if (jenis === "wali") { const s = L.santriById(uid); return s ? "Wali " + (s.panggilan || s.nama.split(" ")[0]) : "Wali"; } const g = L.staffById(uid); return g ? g.pendek || g.nama : uid; };
 export const perluSetoran = now => { const n = sekarang(now), zy = menit(L.setelan().jamHalaqah.Dhuha) + 75; return dalam(n, menit("20.45"), menit("21.45")) || dalam(n, zy, zy + 40); };
 
+// v27.7 pengingat 15 menit sebelum masuk waktu sholat (permintaan pemilik 1 Jan 2027): semua akun, jadwal Kemenag lokasi pondok.
+// Aplikasi HP yang menghitung sendiri menurut lokasinya (kolom `adzan`) tidak dikirimi. `tag` sama dengan kabar "telah tiba", jadi yang lama tergantikan.
+export const JELANG = 15;
+export function acaraJelang(now) {
+  const T = L.today(), j = jadwalMenit(T, LOKASI_PONDOK), n = sekarang(now);
+  return WAJIB.filter(k => n >= j[k] - JELANG && n < j[k] - 4).map(k => ({ kunci: `sholat15:${T}:${k}`, tag: `sholat:${T}:${k}`, detik: (j[k] - n) * 60, kat: "sholat", penerima: [{ semua: "staff" }, { semua: "wali" }],
+    judul: `${j[k] - n} menit lagi masuk waktu ${k}`, isi: `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari bersiap untuk sholat.`, buka: { s: "sholat" } }));
+}
+// Putaran hanya tiap 5 menit, jadi fungsi server menunggu sampai tepat 15 menit sebelumnya. null = tidak ada dalam 4,5 menit ke depan (ditangani putaran berikutnya).
+export function tungguJelang(now) {
+  const [y, m, d] = L.ymd(now).split("-").map(Number), j = jadwalMenit(L.ymd(now), LOKASI_PONDOK);
+  return WAJIB.map(k => Date.UTC(y, m - 1, d, 0, j[k] - JELANG) - LOKASI_PONDOK.zona * 3600e3).find(t => t > now.getTime() && t - now.getTime() <= 270e3) || null;
+}
+
 // urusan aplikasi (galat, tagihan, infaq, ulasan): Akun Server bila sudah ada, selain itu Admin
 // v9.48 notifikasi untuk Admin: galat baru di HP pengguna dan tagihan yang mendekati anggaran
 const penerimaAdmin = () => { const l = r => L.STAFF.filter(g => !g.hapus && !g.nonaktif && (g.roles || []).includes(r)), s = l("server"); return (s.length ? s : l("admin")).map(g => ({ jenis: "staff", uid: g.id })); };
@@ -110,6 +124,8 @@ export function acara(now = new Date()) {
   // 6) Laporan terbit (3 jam setelah jam terbit)
   daftarTerbit(now).filter(x => now - x.terbit < 3 * 3600e3).forEach(x =>
     tambah(`lp:${x.id}`, "laporan", [{ semua: "staff" }], `${x.judul} sudah terbit`, `${x.label}. Ketuk untuk melihat hasil evaluasi.`, { s: "laporanBaca", p: { id: x.id } }));
+  // 6a) v27.7 pengingat 15 menit sebelum masuk waktu sholat
+  out.push(...acaraJelang(now));
   // 6b) Masuk waktu sholat (v5.23, jadwal Kemenag lokasi pondok): ke semua akun, dikirim di putaran 5 menit pertama sejak masuk waktu
   { const T2 = L.today(), j = jadwalMenit(T2, LOKASI_PONDOK), n = sekarang(now);
     WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
