@@ -1,0 +1,82 @@
+name: Gambar judul kitab (sementara)
+# Cabang sementara, tidak untuk digabung. Data contoh saja; gambar dan catatan uji disimpan ke cabang claude/gambar-sementara-judul-hasil.
+on:
+  push:
+    branches: ["claude/gambar-sementara-judul"]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: lama }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py >/dev/null && ln -s "$PWD/node_modules" lama/node_modules && (cd lama && python3 build.py >/dev/null)
+      - run: |
+          for x in lama baru; do d=dist; [ $x = lama ] && d=lama/dist
+            python3 -m http.server 8765 -d $d >/dev/null 2>&1 & S=$!; sleep 1; python3 alat_sementara/potret.py $x; kill $S; wait $S 2>/dev/null || true; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: h-web, path: keluar }
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { uji: ["kitab_teks_layar.py", "belajar_layar.py", "tanya_layar.py", "fiqih_layar.py", "goyang_layar.py syamsul", "goyang_layar.py tamu", "goyang_layar.py wali"], ref: [main, claude/judul-ghayah-taqrib] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py >/dev/null
+      - run: |
+          mkdir keluar; U="${{ matrix.uji }}"; R="${{ matrix.ref }}"; N="uji_${U// /-}_${R##*/}"
+          case "$U" in kitab_teks*|tanya_layar*) ;; *) python3 -m http.server 8765 -d dist >/dev/null 2>&1 & sleep 1;; esac
+          PYTHONPATH=test/pwseed timeout 900 python3 test/$U > hasil.txt 2>&1; echo "kode $?" >> hasil.txt; tail -40 hasil.txt | tee "keluar/$N.txt"; echo "NAMA=$(echo "$N" | tr -c 'a-zA-Z0-9\n' '-')" >> "$GITHUB_ENV"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "h-${{ env.NAMA }}", path: keluar }
+  hp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ ref: claude/android-asli, n: lama }, { ref: claude/judul-ghayah-hp, n: baru }] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && bash uji/siapkan.sh
+      - run: |
+          cd flutter_app; grep -q info-abisyuja test/gambar_layar.dart || sed -i "s|^  ('kitab', null, () => const LayarMaktabah()),|&\n  ('info-abisyuja', null, () => const LayarInfoKitab(k: 'abisyuja')),|" test/gambar_layar.dart
+          GAMBAR=/tmp/g timeout 600 flutter test --no-pub test/gambar_layar.dart --name '^(info-abisyuja|kitab)(-gelap)?$' | tail -15
+          mkdir -p ../keluar; python3 -m pip install -q pillow || python3 -m pip install -q --break-system-packages pillow
+          python3 -c "import glob,os; from PIL import Image; [Image.open(f).convert('RGB').save('../keluar/hp${{ matrix.n }}_'+os.path.basename(f)[:-4]+'.jpg',quality=80) for f in glob.glob('/tmp/g/*.png')]"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "h-hp-${{ matrix.n }}", path: keluar }
+  simpan:
+    needs: [web, uji, hp]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "h-*", path: hasil, merge-multiple: true }
+      - run: |
+          cd hasil && git init -q && git checkout -q -b hasil && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "gambar uji sementara (data fiktif)" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil:claude/gambar-sementara-judul-hasil
