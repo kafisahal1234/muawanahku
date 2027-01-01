@@ -12,7 +12,7 @@ import { useRef, useState, useEffect } from "preact/hooks";
 import { FolderMenu, folderDibukaLagi } from "./menu_folder.js"; // v24.7
 import { html, nav, useApp, Icon, Kerangka, Tile, Card, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, SearchBox, Logo, Confirm, PassInput, SubHeader, TILE, Tunda } from "./ui.js";
 import { SantriMasuk, santriSiap, useKeyboardMasuk } from "./santri_masuk.js";
-import { fbSiap, fbLupa, pesanAuth } from "./cloud.js";
+import { LupaSandi, cobaSandiBaru } from "./lupa_sandi.js";
 import { S, all, get, put, resetAll, toast, ONLINE } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
@@ -65,29 +65,6 @@ import { bolehUnduhData } from "./excel.js";
 import { bolehLaporan, belumDibaca } from "./laporan.js";
 const PrivasiIsi = () => html`<div class="prose" dangerouslySetInnerHTML=${{ __html: PRIVASI_HTML }}></div>`;
 
-// ---------------- lupa kata sandi (lewat email pemulihan) ----------------
-const samarkan = e => e.replace(/^(.{2})[^@]*(@.*)$/, (m, a, b) => a + "•••" + b);
-function LupaSandi({ awal, onClose }) {
-  const [v, setV] = useState(awal || ""); const [busy, setBusy] = useState(false); const [hasil, setHasil] = useState(null); const [err, setErr] = useState("");
-  const kirim = async () => {
-    setErr(""); const x = v.trim().toLowerCase(); if (!x) return setErr("Isi username atau email.");
-    if (ONLINE()) return setErr("Demi keamanan, kata sandi direset oleh Admin pondok. Hubungi Admin, lalu ganti sendiri di Akun → Keamanan.");
-    const st = L.STAFF.find(s => s.username === x) || L.staffDariEmail(x), ov = st ? L.akunOv(st.username) || {} : {};
-    if (!st || ov.hapus) return setErr("Akun tidak ditemukan. Periksa username atau email.");
-    if (!ov.email) return setErr("Akun ini belum memasang email pemulihan. Minta Admin pondok melakukan reset sandi, lalu pasang email di Akun → Keamanan.");
-    if (!fbSiap()) return setErr("Butuh koneksi internet. Coba lagi saat online.");
-    setBusy(true); try { await fbLupa(ov.email); setHasil(samarkan(ov.email)); } catch (e) { setErr(pesanAuth(e)); } setBusy(false);
-  };
-  return html`<${Sheet} open=${true} title="Lupa kata sandi" onClose=${onClose}>${hasil ? html`<div class="lupa-ok"><span class="lupa-ic"><${Icon} n="check" s=${28} w=${2.6} /></span>
-      <b>Tautan terkirim ke ${hasil}</b><p>Buka email tersebut (cek juga folder Spam), ketuk tautannya, lalu buat kata sandi baru. Setelah itu masuk di aplikasi dengan kata sandi baru.</p>
-      <${Btn} onClick=${onClose}>Mengerti</${Btn}></div>`
-    : html`<p class="small" style="margin-top:0">Masukkan username atau email pemulihan. Kami kirim tautan untuk membuat kata sandi baru ke email yang terpasang di akun.</p>
-      <${Field} label="Username atau email"><input class="in" autocapitalize="none" value=${v} placeholder="username" onInput=${e => setV(e.target.value)} /></${Field}>
-      ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
-      <${Btn} disabled=${busy} onClick=${kirim}>${busy ? "Mengirim…" : "Kirim tautan atur ulang"}</${Btn}>
-      <p class="small mt8">Wali santri: tanyakan username dan kata sandinya ke wali asrama.</p>`}</${Sheet}>`;
-}
-
 // ---------------- login ----------------
 // v6.7 (keputusan pengguna): SATU portal masuk. Kolom pertama = username (ustadz/staf) atau NIS (wali santri, angka saja).
 // Wali/santri: kata sandi = nama panggilan + tanggal lahir (DDMMYY). Kode akses lama tanpa kata sandi tetap diterima.
@@ -117,7 +94,9 @@ export function Login() {
     if (j === "kode") return masukWali(u);
     if (!u.trim() || !p) { gagal("Isi username dan kata sandi."); return; }
     if (kunciCek()) return;
-    setBusy(true); const r = j === "nis" ? await L.loginNis(u, p) : await L.login(u, p); setBusy(false);
+    setBusy(true); let r = j === "nis" ? await L.loginNis(u, p) : await L.login(u, p);
+    if (r.err && j === "staf" && (await cobaSandiBaru(u, p))) r = await L.login(u, p); // v28.9 sandi baru dari tautan email langsung diketik di kotak masuk
+    setBusy(false);
     if (r.err) return gagal(r.err); selesai(r);
   };
   const walis = L.santriList().filter(s => s.nama.toLowerCase().includes(q.toLowerCase()) || String(s.wali || L.kodeAkses(s) || "").includes(q.toLowerCase())).slice(0, 40);
@@ -139,7 +118,7 @@ export function Login() {
     <div class=${"l3-panel" + (muka ? " dgmuka" : "")}><div class="l3-kotak">${santri}${isian}</div>
       <p class="l3-kaki">MuawanahQu ${VERSI} · ${TIM_IT.label}${S.mode !== "db" ? " · mode uji" : ""} · <button type="button" class="link" onClick=${() => setPriv(true)}>Kebijakan Privasi</button>${S.cloudErr ? html`<br /><small style="color:#B3261E">Database: ${S.cloudErr}</small>` : null}</p></div>
     ${carasd ? html`<${LembarSidik} sd=${sd} onClose=${() => setCarasd(false)} />` : null}
-    ${lupa ? html`<${LupaSandi} awal=${jenis === "staf" && !akhir ? u : ""} onClose=${() => setLupa(false)} />` : null}
+    ${lupa ? html`<${LupaSandi} onClose=${() => setLupa(false)} masuk=${async (x, y) => { const r = await L.login(x, y); if (r.err) { setU(x); gagal(r.err); } else selesai(r); }} />` : null}
     <${Sheet} open=${priv} title="Kebijakan Privasi" onClose=${() => setPriv(false)}><${PrivasiIsi} /></${Sheet}>
     <${Sheet} open=${demo} title="Akun demo" onClose=${() => setDemo(false)}>
       <p class="small" style="margin-top:0">Mode uji di perangkat ini. Ketuk wali untuk langsung masuk; guru masuk dengan username dan kata sandinya.</p>

@@ -51,6 +51,7 @@ const BLN_EN = ["January", "February", "March", "April", "May", "June", "July", 
 const BLN_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 // Pola dengan bagian yang berubah: [regex, Inggris, Arab]; $1.. diisi dari teks asli (diterjemahkan lagi bila bisa)
 const POLA = [
+  [/^Kirim lagi \((\d+) detik\)$/, "Send again ($1 seconds)", "إرسال مرة أخرى ($1 ثانية)"],
   [/^Tampilkan catatan sebelum (.+)$/, "Show records before $1", "عرض السجلات قبل $1"],
   [/^Kelas (\w+)$/, "Class $1", "الصف $1"], [/^Kls (\w+)$/, "Gr $1", "ص $1"], [/^Pondok (\d+)$/, "Pondok $1", "المعهد $1"], [/^Juz (\d+)$/, "Juz $1", "الجزء $1"],
   [/^Iqro' (\d)$/, "Iqro' $1", "إقرأ $1"], [/^Hal\. (\d+)$/, "Page $1", "صفحة $1"], [/^Halaman (\d+)$/, "Page $1", "صفحة $1"], [/^Jilid (\d)$/, "Volume $1", "المجلد $1"],

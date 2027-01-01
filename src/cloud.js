@@ -335,8 +335,9 @@ async function authSandi() {
 }
 export const fbSiap = () => !!APP;
 export async function fbMasuk(email, pw) { const { au, a } = await authSandi(); const c = await au.signInWithEmailAndPassword(a, email, pw); return c.user; }
+// v28.9 email yang sama dipasang lagi: email verifikasinya dikirim ulang bila belum dibuka
+export async function fbVerifikasi(user) { try { if (user && !user.emailVerified) await (await authSandi()).au.sendEmailVerification(user); } catch (e) { } }
 export async function fbDaftar(email, pw) { const { au, a } = await authSandi(); const c = await au.createUserWithEmailAndPassword(a, email, pw); try { await au.sendEmailVerification(c.user); } catch (e) { } return c.user; }
-export async function fbUbahSandi(email, lama, baru) { const { au } = await authSandi(); const u = await fbMasuk(email, lama); await au.updatePassword(u, baru); }
 export async function fbLupa(email) {
   const { au, a } = await authSandi();
   try { await au.sendPasswordResetEmail(a, email, { url: location.origin + location.pathname }); }
