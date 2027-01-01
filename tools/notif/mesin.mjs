@@ -21,12 +21,12 @@ export async function fungsiAktif(db, now = Date.now()) {
 // Isi satu kiriman ke satu HP. Web: data saja, tampilannya diatur service worker (diberi `notification` akan muncul dua kali).
 // Aplikasi HP (Flutter, `perangkat` diawali "Aplikasi HP"): ditambah `notification`, supaya Android menampilkannya sendiri walau aplikasinya ditutup.
 export function isiKiriman(e, t) {
-  const detik = e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600;
-  const isi = { token: t.token, data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" } };
+  const detik = e.detik || (e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600), tag = e.tag || e.kunci; // `tag` sama = menggantikan notifikasi sebelumnya
+  const isi = { token: t.token, data: { judul: e.judul, isi: e.isi, tag, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" } };
   if (!String(t.perangkat || "").startsWith("Aplikasi HP")) return { ...isi, webpush: { headers: { Urgency: "high", TTL: String(detik) } } };
   const b = String(e.isi || ""), body = b.length > 400 ? b.slice(0, 400) + "…" : b; // batas FCM 4 KB untuk seluruh kiriman
-  return { ...isi, notification: { title: String(e.judul || "MuawanahQu"), body }, android: { priority: "high", ttl: detik * 1000, notification: { tag: e.kunci } },
-    apns: { headers: { "apns-collapse-id": String(e.kunci).slice(0, 64) }, payload: { aps: { sound: "default" } } } };
+  return { ...isi, notification: { title: String(e.judul || "MuawanahQu"), body }, android: { priority: "high", ttl: detik * 1000, notification: { tag } },
+    apns: { headers: { "apns-collapse-id": String(tag).slice(0, 64) }, payload: { aps: { sound: "default" } } } };
 }
 
 // Kirim daftar notifikasi (ev) ke HP + kotak notifikasi + catat anti dobel. Notifikasi yang sudah tercatat dilewati.

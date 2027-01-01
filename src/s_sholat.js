@@ -4,7 +4,8 @@ import { dariToko, TAUTAN_ADZAN } from "./dalam_android.js";
 import { useAdzan, muatAdzan, putarAdzan, hentikanAdzan, DengarAdzan } from "./adzan.js";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { html, Btn, Icon, nav, Sheet } from "./ui.js";
-import { toast } from "./store.js";
+import { toast, segarkanTampilan } from "./store.js";
+import { muatWilayah, terdekat, cariWilayah } from "./wilayah.js";
 import * as L from "./logic.js";
 import { LOKASI_PONDOK, URUTAN, WAJIB, jadwalMenit, fmtMenit, zonaNama } from "./sholat.js";
 
@@ -25,6 +26,7 @@ export function bacaLokasi() {
   try { const d = JSON.parse(localStorage.getItem(SIMPANAN) || "null"); if (d && Number.isFinite(d.lat) && Number.isFinite(d.lng) && [7, 8, 9].includes(d.zona)) return d; } catch (e) { }
   return LOKASI_PONDOK;
 }
+const pernahPilih = () => { try { return !!localStorage.getItem(SIMPANAN); } catch (e) { return true; } };
 export const simpanLokasi = l => { try { localStorage.setItem(SIMPANAN, JSON.stringify(l)); } catch (e) { } };
 export const namaPendek = l => l.pendek || l.nama;
 
@@ -59,28 +61,63 @@ export function SholatHeader() {
 
 // ---------- layar Jadwal Sholat ----------
 const IKON = { Imsak: "moon", Subuh: "moon", Terbit: "sun", Dhuha: "sun", Zuhur: "sun", Ashar: "sun", Maghrib: "moon", Isya: "moon" };
-export function LokasiSheet({ open, onClose, lokasi, onPilih }) {
+const posisi = teliti => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: teliti, timeout: teliti ? 12000 : 15000, maximumAge: 5 * 60e3 }));
+const zonaHp = () => { const z = -new Date().getTimezoneOffset() / 60; return [7, 8, 9].includes(z) ? z : 7; };
+// Nama tempat, zona waktu, dan ketinggian diambil dari kecamatan terdekat. Tanpa internet: zona mengikuti jam HP.
+async function jadiLokasi(lat, lng, ts) {
+  let w = null; try { w = terdekat(await muatWilayah(), lat, lng); } catch (e) { return { id: "gps", nama: "Lokasi HP saat ini", pendek: "Lokasi saya", lat, lng, zona: zonaHp(), tinggi: 30, ts }; }
+  if (!w) throw new Error("luar");
+  return { ...w, id: "gps", lat, lng, ts, v: 2 };
+}
+async function lokasiHp() {
+  const p = await posisi(true).catch(e => { if (e && e.code === 1) throw e; return posisi(false); });
+  return jadiLokasi(+p.coords.latitude.toFixed(4), +p.coords.longitude.toFixed(4), Date.now());
+}
+// Yang memakai lokasi HP: diperbarui sendiri saat aplikasi dibuka, paling cepat tiap 30 menit, tanpa pernah memunculkan pertanyaan izin.
+let menyegarkan = false;
+async function segarkanLokasi() {
+  const l = bacaLokasi(); if (l.id !== "gps" || menyegarkan || document.hidden) return; menyegarkan = true;
+  const pakai = b => { if (bacaLokasi().id === "gps") { simpanLokasi(b); segarkanTampilan(); } };
+  try {
+    if (l.v !== 2) pakai(await jadiLokasi(l.lat, l.lng, l.ts || 0)); // simpanan lama: zona waktunya dulu ditebak dari garis bujur
+    if (Date.now() - (l.ts || 0) > 30 * 60e3 && navigator.permissions && (await navigator.permissions.query({ name: "geolocation" })).state === "granted") pakai(await lokasiHp());
+  } catch (e) { }
+  menyegarkan = false;
+}
+function usePakaiGps(onPilih) {
   const [cari, setCari] = useState(false);
-  const gps = () => {
+  const gps = async () => {
     if (!navigator.geolocation) return toast("HP ini belum mendukung lokasi otomatis. Pilih kota.", "err");
     setCari(true);
-    navigator.geolocation.getCurrentPosition(p => {
-      setCari(false);
-      const lng = p.coords.longitude, zona = lng >= 127.5 ? 9 : lng >= 112.5 ? 8 : 7; // batas WIB/WITA/WIT kira-kira
-      onPilih({ id: "gps", nama: "Lokasi HP saat ini", pendek: "Lokasi saya", lat: +p.coords.latitude.toFixed(4), lng: +lng.toFixed(4), zona, tinggi: Math.max(0, Math.round(p.coords.altitude || 30)), ts: Date.now() });
-      onClose(); toast("Jadwal memakai lokasi HP saat ini");
-    }, () => { setCari(false); toast("Izin lokasi ditolak atau belum aktif. Pilih kota di bawah.", "err"); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 6 * 3600e3 });
+    try { const l = await lokasiHp(); onPilih(l); toast(`Jadwal memakai lokasi ${l.nama}`); }
+    catch (e) { toast(e && e.code === 1 ? "Izin lokasi ditolak. Izinkan di pengaturan HP, atau cari kecamatan." : e && e.message === "luar" ? "Lokasi di luar Indonesia belum didukung. Pilih kota." : "Lokasi belum ditemukan. Nyalakan GPS lalu coba lagi, atau cari kecamatan.", "err"); }
+    setCari(false);
   };
+  return [cari, gps];
+}
+export function LokasiSheet({ open, onClose, lokasi, onPilih }) {
+  const pilih = l => { onPilih(l); onClose(); }, [cari, gps] = usePakaiGps(pilih), [q, setQ] = useState(""), [data, setData] = useState(null);
+  useEffect(() => { if (open) muatWilayah().then(setData, () => { }); else setQ(""); }, [open]);
+  const hasil = data ? cariWilayah(data, q) : [], mencari = q.trim().length >= 3;
   return html`<${Sheet} open=${open} onClose=${onClose} title="Lokasi jadwal sholat">
     <p class="small" style="margin:0 0 10px">Jadwal dihitung di HP ini. Lokasi tidak dikirim ke server.</p>
     <${Btn} icon="pin" disabled=${cari} onClick=${gps}>${cari ? "Mencari lokasi…" : "Pakai lokasi HP (GPS)"}</${Btn}>
-    <div class="list mt8">${KOTA.map(k => html`<button type="button" class=${"menu-row pilih " + (lokasi.id === k.id ? "on" : "")} onClick=${() => { onPilih(k); onClose(); }}>
+    <input class="in mt8" type="search" aria-label="Cari kecamatan atau kota" placeholder="Cari kecamatan atau kota" value=${q} onInput=${e => setQ(e.target.value)} />
+    <div class="list mt8">${mencari ? (hasil.length ? hasil.map(k => html`<button type="button" class="menu-row pilih" key=${k.nama + k.lat} onClick=${() => pilih({ ...k, id: "w" + k.lat + "," + k.lng })}>
+        <span class="mr-ic teal"><${Icon} n="pin" s=${18} /></span><span class="mr-t">${k.nama}<small>${zonaNama(k.zona)}</small></span></button>`) : html`<p class="small muted">${data ? "Tidak ditemukan. Periksa ejaannya." : "Daftar kecamatan belum termuat. Periksa internet."}</p>`)
+      : KOTA.map(k => html`<button type="button" class=${"menu-row pilih " + (lokasi.id === k.id ? "on" : "")} onClick=${() => pilih(k)}>
       <span class="mr-ic teal"><${Icon} n=${k.id === "pondok" ? "home" : "pin"} s=${18} /></span><span class="mr-t">${k.nama}<small>${zonaNama(k.zona)}</small></span>${lokasi.id === k.id ? html`<${Icon} n="check" s=${20} c="#0E8F52" />` : null}</button>`)}</div>
   </${Sheet}>`;
 }
+// Belum pernah memilih lokasi: jadwalnya masih Metro, jadi ditawarkan memakai lokasi HP.
+function AjakLokasi({ onPilih }) {
+  const [cari, gps] = usePakaiGps(onPilih);
+  return html`<div class="shj-ajak"><p><b>Jadwal masih untuk Metro, Lampung.</b> Pakai lokasi HP supaya waktunya sesuai tempat Anda.</p>
+    <div class="btn-row"><${Btn} icon="pin" disabled=${cari} onClick=${gps}>${cari ? "Mencari…" : "Pakai lokasi HP"}</${Btn}><${Btn} kind="ghost" onClick=${() => onPilih(LOKASI_PONDOK)}>Tetap Metro</${Btn}></div></div>`;
+}
 function TogAdzan() {
   const [on, setOn] = useState(adzanAktif()), ada = useAdzan(), suara = !!(ada.biasa || ada.subuh);
-  return html`<label class="shj-adz"><span><b>Pengingat masuk waktu</b><small>${suara ? "Adzan berbunyi saat aplikasi terbuka. Notifikasi HP tetap dikirim." : "Bunyi + tampilan saat aplikasi terbuka. Notifikasi HP tetap dikirim."}</small></span>
+  return html`<label class="shj-adz"><span><b>Pengingat masuk waktu</b><small>${suara ? "15 menit sebelumnya dan saat masuk waktu. Adzan berbunyi saat aplikasi terbuka." : "15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka."}</small></span>
     <input type="checkbox" role="switch" checked=${on} onChange=${e => { setOn(e.target.checked); setAdzan(e.target.checked); if (!e.target.checked) hentikanAdzan(); }} /></label>
     ${on ? html`<${DengarAdzan} />` : null}`;
 }
@@ -102,6 +139,7 @@ export function JadwalSholat() {
     <div class="shj-tgl"><button type="button" aria-label="Hari sebelumnya" onClick=${() => setGeser(geser - 1)}><${Icon} n="left" s=${22} /></button>
       <button type="button" class="shj-tgl-t" onClick=${() => setGeser(0)}><b>${L.fmtMasehi(tgl)}</b><small>${h}${hariIni ? "" : " · ketuk untuk hari ini"}</small></button>
       <button type="button" aria-label="Hari berikutnya" onClick=${() => setGeser(geser + 1)}><${Icon} n="right" s=${22} /></button></div>
+    ${pernahPilih() ? null : html`<${AjakLokasi} onPilih=${ganti} />`}
     <ul class="shj-list">${URUTAN.map(k => html`<li class=${hariIni && s.kini === k ? "on" : ""}><span class="shj-ic"><${Icon} n=${IKON[k]} s=${20} /></span><b>${k}</b>${hariIni && s.kini === k ? html`<em>sedang berlangsung</em>` : hariIni && s.nx === k && !s.besok ? html`<em class="nx">berikutnya</em>` : null}<time>${fmtMenit(j[k])}</time></li>`)}</ul>
     ${dariToko() ? html`<a class="shj-adzan" href=${TAUTAN_ADZAN}><${Icon} n="bell" s=${20} /><span><b>Atur adzan</b><small>Berbunyi walau aplikasi ditutup</small></span><${Icon} n="right" s=${18} /></a>` : html`<${TogAdzan} />`}
     <p class="shj-cat"><${Icon} n="check" s=${16} /> Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.</p>
@@ -145,18 +183,26 @@ function nada() {
 }
 // true = adzan yang berbunyi (tombolnya menjadi "Hentikan adzan")
 function bunyikan(k) { const adzan = putarAdzan(k, null, nada); if (!adzan) nada(); return adzan; }
+const JELANG = 15;
 export function PengingatSholat() {
-  const [tiba, setTiba] = useState(null);
+  const [tiba, setTiba] = useState(null), [segera, setSegera] = useState(null);
   useEffect(() => {
-    muatAdzan(); const sudah = new Set();
+    muatAdzan(); segarkanLokasi(); document.addEventListener("visibilitychange", segarkanLokasi); const sudah = new Set();
     const cek = () => {
       const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok);
       const k = WAJIB.find(x => n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
       if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); const adzan = bunyikan(k); setTiba({ k, adzan, jam: `${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)}` }); }
     };
-    cek(); const t = setInterval(cek, 15000); return () => clearInterval(t);
+    // v27.7 pengingat 15 menit sebelumnya, menurut lokasi yang dipilih di HP ini: pita kecil di atas selama 20 detik, tanpa menutup layar
+    let tutupSendiri = 0;
+    const jelang = () => {
+      const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok), k = WAJIB.find(x => n.menit >= j[x] - JELANG && n.menit < j[x] - JELANG + 2), kunci = k && n.ymd + k + "-";
+      if (k && !sudah.has(kunci) && adzanAktif()) { sudah.add(kunci); setSegera({ judul: `${j[k] - n.menit} menit lagi masuk waktu ${k}`, ket: `${k} ${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)} · ${namaPendek(lok).split(",")[0]}` }); clearTimeout(tutupSendiri); tutupSendiri = setTimeout(() => setSegera(null), 20000); }
+    };
+    const semua = () => { jelang(); cek(); };
+    semua(); const t = setInterval(semua, 15000); return () => { clearInterval(t); clearTimeout(tutupSendiri); document.removeEventListener("visibilitychange", segarkanLokasi); };
   }, []);
-  if (!tiba) return null;
+  if (!tiba) return segera ? html`<button type="button" class="adz-segera" role="status" onClick=${() => setSegera(null)}><span><${Icon} n="moon" s=${20} /></span><b>${segera.judul}<small>${segera.ket}</small></b><${Icon} n="x" s=${18} /></button>` : null;
   const tutup = () => { hentikanAdzan(); setTiba(null); };
   return html`<div class="adz" role="alertdialog" aria-label=${"Waktu " + tiba.k + " telah tiba"} onClick=${tutup}>
     <div class="adz-k"><span class="adz-ic"><${Icon} n="moon" s=${30} /></span><small>Telah masuk waktu</small><b>${tiba.k}</b><em>${tiba.jam}</em>

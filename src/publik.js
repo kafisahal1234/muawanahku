@@ -315,7 +315,7 @@ export function PengaturanTamu() {
         <${BarisAtur} ic="bookopen" t="Al-Qur'an" onClick=${() => nav.go("quranAtur")} />
         <${BarisAtur} ic="pin" t="Lokasi waktu sholat" nilai=${namaPendek(lok).split(",")[0]} onClick=${() => setLembar("lokasi")} />
         ${dariToko() ? html`<${BarisAtur} ic="bell" t="Atur adzan" href=${TAUTAN_ADZAN} />`
-      : html`<label class="tmu-br tmu-sk"><${Icon} n="bell" s=${22} w=${1.9} /><span>Pengingat waktu sholat<small>Berbunyi saat aplikasi terbuka</small></span><input type="checkbox" role="switch" checked=${adzan} onChange=${e => { setAdzan(e.target.checked); segar(); }} /></label>`}</section>
+      : html`<label class="tmu-br tmu-sk"><${Icon} n="bell" s=${22} w=${1.9} /><span>Pengingat waktu sholat<small>15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka</small></span><input type="checkbox" role="switch" checked=${adzan} onChange=${e => { setAdzan(e.target.checked); segar(); }} /></label>`}</section>
       <section><header><h2>Tentang aplikasi</h2><small>Versi ${VERSI.replace(/^v/, "")}</small></header>
         ${perluPasang() && !dariToko() ? html`<${BarisAtur} ic="download" t="Pasang aplikasi" onClick=${() => nav.go("pasangAplikasi")} />` : null}
         <${BarisPembaruan} bangun=${(ket, f) => html`<${BarisAtur} ic="repeat" t="Pembaruan aplikasi" ket=${ket} onClick=${f} />`} />
