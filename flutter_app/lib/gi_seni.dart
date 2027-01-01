@@ -95,12 +95,11 @@ class PilGi<T> extends StatelessWidget {
 
 /// Kertas persegi tempat menggambar, dengan tombol urung di sudutnya.
 class _Kertas extends StatelessWidget {
-  const _Kertas({required this.child, this.urung, this.bisa = false, this.label = '', this.warna});
+  const _Kertas({required this.child, this.urung, this.bisa = false, this.label = ''});
   final Widget child;
   final VoidCallback? urung;
   final bool bisa;
   final String label;
-  final Color? warna;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -111,7 +110,7 @@ class _Kertas extends StatelessWidget {
             child: Semantics(
               label: label,
               child: Stack(children: [
-                Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: warna ?? const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(24), boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 10, offset: Offset(0, 4))]))),
+                Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(24), boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 10, offset: Offset(0, 4))]))),
                 Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(24), child: child)),
                 if (urung != null)
                   Positioned(
@@ -386,7 +385,7 @@ class _WarnaiState extends State<_Warnai> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final n = widget.l.d.length, perlu = min(n, widget.b.m == 'balita' ? 3 : (n * .5).ceil());
+    final n = widget.l.d.length, perlu = min(n, (n * .5).ceil());
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Kertas(
         label: 'Gambar ${widget.l.n}, ${isi.length} dari $n bagian sudah diwarnai',
@@ -476,220 +475,8 @@ class _Contoh extends CustomPainter {
   bool shouldRepaint(_Contoh o) => o.w != w || o.mt != mt;
 }
 
-// ================= HUBUNGKAN TITIK =================
-/// Menambah titik di sisi terpanjang sampai [n] titik.
-List<Offset> pecahTitik(List<(double, double)> t, int n) {
-  final l = [for (final (x, y) in t) Offset(x, y)];
-  while (l.length < n) {
-    var j = 0, m = 0.0;
-    for (var i = 0; i < l.length; i++) {
-      final d = (l[(i + 1) % l.length] - l[i]).distance;
-      if (d > m) {
-        m = d;
-        j = i;
-      }
-    }
-    if (m < 13) break;
-    l.insert(j + 1, (l[j] + l[(j + 1) % l.length]) / 2);
-  }
-  return l;
-}
-
-typedef SoalTitik = ({String n, List<Offset> t, int x, int w});
-
-class _Titik extends StatefulWidget {
-  const _Titik(this.b, this.q);
-  final BabakGi b;
-  final SoalTitik q;
-
-  @override
-  State<_Titik> createState() => _TitikState();
-}
-
-class _TitikState extends State<_Titik> {
-  int n = 0;
-  Timer? _tunda;
-
-  @override
-  void dispose() {
-    _tunda?.cancel();
-    super.dispose();
-  }
-
-  void _ambil(int i) {
-    final q = widget.q;
-    if (widget.b.ok || i != n) return;
-    setState(() => n++);
-    SuaraKuis.getar();
-    SuaraKuis.bunyi('kata', n % 8);
-    if (q.x == 1 && i < 10) SuaraKuis.bicara(angkaGi[i], 100);
-    if (n == q.t.length) _tunda = Timer(Duration(milliseconds: q.x == 1 && n < 11 ? 650 : 200), () => widget.b.benar(['${q.n}!'], 2500));
-  }
-
-  int _dekat(Offset p, double sisi) {
-    final o = p * (108 / sisi) - const Offset(4, 4);
-    var b = -1, j = 9.0;
-    for (final (i, t) in widget.q.t.indexed) {
-      final d = (t - o).distance;
-      if (d < j && (i >= n || b < 0)) {
-        j = d;
-        b = i;
-      }
-    }
-    return b;
-  }
-
-  @override
-  Widget build(BuildContext context) => _Kertas(
-        label: n >= widget.q.t.length ? widget.q.n : '${widget.q.t.length} titik, titik berikutnya nomor ${(n + 1) * widget.q.x}',
-        warna: Warna.kartu,
-        child: LayoutBuilder(
-          builder: (_, k) => BidangJari(
-            key: const Key('seni-bidang'),
-            tekan: (p) {
-              final i = _dekat(p, k.maxWidth);
-              if (i > n) {
-                widget.b.coba('t$i.$n');
-              } else {
-                _ambil(i);
-              }
-            },
-            geser: (p) => _ambil(_dekat(p, k.maxWidth)),
-            child: CustomPaint(size: Size.infinite, painter: _LukisTitik(widget.q, n, Warna.tinta, Warna.redup)),
-          ),
-        ),
-      );
-}
-
-class _LukisTitik extends CustomPainter {
-  const _LukisTitik(this.q, this.n, this.tinta, this.redup);
-  final SoalTitik q;
-  final int n;
-  final Color tinta, redup;
-
-  @override
-  void paint(Canvas c, Size z) {
-    c
-      ..scale(z.width / 108)
-      ..translate(4, 4);
-    final habis = n >= q.t.length, g = Paint()..color = const Color(0xFF1F8F7A)..style = PaintingStyle.stroke..strokeWidth = 2.4..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
-    if (habis) c.drawPath(Path()..addPolygon(q.t, true), Paint()..color = Color(q.w));
-    if (n > 0) c.drawPath(Path()..addPolygon(q.t.sublist(0, n), habis), g);
-    if (habis) return;
-    for (final (i, p) in q.t.indexed) {
-      final kini = i == n, d = p - const Offset(50, 50), pj = max(1.0, d.distance), a = Offset((p.dx - d.dx / pj * 6.4).clamp(0.0, 100.0), (p.dy - d.dy / pj * 6.4).clamp(2.0, 99.0));
-      c.drawCircle(p, kini ? 3.6 : 2.4, Paint()..color = i < n ? const Color(0xFF1F8F7A) : kini ? const Color(0xFFF59A2F) : redup);
-      final t = TextPainter(text: TextSpan(text: '${(i + 1) * q.x}', style: TextStyle(fontSize: kini ? 6.4 : 5.2, fontWeight: FontWeight.w800, color: i < n ? redup : tinta)), textDirection: TextDirection.ltr)..layout();
-      t.paint(c, a - Offset(t.width / 2, t.height / 2));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LukisTitik o) => o.n != n || o.q != q || o.tinta != tinta;
-}
-
-// ================= GOSOK DAN TEBAK =================
-typedef SoalGosok = ({String a, double t, List<String> op});
-
-class _Gosok extends StatefulWidget {
-  const _Gosok(this.b, this.q);
-  final BabakGi b;
-  final SoalGosok q;
-
-  @override
-  State<_Gosok> createState() => _GosokState();
-}
-
-class _GosokState extends State<_Gosok> {
-  final gores = <List<Offset>>[];
-  double _jatah = 0;
-
-  void _gosok(Offset p, double sisi, bool baru) {
-    if (widget.b.ok) return;
-    final q = p * (320 / sisi);
-    if (baru || gores.isEmpty) gores.add([]);
-    if (gores.last.isNotEmpty) _jatah += (q - gores.last.last).distance;
-    if (_jatah > 150) {
-      _jatah = 0;
-      SuaraKuis.bunyi('geser');
-    }
-    setState(() => gores.last.add(q));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final b = widget.b, q = widget.q;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Center(
-        child: SizedBox.square(
-          dimension: 270,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: ColoredBox(
-              color: Warna.kartu,
-              child: Stack(alignment: Alignment.center, children: [
-                Gb(q.a, s: 200),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: b.ok,
-                    child: AnimatedOpacity(
-                      duration: gerak(context, 500),
-                      opacity: b.ok ? 0 : 1,
-                      child: Semantics(
-                        label: 'Gosok dengan jari untuk melihat gambarnya',
-                        child: BidangJari(key: const Key('seni-bidang'), tekan: (p) => _gosok(p, 270, true), geser: (p) => _gosok(p, 270, false), child: CustomPaint(painter: _LukisGosok(gores, q.t))),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 18),
-      jajarGi(kolom: q.op.length > 4 ? 3 : 2, [
-        for (final a in q.op) PilihGi(key: Key('gosok-$a'), label: a, nada: b.nada(a == q.a, a), ketuk: () => a == q.a ? b.benar() : b.coba(a), child: Gb(a, s: 74)),
-      ]),
-    ]);
-  }
-}
-
-class _LukisGosok extends CustomPainter {
-  const _LukisGosok(this.g, this.t);
-  final List<List<Offset>> g;
-  final double t;
-
-  @override
-  void paint(Canvas c, Size z) {
-    const k = Rect.fromLTWH(0, 0, 320, 320);
-    c
-      ..scale(z.width / 320)
-      ..saveLayer(k, Paint())
-      ..drawRect(k, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF2836B), Color(0xFFF6B94A), Color(0xFF7CC36A), Color(0xFF4DB2C9), Color(0xFF8C78D8)]).createShader(k));
-    for (var i = 0; i < 90; i++) {
-      c.drawCircle(Offset((i * 73) % 320, (i * 127) % 320), 9, Paint()..color = const Color(0x52FFFFFF));
-    }
-    final p = Paint()..blendMode = BlendMode.dstOut..style = PaintingStyle.stroke..strokeWidth = t..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round;
-    for (final l in g) {
-      c.drawPath(Path()..moveTo(l.first.dx, l.first.dy)..lineTo(l.first.dx + .01, l.first.dy)..addPolygon(l, false), p);
-    }
-    c.restore();
-  }
-
-  @override
-  bool shouldRepaint(_LukisGosok o) => true;
-}
-
 // ================= MENULIS =================
 typedef SoalTulis = ({String a, bool latin, String kata, String? gb, int i, int n});
-const _abc = [
-  ['A', 'I', 'L', 'T', 'H', 'O'],
-  ['1', '2', '3', '4', '5', '7', '0'],
-  ['B', 'C', 'D', 'E', 'F', 'J', 'K', 'M', 'N', 'P', 'U', 'V'],
-  ['6', '8', '9', 'G', 'Q', 'R', 'S', 'W', 'X', 'Y', 'Z'],
-  ['a', 'b', 'd', 'e', 'g', 'k', 'm', 'n', 'r', 's', 't', 'u'],
-];
 const _hijaiyah = [
   ['ا', 'ب', 'ت', 'ث', 'ن'],
   ['د', 'ذ', 'ر', 'ز', 'و', 'ل'],
@@ -698,23 +485,8 @@ const _hijaiyah = [
   ['ع', 'غ', 'م', 'ه', 'ي'],
 ];
 
-List<SoalTulis> buatAbc(int k, Dadu d, String m, int l) {
-  if (m == 'anak' && l >= 4) {
-    final kt = d.ambil([for (final x in Gi.kata) if (l == 4 ? x.$2.length < 5 : x.$2.length == 5) x], 3);
-    return [for (final (i, (gb, a)) in kt.indexed) (a: a, latin: true, kata: '${a[0]}${a.substring(1).toLowerCase()}!', gb: gb, i: i, n: kt.length)];
-  }
-  final h = d.ambil(_abc[l - 1], m == 'balita' ? 3 : 5), abjad = Gi.abjad;
-  return [
-    for (final (i, a) in h.indexed)
-      if (int.tryParse(a) case final no?)
-        (a: a, latin: true, kata: no == 0 ? 'Nol' : angkaGi[no - 1], gb: null, i: i, n: h.length)
-      else
-        (a: a, latin: true, kata: abjad[a.toUpperCase()] ?? '', gb: abjad[a.toUpperCase()]?.replaceAll(RegExp(r'.* |\.$'), ''), i: i, n: h.length),
-  ];
-}
-
 List<SoalTulis> buatHijaiyah(int k, Dadu d, String m, int l) {
-  final h = d.ambil([for (final a in _hijaiyah[l - 1]) if (a == 'ا' || Gi.huruf.contains(a)) a], m == 'balita' ? 3 : 5);
+  final h = d.ambil([for (final a in _hijaiyah[l - 1]) if (a == 'ا' || Gi.huruf.contains(a)) a], 5);
   return [for (final (i, a) in h.indexed) (a: a, latin: false, kata: '', gb: null, i: i, n: h.length)];
 }
 
@@ -1301,18 +1073,5 @@ final Map<String, JenisGi> seniGi = {
   'kaligrafi': JenisGi<SoalPapan>((k, d, m, l) => [_papan(pena: giliranGi<(String, String)>('kaligrafi$l', Gi.kaligrafi[l - 1], d, (x) => x.$1))], _Papan.new, tanya: (q) => q.pena!.$2, ucap: (_) => const ['Ikuti hurufnya pelan-pelan dengan pena.']),
   'komik': JenisGi<SoalKomik>(buatKomik, KomikGi.new, tanya: (q) => 'Bikin komik: ${q.jd}', ucap: (_) => const ['Ayo bikin komikmu sendiri!']),
   'cerita': JenisGi<SoalCerita>(buatCerita, CeritaGi.new, ucap: (_) => const ['Lihat gambarnya, lalu tulis ceritamu!']),
-  'titik': JenisGi<SoalTitik>(
-    (k, d, m, l) {
-      final (a, b) = k <= 1 ? (0, 2) : k == 2 ? (0, 4) : k == 3 ? (2, 6) : k < 6 ? (4, 8) : (5, 10);
-      final t = Gi.titik;
-      return [for (final (n, p) in d.ambil(t.sublist(a, min(b, t.length)), 2)) (n: n, t: pecahTitik(p, kd(k, const [0, 0, 8, 12, 16, 20, 24])), x: k >= 7 ? 5 : k >= 6 ? 2 : 1, w: const [0xFFF6B92C, 0xFF4FB3DF, 0xFFF08DB5, 0xFF5DB84E][d.n(4)])];
-    },
-    _Titik.new,
-  ),
-  'abc': JenisGi<SoalTulis>(buatAbc, _Menulis.new),
   'tulis': JenisGi<SoalTulis>(buatHijaiyah, _Menulis.new),
-  'gosok': JenisGi<SoalGosok>(
-    (k, d, m, l) => [for (final a in d.ambil(bayangGi, 5)) (a: a, t: kd(k, const [80.0, 66.0, 54.0, 44.0, 34.0, 28.0, 24.0]), op: d.ak([a, ...d.ambil([for (final x in bayangGi) if (x != a) x], kd(k, const [1, 2, 2, 3, 3, 5, 5]))]))],
-    _Gosok.new,
-  ),
 };

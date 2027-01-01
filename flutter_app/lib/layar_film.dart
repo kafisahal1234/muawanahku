@@ -58,7 +58,7 @@ class _RakFilmState extends State<RakFilm> {
     if (Film.semua.isEmpty) return const BayanganIsi();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final f in Film.untuk(widget.m, sirah: widget.sirah)) KartuFilm(f),
-      if (widget.sirah && widget.m != 'balita')
+      if (widget.sirah)
         TombolKuis('Susun garis waktu sirah', key: const Key('film-garis'), ikon: Icons.timeline_rounded, ketuk: () => mainkanLangkah(context, 'cerita', 'garis')),
     ]);
   }

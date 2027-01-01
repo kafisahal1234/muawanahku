@@ -11,8 +11,6 @@ import 'bagian_kuis.dart';
 import 'berkas.dart' show GagalMuat;
 import 'data.dart';
 import 'gi.dart';
-import 'harian.dart' show putaranKuis;
-import 'kabar.dart';
 import 'kebun.dart';
 import 'kuis.dart';
 import 'layar_belajar.dart' show TabBelajar;
@@ -24,6 +22,7 @@ import 'layar_kabar.dart' show lembarLapor;
 import 'layar_praktik.dart';
 import 'layar_quran.dart';
 import 'layar_ruang.dart';
+import 'layar_seru.dart';
 import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_tangga.dart';
@@ -36,7 +35,6 @@ import 'layar_fasal_kitab.dart';
 import 'rujukan.dart';
 
 Color _w(TemaKuis t) => Color(t.w);
-String get putaranKini => putaranKuis(Data.sekarang()).putaran;
 
 /// Halaman aplikasi yang membahas satu soal.
 void bukaPelajaran(BuildContext context, (String, Map<String, Object>) b) {
@@ -138,8 +136,8 @@ class _LayarKuisState extends State<LayarKuis> {
   Widget build(BuildContext context) => MuatKuis(judul: 'Games Islami', warna: WarnaDasar.hijau, isi: (context) => ValueListenableBuilder(valueListenable: MainKuis.berubah, builder: (context, _, __) => _layar(context)));
 
   Widget _layar(BuildContext context) {
-    final sudah = MainKuis.sudahPilih, mode = MainKuis.mode, balita = mode == 'balita', w = waktuLangit(Data.sekarang()), warna = teksLangit(w);
-    final bagian = [('beranda', 'Beranda', Icons.park_outlined, Icons.park), if (!balita) ('belajar', 'Belajar', Icons.menu_book_outlined, Icons.menu_book), if (!balita) ('tugas', 'Tantangan', Icons.emoji_events_outlined, Icons.emoji_events), ('juara', 'Juara', Icons.leaderboard_outlined, Icons.leaderboard)];
+    final sudah = MainKuis.sudahPilih, mode = MainKuis.mode, w = waktuLangit(Data.sekarang()), warna = teksLangit(w);
+    final bagian = [('beranda', 'Beranda', Icons.park_outlined, Icons.park), ('belajar', 'Belajar', Icons.menu_book_outlined, Icons.menu_book), ('tugas', 'Tantangan', Icons.emoji_events_outlined, Icons.emoji_events), ('juara', 'Juara', Icons.leaderboard_outlined, Icons.leaderboard)];
     if (!bagian.any((b) => b.$1 == tab)) tab = 'beranda';
     return SuasanaKuis(
       lagu: 'rumah',
@@ -245,11 +243,11 @@ class _PilihAwal extends StatelessWidget {
         const SizedBox(height: 4),
         const Text('Bisa diganti kapan saja.', style: TextStyle(fontSize: 16, color: Warna.redup)),
         const SizedBox(height: 18),
-        for (var i = 0; i < 4; i += 2)
+        for (var i = 0; i < modeKuis.length; i += 2)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(spacing: 12, children: [
-              for (final (k, m) in modeKuis.sublist(i, i + 2).indexed)
+              for (final (k, m) in modeKuis.skip(i).take(2).indexed)
                 Expanded(
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
@@ -284,7 +282,7 @@ void _aturMode(Mode m) {
   MainKuis.aturMode(m.id);
 }
 
-/// Satu baris tipis pilihan mode: Balita, Anak-anak, Remaja, Dewasa.
+/// Satu baris tipis pilihan mode: Anak-anak, Remaja, Dewasa.
 class PilihMode extends StatelessWidget {
   const PilihMode({super.key});
 
@@ -376,7 +374,7 @@ class _TabBeranda extends StatelessWidget {
     final m = MainKuis.mode;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const PilihMode(),
-      if (m == 'balita' || m == 'anak') MainHariIni(m: m) else const PintuTangga(),
+      PintuSeru(m: m),
       const SizedBox(height: 20),
       PintuRuang(m: m),
       if (MainKuis.poin > 0) ...[const SizedBox(height: 4), const BarisJuaraKuis()],
@@ -869,212 +867,6 @@ class UlasSoal extends StatelessWidget {
         if (q.s.isNotEmpty) Text(q.s, style: const TextStyle(fontSize: 13, color: Warna.redup)),
         if (q.buka case final b?) TextButton.icon(onPressed: () => bukaPelajaran(context, b), iconAlignment: IconAlignment.end, icon: const Icon(Icons.chevron_right, size: 20), label: const Text('Pelajari'), style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 44), textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800))),
       ]),
-    );
-  }
-}
-
-// ================= KUIS BERSAMA =================
-class LayarKuisBersama extends StatefulWidget {
-  const LayarKuisBersama({super.key});
-
-  @override
-  State<LayarKuisBersama> createState() => _LayarKuisBersamaState();
-}
-
-class _LayarKuisBersamaState extends State<LayarKuisBersama> {
-  final pt = putaranKini;
-  final gulir = ScrollController();
-  static const warna = Color(0xFF0E6B5D);
-  bool main = false, raya = false, muat = true, lalu = false;
-  int i = 0, mulai = 0;
-  List<int?> jawab = List.filled(jumlahBersama, null);
-
-  @override
-  void initState() {
-    super.initState();
-    _papan();
-  }
-
-  @override
-  void dispose() {
-    gulir.dispose();
-    super.dispose();
-  }
-
-  Future<void> _papan() async {
-    try {
-      await Toko.i.siapkan(const ['santriEdit', 'staffEdit']);
-      await KuisBersama.muat();
-    } catch (e) {
-      debugPrint('papan kuis: $e');
-    }
-    if (mounted) setState(() => muat = false);
-  }
-
-  void _mulai() {
-    SuaraKuis.bunyi('pilih');
-    SuaraKuis.sorak('mulai');
-    setState(() {
-      main = true;
-      i = 0;
-      jawab = List.filled(jumlahBersama, null);
-      mulai = DateTime.now().millisecondsSinceEpoch;
-    });
-    if (gulir.hasClients) gulir.jumpTo(0);
-  }
-
-  int _run(List<SoalKuis> soal, int dari) {
-    var n = 0;
-    for (var k = dari; k >= 0 && jawab[k] == soal[k].benar; k--) {
-      n++;
-    }
-    return n;
-  }
-
-  void _jawab(List<SoalKuis> soal, int j) {
-    if (jawab[i] != null) return;
-    final q = soal[i], ok = j == q.benar;
-    setState(() => jawab[i] = j);
-    final run = _run(soal, i);
-    SuaraKuis.getar(!ok);
-    SuaraKuis.bunyi(ok ? 'benar' : 'salah', run);
-    if (ok) {
-      SuaraKuis.sorakBenar(run);
-      MainKuis.catatMisi('r', run);
-    } else {
-      SuaraKuis.semangat();
-    }
-    if (q.lanjutan) SuaraKuis.bacaNanti(q.buka!.$2['s'] as int, (q.buka!.$2['a'] as int) + 1, 1400);
-  }
-
-  Future<void> _lanjut(List<SoalKuis> soal) async {
-    SuaraKuis.hentiAyat();
-    SuaraKuis.bunyi('ketuk');
-    if (gulir.hasClients) gulir.jumpTo(0);
-    if (i < soal.length - 1) return setState(() => i++);
-    var skor = 0;
-    for (final (k, q) in soal.indexed) {
-      if (jawab[k] == q.benar) skor++;
-    }
-    final ms = (DateTime.now().millisecondsSinceEpoch - mulai).clamp(0, 3600000);
-    if (skor > 0) MainKuis.catatMain(skor * 10);
-    final j = KuisBersama.simpan(pt, skor, ms, jawab);
-    setState(() {
-      main = false;
-      raya = true;
-    });
-    try {
-      await j;
-      await KuisBersama.muat();
-    } catch (e) {
-      debugPrint('kuis: $e');
-      if (mounted) pesan(context, 'Skor tersimpan di HP ini. Papan juara diperbarui saat ada internet.');
-    }
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) => MuatKuis(
-        judul: 'Kuis bersama',
-        warna: warna,
-        isi: (context) {
-          final soal = soalBersama(pt);
-          if (main) return _main(context, soal);
-          final h = KuisBersama.hasil(pt), p = putaranKuis(Data.sekarang());
-          final kepala = h != null
-              ? Column(children: [
-                  if (raya) RayakanKuis(h.skor >= 5 ? 3 : h.skor >= 4 ? 2 : h.skor >= 3 ? 1 : 0, key: const Key('raya')),
-                  Text('${h.skor}/$jumlahBersama', key: const Key('bersama-skor'), style: const TextStyle(fontSize: 46, height: 1.2, fontWeight: FontWeight.w800)),
-                  Text(h.skor >= 5 ? 'MasyaAllah, semua benar!' : h.skor >= 4 ? 'Bagus sekali, hampir sempurna.' : h.skor >= 3 ? 'Lumayan, terus belajar ya.' : 'Tidak apa-apa, coba lagi di putaran berikutnya.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, height: 1.3, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text('Selesai dalam ${durasiKuis(h.ms)}. Soal baru hadir hari ${p.baru}.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
-                ])
-              : Column(children: [
-                  const Icon(Icons.star_rounded, size: 70, color: kuningKuis),
-                  Text('Berlaku sampai ${p.sampai}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  const Text("$jumlahBersama soal ringan: lanjutan ayat, Asmaul Husna, doa harian, dan mengenal surah. Soal baru setiap Senin, Rabu, dan Jum'at, satu kali main tiap putaran.", textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.45)),
-                  const SizedBox(height: 16),
-                  TombolKuis('Mulai kuis', key: const Key('bersama-mulai'), ikon: Icons.play_arrow_rounded, ketuk: _mulai),
-                ]);
-          return Stack(children: [
-            RangkaKuis(
-              judul: 'Kuis bersama',
-              warna: warna,
-              lagu: 'rumah',
-              gulir: gulir,
-              kunciIsi: const Key('kuis-bersama'),
-              atas: kepala,
-              isi: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(22)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('Papan juara', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 12),
-                    DeretPilih<bool>(isi: const [(false, 'Pekan ini'), (true, 'Pekan lalu')], nilai: lalu, pilih: (v) => setState(() => lalu = v)),
-                    const SizedBox(height: 8),
-                    ..._isiPapan(),
-                    const SizedBox(height: 8),
-                    const Text('Skor tiap putaran dijumlah dalam satu pekan (3 putaran, paling tinggi $maksPekan).', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.4, color: Warna.redup)),
-                  ]),
-                ),
-                if (h != null) const Padding(padding: EdgeInsets.fromLTRB(2, 22, 2, 12), child: Text('Pembahasan', style: TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800))),
-                if (h != null) for (final q in soal) UlasSoal(q),
-              ],
-            ),
-            if (raya && h?.skor == 5) const Positioned.fill(child: Kelopak()),
-          ]);
-        },
-      );
-
-  List<Widget> _isiPapan() {
-    final w = L.weekStart(L.today()), l = KuisBersama.papan(lalu ? L.addDays(w, -7) : w), saya = Data.aktif?.id, ke = l.indexWhere((x) => x.oleh == saya);
-    Widget baris(({String oleh, int skor, int ms, int n, int rk}) x) {
-      final p = KabarData.pelaku(x.oleh), aku = x.oleh == saya;
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(color: aku ? Warna.hijauMuda : null, borderRadius: BorderRadius.circular(14)),
-        child: Row(children: [
-          SizedBox(width: 34, child: Text('${x.rk}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: x.rk <= 3 ? const Wt(0xFFB8860B) : Warna.redup))),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(aku ? 'Anda' : p.nama, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)), Text(p.peran, style: const TextStyle(fontSize: 13, color: Warna.redup))])),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('${x.skor}/$maksPekan', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)), Text('${x.n} putaran, ${durasiKuis(x.ms)}', style: const TextStyle(fontSize: 12.5, color: Warna.redup))]),
-        ]),
-      );
-    }
-
-    if (l.isEmpty) return [if (muat) const BayanganIsi() else Keadaan(lalu ? 'Belum ada yang main pekan lalu.' : 'Belum ada yang main pekan ini. Jadilah yang pertama.', ikon: Icons.emoji_events_outlined)];
-    return [
-      for (final x in l.take(10)) baris(x),
-      if (ke >= 10) ...[const Text('…', textAlign: TextAlign.center), baris(l[ke])],
-      Padding(padding: const EdgeInsets.only(top: 6), child: Text('${l.length} peserta, urut menurut skor lalu waktu tercepat', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Warna.redup))),
-    ];
-  }
-
-  Widget _main(BuildContext context, List<SoalKuis> soal) {
-    final q = soal[i], j = jawab[i], ok = j == q.benar, run = j == null ? (i > 0 ? _run(soal, i - 1) : 0) : _run(soal, i);
-    return RangkaKuis(
-      judul: 'Kuis bersama',
-      warna: warna,
-      gulir: gulir,
-      kunciIsi: const Key('kuis-main'),
-      kanan: run >= 2 ? BeruntunKuis(run) : null,
-      ruas: [for (final (k, y) in jawab.take(soal.length).indexed) y != null ? (y == soal[k].benar ? 'ok' : 'no') : k == i ? 'kini' : ''],
-      atas: TanyaKuis(q, sudah: j != null),
-      isi: [AnimatedSwitcher(duration: gerak(context, 260), child: KeyedSubtree(key: ValueKey(i), child: JawabanKuis(q: q, jw: j == null ? null : JawabKuis(ok, i: j), jawab: (x) => _jawab(soal, x.i))))],
-      bawah: j == null
-          ? null
-          : KakiKuis(
-              key: ValueKey('kaki$i'),
-              ok: ok,
-              judul: ok ? pujiKuis(i, run) : 'Belum tepat',
-              isi: ok ? '' : 'Jawabannya ditandai hijau.',
-              sumber: q.s,
-              ayat: q.lanjutan ? (q.buka!.$2['s'] as int, (q.buka!.$2['a'] as int) + 1) : null,
-              teksLanjut: i < soal.length - 1 ? 'Lanjut' : 'Lihat hasil',
-              lanjut: () => _lanjut(soal),
-            ),
     );
   }
 }

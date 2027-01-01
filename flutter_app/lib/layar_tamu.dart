@@ -197,7 +197,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
       case 'Kitab':
         pergi(const DenganAjakan(wali: false, child: LayarMaktabah()));
       case 'Games Islami':
-        bukaGames(context, const {'balita', 'anak'}.contains(MainKuis.mode) ? const LayarKuis() : const DenganAjakan(wali: false, child: LayarKuis()));
+        bukaGames(context, MainKuis.mode == 'anak' ? const LayarKuis() : const DenganAjakan(wali: false, child: LayarKuis()));
       case 'Infaq':
         pergi(const LayarInfaq(wali: false));
       case 'Jadwal Sholat':

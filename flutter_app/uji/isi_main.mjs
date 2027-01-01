@@ -1,4 +1,4 @@
-// Isi permainan Games Islami tiap mode (Siapa aku, Cuaca hati, Tebak kata, Warung, dan lainnya) dan bahan menggambarnya untuk HP. Persis dari src/gi_isi.js, gi_gambar.js, dan gi_rupa_gambar.js.
+// Isi permainan Games Islami tiap mode (Cuaca hati, Tebak kata, Warung, dan lainnya) dan bahan menggambarnya untuk HP. Persis dari src/gi_isi.js, gi_gambar.js, dan gi_rupa_gambar.js.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -32,14 +32,14 @@ export function ringkas(d) {
 
 export async function isiMain({ akar, muat, tulis }) {
   const G = await muat("gi_isi"), { HURUF } = await muat("buku_peta"), R = await muat("gi_rupa_gambar"), t = fs.readFileSync(path.join(akar, "src", "gi_gambar.js"), "utf8");
-  const { MAIN, RUANG, SIAPA, CUACA, HATI, APUNG, MAKAN, KATA, TEBAKKATA, BARANG, CAMPURAN, TITIK, IDE, ABJAD } = G;
+  const { MAIN, CUACA, HATI, KATA, TEBAKKATA, BARANG, IDE } = G;
   // lembar mewarnai dan mozaik ditulis di dalam berkas layar web; hanya bagian datanya yang diambil
   const potong = (a, z) => { const i = t.indexOf(a), j = t.indexOf(z, i); if (i < 0 || j < 0) throw new Error("gi_gambar.js berubah: " + a); return t.slice(i, j); };
   const [LEMBAR, mozaik] = (0, eval)(`(() => { const urut = (n, f) => Array.from({ length: n }, (_, i) => f(i)); ${potong("const L = (x, y, r)", "// tiap lembar")} ${potong("const LEMBAR = [", "/** mozaik")} ${potong("function mozaik(", "const MOTIF")} return [LEMBAR, mozaik]; })()`);
   // [nama, daerah, garis hiasan, kelompok gerak [macam, dari, sampai, x, y, garis]]
   const lembar = ([n, d, g, k]) => [n, d.map(ringkas), ringkas(g || ""), k ? k.map(([a, b, c, x, y, z]) => [a || "", b, c, x || 0, y || 0, ringkas(z || "")]) : null];
   const isi = {
-    main: MAIN, ruang: RUANG, siapa: SIAPA, cuaca: CUACA, hati: HATI, apung: APUNG, makan: MAKAN, kata: KATA, tebakkata: TEBAKKATA, barang: BARANG, campuran: CAMPURAN, titik: TITIK, ide: IDE, abjad: ABJAD, huruf: [...new Set(HURUF.map(h => h.ar))].filter(x => x.length === 1),
+    main: MAIN, cuaca: CUACA, hati: HATI, kata: KATA, tebakkata: TEBAKKATA, barang: BARANG, ide: IDE, huruf: [...new Set(HURUF.map(h => h.ar))].filter(x => x.length === 1),
     lembar: LEMBAR.map(l => l.map(lembar)), pandang: R.PEMANDANGAN.map(lembar), mozaik: [[8, 4], [10, 4], [12, 5], [16, 6]].map(a => lembar(mozaik(...a))),
     langkah: R.LANGKAH.map(([n, tk, l]) => [n, tk, l.map(x => x.map(ringkas))]), kaligrafi: R.KALIGRAFI, kertas: R.KERTAS,
   };

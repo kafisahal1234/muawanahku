@@ -172,7 +172,6 @@ List<_Hal> _halaman() {
     ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), umum),
     ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), umum),
     ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), umum),
-    ('Kuis bersama', 'kuis islami soal baru senin rabu jumat skor', 'Games Islami', () => const LayarKuisBersama(), umum),
     ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), umum),
     ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), umum),
     ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Fiqih & Kitab', () => const LayarPilihBelajar(), umum),

@@ -150,6 +150,11 @@ abstract final class IsiKuis {
   static List<List> asma = const [], doa = const [];
   static Map<int, List<String>> pendek = const {};
   static Map<String, List<List<Map>>> bank = const {};
+  /// Soal dari bank tanya jawab bersumber kitab (src/kuis_bank.js): [macam h/d/f, soal atau istilah, jawaban, penjelasan, nomor kitab, id bank].
+  static List<List> soal = const [];
+  static List<List<String>> pasang = const [];
+  static List<String> kitab = const [];
+  static Map<String, List<List<int>>> nomor = const {};
   static List<(String, String, String)> huruf = const [];
   static Map<String, String> gambar = const {};
   static bool get siap => asma.isNotEmpty;
@@ -162,6 +167,11 @@ abstract final class IsiKuis {
     final kunci = [for (final k in (d['pendek'] as Map).keys) int.parse('$k')]..sort();
     pendek = {for (final k in kunci) k: [for (final x in d['pendek']['$k'] as List) '$x']};
     bank = {for (final e in (d['kuis'] as Map).entries) '${e.key}': [for (final l in e.value as List) [for (final q in l as List) q as Map]]};
+    final b = d['bank'] as Map;
+    soal = (b['soal'] as List).cast<List>();
+    pasang = [for (final x in b['pasang'] as List) List<String>.from(x as List)];
+    kitab = List<String>.from(b['kitab'] as List);
+    nomor = {for (final e in (b['tema'] as Map).entries) '${e.key}': [for (final l in e.value as List) [for (final n in l as List) (n as num).toInt()]]};
     huruf = [for (final h in d['huruf'] as List) ('${h[0]}', '${h[1]}', '${h[2]}')];
     gambar = {for (final e in (d['gambar'] as Map).entries) '${e.key}': '${e.value}'};
     asma = [for (final x in d['asma'] as List) x as List];
@@ -176,7 +186,7 @@ List<int> _rentang(int a, int b) => [for (var i = a; i <= b; i++) i];
 String _besar(String t) => t[0].toUpperCase() + t.substring(1);
 
 // ---------- soal dari data aplikasi ----------
-SoalKuis? _soalLanjut(Acak r, List<int>? hanya, {bool bersama = false}) {
+SoalKuis? _soalLanjut(Acak r, List<int>? hanya) {
   const maks = 110;
   final calon = <(int, int)>[];
   for (final e in IsiKuis.pendek.entries) {
@@ -195,30 +205,10 @@ SoalKuis? _soalLanjut(Acak r, List<int>? hanya, {bool bersama = false}) {
     final sl = pengecoh<String>(r, lain, (c, o) => !o.contains(c));
     if (sl.length < 3) continue;
     final (:opsi, benar: b) = susunOpsi(r, benar, sl);
-    return SoalKuis('p', 'lj$s.$n', bersama ? 'Lanjutkan ayat berikut (QS. ${namaSurah(s)}: $n)' : 'Apa lanjutan ayat ini? (${namaSurah(s)})',
+    return SoalKuis('p', 'lj$s.$n', 'Apa lanjutan ayat ini? (${namaSurah(s)})',
         ar: a[n - 1], opsi: [for (final x in opsi) OpsiKuis(ar: x)], benar: b, s: 'QS. ${namaSurah(s)}: $n–${n + 1} · $mushafKemenag', buka: _keAyat(s, n));
   }
   return null;
-}
-
-SoalKuis _soalAsmaBersama(Acak r) {
-  final asma = IsiKuis.asma, i = (r() * asma.length).floor(), x = asma[i], arah = r() < 0.5;
-  final sl = pengecoh<List>(r, [for (final (j, c) in asma.indexed) if (j != i) c], (c, o) => !mirip('${c[2]}', '${x[2]}') && !o.any((y) => mirip('${y[2]}', '${c[2]}')));
-  final (:opsi, :benar) = susunOpsi<List>(r, x, sl);
-  const s = 'Asmaul Husna riwayat HR. At-Tirmidzi', b = ('asma', <String, Object>{});
-  return arah
-      ? SoalKuis('p', 'asa${x[0]}', 'Apa arti Asmaul Husna "${x[0]}"?', ar: '${x[1]}', opsi: [for (final c in opsi) OpsiKuis(t: '${c[2]}')], benar: benar, s: s, buka: b)
-      : SoalKuis('p', 'asn${x[0]}', 'Asmaul Husna yang berarti "${x[2]}" adalah …', opsi: [for (final c in opsi) OpsiKuis(t: '${c[0]}', ark: '${c[1]}')], benar: benar, s: s, buka: b);
-}
-
-SoalKuis _soalDoaBersama(Acak r) {
-  final awal = RegExp('^Doa ');
-  final pool = [for (final x in IsiKuis.doa) if (x[0] == 'keseharian' && awal.hasMatch('${x[2]}') && '${x[3]}'.length <= 200) x];
-  final x = ambil(r, pool);
-  String nm(List d) => _besar('${d[2]}'.replaceFirst(awal, ''));
-  final sl = pengecoh<List>(r, pool.where((d) => d != x), (c, o) => nm(c) != nm(x) && !o.any((d) => nm(d) == nm(c)));
-  final (:opsi, :benar) = susunOpsi<List>(r, x, sl);
-  return SoalKuis('p', 'doa${x[0]}${x[1]}', 'Doa berikut adalah doa …', ar: '${x[3]}', lt: '${x[4]}', opsi: [for (final d in opsi) OpsiKuis(t: nm(d))], benar: benar, s: '${x[2]} · ${x[6]}', buka: ('doa', {'k': '${x[0]}', 'i': (x[1] as num).toInt()}));
 }
 
 final _dikenal = [1, 2, 3, 12, 18, 19, 36, 55, 56, 67, ..._rentang(78, 114)];
@@ -254,20 +244,8 @@ SoalKuis _soalSurah(Acak r, String sub, List<int>? hanya, {String? kunci, String
   }
 }
 
-// ---------- Kuis bersama: 5 soal, sama untuk semua akun, tiap putaran ----------
 /// Hari ke berapa sejak 1970 menurut tanggal pondok; untuk pilihan yang berganti tiap hari.
 int get hariKeKuis => DateTime.parse('${L.today()}T00:00:00Z').millisecondsSinceEpoch ~/ 86400000;
-
-const jumlahBersama = 5, maksPekan = 15;
-final _bersama = <String, List<SoalKuis>>{};
-List<SoalKuis> soalBersama(String putaran) => _bersama[putaran] ??= () {
-      final r = pengacak(sidik('kuis:$putaran')), sub = acakDaftar(['urut', 'ayat', 'arti', 'jenis', 'juz'], _benih(r));
-      final akhir = r() < 0.5 ? 'lanjut' : 'surah2', jenis = acakDaftar(['lanjut', 'asma', 'doa', 'surah', akhir], _benih(r));
-      return [
-        for (final j in jenis)
-          switch (j) { 'lanjut' => _soalLanjut(r, null, bersama: true), 'asma' => _soalAsmaBersama(r), 'doa' => _soalDoaBersama(r), 'surah' => _soalSurah(r, sub[0], null), _ => _soalSurah(r, sub[1], null) }
-      ].nonNulls.take(jumlahBersama).toList();
-    }();
 
 // ---------- tema ----------
 typedef TemaKuis = ({String id, String n, int w, List<String> lv});
@@ -291,22 +269,25 @@ const temaKuis = <TemaKuis>[
   (id: 'pergaulan', n: 'Pergaulan', w: 0xFFA03A5C, lv: ['Berteman', 'HP dan media sosial', 'Menjaga diri', 'Ibadah remaja', 'Hati dan cita-cita']),
   (id: 'harian', n: 'Kerja & Keluarga', w: 0xFF1F5E93, lv: ['Mencari nafkah', 'Jual beli dan utang', 'Suami, istri, anak', 'Zakat dan sedekah', 'Ibadah di tengah kesibukan']),
   (id: 'bekal', n: 'Bekal Hari Tua', w: 0xFF54683A, lv: ['Ibadah saat sakit dan lemah', 'Dzikir dan sholat malam', 'Orang tua dan kerabat', 'Takziah dan jenazah', 'Warisan dan wasiat']),
+  (id: 'aqidah', n: 'Aqidah', w: 0xFF54408F, lv: ["Iman dan nabi", "Mengenal Allah", "Malaikat dan rasul", "Hari akhir", "Cabang iman"]),
+  (id: 'sirahku', n: 'Sirah Nabi', w: 0xFFA65A1C, lv: ["Masa kecil dan muda", "Dakwah di Makkah", "Hijrah ke Madinah", "Peristiwa besar", "Sampai akhir hayat"]),
+  (id: 'tafsirku', n: 'Makna Juz 30', w: 0xFF1F6F78, lv: ["Al-Fil sampai An-Nas", "Al-Qadr sampai Al-Humazah", "Al-Fajr sampai Al-'Alaq", "At-Takwir sampai Al-Ghasyiyah", "Tema dalam Juz 30"]),
+  (id: 'ilmu', n: 'Ilmu Alat', w: 0xFF54683A, lv: ["Istilah hadits", "Dasar ushul fiqih", "Dalil dan ijtihad", "Nahwu dasar", "Nahwu dan sharaf"]),
 ];
 const temaCampur = (id: 'campur', n: 'Campuran', w: 0xFF22495A, lv: <String>[]);
 TemaKuis temaDari(String id) => temaKuis.where((t) => t.id == id).firstOrNull ?? temaCampur;
 
 typedef Mode = ({String id, String n, int w});
-const modeKuis = <Mode>[(id: 'balita', n: 'Balita', w: 0xFFD9468A), (id: 'anak', n: 'Anak-anak', w: 0xFF0E7490), (id: 'remaja', n: 'Remaja', w: 0xFF5B4A9E), (id: 'dewasa', n: 'Dewasa', w: 0xFF8A5520)];
+const modeKuis = <Mode>[(id: 'anak', n: 'Anak-anak', w: 0xFF0E7490), (id: 'remaja', n: 'Remaja', w: 0xFF5B4A9E), (id: 'dewasa', n: 'Dewasa', w: 0xFF8A5520)];
 const _seru = ('Seru dan pintar', ['hitungku', 'hewanku', 'warnaku', 'inggris', 'tahukah']);
 const rakTema = <String, List<(String, List<String>)>>{
-  'balita': [('Seru dan pintar', ['hewanku', 'warnaku', 'hitungku', 'adabku', 'hurufku'])],
-  'anak': [_seru, ('Islam untuk adik', ['sholatku', 'adabku', 'rukun', 'hurufku', 'surahku', 'doa'])],
-  'remaja': [('Keseharian', ['pergaulan', 'fiqih', 'adab', 'doa']), ("Al-Qur'an dan ilmunya", ['quran', 'tajwid', 'asma']), ('Pengetahuan umum', ['tahukah', 'inggris', 'hewanku'])],
-  'dewasa': [('Keseharian', ['harian', 'fiqih', 'adab', 'doa', 'bekal']), ("Al-Qur'an dan ilmunya", ['quran', 'tajwid', 'asma']), ('Pengetahuan umum', ['tahukah'])],
+  'anak': [_seru, ('Islam untuk adik', ['sholatku', 'adabku', 'rukun', 'hurufku', 'surahku', 'sirahku', 'doa'])],
+  'remaja': [('Keseharian', ['pergaulan', 'fiqih', 'adab', 'doa']), ('Kisah dan keyakinan', ['sirahku', 'aqidah']), ("Al-Qur'an dan ilmunya", ['quran', 'tafsirku', 'tajwid', 'asma', 'ilmu']), ('Pengetahuan umum', ['tahukah', 'inggris', 'hewanku'])],
+  'dewasa': [('Keseharian', ['harian', 'fiqih', 'adab', 'doa', 'bekal']), ('Kisah dan keyakinan', ['sirahku', 'aqidah']), ("Al-Qur'an dan ilmunya", ['quran', 'tafsirku', 'tajwid', 'asma', 'ilmu']), ('Pengetahuan umum', ['tahukah'])],
 };
 List<String> temaMode(String m) => [for (final (_, l) in rakTema[m]!) ...l];
 const temaUmum = ['hitungku', 'hewanku', 'warnaku', 'inggris', 'tahukah'];
-const temaAwal = {'balita': 'hewanku', 'anak': 'hewanku', 'remaja': 'pergaulan', 'dewasa': 'harian'};
+const temaAwal = {'anak': 'hewanku', 'remaja': 'pergaulan', 'dewasa': 'harian'};
 
 // ---------- soal bertingkat ----------
 final _setSurah = [[1, 112, 113, 114], _rentang(108, 111), _rentang(105, 107), _rentang(102, 104), _rentang(99, 101)];
@@ -534,6 +515,103 @@ SoalKuis _inggrisku(Acak r, int l) {
       : SoalKuis('p', 'ii${x.$1}', 'Bahasa Inggrisnya "${x.$2}" apa?', opsi: [for (final y in opsi) OpsiKuis(t: y.$1)], benar: benar, j: j, s: s, sebut: en);
 }
 
+// ---------- soal dari bank tanya jawab (src/kuis_campur.js) ----------
+String _kelas(String t) {
+  final w = t.toLowerCase().replaceFirst(RegExp('^surat'), 'surah').split(' ');
+  return w[0] != 'siapa' ? w[0] : w.length > 1 && RegExp('^(yang|orang|sahabat|istri|paman|kaum)').hasMatch(w[1]) ? 'siapa yang' : 'siapa';
+}
+
+bool _dekat(String a, String b) => b.length < a.length * 2.6 + 24 && a.length < b.length * 2.6 + 24;
+List<List> _semuaBank(String t) => [for (final n in {for (final l in IsiKuis.nomor[t] ?? const <List<int>>[]) ...l}) IsiKuis.soal[n]];
+List<List> calonBank(String t, int l) => [for (final n in (IsiKuis.nomor[t]?.elementAtOrNull(l - 1) ?? const <int>[])) IsiKuis.soal[n]];
+
+/// Jawaban dan penjelasan = kalimat bank; pengecohnya jawaban soal sejenis yang kata dasarnya tidak beririsan.
+(SoalKuis, bool)? _soalBank(List x, String t, Acak r, {bool salahBenar = false}) {
+  final kunci = 'b:${x[5]}', s = IsiKuis.kitab[(x[4] as num).toInt()], buka = ('fiqih', <String, Object>{'id': '${x[5]}'}), tanya = '${x[1]}', j = '${x[3] ?? ''}';
+  if (x[0] == 'h') {
+    final n = (x[2] as num).toInt();
+    return (SoalKuis('p', kunci, tanya, opsi: [for (final o in IsiKuis.pasang[n >> 1]) OpsiKuis(t: o)], benar: n & 1, j: j, s: s, buka: buka), true);
+  }
+  final jawab = '${x[2]}';
+  if (x[0] == 'f') {
+    final kand = [for (final y in _semuaBank(t)) if (!identical(y, x) && y[0] == 'f' && _kelas('${y[1]}') == _kelas(tanya) && _dekat(jawab, '${y[2]}')) y];
+    final sl = pengecoh<List>(r, kand, (c, o) => !mirip('${c[2]}', jawab) && !mirip('${c[1]}', jawab) && !o.any((y) => mirip('${y[2]}', '${c[2]}')));
+    if (sl.length < 2) return null;
+    final (:opsi, :benar) = susunOpsi<List>(r, x, sl);
+    return (SoalKuis('p', kunci, tanya, opsi: [for (final y in opsi) OpsiKuis(t: '${y[2]}')], benar: benar, j: j, s: s, buka: buka), false);
+  }
+  final kurung = RegExp(r'\s*\(.*?\)'), inti = tanya.replaceAll(kurung, '');
+  final sl = pengecoh<List>(r, [for (final y in _semuaBank(t)) if (!identical(y, x) && y[0] == 'd') y], (c, o) => !mirip('${c[2]}', jawab) && !mirip('${c[1]}', tanya) && !o.any((y) => mirip('${y[1]}', '${c[1]}')));
+  if (sl.length < 2) return null;
+  final v = r(), sebut = mirip(inti, jawab), jl = '${_besar(inti)}: ${j.isEmpty ? '$jawab.' : j}';
+  if (salahBenar || v < 0.25) {
+    final y = r() < 0.5;
+    return (SoalKuis('b', kunci, 'Apa itu $inti?', kutip: '${(y ? x : sl[0])[2]}', benar: y ? 1 : 0, j: jl, s: s, buka: buka), false);
+  }
+  final (:opsi, :benar) = susunOpsi<List>(r, x, sl);
+  return v < 0.6 && !sebut
+      ? (SoalKuis('p', kunci, 'Ini pengertian dari apa?', kutip: jawab, opsi: [for (final y in opsi) OpsiKuis(t: '${y[1]}'.replaceAll(kurung, ''))], benar: benar, j: jl, s: s, buka: buka), false)
+      : (SoalKuis('p', kunci, 'Apa itu $inti?', opsi: [for (final y in opsi) OpsiKuis(t: '${y[2]}')], benar: benar, j: jl, s: s, buka: buka), false);
+}
+
+/// Soal benar atau salah dari pengertian, untuk permainan geser kartu.
+List<SoalKuis> benarSalahBank(Iterable<String> tema, Acak r, int n) {
+  final l = [for (final t in tema) for (final x in _semuaBank(t)) if (x[0] == 'd') (t, x)], ada = <String>{}, out = <SoalKuis>[];
+  for (var i = 0; i < 40 && out.length < n && l.isNotEmpty; i++) {
+    final (t, x) = ambil(r, l);
+    if (!ada.add('${x[5]}')) continue;
+    final q = _soalBank(x, t, r, salahBenar: true);
+    if (q != null) out.add(SoalKuis('b', q.$1.kunci, '${_besar(q.$1.t.substring(8, q.$1.t.length - 1))}: ${q.$1.kutip}.', benar: q.$1.benar, j: q.$1.j, s: q.$1.s));
+  }
+  return out;
+}
+
+// ---------- soal pendek untuk permainan bergerak (src/seru_soal.js) ----------
+final _arab = RegExp('[\u0600-\u06FF]');
+bool _latin(String t) => t.isNotEmpty && !_arab.hasMatch(t);
+const _temaPanjang = {'doa', 'asma', 'hurufku', 'surahku', 'quran'};
+/// Tema yang hasilnya tidak perlu pengingat jawaban agama (src/seru_soal.js, kitabSoal).
+const temaTanpaPengingat = {'doa', 'asma', 'hurufku', 'surahku', 'quran', ...temaPengetahuan};
+const temaPengetahuan = {'hitungku', 'hewanku', 'warnaku', 'inggris', 'tahukah'};
+
+Map<String, Object>? ringkasSoal(SoalKuis q, Acak r, [int maks = 30]) {
+  final kutip = q.kutip ?? '', dasar = <String, Object>{'kunci': q.kunci, 'j': _latin(q.j) ? q.j : '', 's': q.s};
+  if (q.k == 'b') {
+    final t = kutip.isEmpty ? q.t : '${q.t} $kutip';
+    if (!_latin(t) || q.ar != null || q.gb != null || t.length > 130) return null;
+    return {...dasar, 't': q.t, 'kutip': kutip, 'opsi': const ['Benar', 'Salah'], 'benar': q.benar == 1 ? 0 : 1};
+  }
+  if (q.k != 'p' || q.ar != null || q.gb != null || q.opsi.any((o) => o.rupa != null || o.ar != null || !_latin(o.t) || o.t.length > maks)) return null;
+  if (!_latin(q.t) || (kutip.isNotEmpty && !_latin(kutip)) || q.t.length + kutip.length > 150) return null;
+  final lain = acakDaftar([for (var i = 0; i < q.opsi.length; i++) if (i != q.benar) i], _benih(r)).take(2).toList();
+  final l = q.opsi.length == 2 ? const [0, 1] : acakDaftar([q.benar, ...lain], _benih(r));
+  return {...dasar, 't': q.t, 'kutip': kutip, 'opsi': [for (final i in l) q.opsi[i].t], 'benar': l.indexOf(q.benar)};
+}
+
+/// [n] soal untuk [mode]; [tingkat] 1 sampai 5 naik bersama perjalanan.
+List<Map<String, Object>> soalSeru(String mode, int tingkat, int n, int benih, {Map lihat = const {}}) {
+  final r = pengacak(benih), tema = [for (final t in temaMode(mode)) if (!_temaPanjang.contains(t)) t], out = <Map<String, Object>>[], ada = <String>{};
+  var dua = 0;
+  for (var c = 0; c < 14 && out.length < n; c++) {
+    for (final t in acakDaftar(tema, _benih(r))) {
+      if (out.length >= n) break;
+      final l = (tingkat - (r() * 3).floor()).clamp(1, 5);
+      for (final q in _kumpul(t, l, r, 5, lihat)) {
+        if (ada.contains('${q.kunci}${q.t}')) continue;
+        final x = ringkasSoal(q, r);
+        if (x == null) continue;
+        final ganda = (x['opsi'] as List).length == 2;
+        if (ganda && dua > out.length * 0.45 + 1) continue;
+        ada.add('${q.kunci}${q.t}');
+        if (ganda) dua++;
+        out.add({...x, 'tema': t});
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 // ---------- menyusun satu level ----------
 const soalSelevel = 6;
 SoalKuis _dariBank(Map q, String kunci, Acak r) {
@@ -551,18 +629,26 @@ SoalKuis _dariBank(Map q, String kunci, Acak r) {
 }
 
 List<SoalKuis> _kumpul(String t, int l, Acak r, int n, Map lihat) {
-  final bank = IsiKuis.bank[t];
-  if (bank != null) {
-    final c = [for (final (i, q) in bank[l - 1].indexed) (q: q, kunci: '$t$l.$i', z: ((lihat['$t$l.$i'] ?? 0) as num) + r() * 0.9)];
+  final bank = IsiKuis.bank[t], calon = calonBank(t, l);
+  if (bank != null || calon.isNotEmpty) {
+    // yang paling jarang muncul didahulukan; satu soal urut atau pasang selalu ikut bila ada
+    final urai = [for (final x in calon) _soalBank(x, t, r)].nonNulls.toList();
+    double z(String k) => ((lihat[k] ?? 0) as num) + r() * 0.9;
+    final c = [
+      if (bank != null) for (final (i, q) in bank[l - 1].indexed) (q: q, jadi: null as SoalKuis?, dua: false, kunci: '$t$l.$i', z: z('$t$l.$i')),
+      for (final (q, dua) in urai) (q: const {}, jadi: q as SoalKuis?, dua: dua, kunci: q.kunci, z: z(q.kunci)),
+    ];
     mergeSort(c, compare: (a, b) => a.z.compareTo(b.z));
-    final khusus = c.where((x) => x.q['k'] == 'u' || x.q['k'] == 'm').firstOrNull, pilih = [if (khusus != null && n > 1) khusus];
+    final batas = (c.isEmpty ? 0 : c.first.z) + 1.5;
+    final khusus = c.where((x) => (x.q['k'] == 'u' || x.q['k'] == 'm') && x.z < batas).firstOrNull, pilih = [if (khusus != null && n > 1) khusus];
     for (final x in c) {
-      if (pilih.length < n && !pilih.contains(x) && !(x.q['id'] != 'umum' && pilih.any((y) => y.q['id'] == x.q['id']) && c.length > n + 2)) pilih.add(x);
+      final id = x.q['id'];
+      if (pilih.length < n && !pilih.contains(x) && !(x.dua && pilih.where((y) => y.dua).length > 2) && !(id != null && id != 'umum' && pilih.any((y) => y.q['id'] == id) && c.length > n + 2)) pilih.add(x);
     }
     for (final x in c) {
       if (pilih.length < n && !pilih.contains(x)) pilih.add(x);
     }
-    return [for (final x in pilih) _dariBank(x.q, x.kunci, r)];
+    return [for (final x in pilih) x.jadi ?? _dariBank(x.q, x.kunci, r)];
   }
   final SoalKuis? Function(Acak, int) buat = switch (t) { 'quran' => _quranku, 'asma' => _asmaku, 'surahku' => _surahku, 'hurufku' => _hurufku, 'hitungku' => _hitungku, 'warnaku' => _warnaku, 'inggris' => _inggrisku, _ => _doaku };
   final hasil = <SoalKuis>[], ada = <String>{}, macam = <String, int>{};
@@ -694,7 +780,7 @@ abstract final class MainKuis {
     berubah.value++;
   }
 
-  // mode (Balita, Anak-anak, Remaja, Dewasa)
+  // mode (Anak-anak, Remaja, Dewasa)
   static String get _kMode => 'mq:kuis-gol$_akun${idPemain.isEmpty ? '' : '#$idPemain'}';
   static bool get sudahPilih => modeKuis.any((m) => m.id == Hp.teks(_kMode));
   static String get mode => sudahPilih ? Hp.teks(_kMode)! : 'anak';
@@ -802,58 +888,6 @@ abstract final class MainKuis {
     catatMain(hadiahMisi);
     return true;
   }
-}
-
-// ---------- hasil Kuis bersama ----------
-typedef HasilBersama = ({int skor, int ms, List<int?>? j});
-
-abstract final class KuisBersama {
-  static String _kunci(String pt) => 'mq:kuis:${Data.aktif?.id ?? 'tamu'}${MainKuis.idPemain.isEmpty ? '' : '#${MainKuis.idPemain}'}:$pt';
-
-  /// Skor semua akun pekan ini dan pekan lalu, dibaca saat layarnya dibuka.
-  static List<Dok> daftar = const [];
-  static Future<void> muat() async {
-    final w = L.weekStart(L.today());
-    daftar = await Data.cari('kuis', 'pekan', [w, L.addDays(w, -7)]);
-  }
-
-  static HasilBersama? hasil(String pt) {
-    final o = Hp.peta(_kunci(pt));
-    if (o['skor'] is num) return (skor: (o['skor'] as num).toInt(), ms: ((o['ms'] as num?) ?? 0).toInt(), j: o['j'] is List ? [for (final x in o['j'] as List) (x as num?)?.toInt()] : null);
-    final d = MainKuis.idPemain.isEmpty ? daftar.where((x) => x['oleh'] == Data.aktif?.id && (x['putaran'] ?? x['pekan']) == pt).firstOrNull : null;
-    return d == null ? null : (skor: ((d['skor'] as num?) ?? 0).toInt(), ms: ((d['ms'] as num?) ?? 0).toInt(), j: null);
-  }
-
-  /// Disimpan di HP; pemain utama juga masuk papan juara pondok (hanya sekali tiap putaran).
-  static Future<void> simpan(String pt, int skor, int ms, List<int?> j) async {
-    final ts = DateTime.now().millisecondsSinceEpoch;
-    await Hp.tulis(_kunci(pt), jsonEncode({'skor': skor, 'ms': ms, 'ts': ts, 'j': j}));
-    MainKuis.berubah.value++;
-    final p = Data.aktif?.id;
-    if (p == null || MainKuis.idPemain.isNotEmpty) return;
-    await Simpan.tulis('kuis', '${pt}__$p', {'pekan': L.weekStart(pt), 'putaran': pt, 'oleh': p, 'skor': skor, 'ms': ms, 'ts': ts});
-  }
-
-  static List<({String oleh, int skor, int ms, int n, int rk})> papan(String pekan) {
-    final per = <String, ({int skor, int ms, int ts, int n})>{};
-    for (final x in daftar) {
-      if (x['pekan'] != pekan || !ada(x['oleh'])) continue;
-      final o = per['${x['oleh']}'] ?? (skor: 0, ms: 0, ts: 0, n: 0), ts = ((x['ts'] as num?) ?? 0).toInt();
-      per['${x['oleh']}'] = (skor: o.skor + ((x['skor'] as num?) ?? 0).toInt(), ms: o.ms + ((x['ms'] as num?) ?? 0).toInt(), ts: ts > o.ts ? ts : o.ts, n: o.n + 1);
-    }
-    final l = per.entries.toList();
-    mergeSort(l, compare: (a, b) => a.value.skor != b.value.skor ? b.value.skor - a.value.skor : a.value.ms != b.value.ms ? a.value.ms - b.value.ms : a.value.ts - b.value.ts);
-    var rk = 0;
-    return [
-      for (final (i, e) in l.indexed)
-        (oleh: e.key, skor: e.value.skor, ms: e.value.ms, n: e.value.n, rk: i > 0 && l[i - 1].value.skor == e.value.skor && l[i - 1].value.ms == e.value.ms ? rk : rk = i + 1)
-    ];
-  }
-}
-
-String durasiKuis(int ms) {
-  final d = (ms / 1000).round() < 1 ? 1 : (ms / 1000).round(), m = d ~/ 60;
-  return m > 0 ? '$m mnt ${d % 60} dtk' : '$d dtk';
 }
 
 // ---------- papan juara (src/kuis_juara.js) ----------
