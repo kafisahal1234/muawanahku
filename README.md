@@ -6,6 +6,7 @@ Alamat: https://login.muawanahqu.com
 
 | Berkas | Isi |
 |---|---|
+| [docs/PETA.md](docs/PETA.md) | **Mau mengubah apa, buka berkas mana**, termasuk website dan aplikasi HP |
 | `CLAUDE.md` | Aturan yang berlaku, struktur kode, cara uji dan rilis. **Baca ini dulu.** |
 | `docs/RIWAYAT.md` | Riwayat keputusan tiap versi (arsip, cari dengan `grep`) |
 | `src/`, `build.py` | Kode aplikasi dan pembangunnya |
