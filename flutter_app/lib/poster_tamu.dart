@@ -10,7 +10,7 @@ import 'material.dart';
 /// Tahun depan cukup ganti isi di sini, sama seperti PSB di web.
 abstract final class Psb {
   static const tahun = '2027/2028', tingkat = 'SMP & SMA', tayangSampai = '2027-06-30';
-  static const web = 'https://kampungquran-almuawanah.github.io/Penerimaan-Santri-Baru/';
+  static const web = 'https://muawanahqu.com/daftar'; // halaman Daftar di website pondok
   static const aktif = true; // tombol Daftar SMA/SMP untuk tamu
   static const daftar = {'SMA': 'https://daftarsma-muawanahqu.web.app', 'SMP': 'https://daftarsmp-muawanahqu.web.app'};
   static const biaya = 250000, bank = 'BSI', rekening = '7158558558', atasNama = 'Yayasan Wakaf Hartati Suyoko';
@@ -20,6 +20,18 @@ abstract final class Psb {
     (n: 2, a: '2027-01-01', z: '2027-03-31', t: ('1 Jan – 31 Mar', '2027'), ket: ''),
     (n: 3, a: '2027-04-01', z: '', t: ('Mulai 1 April', '2027'), ket: 'sampai kuota terpenuhi'),
   ];
+
+  /// Keterangan dan poster khusus selama satu gelombang dibuka (web: PSB.gelombang[].info dan .poster); gambarnya dari situs, `tamu/<nama>.webp`.
+  static const info = {2: "Gratis biaya bangunan bagi yang memiliki hafalan Al-Qur'an minimal 5 juz."};
+  static const posterUmum = [('psb1', 'Poster penerimaan santri baru'), ('psb2', 'Poster jadwal dan informasi PSB')];
+  static const posterGelombang = {
+    2: [
+      ('gel2-1', 'Poster Gelombang 2 sudah dibuka'),
+      ('gel2-4', 'Poster daftar sekarang, dengan kode QR pendaftaran'),
+      ('gel2-2', 'Poster visi dan misi pondok'),
+      ('gel2-3', "Poster alasan memilih Kampung Qur'an Al Muawanah"),
+    ],
+  };
 
   static bool tayang([String? hari]) => (hari ?? L.today()).compareTo(tayangSampai) <= 0;
 
