@@ -38,8 +38,8 @@ class Kabar {
 
 /// Doa milad untuk keterangan kabar, dan di posternya (DOA_MILAD di poster.js).
 const doaMiladDaftar = {
-  'santri': ["Semoga umurnya diberkahi Allah, sehat selalu, dimudahkan dalam mencari ilmu, dan menjadi hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
-  'staff': ["Semoga umurnya diberkahi Allah, sehat selalu, dilapangkan rezekinya, dan dimudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
+  'santri': ["Semoga Allah memberkahi umurnya, sehat selalu, dimudahkan dalam mencari ilmu, dan menjadi hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
+  'staff': ["Semoga Allah memberkahi umurnya, sehat selalu, dilapangkan rezekinya, dan dimudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
 };
 int jumlahHuruf(String n) => n.runes.fold(0, (a, b) => a + (b > 0xFFFF ? 0xD800 + ((b - 0x10000) >> 10) : b));
 String doaMilad(String jenis, String nama) {
