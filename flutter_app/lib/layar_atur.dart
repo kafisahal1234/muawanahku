@@ -9,7 +9,23 @@ import 'material.dart';
 import 'menu.dart';
 import 'tema.dart';
 
-Future<List<String>?> bacaUrutan(String id) async => (await SharedPreferences.getInstance()).getStringList('menu-utama:$id');
+const _ganti = {'Fiqih': 'Kitab', 'Fiqih & Kitab': 'Kitab', 'Hadits': 'Kitab', 'Tanya Kitab': 'Kitab', 'Tajwid & Iqra': 'Tajwid'};
+
+/// Pilihan yang tersimpan, dengan nama menu lama diganti (web v28.3). Bila beberapa menu melebur, tempatnya diisi [bawaan].
+List<String> rapikanUrutan(List<String> l, List<String> bawaan) {
+  final baru = {for (final x in l) _ganti[x] ?? x};
+  for (final x in bawaan) {
+    if (baru.length >= l.length) break;
+    baru.add(x);
+  }
+  return baru.toList();
+}
+
+Future<List<String>?> bacaUrutan(String id, List<Menu> semua) async {
+  final l = (await SharedPreferences.getInstance()).getStringList('menu-utama:$id');
+  return l == null ? null : rapikanUrutan(l, [for (final m in semua) m.label]);
+}
+
 Future<void> simpanUrutan(String id, List<String> l) async => (await SharedPreferences.getInstance()).setStringList('menu-utama:$id', l);
 
 class LayarAtur extends StatefulWidget {

@@ -17,6 +17,7 @@ import 'package:muawanahqu/layar_kalender.dart';
 import 'package:muawanahqu/layar_kesantrian.dart';
 import 'package:muawanahqu/layar_kinerja.dart';
 import 'package:muawanahqu/layar_kurikulum.dart';
+import 'package:muawanahqu/laporan_mapel.dart';
 import 'package:muawanahqu/layar_laporan.dart';
 import 'package:muawanahqu/layar_rapat.dart';
 import 'package:muawanahqu/layar_master.dart';
@@ -128,8 +129,8 @@ void main() {
         'Hari Ini': const LayarHariIni(),
         'Laporan': const LayarLaporan(),
         'Rapat': const LayarRapat(),
-        for (final x in daftarTerbit().take(4)) 'Baca ${x.id}': LayarBacaLaporan(lap: x),
-        for (final x in daftarTerbit().skip(1).take(2)) for (var i = 0; i < susunLaporan(x.jenis, x.rg).length; i++) 'Bagian ${x.id} $i': LayarBagianLaporan(lap: x, awal: i),
+        for (final x in daftarTerbit().take(4)) 'Laporan ${x.id}': LayarLaporan(jenis: x.jenis, ref: x.rg.dari),
+        for (final (m, k) in Data.aktif!.ajar.take(2)) 'Laporan $m $k': LayarLaporanKelas(mapel: m, kelas: k),
         'Kinerja': const LayarKinerja(),
         'Rapor': const LayarRapor(),
         for (final s in santri) 'Rapor $s': LayarRaporSantri(sid: s),

@@ -124,7 +124,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     super.initState();
     if (LayarUtamaTamu.tab.contains(Tema.tabAwal)) tab = Tema.tabAwal;
     Tema.tabAwal = 'Beranda';
-    bacaUrutan(idTamu).then((u) => mounted ? setState(() => urutan = u) : null);
+    bacaUrutan(idTamu, menuTamu).then((u) => mounted ? setState(() => urutan = u) : null);
     KabarTamu.i.ikuti(8);
     NamaTamu.kirim();
     SimpanTamu.berubah.addListener(_segar);
@@ -191,10 +191,8 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const DenganAjakan(wali: false, child: LayarTajwid()));
       case 'Kamus Bahasa':
         pergi(const LayarBahasa());
-      case 'Fiqih':
-        pergi(const LayarFiqih());
       case 'Kitab':
-        pergi(const DenganAjakan(wali: false, child: LayarMaktabah()));
+        pergi(const DenganAjakan(wali: false, child: LayarFiqih()));
       case 'Games Islami':
         bukaGames(context, const {'balita', 'anak'}.contains(MainKuis.mode) ? const LayarKuis() : const DenganAjakan(wali: false, child: LayarKuis()));
       case 'Infaq':
@@ -205,8 +203,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const LayarTafsirAyat());
       case 'Tanya Kitab':
         pergi(const LayarTanyaKitab());
-      case 'Hadits':
-        pergi(const LayarInfoKitab(k: 'arbain'));
       case 'Video' || 'Video Islami':
         pergi(const LayarVideo());
       case 'Artikel' || 'Artikel Islami':
