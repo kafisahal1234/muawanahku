@@ -121,7 +121,7 @@ function Khatam({ x, k }) {
 const WARNA_SANTRI = [{ u: "#17406D", t: "#0F2E52" }, { u: "#0F6460", t: "#094744" }, { u: "#7C3030", t: "#581F20" }];
 // Doa milad: di keterangan kabar, dan di posternya. Tanpa umur, karena keterangan ikut tampil untuk tamu.
 export const DOA_MILAD = {
-  santri: ["Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.", "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", "Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan."],
+  santri: ["Semoga Allah memberkahi umurnya, memberinya kesehatan, memudahkannya menuntut ilmu, dan menjadikannya hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
   staff: ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
 };
 export const doaMilad = (jenis, nama) => { const l = DOA_MILAD[jenis]; return l[jumlahHuruf(nama) % l.length]; };
@@ -165,7 +165,7 @@ function MiladUstadz({ x, k }) {
 function Milad({ x, k }) {
   if (String(x.id).startsWith("milad-staff")) return MiladUstadz({ x, k });
   const w = WARNA_SANTRI[jumlahHuruf(x.nama) % WARNA_SANTRI.length], lk = 380, ck = 76 + lk / 2, dy = x.umur ? 0 : 90;
-  const nm = singkatNama(x.nama), un = Math.min(96, Math.floor(920 / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("santri", x.nama), 52);
+  const nm = singkatNama(x.nama), un = Math.min(96, Math.floor(920 / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("santri", x.nama), 58);
   return html`<defs><radialGradient id=${k + "nd"}><stop offset="0" stop-color=${w.u} stop-opacity=".1" /><stop offset="1" stop-color=${w.u} stop-opacity="0" /></radialGradient>
       <linearGradient id=${k + "bw"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color=${w.u} /><stop offset="1" stop-color=${w.t} /></linearGradient></defs>
     <rect width=${W} height=${H} fill="#F6F7F8" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
@@ -176,7 +176,7 @@ function Milad({ x, k }) {
     ${x.umur ? html`<g data-umur=${x.umur}><text x="78" y="860" font-family=${ANTON} font-size="56" fill=${w.u}>yang ke-</text><text x="268" y="860" font-family=${ANTON} font-size="180" fill=${EMAS}>${x.umur}</text></g>` : null}
     <path d="M0 936 L1080 866 V1350 H0Z" fill=${EMAS} /><path d="M0 950 L1080 880 V1350 H0Z" fill=${`url(#${k}bw)`} />
     <text data-nama="1" x="76" y="1092" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text><rect x="78" y="1122" width="120" height="8" rx="4" fill=${EMAS} />
-    ${doa.map((t, i) => html`<text x="76" y=${1196 + i * 52} font-family=${ISI} font-weight="700" font-size="36" fill="#fff">${t}</text>`)}`;
+    ${doa.map((t, i) => html`<text x="76" y=${1190 + i * 47} font-family=${ISI} font-weight="700" font-size="32" fill="#fff">${t}</text>`)}`;
 }
 const INFO = {
   kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },
