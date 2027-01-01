@@ -230,7 +230,7 @@ function TabPengarang() {
 }
 
 // ========== Info kitab ==========
-const TUJUAN = { fiqih: ["fiqihI", "Menu Fiqih", () => nav.go("fiqih")], tajwid: ["tajwidI", "Menu Tajwid", () => nav.go("tajwid")], dzikir: ["doaI", "Dzikir & Doa", () => nav.go("dzikir")],
+const TUJUAN = { fiqih: ["maktabahI", "Menu Kitab", () => nav.go("fiqih")], tajwid: ["tajwidI", "Menu Tajwid", () => nav.go("tajwid")], dzikir: ["doaI", "Dzikir & Doa", () => nav.go("dzikir")],
   quran: ["quranI", "Al-Qur'an", () => nav.go("quran")], tafsir: ["tafsirI", "Terjemah & Tafsir", () => nav.go("tafsir")] };
 export function MaktabahKitab({ k }) {
   useApp();

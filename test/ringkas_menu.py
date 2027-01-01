@@ -6,8 +6,8 @@ from _jalur import OUT
 URL = "http://localhost:8765/"; SALAH = []
 def cek(ok, apa):
     if not ok: SALAH.append(apa); print("SALAH", apa)
-MENU = "[...document.querySelectorAll('.scr .tile-lb, .scr .ev-t b, .scr .menu-row .mr-t')].map(x=>(x.childNodes[0]||x).textContent.trim())"
-LEPAS = {"Prestasi & Lomba", "Pantau Hafalan", "Rekap Izin", "Rekap Pelanggaran", "Peringkat Santri", "Rekap Tasmi'", "Mapel & Pengampu", "Jam Pelajaran", "Rapat Evaluasi"}
+MENU = "[...document.querySelectorAll('.scr .tile-lb, .scr .ev-t b, .scr .menu-row .mr-t, .scr .lm-b b')].map(x=>(x.childNodes[0]||x).textContent.trim())"
+LEPAS = {"Prestasi & Lomba", "Pantau Hafalan", "Rekap Izin", "Rekap Pelanggaran", "Peringkat Santri", "Rekap Tasmi'", "Mapel & Pengampu", "Jam Pelajaran", "Rapat Evaluasi", "Kinerja", "Hari Ini"}
 async def buka(b, u, w=390, h=844, tema="terang"):
     c = await b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce"); await c.add_init_script(f"localStorage.setItem('mk_tema','{tema}');localStorage.setItem('mq:adzan','0')")
     pg = await c.new_page(); pg.on("pageerror", lambda e: cek(False, f"{u} galat {str(e)[:200]}")); await pg.goto(URL)
@@ -37,18 +37,18 @@ async def main():
         ro = "{ro:true}"
         for w, h, t in [(390, 844, "terang"), (390, 844, "gelap"), (1366, 768, "terang")]:
             # Mudir umum: Rapat Evaluasi sekali saja, Pantauan hanya di tab bawah
-            c, pg = await periksa(b, "syamsul", [("semuaMenu", "{}", ["Laporan", "Tahfidz", "Kurikulum", "Kesantrian"]), ("pengelolaan", ro, ["Peringkat & Tasmi'", "Rekap Tahfidz"]), ("kurikulum", ro, ["Jadwal & Pengampu"]), ("kesantrian", "{pondok:'all'}", ["Izin & Pelanggaran"]), ("laporan", "{}", ["Rapat Evaluasi Bulanan"])], [("jadwalPengampu", "", 3)], w, h, t)
+            c, pg = await periksa(b, "syamsul", [("semuaMenu", "{}", ["Laporan", "Tahfidz", "Kurikulum", "Kesantrian"]), ("pengelolaan", ro, ["Peringkat & Tasmi'"]), ("kurikulum", ro, ["Jadwal & Pengampu"]), ("kesantrian", "{pondok:'all'}", ["Izin & Pelanggaran"]), ("laporan", "{}", ["Rapat evaluasi bulanan"])], [("jadwalPengampu", "", 3)], w, h, t)
             await ke(pg, "semuaMenu"); cek("Pantauan Santri" not in await isi(pg), "Pantauan Santri dobel")
             cek(await pg.locator("text=Pantauan").count() > 0 or w == 390, "Pantauan hilang dari panel"); await pg.evaluate("__nav.setTab('pantauan')"); await pg.wait_for_timeout(900); await pg.screenshot(path=str(OUT / f"ringkas_syamsul_{w}_{t}_pantauan.png"), full_page=True)
             j = await pg.evaluate("[...document.querySelectorAll('.rp-ht b')].map(x=>x.textContent)"); print("pantauan mudir:", j); cek("Pelanggaran" not in j and "Sedang di luar pondok" in j, f"pantauan mudir {j}")
-            await ke(pg, "laporan"); await pg.locator(".lap-rapat button").click(); await pg.wait_for_timeout(1200); cek("Rapat Evaluasi" in await pg.locator(".sub-h").first.inner_text(), "Rapat Evaluasi tidak terbuka"); await c.close()
-            c, pg = await periksa(b, "yudistira", [("kesantrian", "{}", ["Izin & Pelanggaran", "Surat Izin", "Form BAP", "Riwayat & Koreksi"]), ("asramaSaya", "{}", ["Mutaba'ah", "Rekap Asrama"]), ("laporan", "{}", ["Rapat Evaluasi Bulanan"])], [("izinPelanggaran", ",pondok:'29'", 2)], w, h, t); await c.close()
-        c, pg = await periksa(b, "hidayat", [("pengelolaan", "{}", ["Peringkat & Tasmi'", "Data Awal Hafalan", "Koreksi Input Tahfidz"])], [("peringkatTasmi", "", 2)]); await c.close()
+            await ke(pg, "laporan"); await pg.locator(".lm-b:has-text('Rapat evaluasi')").click(); await pg.wait_for_timeout(1200); cek("Rapat Evaluasi" in await pg.locator(".sub-h").first.inner_text(), "Rapat Evaluasi tidak terbuka"); await c.close()
+            c, pg = await periksa(b, "yudistira", [("kesantrian", "{}", ["Izin dan pelanggaran", "Surat Izin", "Form BAP", "Riwayat dan koreksi"]), ("asramaSaya", "{}", ["Mutaba'ah", "Biodata santri"]), ("laporan", "{}", ["Rapat evaluasi bulanan"])], [("izinPelanggaran", ",pondok:'29'", 2)], w, h, t); await c.close()
+        c, pg = await periksa(b, "hidayat", [("pengelolaan", "{}", ["Peringkat & Tasmi'", "Ujian Iqro'", "Data awal hafalan", "Koreksi input tahfidz"])], [("peringkatTasmi", "", 2)]); await c.close()
         # Wadir Kurikulum tetap bisa mengubah jadwal dari halaman gabungan
         c, pg = await periksa(b, "kaafi", [("kurikulum", "{}", ["Jadwal & Pengampu", "Silabus", "Kalender"])], [("jadwalPengampu", ",ro:false", 3)])
         await pg.locator(".gb-seg button").first.click(); await pg.wait_for_timeout(400); await pg.locator(".grid-j .cell").first.click(); await pg.wait_for_timeout(400); cek(await pg.locator(".sheet select").count() > 0, "Wadir Kurikulum tidak bisa mengubah jadwal"); await c.close()
         # guru: koreksi lewat tab Riwayat
-        c, pg = await periksa(b, "rangga", [("tahfidz", "{}", ["Ziyadah", "Rekap Halaqah"]), ("asramaSaya", "{}", ["Mutaba'ah"])], [])
+        c, pg = await periksa(b, "rangga", [("tahfidz", "{}", ["Ziyadah", "Tasmi'"]), ("asramaSaya", "{}", ["Mutaba'ah"])], [])
         await ke(pg, "tahfidz"); cek("Riwayat & Koreksi" not in await isi(pg), "guru: Riwayat dobel"); await pg.evaluate("__nav.setTab('riwayat')"); await pg.wait_for_timeout(700); cek("Riwayat" in await pg.locator(".sub-h").first.inner_text(), "tab Riwayat guru hilang")
         for q, larang in [("prestasi", "Prestasi & lomba"), ("pantau hafalan", "Pantau hafalan")]: l = await cari(pg, q); cek(larang not in l, f"cari {q}: {l}")
         # santri & ziyadah tetap memuat rencana pekan

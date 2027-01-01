@@ -3,7 +3,7 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, MenuEvaluasi } from "./common.js";
+import { me, MenuEvaluasi, MenuBaris } from "./common.js";
 import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
 import { Panel } from "./s_rekapmodul.js";
 import { usePeriode } from "./s_rekap.js";
@@ -30,7 +30,6 @@ export function Kurikulum({ ro }) {
     ${ro ? html`<${MenuEvaluasi} ket="Pilih yang ingin dievaluasi" items=${[
       { ic: "checksq", w: "indigo", t: "Papan Kelengkapan", d: "Absen kelas, jurnal, nilai, dan progres silabus tiap mapel & kelas. Ingatkan guru lewat WhatsApp.", go: () => nav.go("papanKelengkapan") },
       { ic: "file", w: "blue", t: "Silabus", d: "Rencana materi tiap mapel per semester, persetujuan, dan kemajuannya menurut jurnal.", n: periksa, nl: "perlu diperiksa", tone: periksa ? "gold" : "", go: () => nav.go("silabus") },
-      { ic: "chart", w: "teal", t: "Rekap KBM & Jurnal", d: "Keterlaksanaan KBM, kehadiran santri di kelas, dan isi jurnal mengajar per guru & mapel.", go: () => nav.go("rekapMapel", { modul: "kurikulum" }) },
       { ic: "award", w: "gold", t: "Rekap Nilai", d: "Nilai projek, UTS, UAS, PAS, dan nilai akhir per mapel dan per kelas.", go: () => nav.go("rekapNilai") },
       { ic: "star", w: "emerald", t: "Ranking Prestasi", d: "Peringkat santri gabungan tahfidz, nilai mapel, mutaba'ah, dan kehadiran. Umum dan per kelas.", go: () => nav.go("rankingPrestasi") },
       { ic: "calendar", w: "orange", t: "Jadwal & Pengampu", d: "Jadwal mengajar tiap hari, guru pengampu tiap mapel, dan jam pelajaran.", go: () => nav.go("gabung", { jenis: "jadwalPengampu" }) },
@@ -40,12 +39,8 @@ export function Kurikulum({ ro }) {
       <${Tile} icon="calendar" label="Jadwal & Pengampu" color="orange" onClick=${() => nav.go("gabung", { jenis: "jadwalPengampu", ro: false })} />
       <${Tile} icon="checksq" label="Papan Kelengkapan" color="indigo" onClick=${() => nav.go("papanKelengkapan")} />
       <${Tile} icon="file" label="Silabus" color="blue" badge=${periksa || null} onClick=${() => nav.go("silabus")} />
-      <${Tile} icon="chart" label="Rekap KBM" color="teal" onClick=${() => nav.go("rekapMapel", { modul: "kurikulum" })} />
-      <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
-      <${Tile} icon="star" label="Ranking Prestasi" color="emerald" onClick=${() => nav.go("rankingPrestasi")} />
-      <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("rekapIzinGuru")} />
-      <${Tile} icon="cal2" label="Kalender" color="pink" onClick=${() => nav.go("kalender")} />
-      ${!ro ? html`<${Tile} icon="clock" label="Koreksi Input Mapel" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "mapel" })} />` : null}</div></${Card}>`}
+      <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} /></div></${Card}>
+      <${MenuBaris} items=${[["Rekap nilai", "rekapNilai"], ["Ranking prestasi", "rankingPrestasi"], ["Kalender", "kalender", null, 0, "Hari libur dan tanggal semester"], ["Koreksi input mapel", "riwayatModul", { modul: "mapel" }]]} />`}
     <${Card} title="Keterlaksanaan hari ini" right=${html`<small>${hari}</small>`}>${slots.length ? html`<div class="list">${slots.map(j => { const [t, tone] = slotStatus(j, tgl), g = L.staffById(j.guru);
       return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.jamById(j.jam).nama}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
 }

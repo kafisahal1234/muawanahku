@@ -398,6 +398,22 @@ export function batasUnduh(t = today()) {
   const aman = addDays(t, -183); if (b > aman) b = aman; // pengaman bila tanggal semester salah isi: minimal ±6 bulan terakhir selalu diunduh
   return b > (s.mulaiPakai || "") ? b : "";
 }
+// bulan yang bisa dipilih di laporan (datanya terunduh di HP), terbaru di atas
+export function bulanPilihan(n = 7) {
+  const batas = [setelan().mulaiPakai || "", batasUnduh()].sort().pop(), out = []; let t = today().slice(0, 7) + "-01";
+  for (let i = 0; i < n; i++) { if (i && periodeRange("bulanan", t).sampai < batas) break; out.push(t); t = addDays(t, -1).slice(0, 7) + "-01"; }
+  return out;
+}
+// laporan dibuka di bulan terakhir yang sudah ada isiannya (awal bulan atau masa libur tidak tampil kosong)
+const KOL_ISI = { halaqah: ["absenHalaqah"], kbm: ["absenKelas"], asrama: ["mutabaah"] };
+let _bt = { t: "", m: new Map() };
+export function bulanTerisi(fokus) {
+  const kol = KOL_ISI[fokus] || ["absenHalaqah", "absenKelas", "mutabaah"], src = kol.map(c => S.data[c]), kini = today();
+  if (_bt.t !== kini) _bt = { t: kini, m: new Map() };
+  const k = kol.join(), c = _bt.m.get(k); if (c && c.src.every((x, i) => x === src[i])) return c.v;
+  const ada = new Set(); kol.forEach(n => all(n).forEach(d => { if (d && d.tanggal) ada.add(d.tanggal.slice(0, 7)); }));
+  const v = bulanPilihan().find(b => ada.has(b.slice(0, 7))) || kini; _bt.m.set(k, { src, v }); return v === kini ? kini : v;
+}
 S.hitungBatas = batasUnduh; // dipakai store.js (store tidak mengimpor logic.js)
 // v19.8 peran akun staf yang sedang masuk, langsung dari data (belum menunggu STAFF diperbarui) — dipakai store.js untuk
 // memasang pendengar koleksi khusus peran (PERAN_KOL, mis. mk_cekSehat). null = akunnya belum terbaca.
@@ -825,7 +841,7 @@ export function alasanSurat(i, u) { if (!i) return ""; if (i.sebab !== "sakit") 
 export const karenaSurat = (i, u) => { if (i.jenis === "Skorsing") return i.alasan || "Skorsing"; const al = alasanSurat(i, u); return (i.sebab === "sakit" ? "Sakit" : i.sebab ? "Izin biasa" : "") + (al ? (i.sebab ? ": " : "") + al : "") || "Izin"; };
 export const jamSesi = se => setelan().jamHalaqah[se];
 export const jamJadwal = (jid, tgl) => { const j = jadwalAll().find(x => x.id === jid), m = j && jamById(j.jam); return m ? m.mulai : tgl >= today() ? jamKini() : "10.15"; };
-const jamKini = () => { const w = wib(); return `${String(w.j).padStart(2, "0")}.${String(w.mn).padStart(2, "0")}`; };
+export const jamKini = () => { const w = wib(); return `${String(w.j).padStart(2, "0")}.${String(w.mn).padStart(2, "0")}`; };
 export const suratKini = sid => suratPada(sid, today(), jamKini());
 // status yang tampil untuk satu absen: surat izin menang atas isian yang tersimpan
 export const statusTampil = (d, l, tgl, jam) => { const o = semuaStatus(d); l.forEach(s => { const i = suratPada(s.id, tgl, jam); if (i) o[s.id] = statusSurat(i); }); return o; };
