@@ -75,7 +75,7 @@ function PasangEmail({ st, ov, onClose }) {
     setErr(""); const e = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return setErr("Format email tidak benar.");
     const lain = L.staffDariEmail(e); if (lain && lain.username !== st.username) return setErr("Email ini sudah dipakai akun lain.");
-    if (!(await L.cekSandi(st.username, pw, st))) return setErr("Kata sandi saat ini salah.");
+    if (!(await L.cekSandi(st.username, pw, st))) return setErr("Kata sandi salah. Isi sandi akun MuawanahQu, bukan sandi email.");
     if (pw.length < 6) return setErr("Kata sandi Anda terlalu pendek untuk email pemulihan. Ubah dulu kata sandi (minimal 8 karakter, huruf dan angka).");
     if (!fbSiap()) return setErr("Butuh koneksi internet.");
     setBusy(true);
@@ -93,7 +93,7 @@ function PasangEmail({ st, ov, onClose }) {
   };
   return html`<${Sheet} open=${true} title=${ov.email ? "Ganti email pemulihan" : "Pasang email pemulihan"} onClose=${onClose}>${info ? html`<p>${info}</p><${Btn} onClick=${onClose}>Mengerti</${Btn}>` : html`
     <${Field} label="Email aktif (Gmail, dsb.)"><input class="in" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value=${email} placeholder="nama@gmail.com" onInput=${x => setEmail(x.target.value)} /></${Field}>
-    <${Field} label="Kata sandi saat ini" hint="Untuk memastikan ini memang Anda"><${PassInput} value=${pw} onInput=${x => setPw(x.target.value)} /></${Field}>
+    <${Field} label="Kata sandi saat ini" hint="Sandi akun MuawanahQu, bukan sandi email"><${PassInput} value=${pw} onInput=${x => setPw(x.target.value)} /></${Field}>
     ${err ? html`<div class="note red"><${Icon} n="alert" s=${18} />${err}</div>` : null}
     <${Btn} disabled=${busy || !email || !pw} onClick=${simpan}>${busy ? "Menyimpan…" : "Simpan email"}</${Btn}>
     <p class="small mt8">Firebase akan mengirim email verifikasi. Email dipakai hanya untuk mengatur ulang kata sandi.</p>`}</${Sheet}>`;

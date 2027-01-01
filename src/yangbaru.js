@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.9", tgl: "1 Jan 2027", penting: false,
+    staf: ["Keamanan, Pasang email pemulihan: diberi keterangan bahwa yang diisi adalah sandi akun MuawanahQu, bukan sandi email."],
+    wali: [] },
   { v: "v28.8", tgl: "1 Jan 2027", penting: false,
     staf: ["Kotak waktu sholat di Beranda akun kembali putih, dengan ukuran yang lebih ringkas."],
     wali: ["Kotak waktu sholat di Beranda kembali putih, dengan ukuran yang lebih ringkas."] },
