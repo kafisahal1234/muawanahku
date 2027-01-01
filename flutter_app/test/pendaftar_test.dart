@@ -138,7 +138,8 @@ void main() {
     });
     masuk(['server']);
     final susun = susunPoster(L.all('slide').toList());
-    expect([for (final s in susun.tampil) s['id']], ['kenali', 'psb', 'jadwal', 'a', 'b']);
+    final glb = Psb.spanduk.containsKey(Psb.status().kini); // spanduk gelombang menggantikan slide PSB umum selama dibuka
+    expect([for (final s in susun.tampil) s['id']], [...glb ? ['gelombang', 'kenali'] : ['kenali', 'psb'], 'jadwal', 'a', 'b']);
     expect({for (final l in susun.lewat) l.s['id']: l.sebab}, {'c': 'psb', 'd': 'status'});
     await tampil(t, const LayarPosterTamu(), ukuran: const Size(400, 9000));
     expect(find.text('5 poster tampil'), findsOneWidget);
