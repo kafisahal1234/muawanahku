@@ -69,9 +69,9 @@ function rinciHalaqah(hid, tgl, se) {
   return r;
 }
 function rinciKelas(jid, tgl) {
-  const j = L.jadwalAll().find(x => x.id === jid); if (!j) return [];
-  const jm = L.jamById(j.jam) || {}, d = get("absenKelas", L.absenKelasKey(jid, tgl));
-  return [["Mapel", (L.mapelById(j.mapel) || {}).nama || j.mapel], ["Kelas", `Kelas ${j.kelas}`], ["Guru", L.staffAman(j.guru).nama], ["Waktu", `${L.fmtTgl(tgl)}, ${jm.nama || ""} (${jm.mulai || ""}–${jm.selesai || ""})`],
+  const j = L.jadwalById(jid); if (!j) return [];
+  const d = get("absenKelas", L.absenKelasKey(jid, tgl));
+  return [["Mapel", (L.mapelById(j.mapel) || {}).nama || j.mapel], ["Kelas", `Kelas ${j.kelas}`], ["Guru", L.staffAman(j.guru).nama], ["Waktu", `${L.fmtTgl(tgl)}, ${L.teksJam(j)}`],
     ["Absen", d && d.status ? `Sudah · hadir ${Object.values(d.status).filter(v => v === "H").length} santri` : "Belum diabsen"], ["Jurnal", d && (d.materi || d.jurnal) ? String(d.materi || d.jurnal) : "Belum diisi"]];
 }
 function rinciLibur(l) {

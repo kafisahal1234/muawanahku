@@ -17,7 +17,7 @@ export const PANDUAN = `Panduan aplikasi MuawanahQu (pakai nama menu persis sepe
 - Tahsin (Iqro' KH. As'ad Humam, jilid 1–6 ±32 halaman, lalu Al-Qur'an): santri yang masih Iqro' dicatat bacaannya (halaman, Lancar/Kurang lancar/Ulang) dan ujian kenaikan jilid di menu Tahsin, bukan di Ziyadah hafalan. Rekap Tahsin bisa diunduh PDF.
 - Wadir Tahfidz → Pengelolaan Tahfidz: Data Awal Hafalan, Target Hafalan, Kelola Halaqah, Rekap Tahfidz, Perolehan Bulanan, Rekap Tahsin, Peringkat & Tasmi', Koreksi Input Tahfidz.
 - Wadir Kurikulum → Kurikulum: Jadwal & Pengampu (tab Jadwal mengajar, Guru pengampu, Jam), Rekap KBM (kinerja guru: pertemuan terlaksana & jurnal, kehadiran kelas, unduh PDF), Rekap Nilai, Izin Guru, Kalender, Koreksi Input Mapel.
-- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM} (berlaku juga untuk nilai setoran & ujian tahfidz).
+- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru. KBM Senin–Jumat, jam tiap pelajaran mengikuti Jadwal mengajar. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.KKM} (berlaku juga untuk nilai setoran & ujian tahfidz).
 - Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan).
 - Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Izin & Pelanggaran, Histori Santri, Riwayat & Koreksi.
 - Mudir: Tahfidz, Kurikulum (di dalamnya Kalender), Kesantrian (lihat semua; di dalamnya Rekap Ceklis Musyrif, hanya Mudir), Rapor. Admin: Data Master (santri, guru & akun, asrama, kelas, halaqah, Impor Data dengan AI, Poster Tamu, Laporan Galat), Kalender, Pengumuman.
@@ -49,7 +49,7 @@ function blokGuruMapel(guru, r) {
       const n = get("nilaiMapel", L.nilaiKey(m, k)) || {}, tot = L.santriKelas(k).length, isi = key => Object.values(n[key] || {}).filter(v => v !== "" && v != null).length;
       return `${L.mapelById(m).nama} ${k}: projek ${isi("projek")}/${tot}${n.projekList ? ` (${n.projekList.length} projek)` : ""}, UTS ${isi("pts")}/${tot}, UAS ${isi("pas")}/${tot}`;
     }).join("; ") || "-";
-    const hariIni = L.jadwalHari(r.t).filter(j => j.guru === g.id).map(j => `${L.jamById(j.jam).nama} ${L.mapelById(j.mapel).nama} ${j.kelas}: ${slotStatus(j, r.t)[0]}`).join(", ");
+    const hariIni = L.jadwalHari(r.t).filter(j => j.guru === g.id).map(j => `${L.teksJam(j)} ${L.mapelById(j.mapel).nama} ${j.kelas}: ${slotStatus(j, r.t)[0]}`).join(", ");
     const akhir = all("absenKelas").filter(d => d.guru === g.id).map(d => d.tanggal).sort().pop();
     return `${g.nama} | mengampu ${ajar} | pekan ini terlaksana ${a.absen}/${a.sesi} (${pct(a.pct)}), jurnal ${a.jurnal}/${a.sesi} | bulan ini terlaksana ${b.absen}/${b.sesi} (${pct(b.pct)}), jurnal ${pct(b.pctJ)} | semester terlaksana ${pct(c.pct)}, jurnal ${pct(c.pctJ)} | izin bulan ini ${iz.length}${iz.length ? ` (${iz.map(i => `${L.fmtShort(i.tanggal)} ${i.jenis}`).join(", ")})` : ""} | absen terakhir ${akhir ? L.fmtTgl(akhir) : "belum pernah"} | nilai terisi: ${nilai} | hari ini: ${hariIni || "tidak ada jadwal"}`;
   });
@@ -139,13 +139,13 @@ function bangunKonteks() {
   }
   const m = me(), rl = m.roles, peran = rl.map(x => L.ROLE_LABEL[x] || x).join(", "), list = santriLingkup(m), bl = r.t.slice(0, 7);
   const semua = (L.mudirPondok(m) || []).length > 1, blok = [];
-  const jad = L.jadwalAll().filter(j => j.guru === m.id).map(j => `${j.hari} ${L.jamById(j.jam).nama} ${L.mapelById(j.mapel).nama} kelas ${j.kelas}`).join("; ") || "-";
+  const jad = L.jadwalAll().filter(j => j.guru === m.id).map(j => `${j.hari} ${L.teksJam(j)} ${L.mapelById(j.mapel).nama} kelas ${j.kelas}`).join("; ") || "-";
   const a = L.asramaOf(m.id), hq = L.halaqahOf(m.id);
   // Kurikulum: seluruh guru mapel & kelas; guru mapel: miliknya sendiri
   if (semua || rl.includes("wadir_kurikulum")) {
     const guru = L.STAFF.filter(s => s.roles.includes("guru_mapel") || (s.ajar || []).length);
     blok.push(blokGuruMapel(guru, r), blokKelas(["7", "8", "9A", "9B"]), blokIzinGuru(r));
-    const hariIni = L.jadwalHari(r.t).map(j => `${L.jamById(j.jam).nama} ${L.mapelById(j.mapel).nama} ${j.kelas} (${L.staffAman(j.guru).pendek}): ${slotStatus(j, r.t)[0]}`);
+    const hariIni = L.jadwalHari(r.t).map(j => `${L.teksJam(j)} ${L.mapelById(j.mapel).nama} ${j.kelas} (${L.staffAman(j.guru).pendek}): ${slotStatus(j, r.t)[0]}`);
     blok.push(`JADWAL KBM HARI INI: ${hariIni.join("; ") || "tidak ada KBM"}\nMapel & pengampu: ${DATA.mapel.map(mp => `${mp.nama}: ${["7", "8", "9A", "9B"].map(k => `${k} ${(L.pengampu(mp.id, k) || { pendek: "-" }).pendek}`).join(", ")}`).join(" | ")}`);
   } else if (rl.includes("guru_mapel") || (m.ajar || []).length) {
     blok.push(blokGuruMapel([m], r), blokKelas([...new Set((m.ajar || []).map(([, k]) => k))], (mp, k) => (m.ajar || []).some(([x, y]) => x === mp && y === k)));

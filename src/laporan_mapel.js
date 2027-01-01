@@ -50,7 +50,7 @@ export function pertemuanBelum(gid, rg, mapel) {
   const izin = new Set(all("izinGuru").filter(i => i.guru === gid).map(i => i.tanggal)), kini = L.today(), jam = L.jamKini(), absen = [], jurnal = [];
   L.hariAktifDalam(rg, "kbm").forEach(tgl => L.jadwalHari(tgl).filter(j => j.guru === gid && (!mapel || j.mapel === mapel)).forEach(j => {
     const d = get("absenKelas", L.absenKelasKey(j.id, tgl));
-    if (d) { if (!d.materi) jurnal.push({ tgl, j }); } else if (!izin.has(tgl) && (tgl < kini || ((L.jamById(j.jam) || {}).mulai || "") <= jam)) absen.push({ tgl, j }); }));
+    if (d) { if (!d.materi) jurnal.push({ tgl, j }); } else if (!izin.has(tgl) && (tgl < kini || j.mulai <= jam)) absen.push({ tgl, j }); }));
   return { absen: absen.reverse(), jurnal: jurnal.reverse() };
 }
 const tglHari = t => L.fmtTgl(t, false);

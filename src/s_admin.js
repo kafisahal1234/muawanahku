@@ -168,7 +168,7 @@ export function AkunAdmin() {
 }
 const PERAN = ["yayasan", "mudir", "wadir_tahfidz", "wadir_kurikulum", "wadir_kesantrian", "guru_tahfidz", "musyrif", "guru_mapel", "petugas_kesehatan", "admin"]; // v19.8 petugas_kesehatan: cek kesehatan bulanan & catatan sakit semua santri
 function EditStaff({ e, onClose, onSandi }) {
-  const [f, setF] = useState({ ...e, ajar: [...(e.ajar || [])], roles: [...(e.roles || [])], asrama: e.asrama || "" }); const [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ ...e, ajar: [...(e.ajarAkun || e.ajar || [])], roles: [...(e.roles || [])], asrama: e.asrama || "" }); const [busy, setBusy] = useState(false);
   const set = (k, v) => setF({ ...f, [k]: v });
   const togR = r => set("roles", f.roles.includes(r) ? f.roles.filter(x => x !== r) : [...f.roles, r]);
   const togA = (m, k) => set("ajar", f.ajar.some(([a, b]) => a === m && b === k) ? f.ajar.filter(([a, b]) => !(a === m && b === k)) : [...f.ajar, [m, k]]);

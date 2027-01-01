@@ -2,6 +2,8 @@ import { DATA } from "./data.js";
 import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
 import { S, all, get, put, subscribe, segarkanTampilan, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, mintaLama, dengarAkunPenuh } from "./store.js";
 import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
+import { jadwalAll, jadwalSemua, jadwalById, jadwalNamaHari, berlakuPada, JAM, jamById } from "./jadwal_inti.js";
+export { JAM, jamById, jadwalAll, jadwalSemua, jadwalById, bentrok, tabrak, rapikanJam, paruhHari, teksJam, urutJadwal } from "./jadwal_inti.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
 
@@ -32,14 +34,16 @@ export const ASRAMA = DATA.asrama.map(a => ({ ...a }));
 export const HALAQAH = DATA.halaqah.map(h => ({ ...h }));
 let _verMaster = 0, _asal = [];
 function segarkanMaster() {
-  const asal = [S.data.staffEdit, S.data.asramaEdit, S.data.halaqahEdit]; if (_verMaster && asal.every((x, i) => x === _asal[i])) return; // v26.3 tidak berubah: tidak disusun ulang
+  const asal = [S.data.staffEdit, S.data.asramaEdit, S.data.halaqahEdit, S.data.jadwal]; if (_verMaster && asal.every((x, i) => x === _asal[i])) return; // v26.3 tidak berubah: tidak disusun ulang
   _asal = asal; _verMaster++;
   const ed = S.data.staffEdit || {}, ae = S.data.asramaEdit || {};
   const base = DATA.staff.map(s => (ed[s.id] ? { ...s, ...ed[s.id] } : s));
   const extra = Object.entries(ed).filter(([id]) => !DATA.staff.find(s => s.id === id)).map(([id, v]) => ({ id, ajar: [], roles: [], ...v }));
   // satu username = satu akun: bila ada username kembar, yang pertama yang dipakai (mencegah akun tampil dobel)
   const dipakai = new Set(), unik = [...base, ...extra].filter(s => { const u = String(s.username || "").toLowerCase(); if (!u) return true; if (dipakai.has(u)) return false; dipakai.add(u); return true; });
-  STAFF.splice(0, STAFF.length, ...unik);
+  // v29.2 yang mengajar di jadwal otomatis menjadi pengampu (menu Mapel, nilai, silabus terbuka). ajarAkun = yang tertulis di akunnya, dipakai saat Admin mengubah akun.
+  const dariJadwal = new Map(); jadwalAll().forEach(j => { if (!dariJadwal.has(j.guru)) dariJadwal.set(j.guru, []); dariJadwal.get(j.guru).push([j.mapel, j.kelas]); });
+  STAFF.splice(0, STAFF.length, ...unik.map(s => { const ajarAkun = s.ajar || [], ada = new Set(ajarAkun.map(x => x.join("|"))), baru = (dariJadwal.get(s.id) || []).filter(x => { const k = x.join("|"); if (ada.has(k)) return false; ada.add(k); return true; }); return { ...s, ajar: baru.length ? [...ajarAkun, ...baru] : ajarAkun, ajarAkun }; }));
   ASRAMA.splice(0, ASRAMA.length, ...DATA.asrama.map(a => (ae[a.id] ? { ...a, ...ae[a.id] } : { ...a })));
   const he = S.data.halaqahEdit || {};
   // nama halaqah bawaan mengikuti nama guru terkini (bila Admin mengganti nama akun), kecuali bernama khusus
@@ -57,8 +61,6 @@ export const santriAman = id => santriById(id) || { id, nama: "(santri sudah dih
 export const KELAS = DATA.kelas;
 export const MAPEL = DATA.mapel;
 export const mapelById = id => MAPEL.find(m => m.id === id);
-export const JAM = DATA.jam;
-export const jamById = id => JAM.find(j => j.id === id);
 export const asramaOf = staffId => ASRAMA.find(a => a.musyrif === staffId);
 // Halaqah (kelompok tahfidz) terpisah dari asrama: anggota bisa dari asrama mana pun
 export const halaqahById = id => HALAQAH.find(h => h.id === id);
@@ -840,7 +842,7 @@ export function alasanSurat(i, u) { if (!i) return ""; if (i.sebab !== "sakit") 
   return i.oleh === u.id || (a && a.musyrif === u.id) || r.some(x => ["admin", "mudir", "wadir_kesantrian"].includes(x)) ? i.alasan || "" : null; }
 export const karenaSurat = (i, u) => { if (i.jenis === "Skorsing") return i.alasan || "Skorsing"; const al = alasanSurat(i, u); return (i.sebab === "sakit" ? "Sakit" : i.sebab ? "Izin biasa" : "") + (al ? (i.sebab ? ": " : "") + al : "") || "Izin"; };
 export const jamSesi = se => setelan().jamHalaqah[se];
-export const jamJadwal = (jid, tgl) => { const j = jadwalAll().find(x => x.id === jid), m = j && jamById(j.jam); return m ? m.mulai : tgl >= today() ? jamKini() : "10.15"; };
+export const jamJadwal = (jid, tgl) => { const j = jadwalById(jid); return j ? j.mulai : tgl >= today() ? jamKini() : "10.15"; };
 export const jamKini = () => { const w = wib(); return `${String(w.j).padStart(2, "0")}.${String(w.mn).padStart(2, "0")}`; };
 export const suratKini = sid => suratPada(sid, today(), jamKini());
 // status yang tampil untuk satu absen: surat izin menang atas isian yang tersimpan
@@ -868,7 +870,7 @@ export const opsiAbsen = tgl => (tgl < ABSEN_MULAI ? ["H", "S", "I", "A"] : ["H"
 // status absen halaqah santri pada tanggal & sesi: halaqah sekarang dulu, lalu halaqah lain (sebelum pindah)
 export function statusHalaqah(s, t, se) { if (!s) return null; const d = absenSesi(s, t, se), i = d && suratPada(s.id, t, jamSesi(se)); return i ? statusSurat(i) : statusAbsen(d, s.id); }
 // pertemuan kelas: j = jadwal
-export function statusKelas(sid, j, t) { const d = get("absenKelas", absenKelasKey(j.id, t)), i = d && suratPada(sid, t, (jamById(j.jam) || {}).mulai); return i ? statusSurat(i) : statusAbsen(d, sid); }
+export function statusKelas(sid, j, t) { const d = get("absenKelas", absenKelasKey(j.id, t)), i = d && suratPada(sid, t, j.mulai); return i ? statusSurat(i) : statusAbsen(d, sid); }
 // dokumen absen yang memuat santri itu: halaqahnya sekarang, halaqah lamanya, atau (bila belum ada isiannya) dokumen halaqahnya sekarang
 function absenSesi(s, t, se) { const d = get("absenHalaqah", halaqahKey(s.halaqah, t, se)); if (d && d.status && d.status[s.id]) return d;
   const a = indeksHalaqah().get(t + "|" + se); if (a) for (const x of a) if (x.status[s.id]) return x; return d; }
@@ -919,24 +921,7 @@ export function poinSantri(sid) {
   const bap = all("bap").filter(b => b.santri === sid).reduce((n, b) => n + (b.poin || 0), 0), motd = motdCatatan(sid).reduce((n, x) => n + x.poin, 0);
   return { bap, motd, total: bap + motd };
 }
-// Disimpan sementara selama data jadwal tidak berubah (put() mengganti objek koleksi). Hasil dibekukan agar tidak diubah di tempat.
-let _jdw = { ov: undefined, l: null, hari: new Map() };
-export function jadwalAll() {
-  const ov0 = S.data.jadwal;
-  if (_jdw.l && _jdw.ov === ov0) return _jdw.l;
-  _jdw = { ov: ov0, l: Object.freeze(hitungJadwal()), hari: new Map() };
-  return _jdw.l;
-}
-function hitungJadwal() {
-  const ov = S.data.jadwal || {};
-  const base = DATA.jadwal.filter(j => !(ov[j.id] && ov[j.id].hapus)).map(j => (ov[j.id] ? { ...j, ...ov[j.id] } : j));
-  const extra = Object.entries(ov).filter(([id, v]) => !DATA.jadwal.find(j => j.id === id) && !v.hapus).map(([id, v]) => ({ id, ...v }));
-  return base.concat(extra).filter(j => DATA.jam.some(x => x.id === j.jam) && DATA.hari.includes(j.hari));
-}
-export function bentrok(slot, exceptId) {
-  return jadwalAll().filter(j => j.id !== exceptId && j.hari === slot.hari && j.jam === slot.jam && (j.kelas === slot.kelas || j.guru === slot.guru));
-}
-export const pengampu = (mapel, kelas) => STAFF.find(s => s.ajar.some(([m, k]) => m === mapel && k === kelas));
+export const pengampu = (mapel, kelas) => { const j = jadwalAll().find(x => x.mapel === mapel && x.kelas === kelas && staffById(x.guru)); return j ? staffById(j.guru) : STAFF.find(s => s.ajar.some(([m, k]) => m === mapel && k === kelas)); }; // v29.2 jadwal dulu, baru akun
 export const absenKelasKey = (jid, tgl) => `${jid}_${tgl}`;
 // v8.68: hasil per tanggal disimpan sementara (rekap satu semester memanggilnya ribuan kali); basi otomatis bila jadwal/kalender berubah
 let _jh = { j: null, k: null, map: new Map() };
@@ -945,7 +930,7 @@ export function jadwalHari(tgl) {
   let r = _jh.map.get(tgl); if (!r) { r = susunJadwalHari(tgl); _jh.map.set(tgl, r); }
   return r.slice(); // salinan: pemanggil boleh mengurutkan
 }
-function susunJadwalHari(tgl) { if (liburPada(tgl).some(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis))) return []; const h = HARI_ID[hariDari(tgl)], l = jadwalAll(); let r = _jdw.hari.get(h); if (!r) { r = l.filter(j => j.hari === h); _jdw.hari.set(h, r); } // v5.86: libur khusus satu pondok hanya menghapus jadwal kelas pondok itu
+function susunJadwalHari(tgl) { if (liburPada(tgl).some(l => ["pondok", "nasional", "cuti", "kbm"].includes(l.jenis))) return []; const r = jadwalNamaHari(HARI_ID[hariDari(tgl)]).filter(j => berlakuPada(j, tgl)); // v5.86: libur khusus satu pondok hanya menghapus jadwal kelas pondok itu
   const lj = liburSebagian(tgl).jam, kh = liburPada(tgl, "*").some(l => l.pondok);
   if (!kh) return lj.size ? r.filter(j => !lj.has(j.jam)) : r.slice();
   const umum = hariAktif(tgl, "kbm"), cek = {}; ["29", "21"].forEach(q => { cek[q] = { off: umum && !hariAktif(tgl, "kbm", q), jam: liburSebagian(tgl, q).jam }; });
@@ -955,8 +940,8 @@ export function kehadiranKelas(sid, mapel, rg = rgSemester()) {
   const l = [];
   hariAktifDalam(rg, "kbm").forEach(t => jadwalHari(t).filter(j => j.kelas === s.kelas && (!mapel || j.mapel === mapel)).forEach(j => l.push([statusKelas(sid, j, t), t])));
   // v6.27: pertemuan di kelas lama (sebelum santri dipindah kelas) ikut dihitung
-  const lama = (indeksKelas().get(sid) || []); if (lama.length) { const r = rentangHitung(rg), jd = new Map(jadwalAll().map(j => [j.id, j]));
-    lama.forEach(([jid, t, d]) => { const j = jd.get(jid); if (!j || j.kelas === s.kelas || (mapel && j.mapel !== mapel) || r.kosong || t < r.dari || t > r.sampai || !hariAktif(t, "kbm")) return; const i = suratPada(sid, t, (jamById(j.jam) || {}).mulai); l.push([i ? statusSurat(i) : statusAbsen(d, sid), t]); }); }
+  const lama = (indeksKelas().get(sid) || []); if (lama.length) { const r = rentangHitung(rg), jd = new Map(jadwalSemua().map(j => [j.id, j]));
+    lama.forEach(([jid, t, d]) => { const j = jd.get(jid); if (!j || j.kelas === s.kelas || (mapel && j.mapel !== mapel) || r.kosong || t < r.dari || t > r.sampai || !hariAktif(t, "kbm")) return; const i = suratPada(sid, t, j.mulai); l.push([i ? statusSurat(i) : statusAbsen(d, sid), t]); }); }
   // hanya pertemuan yang absennya terisi yang dihitung (absen kosong ≠ alpa)
   const k = hitungAbsen(l); return { ...k, sesi: l.length, kosong: l.length - k.tot };
 }
@@ -1013,7 +998,7 @@ export function nilaiAkhir(sid, mapel) {
 
 // v6.37 kelengkapan nilai mapel (untuk tanda "belum diisi" di Input Nilai & Rapor). Hanya MEMBACA data, tidak mengubah.
 export const namaAspekPendek = t => String(t || "").split(/ \(| \/ | dan /)[0].trim();
-export function mapelKelas(kelas) { const ids = [...new Set(jadwalAll().filter(j => j.kelas === kelas).map(j => j.mapel))]; return ids.filter(id => mapelById(id)); }
+export function mapelKelas(kelas) { const sm = semesterKini(), ids = [...new Set(jadwalSemua().filter(j => j.kelas === kelas && (!j.dari || j.dari <= sm.selesai) && (!j.sampai || j.sampai >= sm.mulai)).map(j => j.mapel))]; return ids.filter(id => mapelById(id)); }
 export function kurangNilai(sid, mapel, periode = "smt") {
   const x = nilaiMentah(sid, mapel); if (!x) return []; const m = x.m, n = { pj: x.pj, pts: x.pts, uas: x.uas, aspek: x.asp }, ada = v => v !== "" && v != null, out = [];
   if (periode === "mid") return ada(n.pts) ? [] : ["UTS"];

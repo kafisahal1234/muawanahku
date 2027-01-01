@@ -31,7 +31,7 @@ export function keadaanHariIni(st, pd) {
   if (kosong) tambah(true, "Absen halaqah belum diisi", kosong, sebut([...belum].map(([n, x]) => `${n} (${x.join(", ")})`)), () => nav.go("kinerjaTahfidz"));
   if (hd.pct != null) tambah(false, "Kehadiran halaqah", hd.pct + "%", `${hd.H + hd.T} dari ${hd.tot} absen tercatat hadir, ${wajib - kosong} dari ${wajib} absen terisi`, () => bukaRincian({ j: "halaqah", list: l, hari: true }, L.periodeRange("harian", tgl)));
   // kelas yang sudah mulai
-  const jd = L.jadwalHari(tgl).filter(j => pd.includes(L.pondokKelas(j.kelas)) && menit((L.jamById(j.jam) || {}).mulai) <= kini), kb = jd.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
+  const jd = L.jadwalHari(tgl).filter(j => pd.includes(L.pondokKelas(j.kelas)) && menit(j.mulai) <= kini), kb = jd.filter(j => slotStatus(j, tgl)[0] !== "Lengkap");
   if (kb.length) tambah(true, "Kelas belum lengkap", kb.length, sebut(kb.map(j => `${L.mapelById(j.mapel).nama} ${j.kelas} (${slotStatus(j, tgl)[0].toLowerCase()})`), 2), () => nav.go("kurikulum", { ro: !r.includes("wadir_kurikulum") }));
   else if (jd.length) tambah(false, "Kelas", jd.length, "Semua absen dan jurnal lengkap");
   // santri

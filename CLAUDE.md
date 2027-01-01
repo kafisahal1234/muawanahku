@@ -50,6 +50,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Pembaruan aplikasi (pil, baris di Akun dan Pengaturan tamu) | `pembaruan_layar` (PEMBARUAN SALAH 0), `sinyal_lemah` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
+| Jadwal mengajar, jam pelajaran | `jadwal.mjs`, `jadwal_layar` |
 | Kamus Bahasa | `kamus_layar` |
 | Lupa kata sandi, email pemulihan | `cd test/aturan && npm run sandi` (gagal 0) |
 | Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
@@ -163,6 +164,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 **Pondok dan kegiatan**
 - Pondok 29 = kelas 7–8, Pondok 21 = kelas 9A–9B; 29 ditampilkan dulu. Pakai "Ahad", bukan "Minggu".
 - KBM Senin–Jumat; halaqah Senin–Sabtu (Sabtu hanya Shubuh); mutaba'ah Senin–Jumat; puasa sunnah hanya Senin dan Kamis.
+- Jam pelajaran tidak paten (permintaan pemilik 2 Jan 2027): tiap pelajaran menyimpan `mulai` dan `selesai` sendiri (`src/jadwal_inti.js`). Jadwal yang sudah berjalan tidak ditimpa atau dihapus, tetapi diakhiri (`sampai`), lewat `simpanJadwal`/`hapusJadwal`.
 - Libur hanya dari Kalender, bisa per pondok; hari libur keluar dari pembagi. **"Semua libur" menutup semua isian harian, termasuk ziyadah.**
 - Tahfidz: 15 baris = 1 halaman, 20 halaman = 1 juz, target 2 juz per semester, urutan juz 30, 29, 1, 2, dan seterusnya. Tasmi' boleh dilewati lalu disusul.
 
