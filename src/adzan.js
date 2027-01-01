@@ -1,6 +1,6 @@
 // Suara adzan pondok (keputusan pemilik 31 Des 2026): kosong sampai Admin memilih rekamannya, lalu berlaku untuk semua akun dan tamu.
 // Tidak ada pilihan per orang; yang tidak ingin mendengar cukup mematikan "Pengingat masuk waktu".
-// Rekamannya dua berkas di Cloud Storage dengan alamat tetap: adzan/subuh dan adzan/biasa (storage.rules: dibaca siapa saja, diganti Admin saja).
+// Rekamannya dua berkas di Cloud Storage dengan alamat tetap: adzan/subuh dan adzan/biasa (storage.rules: dibaca siapa saja, diganti Akun Server saja).
 // Tanpa dokumen database: ada tidaknya dibaca dari keterangan berkasnya, sekali tiap aplikasi dibuka. Aplikasi HP memakai berkas yang sama (flutter_app/lib/adzan.dart).
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, useApp, Icon, Card, SubHeader, Btn, Empty, Field, Confirm, Sheet } from "./ui.js";
@@ -60,7 +60,7 @@ export function AturAdzan() {
       if (!CONTOH_SAJA) await unggahBesar(`adzan/${j}`, f, jenis, setMaju, { nama: encodeURIComponent(n), oleh: me().id });
       else tulis(CONTOH, { ...baca(CONTOH), [j]: { url: await jadiData(f), nama: n, ukuran: f.size } });
       await muatAdzan(true); URL.revokeObjectURL(pilih.url); setPilih(null); toast("Suara adzan dipasang untuk semua akun");
-    } catch (e) { toast(e && e.code === "storage/unauthorized" ? "Belum bisa disimpan. Izin penyimpanan untuk adzan belum dipasang." : "Belum tersimpan. Periksa internet lalu coba lagi.", "err"); }
+    } catch (e) { toast(e && e.code === "storage/unauthorized" ? "Belum bisa disimpan. Suara adzan hanya bisa dipasang dari Akun Server." : "Belum tersimpan. Periksa internet lalu coba lagi.", "err"); }
     setMaju(-1); };
   const lepas = async j => { setHapus(""); try { if (!CONTOH_SAJA) await hapusJalur(`adzan/${j}`); else { const { [j]: _, ...sisa } = baca(CONTOH); tulis(CONTOH, sisa); } hentikanAdzan(); await muatAdzan(true); toast("Suara adzan dikosongkan"); } catch (e) { toast("Belum terhapus. Periksa internet lalu coba lagi.", "err"); } };
   return html`<${SubHeader} title="Suara adzan" sub="Berlaku untuk semua akun dan tamu" />
