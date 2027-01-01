@@ -34,7 +34,7 @@ import 'tema.dart';
 typedef MenuMaster = ({IconData ikon, String nada, String judul, String ket, String cari, List<(String, Widget Function())> isi});
 
 /// Isi aplikasi: dipegang Akun Server begitu akun itu aktif, sebelumnya Admin.
-const _konten = {'Poster', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pantauan aplikasi', 'Riwayat perubahan', 'Laporan konten'};
+const _konten = {'Poster', 'Suara Adzan', 'Artikel Islami', 'Video Islami', 'Koreksi Kitab', 'Daftar tamu', 'Ulasan pengguna', 'Data Infaq', 'Pengguna', 'Galat', 'Biaya', 'Riwayat perubahan', 'Laporan konten'};
 
 List<(String, List<MenuMaster>)> menuMaster() {
   final kt = Data.aktif?.konten ?? false, akunSaja = Data.aktif?.akunSaja ?? false;
@@ -68,14 +68,16 @@ class LayarPantauServer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Pantauan & Riwayat',
-        bantuan: 'pantauanAplikasi',
-        sub: () => 'Pengguna, galat, riwayat, laporan',
+        bantuan: 'pantau',
+        sub: () => 'Pengguna, galat, biaya, riwayat, laporan',
         kol: const ['staffEdit'],
         isi: (context) => [
           GrupBaris([
-            BarisMenu(key: const Key('pantau-aplikasi'), judul: 'Pantauan aplikasi', ket: 'Pengguna aktif, galat, dan biaya', ikon: Icons.monitor_heart_outlined, nada: 'blue', ketuk: () => buka<void>(context, const LayarPantauanAplikasi())),
+            BarisMenu(key: const Key('pantau-pengguna'), judul: 'Pengguna', ket: 'Siapa saja yang membuka aplikasi', ikon: Icons.group_outlined, nada: 'green', ketuk: () => buka<void>(context, const LayarPantauPengguna())),
+            BarisMenu(key: const Key('pantau-galat'), judul: 'Galat', ket: 'Kesalahan aplikasi di HP pengguna', ikon: Icons.warning_amber_rounded, nada: 'red', ketuk: () => buka<void>(context, const LayarPantauGalat())),
+            BarisMenu(key: const Key('pantau-biaya'), judul: 'Biaya', ket: 'Tagihan Google, database, dan AI', ikon: Icons.bar_chart, nada: 'blue', ketuk: () => buka<void>(context, const LayarPantauBiaya())),
             BarisMenu(judul: 'Riwayat perubahan', ket: 'Siapa mengubah data apa dan kapan', ikon: Icons.history, nada: 'gold', ketuk: () => buka<void>(context, const LayarLogPerubahan())),
-            BarisMenu(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, nada: 'red', ketuk: () => buka<void>(context, const LayarLaporanKonten())),
+            BarisMenu(judul: 'Laporan konten', ket: 'Komentar dan story yang dilaporkan', ikon: Icons.flag_outlined, nada: 'purple', ketuk: () => buka<void>(context, const LayarLaporanKonten())),
           ]),
         ],
       );
@@ -101,7 +103,7 @@ List<(String, List<MenuMaster>)> _menuMaster(bool kt) => [
         (ikon: Icons.flag_outlined, nada: 'gold', judul: 'Koreksi Kitab', ket: 'Laporan salah ketik dari pembaca', cari: 'salah ketik harakat', isi: [('Koreksi Kitab', () => const LayarKoreksiKitab())]),
         (ikon: Icons.forum_outlined, nada: 'teal', judul: 'Tamu & Ulasan', ket: 'Daftar tamu dan penilaian aplikasi', cari: 'pengunjung bintang penilaian', isi: [('Daftar tamu', () => const LayarTamu()), ('Ulasan pengguna', () => const LayarUlasanAdmin())]),
         (ikon: Icons.favorite_border, nada: 'green', judul: 'Data Infaq', ket: 'Pemberi, konfirmasi, dan pendapatan', cari: 'donasi pendapatan qris pemberi uang', isi: [('Data Infaq', () => const LayarInfaqAdmin())]),
-        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, HP yang masuk, riwayat', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pantauan aplikasi', () => const LayarPantauanAplikasi()), if (kt) ('Pemakaian akun', () => const LayarPemakaianAkun()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
+        (ikon: Icons.shield_outlined, nada: 'blue', judul: 'Pantauan & Riwayat', ket: 'Pengguna, galat, biaya, riwayat', cari: 'pengguna aktif galat biaya hp log siapa mengubah komentar story dilaporkan', isi: [('Pengguna', () => const LayarPantauPengguna()), ('Galat', () => const LayarPantauGalat()), ('Biaya', () => const LayarPantauBiaya()), ('Riwayat perubahan', () => const LayarLogPerubahan()), ('Laporan konten', () => const LayarLaporanKonten())]),
       ]),
     ];
 

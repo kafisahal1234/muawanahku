@@ -89,15 +89,27 @@ void main() {
     expect((h.per.length, h.menu.single.$1), (2, bantuanLayar['tahfidz']!.$1));
   });
 
-  testWidgets('Pantauan: tiga tab terbuka dan berisi', (t) async {
-    await bukaLayar(t, const LayarPantauanAplikasi());
-    expect(find.text('1 ustadz, 0 wali santri, 0 tamu'), findsOneWidget);
-    await ketuk(t, find.text('Galat'));
+  testWidgets('Pantauan: pengguna, rincian, galat, dan biaya terbuka dan berisi', (t) async {
+    await bukaLayar(t, const LayarPantauPengguna());
+    expect(find.textContaining('sejak '), findsOneWidget);
+    for (final j in ['Ustadz', 'Wali santri', 'Tamu']) {
+      expect(find.text(j), findsOneWidget);
+    }
+    await ketuk(t, find.byKey(const Key('kelompok-staff')));
+    expect(find.textContaining('Sudah ('), findsOneWidget);
+    await ketuk(t, find.textContaining('Belum ('));
+    expect(tester(t), null);
+    await t.pumpWidget(const SizedBox());
+    await bukaLayar(t, const LayarPantauMenu());
+    expect(tester(t), null);
+    await t.pumpWidget(const SizedBox());
+    await bukaLayar(t, const LayarPantauGalat());
     expect(find.text('Bad state: No element'), findsOneWidget);
     expect(find.text('5 kali'), findsOneWidget);
     await ketuk(t, find.text('Bad state: No element'));
     expect(find.text('Tandai selesai'), findsOneWidget);
-    await ketuk(t, find.text('Biaya'));
+    await t.pumpWidget(const SizedBox());
+    await bukaLayar(t, const LayarPantauBiaya());
     expect(find.text('Perkiraan biaya'), findsWidgets);
     expect(tester(t), null);
   });

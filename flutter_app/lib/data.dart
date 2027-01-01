@@ -311,9 +311,11 @@ class Data {
   }
 
   /// Dokumen terbaru sebuah koleksi, dibaca sekali saat layarnya dibuka (dengarTerbaru di web).
-  static Future<List<Dok>> terbaru(String kol, String urut, int maks) async {
-    if (Toko.i._uji) return [...L.all(kol)]..sort((a, b) => ((b[urut] ?? 0) as num).compareTo((a[urut] ?? 0) as num));
-    final q = await _tunggu(_db.collection('mk_$kol').orderBy(urut, descending: true).limit(maks).get());
+  static Future<List<Dok>> terbaru(String kol, String urut, int maks, {num? sejak}) async {
+    if (Toko.i._uji) return [for (final d in L.all(kol)) if (sejak == null || (angka(d[urut]) ?? 0) >= sejak) d]..sort((a, b) => ((b[urut] ?? 0) as num).compareTo((a[urut] ?? 0) as num));
+    Query<Map<String, dynamic>> c = _db.collection('mk_$kol');
+    if (sejak != null) c = c.where(urut, isGreaterThanOrEqualTo: sejak);
+    final q = await _tunggu(c.orderBy(urut, descending: true).limit(maks).get());
     return [for (final d in q.docs) {...(Toko._polos(d.data()) as Map).cast<String, dynamic>(), 'id': d.id}];
   }
 
