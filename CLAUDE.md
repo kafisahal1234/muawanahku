@@ -51,6 +51,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
+| Lupa kata sandi, email pemulihan | `cd test/aturan && npm run sandi` (gagal 0) |
 | Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |

@@ -1,5 +1,29 @@
 // Kamus tambahan (v5.0): teks antarmuka hasil pindai kode. "Indonesia": ["English", "العربية" atau "" = tetap Indonesia]
 export const KAMUS2 = {
+// v28.9 Lupa kata sandi lewat email pemulihan
+"Isi email pemulihan yang terpasang di akun Anda. Kami kirim tautan ke email itu untuk membuat kata sandi baru.": ["Enter the recovery email on your account. We will send a link to that email to create a new password.", "أدخل بريد الاسترداد المسجل في حسابك. سنرسل إليه رابطًا لإنشاء كلمة مرور جديدة."],
+"Kirim tautan": ["Send link", "إرسال الرابط"],
+"Belum pernah memasang email? Hubungi Admin pondok. Wali santri: tanyakan ke wali asrama.": ["No recovery email yet? Contact the school Admin. Parents: ask the dormitory supervisor.", "لم تسجل بريدًا بعد؟ تواصل مع مسؤول المعهد. أولياء الأمور: اسألوا مشرف السكن."],
+"Periksa email Anda": ["Check your email", "تحقق من بريدك الإلكتروني"],
+"Buka email yang kami kirim, lalu ketuk tautannya. Periksa juga folder Spam.": ["Open the email we sent and tap the link. Check the Spam folder too.", "افتح الرسالة التي أرسلناها واضغط على الرابط. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها."],
+"Buat kata sandi baru: minimal 10 karakter, huruf dan angka.": ["Create a new password: at least 10 characters, letters and numbers.", "أنشئ كلمة مرور جديدة: 10 أحرف على الأقل، حروف وأرقام."],
+"Kembali ke sini dan ketik sandi baru itu.": ["Come back here and type that new password.", "ارجع إلى هنا واكتب كلمة المرور الجديدة."],
+"Masuk dengan sandi baru": ["Sign in with the new password", "الدخول بكلمة المرور الجديدة"],
+"Kirim lagi": ["Send again", "إرسال مرة أخرى"],
+"Email tidak datang? Mungkin belum terpasang atau belum diverifikasi di akun Anda. Hubungi Admin pondok.": ["No email? It may not be set up or verified on your account. Contact the school Admin.", "لم تصل الرسالة؟ ربما لم يُسجل البريد أو لم يُتحقق منه في حسابك. تواصل مع مسؤول المعهد."],
+"Email ini dipakai beberapa akun. Pilih akun yang sandinya diganti.": ["This email is used by several accounts. Choose the account whose password to change.", "هذا البريد مستخدم في عدة حسابات. اختر الحساب الذي ستُغيَّر كلمة مروره."],
+"Terlalu banyak percobaan. Coba lagi satu jam lagi.": ["Too many attempts. Try again in an hour.", "محاولات كثيرة جدًا. حاول مرة أخرى بعد ساعة."],
+"Tautannya sudah kedaluwarsa atau sudah dipakai. Kirim tautan baru, lalu buat sandinya lagi.": ["The link has expired or was already used. Send a new link, then create the password again.", "انتهت صلاحية الرابط أو استُخدم من قبل. أرسل رابطًا جديدًا ثم أنشئ كلمة المرور مرة أخرى."],
+"Email ini belum terbukti milik Anda. Buka tautan terbaru di email, buat sandi baru, lalu coba lagi.": ["This email is not yet confirmed as yours. Open the latest link in your email, create a new password, then try again.", "لم يثبت بعد أن هذا البريد لك. افتح أحدث رابط في بريدك وأنشئ كلمة مرور جديدة ثم حاول مرة أخرى."],
+"Akun ini tidak aktif. Hubungi Admin pondok.": ["This account is not active. Contact the school Admin.", "هذا الحساب غير نشط. تواصل مع مسؤول المعهد."],
+"Lupa kata sandi lewat email belum dibuka. Hubungi Admin pondok untuk mereset kata sandi.": ["Password reset by email is not open yet. Contact the school Admin to reset it.", "استعادة كلمة المرور بالبريد غير متاحة بعد. تواصل مع مسؤول المعهد لإعادة تعيينها."],
+"Sandi itu belum cocok. Buka tautan di email, buat sandi baru, lalu ketik sandi yang sama di sini.": ["That password does not match. Open the link in your email, create a new password, then type the same one here.", "كلمة المرور غير مطابقة. افتح الرابط في بريدك وأنشئ كلمة مرور جديدة ثم اكتبها نفسها هنا."],
+"Sandi baru harus minimal 8 karakter, gabungan huruf dan angka. Kirim tautan lagi, lalu buat sandi yang lebih kuat.": ["The new password must be at least 8 characters with letters and numbers. Send the link again and create a stronger one.", "يجب أن تكون كلمة المرور 8 أحرف على الأقل من حروف وأرقام. أرسل الرابط مرة أخرى وأنشئ كلمة أقوى."],
+"Sandi baru harus minimal 10 karakter, gabungan huruf dan angka. Kirim tautan lagi, lalu buat sandi yang lebih kuat.": ["The new password must be at least 10 characters with letters and numbers. Send the link again and create a stronger one.", "يجب أن تكون كلمة المرور 10 أحرف على الأقل من حروف وأرقام. أرسل الرابط مرة أخرى وأنشئ كلمة أقوى."],
+"Belum diverifikasi": ["Not verified", "لم يُتحقق منه"],
+"Terpasang": ["Set up", "مسجل"],
+"Jika lupa kata sandi, ketuk “Lupa kata sandi?” di halaman masuk lalu isi email ini. Tautan untuk membuat sandi baru dikirim ke sini.": ["If you forget your password, tap “Forgot password?” on the sign-in page and enter this email. A link to create a new password will be sent here.", "إذا نسيت كلمة المرور فاضغط «نسيت كلمة المرور؟» في صفحة الدخول وأدخل هذا البريد. سيُرسل إليه رابط لإنشاء كلمة مرور جديدة."],
+"Email ini belum diverifikasi, jadi belum bisa dipakai saat lupa kata sandi. Buka email verifikasi yang kami kirim dan ketuk tautannya. Bila emailnya tidak ada, ketuk Ganti email dan isi email yang sama untuk mengirim ulang.": ["This email is not verified yet, so it cannot be used if you forget your password. Open the verification email and tap its link. If you cannot find it, tap Change email and enter the same email to resend.", "لم يُتحقق من هذا البريد بعد، لذلك لا يمكن استخدامه عند نسيان كلمة المرور. افتح رسالة التحقق واضغط على رابطها. إن لم تجدها فاضغط «تغيير البريد» وأدخل البريد نفسه لإعادة الإرسال."],
 // v25.3 Cara nilai dihitung
 "Cara nilai dihitung": ["How scores are calculated", "كيف تُحسب الدرجات"],
 // Kamus Bahasa
