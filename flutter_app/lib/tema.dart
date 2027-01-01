@@ -139,8 +139,8 @@ abstract final class WarnaTamu {
 
 /// Kotak sholat Beranda tamu: toska sedang (pilihan Kafi 1 Jan 2027). Akun pondok memakai kotak putih.
 abstract final class WarnaSholat {
-  static List<Color> get latar => Tema.gelap ? const [Color(0xFF17695F), Color(0xFF0F5149)] : const [Color(0xFF238A7F), Color(0xFF197A70)];
-  static const redup = Color(0xFFE6F7F3), utama = Color(0xFFFFE3A1), alur = Color(0x42FFFFFF), jejak = Color(0xFFFFD276);
+  static List<Color> get latar => Tema.gelap ? const [Color(0xFF17695F), Color(0xFF0F5149)] : const [Color(0xFF1C7F74), Color(0xFF146A61)];
+  static const redup = Color(0xFFFFFFFF), utama = Color(0xFFFFCF3D), alur = Color(0x42FFFFFF), jejak = Color(0xFFFFCF3D);
 }
 
 /// Menandai bagian layar yang memakai warna tamu, supaya kartu Beranda yang sama bisa dipakai tamu dan akun pondok.
