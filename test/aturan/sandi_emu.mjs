@@ -7,7 +7,7 @@ import { createHash, randomUUID } from "crypto";
 import { createServer } from "http";
 import { createRequire } from "module";
 import { join, extname } from "path";
-import { olahSandi } from "../../functions/src/sandi.mjs";
+import { olahSandi, pengirimFirebase } from "../../functions/src/sandi.mjs";
 const require = createRequire(import.meta.url), rf = createRequire(new URL("../../functions/package.json", import.meta.url));
 const { chromium } = require("playwright"), { initializeApp } = rf("firebase-admin/app"), { getFirestore } = rf("firebase-admin/firestore"), { getAuth } = rf("firebase-admin/auth");
 const ROOT = new URL("../../", import.meta.url).pathname, DIST = join(ROOT, "dist"), OUT = join(ROOT, "test/out/sandi"), P = "muawanahku-15687"; mkdirSync(OUT, { recursive: true });
@@ -91,6 +91,11 @@ cek("tercatat di Riwayat perubahan", (await adb.collection("mk_log").where("id",
 await bebas(async d => { const a = await getDoc(doc(d, "mk_akun/syamsul")); await setDoc(doc(d, "mk_akun/syamsul"), { ...a.data(), nonaktif: true }); }); await olah(4, { aksi: "minta", email: E1 }, Date.now() + 864e5); cek("akun nonaktif tidak dikirimi", /tanpa akun/.test(terakhir()), terakhir());
 await bebas(async d => { const a = (await getDoc(doc(d, "mk_akun/syamsul"))).data(); delete a.nonaktif; await setDoc(doc(d, "mk_akun/syamsul"), a); });
 await Promise.all((await adb.collectionGroup("c").get()).docs.map(x => x.ref.delete())); await auth.updateUser((await auth.getUserByEmail(E1)).uid, { emailVerified: true });
+
+// pengirim email: isi permintaannya, dan jalan cadangannya
+{ const p = []; await pengirimFirebase({ proyek: "x", kunci: "K", minta: async o => { p.push(o); return {}; }, ambil: async () => { throw new Error("tidak perlu"); } })(E1);
+  cek("pengirim: satu permintaan PASSWORD_RESET", p.length === 1 && p[0].data.requestType === "PASSWORD_RESET" && p[0].data.email === E1 && !("returnOobLink" in p[0].data));
+  const k = []; await pengirimFirebase({ proyek: "x", kunci: "K", minta: async () => { throw Object.assign(new Error("x"), { response: { status: 403 } }); }, ambil: async (u, o) => { k.push([u, JSON.parse(o.body)]); return { ok: true }; } })(E1); cek("pengirim: tanpa izin memakai kunci web", k.length === 1 && /key=K$/.test(k[0][0]) && k[0][1].email === E1); }
 
 // ---------- layar: alur penuh seperti pengguna ----------
 const tombol = (x, t) => x.pg.locator(".sheet button, [role=dialog] button", { hasText: t }).first();

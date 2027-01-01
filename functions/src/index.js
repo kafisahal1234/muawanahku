@@ -25,6 +25,7 @@ import { catatUbahLama } from "../../tools/notif/ubah_lama.mjs";
 import { olahSidik } from "./sidik.mjs";
 import { olahGoogle } from "./google.mjs";
 import { olahSandi, pengirimFirebase } from "./sandi.mjs";
+import { FIREBASE_CONFIG } from "../../src/cloud.js";
 
 // Lokasi fungsi HARUS sama dengan lokasi database Firestore (pemicu dokumen). Diisi dari functions/.env (WILAYAH),
 // yang ditulis alur kerja deploy dari variabel repo WILAYAH_FIRESTORE.
@@ -97,7 +98,7 @@ export const masukGoogle = onDocumentCreated({ document: "mk_googleMinta/{uid}/m
   await olahGoogle({ db, uid: ev.params.uid, id: ev.params.id, periksaToken: t => getAuth().verifyIdToken(t), log });
 });
 
-const kirimEmailSandi = pengirimFirebase({ proyek: PROYEK, minta: async o => { const { GoogleAuth } = await import("google-auth-library"); return (await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] }).getClient()).request(o); } });
+const kirimEmailSandi = pengirimFirebase({ proyek: PROYEK, kunci: FIREBASE_CONFIG.apiKey, minta: async o => { const { GoogleAuth } = await import("google-auth-library"); return (await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] }).getClient()).request(o); } });
 export const sandiEmail = onDocumentCreated({ document: "mk_sandiMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 60 }, async ev => {
   await olahSandi({ db, auth: getAuth(), kirimEmail: kirimEmailSandi, uid: ev.params.uid, id: ev.params.id, log });
 });
