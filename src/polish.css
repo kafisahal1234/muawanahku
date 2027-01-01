@@ -9750,3 +9750,14 @@ html[data-tema=gelap] .lm-n{background:#47262A;color:#FF9D8C}
 .fq:not(.tj) .tq-rumah .tq-baca{margin-bottom:20px}
 /* v28.3 geser Ayat, Doa, Kalam: geseran mendatar milik aplikasi, browser hanya menggulir atas-bawah (src/geser_isi.js) */
 .hi-rak,.hi-rak *,.hi-tab,.hi-tab *{touch-action:pan-y}
+/* v28.5 warna tamu (pilihan pemilik 1 Jan 2027): latar putih, kotak sholat toska lembut, kartu menyambung ke Menu tanpa pembatas */
+html:not([data-tema=gelap]) .app.tamu{--tb-muda:#EEF4F2}
+html:not([data-tema=gelap]) .app.tamu:not(.sub){--bg:#fff}
+html:not([data-tema=gelap]) body:has(.app.tamu:not(.sub)){background:#fff!important}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks.ks3{background:linear-gradient(135deg,#D3F0EB,#B3E1DA);border:0;box-shadow:0 8px 20px -14px rgba(8,60,52,.35)}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks .ks-tgl b{color:#0E3B36}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks :is(.ks-tgl em,small,.ks3-kiri em,.ks-bawah span:first-child){color:#2F5D57}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks :is(.ks3-kiri b,.ks3-cd b,.ks-bawah span:last-child){color:#0B6B60}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks :is(.ks-garis,.ks-bar){background:rgba(11,107,96,.18)}
+html:not([data-tema=gelap]) .app.tamu .tmh-ks .ks .ks-bar i{background:#16897C}
+html:not([data-tema=gelap]) .app.tamu:not(.sub) .tmu :is(.ps-ajak,.ul-ajak,.tq-l,.tmu-masuk,.tmp-l,.tmu-at>section){box-shadow:inset 0 0 0 1px #E1EBE8}
