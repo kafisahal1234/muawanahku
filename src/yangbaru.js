@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.3", tgl: "1 Jan 2027", penting: false,
+    staf: ["Akun Server: di Pantauan & Riwayat, Pengguna, Galat, dan Biaya sekarang baris sendiri-sendiri.", "Layar Pengguna lebih ringkas: pilih jangka waktunya, lalu ketuk Ustadz, Wali santri, atau Tamu untuk melihat siapa yang sudah dan belum membuka aplikasi."],
+    wali: [] },
   { v: "v28.2", tgl: "1 Jan 2027", penting: true,
     staf: ["Games Islami: empat permainan baru, yaitu Lari, Ketapel, Gelembung, dan Menara. Tempat, tingkat, dan soalnya terus berganti, jadi bisa dimainkan berkali-kali.", "Soal kuis bertambah sekitar 850, dan yang jarang muncul didahulukan supaya tidak itu-itu saja.", "Games lebih ringkas: mode Anak-anak, Remaja, dan Dewasa. Mode Balita, lembar kerja, permainan yang membosankan, dan kartu Kuis Islami di Beranda dihapus."],
     wali: ["Games Islami: empat permainan baru, yaitu Lari, Ketapel, Gelembung, dan Menara. Tempat, tingkat, dan soalnya terus berganti, jadi bisa dimainkan berkali-kali.", "Soal kuis bertambah sekitar 850, dan yang jarang muncul didahulukan supaya tidak itu-itu saja.", "Games lebih ringkas: mode Anak-anak, Remaja, dan Dewasa. Mode Balita, lembar kerja, permainan yang membosankan, dan kartu Kuis Islami di Beranda dihapus."] },
