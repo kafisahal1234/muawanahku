@@ -175,7 +175,7 @@ Future<void> aturPengingatSholat(bool v) async {
 }
 
 /// Keterangan di bawah saklar pengingat, sesuai yang benar-benar terjadi di HP ini.
-String ketPengingat() => !pengingatSholat ? 'Mati, tidak ada pemberitahuan waktu sholat' : Adzan.ada ? '15 menit sebelumnya, lalu adzan saat masuk waktu' : '15 menit sebelumnya dan saat masuk waktu';
+String ketPengingat() => !pengingatSholat ? 'Mati, tidak ada pemberitahuan waktu sholat' : !Adzan._hp ? '15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka' : Adzan.ada ? '15 menit sebelumnya, lalu adzan saat masuk waktu' : '15 menit sebelumnya dan saat masuk waktu';
 
 typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi});
 
