@@ -52,10 +52,10 @@ async def main():
                 await g.evaluate(f"__nav.go('{m}')"); await lb.wait_for(timeout=6000); await foto(m); await g.click("text=Nanti saja"); await g.wait_for_timeout(500); cek(f"{nama} {m} pop-up tertutup", await lb.count() == 0)
                 await g.evaluate("__nav.go('tentang')"); await g.wait_for_timeout(300); await g.evaluate("__nav.back()"); await g.wait_for_timeout(1300); cek(f"{nama} {m} kembali dari dalam tidak muncul lagi", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
             await g.evaluate("__nav.go('tajwid')"); await g.wait_for_timeout(1500); cek(nama + " keempat kalinya tidak muncul", await lb.count() == 0); await g.evaluate("__nav.back()"); await g.wait_for_timeout(400)
-            for m, n in [("dewasa", 1), ("balita", 0), ("anak", 0), ("remaja", 1)]:
+            for m, n in [("dewasa", 1), ("anak", 0), ("remaja", 1)]:
                 await g.evaluate("localStorage.removeItem('mq:infaq-kali')"); await g.evaluate("__nav.go('kuis')"); await g.wait_for_timeout(1300)
                 if await lb.count(): await g.click("text=Nanti saja"); await g.wait_for_timeout(500)
-                await g.locator(".gi-awal button, .gi-mode button").nth(["balita", "anak", "remaja", "dewasa"].index(m)).click(); await g.wait_for_timeout(500)
+                await g.locator(".gi-awal button, .gi-mode button").nth(["anak", "remaja", "dewasa"].index(m)).click(); await g.wait_for_timeout(500)
                 if await lb.count(): await g.click("text=Nanti saja"); await g.wait_for_timeout(500)
                 await g.evaluate("__nav.back()"); await g.wait_for_timeout(400); await g.evaluate("__nav.go('kuis')"); await g.wait_for_timeout(1500); k = await lb.count(); cek(f"{nama} Games {m}", k == n, k)
                 if m == "dewasa": await foto("games")

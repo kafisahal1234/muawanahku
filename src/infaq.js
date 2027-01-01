@@ -131,7 +131,7 @@ const LS_KALI = "mq:infaq-kali", MAKS = 3; // jumlah pop-up hari ini di perangka
 const kaliIni = () => { try { const [h, n] = (localStorage.getItem(LS_KALI) || "").split(":"); return h === ymdWib() ? Number(n) || 0 : 0; } catch (e) { return MAKS; } };
 // menu tamu memisahkan Fiqih dan Kitab (`maktabah`)
 const MENU = ["kuis", "fiqih", "tajwid"], sudah = new WeakSet(); // satu kali tiap menu dibuka; kembali dari halaman di dalamnya tidak dihitung membuka lagi
-const kecil = () => { const g = idGol(); return !sudahPilih() || g === "balita" || g === "anak"; }; // Games mode Balita dan Anak-anak: tanpa ajakan
+const kecil = () => { const g = idGol(); return !sudahPilih() || g === "anak"; }; // Games mode Anak-anak: tanpa ajakan
 export const LembarInfaq = () => html`<${KapsulInfaq} /><${Ajakan} />`;
 function Ajakan() {
   useApp(); const [buka, setBuka] = useState(false), t = nav.top, boleh = !!t && (MENU.includes(t.screen) || (t.screen === "maktabah" && tamu() && nav.depth === 1)) && !sudah.has(t) && kaliIni() < MAKS && infaqTampil() && !(t.screen === "kuis" && kecil()) && (!LOKAL || window.__ujiInfaq);
