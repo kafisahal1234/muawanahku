@@ -181,6 +181,7 @@ class _IsiAkunState extends State<IsiAkun> {
           GrupBaris([
             b(Icons.menu_book_outlined, 'Info Pondok', p.wali ? 'Aturan dan informasi untuk santri' : 'Aturan, SOP, dan informasi pondok', () => widget.buka('Info Pondok'), 'slate', 'akun-dokumen'),
             b(Icons.campaign_outlined, 'Pengumuman', 'Dari Admin dan Mudir', () => ke(const LayarPengumuman()), 'gold', 'akun-pengumuman'),
+            if (BarisPembaruan.ada) BarisPembaruan(bangun: (ket, ketuk) => b(Icons.system_update_outlined, 'Pembaruan aplikasi', ket, ketuk, 'green', 'akun-pembaruan')),
             b(Icons.help_outline, 'Bantuan', 'Kontak Tim IT dan pertanyaan umum', () => ke(const LayarBantuan()), 'teal', 'akun-bantuan'),
             b(Icons.grid_view, 'Lainnya', 'Penilaian, yang baru, penyimpanan, privasi, tentang', () => ke(const LayarAkunLainnya()), 'slate', 'akun-lainnya'),
           ]),

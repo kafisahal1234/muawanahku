@@ -553,14 +553,14 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
 
   List<Widget> _pengaturan() {
     final teks = TextStyle(fontSize: 15.5, height: 1.35, letterSpacing: 0, color: WarnaTamu.tinta), kecil = TextStyle(fontSize: 14, height: 1.4, letterSpacing: 0, color: WarnaTamu.redup);
-    Widget b(String i, String t, VoidCallback ketuk, [String? nilai]) => InkWell(
+    Widget b(String i, String t, VoidCallback ketuk, [String? nilai, String? ket]) => InkWell(
           onTap: ketuk,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 54),
             child: Row(children: [
               ikonGarisSvg(i, 22, WarnaTamu.teks),
               const SizedBox(width: 14),
-              Expanded(child: Text(t, style: teks)),
+              Expanded(child: ket == null ? Text(t, style: teks) : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(t, style: teks), Text(ket, style: kecil.copyWith(fontSize: 13, height: 1.35))])),
               if (nilai != null) ...[const SizedBox(width: 12), ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36), child: Text(nilai, textAlign: TextAlign.right, style: kecil))],
               const SizedBox(width: 14),
               ikonGarisSvg('right', 18, WarnaTamu.redup),
@@ -679,6 +679,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
             ),
           ]),
           bagian('Tentang aplikasi', kanan: 'Versi $versiHp', [
+            if (BarisPembaruan.ada) BarisPembaruan(bangun: (ket, ketuk) => b('repeat', 'Pembaruan aplikasi', ketuk, null, ket)),
             b('share', 'Bagikan aplikasi',
                 () => SharePlus.instance.share(ShareParams(text: "MuawanahQu: Al-Qur'an, dzikir, jadwal sholat, kitab, dan Games Islami dalam satu aplikasi.\nhttps://login.muawanahqu.com"))),
             b('star', 'Beri penilaian dan masukan', () => buka<void>(context, const LayarUlasan())),
