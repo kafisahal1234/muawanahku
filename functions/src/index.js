@@ -7,6 +7,7 @@
 //   rawatHarian   — 03.10 WIB: pindahkan foto lama (data URL) ke Cloud Storage sedikit demi sedikit
 //   sidikJari     — masuk dengan Face ID / sidik jari (lihat sidik.mjs)
 //   masukGoogle   — masuk dengan akun Google yang sudah ditautkan ke akun pondok (lihat google.mjs)
+//   sandiEmail    — lupa kata sandi lewat email pemulihan (lihat sandi.mjs)
 //   remAnggaran   — pesan dari Budget (Pub/Sub "anggaran-mq"): tagihan dicatat ke mk_biaya dan Admin diberi tahu; bila biaya melewati anggaran DAN REM_AKTIF=ya, penagihan dimatikan
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onDocumentCreated, onDocumentWritten } from "firebase-functions/v2/firestore";
@@ -23,6 +24,8 @@ import { putaran, kirimEv, pembaca, dec, KECIL, DETAK, pindahkanFoto } from "../
 import { catatUbahLama } from "../../tools/notif/ubah_lama.mjs";
 import { olahSidik } from "./sidik.mjs";
 import { olahGoogle } from "./google.mjs";
+import { olahSandi, pengirimFirebase } from "./sandi.mjs";
+import { FIREBASE_CONFIG } from "../../src/cloud.js";
 
 // Lokasi fungsi HARUS sama dengan lokasi database Firestore (pemicu dokumen). Diisi dari functions/.env (WILAYAH),
 // yang ditulis alur kerja deploy dari variabel repo WILAYAH_FIRESTORE.
@@ -93,6 +96,11 @@ export const sidikJari = onDocumentCreated({ document: "mk_sidikMinta/{uid}/m/{i
 
 export const masukGoogle = onDocumentCreated({ document: "mk_googleMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 30 }, async ev => {
   await olahGoogle({ db, uid: ev.params.uid, id: ev.params.id, periksaToken: t => getAuth().verifyIdToken(t), log });
+});
+
+const kirimEmailSandi = pengirimFirebase({ proyek: PROYEK, kunci: FIREBASE_CONFIG.apiKey, minta: async o => { const { GoogleAuth } = await import("google-auth-library"); return (await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] }).getClient()).request(o); } });
+export const sandiEmail = onDocumentCreated({ document: "mk_sandiMinta/{uid}/m/{id}", retry: false, concurrency: 20, maxInstances: 3, timeoutSeconds: 60 }, async ev => {
+  await olahSandi({ db, auth: getAuth(), kirimEmail: kirimEmailSandi, uid: ev.params.uid, id: ev.params.id, log });
 });
 
 // v28.7 satu pemicu per koleksi (KOL_ARSIP di tools/notif/ubah_lama.mjs). Catatan yang masih baru tidak menulis apa-apa. Dicoba ulang bila gagal: penandanya tidak boleh hilang.
