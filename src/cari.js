@@ -100,7 +100,7 @@ function kelompok(q, dz) {
 const Hasil = ({ x }) => html`<button type="button" class="cr-b" onClick=${x.go}>${x.foto != null ? html`<${FotoAv} src=${x.foto || null} nama=${x.t} size=${40} />` : html`<span class="cr-ic">${x.no ? html`<em>${x.no}</em>` : x.ik && adaIkon(x.ik.icon) ? html`<${Ikon} n=${x.ik.icon} warna=${x.ik.color} s=${24} />` : html`<${Icon} n=${x.ik ? x.ik.icon : x.ic || "search"} s=${19} />`}</span>`}
   <span class="cr-t"><b data-asli>${x.t}</b><small>${x.s}</small></span>${x.kn ? html`<i>${x.kn}</i>` : null}<${Icon} n="right" s=${17} /></button>`;
 const AWAL = { menu: 5, santri: 6 };
-// v28.2 isi yang digabung ke satu menu tetap ditemukan lewat nama lamanya
+// v28.3 isi yang digabung ke satu menu tetap ditemukan lewat nama lamanya
 const ALIAS_MENU = { Kitab: " fiqih hadits tanya maktabah", Tajwid: " iqra iqro" };
 export function CariHasil({ q }) {
   useApp(); const [qq, setQq] = useState(q), [pilih, setPilih] = useState(""), [dz, setDz] = useState(null), [siap, setSiap] = useState(0);

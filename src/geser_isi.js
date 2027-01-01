@@ -9,6 +9,8 @@ import { nav, adaPopup } from "./ui.js";
 import { lacakSentuh } from "./transisi.js";
 import { perluKembaliBawah } from "./kembali_bawah.js";
 
+// hi = Ayat, Doa, Kalam: di CSS memakai touch-action: pan-y, jadi browser HP tidak pernah mengambil geseran mendatarnya (v28.2; dulu di Chrome Android
+// geseran yang agak miring, dari dekat tepi, atau saat halaman belum berhenti bergulir tidak dihitung)
 const TEPI = 24, KURVA = "cubic-bezier(.2,.7,.3,1)";
 const TAB = '[role=tablist]:not([data-diam]),.sub-h .seg:not([data-diam]),[data-geser]';
 const TOLAK = "input,textarea,select,canvas,video,iframe,table,[contenteditable],[data-tanpa-tarik],[data-diam],.bnav,.hg";
@@ -83,7 +85,7 @@ export function pasangGeserIsi() {
     const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, now = performance.now();
     if (!g.jalan) {
       if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
-      if (Math.abs(dy) > Math.abs(dx) * .7 || (g.tepi && dx < 0) || e.cancelable === false) return hentikan(); // menggulir atas-bawah
+      if (Math.abs(dy) > Math.abs(dx) * (g.hi ? 1 : .7) || (g.tepi && dx < 0) || (e.cancelable === false && !g.hi)) return hentikan(); // menggulir atas-bawah
       if (!g.tepi) { const w = cariTab(g.el, g.y); if (!w) return hentikan(); Object.assign(g, w); g.rak = g.isi.map(x => x.matches(".gsr-rak") ? x : x.querySelector(".gsr-rak")).find(Boolean) || null; g.jalur = g.rak && g.rak.firstElementChild;
         if (!g.rak) { g.l = tenang() ? [] : bisaGerak(g.isi); klip(g.A, true); } }
       else g.p = panah();
@@ -111,10 +113,10 @@ export function pasangGeserIsi() {
   }
   document.addEventListener("touchstart", e => {
     if (g) hentikan(); if (e.touches.length !== 1 || adaPopup() || !e.target.closest) return;
-    const t = e.touches[0], tepi = t.clientX <= TEPI && bisaKembali(); if (!tepi && (t.clientX <= TEPI || t.clientX >= innerWidth - TEPI)) return;
+    const t = e.touches[0], tepi = t.clientX <= TEPI && bisaKembali(); hi = !tepi && !!e.target.closest(".hi-rak,.hi-tab"); if (!tepi && !hi && (t.clientX <= TEPI || t.clientX >= innerWidth - TEPI)) return;
     if (document.querySelector(LEMBAR) || mengetik() || (window.visualViewport && visualViewport.scale > 1.05)) return;
     if (!tepi && (e.target.closest(TOLAK) || gulirSendiri(e.target))) return; if (tepi && e.target.closest("canvas,[type=range]")) return;
-    g = { x: t.clientX, y: t.clientY, d: 0, jejak: [[performance.now(), 0]], el: e.target, tepi, dalam: nav.depth, jalan: false, raf: 0, l: [] };
+    g = { x: t.clientX, y: t.clientY, d: 0, jejak: [[performance.now(), 0]], el: e.target, tepi, hi, dalam: nav.depth, jalan: false, raf: 0, l: [] };
     g.henti = lacakSentuh(e.target, { gerak, lepas });
   }, { passive: true });
   // klik yang terkirim sesudah menggeser tidak boleh membuka kartu di bawah jari: browser sudah membatalkannya karena touchmove dicegah

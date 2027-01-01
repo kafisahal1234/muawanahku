@@ -30,7 +30,7 @@ async def main():
             await pg.set_viewport_size({"width": 390, "height": 844}); await pg.reload(); await pg.wait_for_timeout(2000)
         # 1. sebelum Akun Server ada: Admin utuh, tanpa menu umum
         await masuk(pg, "admin123", "contoh123"); m = await menu(pg); print("admin sebelum:", sorted(m)); cek(not (m & UMUM), f"admin masih menu umum {m & UMUM}"); cek({"Kalender", "Infaq", "Saran & Survei Wali"} <= m, "admin kehilangan menu sebelum Server aktif")
-        await ke(pg, "dataMaster"); d = await pg.evaluate(BARIS); print("Data Master sebelum:", d); cek({"Suara Adzan", "Poster & Slogan", "Artikel Islami", "Data Infaq", "Pantauan & Riwayat"} <= set(d), f"Data Master sebelum {d}")
+        await ke(pg, "dataMaster"); d = await pg.evaluate(BARIS); print("Data Master sebelum:", d); cek({"Suara Adzan", "Poster", "Artikel Islami", "Data Infaq", "Pantauan & Riwayat"} <= set(d), f"Data Master sebelum {d}")
         # 2. membuat Akun Server
         await ke(pg, "akunAdmin"); await pg.get_by_text("Buat Akun Server").click(); await pg.wait_for_timeout(500); await foto("buat")
         isi = pg.locator(".sheet input.in, .sheet input[autocomplete=new-password]"); await pg.get_by_placeholder("Ust. Nama Lengkap, S.Pd").fill("Server MuawanahQu"); await pg.get_by_placeholder("Ust. Nama", exact=True).fill("Server")
@@ -39,7 +39,7 @@ async def main():
         ak = await pg.evaluate("JSON.parse(localStorage.getItem('muawanahku_demo_v1')).akun.mqserver"); cek(ak.get("kuat") is True and ak.get("tk") == "server", f"tanda akun server {list(ak)}")
         # 3. Server masuk
         await masuk(pg, "mqserver", SANDI); m = await menu(pg); print("server:", sorted(m), await pg.evaluate(TAB)); await foto("beranda")
-        cek(m == {"Poster & Slogan", "Suara Adzan", "Artikel Islami", "Video Islami", "Tamu & Ulasan", "Koreksi Kitab", "Akun Admin", "Infaq"}, f"menu server {sorted(m)}"); cek((await pg.evaluate(TAB))[1] == "Pantauan", "tab Pantauan server")
+        cek(m == {"Poster", "Suara Adzan", "Artikel Islami", "Video Islami", "Tamu & Ulasan", "Koreksi Kitab", "Akun Admin", "Infaq"}, f"menu server {sorted(m)}"); cek((await pg.evaluate(TAB))[1] == "Pantauan", "tab Pantauan server")
         d = await pg.evaluate("JSON.parse(localStorage.getItem('muawanahku_demo_v1'))"); cek(bool((d.get("server") or {}).get("aktif")), "Akun Server tidak aktif"); cek(all((d["akun"].get(x["username"]) or {}).get("tk") for x in d["staffEdit"].values() if "admin" in x.get("roles", []) and x["username"] in d["akun"]), "akun Admin belum ditandai")
         await pg.locator(".bnav button").nth(1).click(); await pg.wait_for_timeout(800); await foto("pantauan"); cek("Biaya" in await pg.evaluate(TX), "Pantauan server kosong"); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(500)
         for l, kata in [("aturAdzan", "Pilih rekaman"), ("berandaAtur", "Poster"), ("infaqAdmin", "nfaq"), ("daftarTamu", "amu"), ("ulasanAdmin", "lasan"), ("koreksiKitab", ""), ("artikel", ""), ("video", ""), ("logUbah", ""), ("laporanIsi", ""), ("ubahSandi", "sandi")]:

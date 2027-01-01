@@ -240,7 +240,7 @@ function KepalaTamu() {
     <button type="button" class="tmh-tema" aria-label=${gelap ? "Tampilan terang" : "Tampilan gelap"} onClick=${() => { setTema(gelap ? "terang" : "gelap"); ulang(x => x + 1); }}><${Icon} n=${gelap ? "sun" : "moon"} s=${20} w=${2.1} /></button>
     <${PosterGeser} lokal=${slideLokal} fotoDari=${fotoDari} />
     <div class="tmh-isi">
-      <h1>Kampung Qur'an Al Muawanah</h1>
+      <h1>Kampung Qur'an Al Muawanah</h1>
       <div class="hc hc-setengah tmh-ks"><${KartuSholat} diam /></div></div></header>`;
 }
 const Judul = ({ t, aksi, ke }) => html`<header class="tm-j"><h2>${t}</h2>${aksi ? html`<button type="button" onClick=${ke}>${aksi}<${Icon} n="right" s=${15} w=${2.4} /></button>` : null}</header>`;
@@ -261,7 +261,6 @@ export function TamuBeranda() {
   return html`<div class="tm tmu"><${KepalaTamu} />
     <div class="wrap tm-isi">
       <section class="tm-menu"><header class="tm-j"><h2>Menu</h2><${TombolAtur} /></header><div class="tm-ubin"><${UbinMenu} m=${menuBeranda(null)} /></div></section>
-      <button type="button" class="tmu-cari" onClick=${() => nav.go("cariSemua")}><${Icon} n="search" s=${20} w=${2.2} /><span>Cari surah, doa, kitab, atau pertanyaan</span></button>
       <${KartuInfaq} /><${AjakSimpan} /><${AjakPasangTamu} />
       <div class="tmu-hari"><${KartuHariIni} /></div>
       <${SeringDitanya} />

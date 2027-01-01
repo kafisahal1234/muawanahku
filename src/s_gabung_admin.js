@@ -9,8 +9,6 @@ import { ImporSantri } from "./s_ai.js";
 import { UnduhData } from "./excel.js";
 import { NaikKelas } from "./naik_kelas.js";
 import { TutupTahun, ArsipSantri } from "./arsip.js";
-import { BerandaAtur } from "./beranda_atur.js";
-import { SloganAdmin } from "./slogan.js";
 import { DaftarTamu } from "./tamu_admin.js";
 import { UlasanAdmin } from "./ulasan.js";
 import { PantauanAplikasi } from "./pantauan_aplikasi.js";
@@ -27,7 +25,6 @@ const JENIS = {
   pondok: { t: "Asrama & Kelas", tabs: [["asramaAdmin", "Asrama", AsramaAdmin], ["halaqahAdmin", "Halaqah", HalaqahAdmin], ["kelasAdmin", "Kelas", KelasAdmin]] },
   berkas: { t: "Impor & Unduh", tabs: [["impor", "Impor data", ImporSantri], ["unduhData", "Unduh Excel", UnduhData]] },
   tahun: { t: "Akhir Tahun", tabs: [["naikKelas", "Naik kelas", NaikKelas], ["tutupTahun", "Tutup tahun", TutupTahun], ["arsipSantri", "Arsip", ArsipSantri]] },
-  tampilan: { t: "Poster & Slogan", tabs: [["berandaAtur", "Poster tamu", BerandaAtur], ["sloganAdmin", "Slogan", SloganAdmin]] },
   tamu: { t: "Tamu & Ulasan", tabs: [["daftarTamu", "Daftar tamu", DaftarTamu], ["ulasanAdmin", "Ulasan", UlasanAdmin]] },
   pantau: { t: "Pantauan & Riwayat", tabs: [["pantauanAplikasi", "Aplikasi", PantauanAplikasi], ["logUbah", "Riwayat", LogPerubahan], ["laporanIsi", "Laporan", LaporanIsi]] },
 };

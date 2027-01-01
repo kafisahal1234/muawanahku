@@ -32,7 +32,7 @@ async def murni(b, w, h, tema):
     cek(not any(k in " ".join(tugas) for k in ["jadwal", "guru tahfidz", "Izin santri", "alpa"]), f"{n} tugas pimpinan {tugas}")
     await ke(pg, "semuaMenu"); await foto("semua_menu"); await pg.evaluate("__nav.back()")
     await ke(pg, "dataMaster"); dm = await pg.evaluate(BARIS); print(n, "Data Master:", dm); await foto("data_master"); cek("Santri" in dm and "Akun" in dm and "Asrama & Kelas" in dm and "Hafalan" not in dm, f"{n} Data Master {dm}")
-    for j in ["akun", "pondok", "berkas", "tahun", "tampilan", "tamu", "pantau"]: await ke(pg, "adminGabung", f"{{jenis:'{j}'}}"); cek(await pg.locator(".scr .wrap").count() > 0, f"{n} {j} kosong")
+    for j in ["akun", "pondok", "berkas", "tahun", "tamu", "pantau"]: await ke(pg, "adminGabung", f"{{jenis:'{j}'}}"); cek(await pg.locator(".scr .wrap").count() > 0, f"{n} {j} kosong")
     await ke(pg, "unduhData"); ud = await pg.evaluate(BARIS); print(n, "Unduh:", ud); await foto("unduh"); cek(ud == ["Data santri", "Data ustadz", "Data alumni", "Riwayat perubahan data"], f"{n} unduh {ud}")
     await ke(pg, "kinerja"); await foto("kinerja"); cek(await pg.locator(".kj-tabs").count() == 0, f"{n} masih melihat kinerja semua ustadz")
     for s in ["kalender", "pengumuman", "saranWali", "halaqahAdmin", "logUbah", "rapatEvaluasi", "riwayatModul"]: await ke(pg, s)
