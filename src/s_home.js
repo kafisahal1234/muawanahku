@@ -58,7 +58,6 @@ import { akunSembunyi } from "./lapor_isi.js";
 import { KajianBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
-import { KartuKuis } from "./kuis.js";
 import { CariHasil } from "./cari.js";
 import { KartuTema } from "./tema_pekan.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
@@ -210,7 +209,7 @@ export function tilesFor(st) {
   if (!akunSaja && r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   const hanyaPetugas = r.length > 0 && r.every(x => x === "petugas_kesehatan"); // v19.8 akun Petugas Kesehatan saja: tanpa Laporan & Kinerja ustadz
   if (r.some(x => x !== "admin") && !hanyaPetugas) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
-  // v28.3 Kinerja dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas di Beranda (pemilik: menu kerja terlalu banyak)
+  // v28.4 Kinerja dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas di Beranda (pemilik: menu kerja terlalu banyak)
   if (!akunSaja && r.every(x => x === "admin")) add("target", "Kinerja", "indigo", () => nav.go("kinerja"));
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   if (bolehSaran()) add("obrolan", "Saran & Survei Wali", "teal", () => nav.go("saranWali"), jumlahSaranBaru() || null); // v8.97
@@ -398,7 +397,7 @@ const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) { const l = [...new Set(v.l.map(x => GANTI_NAMA[x] || x))]; return { l, isi: l.length < v.l.length }; } // v28.3: Fiqih, Kitab, Hadits, Tanya Kitab menjadi satu menu "Kitab"; tempat yang kosong diisi menu bawaan. v4 = simpanan tamu dari v23.3
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) { const l = [...new Set(v.l.map(x => GANTI_NAMA[x] || x))]; return { l, isi: l.length < v.l.length }; } // v28.4: Fiqih, Kitab, Hadits, Tanya Kitab menjadi satu menu "Kitab"; tempat yang kosong diisi menu bawaan. v4 = simpanan tamu dari v23.3
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
   return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };
@@ -438,10 +437,10 @@ export function Beranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class=${"wrap bb-isi" + (!pc && l && adaBilah(l) ? " dok" : "")}>
     <${KartuMenu} m=${m} />${umum ? html`<${KartuInfaq} />` : null}
-    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} />${umum ? html`<${KartuKuis} />` : null}<${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
+    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} l=${l} onTugas=${onTugas} />
     <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-    <div class="bb-grup">${umum ? html`<${KartuKuis} />` : null}
+    <div class="bb-grup">
     <${KartuLaporan} />
     <${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div>`}
     ${umum ? html`<${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>` : null}
@@ -668,13 +667,13 @@ export function WaliBeranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap bb-isi">
       <${KartuMenu} m=${menuBeranda(null)} /><${KartuInfaq} />
-      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
+      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
       <div class="bb-grup"><${KartuSurvei} s=${s} />
       ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} /></div>
       <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-      <div class="bb-grup"><${KartuKuis} />
+      <div class="bb-grup">
       <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />${ai}</div>`}
       <${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>
     </div>${layarLebar() ? null : html`<${KotakTempel} />`}`;

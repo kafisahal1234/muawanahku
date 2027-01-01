@@ -19,7 +19,7 @@ export function SlideGelombang({ g = spandukKini() }) {
   return g ? html`<span class="psb glb"><img class="glb-gd" src="tamu/gedung.webp?v=1" alt="" /><img class="glb-st" src="tamu/santri.webp?v=1" alt="" />
     <b class="glb-j"><span>Gelombang ${g.n}</span><span>Sudah dibuka</span></b><span class="glb-t">${g.spanduk}</span><span class="glb-d">Daftar sekarang</span></span>` : null;
 }
-// v28.2: satu keterangan saja di bawah kotak gelombang, supaya tidak bertumpuk: "Sedang dibuka · ditutup 89 hari lagi"
+// v28.3: satu keterangan saja di bawah kotak gelombang, supaya tidak bertumpuk: "Sedang dibuka · ditutup 89 hari lagi"
 export const ketJadwal = s => s.kini ? "Sedang dibuka · " + s.teks.replace(/^Gelombang \d+ (dibuka, )?/, "") : s.teks;
 export function SlideJadwal({ foto }) {
   const s = statusPsb();

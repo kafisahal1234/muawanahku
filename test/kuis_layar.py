@@ -113,12 +113,7 @@ def layar(w, h, tema):
     main_sambung(g, w)
     TAB(g, 2); foto("4_juara"); TAB(g, 3); foto("4_tugas"); cek(g.locator(".ks-misi.ok").count() == 1, "tugas harian selesai"); TAB(g, 1)
     g.locator(".gm-k.g-campur").click(); g.wait_for_selector(".kl-op"); main_level(g, "campur"); g.evaluate("__nav.back()"); g.wait_for_timeout(300)
-    TAB(g, 0); g.locator(".qz-dua button").nth(1).click(); g.wait_for_selector(".kz-awal", timeout=8000); g.wait_for_timeout(400); g.screenshot(path=str(O / f"{w}_5_bersama_awal.png")); g.locator(".kz-awal .btn").click(); g.wait_for_selector(".kl-op"); q = g.evaluate("()=>__kuis.soalPekan(window.__P_harian,__kuis.putaranIni()).map(q=>q.benar)")
-    for i, y in enumerate(q):
-        g.locator(".kl-op").nth(y).click(); g.wait_for_selector(".kl-kaki"); cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, "kuis bersama meluber")
-        if i == 1: foto("5_bersama")
-        g.locator(".kl-kaki .kl-lanjut").click(); g.wait_for_timeout(80)
-    g.wait_for_selector(".kz-hasil"); foto("5_bersama_hasil"); cek("5" in g.locator(".kz-skor").inner_text(), "skor kuis bersama"); g.evaluate("__nav.back()"); g.wait_for_timeout(300); cek(g.locator(".lb-tab").count() == 1, "kembali dari kuis bersama"); TAB(g, 0); foto("4_rumah")
+    TAB(g, 0); foto("4_rumah")
     for l in ("kuisBalita", "kuisKeluarga"): g.evaluate("l=>__nav.go(l,{})", l); foto("6_" + l); cek(g.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, l + " meluber"); g.evaluate("__nav.back()"); g.wait_for_timeout(300)
     b.close()
 def soal():  # penyusun permainan: 5 tingkat × 60 susunan
@@ -166,7 +161,7 @@ async def akun():  # data contoh (test/pwseed) hanya dipasang pada API async
         await g.goto(URL + "#masuk"); await g.wait_for_selector(".l3-form"); await g.wait_for_timeout(3600); await g.locator(".l3-isi input").nth(0).fill("syamsul"); await g.locator(".l3-isi input").nth(1).fill("syamsul-uji"); await g.keyboard.press("Enter")
         await g.wait_for_selector(".bnav:not(.tm-nav)", timeout=15000); await g.wait_for_timeout(3000); await g.evaluate("__nav.go('kuis')"); await g.wait_for_selector(".qz-tema button", timeout=8000); await g.wait_for_timeout(900); await g.screenshot(path=str(O / "akun_1_kebun.png"))
         await g.locator(".lb-tab button").nth(1).click(); await g.wait_for_timeout(300); await g.locator(".gm-k.g-geser").click(); await g.wait_for_selector(".gm-yn"); await g.wait_for_timeout(500); await g.screenshot(path=str(O / "akun_2_geser.png")); await g.evaluate("__nav.back()"); await g.wait_for_timeout(300)
-        await g.locator(".lb-tab button").nth(0).click(); await g.wait_for_timeout(300); await g.locator(".qz-dua button").nth(1).click(); await g.wait_for_selector(".kz-awal", timeout=8000); cek(await g.locator(".kz-pcard").count() == 1, "papan juara ada"); await b.close()
+        await b.close()
 for x in BAGIAN:
     if x == "soal": soal()
     elif x == "suara": suara()

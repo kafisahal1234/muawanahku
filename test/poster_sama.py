@@ -1,4 +1,4 @@
-# v26.6, v28.2 (slogan dilepas): daftar di menu Poster harus sama dengan poster yang dilihat tamu; tidak ada slogan di mana pun. Harus "POSTER SALAH 0". Server dist :8765 → test/out/poster_*.png
+# v26.6, v28.3 (slogan dilepas): daftar di menu Poster harus sama dengan poster yang dilihat tamu; tidak ada slogan di mana pun. Harus "POSTER SALAH 0". Server dist :8765 → test/out/poster_*.png
 import asyncio, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
 from _jalur import OUT
