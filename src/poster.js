@@ -156,8 +156,7 @@ function MiladUstadz({ x, k }) {
     <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
     <text x=${ck} y="592" text-anchor="middle" font-family=${ANTON} font-size="134" fill=${SAGE}>SELAMAT</text><text x=${ck} y="784" text-anchor="middle" font-family=${ANTON} font-size="193" fill=${SAGE}>MILAD</text>
     <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text>
-    ${x.jabatan ? html`<text x=${ck} y=${x.umur ? 912 : 940} text-anchor="middle" font-family=${ISI} font-weight="700" font-size=${x.umur ? 22 : 30} fill=${SAGE}>${x.jabatan}</text>` : null}
-    ${x.umur ? html`<text data-umur=${x.umur} x=${ck} y=${x.jabatan ? 976 : 964} text-anchor="middle" font-family=${ANTON} font-size=${x.jabatan ? 56 : 68} fill=${SAGE}>yang ke-${x.umur}</text>` : null}
+    ${x.umur ? html`<text data-umur=${x.umur} x=${ck} y="964" text-anchor="middle" font-family=${ANTON} font-size="68" fill=${SAGE}>yang ke-${x.umur}</text>` : null}
     <ellipse cx=${C} cy="1258" rx="400" ry="22" fill=${`url(#${k}by)`} /><rect x=${x1 + 3} y="1050" width=${kn - x1 - 6} height="204" rx="26" fill=${`url(#${k}kt)`} />
     ${doa.map((t, i) => html`<text x=${C} y=${yd + i * 44} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="31" fill="#fff">${(i ? "" : "“") + t + (i === doa.length - 1 ? "”" : "")}</text>`)}`;
 }
