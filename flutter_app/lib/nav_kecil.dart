@@ -1,18 +1,15 @@
-// Navigasi bawah mengecil selama layar digulir jari dan kembali sesudah berhenti (src/nav_kecil.js, permintaan Kafi 31 Des 2026).
+// Navigasi bawah yang MENGAMBANG mengecil selama layar digulir jari dan kembali sesudah berhenti (src/nav_kecil.js, permintaan Kafi 31 Des 2026).
 // Kembalinya menunggu [jeda]: orang menggulir beberapa kali berturut-turut, dan tanpa jeda navigasinya terlihat berkedip (Kafi, 1 Jan 2027).
-// Gulirnya dibaca satu kali di Scaffold kita (bawah_hp.dart). Navigasi bawah yang baru: bungkus dengan [NavKecil].
+// Gulirnya dibaca satu kali di Scaffold kita (bawah_hp.dart). Navigasi mengambang yang baru: bungkus dengan [NavKecil].
+// Bilah kotak yang menempel di tepi bawah (Games, pembaca kitab, dzikir) tetap diam (Kafi, 1 Jan 2027).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 class NavKecil extends StatefulWidget {
   /// Navigasi yang mengambang: mengecil ke tengah bawah.
-  const NavKecil({super.key, required this.child}) : alas = null;
-
-  /// Bilah selebar layar: turun sedikit dan isinya mengecil, tepinya tetap menempel.
-  const NavKecil.rata({super.key, required Color this.alas, required this.child});
+  const NavKecil({super.key, required this.child});
   final Widget child;
-  final Color? alas;
 
   static final kecil = ValueNotifier(false);
   static const _skala = .82, _mulai = 10;
@@ -68,15 +65,11 @@ class _NavKecilState extends State<NavKecil> {
 
   @override
   Widget build(BuildContext context) {
-    final alas = widget.alas, tenang = MediaQuery.disableAnimationsOf(context);
+    final tenang = MediaQuery.disableAnimationsOf(context);
     return ValueListenableBuilder(
       valueListenable: NavKecil.kecil,
       child: widget.child,
-      builder: (_, k, anak) {
-        final ya = k && !tenang;
-        final isi = AnimatedScale(scale: ya ? NavKecil._skala : 1, alignment: alas == null ? Alignment.bottomCenter : Alignment.topCenter, duration: const Duration(milliseconds: 260), curve: const Cubic(.2, .8, .2, 1), child: anak);
-        return alas == null ? isi : AnimatedSlide(offset: Offset(0, ya ? .18 : 0), duration: const Duration(milliseconds: 260), curve: const Cubic(.2, .8, .2, 1), child: ColoredBox(color: alas, child: isi));
-      },
+      builder: (_, k, anak) => AnimatedScale(scale: k && !tenang ? NavKecil._skala : 1, alignment: Alignment.bottomCenter, duration: const Duration(milliseconds: 260), curve: const Cubic(.2, .8, .2, 1), child: anak),
     );
   }
 }

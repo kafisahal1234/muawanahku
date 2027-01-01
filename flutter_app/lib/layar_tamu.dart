@@ -48,6 +48,7 @@ import 'layar_tafsir.dart';
 import 'layar_tajwid.dart';
 import 'layar_video.dart';
 import 'lembar_bahasa.dart';
+import 'nav_kecil.dart';
 import 'material.dart';
 import 'menu.dart';
 import 'menu_lainnya.dart';
@@ -740,7 +741,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
               body: PudarGanti(kunci: tab, child: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi)),
               bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const MurottalKecil(),
-                TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih),
+                NavKecil(child: TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih)),
               ]),
             ),
           ),
