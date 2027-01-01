@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.2", tgl: "1 Jan 2027", penting: false,
+    staf: ["Akun Server: di Pantauan & Riwayat, Pengguna, Galat, dan Biaya sekarang baris sendiri-sendiri.", "Layar Pengguna lebih ringkas: pilih jangka waktunya, lalu ketuk Ustadz, Wali santri, atau Tamu untuk melihat siapa yang sudah dan belum membuka aplikasi."],
+    wali: [] },
   { v: "v28.1", tgl: "1 Jan 2027", penting: false,
     staf: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."],
     wali: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."] },
