@@ -3,7 +3,7 @@ export const KAMUS2 = {
 // v28.9 Lupa kata sandi lewat email pemulihan
 "Isi email pemulihan yang terpasang di akun Anda. Kami kirim tautan ke email itu untuk membuat kata sandi baru.": ["Enter the recovery email on your account. We will send a link to that email to create a new password.", "أدخل بريد الاسترداد المسجل في حسابك. سنرسل إليه رابطًا لإنشاء كلمة مرور جديدة."],
 "Kirim tautan": ["Send link", "إرسال الرابط"],
-"Belum pernah memasang email? Hubungi Admin pondok. Wali santri: tanyakan ke wali asrama.": ["No recovery email yet? Contact the school Admin. Parents: ask the dormitory supervisor.", "لم تسجل بريدًا بعد؟ تواصل مع مسؤول المعهد. أولياء الأمور: اسألوا مشرف السكن."],
+"Belum pernah memasang email? Hubungi Admin pondok. Sandi akun wali santri juga dari Admin pondok.": ["No recovery email yet? Contact the school Admin. Parent account passwords also come from the school Admin.", "لم تسجل بريدًا بعد؟ تواصل مع مسؤول المعهد. كلمة مرور حساب ولي الأمر أيضًا من مسؤول المعهد."],
 "Periksa email Anda": ["Check your email", "تحقق من بريدك الإلكتروني"],
 "Buka email yang kami kirim, lalu ketuk tautannya. Periksa juga folder Spam.": ["Open the email we sent and tap the link. Check the Spam folder too.", "افتح الرسالة التي أرسلناها واضغط على الرابط. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها."],
 "Buat kata sandi baru: minimal 10 karakter, huruf dan angka.": ["Create a new password: at least 10 characters, letters and numbers.", "أنشئ كلمة مرور جديدة: 10 أحرف على الأقل، حروف وأرقام."],
