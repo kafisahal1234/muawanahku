@@ -100,7 +100,7 @@ export const TAHUKAH = [
   p(5, "Alat apa yang dipakai melihat benda sangat kecil?", "Mikroskop", ["Teleskop", "Kompas", "Termometer"], "Teleskop untuk melihat benda yang jauh."),
 ];
 
-// v28.1 tambahan supaya soalnya tidak berputar di situ-situ saja (permintaan pemilik 1 Jan 2027)
+// v28.2 tambahan supaya soalnya tidak berputar di situ-situ saja (permintaan pemilik 1 Jan 2027)
 HEWANKU.push(
   p(1, "Siapa yang punya cangkang dan berjalan pelan?", "#kura", ["#kuda", "#monyet", "#burung"], "Kura-kura membawa cangkang yang keras untuk berlindung."),
   p(1, "Mana hewan yang melompat-lompat di kebun?", "#kelinci", ["#sapi", "#ular", "#ikan"], "Kaki belakang kelinci kuat untuk melompat."),

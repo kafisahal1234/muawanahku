@@ -1,4 +1,4 @@
-// v28.1 Soal kuis dari bank tanya jawab bersumber kitab (src/kuis_bank.js, dibuat tools/kuis/rakit_bank.mjs): permintaan pemilik 1 Jan 2027 supaya soalnya tidak berputar di situ-situ saja.
+// v28.2 Soal kuis dari bank tanya jawab bersumber kitab (src/kuis_bank.js, dibuat tools/kuis/rakit_bank.mjs): permintaan pemilik 1 Jan 2027 supaya soalnya tidak berputar di situ-situ saja.
 // Jawaban dan penjelasan = kalimat bank. Pengecoh = jawaban soal sejenis di tema yang sama yang kata dasarnya tidak beririsan, jadi tidak ada dua jawaban yang benar.
 import { mirip, pengecoh, susun } from "./kuis.js";
 
