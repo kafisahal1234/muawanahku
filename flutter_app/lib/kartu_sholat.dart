@@ -35,9 +35,9 @@ class _KartuSholatState extends State<KartuSholat> {
   Widget build(BuildContext context) {
     final n = Data.sekarangJalan();
     final s = statusSholat(n);
-    // Tamu: kartu hijau tua berhuruf terang seperti web, hanya dibaca. Akun pondok: putih bergaris emas, tidak berubah.
+    // Tamu: kartu toska seperti web, hanya dibaca. Akun pondok: putih bergaris emas, tidak berubah.
     final tamu = Nuansa.tamu(context);
-    final abu = tamu ? const Color(0xFFCDE6DF) : _abu, angka = tamu ? const Color(0xFFFFD580) : const Wt(0xFF0A4F33);
+    final abu = tamu ? WarnaTamu.sholatRedup : _abu, angka = tamu ? WarnaTamu.sholatUtama : const Wt(0xFF0A4F33);
     final kecil = TextStyle(fontSize: 12.5, height: 1.4, letterSpacing: 0, color: abu, fontWeight: FontWeight.w700);
     return Semantics(
       button: !tamu,
@@ -52,10 +52,10 @@ class _KartuSholatState extends State<KartuSholat> {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: tamu ? const Color(0xFFE3B355) : const Color(0xBFE2A93B), width: 3),
+              border: Border.all(color: tamu ? WarnaTamu.sholatTepi : const Color(0xBFE2A93B), width: 3),
               color: tamu ? null : Warna.kartu,
               gradient: tamu
-                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F6054), Color(0xFF0A473F)])
+                  ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: WarnaTamu.sholat)
                   : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Warna.kartu, Wl(0xFFF4FAF6)]),
             ),
             child: InkWell(
@@ -65,7 +65,7 @@ class _KartuSholatState extends State<KartuSholat> {
                 padding: tamu ? const EdgeInsets.fromLTRB(14, 9, 14, 8) : const EdgeInsets.fromLTRB(15, 11, 15, 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-                    Text(fmtMasehi(n), style: TextStyle(fontSize: 13.5, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w800, color: tamu ? Colors.white : const Wt(0xFF14261C))),
+                    Text(fmtMasehi(n), style: TextStyle(fontSize: 13.5, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w800, color: tamu ? WarnaTamu.sholatTinta : const Wt(0xFF14261C))),
                     Text(fmtHijriah(n), style: kecil),
                   ]),
                   const SizedBox(height: 6),
@@ -115,7 +115,7 @@ class _Garis extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         height: 1,
         child: DecoratedBox(
-          decoration: BoxDecoration(gradient: LinearGradient(colors: tamu ? const [Color(0x00FFFFFF), Color(0x33FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)] : const [Color(0x00DCE8E1), Wl(0xFFDCE8E1), Wl(0xFFDCE8E1), Color(0x00DCE8E1)], stops: const [0, .15, .85, 1])),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: tamu ? [WarnaTamu.sholatAlur.withAlpha(0), WarnaTamu.sholatAlur, WarnaTamu.sholatAlur, WarnaTamu.sholatAlur.withAlpha(0)] : const [Color(0x00DCE8E1), Wl(0xFFDCE8E1), Wl(0xFFDCE8E1), Color(0x00DCE8E1)], stops: const [0, .15, .85, 1])),
         ),
       );
 }
@@ -128,13 +128,13 @@ class _Jejak extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
           height: 6,
-          decoration: BoxDecoration(color: tamu ? const Color(0x33FFFFFF) : const Wl(0xFFE3EEE7), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: tamu ? WarnaTamu.sholatAlur : const Wl(0xFFE3EEE7), borderRadius: BorderRadius.circular(6)),
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: nilai,
             heightFactor: 1,
             child: DecoratedBox(
-              decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(6)), gradient: LinearGradient(colors: tamu ? const [Color(0xFFF3BE52), Color(0xFFF3BE52)] : const [Color(0xFF0E8A55), Color(0xFFF2C14E)])),
+              decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(6)), gradient: LinearGradient(colors: tamu ? [WarnaTamu.sholatJejak, WarnaTamu.sholatJejak] : const [Color(0xFF0E8A55), Color(0xFFF2C14E)])),
             ),
           ),
         ),

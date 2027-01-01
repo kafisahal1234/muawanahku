@@ -123,8 +123,8 @@ abstract final class Warna {
 /// Warna Beranda dan tab tamu di web (toska, `--tb-*`): terang dan gelap ditulis berpasangan.
 abstract final class WarnaTamu {
   static Color _w(int terang, int gelap) => Color(Tema.gelap ? gelap : terang);
-  static Color get dasar => _w(0xFFE6F1ED, 0xFF11181F);
-  static Color get muda => _w(0xFFCFE5DE, 0xFF1B302F); // pita pemisah dan "Hari ini"
+  static Color get dasar => _w(0xFFFFFFFF, 0xFF11181F);
+  static Color get muda => _w(0xFFEEF4F2, 0xFF1B302F); // pita pemisah dan "Hari ini"
   static Color get kartu => _w(0xFFFFFFFF, 0xFF1A242E);
   static Color get tinta => _w(0xFF17222D, 0xFFE8EDF2);
   static Color get redup => _w(0xFF4A6064, 0xFFA9B7C4);
@@ -133,6 +133,16 @@ abstract final class WarnaTamu {
   static Color get u => _w(0xFF0B5F55, 0xFF0A4D45);
   static Color get u2 => _w(0xFF0F7466, 0xFF0E6055);
   static Color get garis => _w(0x210B3B3B, 0x1FFFFFFF);
+  static Color get garisKartu => _w(0xFFE1EBE8, 0x00000000); // kartu putih di atas latar putih
+  static BoxBorder get tepi => Border.all(color: garisKartu);
+  // Kotak sholat: toska lembut saat terang, hijau tua bergaris emas saat gelap
+  static List<Color> get sholat => [_w(0xFFD3F0EB, 0xFF0F6054), _w(0xFFB3E1DA, 0xFF0A473F)];
+  static Color get sholatTepi => _w(0x00000000, 0xFFE3B355);
+  static Color get sholatTinta => _w(0xFF0E3B36, 0xFFFFFFFF);
+  static Color get sholatRedup => _w(0xFF2F5D57, 0xFFCDE6DF);
+  static Color get sholatUtama => _w(0xFF0B6B60, 0xFFFFD580);
+  static Color get sholatAlur => _w(0x2E0B6B60, 0x33FFFFFF);
+  static Color get sholatJejak => _w(0xFF16897C, 0xFFF3BE52);
 }
 
 /// Menandai bagian layar yang memakai warna tamu, supaya kartu Beranda yang sama bisa dipakai tamu dan akun pondok.

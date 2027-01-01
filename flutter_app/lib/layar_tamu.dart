@@ -332,7 +332,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           Container(
             margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             padding: const EdgeInsets.fromLTRB(14, 17, 14, 12),
-            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: WarnaTamu.kartu, border: WarnaTamu.tepi, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               Text('Bagaimana aplikasi ini menurut Anda?', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, height: 1.35, fontWeight: FontWeight.w800, color: WarnaTamu.tinta)),
               const SizedBox(height: 6),
@@ -347,9 +347,9 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
   }
 
   /// Kotak putih bersudut 20 dengan garis tipis antarbaris.
-  Widget _kotak(List<Widget> anak, {EdgeInsets isi = EdgeInsets.zero}) => Material(
+  Widget _kotak(List<Widget> anak, {EdgeInsets isi = EdgeInsets.zero, bool garis = true}) => Material(
         color: WarnaTamu.kartu,
-        borderRadius: BorderRadius.circular(20),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: garis ? BorderSide(color: WarnaTamu.garisKartu) : BorderSide.none),
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: isi,
@@ -408,7 +408,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-              decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: WarnaTamu.kartu, border: WarnaTamu.tepi, borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('Wali santri atau ustadz?', style: TextStyle(fontSize: 18, height: 1.3, letterSpacing: -.27, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
                 const SizedBox(height: 5),
@@ -436,7 +436,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: WarnaTamu.kartu, border: WarnaTamu.tepi, borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (Psb.tayang()) ...[
                   for (final g in Psb.gelombang)
@@ -550,13 +550,13 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     Widget bagian(String judul, List<Widget> baris, {String? kanan}) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Container(
-            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: WarnaTamu.kartu, border: WarnaTamu.tepi, borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
                 child: Row(children: [Expanded(child: Text(judul, style: _judulTamu.copyWith(height: 1.3, letterSpacing: -.25))), if (kanan != null) Text(kanan, style: kecil.copyWith(fontSize: 13.5))]),
               ),
-              _kotak(isi: const EdgeInsets.fromLTRB(16, 0, 16, 6), baris),
+              _kotak(garis: false, isi: const EdgeInsets.fromLTRB(16, 0, 16, 6), baris),
             ]),
           ),
         );
@@ -574,7 +574,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: WarnaTamu.kartu, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: WarnaTamu.kartu, border: WarnaTamu.tepi, borderRadius: BorderRadius.circular(20)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 width: 58,
