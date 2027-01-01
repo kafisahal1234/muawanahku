@@ -1,7 +1,6 @@
 // Hemat bacaan akun staf: catatan lama dipakai dari HP, isinya tetap sama dengan database (lib/arsip_hp.dart; tiruan hemat_emu.mjs 3b di web).
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/antrean.dart';
