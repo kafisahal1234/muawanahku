@@ -10,7 +10,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v28.7", tgl: "1 Jan 2027", penting: false,
+  { v: "v28.6", tgl: "1 Jan 2027", penting: false,
     staf: ["Kotak waktu sholat di Beranda berwarna toska dan lebih ringkas, sama di semua akun. Ketuk kotaknya untuk melihat jadwal lengkap.", "Beranda tamu berlatar putih, dan Menu lebih dekat ke kotak sholat."],
     wali: ["Kotak waktu sholat di Beranda berwarna toska dan lebih ringkas. Ketuk kotaknya untuk melihat jadwal lengkap."] },
   { v: "v28.5", tgl: "1 Jan 2027", penting: true,

@@ -9753,7 +9753,7 @@ html[data-tema=gelap] .lm-n{background:#47262A;color:#FF9D8C}
 html:not([data-tema=gelap]) .app.tamu{--tb-muda:#EEF4F2}
 html:not([data-tema=gelap]) .app.tamu:not(.sub){--bg:#fff}
 html:not([data-tema=gelap]) body:has(.app.tamu:not(.sub)){background:#fff!important}
-/* v28.7 (pilihan pemilik 1 Jan 2027): latar tamu putih; kotak sholat toska sedang yang sama di semua akun, berakhir di bilah perjalanan (tanpa baris Isya dan Subuh) */
+/* v28.6 (pilihan pemilik 1 Jan 2027): latar tamu putih; kotak sholat toska sedang yang sama di semua akun, berakhir di bilah perjalanan (tanpa baris Isya dan Subuh) */
 html:not([data-tema=gelap]) .app.tamu{--tb-muda:#EEF4F2}
 html:not([data-tema=gelap]) .app.tamu:not(.sub){--bg:#fff}
 html:not([data-tema=gelap]) body:has(.app.tamu:not(.sub)){background:#fff!important}
