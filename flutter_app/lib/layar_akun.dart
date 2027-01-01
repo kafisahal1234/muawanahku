@@ -9,6 +9,7 @@ import 'berkas.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'email_sandi.dart';
+import 'lupa_sandi.dart';
 import 'gaya.dart';
 import 'google_masuk.dart';
 import 'layar_google.dart';
@@ -399,7 +400,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
                 await Simpan.tulis('akun', u, {'email': e, 'emailTs': DateTime.now().millisecondsSinceEpoch, 'menungguReset': tunggu ? true : Simpan.hapusKolom}, gabung: true);
                 await Simpan.catat('ubah', 'akun', u, 'Email pemulihan dipasang');
                 if (!c.mounted) return;
-                if (tunggu) return set(() => info = 'Email $e sudah pernah terdaftar. Kami kirim tautan ke email itu: buat kata sandi baru lewat tautannya, lalu masuk memakai sandi baru.');
+                if (tunggu) return set(() => info = 'Email $e sudah pernah terdaftar. Kami kirim tautan ke email itu: buka dan ikuti sampai selesai, supaya email itu terbukti milik Anda. Sandi masuk aplikasi tidak berubah.');
                 Navigator.pop(c);
                 if (mounted) pesan(context, 'Email pemulihan terpasang. Buka email Anda untuk verifikasi.');
               } catch (x) {
@@ -422,9 +423,12 @@ class _LayarKeamananState extends State<LayarKeamanan> {
         isi: (context) => [
           DaftarSekali(
             key: ValueKey(ke),
-            muat: () async => [await Data.satu('akun', u) ?? <String, dynamic>{}],
+            muat: () async {
+              final ov = await Data.satu('akun', u) ?? <String, dynamic>{};
+              return [ov, {'pasti': ada(ov['email']) ? await SandiEmail.pasti() : null}];
+            },
             isi: (context, l, segar) {
-              final ov = l.first, email = ada(ov['email']);
+              final ov = l.first, email = ada(ov['email']), pasti = l.last['pasti'] as bool?, belum = pasti == false || (pasti == null && ov['menungguReset'] == true);
               return [
                 Kartu(judul: 'Akun masuk', anak: [
                   BarisNilai('Username', u),
@@ -438,7 +442,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
                 const SizedBox(height: 14),
                 Kartu(judul: 'Email pemulihan', anak: [
                   BarisNilai('Email', email ? '${ov['email']}' : 'Belum dipasang'),
-                  if (email) BarisNilai('Status', ov['menungguReset'] == true ? 'Menunggu atur sandi' : 'Aktif', nada: ov['menungguReset'] == true ? 'gold' : 'green'),
+                  if (email) BarisNilai('Status', belum ? 'Belum diverifikasi' : pasti == true ? 'Aktif' : 'Terpasang', nada: belum ? 'gold' : 'green'),
                 ]),
                 TombolUtama(teks: email ? 'Ganti email' : 'Pasang email pemulihan', ikon: Icons.mail_outline, garis: true, ketuk: () => _email(ov)),
                 const SizedBox(height: 12),
@@ -454,7 +458,7 @@ class _LayarKeamananState extends State<LayarKeamanan> {
                         }
                       },
                       child: const Text('Lepas email')),
-                Petunjuk(email ? 'Bila lupa kata sandi, minta tautan sandi baru di halaman masuk, tombol Lupa kata sandi. Tautannya dikirim ke email ini.' : 'Pasang email agar bisa mengatur ulang kata sandi sendiri saat lupa. Tanpa email, sandi hanya bisa diatur ulang oleh Admin.'),
+                Petunjuk(pasti == false ? 'Email ini belum diverifikasi, jadi belum bisa dipakai saat lupa kata sandi. Buka email verifikasi yang kami kirim dan ketuk tautannya. Bila emailnya tidak ada, ketuk Ganti email dan isi email yang sama untuk mengirim ulang.' : email ? 'Jika lupa kata sandi, ketuk “Lupa kata sandi?” di halaman masuk lalu isi email ini. Tautan untuk membuat sandi baru dikirim ke sini.' : 'Pasang email agar bisa mengatur ulang kata sandi sendiri saat lupa. Tanpa email, sandi hanya bisa diatur ulang oleh Admin.'),
               ];
             },
           ),
@@ -506,13 +510,7 @@ class _LayarUbahSandiState extends State<LayarUbahSandi> {
     if (!RegExp('[A-Za-z]').hasMatch(baru) || !RegExp(r'\d').hasMatch(baru)) return salah('Gunakan gabungan huruf dan angka.');
     if (baru != ulang) return salah('Ulangi kata sandi baru dengan benar.');
     setState(() => galat = '');
-    if (ada(ov['email'])) {
-      try {
-        await EmailSandi.ubah('${ov['email']}', lama, baru);
-      } catch (e) {
-        return salah(EmailSandi.sandiSalah(e) && ov['menungguReset'] == true ? 'Sandi di email pemulihan belum diatur. Buka emailnya dan atur sandi lewat tautannya dulu.' : EmailSandi.pesan(e));
-      }
-    }
+    // sandi di email pemulihan (Firebase) terpisah: diacak server setiap kali tautan Lupa kata sandi diminta, jadi tidak ikut diubah di sini
     if (!mounted) return;
     final h = sidik('$u:$baru');
     final ok = await simpan(context, () async {

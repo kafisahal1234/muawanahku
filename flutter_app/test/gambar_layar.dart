@@ -83,6 +83,7 @@ import 'package:muawanahqu/layar_kuis.dart';
 import 'package:muawanahqu/layar_sambung.dart';
 import 'package:muawanahqu/rujukan.dart';
 import 'package:muawanahqu/layar_masuk.dart';
+import 'package:muawanahqu/lupa_sandi.dart';
 import 'package:muawanahqu/layar_tajwid_panduan.dart';
 import 'package:muawanahqu/layar_simpan_tamu.dart';
 import 'package:muawanahqu/layar_tamu.dart';
@@ -430,6 +431,24 @@ void main() {
     testWidgets('simpan-tamu$g', (t) => potret(t, 'simpan-tamu$g', Scaffold(body: Center(child: Builder(builder: (c) => TextButton(onPressed: () => lembarSimpanTamu(c), child: const Text('buka'))))), gelap: gelap, siapkan: () async {
           await t.tap(find.text('buka'));
         }));
+    for (final kirim in const [false, true]) {
+      final n = 'lupa-sandi${kirim ? '-kirim' : ''}$g';
+      testWidgets(n, (t) async {
+        SandiEmail.serverUji = (_) async => {'ok': true};
+        await SandiEmail.lupakan();
+        await potret(t, n, LayarMasuk(sibuk: false, galat: '', kembali: () {}, masuk: (_, __) async {}), gelap: gelap, siapkan: () async {
+          await t.pump(const Duration(milliseconds: 300));
+          await t.tap(find.byKey(const Key('lupa-sandi')));
+          await t.pump(const Duration(milliseconds: 100));
+          await t.pump(const Duration(milliseconds: 600));
+          if (!kirim) return;
+          await t.enterText(find.byKey(const Key('lupa-email')), 'contoh@gmail.com');
+          await t.tap(find.byKey(const Key('lupa-kirim')));
+          await t.pump(const Duration(milliseconds: 600));
+        });
+        SandiEmail.serverUji = null;
+      });
+    }
     testWidgets('email-pemulihan$g', (t) {
       Data.aktif = _staf(d, 'yudistira');
       return potret(t, 'email-pemulihan$g', const LayarKeamanan(), gelap: gelap, siapkan: () async {

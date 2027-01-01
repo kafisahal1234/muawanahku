@@ -11,6 +11,7 @@ import 'kepala_beranda.dart' show logoAplikasi;
 import 'layar_bantuan.dart' show LayarPrivasi;
 import 'layar_profil.dart' show inisial;
 import 'logika.dart';
+import 'lupa_sandi.dart' show lembarLupaSandi;
 import 'material.dart';
 import 'santri_masuk.dart';
 import 'tema.dart';
@@ -283,7 +284,7 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
                 child: Text(widget.sibuk ? 'Memeriksa…' : 'Masuk', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
               Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
-                TextButton(key: const Key('lupa-sandi'), onPressed: () => _lupa(context), child: const Text('Lupa kata sandi?')),
+                TextButton(key: const Key('lupa-sandi'), onPressed: widget.sibuk ? null : () => lembarLupaSandi(context, masuk: widget.masuk), child: const Text('Lupa kata sandi?')),
                 if (widget.kembali != null) TextButton(key: const Key('tanpa-akun'), onPressed: widget.kembali, child: const Text('Lanjut tanpa akun')),
               ]),
               TextButton(
@@ -321,13 +322,6 @@ class _LayarMasukState extends State<LayarMasuk> with SingleTickerProviderStateM
         ),
       );
 }
-
-Future<void> _lupa(BuildContext context) => lembar<void>(context, 'Lupa kata sandi', (c, _) => [
-      const Text('Demi keamanan, kata sandi direset oleh Admin pondok. Hubungi Admin, lalu ganti sendiri di tab Akun, bagian Keamanan.', style: TextStyle(fontSize: 15.5, height: 1.5)),
-      const SizedBox(height: 10),
-      const Catatan('Wali santri: tanyakan username dan kata sandinya ke wali asrama.'),
-      TombolUtama(teks: 'Mengerti', ketuk: () async => Navigator.pop(c)),
-    ]);
 
 /// Tiga salam bergantian.
 class _Sapa extends StatefulWidget {
