@@ -20,14 +20,15 @@ export function SlideJadwal({ foto }) {
     <span class="jdw-g">${PSB.gelombang.map(g => html`<span key=${g.n} style=${`--n:${g.n - 1}`} class=${g.n === s.kini ? "kini" : ""}><b>Gelombang ${g.n}</b><em>${g.t[0]}<br />${g.t[1]}</em>${g.n === s.kini ? html`<i>Sedang dibuka</i>` : null}</span>`)}</span>
     <span class="jdw-k">${s.teks}</span></span>`;
 }
-// poster asli dari pondok, utuh; ketuk = layar penuh
+// poster asli dari pondok, utuh; ketuk = layar penuh. Gelombang yang punya poster sendiri (PSB.gelombang[].poster) menampilkannya selama gelombang itu dibuka
+const POSTER = [["psb1", "Poster penerimaan santri baru"], ["psb2", "Poster jadwal dan informasi PSB"]];
 export function PosterUtuh() {
-  const [buka, setBuka] = useState("");
-  return html`<div class="tmp-ps">${[["psb1", "Poster penerimaan santri baru"], ["psb2", "Poster jadwal dan informasi PSB"]].map(([f, t]) => html`<button type="button" key=${f} aria-label=${t + ", ketuk untuk memperbesar"} onClick=${() => setBuka(f)}><img src=${`tamu/${f}.webp?v=1`} alt=${t} loading="lazy" /></button>`)}</div>
+  const [buka, setBuka] = useState(""), g = PSB.gelombang.find(x => x.n === statusPsb().kini), l = (g && g.poster) || POSTER;
+  return html`<div class=${"tmp-ps" + (l === POSTER ? "" : " p45")}>${l.map(([f, t]) => html`<button type="button" key=${f} aria-label=${t + ", ketuk untuk memperbesar"} onClick=${() => setBuka(f)}><img src=${`tamu/${f}.webp?v=1`} alt=${t} loading="lazy" /></button>`)}</div>
     ${buka ? html`<${TahanKembali} onBack=${() => setBuka("")} /><div class="tmp-ps-b" role="dialog" aria-label="Poster PSB" onClick=${() => setBuka("")}><img src=${`tamu/${buka}.webp?v=1`} alt="Poster PSB" /><button type="button" aria-label="Tutup"><${Icon} n="x" s=${22} /></button></div>` : null}`;
 }
 // daftar gelombang di tab Pondok
 export function DaftarGelombang() {
   const k = statusPsb().kini;
-  return html`<ul class="tmp-gel">${PSB.gelombang.map(g => html`<li key=${g.n} class=${g.n === k ? "kini" : ""}><b>Gelombang ${g.n}</b><span>${g.t.join(" ")}${g.ket ? ", " + g.ket : ""}</span>${g.n === k ? html`<em>Sedang dibuka</em>` : null}</li>`)}</ul>`;
+  return html`<ul class="tmp-gel">${PSB.gelombang.map(g => html`<li key=${g.n} class=${g.n === k ? "kini" : ""}><b>Gelombang ${g.n}</b><span>${g.t.join(" ")}${g.ket ? ", " + g.ket : ""}</span>${g.n === k ? html`<em>Sedang dibuka</em>` : null}${g.n === k && g.info ? html`<p>${g.info}</p>` : null}</li>`)}</ul>`;
 }
