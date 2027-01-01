@@ -91,7 +91,6 @@ import * as NT from "./notif.js";
 import { siapkanStempel } from "./stempel.js";
 import { lengkapiFotoPoster } from "./potong.js";
 import * as PB from "./publik.js";
-import { selaraskanRaporPublik } from "./rapor_publik.js";
 import * as LI from "./lapor_isi.js";
 import * as GL from "./galat.js";
 GL.pasangPemantau();
@@ -104,17 +103,17 @@ import { aiAda, panaskanAI } from "./ai.js";
 let _posterOto = false; let _ttdVer = -1, _ttdT = 0;
 import { catatPerangkat, PemakaianAkun } from "./perangkat.js";
 import { pasangPakai } from "./pakai.js";
-import { PantauanAplikasi } from "./pantauan_aplikasi.js";
+import { PantauanAplikasi, PantauPengguna, PantauKelompok, PantauMenu, PantauBiaya, PantauDaftar } from "./pantauan_aplikasi.js";
 pasangPakai();
 let _aiPanas = false, _hpAkun = "";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
-import * as KZ from "./kuis.js";
 import * as KL from "./kuis_level.js";
 import { GiMain } from "./gi_main.js"; // v11.3
 import { GiFilm } from "./gi_film.js";
 import { GiKarya } from "./gi_karya.js";
 import { KuisRuang } from "./gi_ruang.js";
+import { GiSeru } from "./seru_layar.js";
 import { KuisGame } from "./kuis_game.js";
 import { KuisSambung } from "./kuis_sambung.js";
 import { KuisBalita } from "./kuis_balita.js";
@@ -143,7 +142,7 @@ import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js"
 
 const SCREENS = {
   sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin, pendaftarAdmin: PendaftarAdmin, aturAdzan: AturAdzan,
-  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
+  pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantau: PantauDaftar, pantauPengguna: PantauPengguna, pantauKelompok: PantauKelompok, pantauMenu: PantauMenu, pantauBiaya: PantauBiaya, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
   mutabaah: A.Mutabaah, izinCatatan: A.IzinCatatan, asramaSaya: A.AsramaSaya, khidmah: KH.Khidmah, khidmahRiwayat: KH.KhidmahRiwayat, rekapKhidmah: KH.RekapKhidmah, hafalanBulan: HB.RekapHafalanBulan, tandaTangan: TT.TandaTangan, ujianIqra: TS.UjianIqra, pesanWali: WA.PesanWali, daftarAkun: AK.DaftarAkun, profilAkun: AK.ProfilAkun, tim: AK.Tim, kontakUstadz: WA.KontakUstadz, tahsinList: TS.TahsinList, tahsin: TS.Tahsin, rekapTahsin: TS.RekapTahsin,
@@ -158,7 +157,7 @@ const SCREENS = {
   kamusBahasa: KamusBahasa, tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, tajwidPeta: TJP.TajwidPeta, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf, ebook: EB.EbookDaftar, ebookBaca: EB.EbookBaca,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, rapatEvaluasi: RPT.RapatEvaluasi, cekSehat: CK.CekSehat, cekSehatIsi: CK.CekSehatIsi, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuisPeta: KuisPeta, kuisLangkah: KuisLangkah, kuisCerita: KuisCerita, kuisPilah: KuisPilah, kuisMateri: KuisMateri, kuisPraktik: KuisPraktik, kuisJalan: KuisJalan, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, giMain: GiMain, giFilm: GiFilm, giKarya: GiKarya, kuisRuang: KuisRuang, kuisRak: KL.KuisRak, kuisPermainan: KL.KuisPermainan, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
+  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuisPeta: KuisPeta, kuisLangkah: KuisLangkah, kuisCerita: KuisCerita, kuisPilah: KuisPilah, kuisMateri: KuisMateri, kuisPraktik: KuisPraktik, kuisJalan: KuisJalan, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, giMain: GiMain, giSeru: GiSeru, giFilm: GiFilm, giKarya: GiKarya, kuisRuang: KuisRuang, kuisRak: KL.KuisRak, kuisPermainan: KL.KuisPermainan, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu, caraNilai: CaraNilai,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
@@ -170,9 +169,9 @@ Object.assign(SCREENS, {
   rekapKelas: () => html`<${RM.RekapMapel} modul="mapel" />`,
 });
 // layar konten dan pantauan aplikasi: Akun Server, atau Admin selama Akun Server belum aktif
-["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "laporanGalat"].forEach(k => { const C = SCREENS[k];
+["berandaAtur", "sloganAdmin", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "pantau", "pantauPengguna", "pantauKelompok", "pantauMenu", "pantauBiaya", "laporanGalat"].forEach(k => { const C = SCREENS[k];
   SCREENS[k] = p => (L.bolehKonten(me()) ? html`<${C} ...${p} />` : html`<${SubHeader} title="Khusus Akun Server" /><div class="wrap"><div class="card"><${Empty} t="Halaman ini diatur Akun Server." icon="lock" /></div></div>`); });
-const PantauServer = () => html`<${AdminGabung} jenis="pantau" />`;
+const PantauServer = () => html`<${PantauDaftar} />`;
 const STAFF_TABS = { kabarTab: KB.KabarTab, home: HM.Beranda, jadwal: HM.JadwalSaya, cari: HM.CariSantri, riwayat: HM.RiwayatSaya, akun: HM.Akun,
   pantauServer: PantauServer, pantauan: PT.PantauanSantri, tim: AK.Tim, kalender: RK.Kalender, dataMaster: AD.DataMaster, daftarAkun: AK.DaftarAkun };
 const WALI_TABS = { home: HM.WaliBeranda, hafalan: HM.WaliHafalan, kabarTab: KB.KabarTab, ananda: HM.WaliAnanda, izin: HM.WaliIzin, akun: HM.Akun };
@@ -292,7 +291,7 @@ try { if (self.__MQ_EMU) { window.__nav = nav; window.__mqS = S; window.__mqL = 
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
-  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000), tr = setTimeout(() => { const f = () => selaraskanRaporPublik(); typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 8000 }) : f(); }, 15000); return () => { clearTimeout(tm); clearTimeout(tr); }; }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
+  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000); return () => clearTimeout(tm); }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;

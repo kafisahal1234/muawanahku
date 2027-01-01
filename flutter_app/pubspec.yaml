@@ -65,6 +65,7 @@ flutter:
     - assets/psb-kuas.webp
     - assets/poster/
     - assets/santri/
+    - assets/seru/
     - assets/surat/
   fonts:
     - family: Inter

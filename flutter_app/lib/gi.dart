@@ -1,4 +1,4 @@
-// Permainan Games Islami tiap mode (Balita, Anak-anak, Remaja, Dewasa): daftar, level, bintang, dan penyusun soalnya.
+// Permainan Games Islami tiap mode (Anak-anak, Remaja, Dewasa): daftar, level, bintang, dan penyusun soalnya.
 // Sama dengan web (src/gi_main.js, gi_isi.js, gi_pikir.js, gi_gerak.js): lima level yang semuanya boleh langsung dibuka; keliru hanya mengurangi bintang.
 import 'dart:math';
 
@@ -22,7 +22,7 @@ T kd<T>(int k, List<T> v) => v[min(v.length, max(1, k)) - 1];
 String besarkan(String t) => t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
 
 const levelGi = ['Mudah sekali', 'Mudah', 'Sedang', 'Sulit', 'Paling sulit'];
-const dasarGi = {'balita': 0, 'anak': 2, 'remaja': 4, 'dewasa': 4};
+const dasarGi = {'anak': 2, 'remaja': 4, 'dewasa': 4};
 const buahGi = [('apel', 'apel'), ('pisang', 'pisang'), ('jeruk', 'jeruk'), ('stroberi', 'stroberi'), ('semangka', 'semangka'), ('bintang', 'bintang'), ('balon', 'balon'), ('ikan', 'ikan')];
 const bayangGi = ['gajah', 'unta', 'sapi', 'kucing', 'kelinci', 'katak', 'ular', 'masjid', 'bulan', 'payung', 'bus', 'perahu', 'apel', 'pisang', 'anggur', 'ayam', 'ikan', 'burung'];
 const kembarGi = ['masjid', 'bulan', 'matahari', 'lebah', 'ikan', 'kucing', 'apel', 'anggur', 'balon', 'unta', 'perahu', 'ayam'];
@@ -42,20 +42,13 @@ abstract final class Gi {
   }
 
   static List<List> _l(String k) => (_d[k] as List).cast<List>();
-  static List<(String, String)> get ruang => [for (final x in _l('ruang')) ('${x[0]}', '${x[1]}')];
-  static List<({String gb, String n, List<String> t, List<String> lain})> get siapa => [for (final x in _l('siapa')) (gb: '${x[0]}', n: '${x[1]}', t: List<String>.from(x[3] as List), lain: List<String>.from(x[4] as List))];
   static Map<String, String> get cuaca => {for (final e in (_d['cuaca'] as Map).entries) '${e.key}': '${(e.value as List)[0]}'};
   static List<({String o, String l, String t, String c, List<String> b, String j})> hati(String m) =>
       [for (final x in ((_d['hati'] as Map)[m] as List).cast<Map>()) (o: '${x['o']}', l: '${x['l']}', t: '${x['t']}', c: '${x['c']}', b: List<String>.from(x['b'] as List), j: '${x['j']}')];
-  static List<({String gb, String n, bool apung, String j})> get apung => [for (final x in _l('apung')) (gb: '${x[0]}', n: '${x[1]}', apung: x[2] == 1, j: '${x[3]}')];
-  static List<Makanan> get makan => [for (final x in _l('makan')) (h: '${x[0]}', n: '${x[1]}', m: '${x[2]}', nm: '${x[3]}')];
   static List<(String, String)> get kata => [for (final x in _l('kata')) ('${x[0]}', '${x[1]}')];
   static List<(String, String)> tebakKata(int l) => [for (final x in ((_d['tebakkata'] as List)[l - 1] as List).cast<List>()) ('${x[0]}', '${x[1]}')];
   static List<(String, int)> get barang => [for (final x in _l('barang')) ('${x[0]}', (x[2] as num).toInt())];
-  static List<List<String>> get campuran => [for (final x in _l('campuran')) List<String>.from(x)];
-  static List<(String, List<(double, double)>)> get titik => [for (final x in _l('titik')) ('${x[0]}', [for (final p in (x[1] as List).cast<List>()) ((p[0] as num).toDouble(), (p[1] as num).toDouble())])];
   static List<String> ide(String m) => List<String>.from((_d['ide'] as Map)[m] as List);
-  static Map<String, String> get abjad => Map<String, String>.from(_d['abjad'] as Map);
   // bahan seni: [nama, daerah, garis hiasan, kelompok gerak]
   static List<List> lembar(int k) => [for (final x in (_d['lembar'] as List).cast<List>().sublist(k < 2 ? 0 : 2, k < 2 ? 2 : 3)) ...x.cast<List>()];
   static List<List> get pandang => _l('pandang');
@@ -99,21 +92,13 @@ abstract final class Gi {
   }
 }
 
-typedef Makanan = ({String h, String n, String m, String nm});
-String kalimatAntar(Makanan b) => '${b.n} lapar! Mana ${b.nm}nya?';
-String kalimatCampur(List<String> c) => '${besarkan(c[0])} dicampur ${c[1]}, jadi apa?';
-
-// ================= PIKIR =================
-typedef QSiapa = ({({String gb, String n, List<String> t, List<String> lain}) x, List<String> op});
-List<QSiapa> buatSiapa(int k, Dadu d, String m, int l) => [for (final x in d.ambil(Gi.siapa, 5)) (x: x, op: d.ak([x.gb, ...d.ambil(x.lain, m == 'balita' ? kd(l, const [1, 2, 2, 3, 3]) : kd(l, const [2, 3, 3, 5, 5]))]))];
-
 typedef QHati = ({({String o, String l, String t, String c, List<String> b, String j}) x, List<String> c, List<String> b});
 List<QHati> buatHati(int k, Dadu d, String m, int l) {
   final s = Gi.hati(m), cc = Gi.cuaca.keys;
   return [
     for (var i = 0; i < 3; i++)
       if (s[((l - 1) * 3 + i) % s.length] case final x)
-        (x: x, c: d.ak([x.c, ...d.ambil(cc.where((c) => c != x.c && !(x.c == 'cerah' && c == 'pelangi') && !(x.c == 'pelangi' && c == 'cerah')), kd(l, const [1, 2, 2, 3, 4]))]), b: d.ak(x.b.take(m == 'balita' ? 2 : kd(l, const [2, 3, 3, 4, 4]))))
+        (x: x, c: d.ak([x.c, ...d.ambil(cc.where((c) => c != x.c && !(x.c == 'cerah' && c == 'pelangi') && !(x.c == 'pelangi' && c == 'cerah')), kd(l, const [1, 2, 2, 3, 4]))]), b: d.ak(x.b.take(kd(l, const [2, 3, 3, 4, 4]))))
   ];
 }
 
@@ -222,12 +207,6 @@ List<QSudoku> buatSudoku(int k, Dadu d) {
   return [(n: n, bw: bw, j: j, s: s, g: d.ak(d.ak(_isiSudoku).first))];
 }
 
-typedef QCermin = ({int n, int t, List<String> w, Map<(int, int), String> p});
-List<QCermin> buatCermin(int k, Dadu d) {
-  final n = kd(k, const [2, 3, 3, 4, 4, 4, 5, 5, 6]), t = kd(k, const [4, 4, 5, 5, 6, 7, 8, 9, 9]), w = d.ambil(const ['merah', 'biru', 'kuning', 'hijau', 'ungu'], kd(k, const [1, 1, 1, 2, 2, 3, 3, 4, 4]));
-  return [(n: n, t: t, w: w, p: {for (final (j, i) in d.ambil([for (var i = 0; i < n * t; i++) i], (n * t * .44).round()).indexed) (i ~/ n, i % n): w[j % w.length]})];
-}
-
 typedef Petak = (int, int);
 const arahGi = <String, (int, int, double)>{'atas': (0, -1, -90), 'bawah': (0, 1, 90), 'kiri': (-1, 0, 180), 'kanan': (1, 0, 0)};
 typedef QLebah = ({int n, Petak a, Petak b, Petak? t, Set<Petak> batu, int maks});
@@ -261,68 +240,6 @@ QLebah _lebah(int k, Dadu d) {
 
 List<QLebah> buatLebah(int k, Dadu d) => [for (var i = 0; i < (k < 5 ? 3 : 2); i++) _lebah(k, d)];
 
-typedef QIrama = ({int pad, List<int> l, int awal, int laju});
-List<QIrama> buatIrama(int k, Dadu d) {
-  final pad = kd(k, const [3, 3, 4, 4, 4, 5, 5, 6, 6]), n = kd(k, const [3, 4, 4, 5, 6, 6, 7, 8, 9]), l = <int>[];
-  while (l.length < n) {
-    final x = d.n(pad);
-    if (l.length < 2 || !(l.last == x && l[l.length - 2] == x)) l.add(x);
-  }
-  return [(pad: pad, l: l, awal: kd(k, const [1, 2, 2, 2, 3, 3, 3, 4, 4]), laju: kd(k, const [760, 700, 640, 600, 560, 520, 480, 440, 400]))];
-}
-
-typedef QCampur = ({List<String> x, List<String> op});
-List<QCampur> buatCampur(int k, Dadu d) => [
-      for (final x in d.ambil(Gi.campuran.take(k < 3 ? 3 : 6), k < 2 ? 3 : 5)) (x: x, op: d.ak([x[2], ...d.ambil(const ['jingga', 'hijau', 'ungu', 'merah muda', 'abu-abu', 'cokelat', 'biru', 'kuning'].where((w) => !x.contains(w)), kd(k, const [1, 2, 2, 3, 3, 3, 5, 5, 5]))]))
-    ];
-
-List<({String gb, String n, bool apung, String j})> buatApung(int k, Dadu d) => d.ambil(Gi.apung, kd(k, const [3, 4, 4, 5, 5, 6, 7, 7, 7]));
-
-typedef QBayang = ({String a, List<String> op});
-List<QBayang> buatBayang(int k, Dadu d) => [for (final a in d.ambil(bayangGi, 5)) (a: a, op: d.ak([a, ...d.ambil(bayangGi.where((x) => x != a), kd(k, const [1, 2, 3, 3, 5]))]))];
-
-typedef QBeda = ({int k, List<String> l});
-List<QBeda> buatBeda(int k, Dadu d) => [
-      for (final (a, b) in d.ambil(serupaGi, 5))
-        () {
-          final n = kd(k, const [3, 4, 6, 9, 9, 12, 16]), j = d.n(n), t = d.r() < .5;
-          return (k: j, l: [for (var i = 0; i < n; i++) (i == j) != t ? b : a]);
-        }()
-    ];
-
-typedef QPola = ({List<(String, String)> p, int jw, List<(String, String)> isi, List<int> op});
-const _kodePola = [
-  [([0, 1, 0, 1, 0], 1)],
-  [([0, 1, 0, 1, 0], 1), ([0, 0, 1, 0, 0], 1)],
-  [([0, 1, 2, 0, 1], 2), ([0, 1, 1, 0, 1], 1)],
-  [([0, 1, 2, 0, 1], 2), ([0, 0, 1, 1, 0], 0)],
-  [([0, 1, 2, 2, 1], 0), ([0, 1, 2, 1, 0], 1), ([0, 0, 1, 0, 0], 1)],
-  [([0, 1, 2, 2, 1], 0), ([0, 1, 0, 2, 0], 1)],
-  [([0, 1, 0, 2, 0], 1), ([2, 1, 0, 2, 1], 0), ([0, 1, 2, 2, 1], 0)],
-];
-List<QPola> buatPola(int k, Dadu d) => [
-      for (var i = 0; i < 5; i++)
-        () {
-          final w = d.ambil(warnaGi, 3), b = i.isOdd && k > 1 ? d.ambil(bentukGi, 3) : List.filled(3, d.ak(bentukGi).first), isi = [for (var x = 0; x < 3; x++) (b[x], w[x])];
-          final (kod, jw) = d.ak(_kodePola[min(6, k - 1)]).first;
-          return (p: [for (final x in kod) isi[x]], jw: jw, isi: isi, op: d.ak(const [0, 1, 2]));
-        }()
-    ];
-
-typedef QHitung = ({String gb, String nama, int n, List<int> op});
-List<QHitung> buatHitung(int k, Dadu d) => [
-      for (final (gb, nama) in d.ambil(buahGi, 5))
-        () {
-          final (a, z) = kd(k, const [(1, 3), (2, 5), (4, 7), (6, 9), (8, 10)]);
-          final n = a + d.n(z - a + 1), op = {n};
-          while (op.length < 3) {
-            final x = n + d.n(5) - 2;
-            if (x > 0 && x <= 12) op.add(x);
-          }
-          return (gb: gb, nama: nama, n: n, op: op.toList()..sort());
-        }()
-    ];
-
 // ================= GERAK =================
 typedef QLabirin = ({int w, int h, Set<(Petak, Petak)> buka, Petak tuju});
 QLabirin buatLabirin(int w, int h, Dadu d) {
@@ -348,21 +265,6 @@ QLabirin buatLabirin(int w, int h, Dadu d) {
 List<QLabirin> buatLabirinSemua(int k, Dadu d) {
   final (w, h) = kd(k, const [(3, 3), (4, 4), (5, 5), (6, 6), (7, 7), (8, 9), (9, 11), (10, 13), (12, 15)]);
   return [for (var i = 0; i < (k < 5 ? 3 : 2); i++) buatLabirin(w, h, d)];
-}
-
-typedef QTangkap = ({List<String> b, int n, double v, int jeda, double jebak, double lebar});
-const buahTangkap = ['apel', 'pisang', 'anggur', 'jeruk', 'stroberi', 'semangka', 'nanas', 'mangga'], bukanBuah = ['sepatu', 'kunci', 'bola', 'buku', 'payung'];
-List<QTangkap> buatTangkap(int k, Dadu d) => [
-      (b: d.ambil(buahTangkap, 4), n: kd(k, const [5, 6, 8, 10, 12, 14, 16]), v: kd(k, const [.2, .26, .31, .37, .43, .5, .58]), jeda: kd(k, const [2100, 1750, 1450, 1200, 1050, 900, 780]), jebak: kd(k, const [0.0, 0.0, .16, .2, .25, .3, .34]), lebar: kd(k, const [.17, .15, .14, .13, .125]))
-    ];
-
-typedef QMakan = ({List<Makanan> l, List<String> m});
-List<QMakan> buatMakan(int k, Dadu d) {
-  final n = kd(k, const [1, 1, 2, 2, 3, 3, 4]), lain = kd(k, const [1, 2, 1, 2, 1, 2, 2]);
-  return [
-    for (var i = 0; i < (n == 1 ? 4 : 3); i++)
-      if (d.ak(Gi.makan) case final a) (l: a.take(n).toList(), m: d.ak([for (final x in a.take(n + lain)) x.m]))
-  ];
 }
 
 typedef QPuzzle = ({Map g, int x, int y, List<int> p, bool contoh});
@@ -411,11 +313,3 @@ List<QCari> buatCari(int k, Dadu d) {
   ];
 }
 
-typedef QBalon = ({String w, int n, List<String> b});
-List<QBalon> buatBalon(int k, Dadu d) => [
-      for (final w in d.ambil(warnaGi, 5))
-        () {
-          final n = kd(k, const [2, 2, 3, 4, 5]), lain = d.ambil(warnaGi.where((x) => x != w), kd(k, const [1, 2, 3, 4, 6]));
-          return (w: w, n: n, b: d.ak([for (var i = 0; i < n; i++) w, for (var i = 0; i < kd(k, const [2, 4, 5, 6, 7]); i++) lain[d.n(lain.length)]]));
-        }()
-    ];

@@ -11,6 +11,16 @@ export const KOTAK_HARI = 7; // v6.11: isi kotak notifikasi hanya 7 hari terakhi
 export const idLog = k => k.replace(/[\/]/g, "_");
 export const pembaca = db => async (col, q) => { const snap = await (q ? q(db.collection("mk_" + col)) : db.collection("mk_" + col)).get(); const o = {}; snap.forEach(d => (o[d.id] = dec(d.data()))); return o; };
 
+// Data santri dipakai hampir di setiap putaran tetapi jarang berubah: disimpan 30 menit di mesin pengirim (memori fungsi, tidak masuk log).
+// Dibaca ulang lebih cepat bila ada catatan milik santri yang belum dikenal (`perlu`), misalnya santri yang baru ditambahkan.
+const SIMPAN_SANTRI = "/tmp/mq_santri.json", JEDA_SANTRI = 30 * 60e3;
+export async function bacaSantri(db, { now = new Date(), segar = false, perlu = [] } = {}) {
+  if (!segar) try { const x = JSON.parse(readFileSync(SIMPAN_SANTRI, "utf8")), umur = now.getTime() - x.ts; if (umur >= 0 && umur < JEDA_SANTRI && perlu.every(id => !id || id in x.isi || x.tiada.includes(id))) return x.isi; } catch (e) { }
+  const isi = await pembaca(db)("santriEdit"), tiada = [...new Set(perlu)].filter(id => id && !(id in isi)); // santri yang sudah dihapus: jangan dicari tiap putaran
+  try { writeFileSync(SIMPAN_SANTRI, JSON.stringify({ ts: now.getTime(), isi, tiada })); } catch (e) { }
+  return isi;
+}
+
 // Penanda hidup: Cloud Functions menulis mk_notifLog/detak_fungsi tiap putaran; GitHub Actions (cadangan) berhenti sendiri
 // bila penanda ini masih segar (< 12 menit), dan aktif lagi otomatis bila fungsi berhenti.
 export const DETAK = "detak_fungsi", DETAK_SEGAR = 12 * 60e3;
@@ -21,12 +31,12 @@ export async function fungsiAktif(db, now = Date.now()) {
 // Isi satu kiriman ke satu HP. Web: data saja, tampilannya diatur service worker (diberi `notification` akan muncul dua kali).
 // Aplikasi HP (Flutter, `perangkat` diawali "Aplikasi HP"): ditambah `notification`, supaya Android menampilkannya sendiri walau aplikasinya ditutup.
 export function isiKiriman(e, t) {
-  const detik = e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600;
-  const isi = { token: t.token, data: { judul: e.judul, isi: e.isi, tag: e.kunci, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" } };
+  const detik = e.detik || (e.kat === "sholat" ? 1800 : e.kat === "kbm" ? 3 * 3600 : 24 * 3600), tag = e.tag || e.kunci; // `tag` sama = menggantikan notifikasi sebelumnya
+  const isi = { token: t.token, data: { judul: e.judul, isi: e.isi, tag, c: e.kat, buka: e.buka ? JSON.stringify(e.buka) : "" } };
   if (!String(t.perangkat || "").startsWith("Aplikasi HP")) return { ...isi, webpush: { headers: { Urgency: "high", TTL: String(detik) } } };
   const b = String(e.isi || ""), body = b.length > 400 ? b.slice(0, 400) + "…" : b; // batas FCM 4 KB untuk seluruh kiriman
-  return { ...isi, notification: { title: String(e.judul || "MuawanahQu"), body }, android: { priority: "high", ttl: detik * 1000, notification: { tag: e.kunci } },
-    apns: { headers: { "apns-collapse-id": String(e.kunci).slice(0, 64) }, payload: { aps: { sound: "default" } } } };
+  return { ...isi, notification: { title: String(e.judul || "MuawanahQu"), body }, android: { priority: "high", ttl: detik * 1000, notification: { tag } },
+    apns: { headers: { "apns-collapse-id": String(tag).slice(0, 64) }, payload: { aps: { sound: "default" } } } };
 }
 
 // Kirim daftar notifikasi (ev) ke HP + kotak notifikasi + catat anti dobel. Notifikasi yang sudah tercatat dilewati.
@@ -59,7 +69,7 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
   }
   // 5a) kotak notifikasi di aplikasi (riwayat seperti aplikasi asli): satu dokumen per akun, 60 terbaru
   try {
-    if (!cols.santriEdit) { cols.santriEdit = await ambil("santriEdit"); I.isiData(cols); }
+    if (!cols.santriEdit) { cols.santriEdit = await bacaSantri(db, { now }); I.isiData(cols); }
     const akun = I.semuaAkun(), perUid = new Map();
     // v6.11 hemat kuota: waktu sholat & story baru hanya dikirim ke HP, tidak ditulis ke kotak (tidak menulis ulang kotak semua akun 5× sehari)
     const keKotak = e => e.kat !== "sholat" && !String(e.kunci).startsWith("kabar-story:");
@@ -140,12 +150,13 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
   I.isiData(cols);
   // v25.8 cek kesehatan: hanya siapa yang sudah dicek (nama kolom dipilih), isi pemeriksaannya tidak dibaca
   if (I.jendelaCekSehat(now)) { const bln = T.slice(0, 7); try { const o = {}; (await db.collection("mk_cekSehat").where("bulan", "==", bln).select("santri", "bulan").get()).forEach(d => (o[d.id] = d.data())); cols.cekSehat = o; } catch (e) { log("Lewati cekSehat:", e.code || e.message); } }
-  if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await ambil("santriEdit"); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T));
+  const santriBaru = ["izin", "bap", "izinAju", "setoran", "simakRumah", "saran"].flatMap(c => Object.values(cols[c] || {}).map(x => x.santri)).filter(x => typeof x === "string");
+  if (adaBaru || I.perluSantri(now)) { cols.santriEdit = await bacaSantri(db, { now, segar, perlu: santriBaru }); cols.mutabaah = await ambil("mutabaah", r => r.where("tanggal", "==", T));
     // v19.8 santri yang sedang sakit (belum ditandai sembuh) tidak dihitung "belum diisi" di pengingat mutaba'ah — hanya dibaca
     cols.kesehatan = await coba("kesehatan", r => r.where("sembuh", "==", "")); }
   // milad: sekali sehari begitu jendela 06.00–21.59 terbuka; penanda mk_notifLog/milad_<T> mencegah membaca profil tiap 5 menit
   const miladRef = db.collection("mk_notifLog").doc("milad_" + T), cekMilad = I.perluProfil(now) && !(await miladRef.get()).exists;
-  if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await ambil("santriEdit"); }
+  if (cekMilad) { cols.profil = {}; (await db.collection("mk_profil").select("tglLahir").get()).forEach(d => (cols.profil[d.id] = d.data())); if (!cols.santriEdit) cols.santriEdit = await bacaSantri(db, { now, segar }); }
   if (I.perluSetoran(now)) cols.setoran = { ...cols.setoran, ...(await ambil("setoran", r => r.where("tanggal", "==", T))) };
   I.isiData(cols);
 
@@ -197,7 +208,7 @@ export async function putaran({ db, fcm, I, now = new Date(), log = console.log,
     try {
       const tg = I.tanggalTitik();
       if (tg.length) {
-        const ada = await ambil("hafalanTitik"), santri = cols.santriEdit || (await ambil("santriEdit"));
+        const ada = await ambil("hafalanTitik"), santri = await bacaSantri(db, { now, segar: true });
         I.isiData({ santriEdit: santri });
         const ids = I.idSantri(), kurang = ids.some(id => !ada[id] || !ada[id].titik || tg.some(b => !ada[id].titik[b]));
         if (kurang || now.getDay() === 0 || process.argv.includes("--titik")) {

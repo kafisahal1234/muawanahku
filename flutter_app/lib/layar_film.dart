@@ -58,7 +58,7 @@ class _RakFilmState extends State<RakFilm> {
     if (Film.semua.isEmpty) return const BayanganIsi();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final f in Film.untuk(widget.m, sirah: widget.sirah)) KartuFilm(f),
-      if (widget.sirah && widget.m != 'balita')
+      if (widget.sirah)
         TombolKuis('Susun garis waktu sirah', key: const Key('film-garis'), ikon: Icons.timeline_rounded, ketuk: () => mainkanLangkah(context, 'cerita', 'garis')),
     ]);
   }
@@ -357,7 +357,7 @@ class _SoalFilmState extends State<_SoalFilm> {
 }
 
 // ---------- video orang sungguhan ----------
-// hanya dari channel yang sudah disetujui di Video Islami, disaring menurut judul; Balita tidak diberi video
+// hanya dari channel yang sudah disetujui di Video Islami, disaring menurut judul
 final _judulVideo = {
   'anak': RegExp(r'\banak|adab|akhlak|kisah|wudhu|wudu|sholat|shalat|santri|orang ?tua|\bibu\b', caseSensitive: false),
   'remaja': RegExp(r'remaja|pemuda|anak muda|kisah|sirah|\bnabi\b|sahabat|santri|ilmu|belajar|teman|hijrah|adab|akhlak', caseSensitive: false),

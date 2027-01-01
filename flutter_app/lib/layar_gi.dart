@@ -58,10 +58,10 @@ void bukaGi(BuildContext context, String g, [String? m]) {
 }
 
 const _gambarKartu = {
-  'langkah': 'kucing', 'komik': 'buku', 'cerita': 'bulan', 'warnai': 'pelangi', 'gambar': 'pensil', 'titik': 'bintang', 'balon': 'balon', 'makan': 'kelinci', 'labirin': 'lebah', 'tangkap': 'apel', 'puzzle': 'rumah', 'kembar': 'kupu', 'irama': 'telinga', 'pola': 'pelangi', 'lebah': 'lebah',
-  'cermin': 'kupu', 'sudoku': 'semangka', 'siapa': 'gajah', 'gosok': 'ikan', 'bayang': 'kucing', 'beda': 'singa', 'cari': 'mata', 'tebakkata': 'buku', 'kata': 'bola', 'warung': 'roti', 'hati': 'matahari', 'apung': 'perahu', 'campurwarna': 'air',
+  'langkah': 'kucing', 'komik': 'buku', 'cerita': 'bulan', 'warnai': 'pelangi', 'gambar': 'pensil', 'labirin': 'lebah', 'puzzle': 'rumah', 'kembar': 'kupu', 'lebah': 'lebah',
+  'sudoku': 'semangka', 'cari': 'mata', 'tebakkata': 'buku', 'kata': 'bola', 'warung': 'roti', 'hati': 'matahari',
 };
-const _hurufKartu = {'kaligrafi': 'ن', 'abc': 'Aa', 'tulis': 'ب', 'hitung': '3'};
+const _hurufKartu = {'kaligrafi': 'ن', 'tulis': 'ب'};
 
 class GambarGi extends StatelessWidget {
   const GambarGi(this.g, {super.key, this.s = 60});
@@ -146,7 +146,7 @@ class _MesinState extends State<_Mesin> {
   VoidCallback? _henti;
 
   int get k => dasarGi[widget.m]! + l;
-  bool get adik => widget.m == 'balita' || widget.m == 'anak';
+  bool get adik => widget.m == 'anak';
   String get tanya => J.soal(q[i]) ?? widget.x.a;
 
   @override
@@ -235,7 +235,7 @@ class _MesinState extends State<_Mesin> {
 
   @override
   Widget build(BuildContext context) {
-    final x = widget.x, w = Color(x.w), h = tamat, lagu = widget.m == 'balita' ? 'adik' : widget.m == 'anak' ? 'rumah' : 'main';
+    final x = widget.x, w = Color(x.w), h = tamat, lagu = widget.m == 'anak' ? 'rumah' : 'main';
     if (h != null) {
       return Stack(children: [
         RangkaKuis(

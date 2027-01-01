@@ -80,13 +80,12 @@ const kz = await isiKuis({ muat, tulis });
 console.log(`kuis ${kz.soal} soal ${Math.round(kz.byte / 1024)} KB`);
 const pt = await isiPetualang({ akar, muat, tulis });
 console.log(`petualangan dan ${pt.cerita} cerita ${Math.round(pt.byte / 1024)} KB`);
-// tab Belajar: kelompok topik dan kata kunci lembar kerja (src/arena_belajar.js, lk_kata.js); video dan artikel terkait (src/bank/terkait.js)
+// tab Belajar: kelompok topik (src/arena_belajar.js); video dan artikel terkait (src/bank/terkait.js)
 {
   const ab = fs.readFileSync(path.join(src, "arena_belajar.js"), "utf8"), a = ab.indexOf("export const KELOMPOK = ") + 24, kelompok = (0, eval)(ab.slice(a, ab.indexOf("]]];", a) + 3));
-  const { KATA_LK } = await muat("lk_kata"), { PETA } = await muat("petualang_isi"), { CHANNEL, TERKAIT } = await muat("bank/terkait");
-  if (kelompok.flatMap(x => x[1]).length !== PETA.length || PETA.some(p => !KATA_LK[p.id])) throw new Error("topik belajar tidak lengkap");
-  const { UMUM } = await muat("lk_kata");
-  tulis("belajar", { kelompok, kata: KATA_LK, umum: UMUM.map(({ id, n, w, gb, g }) => ({ id, n, w, gb, g })) });
+  const { PETA } = await muat("petualang_isi"), { CHANNEL, TERKAIT } = await muat("bank/terkait");
+  if (kelompok.flatMap(x => x[1]).length !== PETA.length) throw new Error("topik belajar tidak lengkap");
+  tulis("belajar", { kelompok });
   console.log(`belajar ${kelompok.length} kelompok, terkait ${Object.keys(TERKAIT).length} soal ${Math.round(tulis("terkait", { c: CHANNEL, t: TERKAIT }) / 1024)} KB`);
 }
 const gm = await isiMain({ akar, muat, tulis });

@@ -3,7 +3,7 @@
 - Untuk Appetize (di komputer): `muawanahqu-uji-appetize-x86_64.apk`
 - Untuk HP Android: `muawanahqu-uji-hp-arm64.apk` (HP lama: `muawanahqu-uji-hp-lama-armv7.apk`)
 
-**Sudah ada:** semua menu web sampai v26.10: Beranda tamu (tanpa akun), masuk, Beranda, Absen, Tahfidz lengkap, Asrama Saya, Mapel (absen, jurnal, silabus baru, nilai, rekap), Izin Guru, Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Rapat Evaluasi, Hari Ini, Kalender, Kurikulum, Pengelolaan Tahfidz, Pantauan Santri, halaman Yayasan, Data Master, Data Alumni, Saran dan Survei Wali, Al-Qur'an, Dzikir & Doa, Tasbih, Jadwal Sholat, Kitab (halaman sesuai cetakan), Tanya Kitab dengan suara, Tajwid, Artikel, Video, Info Pondok berupa ebook (berkas PDF atau Word yang ditambah menjadi bacaan berdaftar isi), Pengumuman, Notifikasi, Cari, Riwayat, Akun, Tanda Tangan, Kabar Pondok, Infaq, mode gelap, unduhan PDF dan Excel (rekap, laporan, lembar rapat, arsip), surat, rapor, laporan ananda, dan piagam A4 (PDF, rapor juga Word), lembar kerja bergambar, PDF jawaban Tanya Kitab, Games Islami lengkap (kuis, permainan, Belajar dan lembar kerja, menggambar, komik, film), menu wali.
+**Sudah ada:** semua menu web sampai v26.10: Beranda tamu (tanpa akun), masuk, Beranda, Absen, Tahfidz lengkap, Asrama Saya, Mapel (absen, jurnal, silabus baru, nilai, rekap), Izin Guru, Kesantrian, Cek Kesehatan, Rapor, Laporan, Kinerja, Rapat Evaluasi, Hari Ini, Kalender, Kurikulum, Pengelolaan Tahfidz, Pantauan Santri, halaman Yayasan, Data Master, Data Alumni, Saran dan Survei Wali, Al-Qur'an, Dzikir & Doa, Tasbih, Jadwal Sholat, Kitab (halaman sesuai cetakan), Tanya Kitab dengan suara, Tajwid, Artikel, Video, Info Pondok berupa ebook (berkas PDF atau Word yang ditambah menjadi bacaan berdaftar isi), Pengumuman, Notifikasi, Cari, Riwayat, Akun, Tanda Tangan, Kabar Pondok, Infaq, mode gelap, unduhan PDF dan Excel (rekap, laporan, lembar rapat, arsip), surat, rapor, laporan ananda, dan piagam A4 (PDF, rapor juga Word), PDF jawaban Tanya Kitab, Games Islami lengkap (permainan bergerak, kuis, Belajar, menggambar, komik, film), menu wali.
 
 **Sengaja beda dari web:** akun Admin hanya memegang administrasi, tanpa menu Wadir, Laporan, dan Kinerja.
 
@@ -20,3 +20,5 @@
 **Belum ada:** jawaban AI. Tanya Kitab menjawab dari bank soal dan kitab.
 
 **Baru 1 Januari, sama dengan web v28.3:** laporan semua akun satu bentuk, menu kerja lebih sedikit, layar Mapel baru, dan satu menu Kitab.
+
+**Games Islami, sama dengan web v28.2:** empat permainan bergerak (Lari, Ketapel, Gelembung, Menara), soal terus berganti, dan tiga mode: Anak-anak, Remaja, Dewasa. Kuis Islami lama di Beranda dan di menu, mode Balita, serta lembar kerja dihapus.

@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/bagian_kuis.dart';
 import 'package:muawanahqu/berkas.dart';
 import 'package:muawanahqu/data.dart';
-import 'package:muawanahqu/harian.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/kebun.dart';
 import 'package:muawanahqu/kuis.dart';
@@ -86,7 +85,7 @@ void main() {
     expect(find.text('Siapa yang mau main hari ini?'), findsOneWidget);
     await ketuk(t, find.byKey(const Key('mode-remaja')));
     expect(MainKuis.mode, 'remaja');
-    expect(find.byKey(const Key('pintu-tangga')), findsOneWidget);
+    expect(find.byKey(const Key('seru-lari')), findsOneWidget);
     await ketuk(t, find.byKey(const Key('kuis-tab-tugas')));
     expect(find.text('Penuhi guci madu'), findsOneWidget);
     await ketuk(t, find.byKey(const Key('kuis-tab-juara')));
@@ -138,25 +137,4 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });
-
-  // soalnya berganti menurut tanggal: 1/1 doa panjang, 11/1 dan 15/1 nama Allah yang panjang
-  for (final tgl in [DateTime.utc(2027, 1, 1, 5), DateTime.utc(2027, 1, 11, 5), DateTime.utc(2027, 1, 15, 5)]) {
-    testWidgets('Kuis bersama ${tgl.day}/${tgl.month}: lima soal, skor tersimpan, tidak bisa diulang', (t) async {
-      Data.jamUji = tgl;
-      addTearDown(() => Data.jamUji = null);
-      final pt = putaranKuis(Data.sekarang()).putaran, soal = soalBersama(pt);
-      await tampil(t, const LayarKuisBersama());
-      await tenang(t);
-      await ketuk(t, find.byKey(const Key('bersama-mulai')));
-      for (final q in soal) {
-        await jawab(t, q);
-        await ketuk(t, find.byKey(const Key('kuis-lanjut')));
-      }
-      expect(KuisBersama.hasil(pt)?.skor, 5);
-      expect(find.text('5/5'), findsOneWidget);
-      expect(find.byKey(const Key('bersama-mulai')), findsNothing);
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 5));
-    });
-  }
 }

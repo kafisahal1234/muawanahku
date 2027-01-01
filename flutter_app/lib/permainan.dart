@@ -139,7 +139,7 @@ class SoalGeser {
 }
 
 List<SoalGeser> buatGeser(int tk, Acak r, {required String mode, Map lihat = const {}}) {
-  final tema = temaMode(mode == 'balita' ? 'anak' : mode).toSet();
+  final tema = temaMode(mode).toSet();
   final bank = [
     for (final e in IsiKuis.bank.entries)
       if (tema.contains(e.key))
@@ -148,7 +148,7 @@ List<SoalGeser> buatGeser(int tk, Acak r, {required String mode, Map lihat = con
             if (q['k'] == 'b') (q: q, kunci: '${e.key}${i + 1}.$j', z: ((lihat['${e.key}${i + 1}.$j'] ?? 0) as num) + r() * .9)
   ];
   mergeSort(bank, compare: (a, b) => a.z.compareTo(b.z));
-  final out = [for (final x in bank.take(5)) SoalGeser('${x.q['t']}', x.q['y'] == 1 || x.q['y'] == true, '${x.q['j'] ?? ''}', '${x.q['s'] ?? ''}', kunci: x.kunci)];
+  final out = [for (final x in bank.take(3)) SoalGeser('${x.q['t']}', x.q['y'] == 1 || x.q['y'] == true, '${x.q['j'] ?? ''}', '${x.q['s'] ?? ''}', kunci: x.kunci), for (final q in benarSalahBank(tema, r, 3)) SoalGeser(q.t, q.benar == 1, q.j, q.s, kunci: q.kunci)];
   final set = tk < 3 ? [1, ..._rentang(93, 114)] : [1, 2, 12, 18, 36, 55, 56, 67, ..._rentang(78, 114)];
   for (final jn in _acakR(const ['arti', 'ayat', 'jenis'], r)) {
     final s = ambil(r, [for (final v in set) if (!out.any((o) => o.sr == v)) v]), x = daftarSurah[s - 1], y = r() < .5, nm = 'Surah ${namaSurah(s)}';

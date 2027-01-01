@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'geser.dart';
@@ -24,8 +23,6 @@ import 'rujukan.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
 const _bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-BoxDecoration _kotak() => BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(18), border: Border.all(color: Warna.garisTipis));
 
 /// "Hari ini": Ayat, Doa, dan Kalam masing-masing selebar penuh; bisa digeser atau diketuk tabnya.
 /// Tingginya mengikuti isi yang sedang tampil, jadi tidak ada ruang kosong di bawah (web 20.10).
@@ -206,43 +203,6 @@ class _KartuHariIniState extends State<KartuHariIni> {
       sumber('${x[5]} · ${x[6]}. Terjemah disusun dengan bantuan AI.'),
       tombol('Baca di kitabnya', () => bukaKitab(context, '${x[0]}', n: (x[1] as num).toInt(), blok: (x[2] as num?)?.toInt(), terbuka: [(x[1] as num).toInt()], kutip: Kutipan(ar: '${x[3]}', tr: '${x[4]}')), 'Bagikan kalam', '${x[3]}\n\n"${x[4]}"\n(${x[5]}, ${x[6]})\n\n$dari'),
     ];
-  }
-}
-
-class KartuKuis extends StatelessWidget {
-  const KartuKuis({super.key, required this.skor, required this.buka});
-  final int? skor; // sudah main putaran ini
-  final VoidCallback buka;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = putaranKuis(Data.sekarang());
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      child: InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: buka,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: _kotak(),
-        child: Row(children: [
-          Container(width: 44, height: 44, decoration: BoxDecoration(color: const Wl(0xFFFFF5DC), borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: SvgPicture.string(ikonSvg['bintang:gold']!, width: 30, height: 30)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(skor != null ? 'Skor kuis Anda $skor dari 5' : 'Kuis Islami · soal baru', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              Text(skor != null ? 'Soal baru hari ${p.baru} · lihat papan juara' : '5 soal ringan · berlaku sampai ${p.sampai}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-            ]),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(color: skor != null ? const Wl(0xFFE8F4ED) : const Color(0xFF0B5D3B), borderRadius: BorderRadius.circular(30)),
-            child: Text(skor != null ? 'Lihat' : 'Main', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: skor != null ? const Wt(0xFF0B5D3B) : Colors.white)),
-          ),
-        ]),
-      ),
-    ),
-    );
   }
 }
 

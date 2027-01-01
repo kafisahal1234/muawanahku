@@ -12,7 +12,6 @@ const sulih = {
   "laporan_ananda.js": s => ganti(s, "\nfunction halaman(", "\nexport function halaman("),
   "pdf.js": s => ganti(s, '"vendor/pdfkit.js"', '"pdfkit.js"'),
   "word.js": s => ganti(s, '"vendor/docxkit.js"', '"docxkit.js"'),
-  "lk_cetak.js": s => ganti(ganti(ganti(s, "im.src = src; }));", "globalThis.__ambilGambar(src).then(u => { im.src = u; }, no); }));"), 'new URL("huruf/baloo-700.woff2?v=1", location.href).href', 'globalThis.__HURUF["baloo-700"]'), 'new URL("quran/lpmq.woff2", location.href).href', "globalThis.__HURUF.lpmq"),
   "huruf_kitab.js": s => ganti(s, 'url("huruf/${f}-${w}.woff2?v=${V}")', 'url("${globalThis.__HURUF[f + "-" + w] || "data:,"}")'),
   "quran.js": s => ganti(s, `url("quran/lpmq.woff2?v=' + __ASETV__ + '")`, `url("' + globalThis.__HURUF.lpmq + '")`),
 };
@@ -42,8 +41,9 @@ export async function cetak() {
   const paket = {
     "cetak-pdf": { "pdfkit.js": await bundel("src/pdfkit_entry.js", { external: ["canvg", "dompurify", "html2canvas"] }) },
     cetak: { "index.html": halaman("isi.js"), "isi.js": await layar("flutter_app/uji/cetak/masuk.js"), "dok.js": await bundel("src/paket_dok.js"), "poster.js": await bundel("src/paket_poster.js"), "docxkit.js": await bundel("src/docx_entry.js") },
-    "cetak-lembar": { "lembar.html": halaman("huruf-lembar.js", "lembar.js"), "huruf-lembar.js": huruf("baloo-700", "lpmq"), "lembar.js": await layar("flutter_app/uji/cetak/lembar.js"), "kuis.js": await bundel("src/paket_kuis.js") },
     "cetak-jawab": { "jawab.html": halaman("huruf-jawab.js", "jawab.js"), "huruf-jawab.js": huruf("naskh-400", "naskh-700", "lpmq"), "jawab.js": await layar("flutter_app/uji/cetak/jawab.js") },
+    // permainan bergerak: mesin web yang sama, gambarnya ikut di dalam paket
+    seru: { "seru.html": `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body,#isi{margin:0;height:100%;overflow:hidden;background:#BFE3F2}#isi{position:relative}</style></head><body><div id="isi"></div><script src="gambar-seru.js"></script><script src="seru.js"></script></body></html>`, "gambar-seru.js": `window.__G=${JSON.stringify(Object.fromEntries(["main", "lari_adik", "lari_putri"].map(n => [n, "data:image/webp;base64," + fs.readFileSync(path.join(adegan, n + ".webp")).toString("base64")])))};`, "seru.js": await bundel("flutter_app/uji/seru/masuk.js") },
     "baca-pdf": { "baca.html": `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=6"><style>html,body{margin:0;background:#E9ECEF}.hal{background:#fff;margin:0 0 8px;width:100%;overflow:hidden}.hal canvas{display:block;width:100%;height:auto}</style></head><body><div id="halaman"></div><script src="baca.js"></script></body></html>`, "baca.js": await bundel("flutter_app/uji/cetak/baca.js", { target: "es2022", plugins: [tiruan] }) },
   };
   return Object.fromEntries(Object.entries(paket).map(([n, berkas]) => [n, { v: crypto.createHash("sha1").update(JSON.stringify(berkas)).digest("hex").slice(0, 12), berkas }]));

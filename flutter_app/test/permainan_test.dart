@@ -68,7 +68,7 @@ void main() {
         final kartu = buatKartu(tk, r);
         expect((kartu.pas.length, kartu.kartu.length, kartu.pas.map((p) => p.$2).toSet().length), (6, 12, 6), reason: 'kartu $a');
         final geser = buatGeser(tk, r, mode: 'anak');
-        expect(geser.length, 10, reason: 'geser $a');
+        expect(geser.length, 11, reason: 'geser $a');
         for (final q in geser.where((q) => q.kunci == null)) {
           expect(q.y == (q.t == q.j), isTrue, reason: '$a ${q.t}');
         }
@@ -222,7 +222,7 @@ void main() {
       expect(t.takeException(), isNull, reason: q.t);
     }
     await ketuk(t, find.byKey(const Key('kuis-lanjut')));
-    expect(find.text('10 dari 10 benar.'), findsOneWidget);
+    expect(find.text('11 dari 11 benar.'), findsOneWidget);
     await tutup(t);
   });
 

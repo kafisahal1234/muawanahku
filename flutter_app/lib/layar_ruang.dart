@@ -1,4 +1,4 @@
-// Pintu besar di Beranda Games Islami dan isi tiap ruangnya (src/gi_rumah.js, gi_ruang.js), serta permainan kecil untuk Balita (src/kuis_balita.js).
+// Pintu besar di Beranda Games Islami dan isi tiap ruangnya (src/gi_rumah.js, gi_ruang.js), serta dua permainan huruf dan hewan (src/kuis_balita.js).
 import 'dart:async';
 import 'dart:math';
 
@@ -7,7 +7,6 @@ import 'bagian_kuis.dart';
 import 'gi.dart';
 import 'kebun.dart' show Kelopak;
 import 'kuis.dart';
-import 'layar_belajar.dart' show RakCetak;
 import 'layar_film.dart';
 import 'layar_gi.dart';
 import 'layar_karya.dart';
@@ -26,16 +25,14 @@ import 'tema.dart';
 const pintuGi = <String, (String, int, String, String, String, String)>{
   'tonton': ('Film dan cerita', 0xFF3E3A8F, 'bulan', 'kupu', 'unta', 'Duduk yang nyaman, lalu pilih.'),
   'karya': ('Gambar dan tulis', 0xFFD9468A, 'pelangi', 'pensil', 'kucing', 'Mau membuat apa hari ini?'),
-  'main': ('Permainan', 0xFFE2703A, 'bola', 'balon', 'roket', 'Pilih permainannya.'),
+  'main': ('Asah otak', 0xFFE2703A, 'bola', 'balon', 'roket', 'Pilih permainannya.'),
   'quran': ("Al-Qur'an dan ibadah", 0xFF0E6B5D, 'masjid', 'buku', 'air', 'Belajar sambil bermain.'),
   'kuis': ('Kuis', 0xFF2766B5, 'lampu', 'bumi', 'gajah', 'Siap menjawab?'),
-  'cetak': ('Lembar kerja', 0xFF9A6A0B, 'buku', 'bunga', 'pensil', 'Lihat dulu, lalu simpan jadi PDF.'),
 };
 const _urutPintu = {
-  'balita': ['karya', 'main', 'tonton', 'quran', 'cetak'],
-  'anak': ['karya', 'main', 'tonton', 'quran', 'kuis', 'cetak'],
-  'remaja': ['kuis', 'quran', 'tonton', 'main', 'karya', 'cetak'],
-  'dewasa': ['kuis', 'quran', 'tonton', 'main', 'karya', 'cetak'],
+  'anak': ['karya', 'main', 'tonton', 'quran', 'kuis'],
+  'remaja': ['kuis', 'quran', 'tonton', 'main', 'karya'],
+  'dewasa': ['kuis', 'quran', 'tonton', 'main', 'karya'],
 };
 
 typedef KelompokGi = ({String id, String n, List<Widget> Function(BuildContext) isi});
@@ -44,33 +41,30 @@ Widget _baris(BuildContext context, String judul, String ket, String gb, int w, 
 
 /// Kelompok isi satu ruang pada mode ini; kosong bila belum ada isinya.
 List<KelompokGi> kelompokGi(String r, String m) {
-  final l = mainSiap(m), kecil = m == 'balita';
+  final l = mainSiap(m);
   switch (r) {
     case 'tonton':
       return [
         (id: 'film', n: 'Film', isi: (_) => [RakFilm(key: ValueKey('film$m'), m: m, sirah: false)]),
         (id: 'sirah', n: 'Sirah Nabi', isi: (_) => [RakFilm(key: ValueKey('sirah$m'), m: m, sirah: true)]),
-        if (!kecil) (id: 'cerita', n: 'Cerita pilihan', isi: (_) => [for (final c in Petualang.cerita) KartuCerita(c)]),
-        if (!kecil) (id: 'video', n: 'Video', isi: (_) => [RakVideoKuis(key: ValueKey('video$m'), m: m)]),
+        (id: 'cerita', n: 'Cerita pilihan', isi: (_) => [for (final c in Petualang.cerita) KartuCerita(c)]),
+        (id: 'video', n: 'Video', isi: (_) => [RakVideoKuis(key: ValueKey('video$m'), m: m)]),
       ];
     case 'karya':
       final s = [for (final x in l) if (x.r == 'seni') x];
       return [if (s.isNotEmpty) (id: 'karya', n: '', isi: (_) => [...kisiGi(s, m), const RakKarya()])];
     case 'main':
       return [
-        for (final (id, n) in Gi.ruang)
-          if (id != 'seni' && l.any((x) => x.r == id)) (id: id, n: n.split(' ').first, isi: (_) => kisiGi([for (final x in l) if (x.r == id) x], m)),
-        if (!kecil)
-          (
-            id: 'lain',
-            n: 'Lainnya',
-            isi: (c) => [
-                  _baris(c, 'Pilah kartu', 'Seret ke keranjang yang tepat', 'tas', 0xFFC2571A, LayarPilahKartu.new),
-                  _baris(c, 'Permainan bertingkat', 'Susun ayat, pasangkan, dan lainnya', 'bola', 0xFF2766B5, LayarRakMain.new),
-                  _baris(c, 'Simulasi', 'Wudhu, waktu sholat, dan anggota sujud', 'matahari', 0xFF1C7FA6, LayarSimulasi.new),
-                  _baris(c, 'Main bersama', '2 sampai 4 orang, satu HP', 'rumah', 0xFFB0432B, LayarKeluarga.new),
-                ]
-          ),
+        (
+          id: 'main',
+          n: '',
+          isi: (c) => [
+                ...kisiGi([for (final x in l) if (x.r != 'seni') x], m),
+                _baris(c, 'Pilah kartu', 'Seret ke keranjang yang tepat', 'tas', 0xFFC2571A, LayarPilahKartu.new),
+                _baris(c, 'Permainan bertingkat', 'Susun ayat, pasangkan, dan lainnya', 'bola', 0xFF2766B5, LayarRakMain.new),
+                _baris(c, 'Simulasi', 'Wudhu, waktu sholat, dan anggota sujud', 'matahari', 0xFF1C7FA6, LayarSimulasi.new),
+              ]
+        )
       ];
     case 'quran':
       List<Widget> huruf(BuildContext c) => [
@@ -83,19 +77,15 @@ List<KelompokGi> kelompokGi(String r, String m) {
             _baris(c, 'Praktik ibadah', 'Tonton, lalu tirukan', 'air', 0xFF0E7490, LayarPraktik.new),
             BarisMain(key: const Key('baris-Sambung ayat'), judul: 'Sambung ayat', ket: 'Hafalan per surah, tiga level', gambar: 'buku', warna: const Color(0xFF6E3A86), ketuk: () => bukaPermainan(c, 'sambung')),
           ];
-      return [(id: 'quran', n: '', isi: (c) => kecil ? huruf(c) : [...ibadah(c), if (m == 'anak') ...huruf(c)])];
-    case 'cetak':
-      return [(id: 'cetak', n: '', isi: (_) => [RakCetak(key: ValueKey('cetak$m'), m: m)])];
+      return [(id: 'quran', n: '', isi: (c) => [...ibadah(c), if (m == 'anak') ...huruf(c)])];
     default:
       return [
         (
           id: 'kuis',
           n: '',
           isi: (c) {
-            final hs = KuisBersama.hasil(putaranKini);
             return [
               _baris(c, 'Kuis bertingkat', 'Pilih tema, lalu naik level', 'bintang', 0xFF0E6B5D, LayarRakKuis.new),
-              _baris(c, 'Kuis bersama hari ini', hs != null ? 'Skormu ${hs.skor} dari $jumlahBersama' : 'Lima soal yang sama untuk semua', 'matahari', 0xFF9A6A0B, LayarKuisBersama.new),
               _baris(c, 'Main bersama', '2 sampai 4 orang, satu HP', 'rumah', 0xFFB0432B, LayarKeluarga.new),
               BarisMain(key: const Key('baris-Kuis kilat'), judul: 'Kuis kilat', ket: 'Jawab sebanyak mungkin', gambar: 'roket', warna: const Color(0xFF6E3A86), ketuk: () => bukaPermainan(c, 'kilat')),
             ];
@@ -146,38 +136,6 @@ class PintuRuang extends StatelessWidget {
             ),
           ]),
         ),
-      ),
-    );
-  }
-}
-
-/// Permainan pilihan hari ini: didahulukan yang belum pernah dimainkan.
-class MainHariIni extends StatelessWidget {
-  const MainHariIni({super.key, required this.m});
-  final String m;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = mainSiap(m), sisa = [for (final x in l) if (Gi.jumlah(x.id, m) == 0) x], a = sisa.isEmpty ? l : sisa, x = a[hariKeKuis % a.length], lv = Gi.level(x.id, m), w = Color(x.w);
-    return TekanKuis(
-      key: const Key('main-hari-ini'),
-      label: 'Ayo main ${x.n}, level $lv',
-      ketuk: () => bukaGi(context, x.id, m),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-        decoration: BoxDecoration(color: w, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: gelapkan(w), offset: const Offset(0, 6))]),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Ayo main', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Colors.white)),
-              Text(x.n, style: const TextStyle(fontSize: 26, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
-              Text('Level $lv', style: const TextStyle(fontSize: 15.5, color: Colors.white)),
-              const SizedBox(height: 12),
-              IgnorePointer(child: TombolKuis('Mulai', ikon: Icons.play_arrow_rounded, lebar: false, kecil: true, ketuk: () {})),
-            ]),
-          ),
-          Container(width: 124, height: 124, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x40FFFFFF), shape: BoxShape.circle), child: GambarGi(x.id, s: 84)),
-        ]),
       ),
     );
   }

@@ -43,17 +43,18 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Tampilan apa pun | `goyang_layar` (GOYANG 0), `jelajah` (MASALAH 0), `pc_layar`, `akun_layar` |
 | Rapor, surat | `rapor_layar`, `surat_check` |
 | Tajwid, ebook | `tajwid_layar`, `ebook_layar`, `node tools/ebook/cek.mjs` |
-| Games Islami (kuis) | `kuis_cepat`, `petualang_layar`, `arena_layar` |
+| Games Islami (kuis) | `seru_layar` (SERU SALAH 0), `kuis_cepat`, `petualang_layar`, `arena_layar` |
 | Tamu, wali, menu | `tamu_layar`, `wali_layar`, `menu_beranda` |
 | Poster tamu, slogan | `poster_sama` (POSTER SALAH 0) |
 | Poster milad | `poster_milad.mjs` (MILAD SALAH 0) |
+| Pembaruan aplikasi (pil, baris di Akun dan Pengaturan tamu) | `pembaruan_layar` (PEMBARUAN SALAH 0), `sinyal_lemah` |
 | Peran, menu Admin, menu yang diringkas | `admin_layar`, `server_layar`, `ringkas_menu` |
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Kamus Bahasa | `kamus_layar` |
 | Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
-| Navigasi bawah mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
+| Navigasi mengambang mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
 | Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
 | Potong video story | `potong_video_uji` (POTONG SALAH 0) |
 | Folder "Lainnya", tombol kembali bawah, unduh sendiri, judul kitab, suara kuis | `baca_layar` (BACA SALAH 0) |
@@ -140,7 +141,7 @@ Preact + htm, dibundel esbuild. CSS: `theme`, `skin`, `dark`, `dark_manual`, `po
 | `src/tanya_kitab.js`, `src/paham.js`, `src/ai.js`, `src/ai_alat.js` | Tanya Kitab dan Asisten AI |
 | `src/tajwid_*.js`, `src/ebook*.js`, `src/quran.js`, `src/dzikir.js` | tajwid, ebook, mushaf, dzikir |
 | `src/kamus_bahasa.js`, `src/bahasa_*.js` | menu Kamus Bahasa (paket `bahasa`, digambar di shadow root); kata di `bahasa_kata.js` |
-| `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
+| `src/seru/`, `src/seru_*.js`, `src/gi_*.js`, `src/sirah.js`, `src/kuis*.js`, `src/arena_*.js`, `src/petualang*.js` | Games Islami (dulu Arena Ilmu) |
 | `src/publik.js` | tamu (`MENU()`, `LAYAR_TAMU`) |
 | `src/psb_data.js`, `src/daftar/`, `src/psb_admin.js` | pendaftaran santri baru: isian dan biaya, situs SMA dan SMP (`dist-daftar/`), layar Admin. Data pendaftar hanya untuk Admin dan Akun Server, dan tidak boleh lewat AI jalur gratis |
 | `src/pdf.js`, `src/word.js`, `src/surat.js` | rapor, surat, laporan |
@@ -179,18 +180,20 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - Orang tua hanya melihat garis besar (nama bab per mapel, `src/tema_pekan.js`), sekali sepekan sesudah pekannya selesai, dan hanya bila dinyalakan Wadir Kurikulum. Jangan menampilkan tulisan guru, tanggal, ketercapaian, atau ketertinggalan.
 
 **Games Islami**
-- Empat mode Balita, Anak-anak, Remaja, Dewasa. Pembagian umurnya tidak ditulis dan tidak ditanyakan. Balita dan Anak-anak: isinya beragam, bukan hanya agama.
+- Tiga mode Anak-anak, Remaja, Dewasa (permintaan pemilik 1 Jan 2027; Balita dan lembar kerja dihapus, jangan dibuat lagi). Pembagian umurnya tidak ditulis dan tidak ditanyakan. Anak-anak: isinya beragam, bukan hanya agama.
+- Permainan harus seru dan bisa diulang, tidak perlu banyak. Yang utama Lari, Ketapel, Gelembung, Menara (`src/seru/`, layar `src/seru_layar.js`). Soalnya berganti terus: yang paling jarang muncul didahulukan, dari `src/kuis_soal.js` dan bank tanya jawab (`src/kuis_bank.js`, buatan `tools/kuis/rakit_bank.mjs`).
+- Tetap ringan: gambar 3D permainan dalam satu lembar kecil (`tools/adegan/benda.py`, `lari.py`), tanpa berkas besar.
 - Suara tidak boleh kaku (olahan nada tipis saja), soal dibacakan otomatis, musik diam selama ada yang dibacakan, semuanya bisa dimatikan. Tanpa nyawa dan konfeti; hanya Kilat yang berwaktu.
 - **Nabi dan para sahabat tidak digambar dan tidak disuarakan.** Tiap kisah sirah menyebut sumbernya (`sb`).
 - Nama tokoh cukup nama depan; nama lengkap, kelas, dan data lain santri tidak boleh masuk repo.
-- Lembar kerja cetak (`src/lk_cetak.js`) tanpa identitas pondok, kop, kaki halaman, dan logo; nama aplikasi boleh sebagai teks. PDF dilihat dulu dan tersimpan hanya saat ditekan, layar tidak berpindah.
+- PDF hasil karya tanpa identitas pondok, kop, kaki halaman, dan logo; nama aplikasi boleh sebagai teks. PDF dilihat dulu dan tersimpan hanya saat ditekan, layar tidak berpindah.
 - Kalimat baru direkam alur "Suara kuis", gambar tokoh dan tempat oleh alur "Gambar adegan" (`tools/adegan/`, setelah itu `python3 tools/rapikan_adegan.py`).
 
 **Tampilan**
 - Berlaku untuk **semua akun** (staf semua peran dan wali) kecuali disebut khusus. Menyesuaikan HP, tablet, dan PC, terang dan gelap.
-- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur); "Lainnya" terbuka melayang gaya folder iPhone (`src/menu_folder.js`). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf, wali, dan tamu **mengambang** (jangan dibuat rata lagi), tengah = Kabar. **Semua navigasi bawah, juga yang di dalam menu, mengecil selama digulir lalu kembali saat berhenti** (`NAVIGASI` di `src/nav_kecil.js`; navigasi baru didaftarkan di situ).
+- Beranda akun: kepala hijau dengan motif bintang emas, kartu sholat, lalu Menu 2 baris (HP 7 menu + Lainnya, PC 15 + Lainnya, bisa diatur); "Lainnya" terbuka melayang gaya folder iPhone (`src/menu_folder.js`). Bentuk dan isi kartu sholat (putih bergaris emas) tidak diubah; saat digulir di HP, versi ringkasnya menempel di atas. Video dan artikel digulir ke bawah, bukan ke samping. Tab bawah staf, wali, dan tamu **mengambang** (jangan dibuat rata lagi), tengah = Kabar. **Navigasi yang mengambang, juga yang di dalam menu, mengecil selama digulir lalu kembali saat berhenti** (`NAVIGASI` di `src/nav_kecil.js`; navigasi mengambang baru didaftarkan di situ). Bilah kotak yang menempel di tepi bawah (Games, pembaca kitab, dzikir) tetap diam (permintaan pemilik 1 Jan 2027).
 - Tamu: tab Beranda, Al-Qur'an, Kabar (tengah), Pondok, Pengaturan, dengan tab bawah **mengambang**. **Menu tetap di Beranda, 2 baris seperti akun lain** (HP 7 menu + Lainnya), termasuk Al-Qur'an walau sudah punya tab, dan tidak dibagi ke tab lain; kotak cari di bawah Menu. Masuk wali/ustadz di tab Pondok; tab Pengaturan hanya pengaturan tamu dan akun Google, tiap baris harus berfungsi. Warna toska emas (`--tb-*` di `src/polish.css`).
-- Infaq (`src/infaq.js`): menu dan banner di Beranda (selalu tampil, tanpa tombol tutup, dengan pembatas dari Menu), pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Balita atau Anak-anak. Semua jalan masuk ke **halaman pembuka** (tujuan, tombol, riwayat), baru ke isian nominal; yang pembayarannya belum selesai langsung ke langkah bayar. Tujuannya khusus pengembangan aplikasi, bukan sosial. Kabar Terbaru (`src/infaq_kabar.js`) = laporan masuk per bulan dan rincian pemakaian yang ditulis Akun Server; angkanya tidak boleh dikarang.
+- Infaq (`src/infaq.js`): menu dan banner di Beranda (selalu tampil, tanpa tombol tutup, dengan pembatas dari Menu), pop-up saat membuka Games, Kitab, dan Tajwid (paling banyak 3 kali sehari). Untuk ustadz, wali, dan tamu; tidak di aplikasi toko, dan tanpa pop-up di Games mode Anak-anak. Semua jalan masuk ke **halaman pembuka** (tujuan, tombol, riwayat), baru ke isian nominal; yang pembayarannya belum selesai langsung ke langkah bayar. Tujuannya khusus pengembangan aplikasi, bukan sosial. Kabar Terbaru (`src/infaq_kabar.js`) = laporan masuk per bulan dan rincian pemakaian yang ditulis Akun Server; angkanya tidak boleh dikarang.
 - Data infaq (`mk_infaq`, `mk_infaqBukti`: nama, kontak, bukti) hanya untuk Akun Server (Admin hanya selama Akun Server belum aktif); jangan dicatat di Riwayat perubahan. Pendapatan hanya yang ditandai masuk oleh Akun Server; AI hanya mencocokkan bukti. Ustadz, wali, dan tamu hanya melihat nama (atau "Hamba Allah") dan jumlah yang sudah masuk, sebagai **3 kapsul kecil terpisah** yang transparan di atas tab bawah (`KapsulInfaq`, pilihan pemilik 30 Des 2026): "Nama infaq Rp…", tiga terbaru yang umurnya paling lama 7 hari, tampil bersamaan sekali tiap aplikasi dibuka, hilang 7 detik, tanpa tombol X, digeser untuk menutup, ditekan membuka Infaq.
 - Menu Admin: daftar berkelompok di Data Master, menu mirip jadi satu halaman bertab. Tab Akun: daftar berkelompok; yang jarang dipakai ke "Lainnya", jangan dihapus.
 - **Satu fungsi satu menu** (permintaan pemilik 28 Des 2026): jangan menaruh layar yang sama di beberapa menu. Prestasi & Lomba dan Pantau Hafalan sudah dilepas, jangan dipasang lagi. Rapat Evaluasi hanya di Laporan.
@@ -199,16 +202,17 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 - **Tab yang mengganti isi layar bisa digeser kiri-kanan** (`src/geser_isi.js`, aturannya sama dengan aplikasi HP) dan berhenti tepat di tempatnya. `role="tablist"` dan `<Seg>` di dalam `SubHeader` ikut sendiri; `<Seg geser="ya">` untuk tab di tubuh layar; isian formulir ditandai `diam`/`data-diam`. Kartu selebar layar memakai `.gsr-rak`, bukan gulir browser. Tidak digeser: tab bawah utama, formulir, lembar.
 - Semua bacaan terunduh sendiri di belakang layar (`src/bekal.js`), **kecuali murottal** yang diunduh manual. Berkas bacaan baru yang besar didaftarkan di `daftarBekal`. Keluar akun wajib menghapus salinan data pondok di browser.
 - Huruf ayat tetap LPMQ. **Kerapian semua halaman mengikuti NU Online** (baris rata, tanda waqaf kecil dan rapat di akhir kata); teks dan jenis tanda waqaf tetap Mushaf Kemenag.
-- **Poster milad** (permintaan pemilik 1 Jan 2027): ustadz dan santri berbeda gambar. Ustadz: foto di kiri, judul besar, jabatan, doa di kotak. Santri: judul dan umur di kiri, foto di kanan, nama dan doa di bidang bawah. Fotonya tanpa bingkai; yang belum dipotong tepinya memudar (`FotoMilad`). Di bawah nama ustadz tidak ditulis "Al Muawanah". Doanya sama dengan keterangan kabar, berbeda untuk ustadz dan santri (`DOA_MILAD` di `src/poster.js`). Tanpa foto gedung dan kaki situs/IG/TikTok. Umur tampil untuk staf, dan bagi wali hanya umur anaknya; tidak untuk tamu, karena tahun lahir bagian kata sandi wali.
+- **Poster milad** (permintaan pemilik 1 Jan 2027): ustadz dan santri berbeda gambar. Ustadz: foto di kiri, judul besar, doa di kotak. Santri: judul dan umur di kiri, foto di kanan, nama dan doa di bidang bawah. Fotonya tanpa bingkai; yang belum dipotong tepinya memudar (`FotoMilad`). Di bawah nama ustadz tidak ditulis jabatan, umur, atau "Al Muawanah". Doanya sama dengan keterangan kabar, berbeda untuk ustadz dan santri (`DOA_MILAD` di `src/poster.js`). Tanpa foto gedung dan kaki situs/IG/TikTok. Umur hanya di poster santri: tampil untuk staf, dan bagi wali hanya umur anaknya; tidak untuk tamu, karena tahun lahir bagian kata sandi wali.
 - Jangan memakai `lang="ar"` pada teks berhuruf LPMQ. Kalimat Arab di poster lewat `tools/poster/arab_path.py`.
 - Kamus Bahasa: pencarian kata yang utama, gambar hanya membantu. **Tanpa suara mesin**; tombol Dengar hanya untuk rekaman orang yang disetujui guru. Kata baru ditandai belum diperiksa sampai guru bahasa memeriksanya.
 - Bahasa Inggris dan Arab hanya untuk sistem (menu, tombol); isi tetap Indonesia. Teks antarmuka baru: `src/kamus2.js`.
 
 **Sudah dicoba atau diusulkan lalu ditolak (jangan dibuat lagi)**
+- Kuis pekanan "Kuis Islami" lima soal di Beranda dan di dalam Games (dihapus pemilik 1 Jan 2027); mode Balita; lembar kerja.
 - Pesan (DM) antarakun; menu berfolder; satu pintu "Rekap Modul"; geser antar-tab **bawah utama**; pemutar murottal mengambang; tombol tengah tab bawah yang menonjol; kartu Penyemangat dan info libur di Beranda; libur panjang otomatis; akun demo.
 - Mewajibkan akun Google untuk siapa pun (dibatalkan pemilik 29 Des 2026: merepotkan).
 - Wali membuat sandi sendiri, wajib ganti sandi awal, kunci akun karena salah sandi, perkiraan khatam, syahriah atau tabungan, satu akun banyak anak.
-- Rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.
+- Ringkasan nilai santri di situs umum (situs latihan presentasi rapor dihentikan pemilik 1 Jan 2027); rapor digital untuk wali; peringkat atau hukuman untuk hari kosong; tampilan yang ramai atau berlebihan.
 
 ## 6. Cara kerja dengan pemilik
 - Kerjakan sesuai permintaan, berurutan dari atas. Jangan menambah fitur yang tidak diminta; usulkan saja. "Bahas dulu" = jangan ubah kode atau rilis.

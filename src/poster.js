@@ -121,8 +121,8 @@ function Khatam({ x, k }) {
 const WARNA_SANTRI = [{ u: "#17406D", t: "#0F2E52" }, { u: "#0F6460", t: "#094744" }, { u: "#7C3030", t: "#581F20" }];
 // Doa milad: di keterangan kabar, dan di posternya. Tanpa umur, karena keterangan ikut tampil untuk tamu.
 export const DOA_MILAD = {
-  santri: ["Semoga umurnya berkah, hafalannya kuat, dan menjadi penyejuk hati kedua orang tua.", "Semoga tambah sehat, tambah baik akhlaknya, dan makin dekat dengan Al-Qur'an.", "Semoga langkahnya selalu dijaga Allah dan cita-citanya dimudahkan."],
-  staff: ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
+  santri: ["Semoga Allah memberkahi umurnya, sehat selalu, dimudahkan dalam mencari ilmu, dan menjadi hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
+  staff: ["Semoga Allah memberkahi umurnya, sehat selalu, dilapangkan rezekinya, dan dimudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
 };
 export const doaMilad = (jenis, nama) => { const l = DOA_MILAD[jenis]; return l[jumlahHuruf(nama) % l.length]; };
 const jumlahHuruf = n => [...String(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -153,11 +153,9 @@ function MiladUstadz({ x, k }) {
     <rect width=${W} height=${H} fill="#F6F6F2" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
     <${Kepala} warna=${SAGE} />
     <${FotoMilad} x=${x} k=${k} cx=${290} h=${690} y2=${1060} cy=${680} kotak=${[0, 270, 560, 830]} warna=${EMAS} />
-    <${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
+    <g transform="translate(0 45)"><${ArabPath} t="بَارَكَ اللّٰهُ فِيْ عُمْرِكَ" x=${ck} y="424" size="74" fill=${SAGE} />
     <text x=${ck} y="592" text-anchor="middle" font-family=${ANTON} font-size="134" fill=${SAGE}>SELAMAT</text><text x=${ck} y="784" text-anchor="middle" font-family=${ANTON} font-size="193" fill=${SAGE}>MILAD</text>
-    <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text>
-    ${x.jabatan ? html`<text x=${ck} y=${x.umur ? 912 : 940} text-anchor="middle" font-family=${ISI} font-weight="700" font-size=${x.umur ? 22 : 30} fill=${SAGE}>${x.jabatan}</text>` : null}
-    ${x.umur ? html`<text data-umur=${x.umur} x=${ck} y=${x.jabatan ? 976 : 964} text-anchor="middle" font-family=${ANTON} font-size=${x.jabatan ? 56 : 68} fill=${SAGE}>yang ke-${x.umur}</text>` : null}
+    <rect x=${kn - lb} y="810" width=${lb} height="70" fill=${EMAS} /><text data-nama="1" x=${ck} y=${845 + un * 0.42} text-anchor="middle" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text></g>
     <ellipse cx=${C} cy="1258" rx="400" ry="22" fill=${`url(#${k}by)`} /><rect x=${x1 + 3} y="1050" width=${kn - x1 - 6} height="204" rx="26" fill=${`url(#${k}kt)`} />
     ${doa.map((t, i) => html`<text x=${C} y=${yd + i * 44} text-anchor="middle" font-family=${ISI} font-weight="700" font-size="31" fill="#fff">${(i ? "" : "“") + t + (i === doa.length - 1 ? "”" : "")}</text>`)}`;
 }
@@ -165,7 +163,7 @@ function MiladUstadz({ x, k }) {
 function Milad({ x, k }) {
   if (String(x.id).startsWith("milad-staff")) return MiladUstadz({ x, k });
   const w = WARNA_SANTRI[jumlahHuruf(x.nama) % WARNA_SANTRI.length], lk = 380, ck = 76 + lk / 2, dy = x.umur ? 0 : 90;
-  const nm = singkatNama(x.nama), un = Math.min(96, Math.floor(920 / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("santri", x.nama), 52);
+  const nm = singkatNama(x.nama), un = Math.min(96, Math.floor(920 / Math.max(1, lebarAnton(nm)))), doa = barisRata(doaMilad("santri", x.nama), 58);
   return html`<defs><radialGradient id=${k + "nd"}><stop offset="0" stop-color=${w.u} stop-opacity=".1" /><stop offset="1" stop-color=${w.u} stop-opacity="0" /></radialGradient>
       <linearGradient id=${k + "bw"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color=${w.u} /><stop offset="1" stop-color=${w.t} /></linearGradient></defs>
     <rect width=${W} height=${H} fill="#F6F7F8" />${NODA.map(([a, b, c, d]) => html`<ellipse cx=${a} cy=${b} rx=${c} ry=${d} fill=${`url(#${k}nd)`} />`)}
@@ -176,7 +174,7 @@ function Milad({ x, k }) {
     ${x.umur ? html`<g data-umur=${x.umur}><text x="78" y="860" font-family=${ANTON} font-size="56" fill=${w.u}>yang ke-</text><text x="268" y="860" font-family=${ANTON} font-size="180" fill=${EMAS}>${x.umur}</text></g>` : null}
     <path d="M0 936 L1080 866 V1350 H0Z" fill=${EMAS} /><path d="M0 950 L1080 880 V1350 H0Z" fill=${`url(#${k}bw)`} />
     <text data-nama="1" x="76" y="1092" font-family=${ANTON} font-size=${un} fill="#fff">${nm}</text><rect x="78" y="1122" width="120" height="8" rx="4" fill=${EMAS} />
-    ${doa.map((t, i) => html`<text x="76" y=${1196 + i * 52} font-family=${ISI} font-weight="700" font-size="36" fill="#fff">${t}</text>`)}`;
+    ${doa.map((t, i) => html`<text x="76" y=${1190 + i * 47} font-family=${ISI} font-weight="700" font-size="32" fill="#fff">${t}</text>`)}`;
 }
 const INFO = {
   kahfi: { kicker: "PENGINGAT JUM'AT", judul: ["JUM'AT", "BERKAH"], ar: "سُوْرَةُ الْكَهْفِ", kotak: ["Siapa membaca Surah Al-Kahfi pada hari Jum'at,", "ia diterangi cahaya di antara dua Jum'at.", "(HR. Al-Hakim)"] },

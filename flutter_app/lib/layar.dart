@@ -21,8 +21,7 @@ import 'layar_ceklis.dart';
 import 'layar_cari.dart' show LayarCari;
 import 'layar_info.dart';
 import 'kabar.dart';
-import 'kuis.dart' show KuisBersama, MainKuis;
-import 'harian.dart' show putaranKuis;
+import 'kuis.dart' show MainKuis;
 import 'layar_kuis.dart';
 import 'layar_kabar.dart';
 import 'layar_kalender.dart';
@@ -286,8 +285,8 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Artikel Islami' || menu == 'Artikel') {
       _pergi(const LayarArtikel());
     } else if (menu == 'Games Islami') {
-      // Games mode Balita dan Anak-anak: tanpa ajakan infaq
-      _pergi(const {'balita', 'anak'}.contains(MainKuis.mode) ? const LayarKuis() : DenganAjakan(wali: widget.p.wali, child: const LayarKuis()));
+      // Games mode Anak-anak: tanpa ajakan infaq
+      _pergi(MainKuis.mode == 'anak' ? const LayarKuis() : DenganAjakan(wali: widget.p.wali, child: const LayarKuis()));
     } else {
       _belum(menu);
     }
@@ -489,8 +488,6 @@ class _LayarUtamaState extends State<LayarUtama> {
         MomenAnanda(sid: p.id.substring(2), nama: p.nama.split(' ').first),
         pemisahBagian,
         const KartuHariIni(),
-        pemisahBagian,
-        KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
         if (kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,
           KartuKajian(video: kartu!.video, artikel: kartu!.artikel, buka: _buka),
@@ -529,10 +526,6 @@ class _LayarUtamaState extends State<LayarUtama> {
           ),
         ),
         const KartuHariIni(),
-        if (p.umum) ...[
-          pemisahBagian,
-          KartuKuis(skor: KuisBersama.hasil(putaranKuis(Data.sekarang()).putaran)?.skor ?? kartu?.skor, buka: () => _pergi(const LayarKuisBersama())),
-        ],
         if (_laporanBaru.isNotEmpty) KartuLaporan(laporan: _laporanBaru, buka: () => _pergi(LayarSatuLaporan(jenis: _laporanBaru.first.jenis, label: _laporanBaru.first.label))),
         if (p.umum && kartu != null && (kartu!.video.isNotEmpty || kartu!.artikel.isNotEmpty)) ...[
           pemisahBagian,

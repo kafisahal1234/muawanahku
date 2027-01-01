@@ -64,6 +64,13 @@ cek(L.hariAktif(T, "halaqah", "29") && L.hariAktif(T, "kbm", "29"), "hari uji ha
   sama(satu(pada("08:00", { koreksiKitab: ts => ({ k: { ts } }) }), "kkitab:", "koreksi kitab"), "adm,wth", "koreksi kitab: Admin dan Wadir");
   e = satu(pada("16:05", { cekSehat: { x: { santri: "s1", bulan: "2027-01" } } }, "2027-01-26"), "cs:", "cek kesehatan"); cek(ke(e) === "mus" && /1 dari 2/.test(e.isi), "cek kesehatan: wali asrama", e);
   cek(!awal(pada("16:05", {}, "2027-01-20"), "cs:").length, "cek kesehatan hanya 5 hari sebelum bulan habis"); }
+// pengingat 15 menit sebelum sholat: tepat waktu, sisa menitnya benar, sekali per waktu, dan tergantikan kabar "telah tiba"
+{ const { jadwalMenit, WAJIB, fmtMenit } = await import("../src/sholat.js"), j = jadwalMenit(T); I.isiData(dasar());
+  for (const k of WAJIB) { const e = satu(pada(fmtMenit(j[k] - 15)), "sholat15:", "jelang " + k); cek(e.judul === `15 menit lagi masuk waktu ${k}` && ke(e) === "semua-staff,semua-wali" && e.isi.includes(fmtMenit(j[k]).replace(":", ".")), "jelang " + k, e);
+    cek(e.tag === satu(pada(fmtMenit(j[k])), "sholat:", "tiba " + k).kunci && M.isiKiriman(e, { token: "T" }).webpush.headers.TTL === "900", "jelang tergantikan", e);
+    cek(!awal(pada(fmtMenit(j[k] - 16)), "sholat15:").length && !awal(pada(fmtMenit(j[k])), "sholat15:").length, "jelang hanya sebelum waktunya");
+    cek(satu(pada(fmtMenit(j[k] - 12)), "sholat15:", "jelang terlambat").judul.startsWith("12 menit"), "sisa menit sebenarnya");
+    const t = new Date(`${T}T${fmtMenit(j[k] - 15)}:00+07:00`).getTime(); cek(I.tungguJelang(new Date(t - 200e3)) === t && I.tungguJelang(new Date(t - 290e3)) === null && I.tungguJelang(new Date(t)) === null, "tungguJelang " + k); } }
 // mesin: `diam`, `kecuali`, dan HP yang sudah memberi tahu waktu sholat sendiri tidak dikirimi
 { const kirim = [], kotak = {}, tok = [["t1", { token: "A", jenis: "wali", uid: "s1" }], ["t2", { token: "B", jenis: "wali", uid: "s2", perangkat: "Aplikasi HP Android", adzan: true }]].map(([id, d]) => ({ id, data: () => d }));
   const koleksi = c => ({ doc: id => ({ c, id }), get: async () => (c === "mk_pushToken" ? tok : []), where: () => ({ limit: () => ({ get: async () => ({ empty: true, forEach() { } }) }) }) });

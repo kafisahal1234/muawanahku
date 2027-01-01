@@ -1,4 +1,4 @@
-// Lembar cetak A4: surat Kesantrian, rapor, laporan ananda, piagam, lembar kerja Games Islami, dan jawaban Tanya Kitab. Lembarnya disusun oleh kode web yang sama
+// Lembar cetak A4: surat Kesantrian, rapor, laporan ananda, piagam, dan jawaban Tanya Kitab. Lembarnya disusun oleh kode web yang sama
 // (uji/cetak/) di dalam halaman tertutup di HP, jadi bentuk PDF dan Word-nya persis dengan web.
 import 'dart:convert';
 
@@ -22,7 +22,6 @@ class Cetakan {
   Cetakan.ananda(List<String> santri, String ref, {String? nama}) : this({'jenis': 'ananda', 'santri': santri, 'ref': ref, 'nama': nama}, const [...kolBelajar, 'bap'], {...santri});
   Cetakan.piagam(String santri, {int? juz}) : this({'jenis': 'piagam', 'santri': santri, 'juz': juz, 'khatam': juz == null}, const [...kolInduk, 'setoran', 'dataAwal', 'prestasi', 'ttd'], {santri});
 
-  Cetakan.lembar(String topik, String mode, {bool kunci = false}) : this({'jenis': 'lembar', 'topik': topik, 'mode': mode, 'kunci': kunci}, const [], const {}, halaman: 'lembar.html', paket: 'cetak-lembar');
   Cetakan.jawab(Map<String, Object?> data) : this({'jenis': 'jawab', 'data': data}, const [], const {}, halaman: 'jawab.html', paket: 'cetak-jawab');
 
   static const kolBelajar = [...kolInduk, 'jadwal', 'setoran', 'dataAwal', 'tahsin', 'tahsinAwal', 'target', 'absenHalaqah', 'absenKelas', 'mutabaah', 'mutLibur', 'izin', 'izinGuru'];
@@ -115,17 +114,6 @@ class _LayarCetakState extends State<LayarCetak> {
     _kirimData();
   }
 
-  /// Gambar yang diminta halaman (tokoh dan latar lembar kerja), diunduh sekali lalu dibaca dari HP.
-  Future<void> _gambar(String n) async {
-    var alamat = '';
-    try {
-      alamat = 'data:image/webp;base64,${base64Encode(await (await Berkas.gambar('adegan/$n.webp')).readAsBytes())}';
-    } catch (e) {
-      debugPrint('cetak gambar $n: $e');
-    }
-    await _web!.runJavaScript('gambarSiap(${jsonEncode(n)}, "$alamat")');
-  }
-
   Future<void> _kirimData() async {
     final a = Data.aktif, isi = base64Encode(utf8.encode(jsonEncode({'data': cetakan.data(), 'akun': a == null ? null : {'kind': a.wali ? 'wali' : 'staff', 'id': a.id}, 'minta': {...cetakan.minta, 'ke': ++_ke}}, toEncodable: (_) => null)));
     for (var i = 0; i < isi.length; i += 400000) {
@@ -145,8 +133,6 @@ class _LayarCetakState extends State<LayarCetak> {
           debugPrint('cetak: $e');
           if (mounted) setState(() => galat = 'Lembar belum bisa disusun. Coba lagi.');
         }
-      case 'gambar':
-        await _gambar('${x['n']}');
       case 'siap':
         if (x['ke'] != _ke) return;
         setState(() {

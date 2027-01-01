@@ -8,7 +8,7 @@ import { S, segarkanTampilan } from "./store.js";
 import * as L from "./logic.js";
 import { HERO_GEDUNG } from "./hero_aset.js";
 import { bacaDoc, diStorage } from "./cloud.js";
-import { SlidePsb, SlideJadwal, psbTayang, statusPsb, PSB } from "./psb_tamu.js";
+import { SlidePsb, SlideGelombang, SlideJadwal, spandukKini, psbTayang, statusPsb, PSB } from "./psb_tamu.js";
 import { slideDb, hadisBawaan, statusSlide, fotoSlide, linkAman, Pemutar, MAKS_SLIDE } from "./beranda_geser.js";
 
 // Website pondok: ganti `aktif` menjadi true setelah situsnya terbit (22 Des 2026 domain masih halaman parkir Hostinger)
@@ -57,10 +57,10 @@ export function susunPoster(semua) {
   let adm = isi.filter(s => statusSlide({ aktif: true, ...s }) === "aktif" || buang(s, "status"));
   if (psbTayang()) adm = adm.filter(s => !psb(s) || (s.ts || 0) > PSB.dibuat || buang(s, "psb"));
   adm = adm.filter((s, n) => n < MAKS_SLIDE || buang(s, "penuh"));
-  // urutan (v8.84): gedung + motto pondok → PSB → jadwal PSB → poster Admin lainnya
+  // urutan (v27.8): spanduk gelombang yang dibuka (menggantikan slide PSB umum) → gedung + motto pondok → PSB → jadwal PSB → poster Admin lainnya
   if (!psbTayang()) return { tampil: [{ id: "kenali", bawaan: "kenali" }, ...adm], lewat };
-  const psbAdm = adm.filter(psb);
-  return { tampil: [{ id: "kenali", bawaan: "kenali" }, ...(psbAdm.length ? psbAdm : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }, ...adm.filter(s => !psbAdm.includes(s))], lewat };
+  const psbAdm = adm.filter(psb), glb = !!spandukKini();
+  return { tampil: [...(glb ? [{ id: "gelombang", bawaan: "gelombang" }] : []), { id: "kenali", bawaan: "kenali" }, ...(psbAdm.length ? psbAdm : glb ? [] : [{ id: "psb", bawaan: "psb" }]), { id: "jadwal", bawaan: "jadwal" }, ...adm.filter(s => !psbAdm.includes(s))], lewat };
 }
 export const daftarPoster = lokal => susunPoster(slideTamu(lokal)).tampil;
 
@@ -76,7 +76,7 @@ const Kenali = () => html`<span class="pt-ken" role="img" aria-label="Gedung Kam
 // satu poster (dipakai Beranda tamu & pratinjau Admin)
 export function PosterTamu({ s, foto, diam }) {
   if (s.bawaan) {
-    if (s.bawaan !== "kenali") return html`<a class="pt-s psb-s" href=${tautanPsb()} target="_blank" rel="noopener" aria-label=${`Penerimaan santri baru ${PSB.tahun}, tingkat ${PSB.tingkat}. ${statusPsb().teks}. Buka website pendaftaran`}>${s.bawaan === "psb" ? html`<${SlidePsb} />` : html`<${SlideJadwal} foto=${html`<${FotoGedung} />`} />`}</a>`;
+    if (s.bawaan !== "kenali") return html`<a class="pt-s psb-s" href=${tautanPsb()} target="_blank" rel="noopener" aria-label=${`Penerimaan santri baru ${PSB.tahun}, tingkat ${PSB.tingkat}. ${statusPsb().teks}. Buka website pendaftaran`}>${s.bawaan === "gelombang" ? html`<${SlideGelombang} />` : s.bawaan === "psb" ? html`<${SlidePsb} />` : html`<${SlideJadwal} foto=${html`<${FotoGedung} />`} />`}</a>`;
     if (SITUS.aktif) return html`<a class="pt-s" href=${SITUS.url} target="_blank" rel="noopener"><${Kenali} /></a>`;
     return html`<button type="button" class="pt-s" onClick=${() => keCari("")}><${Kenali} /></button>`;
   }

@@ -1,10 +1,10 @@
 // v9.47 Main bergambar: permainan untuk adik yang belum bisa membaca (pilihan Anak dan Semua). Gambar besar, sedikit tulisan, tidak bisa kalah:
-// jawaban yang belum tepat cukup bergoyang lalu boleh dicoba lagi. Suara orang = rekaman; nama huruf hijaiyah tidak dibacakan; bacaan ayat memakai suara qari. v9.50: pecah balon, yang beda, lanjutkan pola.
+// jawaban yang belum tepat cukup bergoyang lalu boleh dicoba lagi. Suara orang = rekaman; nama huruf hijaiyah tidak dibacakan; bacaan ayat memakai suara qari. Isinya tinggal tiga: huruf kembar, hewan di Al-Qur'an, dengar surah (1 Jan 2027).
 import { IsiTulis } from "./tulis_huruf.js";
 import { useState, useEffect, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Kerangka } from "./ui.js";
 import { rng, acak } from "./hariini.js";
-import { Gb, Bangun, useKuis, WARNA } from "./kuis_rupa.js";
+import { Gb, useKuis } from "./kuis_rupa.js";
 import { pasangHuruf } from "./quran.js";
 import { HURUF } from "./buku_peta.js";
 import { SURAH } from "./quran_meta.js";
@@ -14,23 +14,12 @@ import { Kelopak } from "./kebun.js";
 
 // hewan yang disebut dalam Al-Qur'an (terjemah Kemenag 2019)
 const HEWAN = [["gajah", "gajah", 105, 1], ["lebah", "lebah", 16, 68], ["semut", "semut", 27, 18], ["labalaba", "laba-laba", 29, 41], ["sapi", "sapi", 2, 67], ["unta", "unta", 88, 17], ["burung", "burung", 67, 19], ["kuda", "kuda", 100, 1], ["ikan", "ikan", 37, 142], ["serigala", "serigala", 12, 13], ["katak", "katak", 7, 133], ["ular", "ular", 20, 20]];
-export const BUAH = [["apel", "apel"], ["pisang", "pisang"], ["jeruk", "jeruk"], ["stroberi", "stroberi"], ["semangka", "semangka"], ["bintang", "bintang"], ["balon", "balon"], ["ikan", "ikan"]];
-export const BAYANG = ["gajah", "unta", "sapi", "kucing", "kelinci", "katak", "ular", "masjid", "bulan", "payung", "bus", "perahu", "apel", "pisang", "anggur", "ayam", "ikan", "burung"];
 export const KEMBAR = ["masjid", "bulan", "matahari", "lebah", "ikan", "kucing", "apel", "anggur", "balon", "unta", "perahu", "ayam"];
 const SURAT = [1, 112, 113, 114, 108, 103, 110, 105];
 const LAIN = [["ب", "ت", "ث"], ["ج", "ح", "خ"], ["د", "ذ"], ["ر", "ز"], ["س", "ش"], ["ص", "ض"], ["ط", "ظ"], ["ع", "غ"], ["ف", "ق"]]; // huruf yang mirip baru dipasangkan di soal akhir
-export const WB = ["merah", "kuning", "biru", "hijau", "jingga", "ungu", "merah muda", "cokelat"], BP = ["lingkaran", "segitiga", "persegi", "bintang", "hati", "belah ketupat"];
-export const SERUPA = [["kucing", "singa"], ["apel", "stroberi"], ["pisang", "semangka"], ["ikan", "burung"], ["bulan", "bintang"], ["balon", "payung"], ["bus", "perahu"], ["kelinci", "ayam"], ["matahari", "bulan"], ["mobil", "sepeda"], ["buku", "pensil"], ["kupu", "lebah"]];
 const GAMES = [
-  { id: "balon", n: "Pecah balon", w: "#D9468A", ajak: "Pecahkan balon!" },
   { id: "huruf", n: "Huruf kembar", w: "#2F7FC1", ajak: "Cari huruf yang sama." },
-  { id: "tulis", n: "Tulis huruf", w: "#C2542B", ajak: "Ikuti hurufnya dengan jari." },
-  { id: "hitung", n: "Ayo berhitung", w: "#1E8A6B", ajak: "Ada berapa?" },
-  { id: "beda", n: "Cari yang beda", w: "#C2542B", ajak: "Mana yang beda?" },
-  { id: "pola", n: "Lanjutkan pola", w: "#5B4A9E", ajak: "Lanjutannya apa?" },
   { id: "hewan", n: "Hewan di Al-Qur'an", w: "#7A5BC0", ajak: "Cari hewannya." },
-  { id: "bayang", n: "Cari bayangan", w: "#B5476B", ajak: "Ini bayangan apa?" },
-  { id: "kembar", n: "Kartu kembar", w: "#9A6A0B", ajak: "Buka dua kartu yang sama." },
   { id: "dengar", n: "Dengar surah", w: "#0E6B5D", ajak: "Pilih surah, lalu dengarkan." }];
 export const HURUF_AR = [...new Set(HURUF.map(h => h.ar))].filter(x => x.length === 1);
 export const mirip = a => (LAIN.find(x => x.includes(a)) || []).filter(x => x !== a);
@@ -38,17 +27,10 @@ export const mirip = a => (LAIN.find(x => x.includes(a)) || []).filter(x => x !=
 function susun(g, seed) {
   const r = rng(seed), ak = l => acak(l, Math.floor(r() * 1e9)), ambil = (l, n) => ak(l).slice(0, n);
   if (g === "huruf") return ambil(HURUF_AR, 5).map((a, i) => { const m = i >= 3 ? mirip(a) : [], sisa = ak(HURUF_AR.filter(x => x !== a && !mirip(a).includes(x))); return { a, op: ak([a, ...m, ...sisa].slice(0, i < 2 ? 3 : 4)) }; });
-  if (g === "tulis") return ambil(HURUF_AR, 4).map(a => ({ a }));
-  if (g === "hitung") return ambil(BUAH, 5).map((b, i) => { const n = 1 + Math.floor(r() * (i < 2 ? 4 : 6)) + (i > 2 ? 3 : 0); const op = new Set([n]); while (op.size < 3) { const x = n + Math.floor(r() * 5) - 2; if (x > 0) op.add(x); } return { b, n, op: [...op].sort((p, q) => p - q) }; });
   if (g === "hewan") return ambil(HEWAN, 5).map((h, i) => ({ h, op: ak([h, ...ak(HEWAN.filter(x => x !== h)).slice(0, i < 2 ? 1 : 3)]) }));
-  if (g === "bayang") return ambil(BAYANG, 5).map((a, i) => ({ a, op: ak([a, ...ak(BAYANG.filter(x => x !== a)).slice(0, i < 2 ? 2 : 3)]) }));
-  if (g === "balon") return ambil(WB, 5).map((w, i) => { const n = 2 + (i > 1) + (i > 3), lain = WB.filter(x => x !== w); return { w, n, b: ak([...Array.from({ length: n }, () => w), ...Array.from({ length: 4 + (i > 2 ? 2 : 0) }, () => lain[Math.floor(r() * lain.length)])]) }; });
-  if (g === "beda") return ambil(SERUPA, 5).map(([a, b], i) => { const n = [3, 4, 6, 6, 9][i], k = Math.floor(r() * n), tukar = r() < 0.5; return { k, l: Array.from({ length: n }, (_, j) => ((j === k) !== tukar ? b : a)) }; });
-  if (g === "pola") return [0, 1, 2, 3, 4].map(i => { const w = ambil(WB, 3), b = i % 2 ? ambil(BP, 3) : Array(3).fill(ambil(BP, 1)[0]), kod = i < 3 ? [0, 1, 0, 1, 0] : [0, 1, 2, 0, 1], jw = i < 3 ? 1 : 2; return { p: kod.map(x => [b[x], w[x]]), jw, isi: [0, 1, 2].map(x => [b[x], w[x]]), op: ak([0, 1, 2]) }; });
-  if (g === "kembar") return [3, 4].map(n => ({ kartu: ak(ambil(KEMBAR, n).flatMap(x => [x, x])) }));
   return [];
 }
-const teksAjak = (g, s) => (g === "balon" ? `Pecahkan balon ${s.w}!` : g === "hitung" ? `Ada berapa ${s.b[1]}?` : g === "hewan" ? `Mana ${s.h[1]}?` : (GAMES.find(x => x.id === g) || {}).ajak);
+const teksAjak = (g, s) => (g === "hewan" ? `Mana ${s.h[1]}?` : (GAMES.find(x => x.id === g) || {}).ajak);
 const surahN = s => SURAH[s - 1][0];
 
 export function KuisBalita({ g }) {
@@ -57,12 +39,12 @@ export function KuisBalita({ g }) {
   if (!H) return html`<div class="kl qz qb" style="--kw:#2F7FC1"><${Panggung} lagu="adik" judul=${x ? x.n : "Main bergambar"} /><div class="wrap qz-isi">${err ? html`<p class="kl-kosong">${err}</p>` : html`<${Kerangka} n=${4} />`}</div></div>`;
   return x ? html`<${Main} g=${x} key=${g} />` : html`<${Rak} />`;
 }
-const contoh = { balon: html`<${Balon} w="merah" /><${Balon} w="kuning" /><${Balon} w="biru" />`, pola: html`<${Bangun} b="lingkaran" w="kuning" /><${Bangun} b="bintang" w="putih" /><${Bangun} b="lingkaran" w="kuning" />`, huruf: html`<i class="qb-h">ب</i><i class="qb-h">ب</i>`, tulis: html`<i class="qb-h titik">ج</i>` };
+const contoh = { huruf: html`<i class="qb-h">ب</i><i class="qb-h">ب</i>` };
 function Rak() {
   useEffect(() => { const w = setTimeout(() => bicara("Mau main apa?"), 500); return () => clearTimeout(w); }, []);
-  const G2 = { hitung: ["apel", "apel", "apel"], beda: ["kucing", "kucing", "singa"], hewan: ["gajah"], bayang: ["kucing"], kembar: ["bulan", "bulan"], dengar: ["masjid"] };
+  const G2 = { hewan: ["gajah"], dengar: ["masjid"] };
   return html`<div class="kl qz qb" style="--kw:#2F7FC1"><${Panggung} lagu="adik" judul="Main bergambar"><p class="qb-ajak">Mau main apa?</p></${Panggung}>
-    <div class="wrap qz-isi"><div class="qb-rak">${GAMES.filter(x => ["huruf", "hewan", "dengar"].includes(x.id)).map(x => html`<button type="button" key=${x.id} class=${"g-" + x.id} style=${`--kw:${x.w}`} onClick=${() => { bunyi("pilih"); nav.go("kuisBalita", { g: x.id }); }}><span class="qb-c">${contoh[x.id] || G2[x.id].map((n, i) => html`<${Gb} key=${i} n=${n} kelas=${x.id === "bayang" ? "hitam" : ""} />`)}</span><b>${x.n}</b></button>`)}</div>
+    <div class="wrap qz-isi"><div class="qb-rak">${GAMES.map(x => html`<button type="button" key=${x.id} class=${"g-" + x.id} style=${`--kw:${x.w}`} onClick=${() => { bunyi("pilih"); nav.go("kuisBalita", { g: x.id }); }}><span class="qb-c">${contoh[x.id] || G2[x.id].map((n, i) => html`<${Gb} key=${i} n=${n} />`)}</span><b>${x.n}</b></button>`)}</div>
       <p class="qz-ket">Gambar besar dan dibacakan, untuk adik yang belum bisa membaca. Gambar: Noto Emoji (Apache-2.0).</p></div></div>`;
 }
 const Ulangi = ({ t }) => html`<button type="button" class="qb-ulang" aria-label=${"Bacakan lagi: " + t} onClick=${() => bicara(t)}><${Icon} n="volume" s=${28} w=${2.2} /></button>`;
@@ -78,7 +60,7 @@ function Main({ g }) {
   const lagi = () => { setTamat(null); setS({ q: susun(g.id, Date.now() & 0x7fffffff), i: 0 }); };
   if (g.id === "dengar") return html`<${Dengar} g=${g} />`;
   if (tamat) return html`<div class="kl qz qb" style=${`--kw:${g.w}`}><${Panggung} lagu="adik" judul=${g.n} kelas="hebat"><${Kelopak} /><div class="qb-hebat"><${Gb} n="bintang" /><h2>MasyaAllah, hebat!</h2><p>+10 poin</p></div></${Panggung}><div class="wrap qz-isi qb-akhir"><button type="button" class="kl-lanjut" onClick=${lagi}><${Icon} n="repeat" s=${24} w=${2.4} />Main lagi</button><button type="button" class="kl-kedua" onClick=${() => nav.back()}>Pilih permainan lain</button></div></div>`;
-  const Isi = { huruf: IsiHuruf, tulis: IsiTulis, hitung: IsiHitung, hewan: IsiHewan, bayang: IsiBayang, kembar: IsiKembar, balon: IsiBalon, beda: IsiBeda, pola: IsiPola }[g.id];
+  const Isi = { huruf: IsiHuruf, hewan: IsiHewan }[g.id];
   return html`<div class="kl qz qb" style=${`--kw:${g.w}`}><${Panggung} lagu="adik" judul=${g.n} ruas=${s.q.map((_, i) => (i < s.i || (i === s.i && ok) ? "ok" : i === s.i ? "kini" : ""))} label=${`${s.i + 1} dari ${s.q.length}`}><div class="qb-tanya"><h2>${ajak}</h2><${Ulangi} t=${ajak} /></div></${Panggung}>
     <div class="wrap qz-isi" key=${s.i}><${Isi} q=${q} ok=${ok} salah=${salah} benar=${benar} coba=${coba} /></div>${ok ? html`<${Kelopak} />` : null}</div>`;
 }
@@ -86,31 +68,6 @@ const kls = (ok, betul, kena) => (ok ? (betul ? " benar" : " redup") : kena ? " 
 export const IsiHuruf = ({ q, ok, salah, benar, coba }) => html`<div class="qb-besar qb-h" dir="rtl" aria-hidden="true">${q.a}</div><div class="qb-op" data-n=${q.op.length}>${q.op.map(a => html`<button type="button" key=${a} class=${"qb-h" + kls(ok, a === q.a, salah.includes(a))} aria-label=${"Huruf " + a} onClick=${() => (a === q.a ? benar() : coba(a))}>${a}</button>`)}</div>`;
 export const IsiHewan = ({ q, ok, salah, benar, coba }) => html`<div class="qb-op g" data-n=${q.op.length}>${q.op.map(h => html`<button type="button" key=${h[0]} class=${kls(ok, h === q.h, salah.includes(h[0])).trim()} aria-label=${h[1]} onClick=${() => (h === q.h ? benar("", 3600) : coba(h[0]))}><${Gb} n=${h[0]} /></button>`)}</div>
   ${ok ? html`<p class="qb-kabar"><b>${q.h[1][0].toUpperCase() + q.h[1].slice(1)}</b> disebut dalam Surah ${surahN(q.h[2])} ayat ${q.h[3]}</p>` : null}`;
-export const IsiBayang = ({ q, ok, salah, benar, coba }) => html`<div class=${"qb-besar" + (ok ? " buka" : "")}><${Gb} n=${q.a} kelas="hitam" /></div><div class="qb-op g" data-n=${q.op.length}>${q.op.map(a => html`<button type="button" key=${a} class=${kls(ok, a === q.a, salah.includes(a)).trim()} aria-label=${a} onClick=${() => (a === q.a ? benar() : coba(a))}><${Gb} n=${a} /></button>`)}</div>`;
-/** satu balon berwarna dengan talinya */
-function Balon({ w }) { return html`<svg class="qb-bl" viewBox="0 0 80 122" aria-hidden="true"><path d="M40 84c-7 12 8 16 0 36" fill="none" stroke="#8A979F" stroke-width="2.500" stroke-linecap="round" /><path d="M34 88h12l-6-9z" fill=${WARNA[w]} /><ellipse cx="40" cy="43" rx="34" ry="40" fill=${WARNA[w]} /><ellipse cx="28" cy="27" rx="8" ry="12" fill="#fff" opacity=".5" transform="rotate(24 28 27)" /></svg>`; }
-export function IsiBalon({ q, ok, benar }) {
-  const [pecah, setPecah] = useState([]), [goyang, setGoyang] = useState(-1);
-  const ketuk = i => { if (ok || pecah.includes(i)) return; if (q.b[i] !== q.w) { bunyi("salah"); getar(18); setGoyang(i); setTimeout(() => setGoyang(-1), 420); return; }
-    const p = [...pecah, i]; setPecah(p); bunyi("letus"); getar(16); if (p.length === q.n) setTimeout(() => benar(), 260); else bicara(ANGKA[p.length - 1], false, 0.12); };
-  return html`<div class="qb-langit" data-n=${q.b.length}>${q.b.map((w, i) => html`<button type="button" key=${i} style=${`--i:${i};--wb:${WARNA[w]}`} class=${(pecah.includes(i) ? "pecah" : "") + (goyang === i ? " goyang" : "")} aria-label=${`Balon ${w}`} disabled=${pecah.includes(i)} onClick=${() => ketuk(i)}><span><${Balon} w=${w} /></span>${pecah.includes(i) ? html`<i aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => html`<u key=${k} style=${`--a:${k * 45}deg`}></u>`)}</i>` : null}</button>`)}</div>`;
-}
-export const IsiBeda = ({ q, ok, salah, benar, coba }) => html`<div class="qb-beda" data-n=${q.l.length}>${q.l.map((n, i) => html`<button type="button" key=${i} class=${kls(ok, i === q.k, salah.includes(i)).trim()} aria-label=${`Gambar ${i + 1}`} onClick=${() => (i === q.k ? benar() : coba(i))}><${Gb} n=${n} /></button>`)}</div>`;
-export const IsiPola = ({ q, ok, salah, benar, coba }) => html`<div class="qb-pola">${q.p.map((x, i) => html`<${Bangun} key=${i} b=${x[0]} w=${x[1]} />`)}${ok ? html`<${Bangun} b=${q.isi[q.jw][0]} w=${q.isi[q.jw][1]} kelas="jadi" />` : html`<i>?</i>`}</div>
-  <div class="qb-op" data-n="3">${q.op.map(x => html`<button type="button" key=${x} class=${kls(ok, x === q.jw, salah.includes(x)).trim()} aria-label=${q.isi[x].join(" ")} onClick=${() => (x === q.jw ? benar() : coba(x))}><${Bangun} b=${q.isi[x][0]} w=${q.isi[x][1]} /></button>`)}</div>`;
-export const ANGKA = ["Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
-export function IsiHitung({ q, ok, salah, benar, coba }) {
-  const [hit, setHit] = useState([]); // gambar yang sudah diketuk: menghitung sambil menyentuh
-  const ketuk = i => { if (hit.includes(i) || ok) return; const h = [...hit, i]; setHit(h); bunyi("ketuk"); bicara(ANGKA[h.length - 1]); };
-  return html`<div class="qb-kumpul" data-n=${q.n}>${Array.from({ length: q.n }, (_, i) => html`<button type="button" key=${i} class=${hit.includes(i) ? "on" : ""} aria-label=${`${q.b[1]} ke-${i + 1}`} onClick=${() => ketuk(i)}><${Gb} n=${q.b[0]} />${hit.includes(i) ? html`<em>${hit.indexOf(i) + 1}</em>` : null}</button>`)}</div>
-    <div class="qb-op" data-n="3">${q.op.map(n => html`<button type="button" key=${n} class=${"angka" + kls(ok, n === q.n, salah.includes(n))} onClick=${() => (n === q.n ? benar(ANGKA[n - 1], 1900) : coba(n))}>${n}</button>`)}</div>`;
-}
-function IsiKembar({ q, ok, benar }) {
-  const [buka, setBuka] = useState([]), [jadi, setJadi] = useState([]), tunda = useRef(0); useEffect(() => () => clearTimeout(tunda.current), []);
-  const ketuk = i => { if (ok || buka.length > 1 || buka.includes(i) || jadi.includes(i)) return; bunyi("ketuk"); const b = [...buka, i]; setBuka(b); if (b.length < 2) return;
-    if (q.kartu[b[0]] === q.kartu[b[1]]) { const j = [...jadi, ...b]; setJadi(j); setBuka([]); getar(12); if (j.length === q.kartu.length) benar("Hebat, semua ketemu."); else { bunyi("benar", j.length / 2); bicara("Sama."); } } else tunda.current = setTimeout(() => { setBuka([]); }, 950); };
-  return html`<div class="qb-kartu" data-n=${q.kartu.length}>${q.kartu.map((n, i) => { const b = buka.includes(i) || jadi.includes(i); return html`<button type="button" key=${i} class=${(b ? "buka" : "") + (jadi.includes(i) ? " jadi" : "")} aria-label=${b ? n : `Kartu ${i + 1}, tertutup`} onClick=${() => ketuk(i)}><span class="blk" aria-hidden="true"><svg viewBox="0 0 24 24" width="44%"><path d="M12 2l2.900 4.100L20 5l-1.100 5L23 12l-4.100 2 1.100 5-5.100-1.100L12 22l-2.900-4.100L4 19l1.100-5L1 12l4.100-2L4 5l5.100 1.100z" fill="#fff" opacity=".55" /></svg></span><span class="dpn"><${Gb} n=${n} /></span></button>`; })}</div>`;
-}
 export { IsiTulis };
 // surah pendek dibacakan qari ayat demi ayat; ayat yang dibaca diperbesar
 function Dengar({ g }) {
@@ -125,5 +82,3 @@ function Dengar({ g }) {
     <div class="wrap qz-isi qb-putar"><button type="button" aria-label="Ayat sebelumnya" disabled=${!a} onClick=${() => putar(s, a - 1)}><${Icon} n="left" s=${28} w=${2.6} /></button><button type="button" class="besar" aria-label=${jalan ? "Berhenti" : "Dengarkan"} onClick=${() => { if (jalan) { setJalan(false); hentiAyat(); } else putar(s, a); }}><${Icon} n=${jalan ? "pause" : "play"} s=${40} /></button><button type="button" aria-label="Ayat berikutnya" disabled=${a >= ayat.length - 1} onClick=${() => putar(s, a + 1)}><${Icon} n="right" s=${28} w=${2.6} /></button></div>
     <p class="qb-kabar">${gagal ? "Suara qari perlu sinyal. Coba lagi saat internet tersambung." : `Ayat ${a + 1} dari ${ayat.length}. Ikuti bacaannya.`}</p></div>`;
 }
-/** gambar kecil di spanduk halaman utama */
-export const GambarBalita = () => html`<span class="qb-spanduk" aria-hidden="true"><i class="qb-h">ا</i><i class="qb-h">ب</i><i>3</i></span>`;

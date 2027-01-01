@@ -91,7 +91,6 @@ void main() {
     expect({for (final x in Gi.langkah) x[1]}, {1, 2, 3, 4, 5});
     expect(Gi.kaligrafi.length, 5);
     expect(Gi.kertas.first.$1, 'putih');
-    expect(pecahTitik(const [(0, 0), (100, 0), (100, 100), (0, 100)], 12).length, 12);
   });
 
   test('ember mengisi daerah tertutup saja', () {
@@ -108,11 +107,11 @@ void main() {
   });
 
   testWidgets('mewarnai sampai gambarnya hidup dan masuk Karyaku', (t) async {
-    await tampil(t, const LayarGi(g: 'warnai', m: 'balita', l: 1, benih: 3), ukuran: besar);
+    await tampil(t, const LayarGi(g: 'warnai', m: 'anak', l: 1, benih: 3), ukuran: besar);
     await ketuk(t, k('motif-bintang'));
     // menyapu seluruh kertas mewarnai semua daerah yang dilewati
-    for (var y = .1; y < .95; y += .1) {
-      await gores(t, [for (var x = .05; x < 1; x += .05) Offset(x, y)]);
+    for (var y = .04; y < .98; y += .04) {
+      await gores(t, [for (var x = .03; x < 1; x += .03) Offset(x, y)]);
     }
     await ketuk(t, k('seni-urung'));
     expect(t.takeException(), isNull);
@@ -176,35 +175,10 @@ void main() {
     await tutup(t);
   });
 
-  testWidgets('hubungkan titik dan gosok sampai tiga bintang', (t) async {
-    const benih = 8;
-    await tampil(t, const LayarGi(g: 'titik', m: 'anak', l: 1, benih: benih), ukuran: besar);
-    for (final q in jenisGi['titik']!.buat(3, Dadu(benih), 'anak', 1).cast<SoalTitik>()) {
-      for (final p in q.t) {
-        await gores(t, [Offset((p.dx + 4) / 108, (p.dy + 4) / 108)]);
-      }
-      await t.pump(const Duration(seconds: 4));
-      await jalan(t);
-    }
-    expect(k('gi-hasil'), findsOneWidget);
-    expect(Gi.bintang('titik', 'anak', 1), 3);
-    await t.pumpWidget(const SizedBox());
-    await tampil(t, const LayarGi(g: 'gosok', m: 'anak', l: 1, benih: benih), ukuran: besar);
-    for (final q in jenisGi['gosok']!.buat(3, Dadu(benih), 'anak', 1).cast<SoalGosok>()) {
-      await gores(t, const [Offset(.2, .2), Offset(.8, .8)]);
-      await ketuk(t, k('gosok-${q.a}'));
-      await t.pump(const Duration(seconds: 3));
-      await jalan(t);
-    }
-    expect(k('gi-hasil'), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await tutup(t);
-  });
-
   testWidgets('menulis huruf menjadi satu lembar di Karyaku', (t) async {
-    for (final (g, m) in const [('abc', 'balita'), ('tulis', 'balita')]) {
+    for (final (g, m) in const [('tulis', 'anak')]) {
       await tampil(t, LayarGi(key: ValueKey(g), g: g, m: m, l: 1, benih: 5), ukuran: besar);
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 8 && k('gi-hasil').evaluate().isEmpty; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
         await jalan(t);
         final r = t.getRect(k('tulis-papan')), j = await t.startGesture(r.topLeft + const Offset(4, 4));
