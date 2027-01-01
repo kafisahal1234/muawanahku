@@ -197,7 +197,9 @@ class PintuSeru extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(c.n > 0 ? '${tempatLari[t]}, rekor ${ribuan(c.r)}' : 'Lewati papan jawaban yang benar', style: const TextStyle(fontSize: 14.5, height: 1.3, fontWeight: FontWeight.w700, color: Colors.white, shadows: bayang)),
                   const SizedBox(height: 12),
-                  Container(
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
                     padding: const EdgeInsets.fromLTRB(12, 8, 18, 8),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -205,7 +207,7 @@ class PintuSeru extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(c.n > 0 ? 'Lanjut' : 'Mulai', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF14453C))),
                     ]),
-                  ),
+                  )),
                 ]),
               ),
             ]),
@@ -427,6 +429,7 @@ class LayarSeruState extends State<LayarSeru> {
                 ]),
               ),
             ),
+          if (_siap && galat.isEmpty) const Positioned(key: Key('seru-siap'), width: 1, height: 1, left: 0, top: 0, child: SizedBox()),
           if (hasil case final h?)
             Positioned.fill(
               child: _Hasil(h, lagi: () {

@@ -1,10 +1,10 @@
 // Permainan bergerak Games Islami di aplikasi HP: mesin yang sama dengan web (src/seru/), digambar di kanvas halaman tertutup.
 // Soal, suara, dan simpanan datang dari aplikasi (lib/layar_seru.dart) lewat saluran "Aplikasi".
 import { pasang } from "../../../src/seru/mesin.js";
-import { Lari } from "../../../src/seru/lari.js";
-import { Ketapel } from "../../../src/seru/ketapel.js";
-import { Gelembung } from "../../../src/seru/gelembung.js";
-import { Menara } from "../../../src/seru/menara.js";
+import Lari from "../../../src/seru/lari.js";
+import Ketapel from "../../../src/seru/ketapel.js";
+import Gelembung from "../../../src/seru/gelembung.js";
+import Menara from "../../../src/seru/menara.js";
 
 const G = { lari: Lari, ketapel: Ketapel, gelembung: Gelembung, menara: Menara };
 const kirim = o => (window.Aplikasi ? window.Aplikasi.postMessage(JSON.stringify(o)) : console.log(JSON.stringify(o)));

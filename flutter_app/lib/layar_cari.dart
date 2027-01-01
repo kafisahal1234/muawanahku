@@ -174,7 +174,7 @@ List<_Hal> _halaman() {
     ('Kamus Bahasa', 'kosakata mufrodat kata arti terjemah bahasa arab inggris indonesia vocabulary', 'Beranda', () => const LayarBahasa(), umum),
     ('Peta hukum tajwid', 'bagan gambar nun mati sukun tanwin mim mad alif lam qalqalah ra idgham izhar ikhfa iqlab', 'Tajwid', () => const LayarPetaTajwid(), umum),
     ('Tasbih digital', 'hitung dzikir', 'Dzikir & Doa', () => const LayarTasbih(), umum),
-    ('Games Islami', 'kuis permainan main soal anak balita remaja', 'Beranda', () => const LayarKuis(), umum),
+    ('Games Islami', 'kuis permainan main soal anak remaja lari ketapel gelembung menara', 'Beranda', () => const LayarKuis(), umum),
     ('Kuis bertingkat', 'level tema fiqih tajwid berhitung hewan bahasa inggris', 'Games Islami', () => const LayarRakKuis(), umum),
     ('Papan juara', 'peringkat poin pangkat lencana kuis', 'Games Islami', () => const LayarKuis(tab: 'juara'), umum),
     ('Belajar kitab tiap hari', 'target baca kuis safinah jazariyah maktabah santri', 'Kitab', () => const LayarPilihBelajar(), umum),

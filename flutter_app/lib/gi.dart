@@ -1,4 +1,4 @@
-// Permainan Games Islami tiap mode (Balita, Anak-anak, Remaja, Dewasa): daftar, level, bintang, dan penyusun soalnya.
+// Permainan Games Islami tiap mode (Anak-anak, Remaja, Dewasa): daftar, level, bintang, dan penyusun soalnya.
 // Sama dengan web (src/gi_main.js, gi_isi.js, gi_pikir.js, gi_gerak.js): lima level yang semuanya boleh langsung dibuka; keliru hanya mengurangi bintang.
 import 'dart:math';
 
@@ -98,7 +98,7 @@ List<QHati> buatHati(int k, Dadu d, String m, int l) {
   return [
     for (var i = 0; i < 3; i++)
       if (s[((l - 1) * 3 + i) % s.length] case final x)
-        (x: x, c: d.ak([x.c, ...d.ambil(cc.where((c) => c != x.c && !(x.c == 'cerah' && c == 'pelangi') && !(x.c == 'pelangi' && c == 'cerah')), kd(l, const [1, 2, 2, 3, 4]))]), b: d.ak(x.b.take(m == 'balita' ? 2 : kd(l, const [2, 3, 3, 4, 4]))))
+        (x: x, c: d.ak([x.c, ...d.ambil(cc.where((c) => c != x.c && !(x.c == 'cerah' && c == 'pelangi') && !(x.c == 'pelangi' && c == 'cerah')), kd(l, const [1, 2, 2, 3, 4]))]), b: d.ak(x.b.take(kd(l, const [2, 3, 3, 4, 4]))))
   ];
 }
 

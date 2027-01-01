@@ -1,4 +1,4 @@
-// Permainan berpikir (src/gi_pikir.js dan kuis_balita.js): Siapa aku, Cuaca hati, Susun kata, Tebak kata, Warung, Sudoku gambar, Cermin, Pandu lebah,
+// Permainan berpikir (src/gi_pikir.js dan kuis_balita.js): Cuaca hati, Susun kata, Tebak kata, Warung, Sudoku gambar, Cermin, Pandu lebah,
 // Ikuti bunyi, Dapur warna, Terapung atau tenggelam, Cari bayangan, Cari yang beda, Lanjutkan pola, dan Ayo berhitung.
 import 'dart:async';
 import 'dart:math';

@@ -561,7 +561,7 @@ class _PapanState extends State<_Papan> with SingleTickerProviderStateMixin {
   late final Lukisan l = Lukisan(simetri: q.s);
   late int w = q.pena != null ? 0xFFF0C75E : q.lk != null ? 0xFF2B3440 : catGi[7];
   late String alat = q.pena != null ? 'pena' : 'kuas';
-  late double tebal = q.pena != null ? 34 : adik ? 28 : 14;
+  late double tebal = q.pena != null ? 34 : 14;
   String stk = 'bintang', kt = 'putih';
   int ada = 0, ls = 0, ls0 = 0;
   Goresan? _kini;
@@ -571,7 +571,6 @@ class _PapanState extends State<_Papan> with SingleTickerProviderStateMixin {
   late final AnimationController _tuntun = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
 
   SoalPapan get q => widget.q;
-  bool get adik => widget.b.m == 'balita';
   bool get belajar => q.lk != null && ls < q.lk!.length;
   String get judul => q.pena != null ? 'Kaligrafi: ${q.pena!.$2}' : q.lk != null ? q.nm : besarkan(q.a.replaceFirst(RegExp('^Gambar '), '').replaceFirst(RegExp(r'[.!].*$'), ''));
 
@@ -678,7 +677,7 @@ class _PapanState extends State<_Papan> with SingleTickerProviderStateMixin {
         TombolKarya(karya, widget.b.maju),
       ]);
     }
-    final pena = q.pena, alatnya = pena != null ? const <(String, String)>[] : [for (final x in _kuas) if (!(adik && x.$1 == 'semprot') && !(belajar && x.$1 != 'kuas' && x.$1 != 'hapus')) x];
+    final pena = q.pena, alatnya = pena != null ? const <(String, String)>[] : [for (final x in _kuas) if (!(belajar && x.$1 != 'kuas' && x.$1 != 'hapus')) x];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (q.lk != null) ketGi(belajar ? 'Langkah ${ls + 1} dari ${q.lk!.length}: tebalkan garis putus-putus' : 'Sekarang warnai! Ketuk bagian gambarnya dengan ember', key: const Key('langkah-ket')),
       _Kertas(

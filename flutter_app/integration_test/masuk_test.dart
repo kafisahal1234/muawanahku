@@ -14,6 +14,7 @@ import 'package:muawanahqu/bekal.dart';
 import 'package:muawanahqu/catat.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/data_web.dart' show halaqahBawaan;
+import 'package:muawanahqu/kuis.dart' show IsiKuis;
 import 'package:muawanahqu/layar_absen.dart';
 import 'package:muawanahqu/layar_cetak.dart';
 import 'package:muawanahqu/layar_hari_ini.dart';
@@ -36,6 +37,7 @@ import 'package:muawanahqu/layar_rapor.dart';
 import 'package:muawanahqu/layar_rekap.dart';
 import 'package:muawanahqu/layar_saran.dart';
 import 'package:muawanahqu/layar_sehat.dart';
+import 'package:muawanahqu/layar_seru.dart';
 import 'package:muawanahqu/layar_silabus.dart';
 import 'package:muawanahqu/layar_tahsin.dart';
 import 'package:muawanahqu/layar_wali.dart';
@@ -655,7 +657,6 @@ void main() {
       ('16d-surat-bap', 'Berita acara', Cetakan.surat('bap', 'uji-b', 't001'), false),
       ('16e-rapor-a4', 'Rapor akhir semester', Cetakan.rapor('t001', 'smt', null), true),
       ('16f-laporan-ananda', 'Laporan ananda', Cetakan.ananda(['t001'], '2027-01-12'), false),
-      ('16g-lembar-kerja', 'Lembar kerja', Cetakan.lembar('hewan', 'anak', kunci: true), false),
       ('16h-jawaban', 'Jawaban', Cetakan.jawab({'tanya': 'Apa rukun wudhu?', 'topik': 'Wudhu', 't': '**Rukun wudhu ada enam.**\n\n**Rinciannya**\n1. Niat\n2. Membasuh wajah', 'sumber': [{'sb': 'Safinah', 'jd': 'Rukun wudhu', 'ar': 'فُرُوْضُ الْوُضُوْءِ سِتَّةٌ', 'tr': 'Rukun wudhu ada enam.', 'sumber': ''}]}), false),
     ]) {
       await bagian('lembar $judul', () async {
@@ -674,6 +675,20 @@ void main() {
           expect(b.length, greaterThan(20000), reason: judul);
           debugPrint('LEMBAR $judul $jenis ${b.length ~/ 1024} KB');
         }
+        t.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await t.pump(const Duration(seconds: 1));
+      });
+    }
+    for (final g in const ['lari', 'ketapel', 'gelembung', 'menara']) {
+      await bagian('permainan $g', () async {
+        await IsiKuis.muat();
+        t.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => LayarSeru(g: g, m: 'anak')));
+        await tunggu(t, find.byKey(const Key('seru-siap')));
+        for (var i = 0; i < 15; i++) {
+          await t.pump(const Duration(milliseconds: 200));
+        }
+        await gambar(t, '16g-seru-$g');
+        debugPrint('FOTO_HP hp-16g-seru-$g');
         t.state<NavigatorState>(find.byType(Navigator).first).pop();
         await t.pump(const Duration(seconds: 1));
       });

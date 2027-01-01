@@ -1,4 +1,4 @@
-// Tab Belajar dan layar topiknya di Games Islami (src/arena_belajar.js): materi, video terkait, dan lembar kerja yang dikerjakan di HP.
+// Tab Belajar dan layar topiknya di Games Islami (src/arena_belajar.js): materi dan video terkait.
 
 import 'package:flutter/services.dart';
 
@@ -17,7 +17,7 @@ import 'terkait.dart';
 
 Widget _judul(String t) => Padding(padding: const EdgeInsets.fromLTRB(2, 20, 2, 10), child: Text(t, style: const TextStyle(fontSize: 18.5, fontWeight: FontWeight.w800)));
 
-/// Topik berkelompok. Nilai lembar kerja terbaik tampil di sampingnya.
+/// Topik berkelompok.
 class TabBelajar extends StatelessWidget {
   const TabBelajar({super.key});
 

@@ -29,7 +29,7 @@ Ditulis 27 Des 2026, diperbarui 31 Des 2026 (dilanjutkan dari proyek lain). Berk
 Link tetap berisi hasil uji penuh terakhir yang lulus (lihat tanggal di prarilis `flutter-uji`; sebelumnya `3186a350`, 21,8 MB x86_64; `a2128f1f` 34,5 MB x86_64 dan 32,9 MB arm64, perkiraan unduhan toko 16 MB).
 Baca kesimpulan jobnya, jangan hanya daftar kegagalan: cek yang terhenti di GitHub bukan hijau.
 
-Semua menu web v23.6 sudah ditulis, termasuk Games Islami lengkap, tab Belajar dan lembar kerja, Rapat Evaluasi, Beranda tamu, Silabus baru, Tanya Kitab dengan suara, Infaq dan Kabar Terbaru, tab bawah mengambang, halaman kitab sesuai cetakan, tarik untuk memuat ulang, dan geser untuk menghapus notifikasi.
+Semua menu web v23.6 sudah ditulis, termasuk Games Islami lengkap, tab Belajar, Rapat Evaluasi, Beranda tamu, Silabus baru, Tanya Kitab dengan suara, Infaq dan Kabar Terbaru, tab bawah mengambang, halaman kitab sesuai cetakan, tarik untuk memuat ulang, dan geser untuk menghapus notifikasi.
 
 Berkas yang baru: `lib/tamu.dart`, `layar_tamu.dart`, `poster_tamu.dart` (tamu); `belajar_islami.dart`, `layar_belajar.dart` (Belajar); `terkait.dart` (video dan artikel terkait); `layar_rapat.dart` (Rapat Evaluasi); `infaq_kabar.dart`; `santri_masuk.dart` dan `layar_masuk.dart` (halaman masuk seperti web); `unduh.dart`, `unduh_ziyadah.dart`, `layar_unduh.dart` (tabel PDF dan Excel, dibuat dengan paket `pdf`); `layar_cetak.dart` (surat, rapor, laporan ananda, piagam). Aplikasi terbuka sebagai tamu; layar masuk ada di tab Pondok.
 
@@ -208,3 +208,9 @@ Flutter biasanya tidak ada di mesin sesi; yang mengompilasi GitHub Actions (`.gi
 
 ## Akun contoh (hanya emulator, data rekaan dari `test/contoh/seed.json`)
 Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali contoh ada di `integration_test/masuk_test.dart`.
+
+## Permainan bergerak (v28.2)
+- Lari, Ketapel, Gelembung, Menara memakai mesin web apa adanya (`src/seru/`), dibungkus `uji/seru/masuk.js` lewat `uji/cetak.mjs` menjadi `isi-hp/seru.json.gz` dan berjalan di halaman tertutup. `lib/layar_seru.dart` mengurus soal (`soalSeru` di `kuis.dart`, sama persis dengan `src/seru_soal.js`), suara, rekor, poin, dan hasil.
+- Mengubah permainannya cukup di web. Soal kuis atau `seru_soal.js` berubah: jalankan `node uji/acuan_kuis.mjs`.
+- Gambar pintunya `assets/seru/` = salinan `aset_adegan/main.webp` dan `lari_*.webp`; letaknya `src/seru/letak.js`.
+- Dihapus mengikuti web: kuis lima soal "Kuis Islami", mode Balita, lembar kerja, dan 15 permainan kecil.

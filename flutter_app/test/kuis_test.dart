@@ -38,11 +38,13 @@ void main() {
     expect(beda.length, 0, reason: beda.take(12).join('\n'));
   });
 
-  test('Kuis bersama sama untuk semua HP dan web', () {
-    for (final x in a['bersama'] as List) {
-      final [pt as String, ...acuan] = x as List;
-      final q = soalBersama(pt);
-      expect([for (final s in q) sidik([s.t, s.ar ?? '', s.lt ?? '', s.benar, s.opsi.join('|'), s.s].join('#'))], acuan, reason: '$pt ${q.map((s) => s.t)}');
+  test('soal permainan bergerak persis web, berganti, dan pilihannya lengkap', () {
+    for (final x in a['seru'] as List) {
+      final [m as String, tk as int, ...acuan] = x as List;
+      final q = soalSeru(m, tk, 12, 77 + tk);
+      expect([for (final s in q) sidik([s['t'], s['kutip'], (s['opsi'] as List).join('|'), s['benar'], s['j'], s['s'], s['kunci'], s['tema']].join('#'))], acuan, reason: '$m $tk ${q.map((s) => s['t'])}');
+      final lihat = {for (final s in q) s['kunci']: 1}, baru = soalSeru(m, tk, 12, 77 + tk, lihat: lihat);
+      expect(baru.where((s) => lihat.containsKey(s['kunci'])).length, lessThan(4), reason: '$m $tk berulang');
     }
   });
 

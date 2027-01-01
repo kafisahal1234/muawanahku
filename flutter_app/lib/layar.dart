@@ -285,7 +285,7 @@ class _LayarUtamaState extends State<LayarUtama> {
     } else if (menu == 'Artikel Islami' || menu == 'Artikel') {
       _pergi(const LayarArtikel());
     } else if (menu == 'Games Islami') {
-      // Games mode Balita dan Anak-anak: tanpa ajakan infaq
+      // Games mode Anak-anak: tanpa ajakan infaq
       _pergi(MainKuis.mode == 'anak' ? const LayarKuis() : DenganAjakan(wali: widget.p.wali, child: const LayarKuis()));
     } else {
       _belum(menu);

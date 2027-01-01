@@ -1,4 +1,4 @@
-// Pintu besar di Beranda Games Islami dan isi tiap ruangnya (src/gi_rumah.js, gi_ruang.js), serta permainan kecil untuk Balita (src/kuis_balita.js).
+// Pintu besar di Beranda Games Islami dan isi tiap ruangnya (src/gi_rumah.js, gi_ruang.js), serta dua permainan huruf dan hewan (src/kuis_balita.js).
 import 'dart:async';
 import 'dart:math';
 

@@ -1,4 +1,4 @@
-// Isi tab Belajar di Games Islami (src/arena_belajar.js): materi dan lembar kerja disusun dari langkah perhentian Petualangan,
+// Isi tab Belajar di Games Islami (src/arena_belajar.js): materi disusun dari langkah perhentian Petualangan,
 // tanpa isi agama baru. Pengacaknya sama dengan web, jadi soal di HP dan lembar cetak web tetap sama.
 import 'dart:math';
 

@@ -1,4 +1,4 @@
-// Games Islami (src/kuis_level.js, kuis.js, kuis_pemain.js, kuis_juara.js, gi_rumah.js): Beranda, kuis bertingkat, Kuis bersama, papan juara, dan tantangan harian.
+// Games Islami (src/kuis_level.js, kuis.js, kuis_pemain.js, kuis_juara.js, gi_rumah.js): Beranda, kuis bertingkat, papan juara, dan tantangan harian.
 // Lulus (paling sedikit 4 dari 6 benar) membuka level berikutnya, menumbuhkan satu dahan pohon, dan memberi 1–3 bintang.
 import 'dart:async';
 
@@ -929,7 +929,7 @@ Future<void> lembarPemain(BuildContext context) {
       else
         const Catatan('Sudah $maksPemain nama. Hapus satu untuk menambah.'),
       const SizedBox(height: 14),
-      const Catatan('Tiap nama punya poin dan bintang sendiri, tersimpan di HP ini. Papan juara Kuis bersama hanya menghitung nama pertama.'),
+      const Catatan('Tiap nama punya poin dan bintang sendiri, tersimpan di HP ini. Papan juara memakai nama depan saja.'),
       TextButton(
         style: TextButton.styleFrom(foregroundColor: Warna.merah),
         onPressed: () async {

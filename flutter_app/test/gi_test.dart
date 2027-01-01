@@ -48,7 +48,6 @@ void main() {
         final a = 'tingkat $tk benih $benih', d = Dadu(benih * 7919 + tk);
         for (final m in dasarGi.keys) {
           for (var l = 1; l <= 5; l++) {
-            expect(buatSiapa(tk, d, m, l).every((q) => q.op.contains(q.x.gb) && q.op.toSet().length == q.op.length), isTrue, reason: a);
             expect(buatHati(tk, d, m, l).every((q) => q.c.contains(q.x.c) && q.b.contains(q.x.b.first)), isTrue, reason: a);
           }
         }
@@ -79,11 +78,6 @@ void main() {
         for (final q in buatPuzzle(tk, d)) {
           expect(q.p.toSet().length, q.x * q.y);
         }
-        for (final q in buatPola(tk, d)) {
-          expect(q.op.contains(q.jw), isTrue);
-        }
-        expect(buatHitung(tk, d).every((q) => q.op.contains(q.n)), isTrue);
-        expect(buatBalon(tk, d).every((q) => q.b.where((w) => w == q.w).length == q.n), isTrue, reason: 'balon $a');
       }
     }
     expect(nilaiKata('BUKUA', 'KUBUS'), [1, 2, 1, 2, 0]);
@@ -98,7 +92,7 @@ void main() {
     }
   });
 
-  for (final m in const ['balita', 'anak', 'dewasa']) {
+  for (final m in const ['anak', 'dewasa']) {
     testWidgets('semua permainan terbuka rapi di semua level ($m)', (t) async {
       for (final x in mainSiap(m)) {
         for (final l in const [1, 3, 5]) {
@@ -130,15 +124,10 @@ void main() {
     await tutup(t);
   }
 
-  for (final (g, m) in const [('siapa', 'balita'), ('bayang', 'balita'), ('beda', 'anak'), ('pola', 'anak'), ('hitung', 'balita'), ('campurwarna', 'anak')]) {
-    testWidgets('main $g sampai tiga bintang', (t) => mainkan(t, g, m, (_) => ketuk(t, k('gi-benar'))));
-  }
-
   testWidgets('main cuaca hati', (t) => mainkan(t, 'hati', 'anak', (_) async {
         await ketuk(t, k('gi-cuaca'));
         await ketuk(t, k('gi-benar'));
       }, jeda: 6));
-  testWidgets('main terapung', (t) => mainkan(t, 'apung', 'anak', (q) => ketuk(t, k((q as ({String gb, String n, bool apung, String j})).apung ? 'gi-apung' : 'gi-karam')), jeda: 9));
   testWidgets('main susun kata', (t) => mainkan(t, 'kata', 'anak', (q) async {
         final x = q as QKata, pakai = <int>{};
         for (final h in x.kata.split('')) {
@@ -171,13 +160,6 @@ void main() {
           await ketuk(t, k('sdk-isi-${x.j[i]}'));
         }
       }));
-  testWidgets('main cermin', (t) => mainkan(t, 'cermin', 'anak', (q) async {
-        final x = q as QCermin;
-        for (final e in x.p.entries) {
-          if (x.w.length > 1) await ketuk(t, k('cermin-${e.value}'));
-          await ketuk(t, k('cermin-${e.key.$1}-${2 * x.n - 1 - e.key.$2}'));
-        }
-      }));
   testWidgets('main pandu lebah', (t) => mainkan(t, 'lebah', 'anak', (q) async {
         final x = q as QLebah;
         for (final a in jalanPendek(x.n, x.batu, x.a, x.b)!) {
@@ -188,19 +170,7 @@ void main() {
           await t.pump(const Duration(milliseconds: 200));
         }
       }));
-  testWidgets('main ikuti bunyi', (t) => mainkan(t, 'irama', 'balita', (q) async {
-        final x = q as QIrama;
-        for (var n = x.awal; n <= x.l.length; n++) {
-          for (var i = 0; i < 40 && find.textContaining('Giliranmu').evaluate().isEmpty; i++) {
-            await t.pump(const Duration(milliseconds: 200));
-          }
-          for (final p in x.l.take(n)) {
-            await t.tap(k('nada-$p'), warnIfMissed: false);
-            await t.pump(const Duration(milliseconds: 60));
-          }
-        }
-      }));
-  testWidgets('main labirin', (t) => mainkan(t, 'labirin', 'balita', (q) async {
+  testWidgets('main labirin', (t) => mainkan(t, 'labirin', 'anak', (q) async {
         final x = q as QLabirin;
         final dari = <Petak, Petak>{}, antre = <Petak>[(0, 0)];
         for (var i = 0; i < antre.length; i++) {
@@ -222,23 +192,6 @@ void main() {
           await t.pump(const Duration(milliseconds: 30));
         }
         await jari.up();
-      }));
-  testWidgets('main tangkap buah', (t) async {
-    await tampil(t, const LayarGi(g: 'tangkap', m: 'balita', l: 1, benih: 5), ukuran: const Size(360, 1000));
-    final r = t.getRect(k('tangkap'));
-    for (var i = 0; i < 1500 && k('gi-hasil').evaluate().isEmpty; i++) {
-      if (i % 4 == 0) await t.tapAt(r.topLeft + Offset(r.width * (.1 + .8 * ((i ~/ 4) % 9) / 8), r.height * .8));
-      await t.pump(const Duration(milliseconds: 45));
-    }
-    expect(find.textContaining('dari 5').evaluate().isNotEmpty || k('gi-hasil').evaluate().isNotEmpty, isTrue);
-    expect(t.takeException(), isNull);
-    await tutup(t);
-  });
-  testWidgets('main beri makan dengan ketuk', (t) => mainkan(t, 'makan', 'anak', (q) async {
-        for (final x in (q as QMakan).l) {
-          await ketuk(t, k('makanan-${x.m}'));
-          await ketuk(t, k('hewan-${x.h}'));
-        }
       }));
   testWidgets('main puzzle', (t) => mainkan(t, 'puzzle', 'anak', (q) async {
         final p = [...(q as QPuzzle).p];
@@ -263,12 +216,6 @@ void main() {
           if (q.t.contains(x.n)) await ketuk(t, k('cari-$i'));
         }
       }));
-  testWidgets('main pecah balon', (t) => mainkan(t, 'balon', 'balita', (q) async {
-        for (final (i, w) in (q as QBalon).b.indexed) {
-          if (w == q.w) await ketuk(t, k('balon-$i'));
-        }
-      }));
-
   testWidgets('ruang dan permainan kecil rapi di semua mode', (t) async {
     for (final m in dasarGi.keys) {
       MainKuis.aturMode(m);

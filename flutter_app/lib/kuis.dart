@@ -1,6 +1,6 @@
 // Games Islami: penyusun soal, kemajuan di HP, pemain, dan papan juara (src/kuis.js, kuis_level.js, kuis_anak.js, kuis_dasar.js, kuis_gol.js, kuis_pemain.js).
 // Soal tidak dikarang: soal tulisan tangan dari tools/kuis, selebihnya disusun dari teks mushaf, data surah, Asmaul Husna, doa, dan huruf.
-// Pengacaknya sama dengan web, jadi Kuis bersama berisi soal yang sama di semua HP.
+// Pengacaknya sama dengan web, jadi susunan soalnya bisa diperiksa terhadap web.
 import 'dart:async';
 import 'dart:convert';
 
@@ -578,7 +578,7 @@ Map<String, Object>? ringkasSoal(SoalKuis q, Acak r, [int maks = 30]) {
   final kutip = q.kutip ?? '', dasar = <String, Object>{'kunci': q.kunci, 'j': _latin(q.j) ? q.j : '', 's': q.s};
   if (q.k == 'b') {
     final t = kutip.isEmpty ? q.t : '${q.t} $kutip';
-    if (!_latin(t) || q.ar != null || q.gb != null || t.length > 130) return null;
+    if (!_latin(t) || q.ar != null || t.length > 130) return null;
     return {...dasar, 't': q.t, 'kutip': kutip, 'opsi': const ['Benar', 'Salah'], 'benar': q.benar == 1 ? 0 : 1};
   }
   if (q.k != 'p' || q.ar != null || q.gb != null || q.opsi.any((o) => o.rupa != null || o.ar != null || !_latin(o.t) || o.t.length > maks)) return null;
