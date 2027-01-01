@@ -29,6 +29,7 @@ import { Baris } from "./s_akun.js";
 import { HafalanCard, RiwayatSetoran, KehadiranCard, CatatanCard } from "./s_santri.js";
 import { slotStatus } from "./s_kurikulum.js";
 import { VERSI } from "./s_system.js";
+import { BarisPembaruan } from "./pembaruan.js"; // v27.5
 import { tabStaf } from "./tab_peran.js";
 import { KartuAI, ringkasWali } from "./s_ai.js";
 import { KartuAsisten } from "./s_asisten.js";
@@ -57,7 +58,6 @@ import { akunSembunyi } from "./lapor_isi.js";
 import { KajianBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
 import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
-import { KartuKuis } from "./kuis.js";
 import { CariHasil } from "./cari.js";
 import { KartuTema } from "./tema_pekan.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
@@ -438,10 +438,10 @@ export function Beranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class=${"wrap bb-isi" + (!pc && l && adaBilah(l) ? " dok" : "")}>
     <${KartuMenu} m=${m} />${umum ? html`<${KartuInfaq} />` : null}
-    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} />${umum ? html`<${KartuKuis} />` : null}<${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
+    ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} l=${l} onTugas=${onTugas} />
     <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-    <div class="bb-grup">${umum ? html`<${KartuKuis} />` : null}
+    <div class="bb-grup">
     <${KartuLaporan} />
     <${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div>`}
     ${umum ? html`<${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>` : null}
@@ -570,7 +570,7 @@ export function Akun() {
       ${st ? html`<${PrivatKabar} st=${st} pr=${pr} />` : null}
       ${st && (L.hanyaPengurus(st) || L.bolehKonten(st)) ? null : html`<div class="group mt8">${item("clipboard", "Riwayat perubahan data", st ? "Siapa mengubah data apa dan kapan" : "Perubahan biodata ananda", () => nav.go("logUbah"), "gold")}${st && !L.akunTinggi(st) && bolehUnduhData() ? item("download", "Unduh data ke Excel", "Santri, hafalan, nilai, dan lainnya", () => nav.go("unduhData"), "green") : null}</div>`}
       <${Section} t="Tampilan & bahasa" /><div class="group">${item(tema === "gelap" ? "moon" : "sun", "Tema", { terang: "Mode terang", gelap: "Mode gelap", sistem: "Ikuti pengaturan HP" }[tema], () => setPilih("tema"), "indigo")}${item("eye", "Ukuran huruf", (UKURAN.find(x => x[0] === uk) || UKURAN[0])[1], () => setPilih("ukuran"), "green")}${item("globe", "Bahasa", (BAHASA.find(x => x[0] === bahasa()) || BAHASA[0])[1], () => setPilih("bahasa"), "teal")}</div>
-      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${dariToko() || !perluPasang() ? null : item("download", "Pasang aplikasi", "Gratis, buka sekali ketuk dari layar HP", () => nav.go("pasangAplikasi"), "green")}${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("grid", "Lainnya", "Penilaian, yang baru, penyimpanan, privasi, tentang", () => nav.go("akunLainnya"), "slate")}</div>
+      <${Section} t="Informasi" /><div class="group">${sa ? item("bookopen", "Info Pondok", "Aturan & informasi untuk santri", () => nav.go("dokumen"), "slate") : null}${dariToko() || !perluPasang() ? null : item("download", "Pasang aplikasi", "Gratis, buka sekali ketuk dari layar HP", () => nav.go("pasangAplikasi"), "green")}<${BarisPembaruan} bangun=${(ket, f) => item("repeat", "Pembaruan aplikasi", ket, f, "green")} />${item("bookopen", "Bantuan", null, () => nav.go("bantuan"), "teal")}${item("grid", "Lainnya", "Penilaian, yang baru, penyimpanan, privasi, tentang", () => nav.go("akunLainnya"), "slate")}</div>
       <div class="group mt12"><button class="menu-row out" onClick=${() => setAsk(true)}><span class="mr-ic red"><${Icon} n="logout" s=${20} /></span><span class="mr-t">Keluar</span></button></div>
       <p class="fab-note">Muawanah<b style="color:#E2A93B">Qu</b> ${VERSI} · Pondok Tahfidz Modern Kampung Qur'an Al Muawanah</p>
     <${Sheet} open=${!!pilih} title=${pilih === "tema" ? "Tema" : pilih === "ukuran" ? "Ukuran huruf" : "Bahasa"} onClose=${() => setPilih(null)}>
@@ -668,13 +668,13 @@ export function WaliBeranda() {
       <${KartuSholat} /></${HomeTop}>
     <div class="wrap wl-wrap bb-isi">
       <${KartuMenu} m=${menuBeranda(null)} /><${KartuInfaq} />
-      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuKuis} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
+      ${layarLebar() ? html`<${KartuSurvei} s=${s} /><div class="dua-kol"><div>${ananda}<${RB.KartuRingkasWali} s=${s} /><${TD.MomenAnanda} s=${s} /></div><div><${KartuHariIni} /><${KartuPasang} /><${AjakNotif} /><${AjakSidik} /></div></div>${ai}` : html`
       <div class="bb-grup"><${KartuSurvei} s=${s} />
       ${ananda}
       <${RB.KartuRingkasWali} s=${s} />
       <${TD.MomenAnanda} s=${s} /></div>
       <${Tunda} tinggi=${300}><${KartuHariIni} geser /></${Tunda}>
-      <div class="bb-grup"><${KartuKuis} />
+      <div class="bb-grup">
       <${KartuPasang} /><${AjakNotif} /><${AjakSidik} />${ai}</div>`}
       <${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>
     </div>${layarLebar() ? null : html`<${KotakTempel} />`}`;

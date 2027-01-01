@@ -1,7 +1,8 @@
-// Semua navigasi bawah mengecil selama layar digulir dan kembali ke ukuran semula begitu berhenti (permintaan pemilik 31 Des 2026):
-// tab utama (v25.10), lalu navigasi di dalam menu (v26.1). Navigasi bawah yang baru: tambahkan di NAVIGASI dan gayanya di akhir polish.css (hanya `transform`).
-const NAVIGASI = ".bnav,.tja-nav:not(.atas),.tjbk-nav,.lb-tab,.mk-bilah,.dz-dok"; // tab utama; Fiqih & Tajwid; subbab Tajwid; Games Islami; pembaca kitab; dzikir
-const TUMPANG = ".bb-dok,.qr-lanjut,.lb-aksi,.jr-saya,.mk-ruj"; // menumpang di atas navigasi, ikut turun supaya jaraknya tetap
+// Navigasi bawah yang MENGAMBANG mengecil selama layar digulir dan kembali ke ukuran semula begitu berhenti (permintaan pemilik 31 Des 2026).
+// Bilah kotak yang menempel di tepi bawah (Games Islami, pembaca kitab, dzikir) tetap diam (permintaan pemilik 1 Jan 2027).
+// Navigasi mengambang yang baru: tambahkan di NAVIGASI dan gayanya di polish.css (hanya `transform`).
+const NAVIGASI = ".bnav,.tja-nav:not(.atas),.tjbk-nav"; // tab utama; Fiqih & Tajwid; subbab Tajwid
+const TUMPANG = ".bb-dok,.qr-lanjut"; // menumpang di atas navigasi, ikut turun supaya jaraknya tetap
 const MULAI = 10, DIAM = 200; // px gulir sebelum mengecil; ms tanpa gulir = berhenti
 const tenang = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 export function pasangNavKecil() {

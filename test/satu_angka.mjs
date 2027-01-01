@@ -13,9 +13,9 @@ globalThis.document ??= __el; globalThis.matchMedia ??= () => ({ matches: false,
 globalThis.location ??= { hostname: "server", protocol: "https:", origin: "", pathname: "/", search: "", hash: "" }; globalThis.history ??= { replaceState() {}, pushState() {} };
 const __FIX = new Date("2027-02-26T22:00:00+07:00").getTime(), __D = Date; globalThis.Date = class extends __D { constructor(...a) { super(...(a.length ? a : [__FIX])); } static now() { return __FIX; } };`;
 await build({ stdin: { contents: `export * as L from "./src/logic.js"; export { S, segarkanTampilan } from "./src/store.js"; export { nav } from "./src/ui.js"; export * as EV from "./src/evaluasi.js"; export { ringkasRekapWali } from "./src/s_rekap.js";
-export { raporHTML, raporMidHTML } from "./src/s_rapor.js"; export { bangunRaporPublik } from "./src/rapor_publik.js"; export { bulanan } from "./src/laporan_ananda.js"; export { susunArsip } from "./src/arsip.js"; export { nilaiRanking } from "./src/ranking.js"; export * as YY from "./src/s_yayasan.js"; export { DATA } from "./src/data.js";`,
+export { raporHTML, raporMidHTML } from "./src/s_rapor.js"; export { bulanan } from "./src/laporan_ananda.js"; export { susunArsip } from "./src/arsip.js"; export { nilaiRanking } from "./src/ranking.js"; export * as YY from "./src/s_yayasan.js"; export { DATA } from "./src/data.js";`,
   resolveDir: join(DIR, ".."), loader: "js" }, bundle: true, platform: "node", format: "esm", outfile: OUT, banner: { js: SHIM }, logLevel: "error", loader: { ".css": "text", ".png": "dataurl", ".svg": "text" }, external: ["https://*"] });
-const { L, S, segarkanTampilan, nav, EV, ringkasRekapWali, raporHTML, raporMidHTML, bangunRaporPublik, bulanan, susunArsip, nilaiRanking, YY, DATA } = await import(pathToFileURL(OUT).href + "?v=" + Date.now());
+const { L, S, segarkanTampilan, nav, EV, ringkasRekapWali, raporHTML, raporMidHTML, bulanan, susunArsip, nilaiRanking, YY, DATA } = await import(pathToFileURL(OUT).href + "?v=" + Date.now());
 const seed = JSON.parse(readFileSync(join(DIR, "contoh", "seed.json"), "utf8"));
 const [sid, isi] = Object.entries(seed.santriEdit).find(([, v]) => v.kelas === "7" && v.asrama && v.halaqah && !v.hapus);
 S.data.santriEdit = { [sid]: isi }; S.data.staffEdit = seed.staffEdit;
@@ -45,8 +45,8 @@ for (const jenis of ["pekanan", "bulanan", "mid", "semester"]) {
   cek("Ibadah tidak memuat halaqah", m.ibadah, Math.round(ia / ib * 100));
   const kata = v => (v >= 90 ? "Sangat baik" : v >= 75 ? "Baik" : v >= 60 ? "Cukup" : "Perlu bimbingan"); cek("rekap wali (kata)", ringkasRekapWali(s, rg).baris[1][2], kata(Math.round((hq.pct + kl.pct) / 2)));
 }
-{ const rg = L.rgSemester(), hq = L.kehadiranHalaqah(sid, rg).pct, kl = L.kehadiranKelas(sid, null, rg).pct, m = L.mutPersen(sid, rg), rp = JSON.parse(Object.values(bangunRaporPublik())[0].d);
-  cek("rapor semester: kehadiran halaqah", raporHTML(sid, "smt").includes(`>${P(hq)} · `), true); cek("website rapor: halaqah", rp.hh, hq); cek("website rapor: kelas (4 mapel rapor)", rp.hk, L.hadirMapel(sid, ["fiqih", "it", "bing", "karakter"], rg));
+{ const rg = L.rgSemester(), hq = L.kehadiranHalaqah(sid, rg).pct, kl = L.kehadiranKelas(sid, null, rg).pct, m = L.mutPersen(sid, rg);
+  cek("rapor semester: kehadiran halaqah", raporHTML(sid, "smt").includes(`>${P(hq)} · `), true);
   const ar = susunArsip(s).sem.n || Object.values(susunArsip(s).sem).pop(); cek("arsip", [ar.hq, ar.kls, ar.ibadah, ar.adab], [hq, kl, m.ibadah, m.adab]);
   const rm = L.periodeRange("mid"), hm = L.kehadiranHalaqah(sid, rm).pct, mm = L.mutPersen(sid, rm), tx = raporMidHTML(sid); cek("rapor tengah semester: halaqah, ibadah, adab", [tx.includes(`<b>${hm}%</b>`), tx.includes(`>${mm.ibadah}%<`), tx.includes(`>${mm.adab}%<`), tx.includes("Ibadah (18 butir)")], [true, true, true, true]);
   const rk = nilaiRanking(s, "smt"); cek("Ranking: nilai mapel sama dengan rapor", rk.k.mp, Math.round(L.mapelKelas(s.kelas).reduce((a, x) => a + L.nilaiAkhir(sid, x).akhir, 0) / pairs.length)); cek("Ranking: Mutaba'ah = rata-rata halaqah, ibadah, adab yang sama", [rk.k.mt, rk.mtIsi.map(x => x[1])], [Math.round((hq + m.ibadah + m.adab) / 3), [hq, m.ibadah, m.adab]]);

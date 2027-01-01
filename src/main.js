@@ -91,7 +91,6 @@ import * as NT from "./notif.js";
 import { siapkanStempel } from "./stempel.js";
 import { lengkapiFotoPoster } from "./potong.js";
 import * as PB from "./publik.js";
-import { selaraskanRaporPublik } from "./rapor_publik.js";
 import * as LI from "./lapor_isi.js";
 import * as GL from "./galat.js";
 GL.pasangPemantau();
@@ -109,12 +108,12 @@ pasangPakai();
 let _aiPanas = false, _hpAkun = "";
 import { LOGO as LOGO2 } from "./data.js";
 import { all } from "./store.js";
-import * as KZ from "./kuis.js";
 import * as KL from "./kuis_level.js";
 import { GiMain } from "./gi_main.js"; // v11.3
 import { GiFilm } from "./gi_film.js";
 import { GiKarya } from "./gi_karya.js";
 import { KuisRuang } from "./gi_ruang.js";
+import { GiSeru } from "./seru_layar.js";
 import { KuisGame } from "./kuis_game.js";
 import { KuisSambung } from "./kuis_sambung.js";
 import { KuisBalita } from "./kuis_balita.js";
@@ -158,7 +157,7 @@ const SCREENS = {
   kamusBahasa: KamusBahasa, tajwid: TJA.TajwidApp, tajwidBab: TJA.TajwidBab, tajwidMateri: TJA.TajwidMateri, tajwidUji: TJA.TajwidUji, tajwidMain: TJA.TajwidMain, tajwidPeta: TJP.TajwidPeta, bukuTopik: BP.BukuTopik, bukuLatihan: BP.BukuLatihan, bacaPdf: BP.BacaPdf, ebook: EB.EbookDaftar, ebookBaca: EB.EbookBaca,
   iqra: () => html`<${TJA.TajwidApp} tab="iqra" />`, maktabah: () => html`<${FQ.FiqihApp} tab="kitab" />`, maktabahKitab: MK.MaktabahKitab, maktabahBaca: MK.MaktabahBaca, maktabahPengarang: MK.MaktabahPengarang, koreksiKitab: MKC.KoreksiKitab, jadwalSaya: HM.JadwalSaya, story: KB.StoryLihat, storyBaru: KB.StoryBaru, storyPotong: KB.StoryPotongBaru,
   kesehatan: CS.Kesehatan, rapatEvaluasi: RPT.RapatEvaluasi, cekSehat: CK.CekSehat, cekSehatIsi: CK.CekSehatIsi, prestasi: CS.Prestasi, alpaBeruntun: CS.AlpaBeruntun, pantauan: PT.PantauanSantri, gabung: GB.Gabung, riwayatSaya: HM.RiwayatSaya, yyTahfidz: YY.YyTahfidz, yyKurikulum: YY.YyKurikulum, yyKesantrian: YY.YyKesantrian, yySdm: YY.YySdm, santri: SA.SantriDetail, raporList: SA.RaporList, raporView: SA.RaporView, kinerjaAll: SA.KinerjaAll,
-  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuisPeta: KuisPeta, kuisLangkah: KuisLangkah, kuisCerita: KuisCerita, kuisPilah: KuisPilah, kuisMateri: KuisMateri, kuisPraktik: KuisPraktik, kuisJalan: KuisJalan, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, giMain: GiMain, giFilm: GiFilm, giKarya: GiKarya, kuisRuang: KuisRuang, kuisRak: KL.KuisRak, kuisPermainan: KL.KuisPermainan, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
+  profil: PF.Profil, laporanGalat: GL.LaporanGalat, laporanIsi: LI.LaporanIsi, akunSembunyi: LI.AkunSembunyi, ringkasBulan: RB.RingkasBulan, dokumen: DK.Dokumen, artikel: AR.Artikel, artikelBaca: AR.ArtikelBaca, artikelWeb: AR.ArtikelWeb, video: VD.VideoSemua, videoTonton: VD.VideoTonton, kuisBalita: KuisBalita, kuisKeluarga: KuisKeluarga, kuisPeta: KuisPeta, kuisLangkah: KuisLangkah, kuisCerita: KuisCerita, kuisPilah: KuisPilah, kuisMateri: KuisMateri, kuisPraktik: KuisPraktik, kuisJalan: KuisJalan, kuis: KL.KuisPintu, kuisTema: KL.KuisTema, giMain: GiMain, giSeru: GiSeru, giFilm: GiFilm, giKarya: GiKarya, kuisRuang: KuisRuang, kuisRak: KL.KuisRak, kuisPermainan: KL.KuisPermainan, kuisMain: KL.KuisMain, kuisGame: KuisGame, kuisSambung: KuisSambung, pasangAplikasi: PasangAplikasi, ulasan: UL.Ulasan, ulasanAdmin: UL.UlasanAdmin, daftarTamu: DaftarTamu, kinerja: KN.Kinerja, sloganAdmin: SG.SloganAdmin, dokumenBaca: DK.DokumenBaca, kirimRingkas: RB.KirimRingkas, keamanan: PF.Keamanan, waliProfil: PF.WaliProfil, biodataAsrama: PF.BiodataAsrama, biodataSantri: PF.WaliProfil, laporan: LP.Laporan, laporanBaca: LP.LaporanBaca, laporanBagian: LP.LaporanBagian, notifikasi: NT.Notifikasi, kotakNotif: NT.KotakNotif, pengetahuanAI: PG.PengetahuanAI, notifRinci: NotifRinci,
   cariSemua: CariSemua, saran: SR.SaranWali, saranWali: SR.SaranPimpinan, surveiIsi: SR.SurveiIsi, surveiHasil: SR.SurveiHasil, unduhData: UnduhData, panduanMenu: PanduanMenu, caraNilai: CaraNilai,
   halaqahAdmin: HQ.HalaqahAdmin, halaqahEdit: HQ.HalaqahEdit,
   rekap: RM.RekapPintu, waliRekap: RK.WaliRekap, rekapDetail: RM.RekapDetailPintu, rekapTahfidz: RM.RekapTahfidz, rekapMapel: RM.RekapMapel, rekapAsrama: RM.RekapAsrama, rekapKesantrian: RM.RekapKesantrian, kalender: RK.Kalender, logUbah: KO.LogPerubahan, riwayatModul: KO.RiwayatModul,
@@ -292,7 +291,7 @@ try { if (self.__MQ_EMU) { window.__nav = nav; window.__mqS = S; window.__mqL = 
 function App() {
   useApp(); const online = useOnline();
   // v6.16 akun staf menyusun salinan Kabar untuk tamu (mk_publik) — hanya yang berubah, paling sering 1 menit sekali
-  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000), tr = setTimeout(() => { const f = () => selaraskanRaporPublik(); typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 8000 }) : f(); }, 15000); return () => { clearTimeout(tm); clearTimeout(tr); }; }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
+  useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => PB.selaraskanPublik(), 8000); return () => clearTimeout(tm); }, [S.ver]); if (nav.user && nav.user.kind === "wali" && S.sesi) dengarWali(nav.user.id); // v5.91 wali: unduh catatan ananda saja
   // Daftarkan kode akses wali ke server (dipakai aturan database untuk sesi wali); hanya dari akun staf, saat data santri berubah
   useEffect(() => { if (!(S.ready && S.cloud && S.sesi && S.sesi.jenis === "staff")) return; const tm = setTimeout(() => {
     const peta = L.petaKodeWali(), sig = JSON.stringify(peta); if (sig === App._kw) return; App._kw = sig;

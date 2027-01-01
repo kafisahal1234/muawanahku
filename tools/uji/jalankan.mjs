@@ -24,6 +24,7 @@ const UJI = {
     { nama: "Pantauan biaya dan galat", cmd: ["node", "test/pantau_biaya.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Kiriman notifikasi: web tetap, aplikasi HP tampil sendiri", cmd: ["node", "test/notif_kiriman.mjs"], harus: /SALAH 0\b/ },
     { nama: "Isi notifikasi: siapa, kapan, berapa kali", cmd: ["node", "test/notif_acara.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Lokasi jadwal sholat: kecamatan dan zona waktu", cmd: ["node", "test/wilayah.mjs"], harus: /WILAYAH SALAH 0\b/ },
     { nama: "Video Islami: jatah channel, batas siaran langsung, kategori", cmd: ["node", "test/video_daftar.mjs"], harus: /VIDEO SALAH 0\b/ },
   ],
   layar: [
@@ -33,7 +34,8 @@ const UJI = {
     { nama: "Sinyal lemah dan versi baru yang belum terunduh", cmd: ["python3", "test/sinyal_lemah.py"], env: PY, harus: /LEMAH SALAH 0\b/, ulang: 1 },
     { nama: "Kuis: tab, pemain, Sambung Ayat", cmd: ["python3", "test/kuis_cepat.py"], env: PY, harus: /KUIS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Petualangan: langkah sampai hasil", cmd: ["python3", "test/petualang_layar.py", "390", "peta.wudhu", "peta.waktu", "peta.huruf", "cerita.pesan", "pilah.hidup"], env: PY, harus: /MASALAH 0\b/, ulang: 1, server: true },
-    { nama: "Games Islami: empat bagian, tangga, belajar, lembar kerja", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Games Islami: empat bagian, tangga, belajar", cmd: ["python3", "test/arena_layar.py", "390"], env: PY, harus: /ARENA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Games Islami: Lari, Ketapel, Gelembung, Menara", cmd: ["python3", "test/seru_layar.py"], env: PY, harus: /SERU SALAH 0\b/, ulang: 1, server: true },
     { nama: "Halaman kitab cetakan di pembaca", cmd: ["python3", "test/halaman_cetak_layar.py"], env: PY, harus: /CETAK SALAH 0\b/, ulang: 1, server: true },
     { nama: "Tanya Kitab: kesimpulan, WhatsApp, PDF", cmd: ["python3", "test/tanya_cepat.py"], env: PY, harus: /TANYA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Bagian bawah tidak tertutup navigasi HP", cmd: ["python3", "test/bawah_layar.py"], env: PY, harus: /BAWAH SALAH 0\b/, ulang: 1, server: true },
@@ -51,6 +53,7 @@ const UJI = {
     { nama: "Suara adzan pilihan Admin", cmd: ["python3", "test/adzan_layar.py"], env: PY, harus: /ADZAN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Judul kitab, folder Lainnya, kembali, suara kuis, unduh sendiri", cmd: ["python3", "test/baca_layar.py"], env: PY, harus: /BACA SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Pembaruan aplikasi di Akun dan Pengaturan tamu", cmd: ["python3", "test/pembaruan_layar.py"], env: PY, harus: /PEMBARUAN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Geser tab dan kembali dari tepi kiri", cmd: ["python3", "test/geser_layar.py"], env: PY, harus: /GESER SALAH 0\b/, ulang: 1, server: true },
   ],
 };

@@ -1,4 +1,4 @@
-# v18.4 Studio Games Islami: menggambar, belajar menggambar, mewarnai, kaligrafi, komik, cerita, menulis, Karyaku, dan PDF-nya (server dist :8765).
+# v18.4 Studio Games Islami: menggambar, belajar menggambar, mewarnai, kaligrafi, komik, cerita, Karyaku, dan PDF-nya (server dist :8765).
 # python3 test/studio_layar.py [390|1440] [gelap]  → test/out/studio/*.png, harus "STUDIO SALAH 0"
 import os, sys, math
 from playwright.sync_api import sync_playwright
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     bulat = lambda x, y, r: [(x + r * math.cos(a / 12 * math.pi), y + r * math.sin(a / 12 * math.pi)) for a in range(26)]
     g.evaluate("__nav.go('kuis')"); g.wait_for_timeout(800)
     if g.locator("#ti-nama").count(): g.fill("#ti-nama", "Fulan"); g.locator(".ti button[type=submit]").click()
-    g.wait_for_selector(".gi-awal .rk button"); g.locator(".gi-awal .rk button").nth(1).click(); g.wait_for_selector(".gi-pintu button"); foto("0_beranda"); g.locator(".gi-pintu .p-karya").click(); g.wait_for_selector(".gi-ruang button"); cek(g.locator(".gi-ruang button").count() == 9, "sembilan kegiatan"); foto("0b_ruang")
+    g.wait_for_selector(".gi-awal .rk button"); g.locator(".gi-awal .rk button").nth(0).click(); g.wait_for_selector(".gi-pintu button"); foto("0_beranda"); g.locator(".gi-pintu .p-karya").click(); g.wait_for_selector(".gi-ruang button"); cek(g.locator(".gi-ruang button").count() == 7, "tujuh kegiatan"); foto("0b_ruang")
     # papan gambar: semua kuas, ember, stiker, kertas, urung
     main("gambar", "anak"); K = ".gi-kertas canvas"; alat = lambda n: g.locator(".gs-alat button", has_text=n).click()
     gores(K, bulat(.5, .55, .24)); alat("Ember"); g.locator(".gi-palet button").nth(2).click(); gores(K, [(.5, .55), (.5, .55)])
@@ -50,15 +50,8 @@ with sync_playwright() as p:
     g.locator(".km-atur .gs-pil button", has_text="Tokoh kanan").click(); g.locator(".km-pil button").nth(4).click(); k = g.locator(".km-atur .gs-pil button").first.bounding_box(); cek(k["x"] >= 0 and k["x"] < W, "tab komik terlihat"); foto("10_komik"); g.locator(".gi-akhir .kl-lanjut").click(); g.wait_for_selector(".km-hasil img", timeout=15000); foto("11_komik_jadi")
     # tulis cerita
     main("cerita", "anak"); foto("12_cerita_awal"); g.locator(".gs-pil button").first.click(); g.locator(".cr-buku textarea").fill("Pada suatu pagi, seekor kucing kecil menemukan payung di depan rumah.\nIa membawanya ke pasar dan bertemu teman baru."); g.locator(".km-judul").fill("Kucing dan payung"); g.locator(".gi-akhir .kl-lanjut").click(); g.wait_for_selector(".km-hasil img"); foto("13_cerita_jadi")
-    # menulis kata
-    main("abc", "anak", 4)
-    for i in range(3):
-        for y in range(8):
-            if g.locator(".qb-tulis.jadi").count(): break
-            gores(".qb-tulis canvas", [(.03, .12 + y * .11), (.97, .12 + y * .11)]); (foto("14_kata", False) if i == 0 and y == 3 else None)
-        cek(g.locator(".qb-tulis.jadi").count() == 1, "kata selesai"); (foto("15_kata_jadi", False) if i == 0 else None); g.wait_for_timeout(2300)
     # Karyaku dan buku PDF
-    g.evaluate("__nav.go('giKarya',{})"); g.wait_for_selector(".kr-kisi button"); g.wait_for_timeout(500); cek(g.locator(".kr-kisi button").count() == 9, "sembilan karya: " + str(g.locator(".kr-kisi button").count())); foto("16_karyaku")
+    g.evaluate("__nav.go('giKarya',{})"); g.wait_for_selector(".kr-kisi button"); g.wait_for_timeout(500); cek(g.locator(".kr-kisi button").count() == 8, "delapan karya: " + str(g.locator(".kr-kisi button").count())); foto("16_karyaku")
     g.locator(".kr-buku").click(); g.locator(".gi-akhir .kl-lanjut").click(); g.wait_for_selector(".kr-lb .utama:not([disabled])", timeout=60000); foto("17_buku", False)
     with g.expect_download(timeout=20000) as dl: g.locator(".kr-lb .utama").click()
     dl.value.save_as(OUT + "buku.pdf"); g.keyboard.press("Escape"); g.evaluate("__nav.go('kuisRuang',{r:'karya'})"); g.wait_for_selector(".kr-rak"); g.locator(".kr-rak").scroll_into_view_if_needed(); foto("18_rak", False)

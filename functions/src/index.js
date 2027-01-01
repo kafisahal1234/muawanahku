@@ -37,7 +37,7 @@ const log = (...a) => logger.info(a.map(x => (typeof x === "string" ? x : JSON.s
 let bebas = false;
 const bebaskanGoogle = async () => { if (bebas) return; try { await db.doc("mk_setelanMasuk/google").set({ wajib: false, mulai: 0, ts: Date.now() }); bebas = true; } catch (e) { log("Setelan Google gagal:", String(e.message || e).slice(0, 200)); } };
 
-export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: "Asia/Jakarta", timeoutSeconds: 240, retryCount: 0 }, async () => {
+export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: "Asia/Jakarta", timeoutSeconds: 330, retryCount: 0 }, async () => {
   const now = new Date();
   await bebaskanGoogle();
   await db.collection("mk_notifLog").doc(DETAK).set({ ts: now.getTime(), kat: "detak" });
@@ -48,6 +48,9 @@ export const notifPutaran = onSchedule({ schedule: "every 5 minutes", timeZone: 
     const { GoogleAuth } = await import("google-auth-library"), klien = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/monitoring.read"] }).getClient();
     await catatPakaiGoogle({ db, now, log, ambil: pembacaMonitoring({ proyek: PROYEK, minta: async url => (await klien.request({ url })).data }) });
   } catch (e) { log("Pantauan biaya gagal:", String(e.message || e).slice(0, 200)); }
+  // v27.7 pengingat sholat dikirim tepat 15 menit sebelumnya, bukan menunggu putaran berikutnya
+  const t = I.tungguJelang(now);
+  if (t) { await new Promise(ok => setTimeout(ok, Math.max(0, t + 1000 - Date.now()))); const kini = new Date(); await kirimEv({ db, fcm, I, ev: I.acaraJelang(kini), cols: { santriEdit: {} }, now: kini, log }); }
 });
 
 // Data master (ustadz, santri, asrama, …) untuk nama pengirim & penerima — disimpan di memori instans 30 menit

@@ -68,11 +68,11 @@ export function kabarItems() {
       const kini = D === T, umur = /^\d{4}$/.test(lahirTh || "") ? y - Number(lahirTh) : 0;
       items.push({ id: `milad-${kind}-${a.id}-${D}`, tipe: "milad", label: kini ? "Milad hari ini" : "Milad", rubrik: "Keluarga Besar", nama: a.nama, ayah: kind === "santri" ? a.ayah || "" : "", foto: fotoAnggota(kind, a.id), ...badanAnggota(kind, a.id), sid: kind === "santri" ? a.id : null,
         judul: kini ? `Hari ini milad ${a.nama}` : `Milad ${a.nama}`, isi: `Barakallahu fii umrik, ${a.nama}. ${doaMilad(kind, a.nama)}`,
-        umur: umur > 0 && umur < 110 ? umur : 0, jabatan: kind === "staff" ? L.ROLE_LABEL[Object.keys(L.ROLE_LABEL).find(r => r !== "admin" && r !== "server" && (a.roles || []).includes(r))] || "" : "", detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
+        umur: kind === "santri" && umur > 0 && umur < 110 ? umur : 0, detail: kind === "santri" ? `Santri kelas ${a.kelas}` : "Ustadz/staf Al Muawanah", kelas: kind === "santri" ? a.kelas : "", asrama: kind === "santri" ? L.asramaAman(a.asrama).nama : "", waktu: dt.getTime(), tglMilad: D });
     }
   };
   const wl = nav.user && nav.user.kind === "wali" ? nav.user.id : "";
-  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md, s.lahir && (!wl || wl === s.id) ? String(s.lahir).slice(0, 4) : ""); }); // umur di poster: staf, dan wali hanya untuk anaknya (tahun lahir bagian kata sandi wali; tidak ikut ke tamu)
+  santri.forEach(s => { const md = L.miladSantri(s); if (md) milad({ ...s }, "santri", "2000-" + md, s.lahir && (!wl || wl === s.id) ? String(s.lahir).slice(0, 4) : ""); }); // umur di poster hanya untuk santri (poster ustadz tanpa umur): dilihat staf, dan wali hanya untuk anaknya (tahun lahir bagian kata sandi wali; tidak ikut ke tamu)
   L.staffAktif().filter(g => g.id !== "admin" && !L.akunNonaktif(g)).forEach(g => { const t = String((get("profil", g.id) || {}).tglLahir || g.tglLahir || g.lahir || ""); milad(g, "staff", t, t.slice(0, 4)); });
   all("pengumuman").filter(p => p.judul && !p.hapus).forEach(p => {
     const tipe = ["resmi", "kegiatan", "pengingat"].includes(p.kategori) ? p.kategori : "pengumuman";

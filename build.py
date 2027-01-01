@@ -17,7 +17,7 @@ MUKA = {_os_f.split("muka_")[1][:-5]: _jm.load(open(_os_f)) for _os_f in sorted(
 # v6.43 paket aset besar terpisah (dimuat saat dibutuhkan): dok, kamus, poster → dist/<nama>.<hash>.js
 import json as _json, os as _os
 PAKET = {}
-for _p in ["dok", "kamus", "poster", "harian", "kuis", "kitab", "hadits", "ihya", "terkait", "ebook", "bahasa"]:
+for _p in ["dok", "kamus", "poster", "harian", "kuis", "kitab", "hadits", "ihya", "terkait", "ebook", "bahasa", "seru"]:
     _r = subprocess.run(["npx", "esbuild", f"src/paket_{_p}.js", "--bundle", "--format=iife", "--minify", "--charset=utf8", "--target=es2019", f"--outfile=dist/_p_{_p}.js"], capture_output=True, text=True)
     if _r.returncode: print(_r.stderr); sys.exit(1)
     _b = open(f"dist/_p_{_p}.js", "rb").read(); _h = hashlib.sha1(_b).hexdigest()[:10]
@@ -40,6 +40,7 @@ for _q in glob.glob("aset_huruf/*"): shutil.copy(_q, "dist/huruf/" + os.path.bas
 HURUFV = "1"  # sama dengan V di src/huruf_kitab.js
 if os.path.isdir("aset_adegan"): shutil.copytree("aset_adegan", "dist/adegan", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
 shutil.copytree("aset_suara", "dist/suara", dirs_exist_ok=True)  # v9.49 suara orang, musik, dan bunyi kuis
+shutil.copy("aset_wilayah/wilayah.json", "dist/wilayah.json")  # v27.7 kecamatan untuk lokasi jadwal sholat
 shutil.copytree("aset_tamu", "dist/tamu", dirs_exist_ok=True)  # v8.80 foto gedung resolusi penuh untuk Beranda tamu
 if os.path.isdir("aset_artikel"): shutil.copytree("aset_artikel", "dist/artikel", dirs_exist_ok=True)  # v7.7 foto sampul artikel
 # penghapus latar foto (MediaPipe Selfie Segmentation, Apache-2.0) — dimuat hanya saat mengunggah foto
@@ -117,7 +118,7 @@ self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.o
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FB && k !== HURUF && k !== BERKAS && k !== "mk-lencana" && k !== "mk-notif" && k !== GBR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // v5.41: berkas berhash (app.<hash>.js/css) & aset bertanda ?v= tidak pernah berubah isinya → ambil dari HP dulu (instan, hemat kuota).
 // Halaman muka: lihat bukaIndeks.
-const TETAP = /\/(app|dok|kamus|poster|harian|kuis|kitab|hadits|ihya|terkait|ebook|bahasa)\.[0-9a-f]{10}\.(js|css)$/;
+const TETAP = /\/(app|dok|kamus|poster|harian|kuis|kitab|hadits|ihya|terkait|ebook|bahasa|seru)\.[0-9a-f]{10}\.(js|css)$/;
 // v8.24: berkas aplikasi versi ini disimpan saat pemasangan → bisa dibuka tanpa sinyal walau belum pernah dimuat lewat service worker
 // v26.3: hanya berkas kecil. Kitab, hadits, dan Ihya' (±40 MB) diunduh bekal.js saat aplikasi sedang tidak dipakai.
 const PRA = __PRA__;
@@ -221,7 +222,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil(titip.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope));
     if (w) { if (pesan) w.postMessage(pesan); return w.focus(); } return self.clients.openWindow(url); })));
 });
-""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
+""".replace("__PRA__", _json.dumps(["./app.%s.js" % JSH, "./app.%s.css" % CSSH, "./" + PAKET["harian"], "./" + PAKET["kuis"], "./" + PAKET["seru"], "./huruf/naskh-400.woff2?v=" + HURUFV, "./huruf/naskh-700.woff2?v=" + HURUFV])))
 html = f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3619267472675755" crossorigin="anonymous"></script><script>(function(){{var m=/\\/kabar-([A-Za-z0-9_-]+)(\\.html)?$/.exec(location.pathname);if(m)history.replaceState(null,"",location.pathname.slice(0,m.index+1)+"#kabar="+m[1])}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

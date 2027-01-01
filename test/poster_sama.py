@@ -12,7 +12,7 @@ const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getC
 d.slide={a:{...b,urut:1,tipe:'foto',foto:'bawaan:gedung',judul:L},b:{...b,urut:2,tipe:'poster',foto:g,link:'https://x.id/Penerimaan-Santri-Baru/'},bawaan2:{...b,urut:3,tipe:'polos',judul:"Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya"},k1:{...b,urut:4,tipe:'poster',foto:g,judul:'Kegiatan satu'},k2:{...b,urut:5,tipe:'polos',judul:'Kegiatan dua'}};
 d.kalender=d.kalender||{};d.kalender.setelan={...(d.kalender.setelan||{}),slogan:[{id:'awal1',t:L,s:'',j:'pondok',u:'semua',on:true},{id:'q',t:'Kalimat kerja uji',s:'',j:'budaya',u:'staf',on:true}]};localStorage.setItem(K,JSON.stringify(d))}"""
 JUDUL = "[...document.querySelectorAll('.ba-pt')].map(x=>x.parentElement.querySelector('.ba-tx b').textContent.replace(/^\\d+\\. /,''))"
-TAMU = "[...document.querySelectorAll('.pt-k')].map(x=>x.querySelector('.pt-ken')?'Gedung dan motto pondok':x.querySelector('.jdw')?'Jadwal PSB 2027/2028':x.querySelector('.psb')?'Penerimaan Santri Baru 2027/2028':x.querySelector('.pt-teks b')?x.querySelector('.pt-teks b').textContent:'Poster')"
+TAMU = "[...document.querySelectorAll('.pt-k')].map(x=>x.querySelector('.glb')?'Spanduk gelombang pendaftaran':x.querySelector('.pt-ken')?'Gedung dan motto pondok':x.querySelector('.jdw')?'Jadwal PSB 2027/2028':x.querySelector('.psb')?'Penerimaan Santri Baru 2027/2028':x.querySelector('.pt-teks b')?x.querySelector('.pt-teks b').textContent:'Poster')"
 TX = "document.querySelector('.scr').innerText"
 async def masuk(pg, u, p):
     await pg.evaluate("localStorage.removeItem('mk_user')"); await pg.goto(URL); await pg.wait_for_selector("input[autocomplete=username]", timeout=20000)
@@ -38,7 +38,7 @@ async def main():
         await pg.set_viewport_size({"width": 1366, "height": 768}); await pg.evaluate("localStorage.setItem('mk_tema','gelap')"); await pg.reload(); await pg.wait_for_timeout(2500); await atur(); await foto("atur_pc_gelap"); await pg.set_viewport_size({"width": 390, "height": 844}); await pg.evaluate("localStorage.setItem('mk_tema','terang')")
         g = await tamu(); print("tamu:", g); await pg.wait_for_timeout(2500); await foto("tamu"); cek(g == l2, f"beda: pengaturan {l2} tamu {g}")
         # PSB lama dinyalakan lagi → menggantikan PSB bawaan di kedua tempat
-        await masuk(pg, "admin123", "contoh123"); await atur(); await pg.get_by_label("Tayangkan").first.click(); await pg.wait_for_timeout(600); l = await pg.evaluate(JUDUL); cek(l[1] == "Poster" and not any("Penerimaan" in x for x in l), f"PSB lama dinyalakan {l}")
+        await masuk(pg, "admin123", "contoh123"); await atur(); await pg.get_by_label("Tayangkan").first.click(); await pg.wait_for_timeout(600); l = await pg.evaluate(JUDUL); cek("Poster" in l[1:3] and not any("Penerimaan" in x for x in l), f"PSB lama dinyalakan {l}")
         g = await tamu(); cek(g == l, f"beda sesudah dinyalakan: {l} tamu {g}")
         await masuk(pg, "syamsul", "syamsul-uji"); await pg.evaluate("__nav.go('kinerja')"); await pg.wait_for_selector(".kj-kutip", timeout=8000); q = await pg.locator(".kj-kutip").inner_text(); cek(q in ("Kalimat kerja uji", "Kalimat baru uji"), f"kinerja {q}")
         await b.close(); print("POSTER SALAH", len(SALAH))
