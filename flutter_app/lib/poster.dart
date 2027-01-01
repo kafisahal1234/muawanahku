@@ -323,8 +323,8 @@ class _LukisPoster extends CustomPainter {
     c.drawPath(miring(950), bidang(const Rect.fromLTRB(0, 880, _w, _h)));
     _kiri(c, singkatNama(x.nama), 76, 1092, 96, Colors.white, 'Anton', anton, 920);
     c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(78, 1122, 120, 8), const Radius.circular(4)), Paint()..color = _emasMilad);
-    for (final (i, d) in barisRata(doaMilad('santri', x.nama), 52).indexed) {
-      _kiri(c, d, 76, 1196 + i * 52, 36, Colors.white, 'PosterIsi', FontWeight.w700, 928);
+    for (final (i, d) in barisRata(doaMilad('santri', x.nama), 58).indexed) {
+      _kiri(c, d, 76, 1190 + i * 47, 32, Colors.white, 'PosterIsi', FontWeight.w700, 928);
     }
   }
 
