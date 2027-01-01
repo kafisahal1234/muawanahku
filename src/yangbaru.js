@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v27.10", tgl: "1 Jan 2027", penting: false,
+    staf: ["Akun Server: rekaman di Suara Adzan sekarang bisa disimpan. Sebelumnya selalu ditolak."],
+    wali: [] },
   { v: "v27.9", tgl: "1 Jan 2027", penting: false,
     staf: ["Ringkasan nilai santri tidak lagi dikirim ke situs latihan presentasi rapor. Nilai hanya bisa dilihat di dalam aplikasi."],
     wali: [] },
