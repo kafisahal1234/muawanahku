@@ -10,7 +10,7 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v28.7", tgl: "1 Jan 2027", penting: false,
+  { v: "v28.8", tgl: "1 Jan 2027", penting: false,
     staf: ["Laporan, bagian Perlu ditindak: santri yang sama pada bidang yang sama sekarang tampil satu kali saja."],
     wali: [] },
   { v: "v28.6", tgl: "1 Jan 2027", penting: false,
