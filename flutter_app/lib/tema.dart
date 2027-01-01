@@ -137,7 +137,7 @@ abstract final class WarnaTamu {
   static BoxBorder get tepi => Border.all(color: garisKartu);
 }
 
-/// Kotak sholat Beranda: toska sedang, sama untuk semua akun dan tamu (pilihan Kafi 1 Jan 2027).
+/// Kotak sholat Beranda tamu: toska sedang (pilihan Kafi 1 Jan 2027). Akun pondok memakai kotak putih.
 abstract final class WarnaSholat {
   static List<Color> get latar => Tema.gelap ? const [Color(0xFF17695F), Color(0xFF0F5149)] : const [Color(0xFF238A7F), Color(0xFF197A70)];
   static const redup = Color(0xFFE6F7F3), utama = Color(0xFFFFE3A1), alur = Color(0x42FFFFFF), jejak = Color(0xFFFFD276);
