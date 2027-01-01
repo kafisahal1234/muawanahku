@@ -724,9 +724,16 @@ class _KartuTindakState extends State<KartuTindak> {
       }
     }
     if (l.isEmpty) return widget.selesai ? const KartuAman('Alhamdulillah, tidak ada yang perlu ditindak.') : const SizedBox();
+    // Santri yang sama bisa muncul dua kali (misalnya di dua laporan Kesantrian), jadi kuncinya diberi nomor urut.
+    final ada = <String, int>{};
+    ValueKey<String> kunci(Ev ev, ButirEv b) {
+      final k = '${ev.kunci}-${b.id}-${b.nama}-${b.jenis}', n = ada.update(k, (x) => x + 1, ifAbsent: () => 0);
+      return ValueKey(n == 0 ? k : '$k-$n');
+    }
+
     return Kartu(judul: widget.selesai ? 'Perlu ditindak (${l.length})' : 'Perlu ditindak', anak: [
       for (final (ev, b) in semua ? l : l.take(3))
-        BarisButir(key: ValueKey('${ev.kunci}-${b.id}-${b.nama}-${b.jenis}'), b: b, bidang: ev.kunci, periode: _pakaiTindak(ev) && !_yayasanSaja ? ev.kunciPeriode : null, ket: ev.judul, maksIsu: semua ? null : 2),
+        BarisButir(key: kunci(ev, b), b: b, bidang: ev.kunci, periode: _pakaiTindak(ev) && !_yayasanSaja ? ev.kunciPeriode : null, ket: ev.judul, maksIsu: semua ? null : 2),
       if (l.length > 3) TombolSemua(semua: semua, n: l.length, ketuk: () => setState(() => semua = !semua)),
     ]);
   }
