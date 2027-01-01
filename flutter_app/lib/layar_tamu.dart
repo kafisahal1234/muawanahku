@@ -32,7 +32,6 @@ import 'layar_artikel.dart';
 import 'layar_atur.dart';
 import 'layar_bantuan.dart';
 import 'layar_bap.dart' show gambarSimpan;
-import 'layar_cari.dart';
 import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_google.dart' show logoGoogle;
@@ -276,29 +275,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
             angka: (_) => 0,
             ketuk: (m) => m.label == 'Lainnya' ? bukaLainnya(context, menu: lain, angka: (_) => 0, ketuk: (x) => _buka(x.label)) : _buka(m.label),
             atur: _atur,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Material(
-              color: WarnaTamu.kartu,
-              borderRadius: BorderRadius.circular(25),
-              child: InkWell(
-                key: const Key('cari-tamu'),
-                borderRadius: BorderRadius.circular(25),
-                onTap: () => buka<void>(context, LayarCari(bukaMenu: _buka)),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 50),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                    child: Row(children: [
-                      ikonGarisSvg('search', 20, WarnaTamu.teks),
-                      const SizedBox(width: 11),
-                      Expanded(child: Text('Cari surah, doa, kitab, atau pertanyaan', style: TextStyle(fontSize: 14.5, height: 1.3, letterSpacing: 0, color: WarnaTamu.redup))),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
           ),
           pemisahBagian,
           SpandukInfaq(buka: () => _buka('Infaq')),
