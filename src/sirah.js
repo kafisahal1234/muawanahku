@@ -1,4 +1,4 @@
-// v12.2 Sirah Nabi untuk Games Islami (permintaan pengguna 24 Des 2026): film pendek dari yang termudah (balita) sampai dewasa.
+// v12.2 Sirah Nabi untuk Games Islami (permintaan pengguna 24 Des 2026): film pendek dari yang termudah (anak-anak) sampai dewasa.
 // Aturan: Nabi dan para sahabat TIDAK digambar dan tidak disuarakan sebagai tokoh; yang tampil hanya tempat, hewan, dan orang masa kini yang bercerita.
 // Tiap kisah menyebut sumbernya (sb) dan tidak memuat riwayat yang tidak kuat (mis. laba-laba dan merpati di Gua Tsur).
 // Bentuknya sama dengan FILM di film_isi.js; buka = [tulisan tombol, layar, param].
@@ -10,18 +10,18 @@ const CERITA_NENEK = { l: "kamar", i: [o("nenek", 100, { pose: "duduk" }), o("ad
 const tp = (l, ...i) => ({ l, i });
 
 export const SIRAH = [
-  { id: "s-gajah", n: "Pasukan gajah dan burung kecil", m: "balita anak", s: "guru", w: "#C2571A", ad: [
+  { id: "s-gajah", n: "Pasukan gajah dan burung kecil", m: "anak", s: "guru", w: "#C2571A", ad: [
     [CERITA_USTADZ, "Sini, merapat! Ustadz punya cerita tentang burung-burung kecil yang hebat."], [CERITA_USTADZ, "Asyik! Ada gajahnya nggak, Ustadz?", "adik"], [CERITA_USTADZ, "Ada, dong! Besar sekali! Dengarkan, ya."],
     ["makkah", "Dahulu kala, di kota Makkah, Ka'bah sudah berdiri."], [tp("padang", g("gajah", 26, 104, 92), g("gajah", 128, 110, 84), g("gajah", 226, 104, 92)), "Dum! Dum! Dum! Datanglah pasukan yang membawa gajah. Mereka mau merobohkan Ka'bah!"], ["makkah", "Penduduk Makkah tidak sanggup melawan. Mereka naik ke bukit dan berdoa, ya Allah, lindungilah rumah-Mu."],
     [CERITA_USTADZ, "Waduh! Terus gimana, Ustadz?", "teman"], [CERITA_USTADZ, "Ssst… dengar. Dari langit, ada suara kepak sayap."], ["burungsirah", "Allah mengirim burung yang banyak sekali. Wus, wus, wus! Mereka menjatuhkan batu-batu kecil."],
     ["makkah", "Pasukan itu kalah, dan Ka'bah tetap aman. Allah yang menjaganya."], [CERITA_USTADZ, "Jadi yang besar kalah sama yang kecil, Ustadz?", "adik"], [CERITA_USTADZ, "Karena yang menolong adalah Allah, dan Allah Maha Kuat."], [CERITA_USTADZ, "Di tahun itulah Nabi Muhammad lahir. Namanya Tahun Gajah. Shallallahu 'alaihi wa sallam."]],
     tn: [["Hewan besar apa yang dibawa pasukan itu?", ["#gajah", "#kucing"]], ["Pasukan itu mau merobohkan apa?", ["Ka'bah", "Gunung", "Pasar"]], ["Siapa yang Allah kirim?", ["#burung", "#ikan", "#semut"]], ["Burung-burung itu membawa batu kecil.", true], ["Ka'bah tetap aman karena dijaga Allah.", true], ["Urutkan ceritanya!", { u: ["Pasukan gajah datang", "Burung-burung dikirim", "Pasukan kalah", "Ka'bah tetap aman"] }]], sb: "Surah Al-Fil ayat 1 sampai 5 dan tafsirnya. Kelahiran Nabi di Tahun Gajah adalah pendapat yang masyhur.", buka: QS("Surah Al-Fil", 105, 1) },
-  { id: "s-anak", n: "Nabi sayang anak-anak", m: "balita anak", s: "ustadzah", w: "#D9468A", ad: [
+  { id: "s-anak", n: "Nabi sayang anak-anak", m: "anak", s: "ustadzah", w: "#D9468A", ad: [
     [CERITA_USTADZAH, "Assalamu'alaikum, anak-anak manis! Siapa yang suka disapa?"], [CERITA_USTADZAH, "Aku, aku! Aku suka sekali!", "putri"], [tp("madinah"), "Nabi Muhammad juga suka menyapa. Kalau bertemu anak-anak, beliau mengucapkan salam lebih dulu."], ["masjid", "Pernah, cucu beliau naik ke punggung beliau saat beliau sujud. Beliau tidak marah. Beliau menunggu sampai cucunya puas."], [CERITA_USTADZAH, "Hihihi, lucu! Jadi sujudnya lama, dong?", "kakak"],
     [tp("madinah", g("burung", 210, 92, 48)), "Ada anak kecil bernama Abu Umair. Ia punya burung kecil. Suatu hari, burungnya mati. Kasihan, ya."], [CERITA_USTADZAH, "Yah… pasti dia sedih, Ustadzah.", "putri"],
     [tp("kamar", g("burung", 160, 120, 46)), "Nabi datang menghiburnya. Beliau bertanya, wahai Abu Umair, apa kabar burung kecilmu?"], [CERITA_USTADZAH, "Lembut sekali, ya. Siapa yang menyayangi, akan disayangi. Yuk, sapa temanmu hari ini!"]],
     tn: [["Apa yang Nabi ucapkan saat bertemu anak-anak?", ["Salam", "Selamat tidur"]], ["Saat cucunya naik ke punggung, apakah Nabi marah?", ["Tidak, beliau menunggu", "Ya, beliau marah"]], ["Abu Umair punya hewan apa?", ["#burung", "#gajah"]], ["Mengapa Abu Umair sedih?", ["Burungnya mati", "Mainannya rusak", "Ia lapar"]], ["Nabi datang untuk menghibur Abu Umair.", true]], sb: "Riyadhus Shalihin no. 225 dan 862 (Muttafaq 'alaih); cucu beliau saat sujud: HR. An-Nasa'i dan Ahmad; kisah Abu Umair riwayat Al-Bukhari dan Muslim dari Anas", buka: RS(862, 136) },
-  { id: "s-anjing", n: "Seteguk air untuk yang haus", m: "balita anak", s: "nenek", w: "#2A6FA8", ad: [
+  { id: "s-anjing", n: "Seteguk air untuk yang haus", m: "anak", s: "nenek", w: "#2A6FA8", ad: [
     [CERITA_NENEK, "Cucu-cucu Nenek yang baik, mau dengar cerita dari Rasulullah?"], [CERITA_NENEK, "Mau, Nek! Mau!", "adik"], ["sumur", "Hari itu panas sekali. Seorang laki-laki berjalan jauh dan kehausan. Lalu ia menemukan sumur."], ["sumur", "Tidak ada ember, tidak ada tali. Pelan-pelan ia turun sendiri ke dalam sumur."],
     ["sumur", "Glek, glek, glek. Alhamdulillah, segar! Tapi begitu naik, ia melihat seekor anjing menjulurkan lidahnya."], ["sumur", "Kasihan. Ia pasti kehausan seperti aku tadi, katanya dalam hati."], [CERITA_NENEK, "Anjingnya haus juga ya, Nek?", "putri"], ["sumur", "Iya. Maka ia turun lagi, mengisi sepatunya dengan air, lalu memberi minum anjing itu."], [CERITA_NENEK, "Capek-capek naik, turun lagi, demi seekor anjing?", "adik"],
     [CERITA_NENEK, "Allah menyukai kebaikannya dan mengampuninya. Berbuat baik kepada hewan juga ada pahalanya, lho."]],
