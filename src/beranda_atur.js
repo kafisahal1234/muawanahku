@@ -15,7 +15,7 @@ const NAMA_TIPE = { foto: "Foto pondok", poster: "Poster", video: "Video", polos
 const MAKS_VIDEO = 660000, MAKS_DETIK = 15; // MP4 ≤ ±650 KB (jadi ≤ ±880 KB sebagai teks; batas dokumen database 1 MB)
 const KET_STATUS = { aktif: "Tampil", nonaktif: "Dimatikan", terjadwal: "Terjadwal", berakhir: "Sudah berakhir" };
 // poster bawaan aplikasi yang ikut dilihat tamu
-const BAWAAN = { kenali: ["Gedung dan motto pondok", "Selalu di urutan pertama."], psb: ["Penerimaan Santri Baru " + PSB.tahun, "Diganti sendiri bila Anda menayangkan poster atau video PSB yang baru."], jadwal: ["Jadwal PSB " + PSB.tahun, "Gelombang dan sisa hari dihitung sendiri."] };
+const BAWAAN = { gelombang: ["Spanduk gelombang pendaftaran", "Tampil paling depan selama gelombangnya dibuka, lalu hilang sendiri."], kenali: ["Gedung dan motto pondok", "Selalu tampil, di depan poster lainnya."], psb: ["Penerimaan Santri Baru " + PSB.tahun, "Diganti sendiri bila Anda menayangkan poster atau video PSB yang baru."], jadwal: ["Jadwal PSB " + PSB.tahun, "Gelombang dan sisa hari dihitung sendiri."] };
 const SEBAB = { psb: "Poster PSB lama, sudah digantikan poster PSB bawaan. Nyalakan untuk memakainya lagi.", penuh: `Paling banyak ${MAKS_SLIDE} poster yang tampil.` };
 const isAdmin = () => kelolaKonten();
 
