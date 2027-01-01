@@ -17,7 +17,6 @@ import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'maktabah.dart';
 import 'kembali.dart';
 import 'material.dart';
-import 'nav_kecil.dart';
 import 'quran.dart' show WarnaQuran, angkaArab;
 import 'rujukan.dart';
 import 'teks_kitab.dart';
@@ -584,7 +583,7 @@ class _LayarBacaKitabState extends State<LayarBacaKitab> {
             bangun: (context, i) => _halaman(context, w, i),
           ),
         ),
-        bawah: (c, w) => NavKecil.rata(alas: w.kepala, child: _bawah(c, w)),
+        bawah: (c, w) => _bawah(c, w),
       );
 }
 
