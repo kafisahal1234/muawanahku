@@ -210,7 +210,7 @@ export function tilesFor(st) {
   if (!akunSaja && r.some(x => ["admin", "yayasan"].includes(x))) add("cal2", "Kalender", "pink", () => nav.go("kalender"));
   const hanyaPetugas = r.length > 0 && r.every(x => x === "petugas_kesehatan"); // v19.8 akun Petugas Kesehatan saja: tanpa Laporan & Kinerja ustadz
   if (r.some(x => x !== "admin") && !hanyaPetugas) add("grafik", "Laporan", "indigo", () => nav.go("laporan"), belumDibaca().length || null);
-  // v28.1 Kinerja dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas di Beranda (pemilik: menu kerja terlalu banyak)
+  // v28.2 Kinerja dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas di Beranda (pemilik: menu kerja terlalu banyak)
   if (!akunSaja && r.every(x => x === "admin")) add("target", "Kinerja", "indigo", () => nav.go("kinerja"));
   if (aiAda()) add("obrolan", "Asisten AI", "purple", () => nav.go("asisten"));
   if (bolehSaran()) add("obrolan", "Saran & Survei Wali", "teal", () => nav.go("saranWali"), jumlahSaranBaru() || null); // v8.97
@@ -398,7 +398,7 @@ const IBADAH = ["Al-Qur'an", "Terjemah & Tafsir", "Dzikir & Doa", "Jadwal Sholat
 // simpanan folder v6.28 (label folder) → isinya
 const ISI_FOLDER_LAMA = { Rekap: ["Tahfidz", "Kurikulum", "Kesantrian", "Ustadz & Guru"], Ibadah: IBADAH.slice(0, 4), Pondok: PONDOK, "Jadwal & Agenda": ["Kalender"], Pengaturan: [] };
 // v3 = pilihan pengguna di versi ini (dihormati apa adanya); simpanan lama dipindah lalu sisa tempat diisi menu bawaan
-const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) { const l = [...new Set(v.l.map(x => GANTI_NAMA[x] || x))]; return { l, isi: l.length < v.l.length }; } // v28.1: Fiqih, Kitab, Hadits, Tanya Kitab menjadi satu menu "Kitab"; tempat yang kosong diisi menu bawaan. v4 = simpanan tamu dari v23.3
+const bacaMenuUtama = () => { try { const v = JSON.parse(localStorage.getItem(kunciMenu()) || "null"); if (v && v.v >= 3 && Array.isArray(v.l)) { const l = [...new Set(v.l.map(x => GANTI_NAMA[x] || x))]; return { l, isi: l.length < v.l.length }; } // v28.2: Fiqih, Kitab, Hadits, Tanya Kitab menjadi satu menu "Kitab"; tempat yang kosong diisi menu bawaan. v4 = simpanan tamu dari v23.3
   const l = v && v.v === 2 && Array.isArray(v.l) ? v.l : Array.isArray(v) ? v : null;
   return l ? { l: [...new Set(l.flatMap(x => ISI_FOLDER_LAMA[x] || [GANTI_NAMA[x] || x]))], isi: true } : null; } catch (e) { return null; } };
 const simpanMenuUtama = l => { try { localStorage.setItem(kunciMenu(), JSON.stringify({ v: 3, l })); } catch (e) { } };

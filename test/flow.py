@@ -15,7 +15,7 @@ def catat(m, errs):
     if m.text.startswith("Failed to load resource") and u.startswith("http") and "localhost" not in u: print("jaringan:", u[:120]); return
     errs.append(m.text + " @ " + u[:120])
 async def tile(pg, label):
-    # kotak menu, atau baris "Lainnya" di layar bidang (MenuBaris, v28.1)
+    # kotak menu, atau baris "Lainnya" di layar bidang (MenuBaris, v28.2)
     t = pg.locator(f".tile:has(.tile-lb:text-is(\"{label}\")), .lm-b:has(b:text-is(\"{label}\"))").first
     if not await t.count():
         m = pg.locator(".home-menu-more")

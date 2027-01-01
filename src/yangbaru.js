@@ -10,12 +10,15 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v28.1", tgl: "1 Jan 2027", penting: true,
+  { v: "v28.2", tgl: "1 Jan 2027", penting: true,
     staf: ["Laporan semua akun sekarang satu bentuk: isian yang belum lengkap (langsung bisa diisi), yang perlu ditindak, lalu per bidang. Laporan terbuka di bulan terakhir yang ada datanya.",
       "Menu kerja diringkas. Kinerja dan semua rekap dibuka dari Laporan; Ujian Iqro' ada di Pengelolaan Tahfidz; keadaan pondok hari ini ada di kartu tugas Beranda.",
       "Menu Mapel langsung menampilkan jadwal hari ini dan yang belum selesai, lalu tombol Nilai, Silabus, dan Laporan tiap kelas.",
       "Menu Fiqih, Kitab, Hadits, dan Tanya Kitab menjadi satu menu: Kitab. Tajwid dan Iqra menjadi satu menu: Tajwid."],
     wali: ["Menu Fiqih & Kitab sekarang bernama Kitab, dan Tajwid & Iqra bernama Tajwid. Isinya tetap lengkap."] },
+  { v: "v28.1", tgl: "1 Jan 2027", penting: false,
+    staf: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."],
+    wali: ["Saat layar digulir, hanya navigasi yang mengambang yang mengecil. Bilah bawah di Games Islami, pembaca kitab, dan dzikir sekarang tetap diam."] },
   { v: "v27.10", tgl: "1 Jan 2027", penting: false,
     staf: ["Akun Server: rekaman di Suara Adzan sekarang bisa disimpan. Sebelumnya selalu ditolak."],
     wali: [] },
