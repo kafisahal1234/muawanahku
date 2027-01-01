@@ -388,6 +388,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
   // ---------- Pondok ----------
   List<Widget> _pondok() {
     final s = Psb.status(), redup = TextStyle(fontSize: 14.5, height: 1.5, color: WarnaTamu.redup), isi = TextStyle(fontSize: 14.5, height: 1.55, color: WarnaTamu.tinta);
+    final poster = Psb.posterGelombang[s.kini] ?? Psb.posterUmum;
     Widget kolom(String a, String b) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(a, style: TextStyle(fontSize: 13, height: 1.4, color: WarnaTamu.redup)),
@@ -475,6 +476,10 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text('Gelombang ${g.n}', style: TextStyle(fontSize: 15, height: 1.4, letterSpacing: 0, fontWeight: FontWeight.w700, color: WarnaTamu.tinta)),
                             Text('${g.t.$1} ${g.t.$2}${g.ket.isEmpty ? '' : ', ${g.ket}'}', style: TextStyle(fontSize: 14, height: 1.4, color: WarnaTamu.redup)),
+                            if (g.n == s.kini && Psb.info[g.n] != null) ...[
+                              const SizedBox(height: 4),
+                              Text(Psb.info[g.n]!, style: TextStyle(fontSize: 14, height: 1.45, fontWeight: FontWeight.w600, color: WarnaTamu.tinta)),
+                            ],
                           ]),
                         ),
                         if (g.n == s.kini)
@@ -486,32 +491,34 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
                       ]),
                     ),
                   const SizedBox(height: 12),
-                  Row(children: [
-                    for (final (i, (f, t)) in const [('psb1', 'Poster penerimaan santri baru'), ('psb2', 'Poster jadwal dan informasi PSB')].indexed) ...[
-                      if (i > 0) const SizedBox(width: 10),
-                      Expanded(
-                        child: Semantics(
-                          button: true,
-                          label: '$t, ketuk untuk memperbesar',
-                          excludeSemantics: true,
-                          child: InkWell(
-                            onTap: () => buka<void>(context, _LihatPoster('tamu/$f.webp', t)),
-                            child: ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: .75, child: GambarSitus('tamu/$f.webp', fit: BoxFit.cover, ganti: ColoredBox(color: WarnaTamu.muda, child: const SizedBox.expand())))),
+                  for (var b = 0; b < poster.length; b += 2) ...[
+                    Row(children: [
+                      for (final (i, (f, t)) in poster.skip(b).take(2).indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(
+                          child: Semantics(
+                            button: true,
+                            label: '$t, ketuk untuk memperbesar',
+                            excludeSemantics: true,
+                            child: InkWell(
+                              onTap: () => buka<void>(context, _LihatPoster('tamu/$f.webp', t)),
+                              child: ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: poster == Psb.posterUmum ? .75 : .8, child: GambarSitus('tamu/$f.webp', fit: BoxFit.cover, ganti: ColoredBox(color: WarnaTamu.muda, child: const SizedBox.expand())))),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ]),
-                  const SizedBox(height: 12),
+                      ],
+                    ]),
+                    SizedBox(height: b + 2 < poster.length ? 10 : 12),
+                  ],
                 ],
-                Text('Program dan rincian biaya ada di website PSB. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: isi),
+                Text('Program dan rincian biaya ada di website pondok. Alamat: Jl. Dewi Sartika 29, Banjarsari, Metro Utara, Kota Metro.', style: isi),
                 const SizedBox(height: 12),
                 if (Psb.aktif && Psb.tayang())
                   for (final MapEntry(key: j, value: u) in Psb.daftar.entries) ...[
                     TombolUtama(key: Key('daftar-$j'), teks: 'Daftar $j', ikon: null, ketuk: () => bukaTautan(context, u)),
                     const SizedBox(height: 8),
                   ],
-                TombolUtama(teks: 'Buka website PSB', ikon: null, garis: true, ketuk: () => bukaTautan(context, Psb.web)),
+                TombolUtama(teks: 'Buka website pondok', ikon: null, garis: true, ketuk: () => bukaTautan(context, Psb.web)),
               ]),
             ),
             const SizedBox(height: 32),

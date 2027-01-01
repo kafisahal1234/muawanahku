@@ -44,6 +44,8 @@ void main() {
     expect(Psb.status('2027-05-01'), (kini: 3, teks: 'Gelombang 3 dibuka, kuota terbatas'));
     expect(Psb.status('2026-09-30').teks, 'Gelombang 1 dibuka 1 hari lagi');
     expect(Psb.tayang('2027-07-01'), isFalse);
+    expect(Psb.posterGelombang[Psb.status('2027-01-01').kini]!.length, 4);
+    expect(Psb.posterGelombang[Psb.status('2027-04-01').kini], isNull);
   });
 
   test('poster PSB Admin yang baru menggantikan bawaan, yang lama tidak dobel', () {
