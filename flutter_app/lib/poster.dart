@@ -340,9 +340,7 @@ class _LukisPoster extends CustomPainter {
     final n = x.nama.trim(), pn = _teks([TextSpan(text: n)], 100, 'Anton', FontWeight.w400), un = min(46.0, (lb - 40) / max(1, pn.width / 100));
     pn.dispose();
     _anton(c, n, ck, 845 + un * .42, un, Colors.white, lb - 30);
-    final jb = x.jabatan.isNotEmpty;
-    if (jb) _geser(c, ck - _c, () => _tengah(c, x.jabatan, x.umur > 0 ? 912 : 940, x.umur > 0 ? 22 : 30, _sage, maks: lb));
-    if (x.umur > 0) _anton(c, 'yang ke-${x.umur}', ck, jb ? 976 : 964, jb ? 56 : 68, _sage, lb);
+    if (x.umur > 0) _anton(c, 'yang ke-${x.umur}', ck, 964, 68, _sage, lb);
     _bayang(c, const Offset(_c, 1258), 400, 22, 0x4D000000);
     const kotak = Rect.fromLTWH(x1 + 3, 1050, kn - x1 - 6, 204);
     final rk = RRect.fromRectAndRadius(kotak, const Radius.circular(26));
