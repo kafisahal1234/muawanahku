@@ -121,7 +121,7 @@ function Khatam({ x, k }) {
 const WARNA_SANTRI = [{ u: "#17406D", t: "#0F2E52" }, { u: "#0F6460", t: "#094744" }, { u: "#7C3030", t: "#581F20" }];
 // Doa milad: di keterangan kabar, dan di posternya. Tanpa umur, karena keterangan ikut tampil untuk tamu.
 export const DOA_MILAD = {
-  santri: ["Semoga Allah memberkahi umurnya, memberinya kesehatan, memudahkannya menuntut ilmu, dan menjadikannya hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
+  santri: ["Semoga umurnya diberkahi Allah, diberi kesehatan, dimudahkan dalam mencari ilmu, dan menjadi hafidz Al-Qur'an kebanggaan orang tua. Aamiin."],
   staff: ["Semoga Allah SWT memberi kesehatan, umur yang berkah, rezeki yang lapang, dan memudahkan segala urusannya. Aamiin ya Rabbal 'alamin."],
 };
 export const doaMilad = (jenis, nama) => { const l = DOA_MILAD[jenis]; return l[jumlahHuruf(nama) % l.length]; };
