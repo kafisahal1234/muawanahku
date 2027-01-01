@@ -197,7 +197,7 @@ class _LupaSandiState extends State<_LupaSandi> {
         const SizedBox(height: 14),
         ...salah,
         TombolUtama(key: const Key('lupa-kirim'), teks: 'Kirim tautan', ikon: Icons.mail_outline, ketuk: _kirim),
-        const Catatan('Belum pernah memasang email? Hubungi Admin pondok. Wali santri: tanyakan ke wali asrama.'),
+        const Catatan('Belum pernah memasang email? Hubungi Admin pondok. Sandi akun wali santri juga dari Admin pondok.'),
       ];
     }
     if (pilih.isNotEmpty) {
