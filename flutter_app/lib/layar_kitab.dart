@@ -120,6 +120,7 @@ class SampulKitab extends StatelessWidget {
                   child: Column(children: [
                     Expanded(child: Center(child: Text(ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: besar * s, height: 1.45, fontWeight: FontWeight.w700, color: Warna.teksEmas)))),
                     Text(m.judul, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 21 * s, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
+                    if (lebar > 80 && m.kenal.isNotEmpty) Text(m.kenal, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17 * s, height: 1.4, color: Colors.white)),
                     if (lebar > 80) Text(Maktabah.namaPengarang(m.pengarang), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16 * s, height: 1.4, color: const Color(0xCCFFFFFF))),
                   ]),
                 ),
@@ -196,6 +197,7 @@ class KartuKitab extends StatelessWidget {
             SampulKitab(m, lebar: 104),
             const SizedBox(height: 6),
             Text(m.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w600, color: w.tinta)),
+            if (m.kenal.isNotEmpty) Text(m.kenal, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.4, color: w.redup)),
             Text(_status[m.status] ?? Maktabah.namaPengarang(m.pengarang), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.4, color: _status[m.status] != null ? w.sorot : w.redup)),
           ]),
         ),
@@ -223,6 +225,7 @@ class BarisKitab extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(m.judul, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: w.tinta)),
+                if (m.kenal.isNotEmpty) Text(m.kenal, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
                 Text(sub ?? [Maktabah.namaPengarang(m.pengarang), if (_status[m.status] case final s?) s].join(' · '), maxLines: barisSub, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, height: 1.35, color: w.redup)),
                 if (besar && m.isi.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(m.isi, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, height: 1.45, color: w.tinta.withValues(alpha: .85)))),
               ]),
@@ -307,7 +310,7 @@ class _IsiMaktabahState extends State<IsiMaktabah> {
   List<Widget> _hasil(WarnaQuran w) {
     final n = normLatin(q), ar = adaArab(q), a = normArab(q.trim());
     bool cocok(String latin, String arab) => (n.isNotEmpty && normLatin(latin).contains(n)) || (ar && normArab(arab).contains(a));
-    final kitab = [for (final m in Maktabah.kitab) if (cocok('${m.judul} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)} ${m.isi} ${Maktabah.bidangDari(m.fan).judul} ${m.jenis}', m.ar)) m];
+    final kitab = [for (final m in Maktabah.kitab) if (cocok('${m.judul} ${m.kenal} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)} ${m.isi} ${Maktabah.bidangDari(m.fan).judul} ${m.jenis}', '${m.ar} ${m.lengkapArab} ${m.kenalArab}')) m];
     final pg = [for (final p in Maktabah.pengarang.values) if (cocok('${p.nama} ${p.asal}', p.ar)) p];
     return [
       if (kitab.isNotEmpty) ...[_label('Kitab', w), _wadah(w, [for (final m in kitab) BarisKitab(m, w: w)])],
@@ -579,7 +582,7 @@ class LayarInfoKitab extends StatelessWidget {
           final p = Maktabah.pengarang[m.pengarang], f = Maktabah.bidangDari(m.fan), simpanan = AturKitab.simpanan.contains(k), pernah = AturKitab.riwayat.any((x) => x.k == k), belajar = m.src == 'paket' || m.src == 'arbain';
           final lain = [for (final x in Maktabah.kitab) if (x.k != k && (x.fan == m.fan || x.pengarang == m.pengarang)) x].take(8).toList();
           final info = [
-            ('Judul lengkap', m.lengkapLatin), ('Pengarang', p?.nama ?? ''), ('Wafat', p?.wafat ?? ''), ('Asal', p?.asal ?? ''), ('Bidang ilmu', f.judul), ('Mazhab', m.mazhab), ('Jenis karya', m.jenis), ('Hubungan karya', m.hubungan),
+            ('Judul lengkap', m.lengkapLatin), ('Dikenal sebagai', m.kenal), ('Pengarang', p?.nama ?? ''), ('Wafat', p?.wafat ?? ''), ('Asal', p?.asal ?? ''), ('Bidang ilmu', f.judul), ('Mazhab', m.mazhab), ('Jenis karya', m.jenis), ('Hubungan karya', m.hubungan),
             ('Halaman', m.cetakan), ('Isi', m.isi), ('Sumber teks', m.sumber),
             ('Hak distribusi', m.k == 'tafsirkemenag' ? 'Data resmi Kementerian Agama RI' : 'Karya ulama klasik, bebas hak cipta${m.src == 'teks' && m.status != 'lengkap' ? '' : '. Terjemah & penjelasan disusun dengan bantuan AI.'}'),
           ];
@@ -588,6 +591,7 @@ class LayarInfoKitab extends StatelessWidget {
             Center(child: SampulKitab(m, lebar: 168)),
             const SizedBox(height: 16),
             Text(m.judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: w.tinta)),
+            if (m.kenal.isNotEmpty) Text(m.kenal, key: const Key('kenal-kitab'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.5, color: w.redup)),
             Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 20, height: 1.8, color: w.sorot)),
             if (p != null) TextButton(onPressed: () => buka(context, LayarPengarang(id: p.id)), child: Text(p.nama, textAlign: TextAlign.center)),
             Text([f.judul, if (m.n > 0) '${m.k == 'arbain' ? 42 : m.n} ${m.satuan}', if (_status[m.status] case final s?) s].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: w.redup)),

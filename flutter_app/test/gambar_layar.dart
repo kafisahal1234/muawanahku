@@ -218,6 +218,7 @@ final _layar = <(String, String?, Widget Function())>[
   ('tajwid', null, () => const LayarTajwid()),
   ('fiqih', null, () => const LayarFiqih()),
   ('kitab', null, () => const LayarMaktabah()),
+  ('info-abisyuja', null, () => const LayarInfoKitab(k: 'abisyuja')),
   ('tanya', null, () => const LayarTanyaKitab()),
   ('video', null, () => const LayarVideo()),
   ('artikel', null, () => const LayarArtikel()),

@@ -246,10 +246,10 @@ const _sSholat = ['Tasyahhud awal', 'Qunut Shubuh', 'Doa iftitah', "Ta'awudz", '
 const _kebun = <(int, String, List<String>, List<String>, String, (String, Map<String, Object>))>[
   (1, 'Petik yang termasuk rukun Islam', _islam, _iman, 'Safinatun Najah, fasal rukun Islam dan rukun iman', ('kitab', {'k': 'safinah', 'n': 1})),
   (1, 'Petik yang termasuk rukun iman', _iman, _islam, 'Safinatun Najah, fasal rukun iman dan rukun Islam', ('kitab', {'k': 'safinah', 'n': 2})),
-  (2, 'Petik fardhu wudhu', _fWudhu, _sWudhu, "Matan Abi Syuja', fardhu dan sunnah wudhu", ('kitab', {'k': 'safinah', 'n': 6})),
-  (2, 'Petik sunnah wudhu', _sWudhu, _fWudhu, "Matan Abi Syuja', fardhu dan sunnah wudhu", ('kitab', {'k': 'abisyuja', 'n': 5})),
-  (3, 'Petik rukun sholat', _rSholat, _sSholat, "Matan Abi Syuja', rukun dan sunnah sholat", ('kitab', {'k': 'safinah', 'n': 24})),
-  (3, 'Petik sunnah sholat', _sSholat, _rSholat, "Matan Abi Syuja', rukun dan sunnah sholat", ('kitab', {'k': 'abisyuja', 'n': 18})),
+  (2, 'Petik fardhu wudhu', _fWudhu, _sWudhu, 'Al-Ghayah wat Taqrib, fardhu dan sunnah wudhu', ('kitab', {'k': 'safinah', 'n': 6})),
+  (2, 'Petik sunnah wudhu', _sWudhu, _fWudhu, 'Al-Ghayah wat Taqrib, fardhu dan sunnah wudhu', ('kitab', {'k': 'abisyuja', 'n': 5})),
+  (3, 'Petik rukun sholat', _rSholat, _sSholat, 'Al-Ghayah wat Taqrib, rukun dan sunnah sholat', ('kitab', {'k': 'safinah', 'n': 24})),
+  (3, 'Petik sunnah sholat', _sSholat, _rSholat, 'Al-Ghayah wat Taqrib, rukun dan sunnah sholat', ('kitab', {'k': 'abisyuja', 'n': 18})),
 ];
 const _huruf = [
   (1, 'Petik huruf qalqalah', 'قطبجد', 'sifat'), (2, 'Petik huruf tenggorokan (halq)', 'ءهعحغخ', 'makhraj'), (2, 'Petik huruf dua bibir', 'فبمو', 'makhraj'), (3, "Petik huruf tebal (isti'la)", 'خصضغطقظ', 'sifat'),

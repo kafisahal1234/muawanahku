@@ -57,6 +57,21 @@ void main() {
     expect(kurang.take(20).toList(), isEmpty);
   });
 
+  testWidgets('judul asli dengan sebutan yang lebih dikenal, ketemu dengan semua namanya', (t) async {
+    await jalan(t, Maktabah.muat);
+    final m = Maktabah.cari('abisyuja')!;
+    expect((m.judul, m.kenal), ('Al-Ghayah wat Taqrib', "Matan Abi Syuja'"));
+    await tampil(t, const LayarInfoKitab(k: 'abisyuja'));
+    expect(find.byKey(const Key('kenal-kitab')), findsOneWidget);
+    await tampil(t, const LayarMaktabah());
+    for (final q in ['abi syuja', 'taqrib', 'ابي شجاع']) {
+      await t.enterText(find.byType(EditableText).first, q);
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('baris-abisyuja')), findsWidgets, reason: q);
+    }
+  });
+
   test('halaman mengikuti cetakan: teks utuh, letak fasal dan paragraf ketemu', () async {
     await Maktabah.muat();
     final l = [for (final m in Maktabah.kitab) if (m.cetakan.isNotEmpty) m];
