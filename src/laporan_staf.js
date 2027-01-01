@@ -27,14 +27,16 @@ function belumDiisi(m, rg) {
 }
 // butir "perlu ditindak" semua bidang digilir satu-satu supaya tiap bidang terwakili; yang sudah selesai tidak ditampilkan
 function perluTindak(evs) {
-  const g = evs.filter(e => e && !e.banding).map(ev => { const tl = konteksTL(ev); return ev.perhatian.map(it => ({ it, tl, bidang: ev.judul })).filter(x => !tl || statusTL(docTL(tl.periode, tl.bidang, x.it)) !== "selesai"); }), out = [];
+  const g = evs.filter(e => e && !e.banding).map(ev => { const tl = konteksTL(ev); return ev.perhatian.map(it => ({ it, tl, bidang: ev.judul, kunci: ev.kunci || ev.judul })).filter(x => !tl || statusTL(docTL(tl.periode, tl.bidang, x.it)) !== "selesai"); }), out = [];
   for (let i = 0; g.some(l => i < l.length); i++) g.forEach(l => { if (l[i]) out.push(l[i]); });
-  return out;
+  // santri yang sama bisa muncul di laporan asrama dan laporan pondok pada bidang yang sama: cukup satu baris, isunya digabung
+  const satu = new Map(); out.forEach(x => { const k = [x.kunci, x.it.jenis || "", x.it.id || x.it.nama].join("|"), y = satu.get(k); satu.set(k, y ? { ...y, it: { ...y.it, isu: [...new Set([...y.it.isu, ...x.it.isu])] } } : x); });
+  return [...satu.values()];
 }
 function Tindak({ rows, selesai }) {
   const [semua, setSemua] = useState(false), [pilih, setPilih] = useState(null);
   if (!rows.length) return selesai ? html`<${Card} cls="lm-aman"><${Icon} n="check" s=${20} /><b>Alhamdulillah, tidak ada yang perlu ditindak.</b></${Card}>` : null;
-  return html`<${Card} title=${`Perlu ditindak${selesai ? ` (${rows.length})` : ""}`} cls="lm-santri"><ul class="evx-ls lm-tl">${(semua ? rows : rows.slice(0, 3)).map(x => html`<li key=${x.bidang + x.it.nama + (x.it.jenis || "")}><button type="button" class="evx-row" onClick=${() => (x.tl && x.tl.mode === "penuh" ? setPilih(x) : x.it.id && nav.go("profilAkun", { jenis: x.it.jenis, id: x.it.id }))}>
+  return html`<${Card} title=${`Perlu ditindak${selesai ? ` (${rows.length})` : ""}`} cls="lm-santri"><ul class="evx-ls lm-tl">${(semua ? rows : rows.slice(0, 3)).map(x => html`<li key=${x.kunci + (x.it.id || x.it.nama) + (x.it.jenis || "")}><button type="button" class="evx-row" onClick=${() => (x.tl && x.tl.mode === "penuh" ? setPilih(x) : x.it.id && nav.go("profilAkun", { jenis: x.it.jenis, id: x.it.id }))}>
       <span class="evx-nm"><b>${x.it.nama}</b><small>${x.it.sub || x.bidang}</small></span>${x.tl && x.tl.mode === "penuh" ? html`<${PilTL} periode=${x.tl.periode} bidang=${x.tl.bidang} it=${x.it} />` : null}<span class="evx-isu">${(semua ? x.it.isu : x.it.isu.slice(0, 2)).map(t => html`<span>${t}</span>`)}${!semua && x.it.isu.length > 2 ? html`<small>dan ${x.it.isu.length - 2} lagi</small>` : null}</span></button></li>`)}</ul>
     ${rows.length > 3 ? html`<button type="button" class="lm-semua" onClick=${() => setSemua(!semua)}>${semua ? "Ringkas" : `Lihat semua ${rows.length}`}</button>` : null}
     ${pilih ? html`<${LembarTL} periode=${pilih.tl.periode} bidang=${pilih.tl.bidang} it=${pilih.it} onClose=${() => setPilih(null)} />` : null}</${Card}>`;
