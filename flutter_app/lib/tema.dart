@@ -135,14 +135,12 @@ abstract final class WarnaTamu {
   static Color get garis => _w(0x210B3B3B, 0x1FFFFFFF);
   static Color get garisKartu => _w(0xFFE1EBE8, 0x00000000); // kartu putih di atas latar putih
   static BoxBorder get tepi => Border.all(color: garisKartu);
-  // Kotak sholat: toska lembut saat terang, hijau tua bergaris emas saat gelap
-  static List<Color> get sholat => [_w(0xFFD3F0EB, 0xFF0F6054), _w(0xFFB3E1DA, 0xFF0A473F)];
-  static Color get sholatTepi => _w(0x00000000, 0xFFE3B355);
-  static Color get sholatTinta => _w(0xFF0E3B36, 0xFFFFFFFF);
-  static Color get sholatRedup => _w(0xFF2F5D57, 0xFFCDE6DF);
-  static Color get sholatUtama => _w(0xFF0B6B60, 0xFFFFD580);
-  static Color get sholatAlur => _w(0x2E0B6B60, 0x33FFFFFF);
-  static Color get sholatJejak => _w(0xFF16897C, 0xFFF3BE52);
+}
+
+/// Kotak sholat Beranda: toska sedang, sama untuk semua akun dan tamu (pilihan Kafi 1 Jan 2027).
+abstract final class WarnaSholat {
+  static List<Color> get latar => Tema.gelap ? const [Color(0xFF17695F), Color(0xFF0F5149)] : const [Color(0xFF238A7F), Color(0xFF197A70)];
+  static const redup = Color(0xFFE6F7F3), utama = Color(0xFFFFE3A1), alur = Color(0x42FFFFFF), jejak = Color(0xFFFFD276);
 }
 
 /// Menandai bagian layar yang memakai warna tamu, supaya kartu Beranda yang sama bisa dipakai tamu dan akun pondok.
