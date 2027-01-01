@@ -7,6 +7,7 @@ import 'package:muawanahqu/fiqih.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_cari.dart';
 import 'package:muawanahqu/layar_tamu.dart';
+import 'package:muawanahqu/nav_kecil.dart';
 import 'package:muawanahqu/poster_tamu.dart';
 import 'package:muawanahqu/tamu.dart';
 import 'package:muawanahqu/tema.dart';
@@ -100,6 +101,29 @@ void main() {
         expect(find.text(isi), findsWidgets, reason: tab);
       }
     }
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('tab bawah tamu mengecil selama digulir dan kembali saat berhenti', (t) async {
+    t.view
+      ..physicalSize = const Size(360, 780)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(theme: temaAplikasi(), home: LayarUtamaTamu(masuk: () {})));
+    await t.pump(const Duration(seconds: 1));
+    double skala() => t.widget<AnimatedScale>(find.descendant(of: find.byType(NavKecil), matching: find.byType(AnimatedScale)).first).scale;
+    expect(skala(), 1);
+    final g = await t.startGesture(const Offset(200, 400));
+    for (var i = 0; i < 4; i++) {
+      await g.moveBy(const Offset(0, -20));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(skala(), .82);
+    await g.up();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(skala(), 1);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
   });

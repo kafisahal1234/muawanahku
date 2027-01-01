@@ -2,7 +2,7 @@
 import 'package:flutter/services.dart';
 
 import 'absen.dart';
-import 'alat_layar.dart' show Catatan, DenganToko, hiasIsian;
+import 'alat_layar.dart' show Catatan, DenganToko, MenuBaris, barisMenu, hiasIsian;
 import 'bagian.dart';
 import 'beranda.dart';
 import 'data.dart';
@@ -10,7 +10,7 @@ import 'data_web.dart';
 import 'gaya.dart';
 import 'layar_izin_guru.dart';
 import 'layar_nilai.dart';
-import 'layar_rekap.dart';
+import 'laporan_mapel.dart';
 import 'layar_silabus.dart';
 import 'gerak_tampil.dart';
 import 'material.dart';
@@ -103,68 +103,42 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
   String get idMapel => widget.mapel;
 
   List<Widget> _isi(Mapel m) {
-    final tgl = ymd(Data.sekarang());
-    final slot = m.slot(tgl);
+    final tgl = ymd(Data.sekarang()), slot = m.slot(tgl), semuaLibur = m.kelas.isNotEmpty && m.kelas.every((k) => m.libur(tgl, k) != null);
     Dok? d(Dok j) => m.absen['${j['id']}_$tgl'];
-    final absen = slot.where((j) => d(j) != null).length;
-    final jurnal = slot.where((j) => '${d(j)?['materi'] ?? ''}'.isNotEmpty).length;
-    final kosong = m.pertemuan(tgl).where((x) => '${x['materi'] ?? ''}'.isEmpty).length;
-    final semuaLibur = m.kelas.isNotEmpty && m.kelas.every((k) => m.libur(tgl, k) != null);
     return [
-      Kartu(judul: 'Jadwal mengajar hari ini', anak: [
-        Text('$absen dari ${slot.length} absen · $jurnal dari ${slot.length} jurnal', style: const TextStyle(color: Warna.redup, fontSize: 13)),
+      Kartu(judul: 'Hari ini, ${L.namaHari[L.hariDari(tgl)]}', anak: [
         if (slot.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(semuaLibur ? '${m.libur(tgl, m.kelas.first)} · tidak ada KBM hari ini.' : 'Tidak ada jadwal ${m.nama} hari ini.'),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(semuaLibur ? '${m.libur(tgl, m.kelas.first)}. Tidak ada pelajaran hari ini.' : 'Tidak ada jadwal ${m.nama} hari ini.', style: const TextStyle(color: Warna.redup)),
           ),
         for (final j in slot)
           _Baris(
             key: Key('jadwal-${j['id']}'),
-            judul: '${m.nama} · ${j['kelas']}',
-            ket: '${_jamNama(j['jam'])} ${jamBawaan[j['jam']]?.$2 ?? ''} · ${m.santriKelas('${j['kelas']}').length} santri',
+            judul: 'Kelas ${j['kelas']}',
+            ket: '${_jamNama(j['jam'])}, ${L.teksJam(j['jam'])}',
             pil: d(j) == null ? const Pil('Isi absen', nada: 'blue') : ('${d(j)!['materi'] ?? ''}'.isEmpty ? const Pil('Isi jurnal', nada: 'gold') : const Pil('Selesai')),
             ketuk: () => buka(d(j) != null && '${d(j)!['materi'] ?? ''}'.isEmpty
                 ? LayarJurnal(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)
                 : LayarAbsenKelas(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)),
           ),
-        if (!semuaLibur)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: OutlinedButton.icon(onPressed: () => buka(LayarPilihKelas(mapel: m.id)), icon: const Icon(Icons.add), label: const Text('Absen di luar jadwal'), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48))),
-          ),
+        if (!semuaLibur) Center(child: TextButton(key: const Key('mapel-luar'), onPressed: () => buka(LayarPilihKelas(mapel: m.id)), child: const Text('Absen di luar jadwal', style: TextStyle(fontWeight: FontWeight.w700)))),
       ]),
-      Kartu(judul: 'Menu', anak: [
-        DeretUbin(anak: [
-          Ubin(label: 'Absen Kelas', ikon: 'checksq', warna: 'blue', ketuk: () => buka(LayarPilihKelas(mapel: m.id))),
-          Ubin(label: 'Jurnal Mengajar', ikon: 'bookopen', warna: 'green', angka: kosong, ketuk: () => buka(LayarJurnalPilih(mapel: m.id))),
-          for (final (t, i, w) in const [
-            ('Silabus', 'file', 'indigo'),
-            ('Input Nilai', 'edit', 'orange'),
-            ('Rekap Kelas', 'chart', 'teal'),
-            ('Izin Guru', 'briefcase', 'slate'),
-          ])
-            Ubin(
-              key: Key('mapel-$t'),
-              label: t,
-              ikon: i,
-              warna: w,
-              ketuk: () => buka(switch (t) {
-                'Silabus' => LayarSilabus(mapel: m.id),
-                'Input Nilai' => LayarNilaiPilih(mapel: m.id),
-                'Rekap Kelas' => const LayarRekapMapel(milikSaya: true),
-                _ => const LayarIzinGuru(),
-              }),
-            ),
-        ]),
-      ]),
-      if (m.kelas.isNotEmpty)
-        DenganToko(
-          kol: kolSilabus,
-          isi: (_) => Kartu(judul: 'Silabus kelas Anda', kanan: jumlahRevisi(m.id) == 0 ? null : Pil('${jumlahRevisi(m.id)} perlu diperbaiki', nada: 'red'), anak: [
-            for (final k in m.kelas) KartuProgres(mapel: m.id, kelas: k, ketuk: () => buka(LayarSilabusEdit(mapel: m.id, kelas: k))),
+      DenganToko(
+        kol: const [...kolSilabus, 'absenKelas', 'izinGuru'],
+        isi: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          KartuIsian(judul: 'Belum selesai', buka: buka, isi: kurangPertemuan(Data.aktif!.id, (dari: L.addDays(tgl, -14), sampai: L.addDays(tgl, -1), label: ''), mapel: m.id)),
+          Kartu(judul: 'Kelas saya', anak: [
+            if (m.kelas.isEmpty) const Text('Akun ini belum mengampu kelas untuk mapel ini.'),
+            for (final k in m.kelas) _KelasSaya(m: m, kelas: k, buka: buka),
           ]),
-        ),
+          MenuBaris([
+            barisMenu('Jurnal yang sudah diisi', () => buka(LayarJurnalPilih(mapel: m.id))),
+            barisMenu('Semua silabus', () => buka(LayarSilabus(mapel: m.id)), ket: jumlahRevisi(m.id) == 0 ? '' : '${jumlahRevisi(m.id)} perlu diperbaiki'),
+            barisMenu('Izin tidak mengajar', () => buka(const LayarIzinGuru())),
+          ]),
+        ]),
+      ),
     ];
   }
 
@@ -176,6 +150,46 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
           Expanded(child: badan(_isi)),
         ]),
       );
+}
+
+/// Satu kelas dengan tiga pintu: nilai, silabus, dan laporannya.
+class _KelasSaya extends StatelessWidget {
+  const _KelasSaya({required this.m, required this.kelas, required this.buka});
+  final Mapel m;
+  final String kelas;
+  final void Function(Widget) buka;
+
+  @override
+  Widget build(BuildContext context) {
+    final (kata, nada) = progresSilabus(m.id, kelas).nada;
+    final merah = nada == 'red';
+    Widget tombol(String t, Widget Function() ke, [bool awas = false]) => Expanded(
+          child: OutlinedButton(
+            key: Key('mapel-$t-$kelas'),
+            onPressed: () => buka(ke()),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4), foregroundColor: awas ? WarnaDasar.merah : null, side: awas ? const BorderSide(color: WarnaDasar.merah) : null),
+            child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Kelas $kelas', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+          Text('${m.santriKelas(kelas).length} santri', style: const TextStyle(fontSize: 13, color: Warna.redup)),
+        ]),
+        const SizedBox(height: 6),
+        Row(children: [
+          tombol('Nilai', () => LayarNilaiMapel(mapel: m.id, kelas: kelas)),
+          const SizedBox(width: 8),
+          tombol('Silabus', () => LayarSilabusEdit(mapel: m.id, kelas: kelas), merah),
+          const SizedBox(width: 8),
+          tombol('Laporan', () => LayarLaporanKelas(mapel: m.id, kelas: kelas)),
+        ]),
+        if (merah) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Silabus: ${kata.toLowerCase()}', style: const TextStyle(fontSize: 13, color: WarnaDasar.merah, fontWeight: FontWeight.w600))),
+      ]),
+    );
+  }
 }
 
 class LayarPilihKelas extends StatefulWidget {

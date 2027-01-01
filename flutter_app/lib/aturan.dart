@@ -297,6 +297,24 @@ abstract final class L {
     return ref;
   }
 
+  /// Tanggal awal bulan yang bisa dipilih di laporan: bulan ini lalu mundur sampai aplikasi mulai dipakai.
+  static List<String> bulanPilihan([int n = 7]) {
+    final m = st('mulaiPakai'), out = <String>[];
+    for (var b = '${today().substring(0, 7)}-01', i = 0; i < n; i++, b = geserPeriode('bulanan', b, -1)) {
+      if (i > 0 && periodeRange('bulanan', b).sampai.compareTo(m) < 0) break;
+      out.add(b);
+    }
+    return out;
+  }
+
+  static const _kolIsi = {'halaqah': ['absenHalaqah'], 'kbm': ['absenKelas'], 'asrama': ['mutabaah']};
+
+  /// Laporan dibuka di bulan terakhir yang sudah ada isiannya, supaya awal bulan atau masa libur tidak tampil kosong.
+  static String bulanTerisi([String? fokus]) => _ingat('bt|$fokus', () {
+        final isi = {for (final k in _kolIsi[fokus] ?? const ['absenHalaqah', 'absenKelas', 'mutabaah']) for (final d in all(k)) if (ada(d['tanggal'])) '${d['tanggal']}'.substring(0, 7)};
+        return bulanPilihan().where((b) => isi.contains(b.substring(0, 7))).firstOrNull ?? today();
+      });
+
   static Rentang get rgSemester => periodeRange('semester');
 
   // ---------------- jadwal & absen ----------------

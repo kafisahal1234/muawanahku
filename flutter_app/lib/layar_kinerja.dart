@@ -15,14 +15,16 @@ const _kol = ['santriEdit', 'staffEdit', 'halaqahEdit', 'asramaEdit', 'kalender'
 String _jabatan(Dok g) => L.peran(g).where((r) => r != 'yayasan').map((r) => L.namaPeran[r] ?? r).join(', ');
 
 class LayarKinerja extends StatefulWidget {
-  const LayarKinerja({super.key});
+  const LayarKinerja({super.key, this.tab});
+  final String? tab; // saya atau ustadz
 
   @override
   State<LayarKinerja> createState() => _LayarKinerjaState();
 }
 
 class _LayarKinerjaState extends State<LayarKinerja> {
-  String? tab, ym;
+  late String? tab = _tab.any((x) => x.$1 == widget.tab) ? widget.tab : null;
+  String? ym;
 
   Dok get _saya => L.staf(Data.aktif!.id) ?? L.saya;
   List<(String, String)> get _tab => [

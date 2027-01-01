@@ -13,9 +13,14 @@ import 'evaluasi.dart';
 import 'gaya.dart';
 import 'kesantrian.dart' show aksesBap;
 import 'laporan.dart';
+import 'laporan_mapel.dart';
 import 'layar_asisten.dart';
+import 'layar_kinerja.dart';
 import 'layar_rapat.dart';
+import 'layar_rekap.dart';
+import 'layar_yayasan.dart';
 import 'material.dart';
+import 'panel.dart';
 import 'pilih_santri.dart' show IsianPilihan;
 import 'tema.dart';
 import 'unduh.dart';
@@ -386,7 +391,9 @@ class _DaftarButirState extends State<DaftarButir> {
 }
 
 class BarisButir extends StatelessWidget {
-  const BarisButir({super.key, required this.b, required this.bidang, this.periode});
+  const BarisButir({super.key, required this.b, required this.bidang, this.periode, this.ket = '', this.maksIsu});
+  final String ket; // pengganti bila butirnya tanpa keterangan
+  final int? maksIsu; // null = semua alasan
   final ButirEv b;
   final String bidang;
   final String? periode; // null = tanpa status tindak lanjut
@@ -406,7 +413,7 @@ class BarisButir extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(b.nama, style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w800)),
-                  if (b.sub.isNotEmpty) Text(b.sub, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup)),
+                  if (b.sub.isNotEmpty || ket.isNotEmpty) Text(b.sub.isEmpty ? ket : b.sub, style: const TextStyle(fontSize: 12, height: 1.4, color: Warna.redup)),
                 ]),
               ),
               if (periode != null) ...[
@@ -423,7 +430,10 @@ class BarisButir extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             if (b.isu.any((x) => x.isNotEmpty))
-              Wrap(spacing: 5, runSpacing: 5, children: [for (final x in b.isu) if (x.isNotEmpty) _Isu(x, _gg(0xFFFDEDEA, 0xFF3A1E1A), _gg(0xFFA8352B, 0xFFFFB4A8))])
+              Wrap(spacing: 5, runSpacing: 5, children: [
+                for (final x in b.isu.where((x) => x.isNotEmpty).take(maksIsu ?? b.isu.length)) _Isu(x, _gg(0xFFFDEDEA, 0xFF3A1E1A), _gg(0xFFA8352B, 0xFFFFB4A8)),
+                if (maksIsu case final n? when b.isu.length > n) Padding(padding: const EdgeInsets.only(top: 4), child: Text('dan ${b.isu.length - n} lagi', style: const TextStyle(fontSize: 12, color: Warna.redup))),
+              ])
             else if (b.t.isNotEmpty)
               _Isu(b.t, _gg(0xFFE5F5EC, 0xFF16352A), _gg(0xFF0B6B43, 0xFF8FE0B5)),
           ]),
@@ -547,200 +557,182 @@ class BacaLaporan extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool sudah(String jenis, String label) => _l.contains('$jenis|$label');
-  Future<void> tandai(String jenis, String label) async {
-    if (!_l.add('$jenis|$label')) return;
+  /// Laporan dibuka: semua yang sudah terbit dianggap sudah dilihat.
+  Future<void> tandaiSemua() async {
+    await muat();
+    var baru = false;
+    for (final x in daftarTerbit()) {
+      baru = _l.add('${x.jenis}|${x.label}') || baru;
+    }
+    if (!baru) return;
     notifyListeners();
     await (await SharedPreferences.getInstance()).setStringList(_kunci, _l.skip(_l.length > 80 ? _l.length - 80 : 0).toList());
   }
+
+  bool sudah(String jenis, String label) => _l.contains('$jenis|$label');
 }
 
-const _ikonJenis = {'pekanan': Icons.calendar_today_outlined, 'bulanan': Icons.bar_chart, 'mid': Icons.flag_outlined, 'semester': Icons.workspace_premium_outlined, 'tahunan': Icons.star_outline};
-const _ikonKelompok = {'yayasan': Icons.bar_chart, 'tahfidz': Icons.menu_book_outlined, 'asrama': Icons.nightlight_outlined, 'kesantrian': Icons.shield_outlined, 'kbm': Icons.assignment_outlined, 'kinerja': Icons.groups_outlined};
 String _rentang(Rentang rg) {
   final r = L.rentangHitung(rg);
   return r.kosong ? rg.label : '${L.fmtShort(r.dari)} – ${L.fmtShort(r.sampai)}';
 }
 
-// ---------------- daftar laporan ----------------
+// ---------------- layar Laporan ----------------
+/// Satu bentuk laporan untuk semua peran (src/laporan_staf.js): waktu, yang perlu dilengkapi sendiri, yang perlu ditindak,
+/// lalu per bidang yang membuka layar rinciannya. Guru Mapel murni memakai [LayarLaporanMapel].
 class LayarLaporan extends StatefulWidget {
-  const LayarLaporan({super.key});
+  const LayarLaporan({super.key, this.jenis, this.ref});
+  final String? jenis, ref;
 
   @override
   State<LayarLaporan> createState() => _LayarLaporanState();
 }
 
 class _LayarLaporanState extends State<LayarLaporan> {
-  String tab = 'semua';
+  late final p = Periode(jenis: widget.jenis, ref: widget.ref);
 
   @override
   void initState() {
     super.initState();
-    BacaLaporan.i.muat();
+    Toko.i.siapkan(const ['kalender']).then((_) => BacaLaporan.i.tandaiSemua()).catchError((Object e) => debugPrint('laporan: $e'));
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: BacaLaporan.i,
-        builder: (context, _) => LayarData(
-          judul: 'Laporan Berkala',
-          bantuan: 'laporan',
-          sub: () => 'Bahan evaluasi yang terbit otomatis',
-          kol: const ['kalender'],
-          kunciIsi: const Key('laporan-isi'),
-          isi: (context) {
-            final l = daftarTerbit(), pilih = [for (final x in l) if (tab == 'semua' || x.jenis == tab || (tab == 'lain' && !const ['pekanan', 'bulanan'].contains(x.jenis))) x];
-            bool dibaca(LaporanTerbit x) => BacaLaporan.i.sudah(x.jenis, x.label);
-            void bukaLap(LaporanTerbit x) => buka<void>(context, LayarBacaLaporan(lap: x));
-            return [
-              if (bolehRapat)
-                GrupBaris([BarisMenu(key: const Key('rapat'), ikon: Icons.assignment_outlined, judul: 'Rapat Evaluasi Bulanan', ket: 'Angka utama tiap bidang, tindak lanjut, dan keputusan rapat', ketuk: () => buka<void>(context, const LayarRapat()))]),
-              if (l.isEmpty) const Keadaan('Belum ada laporan yang terbit.', ikon: Icons.bar_chart) else _Terbaru(l.first, dibaca: dibaca(l.first), ketuk: () => bukaLap(l.first)),
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: _bingkai(18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                    child: Text.rich(
-                      TextSpan(children: [
-                        const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.schedule, size: 16, color: Warna.redup))),
-                        const TextSpan(text: 'Laporan pekanan berikutnya: '),
-                        TextSpan(text: '${L.fmtTgl(terbitBerikut())} pukul 10.00', style: const TextStyle(fontWeight: FontWeight.w700, color: Warna.tinta)),
-                      ]),
-                      style: const TextStyle(fontSize: 13, height: 1.45, color: Warna.redup),
-                    ),
-                  ),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(children: [
-                      for (final (i, (a, b)) in const [('Pekanan', 'Setiap Sabtu, 10.00'), ('Bulanan', 'Tanggal 29, 10.00'), ('Tengah semester', 'Saat mid semester'), ('Semester', 'Akhir semester'), ('Tahunan', 'Akhir tahun pelajaran')].indexed)
-                        Container(
-                          margin: EdgeInsets.only(left: i > 0 ? 6 : 0),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: BoxDecoration(color: const Wl(0xFFF3F8F5), borderRadius: BorderRadius.circular(12)),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(a, style: const TextStyle(fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w700, color: Warna.hijau)),
-                            Text(b, style: const TextStyle(fontSize: 11.5, height: 1.3, color: Warna.redup)),
-                          ]),
-                        ),
-                    ]),
-                  ),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: DeretPilih<String>(geser: true, isi: const [('semua', 'Semua'), ('pekanan', 'Pekanan'), ('bulanan', 'Bulanan'), ('lain', 'Semester')], nilai: tab, pilih: (v) => setState(() => tab = v)),
-              ),
-              Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: _bingkai(20),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: pilih.isEmpty
-                      ? const Padding(padding: EdgeInsets.all(18), child: Text('Belum ada laporan jenis ini.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: Warna.redup)))
-                      : Column(children: [
-                          for (final (i, x) in pilih.indexed) ...[
-                            if (i > 0) Container(height: 1, color: Warna.garisTipis),
-                            _BarisLaporan(x, key: Key('laporan-${x.id}'), baru: !dibaca(x), ketuk: () => bukaLap(x)),
-                          ],
-                        ]),
-                ),
-              ),
-            ];
-          },
-        ),
-      );
-}
+  void dispose() {
+    p.dispose();
+    super.dispose();
+  }
 
-BoxDecoration _bingkai(double r) => BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(r), border: Border.all(color: Warna.garisTipis));
-
-/// Kartu hijau laporan yang paling baru.
-class _Terbaru extends StatelessWidget {
-  const _Terbaru(this.x, {required this.dibaca, required this.ketuk});
-  final LaporanTerbit x;
-  final bool dibaca;
-  final VoidCallback ketuk;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0A5636), Color(0xFF0E7A4C)])),
-        child: Stack(children: [
-          Positioned(right: -36, bottom: -46, child: Container(width: 150, height: 150, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 22, color: const Color(0x0FFFFFFF))))),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              key: const Key('laporan-terbaru'),
-              onTap: ketuk,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: const Color(0xFFF5C24E), borderRadius: BorderRadius.circular(99)),
-                    child: Text(dibaca ? 'Terbaru' : 'Baru terbit', style: const TextStyle(color: Color(0xFF4A3200), fontSize: 11.5, fontWeight: FontWeight.w700)),
-                  ),
-                  Text(x.judul, style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.3, letterSpacing: -.4, fontWeight: FontWeight.w700)),
-                  Text(x.label, style: const TextStyle(color: Color(0xFFD8F1E3), fontSize: 15, height: 1.4, fontWeight: FontWeight.w600)),
-                  Text('Terbit ${L.fmtTgl(x.terbit)} pukul 10.00', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12.5, height: 1.4)),
-                  Container(
-                    margin: const EdgeInsets.only(top: 12),
-                    padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Baca laporan', style: TextStyle(color: Color(0xFF0A5636), fontSize: 14, fontWeight: FontWeight.w700)), SizedBox(width: 4), Icon(Icons.chevron_right, color: Color(0xFF0A5636), size: 18)]),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-        ]),
-      );
-}
-
-class _BarisLaporan extends StatelessWidget {
-  const _BarisLaporan(this.x, {super.key, required this.baru, required this.ketuk});
-  final LaporanTerbit x;
-  final bool baru;
-  final VoidCallback ketuk;
+  Widget? _layar(BukaLaporan b) {
+    final per = Periode(jenis: p.jenis, ref: p.ref);
+    return switch (b.$1) {
+      'tahfidz' => LayarRekapTahfidz(halaqah: b.$2 as String?, per: per),
+      'asrama' => LayarRekapAsrama(asrama: b.$2 as String?, per: per),
+      'kesantrian' => LayarRekapKesantrian(asrama: b.$2 as String?, per: per),
+      'kbm' => LayarRekapMapel(kurikulum: true, per: per),
+      'mapel' => LayarLaporanMapel(per: per),
+      'ustadz' => const LayarKinerja(tab: 'ustadz'),
+      'kinerja' => const LayarKinerja(tab: 'saya'),
+      'yayasan' => LayarYayasan(menu: b.$2 as int),
+      _ => null,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final (d, w) = switch (x.jenis) { 'bulanan' => (const Wl(0xFFE8EEFD), const Wt(0xFF2C59C9)), 'mid' || 'semester' => (const Wl(0xFFFFF2D9), const Wt(0xFFA86E05)), 'tahunan' => (const Wl(0xFFF1EAFD), const Wt(0xFF6A3BD9)), _ => (const Wl(0xFFE6F4EC), const Wt(0xFF0B6B43)) };
-    return InkWell(
-      onTap: ketuk,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(children: [
-          Container(width: 38, height: 38, decoration: BoxDecoration(color: d, borderRadius: BorderRadius.circular(12)), child: Icon(_ikonJenis[x.jenis] ?? Icons.bar_chart, size: 19, color: w)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(x.label, style: const TextStyle(fontSize: 14.5, height: 1.35, fontWeight: FontWeight.w700)),
-              Text('${jenisLabel[x.jenis]} · terbit ${L.fmtShort(x.terbit)}', style: const TextStyle(fontSize: 12.5, height: 1.35, color: Warna.redup)),
-            ]),
-          ),
-          if (baru)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: const Color(0xFFC8301F), borderRadius: BorderRadius.circular(99)),
-              child: const Text('Baru', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+    if (guruMapelSaja) return LayarLaporanMapel(per: p);
+    return ListenableBuilder(
+      listenable: p,
+      builder: (context, _) => LayarData(
+        judul: 'Laporan',
+        bantuan: 'laporan',
+        sub: () => L.pendek(Data.aktif!.id),
+        kol: kolEvaluasi(),
+        kunciIsi: const Key('laporan-isi'),
+        isi: (context) {
+          final rg = p.rg, b = susunLaporan(p.jenis, rg);
+          if (b.isEmpty) return [PilihPeriode(p: p, pekan: true), const Keadaan('Akun ini belum memegang halaqah, asrama, atau kelas, jadi belum ada isi laporan.', ikon: Icons.bar_chart)];
+          final yayasan = b.any((x) => x.kelompok == 'yayasan') && !b.any((x) => x.kelompok == 'kinerja');
+          return [
+            PilihPeriode(p: p, pekan: true),
+            KartuIsian(key: ValueKey('isi-${rg.dari}-${rg.sampai}'), isi: belumDiisi(rg)),
+            HitungBertahap<Ev>(
+              key: ValueKey('${p.jenis}-${rg.dari}'),
+              tugas: [for (final x in b) x.hitung],
+              isi: (context, evs) {
+                final ok = [for (final e in evs) if (e != null) e], selesai = ok.length == b.length;
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (ok.any((e) => e.banding == null)) KartuTindak(ok, selesai: selesai),
+                  Kartu(judul: 'Per bidang', anak: [
+                    for (final x in _bidang(b, evs))
+                      BarisDaftar(
+                        key: Key('bidang-${x.judul}'), polos: true, judul: x.judul, ket: x.ket,
+                        kanan: x.n == 0 ? null : Pil('${x.n}', nada: 'red'),
+                        ketuk: () => buka<void>(context, _layar(x.buka)!),
+                      ),
+                    if (yayasan) BarisDaftar(polos: true, judul: 'Kinerja ustadz', ket: 'Budaya kerja dan tugas jabatan', ketuk: () => buka<void>(context, const LayarKinerja(tab: 'ustadz'))),
+                  ]),
+                  if (bolehRapat || Ai.ada)
+                    Kartu(anak: [
+                      if (bolehRapat) BarisDaftar(key: const Key('rapat'), polos: true, judul: 'Rapat evaluasi bulanan', ket: 'Bahan rapat, tindak lanjut, dan keputusan', ketuk: () => buka<void>(context, const LayarRapat())),
+                      if (Ai.ada && selesai)
+                        BarisDaftar(
+                          key: const Key('laporan-ai'), polos: true, judul: 'Bahas dengan Asisten AI',
+                          ketuk: () => buka<void>(context, LayarAsisten(soal: 'Bahas laporan ${jenisLabel[p.jenis]?.toLowerCase() ?? ''} ${rg.label}: apa 3 hal terpenting untuk dievaluasi dan langkah tindak lanjut yang paling tepat?')),
+                        ),
+                    ]),
+                  TombolUtama(
+                    key: const Key('laporan-pdf'), garis: true, teks: 'Unduh PDF', ikon: Icons.download_outlined,
+                    ketuk: selesai ? () => unduhLaporan(context, (id: '${p.jenis}:${rg.dari}', jenis: p.jenis, rg: rg, terbit: rg.sampai, judul: 'Laporan ${jenisLabel[p.jenis]}', label: rg.label), ok) : null,
+                  ),
+                ]);
+              },
             ),
-          const Icon(Icons.chevron_right, size: 17, color: Wt(0xFF9AB0A5)),
-        ]),
+          ];
+        },
       ),
     );
   }
+
+  /// Satu baris per bidang; dua pondok milik Mudir digabung karena membuka layar yang sama.
+  static List<({String judul, String ket, int n, BukaLaporan buka})> _bidang(List<BagianLaporan> b, List<Ev?> evs) {
+    final g = <BukaLaporan, List<int>>{};
+    for (final (i, x) in b.indexed) {
+      (g[x.buka] ??= []).add(i);
+    }
+    final urut = kelompokLaporan.keys.toList(), pd = RegExp(r' · (Pondok \d+)$');
+    String teks(Ev ev, int n) {
+      if (ev.banding case final l?) return l.isEmpty ? '' : '${l.first.t}: Pondok 29 ${l.first.f(l.first.v29)}, Pondok 21 ${l.first.f(l.first.v21)}';
+      return ev.kosong ? 'belum ada data' : ev.ringkas.take(n).map((r) => '${r.label} ${r.teks}').join(', ');
+    }
+
+    return [
+      for (final e in urutStabil(g.entries, (x, y) => urut.indexOf(b[x.value.first].kelompok) - urut.indexOf(b[y.value.first].kelompok)))
+        () {
+          final l = e.value, siap = l.every((i) => evs[i] != null);
+          var ket = !siap ? 'Menghitung…' : l.length > 1 ? l.map((i) => '${pd.firstMatch(b[i].judul)?[1] ?? b[i].judul}: ${teks(evs[i]!, 1)}').join('\n') : teks(evs[l.first]!, 2);
+          if (ket.isNotEmpty) ket = ket[0].toUpperCase() + ket.substring(1);
+          return (judul: b[l.first].judul.replaceFirst(pd, ''), ket: ket, n: !siap ? 0 : l.fold(0, (n, i) => n + (evs[i]!.banding == null ? evs[i]!.perhatian.length : 0)), buka: e.key);
+        }()
+    ];
+  }
 }
 
-/// Dari Beranda dan notifikasi: langsung ke isi satu laporan, bukan ke daftarnya. Kalender dimuat dulu karena
-/// laporan yang terbit dihitung darinya; kalau laporannya tidak ada, daftarnya yang dibuka.
+/// "Perlu ditindak" semua bidang digilir satu-satu supaya tiap bidang terwakili; yang sudah selesai tidak ditampilkan.
+class KartuTindak extends StatefulWidget {
+  const KartuTindak(this.evs, {super.key, required this.selesai});
+  final List<Ev> evs;
+  final bool selesai; // semua bidang sudah dihitung
+
+  @override
+  State<KartuTindak> createState() => _KartuTindakState();
+}
+
+class _KartuTindakState extends State<KartuTindak> {
+  bool semua = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = [
+      for (final ev in widget.evs)
+        if (ev.banding == null) [for (final b in ev.perhatian) if (!_pakaiTindak(ev) || _status(_dokTindak(ev.kunciPeriode!, ev.kunci, b)) != 'selesai') (ev, b)]
+    ];
+    final l = <(Ev, ButirEv)>[];
+    for (var i = 0; g.any((x) => i < x.length); i++) {
+      for (final x in g) {
+        if (i < x.length) l.add(x[i]);
+      }
+    }
+    if (l.isEmpty) return widget.selesai ? const KartuAman('Alhamdulillah, tidak ada yang perlu ditindak.') : const SizedBox();
+    return Kartu(judul: widget.selesai ? 'Perlu ditindak (${l.length})' : 'Perlu ditindak', anak: [
+      for (final (ev, b) in semua ? l : l.take(3))
+        BarisButir(key: ValueKey('${ev.kunci}-${b.id}-${b.nama}-${b.jenis}'), b: b, bidang: ev.kunci, periode: _pakaiTindak(ev) && !_yayasanSaja ? ev.kunciPeriode : null, ket: ev.judul, maksIsu: semua ? null : 2),
+      if (l.length > 3) TombolSemua(semua: semua, n: l.length, ketuk: () => setState(() => semua = !semua)),
+    ]);
+  }
+}
+
+/// Dari Beranda dan notifikasi: langsung ke waktu laporan itu. Kalender dimuat dulu karena laporan yang terbit dihitung darinya.
 class LayarSatuLaporan extends StatefulWidget {
   const LayarSatuLaporan({super.key, this.id = '', this.jenis = '', this.label = ''});
   final String id, jenis, label;
@@ -758,182 +750,9 @@ class _LayarSatuLaporanState extends State<LayarSatuLaporan> {
         builder: (context, s) {
           if (s.connectionState != ConnectionState.done) return Scaffold(body: const KerangkaMuat());
           final x = daftarTerbit().where((l) => widget.id.isNotEmpty ? l.id == widget.id : l.jenis == widget.jenis && l.label == widget.label).firstOrNull;
-          return x == null ? const LayarLaporan() : LayarBacaLaporan(lap: x);
+          return LayarLaporan(jenis: x?.jenis, ref: x?.rg.dari);
         },
       );
-}
-
-// ---------------- baca satu laporan ----------------
-class LayarBacaLaporan extends StatefulWidget {
-  const LayarBacaLaporan({super.key, required this.lap});
-  final LaporanTerbit lap;
-
-  @override
-  State<LayarBacaLaporan> createState() => _LayarBacaLaporanState();
-}
-
-class _LayarBacaLaporanState extends State<LayarBacaLaporan> {
-  @override
-  void initState() {
-    super.initState();
-    BacaLaporan.i.tandai(widget.lap.jenis, widget.lap.label);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final lap = widget.lap;
-    return LayarData(
-      judul: lap.judul,
-      bantuan: 'laporanBaca',
-      sub: () => '${lap.label} · ${_rentang(lap.rg)}',
-      kol: kolEvaluasi(),
-      kunciIsi: const Key('laporan-baca'),
-      isi: (context) {
-        final b = susunLaporan(lap.jenis, lap.rg);
-        if (b.isEmpty) return const [Keadaan('Akun ini belum memegang halaqah, asrama, atau kelas, jadi belum ada isi laporan.', ikon: Icons.bar_chart)];
-        return [
-          HitungBertahap<Ev>(
-            tugas: [for (final x in b) x.hitung],
-            isi: (context, evs) {
-              final ok = [for (final e in evs) if (e != null) e], selesai = ok.length == b.length;
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Kartu(anak: [
-                  if (!selesai) Padding(padding: const EdgeInsets.only(bottom: 10), child: LinearProgressIndicator(value: ok.length / b.length, minHeight: 3)),
-                  DeretAngka([
-                    ('bagian', '${b.length}', null, null),
-                    ('tindak lanjut', selesai ? '${ok.fold(0, (n, e) => n + e.perhatian.length)}' : '…', null, ok.any((e) => e.perhatian.isNotEmpty) ? 'red' : null),
-                    ('kabar baik', selesai ? '${ok.fold(0, (n, e) => n + e.baik.length)}' : '…', null, null),
-                  ]),
-                ]),
-                for (final k in kelompokLaporan.entries)
-                  if (b.any((x) => x.kelompok == k.key)) ...[
-                    Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 8), child: Text(k.value, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
-                    for (final (i, x) in b.indexed) if (x.kelompok == k.key) _Blok(x, evs[i], () => buka<void>(context, LayarBagianLaporan(lap: lap, awal: i))),
-                  ],
-                if (Ai.ada)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: TombolUtama(key: const Key('laporan-ai'), teks: 'Bahas dengan Asisten AI', ikon: Icons.auto_awesome_outlined, ketuk: selesai ? () => buka<void>(context, LayarAsisten(soal: 'Bahas ${lap.judul.toLowerCase()} ${lap.label}: apa 3 hal terpenting untuk dievaluasi dan langkah tindak lanjut yang paling tepat?')) : null),
-                  ),
-                TombolUtama(key: const Key('laporan-pdf'), garis: true, teks: 'Unduh semua bagian (PDF)', ikon: Icons.download_outlined, ketuk: selesai ? () => unduhLaporan(context, lap, ok) : null),
-              ]);
-            },
-          ),
-        ];
-      },
-    );
-  }
-}
-
-class _Blok extends StatelessWidget {
-  const _Blok(this.x, this.ev, this.ketuk);
-  final BagianLaporan x;
-  final Ev? ev;
-  final VoidCallback ketuk;
-
-  @override
-  Widget build(BuildContext context) {
-    final e = ev, v = e == null ? null : vonis(e);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Warna.kartu,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Warna.garisTipis)),
-        child: InkWell(
-          key: Key('bagian-${x.judul}'),
-          borderRadius: BorderRadius.circular(18),
-          onTap: e == null ? null : ketuk,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(width: 40, height: 40, decoration: BoxDecoration(color: Warna.hijauMuda, borderRadius: BorderRadius.circular(12)), child: Icon(_ikonKelompok[x.kelompok], size: 21, color: Warna.hijau)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(x.judul, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                    if (x.lingkup.isNotEmpty) Text(x.lingkup, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
-                  ]),
-                ),
-                const Icon(Icons.chevron_right, color: Warna.redup),
-              ]),
-              const SizedBox(height: 10),
-              if (e == null)
-                const Text('Menghitung…', style: TextStyle(fontSize: 13, color: Warna.redup))
-              else ...[
-                if (v != null) Text(v.t, style: TextStyle(fontSize: 13.5, height: 1.4, fontWeight: FontWeight.w600, color: warnaNada(_nada(v.nada)).$2)) else if (e.kesimpulan.isNotEmpty) Text(e.kesimpulan.first, style: const TextStyle(fontSize: 13.5, height: 1.4)),
-                if (e.ringkas.isNotEmpty) ...[const SizedBox(height: 10), DeretAngka([for (final r in e.ringkas.take(3)) (r.label, r.teks, null, _nada(r.nada))])],
-              ],
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Satu bagian: Ringkasan, Tindak lanjut, Kabar baik, Rincian.
-class LayarBagianLaporan extends StatefulWidget {
-  const LayarBagianLaporan({super.key, required this.lap, required this.awal});
-  final LaporanTerbit lap;
-  final int awal;
-
-  @override
-  State<LayarBagianLaporan> createState() => _LayarBagianLaporanState();
-}
-
-class _LayarBagianLaporanState extends State<LayarBagianLaporan> {
-  late int i = widget.awal;
-  String tab = 'ringkas';
-
-  @override
-  Widget build(BuildContext context) {
-    final lap = widget.lap;
-    List<BagianLaporan> bagian() => susunLaporan(lap.jenis, lap.rg);
-    return LayarData(
-      key: ValueKey('$i-$tab'),
-      judul: bagian()[i].judul,
-      bantuan: 'laporanBagian',
-      sub: () => '${lap.judul} · ${lap.label}',
-      kol: kolEvaluasi(),
-      kunciIsi: const Key('laporan-bagian'),
-      bawah: () {
-        final ev = bagian()[i].hitung();
-        return ev.banding != null ? null : DeretPilih<String>(diKepala: true, isi: [('ringkas', 'Ringkasan'), ('perlu', 'Tindak lanjut ${ev.perhatian.length}'), ('baik', 'Kabar baik ${ev.baik.length}'), if (ev.baris.isNotEmpty) ('rinci', 'Rincian')], nilai: tab, pilih: (v) => setState(() => tab = v));
-      },
-      isi: (context) {
-        final b = bagian(), ev = b[i].hitung();
-        return [
-          if (tab == 'ringkas') ...[
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 10), child: Text('${b[i].lingkup.isEmpty ? '' : '${b[i].lingkup}\n'}${_rentang(lap.rg)}${ev.laluLabel == null ? '' : ' · dibanding ${ev.laluLabel}'}', style: const TextStyle(fontSize: 13, height: 1.45, color: Warna.redup))),
-            KartuEvaluasi(ev, daftar: false, rinci: ev.banding != null),
-          ] else if (tab == 'perlu')
-            Kartu(anak: [LaluTindak(ev), if (ev.perhatian.isEmpty) const Vonis('Tidak ada yang perlu ditindaklanjuti.', 'green') else DaftarButir(ev: ev, perlu: true, awal: 999)])
-          else if (tab == 'baik')
-            ev.baik.isEmpty ? const Keadaan('Belum ada catatan kabar baik pada periode ini.') : Kartu(anak: [DaftarButir(ev: ev, perlu: false, awal: 999)])
-          else
-            Kartu(anak: [TabelRinci(ev)]),
-          TombolUtama(key: const Key('bagian-pdf'), garis: true, teks: 'Unduh bagian ini (PDF)', ikon: Icons.download_outlined, ketuk: () => unduhLaporan(context, lap, [ev], satu: true)),
-          const SizedBox(height: 10),
-          if (b.length > 1)
-            Row(children: [
-              for (final (j, t, ik) in [(i - 1, 'Sebelumnya', Icons.chevron_left), (i + 1, 'Berikutnya', Icons.chevron_right)])
-                Expanded(
-                  child: j < 0 || j >= b.length
-                      ? const SizedBox()
-                      : TextButton(
-                          onPressed: () => setState(() {
-                            i = j;
-                            tab = 'ringkas';
-                          }),
-                          child: Column(children: [Icon(ik), Text(t, style: const TextStyle(fontSize: 12, color: Warna.redup)), Text(b[j].judul, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))]),
-                        ),
-                ),
-            ]),
-        ];
-      },
-    );
-  }
 }
 
 // ---------------- unduhan PDF ----------------

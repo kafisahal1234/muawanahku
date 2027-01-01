@@ -63,7 +63,7 @@ void main() {
     expect(judul('data santri'), contains('Data santri'));
     expect(judul('surat izin', 'menu'), isNot(contains('Buat surat izin')));
     expect(judul('rekap', 'menu'), isEmpty, reason: 'Admin tidak memegang menu Wadir');
-    expect(judul('hari ini', 'menu'), isNot(contains('Hari Ini')));
+    expect(judul('hari ini', 'menu'), isNot(contains('Keadaan pondok hari ini')));
     expect(judul('al kahfi'), isEmpty, reason: 'Admin tanpa menu umum');
     expect(judul('data infaq'), contains('Data infaq'));
     serverAktif = true;
@@ -101,9 +101,9 @@ void main() {
         }
         await t.enterText(find.byKey(const Key('cari-semua')), 'tajwid iqra');
         await jalan(t);
-        await t.tap(find.text('Tajwid & Iqra').first);
+        await t.tap(find.byWidgetPredicate((w) => w is Text && w.data == 'Tajwid').last);
         await t.pump();
-        expect(dibuka, 'Tajwid & Iqra');
+        expect(dibuka, 'Tajwid');
         await t.pumpWidget(const SizedBox());
       }
     }

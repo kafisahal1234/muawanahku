@@ -13,7 +13,6 @@ import 'dzikir.dart';
 import 'layar_baca_kitab.dart';
 import 'layar_quran.dart';
 import 'material.dart';
-import 'nav_kecil.dart';
 import 'quran.dart';
 import 'tema.dart';
 import 'rujukan.dart';
@@ -709,7 +708,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
               final x = Dzikir.set(widget.k, widget.s);
               if (x == null || daftar || !siap || usai || urut.isEmpty) return null;
               final y = urut[p], ulang = ulangDari(y.it), n = AturDzikir.hitungan(_kunci(y.s))['${y.i}'] ?? 0, beres = n >= ulang;
-              return NavKecil.rata(alas: w.isi, child: Container(
+              return Container(
                 decoration: BoxDecoration(color: w.isi, border: Border(top: BorderSide(color: w.garis))),
                 child: SafeArea(
                   top: false,
@@ -749,7 +748,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
                     ]),
                   ),
                 ),
-              ));
+              );
             },
           );
         },

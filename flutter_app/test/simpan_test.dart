@@ -129,11 +129,10 @@ void main() {
   });
 
   testWidgets('tindak lanjut laporan ditandai selesai', (t) async {
-    final lap = daftarTerbit().firstWhere((x) => x.jenis == 'bulanan'), bagian = susunLaporan(lap.jenis, lap.rg), i = bagian.indexWhere((b) => b.hitung().perhatian.isNotEmpty);
-    final Ev ev = bagian[i].hitung();
-    await bukaLayar(t, LayarBagianLaporan(lap: lap, awal: i));
-    await ketuk(t, find.byKey(const Key('pilih-perlu')));
-    await ketuk(t, find.text(ev.perhatian.first.nama));
+    final lap = daftarTerbit().firstWhere((x) => x.jenis == 'bulanan');
+    final Ev ev = [for (final b in susunLaporan(lap.jenis, lap.rg)) b.hitung()].firstWhere((e) => e.perhatian.isNotEmpty);
+    await bukaLayar(t, LayarLaporan(jenis: lap.jenis, ref: lap.rg.dari));
+    await ketuk(t, find.byKey(ValueKey('${ev.kunci}-${ev.perhatian.first.id}-${ev.perhatian.first.nama}-${ev.perhatian.first.jenis}')));
     await ketuk(t, find.byKey(const Key('pilih-selesai')));
     await ketuk(t, find.text('Simpan'));
     final d = L.all('tindakLanjut').single;

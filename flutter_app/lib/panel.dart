@@ -12,17 +12,25 @@ import 'tema.dart';
 
 /// Periode rekap: hanya Bulanan, Tengah semester, dan Semester.
 class Periode extends ChangeNotifier {
-  String jenis = 'bulanan', ref = L.today();
+  Periode({String? jenis, String? ref, this.fokus})
+      : jenis = jenis ?? 'bulanan',
+        _ref = ref;
+  final String? fokus; // jenis isian yang menentukan bulan pembuka
+  String jenis;
+  String? _ref; // null = belum dipilih: bulan terakhir yang ada isiannya
+  String get ref => _ref ?? L.bulanTerisi(fokus);
+  String? get terpilih => _ref; // null = belum dipilih, jadi layar lain memakai pembukanya sendiri
   Rentang get rg => L.periodeRange(jenis, ref);
   void pilih(String j, String r) {
     jenis = j;
-    ref = r;
+    _ref = r;
     notifyListeners();
   }
 }
 
 class PilihPeriode extends StatelessWidget {
-  const PilihPeriode({super.key, required this.p, this.fokus});
+  const PilihPeriode({super.key, required this.p, this.fokus, this.pekan = false});
+  final bool pekan; // ada pilihan Pekan ini
   final Periode p;
   final String? fokus; // jenis hari yang dihitung: halaqah, kbm, asrama
 
@@ -32,9 +40,7 @@ class PilihPeriode extends StatelessWidget {
     final hari = fokus == null ? 0 : L.hariAktifDalam(rg, fokus!).length;
     final namaHari = const {'halaqah': 'hari halaqah', 'kbm': 'hari KBM', 'asrama': 'hari aktif'}[fokus] ?? 'hari';
     void buka() {
-      final kini = DateTime.parse('${L.today()}T00:00:00Z'), awal = DateTime.parse('${sm.mulai}T00:00:00Z');
-      final bulan = <DateTime>[for (var d = DateTime.utc(kini.year, kini.month); !d.isBefore(DateTime.utc(awal.year, awal.month)); d = DateTime.utc(d.year, d.month - 1)) d];
-      lembar<void>(context, 'Pilih periode rekap', (c, _) {
+      lembar<void>(context, 'Pilih waktu', (c, _) {
         Widget opsi(String j, String r, String t, String k) => BarisDaftar(
               key: Key('periode-$j-${r.substring(0, 7)}'),
               judul: t,
@@ -48,7 +54,8 @@ class PilihPeriode extends StatelessWidget {
         Widget grup(String t) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 2), child: Text(t, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.redup)));
         return [
           grup('Bulanan'),
-          for (final (i, d) in bulan.indexed) opsi('bulanan', '${d.year}-${'${d.month}'.padLeft(2, '0')}-01', '${L.namaBulan[d.month - 1]} ${d.year}', i == 0 ? 'Bulan ini' : 'Satu bulan penuh'),
+          for (final (i, b) in L.bulanPilihan().indexed) opsi('bulanan', b, L.periodeRange('bulanan', b).label, i == 0 ? 'Bulan ini' : ''),
+          if (pekan) opsi('pekanan', L.today(), 'Pekan ini', ''),
           grup('Semester ${sm.nama.toLowerCase()} ${L.tp}'),
           opsi('mid', L.today(), 'Tengah semester', '${L.fmtShort(sm.mulai)} – ${L.fmtShort(sm.mid)}'),
           opsi('semester', L.today(), 'Satu semester', '${L.fmtShort(sm.mulai)} – ${L.fmtShort(sm.selesai)}'),
@@ -72,7 +79,7 @@ class PilihPeriode extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(const {'bulanan': 'Rekap bulanan', 'mid': 'Rekap tengah semester', 'semester': 'Rekap semester'}[p.jenis]!.toUpperCase(), style: const TextStyle(fontSize: 11.5, height: 1.4, letterSpacing: .46, fontWeight: FontWeight.w700, color: Wt(0xFF2F6B4D))),
+                  Text(const {'pekanan': 'Laporan pekanan', 'bulanan': 'Laporan bulanan', 'mid': 'Laporan tengah semester', 'semester': 'Laporan semester', 'tahunan': 'Laporan tahunan'}[p.jenis]!.toUpperCase(), style: const TextStyle(fontSize: 11.5, height: 1.4, letterSpacing: .46, fontWeight: FontWeight.w700, color: Wt(0xFF2F6B4D))),
                   Text(rg.label, style: const TextStyle(fontSize: 17, height: 1.4, letterSpacing: -.17, fontWeight: FontWeight.w800)),
                   Text(rh.kosong ? 'Belum ada hari yang dihitung' : '${L.fmtShort(rh.dari)} – ${L.fmtShort(rh.sampai)}${fokus == null ? '' : ' · $hari $namaHari'}', style: const TextStyle(fontSize: 12.5, color: Warna.redup)),
                 ]),

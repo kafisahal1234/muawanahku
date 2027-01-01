@@ -28,7 +28,6 @@ import 'layar_sholat.dart';
 import 'layar_tajwid.dart' show LayarBabTajwid;
 import 'layar_tangga.dart';
 import 'material.dart';
-import 'nav_kecil.dart';
 import 'peran.dart';
 import 'petualang.dart';
 import 'suara_kuis.dart';
@@ -175,7 +174,7 @@ class _LayarKuisState extends State<LayarKuis> {
         ),
         bottomNavigationBar: !sudah
             ? null
-            : NavKecil.rata(alas: Warna.kartu, child: NavigationBar(
+            : NavigationBar(
                 height: 68,
                 backgroundColor: Warna.kartu,
                 indicatorColor: const Wl(0xFFFFE9AE),
@@ -190,7 +189,7 @@ class _LayarKuisState extends State<LayarKuis> {
                       label: n,
                     ),
                 ],
-              )),
+              ),
       ),
     );
   }

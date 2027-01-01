@@ -17,7 +17,7 @@ class Menu {
   final String label, ikon, warna;
 }
 
-const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid & Iqra', 'Fiqih & Kitab', 'Kamus Bahasa', 'Artikel Islami', 'Video Islami', 'Games Islami'];
+const _ibadah = ['Al-Qur\'an', 'Terjemah & Tafsir', 'Dzikir & Doa', 'Jadwal Sholat', 'Tajwid', 'Kitab', 'Kamus Bahasa', 'Artikel Islami', 'Video Islami', 'Games Islami'];
 const _pondok = ['Tim', 'Data Alumni', 'Info Pondok'];
 
 // Akun Server memegang isi aplikasi, Admin akun dan data santri (peran.dart). Keduanya tanpa menu umum dan tanpa menu Mudir atau Wadir;
@@ -43,8 +43,8 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
     add('tafsirI', 'Terjemah & Tafsir', 'teal');
     add('doaI', 'Dzikir & Doa', 'teal');
     add('jamI', 'Jadwal Sholat', 'teal');
-    add('tajwidI', 'Tajwid & Iqra', 'teal');
-    add('fiqihI', 'Fiqih & Kitab', 'teal');
+    add('tajwidI', 'Tajwid', 'teal');
+    add('maktabahI', 'Kitab', 'teal');
     add('kamusI', 'Kamus Bahasa', 'coral');
   }
   if (r.contains('yayasan') && !r.contains('mudir')) {
@@ -61,7 +61,6 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
     add('award', 'Rapor', 'gold');
   }
   if (r.contains('wadir_tahfidz')) {
-    add('award', 'Ujian Iqro\'', 'gold');
     add('sliders', 'Pengelolaan Tahfidz', 'emerald');
     add('award', 'Rapor', 'gold');
   }
@@ -78,8 +77,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
   final hanyaPetugas = r.isNotEmpty && r.every((x) => x == 'petugas_kesehatan');
   final tugas = r.any((x) => x != 'admin' && x != 'server');
   if (tugas && !hanyaPetugas) add('grafik', 'Laporan', 'indigo');
-  if (tugas && !hanyaPetugas) add('target', 'Kinerja', 'indigo');
-  if (r.any((x) => const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains(x))) add('clipboard', 'Hari Ini', 'emerald');
+  // Kinerja dan rekap dibuka dari Laporan, Keadaan pondok hari ini dari kartu tugas, Ujian Iqro' dari Pengelolaan Tahfidz (web v28.1)
   if (r.contains('admin') || r.contains('mudir')) add('obrolan', 'Saran & Survei Wali', 'teal');
   if (Pendaftaran.ai) add('sparkle', 'Asisten AI', 'purple');
   add('users', 'Tim', 'teal');
@@ -115,7 +113,7 @@ List<Menu> menuWali() => [
 
 const _menuWali = [
       Menu('Al-Qur\'an', 'quranI', 'teal'), Menu('Izin', 'pintu', 'orange'), Menu('Games Islami', 'bintang', 'gold'),
-      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid & Iqra', 'tajwidI', 'teal'), Menu('Fiqih & Kitab', 'fiqihI', 'teal'), Menu('Infaq', 'hati', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
+      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid', 'tajwidI', 'teal'), Menu('Kitab', 'maktabahI', 'teal'), Menu('Infaq', 'hati', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
       Menu('Jadwal Sholat', 'jamI', 'teal'), Menu('Tafsir', 'tafsirI', 'teal'), Menu('Artikel', 'artikelI', 'teal'), Menu('Video', 'videoI', 'teal'),
     ];
 

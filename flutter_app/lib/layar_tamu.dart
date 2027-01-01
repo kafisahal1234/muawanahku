@@ -36,7 +36,6 @@ import 'layar_dzikir.dart';
 import 'layar_fiqih.dart';
 import 'layar_google.dart' show logoGoogle;
 import 'layar_kabar.dart' show bagikanKabar, lembarLapor;
-import 'layar_kitab.dart';
 import 'layar_kuis.dart';
 import 'layar_quran.dart';
 import 'layar_sholat.dart';
@@ -47,6 +46,7 @@ import 'layar_tafsir.dart';
 import 'layar_tajwid.dart';
 import 'layar_video.dart';
 import 'lembar_bahasa.dart';
+import 'nav_kecil.dart';
 import 'material.dart';
 import 'menu.dart';
 import 'menu_lainnya.dart';
@@ -123,7 +123,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
     super.initState();
     if (LayarUtamaTamu.tab.contains(Tema.tabAwal)) tab = Tema.tabAwal;
     Tema.tabAwal = 'Beranda';
-    bacaUrutan(idTamu).then((u) => mounted ? setState(() => urutan = u) : null);
+    bacaUrutan(idTamu, menuTamu).then((u) => mounted ? setState(() => urutan = u) : null);
     KabarTamu.i.ikuti(8);
     NamaTamu.kirim();
     SimpanTamu.berubah.addListener(_segar);
@@ -190,10 +190,8 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const DenganAjakan(wali: false, child: LayarTajwid()));
       case 'Kamus Bahasa':
         pergi(const LayarBahasa());
-      case 'Fiqih':
-        pergi(const LayarFiqih());
       case 'Kitab':
-        pergi(const DenganAjakan(wali: false, child: LayarMaktabah()));
+        pergi(const DenganAjakan(wali: false, child: LayarFiqih()));
       case 'Games Islami':
         bukaGames(context, const {'balita', 'anak'}.contains(MainKuis.mode) ? const LayarKuis() : const DenganAjakan(wali: false, child: LayarKuis()));
       case 'Infaq':
@@ -204,8 +202,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
         pergi(const LayarTafsirAyat());
       case 'Tanya Kitab':
         pergi(const LayarTanyaKitab());
-      case 'Hadits':
-        pergi(const LayarInfoKitab(k: 'arbain'));
       case 'Video' || 'Video Islami':
         pergi(const LayarVideo());
       case 'Artikel' || 'Artikel Islami':
@@ -720,7 +716,7 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
               body: PudarGanti(kunci: tab, child: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi)),
               bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const MurottalKecil(),
-                TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih),
+                NavKecil(child: TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih)),
               ]),
             ),
           ),
