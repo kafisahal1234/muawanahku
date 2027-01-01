@@ -27,7 +27,7 @@ import 'layar_mutabaah.dart';
 import 'layar_profil.dart' show LayarProfilSantri, LayarProfilStaf;
 import 'layar_santri.dart' show LayarSantri;
 import 'layar_saran.dart';
-import 'layar_pemakaian.dart' show LayarPantauanAplikasi;
+import 'layar_pemakaian.dart' show layarPantau;
 import 'layar_sehat.dart' show LayarCekSehat;
 import 'layar_situs.dart' show LayarInfaqAdmin, LayarLaporanKonten, LayarUlasanAdmin;
 import 'layar_pendaftar.dart' show LayarPendaftar, bolehPendaftar;
@@ -364,7 +364,7 @@ Widget? layarNotif(Dok x) {
     'cekSehat' => const LayarCekSehat(),
     'infaqAdmin' => Data.aktif!.konten ? const LayarInfaqAdmin() : null,
     'ulasanAdmin' => Data.aktif!.konten ? const LayarUlasanAdmin() : null,
-    'pantauanAplikasi' => Data.aktif!.konten ? LayarPantauanAplikasi(tab: const ['galat', 'biaya'].contains(q['tab']) ? '${q['tab']}' : 'pengguna') : null,
+    'pantauanAplikasi' => Data.aktif!.konten ? layarPantau(q['tab']) : null,
     _ => null,
   };
 }

@@ -42,13 +42,12 @@ typedef Pemakai = ({Object? jenis, num detik, int buka, int hari, String akhir})
 typedef Pemakaian = ({Map<String, Pemakai> per, Map<String, Set<String>> hari, List<(String, int)> menu});
 
 /// Isi mk_pakai pada [mulai] sampai [ini]: per pelaku, per hari, dan menu yang paling banyak dibuka (menurut banyaknya orang).
-Pemakaian hitungPemakaian(List<Dok> l, String mulai, String ini, {String jenis = ''}) {
+Pemakaian hitungPemakaian(List<Dok> l, String mulai, String ini) {
   final per = <String, Pemakai>{}, hari = <String, Set<String>>{}, menu = <String, (int, Set<String>)>{};
   for (var t = mulai; t.compareTo(ini) <= 0; t = L.addDays(t, 1)) {
     if (t.compareTo(_mulaiCatat) >= 0) hari[t] = {};
   }
   for (final x in l) {
-    if (jenis.isNotEmpty && x['jenis'] != jenis) continue;
     final p = '${x['pelaku']}';
     var kena = false;
     for (final e in ((x['h'] as Map?) ?? const {}).entries) {
@@ -67,7 +66,7 @@ Pemakaian hitungPemakaian(List<Dok> l, String mulai, String ini, {String jenis =
     }
   }
   final m = menu.entries.toList()..sort((a, b) => b.value.$2.length != a.value.$2.length ? b.value.$2.length - a.value.$2.length : b.value.$1 - a.value.$1);
-  return (per: per, hari: hari, menu: [for (final e in m.take(8)) (e.key, e.value.$2.length)]);
+  return (per: per, hari: hari, menu: [for (final e in m.take(15)) (e.key, e.value.$2.length)]);
 }
 
 typedef GrupGalat = ({String sig, String pesan, String lokasi, String stack, int n, Set<String> hp, Set<String> akun, Set<String> jenis, Set<String> layar, Set<String> versi, num ts, List<String> dok});
@@ -98,28 +97,23 @@ double rupiahAi(String model, num i, num o, String bln) {
 double rupiahDb(Map hari) => [for (final k in _jatahDb.keys) (((angka(hari[k]) ?? 0) - _jatahDb[k]!).clamp(0, double.infinity)) / 1e5 * _hargaDb[k]!].fold(0.0, (a, b) => a + b) * _kurs;
 
 // ================= PANTAUAN APLIKASI =================
-class LayarPantauanAplikasi extends StatefulWidget {
-  const LayarPantauanAplikasi({super.key, this.tab = 'pengguna'});
-  final String tab;
+// Pengguna, Galat, dan Biaya halaman sendiri, dibuka dari Pantauan & Riwayat (permintaan pemilik 1 Jan 2027, sama dengan web).
+
+/// Tautan notifikasi lama menyebut tabnya.
+Widget layarPantau([Object? tab]) => switch (tab) { 'galat' => const LayarPantauGalat(), 'biaya' => const LayarPantauBiaya(), _ => const LayarPantauPengguna() };
+
+class LayarPantauGalat extends StatelessWidget {
+  const LayarPantauGalat({super.key});
 
   @override
-  State<LayarPantauanAplikasi> createState() => _LayarPantauanAplikasiState();
+  Widget build(BuildContext context) => LayarData(judul: 'Galat', bantuan: 'laporanGalat', sub: () => 'Kesalahan aplikasi di HP pengguna', kol: _induk, isi: (_) => const [_TabGalat()]);
 }
 
-class _LayarPantauanAplikasiState extends State<LayarPantauanAplikasi> {
-  late String tab = widget.tab;
+class LayarPantauBiaya extends StatelessWidget {
+  const LayarPantauBiaya({super.key});
 
   @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Pantauan Aplikasi',
-        bantuan: 'pantauanAplikasi',
-        sub: () => 'Pengguna aktif, galat, dan biaya',
-        kol: _induk,
-        bawah: () => DeretPilih<String>(diKepala: true, isi: const [('pengguna', 'Pengguna'), ('galat', 'Galat'), ('biaya', 'Biaya')], nilai: tab, pilih: (v) => setState(() => tab = v)),
-        isi: (_) => [
-          switch (tab) { 'galat' => const _TabGalat(), 'biaya' => const _TabBiaya(), _ => const _TabPengguna() },
-        ],
-      );
+  Widget build(BuildContext context) => LayarData(judul: 'Biaya', bantuan: 'pantauBiaya', sub: () => 'Tagihan Google, database, dan AI', kol: _induk, isi: (_) => const [_TabBiaya()]);
 }
 
 /// Batang per hari; ketuk satu batang untuk melihat angkanya.
@@ -177,24 +171,47 @@ class _GrafikState extends State<_Grafik> {
   }
 }
 
-class _TabPengguna extends StatefulWidget {
-  const _TabPengguna();
+const _rentang = [(1, 'Hari ini'), (7, '7 hari'), (30, '30 hari'), (90, '3 bulan')], _kelompok = ['staff', 'wali', 'tamu'];
+int _hariPilih = 7; // jangka waktu terakhir, dipakai juga oleh halaman rincian
+String _kapan(int n) => n == 1 ? 'hari ini' : n == 90 ? '3 bulan terakhir' : '$n hari terakhir';
 
-  @override
-  State<_TabPengguna> createState() => _TabPenggunaState();
+/// Catatan pemakaian per bulan, diingat 5 menit supaya pindah halaman tidak membaca ulang database.
+final _ingat = <String, (int, List<Dok>)>{};
+Future<List<Dok>> _bacaPakai(int n) async {
+  final ini = L.today(), bln = {for (var t = L.addDays(ini, 1 - n); t.compareTo(ini) <= 0; t = L.addDays(t, 1)) t.substring(0, 7)};
+  final kunci = '${Data.uid}', kini = DateTime.now().millisecondsSinceEpoch, perlu = [for (final b in bln) if (_ingat['$kunci$b'] case final x? when kini - x.$1 < 300000) null else b].nonNulls.toList();
+  if (perlu.isNotEmpty) {
+    final l = await Data.cari('pakai', 'bln', perlu);
+    for (final b in perlu) {
+      _ingat['$kunci$b'] = (kini, [for (final x in l) if (x['bln'] == b) x]);
+    }
+  }
+  return [for (final b in bln) ...?_ingat['$kunci$b']?.$2];
 }
 
-class _TabPenggunaState extends State<_TabPengguna> {
-  int hari = 7, n = 30;
-  String tab = 'ya', jenis = '', q = '';
-  bool semua = false;
+typedef IsiKelompok = ({List<MapEntry<String, Pemakai>> sudah, List<String> belum});
+
+/// Yang sudah dan yang belum membuka aplikasi dalam satu kelompok; jumlahnya selalu sama dengan daftar namanya.
+IsiKelompok isiKelompok(Pemakaian h, String jenis) => (
+      sudah: [for (final e in h.per.entries) if (e.value.jenis == jenis) e]..sort((a, b) => b.value.detik.compareTo(a.value.detik)),
+      belum: [for (final id in jenis == 'staff' ? L.daftarStaf.map((s) => '${s['id']}') : jenis == 'wali' ? L.daftarSantri.map((s) => 'w_${s['id']}') : const <String>[]) if (!h.per.containsKey(id)) id],
+    );
+
+Widget _orangBesar(int n, String ket) => Text.rich(TextSpan(children: [TextSpan(text: ribuan(n), style: TextStyle(fontSize: 32, height: 1.2, fontWeight: FontWeight.w800, color: Warna.hijau)), TextSpan(text: '  $ket', style: const TextStyle(fontSize: 15))]));
+
+class LayarPantauPengguna extends StatefulWidget {
+  const LayarPantauPengguna({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final ini = L.today(), mulai = L.addDays(ini, 1 - hari);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      DaftarSekali(
-        muat: () => Data.terbaru('hadir', 'ts', 300),
+  State<LayarPantauPengguna> createState() => _LayarPantauPenggunaState();
+}
+
+class _LayarPantauPenggunaState extends State<LayarPantauPengguna> {
+  int hari = _hariPilih;
+  bool semua = false;
+
+  Widget _sekarang() => DaftarSekali(
+        muat: () => Data.terbaru('hadir', 'ts', 300, sejak: L.kini() - 7 * 60000),
         isi: (context, l, segar) {
           final per = <String, Dok>{};
           for (final x in l) {
@@ -202,86 +219,190 @@ class _TabPenggunaState extends State<_TabPengguna> {
             final k = ada(x['pelaku']) ? '${x['pelaku']}' : 't_${x['id']}', o = per[k];
             if (o == null || (angka(x['sejak']) ?? 0) < (angka(o['sejak']) ?? 0)) per[k] = x;
           }
-          int j(String k) => per.values.where((x) => x['jenis'] == k).length;
-          final nama = [for (final e in per.entries) if (e.value['jenis'] != 'tamu') e];
+          final nama = [for (final e in per.entries) if (e.value['jenis'] != 'tamu') e], tamu = per.length - nama.length;
           return [
-            Kartu(judul: 'Sedang aktif sekarang', kanan: IconButton(tooltip: 'Muat ulang', onPressed: segar, icon: const Icon(Icons.refresh)), anak: [
-              Text('${per.length}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Warna.hijau)),
-              Text('${j('staff')} ustadz, ${j('wali')} wali santri, ${j('tamu')} tamu', style: const TextStyle(color: Warna.redup)),
-              for (final e in nama.take(semua ? 200 : 5)) BarisDaftar(judul: _orang(e.key, e.value['jenis']).$1, ket: 'sejak ${L.fmtJam(e.value['sejak'])}'),
+            Kartu(judul: 'Sedang membuka aplikasi', kanan: IconButton(tooltip: 'Muat ulang', onPressed: segar, icon: const Icon(Icons.refresh)), anak: [
+              if (per.isEmpty) const Text('Tidak ada yang sedang membuka aplikasi.', style: _redup) else _orangBesar(per.length, 'orang'),
+              for (final e in nama.take(semua ? 200 : 5)) _barisDua(_orang(e.key, e.value['jenis']).$1, 'sejak ${L.fmtJam(e.value['sejak'])}'),
+              if (tamu > 0) _barisDua('$tamu tamu', 'tanpa akun'),
               if (nama.length > 5 && !semua) TextButton(onPressed: () => setState(() => semua = true), child: Text('Lihat semua (${nama.length})')),
             ]),
           ];
         },
+      );
+
+  Widget _barisDua(String a, String b) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(children: [Expanded(child: Text(a, style: const TextStyle(fontSize: 14.5))), const SizedBox(width: 10), Text(b, style: _redup)]));
+
+  Widget _barisKelompok(BuildContext context, Pemakaian h, String j) {
+    final g = isiKelompok(h, j), n = g.sudah.length, total = n + g.belum.length;
+    return InkWell(
+      key: Key('kelompok-$j'),
+      onTap: () => buka<void>(context, LayarPantauKelompok(jenis: j)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_jenis[j]!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                Text(j == 'tamu' ? '${ribuan(n)} orang, tanpa akun' : '${ribuan(n)} dari ${ribuan(total)} akun', style: _redup),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: Warna.redup),
+          ]),
+          if (j != 'tamu') ...[const SizedBox(height: 6), Batang(total == 0 ? 0 : n / total * 100)],
+        ]),
       ),
-      DeretPilih<int>(isi: const [(1, 'Hari ini'), (7, '7 hari'), (30, '30 hari'), (90, '3 bulan')], nilai: hari, pilih: (v) => setState(() { hari = v; n = 30; })),
-      const SizedBox(height: 10),
-      DeretPilih<String>(isi: const [('', 'Semua'), ('staff', 'Ustadz'), ('wali', 'Wali santri'), ('tamu', 'Tamu')], nilai: jenis, pilih: (v) => setState(() { jenis = v; tab = 'ya'; n = 30; })),
-      const SizedBox(height: 12),
-      DaftarSekali(
-        key: ValueKey('pakai$hari'),
-        muat: () => Data.cari('pakai', 'bln', {for (var t = mulai; t.compareTo(ini) <= 0; t = L.addDays(t, 1)) t.substring(0, 7)}.toList()),
-        isi: (context, l, _) {
-          final h = hitungPemakaian(l, mulai, ini, jenis: jenis), semuaPakai = h.per.values, tamu = semuaPakai.where((x) => x.jenis == 'tamu').length;
-          final akun = [if (jenis == '' || jenis == 'staff') for (final s in L.daftarStaf) ('${s['id']}', 'staff'), if (jenis == '' || jenis == 'wali') for (final s in L.daftarSantri) ('w_${s['id']}', 'wali')];
-          final aktif = [for (final e in h.per.entries) if (e.value.jenis != 'tamu') e]..sort((a, b) => b.value.detik.compareTo(a.value.detik)), belum = [for (final a in akun) if (!h.per.containsKey(a.$1)) a];
-          final kapan = hari == 1 ? 'hari ini' : hari == 90 ? '3 bulan terakhir' : '$hari hari terakhir';
-          final detik = semuaPakai.fold<num>(0, (a, x) => a + x.detik), nHari = semuaPakai.fold<int>(0, (a, x) => a + x.hari);
-          final cocok = q.trim().toLowerCase();
-          bool lolos(String nama) => cocok.isEmpty || nama.toLowerCase().contains(cocok);
-          final batang = <({num n, String ket, String pendek})>[];
-          if (hari == 90) {
-            final pekan = <String, Set<String>>{};
-            for (final e in h.hari.entries) {
-              (pekan[L.weekStart(e.key)] ??= {}).addAll(e.value);
-            }
-            batang.addAll([for (final e in pekan.entries) (n: e.value.length, ket: 'pekan ${L.fmtShort(e.key)}', pendek: L.fmtShort(e.key))]);
-          } else {
-            batang.addAll([for (final e in h.hari.entries) (n: e.value.length, ket: L.fmtTgl(e.key), pendek: L.fmtShort(e.key))]);
-          }
-          final a = [for (final e in aktif) if (lolos(_orang(e.key, e.value.jenis).$1)) e], b = [for (final x in belum) if (lolos(_orang(x.$1, x.$2).$1)) x], banyak = tab == 'ya' ? a.length : b.length;
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Pengguna',
+        bantuan: 'pantauPengguna',
+        sub: () => 'Siapa saja yang membuka aplikasi',
+        kol: _induk,
+        isi: (context) {
+          final ini = L.today(), mulai = L.addDays(ini, 1 - hari);
           return [
-            Kartu(anak: [
-              Text(jenis == 'tamu' ? '$tamu tamu membuka aplikasi $kapan' : '${aktif.length} dari ${akun.length} akun aktif $kapan', style: _tebal),
-              if (jenis != 'tamu') ...[const SizedBox(height: 8), Batang(akun.isEmpty ? 0 : aktif.length / akun.length * 100)],
-              if (jenis == '' && tamu > 0) Text('Ditambah $tamu tamu tanpa akun.', style: _redup),
-              if (nHari > 0) Text('Rata-rata tiap pengguna memakai ${lamaPakai(detik / nHari)} per hari.', style: _redup),
-              if (hari > 1 && batang.length > 1) _Grafik(batang, 'pengguna', key: ValueKey('$hari$jenis')),
-              if (mulai.compareTo(_mulaiCatat) < 0) Text('Pemakaian mulai dicatat ${L.fmtTgl(_mulaiCatat, false)}.', style: _redup),
-            ]),
-            if (h.menu.isNotEmpty)
-              Kartu(judul: 'Menu yang paling banyak dibuka', anak: [
-                for (final (m, p) in h.menu)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Row(children: [Expanded(child: Text(m, style: const TextStyle(fontSize: 14))), Text('$p orang', style: _redup)]),
-                      const SizedBox(height: 3),
-                      Batang(p / h.menu.first.$2 * 100),
+            _sekarang(),
+            DaftarSekali(
+              key: ValueKey('pakai$hari'),
+              muat: () => _bacaPakai(hari),
+              isi: (context, l, _) {
+                final h = hitungPemakaian(l, mulai, ini), detik = h.per.values.fold<num>(0, (a, x) => a + x.detik), nHari = h.per.values.fold<int>(0, (a, x) => a + x.hari);
+                final batang = <({num n, String ket, String pendek})>[];
+                if (hari == 90) {
+                  final pekan = <String, Set<String>>{};
+                  for (final e in h.hari.entries) {
+                    (pekan[L.weekStart(e.key)] ??= {}).addAll(e.value);
+                  }
+                  batang.addAll([for (final e in pekan.entries) (n: e.value.length, ket: 'pekan ${L.fmtShort(e.key)}', pendek: L.fmtShort(e.key))]);
+                } else {
+                  batang.addAll([for (final e in h.hari.entries) (n: e.value.length, ket: L.fmtTgl(e.key), pendek: L.fmtShort(e.key))]);
+                }
+                return [
+                  Kartu(judul: 'Yang membuka aplikasi', anak: [
+                    DeretPilih<int>(isi: _rentang, nilai: hari, pilih: (v) => setState(() => hari = _hariPilih = v)),
+                    const SizedBox(height: 10),
+                    _orangBesar(h.per.length, hari == 1 ? 'orang hari ini' : 'orang dalam ${_kapan(hari)}'),
+                    const SizedBox(height: 4),
+                    for (final j in _kelompok) ...[Divider(height: 1, color: Warna.garisTipis), _barisKelompok(context, h, j)],
+                    if (nHari > 0) Text('Rata-rata dipakai ${lamaPakai(detik / nHari)} per orang dalam sehari.', style: _redup),
+                  ]),
+                  if (hari > 1 && batang.length > 1)
+                    Kartu(judul: hari == 90 ? 'Jumlah orang tiap pekan' : 'Jumlah orang tiap hari', anak: [
+                      _Grafik(batang, 'orang', key: ValueKey(hari)),
+                      if (mulai.compareTo(_mulaiCatat) < 0) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Pemakaian mulai dicatat ${L.fmtTgl(_mulaiCatat, false)}.', style: _redup)),
                     ]),
-                  ),
-                const Text('Dihitung per bulan, gabungan semua pengguna.', style: _redup),
-              ]),
-            if (jenis != 'tamu') ...[
-              DeretPilih<String>(isi: [('ya', 'Aktif (${aktif.length})'), ('belum', 'Belum aktif (${belum.length})')], nilai: tab, pilih: (v) => setState(() { tab = v; n = 30; })),
-              const SizedBox(height: 12),
-              KotakCari(petunjuk: 'Cari nama', ubah: (v) => setState(() { q = v; n = 30; })),
-              Kartu(anak: [
-                if (banyak == 0) Keadaan(cocok.isNotEmpty ? 'Nama tidak ditemukan.' : tab == 'ya' ? 'Belum ada yang tercatat $kapan.' : 'Semua akun aktif $kapan.', ikon: Icons.group_outlined),
-                if (tab == 'ya')
-                  for (final e in a.take(n))
-                    BarisDaftar(judul: _orang(e.key, e.value.jenis).$1, ket: '${_orang(e.key, e.value.jenis).$2}\n${lamaPakai(e.value.detik)} · ${hari == 1 ? 'dibuka ${e.value.buka} kali' : '${e.value.hari} hari, terakhir ${e.value.akhir == ini ? 'hari ini' : L.fmtShort(e.value.akhir)}'}')
-                else
-                  for (final x in b.take(n)) BarisDaftar(judul: _orang(x.$1, x.$2).$1, ket: _orang(x.$1, x.$2).$2),
-                if (banyak > n) TextButton(onPressed: () => setState(() => n += 60), child: const Text('Tampilkan lagi')),
-              ]),
-            ],
+                ];
+              },
+            ),
+            GrupBaris([
+              BarisMenu(judul: 'Menu yang paling banyak dibuka', ket: 'Urut dari yang paling ramai', ikon: Icons.bar_chart, nada: 'teal', ketuk: () => buka<void>(context, const LayarPantauMenu())),
+              BarisMenu(judul: 'HP yang masuk ke tiap akun', ket: 'Lihat jenis HP dan keluarkan HP yang hilang', ikon: Icons.smartphone, nada: 'slate', ketuk: () => buka<void>(context, const LayarPemakaianAkun())),
+            ]),
           ];
         },
-      ),
-      Kartu(anak: [BarisDaftar(judul: 'HP yang masuk ke tiap akun', ket: 'Lihat jenis HP dan keluarkan HP yang hilang', ikon: Icons.smartphone, ketuk: () => buka<void>(context, const LayarPemakaianAkun()))]),
-    ]);
+      );
+}
+
+/// Siapa yang sudah dan belum membuka aplikasi dalam satu kelompok.
+class LayarPantauKelompok extends StatefulWidget {
+  const LayarPantauKelompok({super.key, required this.jenis});
+  final String jenis;
+
+  @override
+  State<LayarPantauKelompok> createState() => _LayarPantauKelompokState();
+}
+
+class _LayarPantauKelompokState extends State<LayarPantauKelompok> {
+  final int hari = _hariPilih;
+  String tab = 'ya', q = '';
+  int n = 30;
+  IsiKelompok? g;
+  Map<String, String> tamu = const {};
+  late final String ini = L.today();
+
+  Future<List<Dok>> _muat() async {
+    final l = await _bacaPakai(hari);
+    if (widget.jenis == 'tamu') tamu = {for (final x in await Data.terbaru('tamu', 'terakhir', 500)) if (ada(x['nama'])) 't_${x['id']}': '${x['nama']}'};
+    final isi = isiKelompok(hitungPemakaian(l, L.addDays(ini, 1 - hari), ini), widget.jenis);
+    if (mounted) setState(() => g = isi); // jumlahnya tampil di kepala
+    return l;
   }
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: _jenis[widget.jenis]!,
+        bantuan: 'pantauKelompok',
+        sub: () => 'Yang membuka aplikasi ${_kapan(hari)}',
+        kol: _induk,
+        bawah: () => widget.jenis == 'tamu' ? null : DeretPilih<String>(diKepala: true, isi: [('ya', g == null ? 'Sudah' : 'Sudah (${g!.sudah.length})'), ('belum', g == null ? 'Belum' : 'Belum (${g!.belum.length})')], nilai: tab, pilih: (v) => setState(() { tab = v; n = 30; })),
+        isi: (_) => [
+          if ((tab == 'ya' ? g?.sudah.length ?? 0 : g?.belum.length ?? 0) > 8) KotakCari(petunjuk: 'Cari nama', ubah: (v) => setState(() { q = v; n = 30; })),
+          DaftarSekali(
+            muat: _muat,
+            isi: (context, _, __) {
+              final isi = g;
+              if (isi == null) return const [];
+              final cocok = q.trim().toLowerCase(), j = widget.jenis;
+              bool lolos(String nama) => cocok.isEmpty || nama.toLowerCase().contains(cocok);
+              String nama(String id) => j == 'tamu' ? tamu[id] ?? '' : _orang(id, j).$1;
+              final a = [for (final e in isi.sudah) if ((j != 'tamu' || tamu.containsKey(e.key)) && lolos(nama(e.key))) e], b = [for (final x in isi.belum) if (lolos(nama(x))) x], banyak = tab == 'ya' ? a.length : b.length;
+              final tanpaNama = j == 'tamu' ? isi.sudah.where((e) => !tamu.containsKey(e.key)).length : 0;
+              return [
+                if (tanpaNama > 0) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('$tanpaNama ${a.isEmpty ? 'tamu' : 'tamu lain'} tidak menulis nama.', style: _redup)),
+                if (banyak > 0 || tanpaNama == 0)
+                  Kartu(anak: [
+                    if (banyak == 0) Keadaan(cocok.isNotEmpty ? 'Nama tidak ditemukan.' : tab == 'ya' ? 'Belum ada yang membuka aplikasi ${_kapan(hari)}.' : 'Semua akun sudah membuka aplikasi ${_kapan(hari)}.', ikon: Icons.group_outlined),
+                    if (tab == 'ya')
+                      for (final e in a.take(n))
+                        BarisDaftar(judul: nama(e.key), ket: [if (j != 'tamu' && _orang(e.key, j).$2.isNotEmpty) _orang(e.key, j).$2, '${lamaPakai(e.value.detik)} · ${hari == 1 ? 'dibuka ${e.value.buka} kali' : '${e.value.hari} hari, terakhir ${e.value.akhir == ini ? 'hari ini' : L.fmtShort(e.value.akhir)}'}'].join('\n'))
+                    else
+                      for (final x in b.take(n)) BarisDaftar(judul: nama(x), ket: _orang(x, j).$2),
+                    if (banyak > n) TextButton(onPressed: () => setState(() => n += 60), child: const Text('Tampilkan lagi')),
+                  ]),
+              ];
+            },
+          ),
+        ],
+      );
+}
+
+class LayarPantauMenu extends StatelessWidget {
+  const LayarPantauMenu({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayarData(
+        judul: 'Menu Terbanyak Dibuka',
+        bantuan: 'pantauMenu',
+        sub: () => 'Semua pengguna, ${_kapan(_hariPilih)}',
+        kol: _induk,
+        isi: (_) => [
+          DaftarSekali(
+            muat: () => _bacaPakai(_hariPilih),
+            isi: (context, l, _) {
+              final ini = L.today(), menu = hitungPemakaian(l, L.addDays(ini, 1 - _hariPilih), ini).menu;
+              return [
+                Kartu(anak: [
+                  if (menu.isEmpty) const Keadaan('Belum ada menu yang tercatat.', ikon: Icons.bar_chart),
+                  for (final (m, p) in menu)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Row(children: [Expanded(child: Text(m, style: const TextStyle(fontSize: 14.5))), Text('$p orang', style: _redup)]),
+                        const SizedBox(height: 4),
+                        Batang(p / menu.first.$2 * 100),
+                      ]),
+                    ),
+                  if (menu.isNotEmpty) const Text('Jumlah orang dihitung per bulan, bukan per hari.', style: _redup),
+                ]),
+              ];
+            },
+          ),
+        ],
+      );
 }
 
 // ================= GALAT =================
@@ -411,7 +532,7 @@ class _TabBiayaState extends State<_TabBiaya> {
                     Text(tg != null ? 'Diperbarui Google ${L.fmtDT(tg['ts'])}.' : 'Dihitung aplikasi dari pemakaian database dan AI di bawah ini, bukan tagihan resmi.', style: _redup),
                   ]),
                   if (hari.isEmpty)
-                    const Catatan('Pemakaian database bulan ini belum terbaca dari Google. Cara menyambungkannya ada di web: Data Master, Pantauan aplikasi, Biaya.')
+                    const Catatan('Pemakaian database bulan ini belum terbaca dari Google. Cara menyambungkannya ada di web: Pantauan & Riwayat, Biaya.')
                   else
                     Kartu(judul: 'Database', anak: [
                       Text(lewat > 0 ? '$lewat hari melewati jatah gratis' : 'Semua hari masih di dalam jatah gratis', style: _tebal),
