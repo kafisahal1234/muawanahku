@@ -10,6 +10,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v28.7", tgl: "1 Jan 2027", penting: false,
+    staf: ["Lebih ringan dan hemat kuota: catatan yang lebih lama dari sepekan disimpan di HP, jadi tidak diunduh ulang setiap aplikasi dibuka. Isi dan hitungannya tetap sama.", "Riwayat perubahan: yang dimuat dulu 7 hari terakhir, selebihnya dimuat saat dipilih."],
+    wali: ["Lebih ringan dan hemat kuota: yang diunduh hanya setoran ananda. Kabar tasmi' dan selesai juz santri lain tetap tampil, tanpa jumlah total hafalannya."] },
+  { v: "v28.6", tgl: "1 Jan 2027", penting: false,
+    staf: ["Kotak waktu sholat di Beranda berwarna toska dan lebih ringkas, sama di semua akun. Ketuk kotaknya untuk melihat jadwal lengkap.", "Beranda tamu berlatar putih, dan Menu lebih dekat ke kotak sholat."],
+    wali: ["Kotak waktu sholat di Beranda berwarna toska dan lebih ringkas. Ketuk kotaknya untuk melihat jadwal lengkap."] },
   { v: "v28.5", tgl: "1 Jan 2027", penting: true,
     staf: ["Laporan semua akun sekarang satu bentuk: isian yang belum lengkap (langsung bisa diisi), yang perlu ditindak, lalu per bidang. Laporan terbuka di bulan terakhir yang ada datanya.",
       "Menu kerja diringkas. Kinerja dan semua rekap dibuka dari Laporan; Ujian Iqro' ada di Pengelolaan Tahfidz; keadaan pondok hari ini ada di kartu tugas Beranda.",

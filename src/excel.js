@@ -2,7 +2,7 @@
 // Tidak pernah memuat kata sandi, kode akses wali, atau NIS + tanggal lahir sebagai kode masuk.
 import { useState } from "preact/hooks";
 import { html, nav, useApp, Icon, SubHeader, Card, Empty, Hint } from "./ui.js";
-import { all, get, toast, mintaLama, tungguLama } from "./store.js";
+import { all, get, toast, mintaLama, tungguLama, mintaLog } from "./store.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { BIODATA } from "./biodata.js";
@@ -81,7 +81,7 @@ export function UnduhData() {
   if (!k) return html`<${SubHeader} title="Unduh ke Excel" /><div class="wrap"><${Card}><${Empty} t="Hanya untuk Admin, Mudir, dan Wadir." icon="lock" /></${Card}></div>`;
   const l = DAFTAR.filter(d => d[5](k)), ket = k.ps.length === 1 ? ` Pondok ${k.ps[0]}` : "";
   const unduh = async d => { if (proses) return; setProses(d[0]); await new Promise(r => setTimeout(r, 40));
-    await unduhExcel(`${d[3]}${ket}${d[6] ? " - " + p.rg.label : ""}`, async () => { if (d[6]) { mintaLama(p.rg.dari); await tungguLama(); } const x = d[7](k, p.rg); if (!x.some(b => b.rows.length)) throw new Error("Belum ada data untuk diunduh."); return x; }); setProses(""); };
+    await unduhExcel(`${d[3]}${ket}${d[6] ? " - " + p.rg.label : ""}`, async () => { if (d[6]) { mintaLama(p.rg.dari); await tungguLama(); } if (d[0] === "riwayat") await mintaLog(p.rg.dari); const x = d[7](k, p.rg); if (!x.some(b => b.rows.length)) throw new Error("Belum ada data untuk diunduh."); return x; }); setProses(""); };
   const baris = d => html`<button type="button" class="menu-row" disabled=${!!proses} onClick=${() => unduh(d)}><span class=${"mr-ic " + d[2]}><${Icon} n=${d[1] === "pintu" ? "logout" : d[1]} s=${20} /></span><span class="mr-t">${d[3]}<small>${proses === d[0] ? "Menyiapkan file…" : d[4]}</small></span><${Icon} n="download" s=${18} /></button>`;
   return html`<${SubHeader} title="Unduh ke Excel" sub=${ket.trim() || "Semua pondok"} /><div class="wrap ud">
     <p class="akun-sec">Data saat ini</p><div class="group">${l.filter(d => !d[6]).map(baris)}</div>
