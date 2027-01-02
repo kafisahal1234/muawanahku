@@ -7,7 +7,9 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'berkas.dart';
 import 'hp.dart';
@@ -195,7 +197,7 @@ abstract final class Murottal {
   /// Kalimat galat terakhir, ditampilkan layar yang sedang terbuka.
   static final galat = ValueNotifier('');
 
-  /// Jumlah layar Al-Qur'an yang sedang terbuka (pemutar kecil tampil bila nol).
+  /// Jumlah layar Al-Qur'an yang sedang terbuka.
   static final layar = ValueNotifier(0);
 
   static AudioPlayer? _p;
@@ -215,11 +217,12 @@ abstract final class Murottal {
       await (await AudioSession.instance).configure(const AudioSessionConfiguration.music());
       _k = await AudioService.init(
         builder: _Kendali.new,
-        config: const AudioServiceConfig(androidNotificationChannelId: 'com.muawanahqu.app.murottal', androidNotificationChannelName: 'Murottal', androidNotificationOngoing: true),
+        config: const AudioServiceConfig(androidNotificationChannelId: 'com.muawanahqu.app.murottal', androidNotificationChannelName: 'Murottal', androidNotificationIcon: 'drawable/ic_notif', androidNotificationOngoing: true),
       );
     } catch (e) {
       debugPrint('kendali murottal: $e');
     }
+    unawaited(_siapkanGambar());
     p.currentIndexStream.listen(_ikuti);
     p.playerStateStream.listen((x) {
       if (_surah == 0) return;
@@ -227,12 +230,30 @@ abstract final class Murottal {
       _kabar(main: x.playing && x.processingState != ProcessingState.completed, muat: x.playing && muat);
       if (x.processingState == ProcessingState.completed && x.playing) _berikut();
     });
+    // bilah waktu di panel notifikasi mengikuti ayat yang sedang dibaca
+    p.durationStream.listen((_) => _media());
+    p.positionDiscontinuityStream.listen((_) => _media());
     p.errorStream.listen((e) {
       debugPrint('murottal: $e');
       if (_surah != 0) _gagal();
     });
     return p;
   }
+
+  /// Logo pondok untuk kendali di panel notifikasi dan layar kunci (harus berupa berkas).
+  static Uri? _gambar;
+  static Future<void> _siapkanGambar() async {
+    try {
+      final f = File('${(await getApplicationSupportDirectory()).path}/murottal-logo.png');
+      if (!f.existsSync()) await f.writeAsBytes((await rootBundle.load('assets/logo.png')).buffer.asUint8List(), flush: true);
+      _gambar = f.uri;
+      _media();
+    } catch (e) {
+      debugPrint('gambar murottal: $e');
+    }
+  }
+
+  static const _henti = MediaControl(androidIcon: 'drawable/audio_service_stop', label: 'Hentikan', action: MediaAction.stop);
 
   static void _gagal() {
     _kabar(main: false, muat: false);
@@ -287,13 +308,14 @@ abstract final class Murottal {
     final k = kini.value, h = _k;
     if (h == null) return;
     if (k.s > 0) {
-      h.mediaItem.add(MediaItem(id: '${k.s}:${k.a}', title: '${namaSurah(k.s)} · ${k.basmalah ? 'Basmalah' : 'ayat ${k.a}'}', artist: qoriKini.nama, album: "Al-Qur'an · MuawanahQu"));
+      h.mediaItem.add(MediaItem(id: '${k.s}:${k.a}', title: '${namaSurah(k.s)} · ${k.basmalah ? 'Basmalah' : 'ayat ${k.a}'}', artist: qoriKini.nama, album: "Al-Qur'an · MuawanahQu", duration: _p?.duration, artUri: _gambar));
     }
     h.playbackState.add(PlaybackState(
-      controls: [MediaControl.skipToPrevious, k.main ? MediaControl.pause : MediaControl.play, MediaControl.skipToNext, MediaControl.stop],
+      controls: [MediaControl.skipToPrevious, k.main ? MediaControl.pause : MediaControl.play, MediaControl.skipToNext, _henti],
       androidCompactActionIndices: const [0, 1, 2],
       processingState: k.s == 0 ? AudioProcessingState.idle : k.muat ? AudioProcessingState.buffering : AudioProcessingState.ready,
       playing: k.main,
+      updatePosition: _p?.position ?? Duration.zero,
     ));
   }
 

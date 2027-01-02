@@ -55,7 +55,6 @@ import 'layar_setoran.dart';
 import 'layar_sholat.dart';
 import 'layar_situs.dart' show LayarInfaqAdmin;
 import 'layar_tajwid.dart';
-import 'layar_suara.dart';
 import 'layar_tafsir.dart';
 import 'layar_tahsin.dart';
 import 'layar_yayasan.dart';
@@ -435,7 +434,6 @@ class _LayarUtamaState extends State<LayarUtama> {
           if (beranda && p.umum) KabarInfaq(buka: _infaq),
         ]))),
         bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const MurottalKecil(),
           NavKecil(child: TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : '')),
         ]),
       ),

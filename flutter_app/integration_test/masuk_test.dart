@@ -30,6 +30,7 @@ import 'package:muawanahqu/potong_video.dart';
 import 'package:muawanahqu/sambungan.dart';
 import 'package:muawanahqu/layar_nilai.dart';
 import 'package:muawanahqu/layar_notif.dart';
+import 'package:muawanahqu/murottal.dart';
 import 'package:muawanahqu/layar_akun.dart' show versiHp;
 import 'package:muawanahqu/layar_pdf.dart';
 import 'package:muawanahqu/layar_pemakaian.dart';
@@ -1028,6 +1029,15 @@ void main() {
     await lihat(t, '27-admin-data-master', const LayarMaster(), ada: 'Pendaftar Santri Baru');
     await lihat(t, '27b-admin-akun', const LayarAkunAdmin(), ada: 'Tambah akun guru');
     await keluar(t);
+    // Kendali murottal di panel notifikasi: panelnya dibuka dan dipotret dari komputer penguji (uji/jalan.sh), hasilnya dicatat di log.
+    await Murottal.putar(2, 5);
+    for (var i = 0; i < 60 && !Murottal.kini.value.main; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    debugPrint('MUROTTAL: ${Murottal.kini.value} ${Murottal.galat.value}');
+    debugPrint('FOTO_HP panel-murottal');
+    await Future<void>.delayed(const Duration(seconds: 9));
+    Murottal.berhenti();
     expect(gagal, isEmpty, reason: gagal.join('\n'));
   });
 }

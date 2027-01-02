@@ -41,7 +41,6 @@ import 'layar_quran.dart';
 import 'layar_sholat.dart';
 import 'layar_simpan_tamu.dart';
 import 'layar_situs.dart' show waktuRelatif;
-import 'layar_suara.dart' show MurottalKecil;
 import 'layar_tafsir.dart';
 import 'layar_tajwid.dart';
 import 'layar_video.dart';
@@ -715,7 +714,6 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
               extendBody: true, // isi lewat di belakang tab bawah yang mengambang
               body: PudarGanti(kunci: tab, child: tab == "Al-Qur'an" ? const LayarQuran(diTab: true) : Builder(builder: _isi)),
               bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const MurottalKecil(),
                 NavKecil(child: TabBawah(tab: LayarUtamaTamu.tab, aktif: tab, pilih: _pilih)),
               ]),
             ),

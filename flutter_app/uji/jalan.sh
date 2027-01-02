@@ -10,7 +10,10 @@ adb logcat -c || true
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 ( adb logcat -v raw -s flutter:I | while read -r baris; do
-    case "$baris" in *FOTO_HP\ *) n=${baris##*FOTO_HP }; sleep 1; adb exec-out screencap -p < /dev/null > "../hasil-asli/$n.png" || true ;; esac
+    case "$baris" in
+      *FOTO_HP\ panel-*) n=${baris##*FOTO_HP }; adb shell cmd statusbar expand-notifications < /dev/null; sleep 3; adb exec-out screencap -p < /dev/null > "../hasil-asli/$n.png" || true
+        adb shell dumpsys notification < /dev/null | grep -q "com.muawanahqu.app.murottal" && touch ../hasil-asli/.murottal; adb shell cmd statusbar collapse < /dev/null ;;
+      *FOTO_HP\ *) n=${baris##*FOTO_HP }; sleep 1; adb exec-out screencap -p < /dev/null > "../hasil-asli/$n.png" || true ;; esac
   done ) >/dev/null 2>&1 &
 POTRET=$!
 # adb logcat harus ikut dimatikan, kalau tidak langkah uji tidak pernah selesai.
@@ -63,5 +66,6 @@ jelang_tertutup() {
   adb exec-out screencap -p > ../hasil-asli/jelang-tertutup.png || true
   adb shell dumpsys notification --noredact | grep -q "15 menit lagi masuk waktu Ashar" && echo "JELANG TERTUTUP: MUNCUL" || echo "JELANG TERTUTUP: TIDAK MUNCUL"
 }
+[ -f ../hasil-asli/.murottal ] && echo "PANEL MUROTTAL: MUNCUL" || echo "PANEL MUROTTAL: TIDAK MUNCUL"
 ( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"
 ( jelang_tertutup ) || echo "JELANG TERTUTUP: langkahnya gagal"
