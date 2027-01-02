@@ -3,6 +3,7 @@ import { useState, useRef } from "preact/hooks";
 import { html, nav, useApp, Icon, Card, SubHeader, Stat, Pill, Btn, Empty, Field, Sheet, Hint, Stepper, Seg } from "./ui.js";
 import { S, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
+import { simpanJadwal, hapusJadwal } from "./jadwal.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
 import { logUbah } from "./s_koreksi.js";
@@ -442,7 +443,9 @@ function jadwalLokal(tabel) {
   return tabel.slice(hi + 1).map(r => ({ hari: r[ch], jam: r[cj], kelas: r[ck], mapel: r[cm], guru: cg >= 0 ? r[cg] : "" })).filter(r => r.hari && r.kelas && r.mapel);
 }
 const keHari = v => { const t = String(v || "").toLowerCase().slice(0, 3); return DATA.hari.find(h => h.toLowerCase().startsWith(t)) || ""; };
-const keJam = v => { const t = String(v || "").toLowerCase().replace(/\s/g, ""); if (DATA.jam.some(j => j.id === t)) return t; if (/^(jam)?1|10[.:]15|^1$/.test(t)) return "j1"; if (/^(jam)?2|13[.:]00|^2$/.test(t)) return "j2"; return ""; };
+// "10.15-11.45" → keduanya; "1"/"2" → jam bawaan; satu jam saja → selesai dilengkapi sendiri
+const keJam = v => { const t = String(v || "").trim(), a = t.match(/\d{1,2}\s*[.:]\s*\d{2}/g); if (a) return { mulai: L.rapikanJam(a[0].replace(/\s/g, "")), selesai: a[1] ? L.rapikanJam(a[1].replace(/\s/g, "")) : "" };
+  const x = DATA.jam.find((j, i) => new RegExp(`^(j|jam\\s*)?(ke-?\\s*)?${i + 1}$`, "i").test(t)); return x ? { mulai: x.mulai, selesai: x.selesai } : { mulai: "", selesai: "" }; };
 const keMapel = v => { const t = String(v || "").toLowerCase(); return (DATA.mapel.find(m => m.id === t || m.nama.toLowerCase() === t) || DATA.mapel.find(m => t.includes(m.id) || t.includes(m.nama.toLowerCase().split(" ").pop()) || (m.id === "bing" && /inggris|english/.test(t)) || (m.id === "it" && /informatika|tik|komputer/.test(t))) || {}).id || ""; };
 const keGuru = v => { const t = String(v || "").trim(); if (!t) return ""; const g = L.STAFF.filter(s => s.roles.includes("guru_mapel")); const x = g.find(s => s.id === t); if (x) return x.id; const c = cocokkan(t.replace(/^(ust(adz|dzah|zah)?|ustdzh)\.?\s*/i, ""), g.map(s => ({ ...s, nama: s.nama.replace(/^Ust(dzh)?\.\s*/, "").replace(/,.*$/, "") }))); return c.sc >= 0.5 ? c.best.id : ""; };
 export function ImporJadwal() {
@@ -456,39 +459,42 @@ export function ImporJadwal() {
       if (aiAda()) {
         setLangkah(`${aiNama()} sedang membaca jadwal…`);
         const j = await tanyaAI({ sistem: SISTEM_DASAR, json: true, berkas: d.berkas, teks: `Tugas: baca jadwal pelajaran (mapel) pondok di bawah dan ubah ke JSON, satu objek per sel jadwal.
-Hari KBM: ${DATA.hari.join(", ")}. Jam: ${DATA.jam.map(j => `${j.id}=${j.nama} ${j.mulai}-${j.selesai}`).join(", ")}. Kelas: ${L.KELAS.map(k => k.id).join(", ")}.
+Hari KBM: ${DATA.hari.join(", ")}. Kelas: ${L.KELAS.map(k => k.id).join(", ")}.
 Mapel (id|nama): ${DATA.mapel.map(m => `${m.id}|${m.nama}`).join(", ")}.
 Guru (id|nama): ${guruList.map(s => `${s.id}|${s.nama}`).join(", ")}.
-Aturan: hari persis dari daftar; jam berupa id (j1/j2) sesuai urutan/jamnya; kelas & mapel berupa id dari daftar; guru berupa id atau null bila tidak tertulis. Abaikan kegiatan selain mapel di daftar (misal halaqah, istirahat) dan sebutkan di catatan.
-Jawab hanya JSON: {"jadwal":[{"hari":"Senin","jam":"j1","kelas":"7","mapel":"fiqih","guru":null}],"catatan":""}` + isiDok(d) });
+Aturan: hari persis dari daftar; mulai dan selesai berupa jam "HH.MM" persis seperti di dokumen (jam pelajaran yang jamnya hanya tertulis di kepala tabel atau keterangan ikut dipakai), "" bila tidak tertulis, jangan mengira-ngira; kelas & mapel berupa id dari daftar; guru berupa id atau null bila tidak tertulis. Abaikan kegiatan selain mapel di daftar (misal halaqah, istirahat) dan sebutkan di catatan.
+Jawab hanya JSON: {"jadwal":[{"hari":"Senin","mulai":"07.30","selesai":"09.00","kelas":"7","mapel":"fiqih","guru":null}],"catatan":""}` + isiDok(d) });
         l = j.jadwal || []; if (j.catatan) toast(String(j.catatan).slice(0, 140));
       } else l = jadwalLokal(d.tabel || []);
-      const rs = l.map((r, i) => { const hari = keHari(r.hari), jam = keJam(r.jam), kelas = keKelas(r.kelas), mapel = keMapel(r.mapel);
+      const rs = l.map((r, i) => { const hari = keHari(r.hari), { mulai, selesai } = keJam(r.jam || [r.mulai, r.selesai].filter(Boolean).join("-")), kelas = keKelas(r.kelas), mapel = keMapel(r.mapel);
         let guru = keGuru(r.guru); if (!guru && mapel && kelas) guru = (L.pengampu(mapel, kelas) || {}).id || "";
-        return { k: i, hari, jam, kelas, mapel, guru, ok: !!(hari && jam && kelas && mapel && guru), asal: [r.hari, r.jam, r.kelas, r.mapel, r.guru].filter(Boolean).join(" · ") }; });
+        return { k: i, hari, mulai, selesai, kelas, mapel, guru, asal: [r.hari, r.jam || [r.mulai, r.selesai].filter(Boolean).join("-"), r.kelas, r.mapel, r.guru].filter(Boolean).join(" · ") }; });
       if (!rs.length) throw new Error("Tidak ada jadwal yang terbaca."); setRows(rs);
     } catch (e) { toast(e.message || "Gagal membaca dokumen", "err"); }
     finally { setBusy(false); setLangkah(""); }
   };
-  const valid = rows ? rows.filter(r => r.ok) : [];
+  const siap = r => !!(r.hari && r.kelas && r.mapel && r.guru && L.rapikanJam(r.mulai) && L.rapikanJam(r.selesai) > L.rapikanJam(r.mulai)), rapi = r => ({ hari: r.hari, kelas: r.kelas, mapel: r.mapel, guru: r.guru, mulai: L.rapikanJam(r.mulai), selesai: L.rapikanJam(r.selesai) });
+  const valid = rows ? rows.filter(siap) : [];
   const simpan = async () => {
-    setSB(true); const lama = L.jadwalAll(), kunci = new Set(valid.map(r => `${r.hari}|${r.jam}|${r.kelas}`)); let n = 0;
-    for (const r of valid) { const ex = lama.find(j => j.hari === r.hari && j.jam === r.jam && j.kelas === r.kelas), id = ex ? ex.id : `${r.hari.slice(0, 3).toLowerCase()}-${r.jam}-${r.kelas}`;
-      if (await put("jadwal", id, { hari: r.hari, jam: r.jam, kelas: r.kelas, mapel: r.mapel, guru: r.guru })) n++; }
-    if (kosongkan) for (const j of lama.filter(j => !kunci.has(`${j.hari}|${j.jam}|${j.kelas}`))) await put("jadwal", j.id, { hari: j.hari, jam: j.jam, kelas: j.kelas, mapel: j.mapel, guru: j.guru, hapus: true });
-    logUbah("ubah", "jadwal", "impor", `Impor jadwal mengajar dari ${dok}: ${n} sel`); setSB(false); toast(`${n} jadwal disimpan`); nav.back();
+    setSB(true); const lama = L.jadwalAll(), pakai = new Set(); let n = 0;
+    // pelajaran lama di kelas dan jam yang sama diganti oleh isi dokumen
+    for (const r of valid) { const x = rapi(r), kena = lama.filter(j => !pakai.has(j.id) && j.hari === x.hari && j.kelas === x.kelas && L.tabrak(j, x)); kena.forEach(j => pakai.add(j.id)); for (const j of kena.slice(1)) await hapusJadwal(j); if (await simpanJadwal(kena[0], x)) n++; }
+    if (kosongkan) for (const j of lama) if (!pakai.has(j.id)) await hapusJadwal(j);
+    logUbah("ubah", "jadwal", "impor", `Impor jadwal mengajar dari ${dok}: ${n} pelajaran`); setSB(false); toast(`${n} pelajaran disimpan`); nav.back();
   };
-  const bentrok = r => { const lain = valid.filter(x => x !== r && x.hari === r.hari && x.jam === r.jam && x.guru === r.guru); return lain.length; };
+  const ganti = (r, x) => setRows(l => l.map(y => (y.k === r.k ? { ...y, ...x, buka: true } : y))); // buka: kotaknya tidak hilang saat jam belum selesai diketik
+  const bentrok = r => { const lain = valid.filter(x => x !== r && L.tabrak(rapi(x), rapi(r))); return lain.length; };
   return html`<${SubHeader} title="Impor Jadwal" sub="Jadwal mengajar dari dokumen" />
-    <div class="wrap">${!rows ? html`<${Hint}>Unggah jadwal pelajaran (Excel, Word, PDF, atau foto jadwal di papan). Jam 1 = 10.15–11.45, Jam 2 = 13.00–14.30, Senin–Jumat.</${Hint}>
-      <${PilihDokumen} onBaca=${baca} busy=${busy} langkah=${langkah} contoh=${"Hari | Jam | Kelas | Mapel | Guru\nSenin | 1 | 7 | Fiqih | Ust. Syamsul"} />`
+    <div class="wrap">${!rows ? html`<${Hint}>Unggah jadwal pelajaran (Excel, Word, PDF, atau foto jadwal di papan). Jamnya dibaca seperti yang tertulis di dokumen.</${Hint}>
+      <${PilihDokumen} onBaca=${baca} busy=${busy} langkah=${langkah} contoh=${"Hari | Jam | Kelas | Mapel | Guru\nSenin | 07.30-09.00 | 7 | Fiqih | Ust. Syamsul"} />`
     : html`<${Card}><div class="stats"><${Stat} label="Siap disimpan" value=${valid.length} /><${Stat} label="Perlu dilengkapi" value=${rows.length - valid.length} tone="gold" /></div>
-      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" checked=${kosongkan} onChange=${e => setKos(e.target.checked)} style="width:20px;height:20px;accent-color:#0B5D3B" />Kosongkan sel jadwal lama yang tidak ada di dokumen</label></${Card}>
-      ${DATA.hari.map(h => { const l = rows.filter(r => r.hari === h); return l.length ? html`<h4 class="imp-h">${h}</h4><div class="imp-list">${l.map(r => html`<div class=${"imp-row " + (r.ok ? (bentrok(r) ? "ganda" : "cocok") : "cek")}>
-        <div class="imp-top"><div class="imp-t"><b>${r.jam ? L.jamById(r.jam).nama : "Jam ?"} · Kelas ${r.kelas || "?"}</b><small>${r.mapel ? L.mapelById(r.mapel).nama : "Mapel belum dikenali"} · ${r.guru ? L.staffAman(r.guru).pendek : "guru belum dikenali"}${bentrok(r) ? " · bentrok guru" : ""}</small></div>
-        <${Pill} t=${r.ok ? "Siap" : "Lengkapi"} tone=${r.ok ? "green" : "gold"} /></div>
-        ${!r.ok ? html`<div class="btn-row mt8"><select class="in" value=${r.mapel} onChange=${e => setRows(rows.map(x => x === r ? { ...x, mapel: e.target.value, ok: !!(x.hari && x.jam && x.kelas && e.target.value && x.guru) } : x))}><option value="">Mapel</option>${DATA.mapel.map(m => html`<option value=${m.id}>${m.nama}</option>`)}</select>
-          <select class="in" value=${r.guru} onChange=${e => setRows(rows.map(x => x === r ? { ...x, guru: e.target.value, ok: !!(x.hari && x.jam && x.kelas && x.mapel && e.target.value) } : x))}><option value="">Guru</option>${guruList.map(s => html`<option value=${s.id}>${s.pendek}</option>`)}</select></div><small class="imp-cat" style="margin-left:0">Dokumen: ${r.asal}</small>` : null}</div>`)}</div>` : null; })}
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" checked=${kosongkan} onChange=${e => setKos(e.target.checked)} style="width:20px;height:20px;accent-color:#0B5D3B" />Kosongkan jadwal lama yang tidak ada di dokumen</label></${Card}>
+      ${DATA.hari.map(h => { const l = rows.filter(r => r.hari === h); return l.length ? html`<h4 class="imp-h">${h}</h4><div class="imp-list">${l.map(r => html`<div class=${"imp-row " + (siap(r) ? (bentrok(r) ? "ganda" : "cocok") : "cek")}>
+        <div class="imp-top"><div class="imp-t"><b>${L.teksJam(r) || "Jam ?"} · Kelas ${r.kelas || "?"}</b><small>${r.mapel ? L.mapelById(r.mapel).nama : "Mapel belum dikenali"} · ${r.guru ? L.staffAman(r.guru).pendek : "guru belum dikenali"}${bentrok(r) ? " · bentrok" : ""}</small></div>
+        <${Pill} t=${siap(r) ? "Siap" : "Lengkapi"} tone=${siap(r) ? "green" : "gold"} /></div>
+        ${!siap(r) || r.buka ? html`<div class="btn-row mt8"><select class="in" value=${r.mapel} onChange=${e => ganti(r, { mapel: e.target.value })}><option value="">Mapel</option>${DATA.mapel.map(m => html`<option value=${m.id}>${m.nama}</option>`)}</select>
+          <select class="in" value=${r.guru} onChange=${e => ganti(r, { guru: e.target.value })}><option value="">Guru</option>${guruList.map(s => html`<option value=${s.id}>${s.pendek}</option>`)}</select></div>
+          <div class="btn-row mt8"><input class="in" aria-label="Jam mulai" inputmode="decimal" placeholder="Mulai 07.30" value=${r.mulai} onInput=${e => ganti(r, { mulai: e.target.value })} /><input class="in" aria-label="Jam selesai" inputmode="decimal" placeholder="Selesai 09.00" value=${r.selesai} onInput=${e => ganti(r, { selesai: e.target.value })} /></div><small class="imp-cat" style="margin-left:0">Dokumen: ${r.asal}</small>` : null}</div>`)}</div>` : null; })}
       ${rows.some(r => !r.hari) ? html`<p class="small">${rows.filter(r => !r.hari).length} baris tanpa hari yang dikenali dilewati.</p>` : null}
       <div class="sticky-act"><div class="btn-row"><${Btn} kind="ghost" onClick=${() => setRows(null)}>Ulangi</${Btn}><${Btn} icon="check" disabled=${!valid.length || sb} onClick=${simpan}>${sb ? "Menyimpan…" : `Simpan ${valid.length} jadwal`}</${Btn}></div></div>`}</div>`;
 }

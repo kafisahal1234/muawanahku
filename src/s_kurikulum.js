@@ -1,10 +1,11 @@
 import { useState } from "preact/hooks";
-import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, Bar } from "./ui.js";
+import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, Empty, Field, Seg, Section, Sheet, Bar, Confirm } from "./ui.js";
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { me, MenuEvaluasi, MenuBaris } from "./common.js";
 import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
+import { LembarPelajaran, LembarJam, jamDipakai, hapusJadwal, bolehAturJadwal } from "./jadwal.js";
 import { Panel } from "./s_rekapmodul.js";
 import { usePeriode } from "./s_rekap.js";
 import { Evaluasi, SekatRinci } from "./s_laporan.js";
@@ -21,7 +22,7 @@ export function slotStatus(j, tgl) {
 
 export function Kurikulum({ ro }) {
   useApp();
-  const tgl = L.today(), hari = L.hariIni(), slots = L.jadwalHari(tgl).sort((a, b) => a.jam.localeCompare(b.jam) || a.kelas.localeCompare(b.kelas));
+  const tgl = L.today(), hari = L.hariIni(), slots = L.jadwalHari(tgl).sort((a, b) => L.urutJadwal(a, b));
   const ok = slots.filter(j => get("absenKelas", L.absenKelasKey(j.id, tgl))).length;
   const kosong = slots.filter(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)); return !d || !d.materi; }).length;
   const izin = all("izinGuru").filter(i => i.tanggal === tgl).length, periksa = jumlahPeriksa(me());
@@ -42,54 +43,44 @@ export function Kurikulum({ ro }) {
       <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} /></div></${Card}>
       <${MenuBaris} items=${[["Rekap nilai", "rekapNilai"], ["Ranking prestasi", "rankingPrestasi"], ["Kalender", "kalender", null, 0, "Hari libur dan tanggal semester"], ["Koreksi input mapel", "riwayatModul", { modul: "mapel" }]]} />`}
     <${Card} title="Keterlaksanaan hari ini" right=${html`<small>${hari}</small>`}>${slots.length ? html`<div class="list">${slots.map(j => { const [t, tone] = slotStatus(j, tgl), g = L.staffById(j.guru);
-      return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.jamById(j.jam).nama}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
+      return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.teksJam(j)}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
 }
 
-export function JamPelajaran({ gabung: g } = {}) {
+// v29.2 jam ditulis di tiap pelajaran; layar ini untuk mengganti jam yang dipakai bersama sekaligus
+export function JamPelajaran({ ro, gabung: g } = {}) {
+  useApp();
+  const [ed, setEd] = useState(null), bisa = !ro && bolehAturJadwal(), l = jamDipakai();
   return html`<${SubHeader} title=${g ? g.t : "Jam Pelajaran"} sub="Diatur Wadir Kurikulum">${g ? g.seg : null}</${SubHeader}><div class="wrap">
-    <${Card} title="Hari aktif"><div class="kv"><span>KBM mapel</span><b>Senin – Jumat</b></div><div class="kv"><span>Halaqah tahfidz</span><b>Senin – Sabtu</b></div><div class="kv"><span>Sabtu</span><b>Halaqah Shubuh saja</b></div><div class="kv"><span>Ahad</span><b>Libur</b></div>
-      <div class="chips mt8">${DATA.hari.map(h => html`<${Pill} t=${h} />`)}</div></${Card}>
-    <${Card} title="Jam pelajaran"><div class="list">${DATA.jam.map(j => html`<${Row} name=${j.nama} sub=${`${j.mulai} – ${j.selesai}`} icon=${html`<${Icon} n="clock" s=${18} />`} />`)}</div></${Card}>
-    <p class="fab-note">Hari libur dan semester diatur di menu Kalender.</p></div>`;
+    <${Card} title="Jam pelajaran"><p class="small" style="margin:-4px 0 8px">${bisa ? "Setiap pelajaran punya jamnya sendiri, ditulis di tab Jadwal mengajar. Ketuk satu jam di sini untuk menggantinya sekaligus di semua pelajaran yang memakainya." : "Setiap pelajaran punya jamnya sendiri, sesuai tab Jadwal mengajar."}</p>
+      ${l.length ? html`<div class="list">${l.map(x => html`<${Row} key=${x.k} name=${x.k} sub=${`${x.l.length} pelajaran sepekan`} icon=${html`<${Icon} n="clock" s=${18} />`} onClick=${bisa ? () => setEd(x) : null} />`)}</div>` : html`<${Empty} t="Belum ada pelajaran di jadwal." icon="clock" />`}</${Card}>
+    <${Card} title="Hari aktif"><div class="kv"><span>KBM mapel</span><b>Senin – Jumat</b></div><div class="kv"><span>Halaqah tahfidz</span><b>Senin – Sabtu</b></div><div class="kv"><span>Sabtu</span><b>Halaqah Shubuh saja</b></div><div class="kv"><span>Ahad</span><b>Libur</b></div></${Card}>
+    <p class="fab-note">Hari libur dan semester diatur di menu Kalender.</p>
+    ${ed ? html`<${LembarJam} e=${ed} onClose=${() => setEd(null)} />` : null}</div>`;
 }
 
+// v29.2 (permintaan pemilik 2 Jan 2027): satu hari dibagi per kelas, tiap pelajaran dengan jamnya sendiri
 export function Jadwal({ ro, gabung: g }) {
   useApp();
-  const [hari, setHari] = useState(DATA.hari.includes(L.hariIni()) ? L.hariIni() : "Senin");
-  const [edit, setEdit] = useState(null);
-  const js = L.jadwalAll().filter(j => j.hari === hari);
-  const cell = (jam, k) => js.find(j => j.jam === jam && j.kelas === k);
-  const kelas = ["7", "8", "9A", "9B"];
-  const nB = (() => { const all2 = L.jadwalAll(); return all2.filter(j => L.bentrok(j, j.id).length).length; })();
+  const [hari, setHari] = useState(DATA.hari.includes(L.hariIni()) ? L.hariIni() : "Senin"), [edit, setEdit] = useState(null), [tanya, setTanya] = useState(false), [sibuk, setSibuk] = useState(false);
+  const bisa = !ro && bolehAturJadwal(), semua = L.jadwalAll(), js = semua.filter(j => j.hari === hari).sort(L.urutJadwal), nB = semua.filter(j => L.bentrok(j, j.id).length).length;
+  const kosongkan = async () => { setTanya(false); setSibuk(true); let n = 0; for (const j of semua) if (await hapusJadwal(j)) n++; setSibuk(false); toast(`${n} pelajaran dikosongkan`); };
+  const baris = j => { const b = L.bentrok(j, j.id).length, isi = html`<span class="jd-w"><b>${j.mulai}</b><small>${j.selesai}</small></span><span class=${"jd-t c-" + j.mapel}><b>${(L.mapelById(j.mapel) || { nama: j.mapel }).nama}</b><small>${L.staffAman(j.guru).pendek}${b ? " · bentrok" : ""}</small></span>`;
+    return bisa ? html`<button type="button" key=${j.id} class=${"jd-r" + (b ? " bentrok" : "")} aria-label=${`Ubah ${L.mapelById(j.mapel).nama} kelas ${j.kelas}, ${L.teksJam(j)}`} onClick=${() => setEdit({ cur: j })}>${isi}</button>` : html`<div key=${j.id} class=${"jd-r" + (b ? " bentrok" : "")}>${isi}</div>`; };
   return html`<${SubHeader} title=${g ? g.t : "Jadwal Mengajar"} sub=${"Semester " + L.labelSemester()}>${g ? g.seg : null}<${Seg} small items=${DATA.hari.map(h => [h, h.slice(0, 3)])} value=${hari} onChange=${setHari} /></${SubHeader}>
-    <div class="wrap">${!ro ? html`<button class="up-cta" onClick=${() => nav.go("imporJadwal")}><span class="up-ic"><${Icon} n="upload" s=${22} /></span><span><b>Impor jadwal dari dokumen</b><small>Excel, Word, PDF, atau foto · dibaca AI</small></span><${Icon} n="chev" s=${18} /></button>` : null}${nB ? html`<div class="note red"><${Icon} n="alert" s=${18} />Ada ${nB} jadwal bentrok. Periksa sel bergaris merah.</div>` : null}
-    <${Card} title=${hari} right=${!ro ? html`<small>Ketuk sel untuk ubah</small>` : null}><div class="grid-j"><span class="hd">Jam</span>${kelas.map(k => html`<span class="hd">${k}</span>`)}
-      ${DATA.jam.map(jm => html`<span class="hd" style="text-align:left;font-size:10.5px">${jm.nama}<br /><small>${jm.mulai}</small></span>${kelas.map(k => { const c = cell(jm.id, k), b = c && L.bentrok(c, c.id).length;
-        return html`<button class=${"cell " + (c ? "c-" + c.mapel : "empty")} style=${b ? "outline:2px solid #D9432F" : ""} disabled=${ro} onClick=${() => setEdit({ hari, jam: jm.id, kelas: k, cur: c })}>
-          ${c ? html`${L.mapelById(c.mapel).nama.replace("Pendidikan ", "")}<small>${L.staffAman(c.guru).pendek.replace(/^Ust(dzh)?\.\s*/, "")}</small>` : "+"}</button>`; })}`)}</div></${Card}>
-    ${edit ? html`<${EditSlot} e=${edit} onClose=${() => setEdit(null)} />` : null}</div>`;
-}
-function EditSlot({ e, onClose }) {
-  const [mapel, setMapel] = useState(e.cur ? e.cur.mapel : "");
-  const guru0 = e.cur ? e.cur.guru : "";
-  const [guru, setGuru] = useState(guru0);
-  const guruOpts = L.STAFF.filter(s => s.roles.includes("guru_mapel"));
-  const g = guru || (mapel ? (L.pengampu(mapel, e.kelas) || {}).id : "");
-  const slot = { hari: e.hari, jam: e.jam, kelas: e.kelas, mapel, guru: g };
-  const id = e.cur ? e.cur.id : `${e.hari.slice(0, 3).toLowerCase()}-${e.jam}-${e.kelas}`;
-  const bt = mapel && g ? L.bentrok(slot, id) : [];
-  const save = async () => { if (await put("jadwal", id, slot)) { toast("Jadwal diperbarui"); onClose(); } };
-  const hapus = async () => { if (await put("jadwal", id, { ...slot, hapus: true })) { toast("Jadwal dikosongkan"); onClose(); } };
-  return html`<${Sheet} open=${true} title=${`${e.hari} · ${L.jamById(e.jam).nama} · Kelas ${e.kelas}`} onClose=${onClose}>
-    <${Field} label="Mata pelajaran"><select class="in" value=${mapel} onChange=${x => { setMapel(x.target.value); setGuru(""); }}><option value="">Pilih mapel</option>${DATA.mapel.map(m => html`<option value=${m.id}>${m.nama}</option>`)}</select></${Field}>
-    <${Field} label="Guru" hint="Otomatis pengampu kelas ini, bisa diganti"><select class="in" value=${g} onChange=${x => setGuru(x.target.value)}><option value="">Pilih guru</option>${guruOpts.map(s => html`<option value=${s.id}>${s.nama}</option>`)}</select></${Field}>
-    ${bt.length ? html`<div class="note red"><${Icon} n="alert" s=${18} /><span>Bentrok: ${bt.map(b => `${L.staffAman(b.guru).pendek} mengajar ${L.mapelById(b.mapel).nama} di kelas ${b.kelas}`).join("; ")} pada jam yang sama.</span></div>` : null}
-    <div class="btn-row">${e.cur ? html`<${Btn} kind="ghost" onClick=${hapus}>Kosongkan</${Btn}>` : null}<${Btn} disabled=${!mapel || !g || bt.length} onClick=${save}>Simpan</${Btn}></div></${Sheet}>`;
+    <div class="wrap">${nB ? html`<div class="note red"><${Icon} n="alert" s=${18} />Ada ${nB} pelajaran yang bentrok, ditandai merah.</div>` : null}
+    ${bisa ? html`<p class="small jd-ket">Ketuk pelajaran untuk mengubah jam, guru, atau harinya.</p>` : null}
+    <div class="jd-kisi">${L.KELAS.map(k => { const l = js.filter(j => j.kelas === k.id); return html`<${Card} key=${k.id} title=${"Kelas " + k.id} right=${html`<small>${hari}</small>`}>
+      ${l.length ? l.map(baris) : html`<p class="jd-kosong">Belum ada pelajaran hari ${hari}.</p>`}
+      ${bisa ? html`<button type="button" class="jd-tambah" onClick=${() => setEdit({ hari, kelas: k.id })}><${Icon} n="plus" s=${17} />Tambah pelajaran</button>` : null}</${Card}>`; })}</div>
+    ${bisa ? html`<${MenuBaris} items=${[["Impor jadwal dari dokumen", "imporJadwal", null, 0, "Excel, Word, PDF, atau foto"]]} />
+      ${semua.length ? html`<button type="button" class="link jd-baru" disabled=${sibuk} onClick=${() => setTanya(true)}>${sibuk ? "Mengosongkan…" : "Kosongkan semua untuk menyusun jadwal baru"}</button>` : null}` : null}
+    ${edit ? html`<${LembarPelajaran} e=${edit} onClose=${() => setEdit(null)} />` : null}
+    <${Confirm} open=${tanya} danger title="Kosongkan semua jadwal?" text=${`${semua.length} pelajaran dari Senin sampai Jumat dikosongkan, lalu Anda mengisi jadwal baru. Absen, jurnal, dan nilai yang sudah tersimpan tidak berubah.`} yes="Kosongkan" onYes=${kosongkan} onNo=${() => setTanya(false)} /></div>`;
 }
 
 export function Pengampu({ gabung: g }) {
-  return html`<${SubHeader} title=${g ? g.t : "Mapel & Pengampu"} sub=${"Semester " + L.labelSemester()}>${g ? g.seg : null}</${SubHeader}><div class="wrap">${DATA.mapel.map(m => html`<${Card} title=${m.nama}><div class="list">
-    ${["7", "8", "9A", "9B"].map(k => { const g = L.pengampu(m.id, k); return html`<${Row} name=${"Kelas " + k} sub=${g ? g.nama : "Belum ada pengampu"} icon=${html`<${Icon} n="users" s=${18} />`} />`; })}</div>
+  return html`<${SubHeader} title=${g ? g.t : "Mapel & Pengampu"} sub=${"Semester " + L.labelSemester()}>${g ? g.seg : null}</${SubHeader}><div class="wrap"><p class="small jd-ket">Mengikuti guru yang ditulis di tab Jadwal mengajar.</p>${DATA.mapel.map(m => html`<${Card} title=${m.nama}><div class="list">
+    ${["7", "8", "9A", "9B"].map(k => { const dj = [...new Set(L.jadwalAll().filter(j => j.mapel === m.id && j.kelas === k).map(j => L.staffAman(j.guru).nama))], g = L.pengampu(m.id, k), nama = dj.length ? dj.join(" dan ") : g ? g.nama : ""; return html`<${Row} name=${"Kelas " + k} sub=${nama || "Belum ada pengampu"} icon=${html`<${Icon} n="users" s=${18} />`} />`; })}</div>
     <div class="chips mt8">${m.aspek.map(a => html`<${Pill} t=${a} tone="blue" />`)}</div></${Card}>`)}</div>`;
 }
 

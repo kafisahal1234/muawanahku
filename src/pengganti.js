@@ -26,7 +26,7 @@ export function tugasPengganti(st, tgl, jamH) {
       sesi.forEach(se => out.push({ t: `Absen halaqah ${se}`, s: ket, jam: jamH[se], ok: !!L.absenHalaqahAda(hq.id, tgl, se), go: () => nav.go("absenHalaqah", { sesi: se, ganti: hq.id }) }));
       if (sesi.length && !L.khususManzil()) { const b = l.filter(x => !L.kunci(x).sudah).length; out.push({ t: `Halaqah ${g.pendek}`, s: `${ket} · ${l.length - b} dari ${l.length} santri sudah setor`, jam: jamH.Dhuha, ok: !b, go: () => nav.go("tahfidz", { ganti: hq.id }) }); } }
     L.jadwalHari(tgl).filter(j => j.guru === i.guru).forEach(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), ok = !!(d && d.materi);
-      out.push({ t: `${L.mapelById(j.mapel).nama} ${j.kelas}`, s: `${ket} · ${ok ? "absen & jurnal terisi" : d ? "jurnal belum" : "belum absen"}`, jam: (L.jamById(j.jam) || {}).mulai, ok, go: () => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel: j.mapel }) }); });
+      out.push({ t: `${L.mapelById(j.mapel).nama} ${j.kelas}`, s: `${ket} · ${ok ? "absen & jurnal terisi" : d ? "jurnal belum" : "belum absen"}`, jam: j.mulai, ok, go: () => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel: j.mapel }) }); });
   });
   return out;
 }

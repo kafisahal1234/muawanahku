@@ -9778,7 +9778,26 @@ html .app:not(.tamu) .hc .ks.ks3{padding-bottom:14px}
 .lupa-bawah .link{min-height:44px}
 .lupa-bawah .link:disabled{opacity:.55}
 
-/* v29.2 sebutan lain kitab (`kenal` di maktabah_data.js) di bawah judul aslinya */
+/* v29.2 Jadwal mengajar: satu kartu per kelas, tiap pelajaran dengan jamnya sendiri */
+.jd-kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+.jd-kisi>.card{margin:0;min-width:0}
+.jd-ket{margin:0 4px 10px}
+.jd-r{display:flex;align-items:stretch;gap:10px;width:100%;min-height:54px;margin-bottom:8px;text-align:left;color:var(--ink);background:none;border:0;padding:0}
+.jd-w{flex:none;width:48px;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums}
+.jd-w b{font-size:15px}.jd-w small{font-size:12.5px;color:var(--mut)}
+.jd-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 12px;border-radius:12px}
+.jd-t b{font-size:14.5px;line-height:1.3}.jd-t small{font-size:13px;line-height:1.3;opacity:.9}
+.jd-r.bentrok .jd-t{outline:2px solid #D9432F;outline-offset:-2px}
+.jd-kosong{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.jd-tambah{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border:1.5px dashed #BFD3C7;border-radius:12px;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:700}
+html[data-tema=gelap] .jd-tambah{border-color:#3F5A4B;color:#8FE0B5}
+.jd-baru{display:block;margin:14px auto 0;min-height:44px}
+.jd-galat{margin:-4px 2px 12px;font-size:13px;font-weight:600;color:#B3261E}
+html[data-tema=gelap] .jd-galat{color:#FFB4A8}
+.jd-kisi+.card{margin-top:12px}
+html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54441F)}
+
+/* v29.3 sebutan lain kitab (`kenal` di maktabah_data.js) di bawah judul aslinya */
 .sp-kaki>.sp-kenal{display:none}
 @container (min-width:140px){.sp-kaki>.sp-kenal{display:block;margin-top:-.8cqw;font-size:5.4cqw;line-height:1.3;color:#FFF6DF}}
 .mk-info>.mk-info-kiri>.mk-kenal,.mk-dp-judul>.mk-kenal{margin:3px 0 0;text-align:center;font-size:14.5px;line-height:1.4;color:#4A5A52}
