@@ -63,6 +63,7 @@ void main() {
   });
 
   testWidgets('ganti lokasi, pindah hari, dan pengingat tersimpan', (t) async {
+    await t.runAsync(Wilayah.muat);
     for (final huruf in [1.0, 1.5]) {
       await tampil(t, const LayarSholat(), huruf: huruf);
       expect(t.takeException(), isNull);

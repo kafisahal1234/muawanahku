@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'adzan.dart';
+import 'layar_atur_sholat.dart';
 import 'alat_layar.dart';
 import 'bagian.dart';
 import 'data.dart';
@@ -243,15 +244,7 @@ class _LayarAturNotifState extends State<LayarAturNotif> {
           else
             const Catatan('Pengingat di layar HP saat aplikasi tertutup belum ada di aplikasi ini. Semua pengingatnya tetap tampil di lonceng.'),
           Kartu(judul: 'Waktu sholat', anak: [
-            if (Adzan.ada)
-              BarisMenu(key: const Key('notif-adzan'), ikon: Icons.volume_up_outlined, nada: Adzan.nyala ? 'green' : 'slate', judul: 'Suara adzan', ket: 'Dengarkan dan periksa izinnya', ketuk: () => buka<void>(context, const LayarAdzan()).then((_) => _segar())),
-            BarisMenu(
-              ikon: Icons.mosque_outlined,
-              nada: pengingatSholat ? 'green' : 'slate',
-              judul: 'Pengingat masuk waktu',
-              ket: ketPengingat(),
-              kanan: Switch(value: pengingatSholat, onChanged: (v) => aturPengingatSholat(v).then((_) => _segar())),
-            ),
+            BarisMenu(key: const Key('notif-sholat'), ikon: Icons.mosque_outlined, nada: pengingatSholat ? 'green' : 'slate', judul: 'Notifikasi waktu sholat', ket: ketPengingat(), ketuk: () => buka<void>(context, const LayarNotifSholat()).then((_) => _segar())),
           ]),
         ],
       );

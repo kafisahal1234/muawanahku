@@ -82,7 +82,7 @@ void main() {
     await Push.mulai();
     expect(server.keys.single, Push.idAlamat('alamat-satu', 'contoh'));
     expect(server.keys.single.split('_').first.length, 40);
-    expect(server.values.single..remove('ts'), {'token': 'alamat-satu', 'jenis': 'staff', 'uid': 'contoh', 'perangkat': 'Aplikasi HP Android'});
+    expect(server.values.single..remove('ts'), {'token': 'alamat-satu', 'jenis': 'staff', 'uid': 'contoh', 'perangkat': 'Aplikasi HP Android', 'sholat': {'lepas': <String>[], 'tambah': <String>[]}});
     server.clear();
     await Push.mulai();
     expect(server, isEmpty, reason: 'sudah terdaftar hari ini');
@@ -137,7 +137,7 @@ void main() {
     expect(find.text('Notifikasi HP menyala'), findsNothing);
     await t.tap(find.byKey(const Key('atur-notif'))); // satu pintu: pengaturannya dari lonceng
     await jalan(t);
-    expect(find.text('Pengingat masuk waktu'), findsOneWidget);
+    expect(find.text('Notifikasi waktu sholat'), findsOneWidget);
     expect(find.text('Notifikasi HP menyala'), findsOneWidget);
     await t.tap(find.byKey(const Key('notif-hp')));
     await jalan(t);

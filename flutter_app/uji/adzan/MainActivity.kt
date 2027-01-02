@@ -22,10 +22,21 @@ class MainActivity : AudioServiceFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         val c = applicationContext
         video = PotongVideo(c, flutterEngine.dartExecutor.binaryMessenger) // potong video story (uji/video)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "muawanahqu/adzan").setMethodCallHandler { p, h ->
+        val s = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "muawanahqu/adzan")
+        LokasiLatar.utama = s // selama mesin utamanya hidup, lokasi di latar belakang diperbarui lewat mesin ini
+        flutterEngine.addEngineLifecycleListener(object : FlutterEngine.EngineLifecycleListener {
+            override fun onPreEngineRestart() {}
+            override fun onEngineWillDestroy() { if (LokasiLatar.utama === s) LokasiLatar.utama = null }
+        })
+        s.setMethodCallHandler { p, h ->
             when (p.method) {
-                "atur" -> { Adzan.atur(c, p.argument<String>("jadwal") ?: "", p.argument<String>("tempat") ?: ""); h.success(null) }
-                "keadaan" -> h.success(mapOf("notif" to Adzan.bolehNotif(c), "tepat" to Adzan.bolehTepat(c), "suara" to Adzan.bolehBunyi(c), "berbunyi" to AdzanService.berbunyi))
+                "atur", "keadaan" -> LokasiLatar.jawab(c, p, h)
+                "latar" -> { LokasiLatar.atur(c, p.argument<Boolean>("nyala") == true); h.success(null) }
+                "izinBaterai" -> { if (Build.VERSION.SDK_INT >= 23) buka(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); h.success(null) }
+                "izinLatar" -> {
+                    if (Build.VERSION.SDK_INT >= 29 && p.argument<Boolean>("tanya") != false) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 72) else buka(rincian())
+                    h.success(null)
+                }
                 "coba" -> h.success(Adzan.rekaman(c, p.argument<Int>("ke") ?: 1) != null && Adzan.bolehNotif(c) && Adzan.bolehBunyi(c) && Adzan.mulai(c, p.argument<Int>("ke") ?: 1))
                 "henti" -> { Adzan.henti(c); h.success(null) }
                 "izinNotif" -> {

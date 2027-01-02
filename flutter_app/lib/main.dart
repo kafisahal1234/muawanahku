@@ -41,9 +41,26 @@ Future<void> main() async {
   await AturHuruf.muat();
   await Tema.muat();
   await Bahasa.muat();
+  Adzan.saluran.setMethodCallHandler((p) async {
+    if (p.method == 'segarkanLokasi') await segarkanLokasi(hemat: true); // aplikasinya masih hidup di belakang layar
+  });
   runApp(const Aplikasi());
   WidgetsBinding.instance.addPostFrameCallback((_) => Adzan.siap().then((_) => segarkanLokasi()));
   Catat.mulai();
+}
+
+/// Dijalankan Android tanpa layar saat aplikasi ditutup (uji/adzan/LokasiLatar.kt), hanya bila orangnya menyalakan "Perbarui di latar belakang".
+@pragma('vm:entry-point')
+Future<void> lokasiLatar() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await pasangLokasi();
+    await Adzan.siapLatar();
+    await segarkanLokasi(hemat: true);
+    await Adzan.pasang(); // sekalian memperpanjang jadwal 60 harinya
+  } finally {
+    await Adzan.saluran.invokeMethod<void>('latarSelesai');
+  }
 }
 
 GlobalKey<NavigatorState> _navigasi = GlobalKey();

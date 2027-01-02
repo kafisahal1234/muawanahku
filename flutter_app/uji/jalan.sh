@@ -69,3 +69,20 @@ jelang_tertutup() {
 [ -f ../hasil-asli/.murottal ] && echo "PANEL MUROTTAL: MUNCUL" || echo "PANEL MUROTTAL: TIDAK MUNCUL"
 ( adzan_tertutup ) || echo "ADZAN TERTUTUP: langkahnya gagal"
 ( jelang_tertutup ) || echo "JELANG TERTUTUP: langkahnya gagal"
+# Lokasi di latar belakang: aplikasi dibuka sekali supaya kerjanya terdaftar, dimatikan, jadwalnya dikosongkan, lalu kerjanya dijalankan paksa.
+# Mesin tanpa layar harus memasang lagi jadwalnya. Hanya dicatat di log.
+latar_tertutup() {
+  P=com.muawanahqu.app.asli
+  for I in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION; do adb shell pm grant $P android.permission.$I || true; done
+  adb shell am force-stop $P
+  printf '%s' '<map><string name="flutter.mq:sholat-atur">{"latar":true}</string><string name="flutter.muawanahqu:lokasi-sholat:v2">{"id":"gps","nama":"Contoh","pendek":"Contoh","lat":-7.2575,"lng":112.7521,"zona":7,"tinggi":30,"ts":0,"v":3}</string></map>' > /tmp/pilih.xml
+  adb push /tmp/pilih.xml /data/local/tmp/pilih.xml >/dev/null
+  adb shell "run-as $P sh -c 'cat /data/local/tmp/pilih.xml > shared_prefs/FlutterSharedPreferences.xml'"
+  adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 20
+  adb shell input keyevent HOME; sleep 2; adb shell am kill $P; sleep 2
+  adb shell pidof $P >/dev/null && echo "LATAR: proses masih hidup" || echo "LATAR: proses sudah mati"
+  adb shell "run-as $P sh -c 'echo \"<map/>\" > shared_prefs/adzan.xml'"
+  adb shell cmd jobscheduler run -f $P 77; sleep 25
+  adb shell "run-as $P cat shared_prefs/adzan.xml" | grep -q ":2:" && echo "LATAR: JADWAL DIPASANG LAGI" || echo "LATAR: TIDAK DIPASANG"
+}
+( latar_tertutup ) || echo "LATAR: langkahnya gagal"

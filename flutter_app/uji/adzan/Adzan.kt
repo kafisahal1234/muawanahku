@@ -24,7 +24,7 @@ import java.io.File
 import java.io.IOException
 
 object Adzan {
-    private val NAMA = arrayOf("Subuh", "Zuhur", "Ashar", "Maghrib", "Isya")
+    private val NAMA = arrayOf("Subuh", "Zuhur", "Ashar", "Maghrib", "Isya", "Imsak", "Terbit", "Dhuha") // urutannya sama dengan Adzan.nomor di lib/adzan.dart; tiga terakhir tidak pernah memakai adzan
     const val ID = 501
     private const val BUNYI = "adzan"
     private const val WAKTU = "waktu"
@@ -56,6 +56,8 @@ object Adzan {
     fun rekaman(c: Context, ke: Int): File? = File(c.filesDir, if (ke == 0) "adzan/subuh" else "adzan/biasa").takeIf { it.length() > 0 }
 
     fun bolehTepat(c: Context) = Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    /** HP menahan aplikasi ini demi hemat baterai: alarmnya bisa terlambat. */
+    fun hemat(c: Context) = Build.VERSION.SDK_INT >= 23 && !c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)
     fun bolehNotif(c: Context) = notif(c).areNotificationsEnabled()
 
     /** Mode senyap, getar, dan Jangan Ganggu dihormati; saat menelepon juga tidak berbunyi. */
