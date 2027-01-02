@@ -218,9 +218,9 @@ export function KabarTamuSatu({ id }) {
 export const MENU = () => [
   ["Ibadah", [["quranI", "Al-Qur'an", "quran"], ["tafsirI", "Tafsir", "tafsir"], ["doaI", "Dzikir & Doa", "dzikir"], ["jamI", "Jadwal Sholat", "sholat"]]],
   ["Belajar", [["tajwidI", "Tajwid", "tajwid"], ["maktabahI", "Kitab", "fiqih"], ["kamusI", "Kamus Bahasa", "kamusBahasa"]]],
-  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["bintang", "Games Islami", "kuis"], ...(infaqTampil() ? [["hati", "Infaq", "infaq"]] : [])]],
+  ["Kajian", [["videoI", "Video", "video"], ["artikelI", "Artikel", "artikel"], ["bintang", "Games Islami", "kuis"], ...(infaqTampil() ? [["infaqI", "Infaq", "infaq"]] : [])]],
 ];
-const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "hati" || ic === "kamusI" ? "coral" : "teal");
+const warnaMenu = ic => (ic === "bintang" ? "gold" : ic === "infaqI" || ic === "kamusI" ? "coral" : "teal");
 // v23.4 (permintaan pengguna 29 Des 2026: "tetep 2 baris"): HP 7 menu + Lainnya seperti akun lain; urutan v9.40 dipakai lagi. Al-Qur'an ada di tab bawah dan juga di menu (permintaan pengguna: "Ya gpp double").
 const URUT_TAMU = ["Al-Qur'an", "Dzikir & Doa", "Tajwid", "Kitab", "Games Islami", "Infaq", "Kamus Bahasa", "Jadwal Sholat", "Tafsir", "Video", "Artikel"], letakTamu = l => { const i = URUT_TAMU.indexOf(l); return i < 0 ? 99 : i; };
 export const menuTamu = () => MENU().flatMap(x => x[1]).sort((a, b) => letakTamu(a[1]) - letakTamu(b[1])).map(([icon, label, ke, p]) => ({ icon, label, color: warnaMenu(icon), go: () => nav.go(ke, p || {}) }));

@@ -7,7 +7,7 @@
 export const LOKASI_PONDOK = { id: "pondok", nama: "Pondok · Metro, Lampung", pendek: "Metro, Lampung", lat: -5.1131, lng: 105.3067, zona: 7, tinggi: 50 };
 export const URUTAN = ["Imsak", "Subuh", "Terbit", "Dhuha", "Zuhur", "Ashar", "Maghrib", "Isya"];
 export const WAJIB = ["Subuh", "Zuhur", "Ashar", "Maghrib", "Isya"];
-// Sudut matahari untuk Subuh dan Isya yang bisa dipilih di Pengaturan waktu sholat (v29.10). Yang pertama bawaannya; yang lain hanya sudutnya, ihtiyath tetap sama.
+// Sudut matahari untuk Subuh dan Isya yang bisa dipilih di Pengaturan waktu sholat (v30.2). Yang pertama bawaannya; yang lain hanya sudutnya, ihtiyath tetap sama.
 // Sumber: Munas Tarjih XXXI Muhammadiyah (Subuh 18), praytimes.org/docs/methods (Liga Muslim Dunia, Mesir). Sama dengan flutter_app/lib/waktu.dart.
 export const METODE = [
   ["kemenag", "Kemenag RI", 20, 18, "Jadwal resmi Indonesia"],

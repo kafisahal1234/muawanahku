@@ -1,4 +1,4 @@
-// Pengaturan waktu sholat dan Notifikasi waktu sholat (v29.10, permintaan pemilik 2 Jan 2027, acuannya NU Online). Dibuka dari gerigi di Jadwal Sholat.
+// Pengaturan waktu sholat dan Notifikasi waktu sholat (v30.2, permintaan pemilik 2 Jan 2027, acuannya NU Online). Dibuka dari gerigi di Jadwal Sholat.
 // Pilihannya di src/sholat_atur.js, disimpan di HP. Rekaman adzan tetap satu untuk semua, dipasang Akun Server (src/adzan.js).
 import { useEffect, useState } from "preact/hooks";
 import { html, nav, Icon, SubHeader, Sheet, Btn } from "./ui.js";

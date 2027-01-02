@@ -1,5 +1,5 @@
 // Suara adzan pondok (keputusan pemilik 31 Des 2026): kosong sampai Admin memilih rekamannya, lalu berlaku untuk semua akun dan tamu.
-// Rekamannya satu untuk semua; tiap orang hanya memilih mati, notifikasi biasa, atau adzan untuk tiap waktu (src/sholat_atur.js, v29.10).
+// Rekamannya satu untuk semua; tiap orang hanya memilih mati, notifikasi biasa, atau adzan untuk tiap waktu (src/sholat_atur.js, v30.2).
 // Rekamannya dua berkas di Cloud Storage dengan alamat tetap: adzan/subuh dan adzan/biasa (storage.rules: dibaca siapa saja, diganti Akun Server saja).
 // Tanpa dokumen database: ada tidaknya dibaca dari keterangan berkasnya, sekali tiap aplikasi dibuka. Aplikasi HP memakai berkas yang sama (flutter_app/lib/adzan.dart).
 import { useState, useEffect, useRef } from "preact/hooks";

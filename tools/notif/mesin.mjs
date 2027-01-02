@@ -54,7 +54,7 @@ export async function kirimEv({ db, fcm, I, ev, cols, now, log = console.log, ta
   // semua notifikasi dikirim (tanpa pilihan kategori). Satu HP bisa terdaftar untuk beberapa akun:
   // tiap notifikasi dikirim SEKALI per HP; bila HP memegang >1 akun, judul diberi nama akun tujuannya.
   const akunPerToken = new Map(); tok.forEach(t => { if (!akunPerToken.has(t.token)) akunPerToken.set(t.token, new Set()); akunPerToken.get(t.token).add(t.jenis + ":" + t.uid); });
-  // v29.10 pilihan waktu sholat per HP (`sholat` ditulis src/notif.js); satu HP beberapa akun: yang dipakai tulisan terakhirnya
+  // v30.2 pilihan waktu sholat per HP (`sholat` ditulis src/notif.js); satu HP beberapa akun: yang dipakai tulisan terakhirnya
   const pilihHp = new Map(); tok.forEach(t => { const x = pilihHp.get(t.token); if (!x || (t.ts || 0) > (x.ts || 0)) pilihHp.set(t.token, t); });
   const mauSholat = (e, t) => { const p = (pilihHp.get(t.token) || t).sholat || {}; return e.diminta ? (p.tambah || []).includes(e.waktu) : !(p.lepas || []).some(x => x === e.waktu || (e.jelang && x === "jelang")); };
   ev.filter(e => !e.diam).forEach(e => { const per = new Map(), kc = new Set(e.kecuali || []); tok.filter(t => e.penerima.some(p => cocok(t, p)) && !kc.has(t.jenis === "wali" ? "w_" + t.uid : t.uid) && !(e.kat === "sholat" && (t.perangkat === "Aplikasi Android" || t.adzan === true || !mauSholat(e, t)))).forEach(t => { if (!per.has(t.token)) per.set(t.token, []); per.get(t.token).push(t); });

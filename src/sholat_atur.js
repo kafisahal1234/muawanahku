@@ -1,4 +1,4 @@
-// Pilihan waktu sholat tiap orang (v29.10): pemberitahuan per waktu, pengingat 15 menit, cara menghitung, lokasi ikut HP. Disimpan di HP saja.
+// Pilihan waktu sholat tiap orang (v30.2): pemberitahuan per waktu, pengingat 15 menit, cara menghitung, lokasi ikut HP. Disimpan di HP saja.
 // Kunci dan isinya sama dengan aplikasi HP (flutter_app/lib/atur_sholat.dart). Tanpa layar, supaya bisa diuji di node dan dipakai notif.js.
 import { URUTAN, WAJIB, METODE } from "./sholat.js";
 

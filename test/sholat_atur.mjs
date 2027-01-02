@@ -1,4 +1,4 @@
-// Pilihan waktu sholat tiap orang (v29.10): cara menghitung, koreksi, dan yang ditulis untuk pengirim notifikasi. Harus "ATUR SHOLAT SALAH 0".
+// Pilihan waktu sholat tiap orang (v30.2): cara menghitung, koreksi, dan yang ditulis untuk pengirim notifikasi. Harus "ATUR SHOLAT SALAH 0".
 import { jadwalMenit, LOKASI_PONDOK, URUTAN, WAJIB } from "../src/sholat.js";
 import { rapikan, hitungan, untukServer } from "../src/sholat_atur.js";
 let salah = 0; const cek = (ok, t, x) => { if (!ok) { salah++; console.log("SALAH", t, JSON.stringify(x)); } };
