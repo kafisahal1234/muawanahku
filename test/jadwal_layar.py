@@ -1,4 +1,4 @@
-# Jadwal mengajar (v29.2): tambah pelajaran di luar jam biasa, ubah jam sekaligus, bentrok, kosongkan; guru dan Mudir melihatnya.
+# Jadwal mengajar (v29.6): tabel jam x kelas, jam umum dan jam khusus per hari, bentrok, kosongkan; guru dan Mudir melihatnya.
 # Jalankan: PYTHONPATH=test/pwseed python3 test/jadwal_layar.py [lebar] [terang|gelap]  (server dist :8765) → test/out/jadwal_*.png. Harus "JADWAL LAYAR SALAH 0".
 import asyncio, datetime, os, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
@@ -20,32 +20,34 @@ async def satu(b, lebar, tema):
     async def isi(): return await pg.locator(".scr").last.inner_text()
     async def foto(n, penuh=True):
         cek(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f"{n} {lebar} bergeser ke samping"); await pg.evaluate("document.querySelectorAll('.toast').forEach(t=>t.style.display='none')"); await pg.screenshot(path=str(OUT / f"jadwal_{lebar}_{tema}_{n}.png"), full_page=penuh)
-    lembar = pg.locator(".sheet"); pil = lambda t: lembar.locator(f".lbr-pil button:text-is('{t}')").first.click()
+    lembar = pg.locator(".sheet")
+    tab = lambda t: pg.locator(f".gb-seg button:text-is('{t}')").click(); hari = lambda t: pg.locator(f".sub-h .seg.small button:text-is('{t}')").click(); W = pg.wait_for_timeout
+    async def tulis(*xs):
+        inp = lembar.locator("input.in")
+        for i, x in xs: await inp.nth(i).fill(x)
+        await inp.nth(0).focus(); await W(200)
     await masuk("kaafi"); await ke("gabung", "{jenis:'jadwalPengampu',ro:false}"); t = await isi()
-    cek(await pg.locator(".jd-tambah").count() == 4 and "10.15" in t and "Jam 1" in t, "jadwal per kelas"); await foto("1_senin")
-    # tambah di luar jam biasa, dua hari sekaligus
-    await pg.locator(".jd-tambah").first.click(); await pg.wait_for_timeout(400); await pil("Rabu"); await lembar.locator("select").nth(0).select_option("it"); await pg.wait_for_timeout(150)
-    cek(await lembar.locator("select").nth(1).input_value() == "rangga", "guru terisi dari pengampu"); inp = lembar.locator("input.in"); await inp.nth(0).fill("1030"); await inp.nth(1).fill("1115"); await pg.wait_for_timeout(200)
-    cek("Bentrok" in await lembar.inner_text() and await lembar.locator(".btn:has-text('Simpan')").is_disabled(), "bentrok tidak ditahan"); await foto("2_bentrok", False)
-    await inp.nth(0).fill("730"); await inp.nth(1).fill("7.00"); await pg.wait_for_timeout(200); cek("sesudah jam mulai" in await lembar.inner_text(), "jam terbalik"); await inp.nth(1).fill("815"); await inp.nth(0).focus(); await pg.wait_for_timeout(200); cek(await inp.nth(1).input_value() == "08.15", "jam tidak dirapikan"); await foto("3_isi", False)
-    await lembar.locator(".btn:has-text('Simpan')").click(); await pg.wait_for_timeout(700); cek(await lembar.count() == 0 and "07.30" in await isi(), "pelajaran baru tidak tampil"); await foto("4_sesudah")
-    await pg.locator(".sub-h .seg button:text-is('Rab')").click(); await pg.wait_for_timeout(500); cek("07.30" in await isi(), "hari kedua tidak ikut")
-    # jam sekaligus
-    await pg.locator(".gb-seg button:text-is('Jam')").click(); await pg.wait_for_timeout(500); t = await isi(); cek("07.30–08.15" in t and "2 pelajaran" in t, "tab Jam"); await foto("5_jam")
-    cek("Di luar jam pelajaran" in t and "Jam 2" in t, "di luar daftar")
-    await pg.locator(".btn:has-text('Atur jam')").click(); await pg.wait_for_timeout(400); inp = lembar.locator("input.in"); await inp.nth(0).fill("815"); await inp.nth(1).fill("930"); await inp.nth(2).fill("930"); await inp.nth(3).fill("1045"); await lembar.locator(".jd-tambah").click(); await pg.wait_for_timeout(200)
-    cek(await inp.nth(4).input_value() == "10.45" and await lembar.locator(".btn").last.is_disabled(), "Jam 3 belum lengkap harus ditahan"); await inp.nth(5).fill("1200"); await inp.nth(4).focus(); await pg.wait_for_timeout(200); await foto("6_jam_ubah", False)
-    await lembar.locator(".btn").last.click(); await pg.wait_for_timeout(1500); t = await isi(); cek("08.15–09.30" in t and "09.30–10.45" in t and "Jam 3" in t and "13.00–14.30" not in t and "07.30–08.15" in t, "susun Jam 1 sampai 3"); await foto("6b_jam_sesudah")
-    await pg.locator(".gb-seg button:text-is('Jadwal mengajar')").click(); await pg.wait_for_timeout(400); await pg.locator(".jd-tambah").first.click(); await pg.wait_for_timeout(400); await pil("Jam 3 · 10.45–12.00"); await pg.wait_for_timeout(200); cek(await lembar.locator("input.in").nth(0).input_value() == "10.45", "pilih Jam 3"); await foto("6c_pilih", False); await pg.keyboard.press("Escape"); await pg.evaluate("history.length"); await pg.wait_for_timeout(400)
-    if await lembar.count(): await lembar.locator("button").first.click(); await pg.wait_for_timeout(400)
-    await pg.locator(".gb-seg button:text-is('Guru pengampu')").click(); await pg.wait_for_timeout(400); await foto("7_pengampu")
-    # guru melihat jam barunya
-    await masuk("rangga"); await ke("mapel", "{mapel:'it'}"); cek("07.30 sampai 08.15" in await isi(), "guru: jam baru di menu Mapel"); await foto("8_guru"); await ke("jadwalSaya"); cek("07.30" in await isi(), "guru: Jadwal Saya")
-    # Mudir hanya melihat
-    await masuk("hidayat"); await ke("gabung", "{jenis:'jadwalPengampu'}"); cek(await pg.locator(".jd-tambah, button.jd-r, .jd-baru").count() == 0 and "07.30" in await isi(), "Mudir hanya melihat")
-    # ubah dan kosongkan
-    await masuk("kaafi"); await ke("gabung", "{jenis:'jadwalPengampu',ro:false}"); await pg.locator("button.jd-r").first.click(); await pg.wait_for_timeout(400); await foto("9_ubah", False); await lembar.locator(".btn:has-text('Hapus')").click(); await pg.wait_for_timeout(600); cek("07.30" not in await pg.locator(".jd-kisi .card").first.inner_text(), "hapus satu")
-    await pg.locator(".jd-baru").click(); await pg.wait_for_timeout(300); await pg.locator("button:text-is('Kosongkan')").last.click(); await pg.wait_for_timeout(1800); cek(await pg.locator("button.jd-r").count() == 0, "kosongkan semua"); await c.close()
+    cek(await pg.locator(".jd-grid .cell").count() == 8 and "Jam 1" in t and "10.15" in t and "9B" in t, "tabel"); await foto("1_senin")
+    # jam umum: dua jam digeser, dua ditambah
+    await tab("Jam"); await W(500); await foto("2_jam"); await pg.locator(".btn:has-text('Atur jam')").click(); await W(400); await tulis((0, "815"), (1, "7.00")); cek("sesudah jam mulai" in await lembar.inner_text(), "jam terbalik")
+    await tulis((1, "930"), (2, "930"), (3, "1045")); await lembar.locator(".jd-tambah").click(); await W(200); cek(await lembar.locator("input.in").nth(4).input_value() == "10.45" and await lembar.locator(".btn").last.is_disabled(), "Jam 3 belum lengkap harus ditahan"); await tulis((5, "1200")); await lembar.locator(".jd-tambah").click(); await W(200); await tulis((6, "1600"), (7, "1645")); await foto("3_atur", False)
+    await lembar.locator(".btn").last.click(); await W(1500); t = await isi(); cek("08.15–09.30" in t and "16.00–16.45" in t and "Jam 4" in t and "13.00–14.30" not in t, "jam umum")
+    # jam khusus Jumat
+    await hari("Jum"); await W(500); cek("Sama dengan jam umum" in await isi(), "Jumat mengikuti umum"); await foto("4_jumat"); await pg.locator(".btn:has-text('Buat jam khusus Jumat')").click(); await W(400); await tulis((0, "730"), (1, "830"), (2, "830"), (3, "930")); await lembar.locator(".jd-jb button").last.click(); await W(200); await lembar.locator(".btn").last.click(); await W(1200); t = await isi(); cek("07.30–08.30" in t and "Jam khusus" in t and "Jam 4" not in t, "jam khusus"); await foto("5_jumat_khusus")
+    await hari("Umum"); await W(500); t = await isi(); cek("08.15–09.30" in t and "Hari dengan jam khusus: Jumat" in t, "umum tetap")
+    await tab("Jadwal mengajar"); await W(400); await hari("Jum"); await W(400); t = await isi(); cek("07.30" in t and "08.15" not in t, "tabel Jumat"); await hari("Sen"); await W(400); cek(await pg.locator(".jd-grid .cell").count() == 16, "empat jam kali empat kelas"); await foto("6_senin")
+    # isi kotak: guru otomatis, bentrok ditahan
+    sel = lambda j, k: pg.locator(f".jd-grid .cell[aria-label^='Jam {j}, kelas {k}:']")
+    await sel(4, "7").click(); await W(400); await lembar.locator("select").nth(0).select_option("it"); await W(150); cek(await lembar.locator("select").nth(1).input_value() == "rangga", "guru terisi dari pengampu"); await foto("7_isi", False); await lembar.locator(".btn:has-text('Simpan')").click(); await W(700); cek("Rangga" in await sel(4, "7").inner_text(), "pelajaran baru tampil")
+    await sel(4, "8").click(); await W(400); await lembar.locator("select").nth(0).select_option("it"); await lembar.locator("select").nth(1).select_option("rangga"); await W(200); cek("Bentrok" in await lembar.inner_text() and await lembar.locator(".btn:has-text('Simpan')").is_disabled(), "bentrok tidak ditahan"); await lembar.locator("button[aria-label=Tutup], .sheet-h button").first.click(); await W(400)
+    # Jumat kembali ke jam umum
+    await tab("Jam"); await W(400); await hari("Jum"); await W(400); await pg.locator(".btn:has-text('Pakai jam umum')").click(); await W(400); await pg.locator("button:text-is('Pakai jam umum')").last.click(); await W(1200); t = await isi(); cek("Sama dengan jam umum" in t and "08.15–09.30" in t, "kembali ke umum"); await tab("Jadwal mengajar"); await W(300); await hari("Jum"); await W(300); cek(await pg.locator(".jd-kj").count() == 4 and "07.30" not in await isi(), "pelajaran Jumat ikut jam umum")
+    await tab("Guru pengampu"); await W(400); await foto("8_pengampu")
+    await masuk("rangga"); await ke("mapel", "{mapel:'it'}"); cek("16.00 sampai 16.45" in await isi(), "guru: jam baru di menu Mapel"); await ke("jadwalSaya"); cek("16.00" in await isi(), "guru: Jadwal Saya")
+    await masuk("hidayat"); await ke("gabung", "{jenis:'jadwalPengampu'}"); cek(await pg.locator(".jd-grid .cell:enabled, .jd-baru, .up-cta").count() == 0 and "16.00" in await isi(), "Mudir hanya melihat")
+    # kosongkan
+    await masuk("kaafi"); await ke("gabung", "{jenis:'jadwalPengampu',ro:false}"); await sel(1, "7").click(); await W(400); await foto("9_ubah", False); await lembar.locator(".btn:has-text('Kosongkan')").click(); await W(600); cek("kosong" in await sel(1, "7").get_attribute("aria-label"), "kosongkan satu")
+    await pg.locator(".jd-baru").click(); await W(300); await pg.locator("button:text-is('Kosongkan')").last.click(); await W(1800); cek(await pg.locator(".jd-grid .cell:not(.empty)").count() == 0, "kosongkan semua"); await c.close()
 async def main():
     pilih = [(int(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "terang")] if len(sys.argv) > 1 else [(390, "terang"), (1280, "gelap")]
     async with async_playwright() as p:

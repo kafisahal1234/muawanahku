@@ -39,13 +39,20 @@ export const jadwalById = id => susun().id.get(id) || null;
 export const berlakuPada = (j, tgl) => (!j.dari || j.dari <= tgl) && (!j.sampai || j.sampai >= tgl);
 export function jadwalNamaHari(h) { const x = susun(); let r = x.hari.get(h); if (!r) { r = x.semua.filter(j => j.hari === h); x.hari.set(h, r); } return r; }
 
-// Daftar Jam 1, Jam 2, dan seterusnya (v29.4), disusun Wadir Kurikulum: mk_kalender/setelan.jamKbm [{ mulai, selesai }]. Belum pernah disusun = dua jam bawaan.
-// Hanya untuk memudahkan mengisi; yang dipakai absen, pengingat, dan rekap tetap jam di tiap pelajaran, yang boleh di luar daftar ini.
-export function daftarJam() {
-  const s = ((S.data.kalender || {}).setelan || {}).jamKbm, l = (Array.isArray(s) ? s : DATA.jam).filter(j => j && j.mulai && j.selesai);
+// Daftar Jam 1, Jam 2, dan seterusnya, disusun Wadir Kurikulum di tab Jam. Belum pernah disusun = dua jam bawaan.
+//   mk_kalender/setelan.jamKbm [{ mulai, selesai }] = jam umum (v29.4); jamKbmHari { Jumat: [{ mulai, selesai }] } = hari yang jamnya berbeda (v29.6)
+// Menjadi baris tabel jadwal. Absen, pengingat, dan rekap tetap membaca jam yang tersimpan di pelajarannya.
+const setel = () => (S.data.kalender || {}).setelan || {};
+export const hariJamKhusus = h => Array.isArray((setel().jamKbmHari || {})[h]);
+export function daftarJam(hari) {
+  const s = hariJamKhusus(hari) ? setel().jamKbmHari[hari] : setel().jamKbm, l = (Array.isArray(s) ? s : DATA.jam).filter(j => j && j.mulai && j.selesai);
   return l.map(j => ({ mulai: j.mulai, selesai: j.selesai, k: teksJam(j) })).sort(urutJam).map((j, i) => ({ ...j, nama: `Jam ${i + 1}` }));
 }
-export const namaJam = (j, d = daftarJam()) => (d.find(x => x.k === teksJam(j)) || {}).nama || "";
+// baris tabel satu hari: daftar jam hari itu + jam pelajaran yang belum masuk daftar (nama kosong), supaya tidak ada pelajaran yang tersembunyi
+export function barisJam(hari) {
+  const m = new Map(daftarJam(hari).map(x => [x.k, x])); jadwalAll().forEach(j => { const k = teksJam(j); if (j.hari === hari && !m.has(k)) m.set(k, { mulai: j.mulai, selesai: j.selesai, k, nama: "" }); });
+  return [...m.values()].sort(urutJam);
+}
 
 // dua pelajaran bertabrakan: hari sama, jamnya bersinggungan, dan kelas atau gurunya sama
 export const tabrak = (a, b) => a.hari === b.hari && a.mulai < b.selesai && b.mulai < a.selesai && (a.kelas === b.kelas || a.guru === b.guru);
