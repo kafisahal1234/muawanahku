@@ -10,9 +10,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v30.1", tgl: "2 Jan 2027", penting: false,
+  { v: "v30.2", tgl: "2 Jan 2027", penting: false,
     staf: ["Beranda: kotak tugas hijau yang melayang dan menutupi layar sudah dihapus.", "Tugas hari ini hanya menampilkan yang belum selesai. Bila semuanya beres, bagian itu hilang sendiri. Ketuk tugasnya untuk langsung mengisi, misalnya absen halaqah."],
     wali: [] },
+  { v: "v30.1", tgl: "2 Jan 2027", penting: true,
+    staf: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."],
+    wali: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."] },
   { v: "v29.10", tgl: "2 Jan 2027", penting: false,
     staf: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."],
     wali: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."] },

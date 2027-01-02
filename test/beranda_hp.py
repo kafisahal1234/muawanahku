@@ -57,7 +57,7 @@ async def satu(b, ak, w, h, tema):
         if w == 390:
             for t in range(1, 5): await pg.locator(".bnav button").nth(t).click(); await pg.wait_for_timeout(700); await foto(f"_tab{t}")
     await c.close(); print("selesai", PRE + n)
-async def beres(b):  # v30.1: Ahad sore, semua tugas Mudir beres: bagian Tugas hari ini hilang, tanpa kotak melayang; baris Keadaan pondok tetap ada
+async def beres(b):  # v30.2: Ahad sore, semua tugas Mudir beres: bagian Tugas hari ini hilang, tanpa kotak melayang; baris Keadaan pondok tetap ada
     H.JAM = ("Sun, 10 Jan 2027 08:18:00 GMT", "2027-01-10T15:18:00+07:00")
     for w, h in ((390, 844), (1366, 768)):
         c, pg = await buka(b, "syamsul", w, h, "terang"); await pg.wait_for_function("window.__mqS&&__mqS.ready", timeout=20000); await pg.wait_for_timeout(500)
