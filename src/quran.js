@@ -466,7 +466,7 @@ function ratakanSemua(el, bs) {
     let sisa = Math.floor(longgar * .85 / (tw20 * fs / 20)); if (sisa <= 0) return null;
     // v6.12: sisa ruang dibagi dulu ke jarak antarkata (≤ .5 huruf), baru sisanya jadi tarikan di sesedikit mungkin kata (tempat terbaik,
     // kata terpanjang), maks. 4 tatwil per kata → satu tarikan panjang yang wajar seperti mushaf cetak, bukan banyak tarikan kecil.
-    const cal = ks.map(k => { if (!polos(k) || k.classList.contains("luas")) return null; const t = k.firstChild.data, ps = titikKasyidah(t); if (!ps.length || /لله/.test(t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))) return null;
+    const cal = ks.map(k => { if (!polos(k) || k.classList.contains("luas")) return null; const t = k.firstChild.data, ps = titikKasyidah(t); if (!ps.length || /\u0670\u06E4/.test(t) /* اُولٰۤىِٕكَ: tatwil memisahkan tanda madnya */ || /لله/.test(t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))) return null;
       const terbaik = ps.reduce((x, y) => (y.n > x.n || (y.n === x.n && y.j > x.j) ? y : x)); return { k, t, pos: terbaik.j, nilai: terbaik.n, n: 0 }; })
       .filter(Boolean).sort((a, b2) => b2.nilai - a.nilai || b2.t.length - a.t.length);
     if (!cal.length) return null;
