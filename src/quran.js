@@ -388,7 +388,7 @@ function Halaman({ p, onAyat, aktif }) {
 }
 // v5.63 simpanan tata letak per halaman+ukuran layar: ukuran huruf, ukuran per baris, baris pendek, sisipan kasyidah
 // v8.24: simpanan tata letak juga disimpan di HP → halaman yang pernah dibuka langsung tampil rapi saat aplikasi dibuka lagi (tanpa mengukur ulang)
-const TATA_KEY = "mq:quran-tata", TATA_V = typeof __ASETV__ !== "undefined" ? __ASETV__ + "|v3" : "v3";
+const TATA_KEY = "mq:quran-tata", TATA_V = typeof __ASETV__ !== "undefined" ? __ASETV__ + "|v4" : "v4";
 const _tata = new Map((() => { try { const d = JSON.parse(localStorage.getItem(TATA_KEY) || "null"); return d && d.v === TATA_V ? d.e : []; } catch (e) { return []; } })());
 let _tataT = 0;
 const tulisTata = () => { clearTimeout(_tataT); _tataT = setTimeout(() => { try { localStorage.setItem(TATA_KEY, JSON.stringify({ v: TATA_V, e: [..._tata].slice(-80) })); } catch (e) { } }, 1500); };
@@ -450,7 +450,7 @@ function panjangkanHuruf(bs) {
     const kata = anak.map((k, i) => ({ k, t: k.textContent, w: k.getBoundingClientRect().width, utama: !!anak[i + 1] && !anak[i + 1].classList.contains("qr-k") })).filter(x => x.k.classList.contains("qr-k"));
     // paling banyak satu ekor sebaris (diutamakan sebelum nomor ayat) dan dua kaf
     const e = kata.filter(x => EKOR.test(x.t) && !YA_EKOR.test(x.t)), ekor = e.find(x => x.utama) || (longgar > fs * 3 ? e[0] : null);
-    return { fs, sisa: longgar, pilih: [...(ekor ? [ekor] : []), ...kata.filter(x => x !== ekor && !EKOR.test(x.t) && KAF_PJG.test(x.t)).slice(0, 2)] };
+    return { fs, sisa: longgar, pilih: [...(ekor ? [ekor] : []), ...kata.filter(x => x !== ekor && !EKOR.test(x.t.replace(/[\u06D6-\u06DC\s]+/g, "")) && KAF_PJG.test(x.t)).slice(0, 2)] };
   });
   calon.forEach(c => c && c.pilih.forEach(x => x.k.classList.add("luas")));
   const tambah = calon.map(c => c && c.pilih.map(x => x.k.getBoundingClientRect().width - x.w));
@@ -467,7 +467,7 @@ function ratakanSemua(el, bs) {
     let sisa = Math.floor(longgar * .85 / (tw20 * fs / 20)); if (sisa <= 0) return null;
     // v6.12: sisa ruang dibagi dulu ke jarak antarkata (≤ .5 huruf), baru sisanya jadi tarikan di sesedikit mungkin kata (tempat terbaik,
     // kata terpanjang), maks. 4 tatwil per kata → satu tarikan panjang yang wajar seperti mushaf cetak, bukan banyak tarikan kecil.
-    const cal = ks.map(k => { if (!polos(k) || k.classList.contains("luas")) return null; const t = k.firstChild.data, ps = titikKasyidah(t); if (!ps.length || /لله/.test(t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))) return null;
+    const cal = ks.map(k => { if (!polos(k) || k.classList.contains("luas")) return null; const t = k.firstChild.data, ps = titikKasyidah(t); if (!ps.length || /\u0670\u06E4/.test(t) /* اُولٰۤىِٕكَ: tatwil memisahkan tanda madnya */ || /لله/.test(t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""))) return null;
       const terbaik = ps.reduce((x, y) => (y.n > x.n || (y.n === x.n && y.j > x.j) ? y : x)); return { k, t, pos: terbaik.j, nilai: terbaik.n, n: 0 }; })
       .filter(Boolean).sort((a, b2) => b2.nilai - a.nilai || b2.t.length - a.t.length);
     if (!cal.length) return null;
@@ -501,7 +501,7 @@ function susunKata(tw) { // tw: tiap kata = [[teks, warna], ...] → {seg, wq}
   });
 }
 const _susun = new Map(), susunAyat = (s, a, tj) => { const k = s + ":" + a + (tj ? "t" : ""); let r = _susun.get(k); if (!r) { const g = kelompok(s, a); r = susunKata(tj ? tajwidAyat(s, a, g) : g.map(w => [[w, null]])); if (_susun.size > 1200) _susun.clear(); _susun.set(k, r); } return r; };
-// v29.8 latar di belakang ayat yang sedang dibaca: satu bidang per baris, dari kata pertama sampai nomor ayatnya
+// v29.9 latar di belakang ayat yang sedang dibaca: satu bidang per baris, dari kata pertama sampai nomor ayatnya
 function sorotHalaman(el) {
   const m = statusMurottal(), k = m.s && (m.main || m.muat) && !m.basmalah ? m.s + ":" + m.a : "";
   const rc = [...el.querySelectorAll(".qr-br.teks")].map(b => {

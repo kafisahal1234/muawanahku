@@ -9821,7 +9821,7 @@ html[data-tema=gelap] .jd-grid .c-bing{background:linear-gradient(145deg,#423519
 html[data-tema=gelap] .jd-grid .cell.empty{border-color:#3F5A4B!important;background:transparent!important;color:#9BAEA3}
 .jd-grid .hd:first-child{text-align:left}
 
-/* v29.8 Pengaturan Murottal dan latar ayat yang sedang dibaca */
+/* v29.9 Pengaturan Murottal dan latar ayat yang sedang dibaca */
 .qr-15 .qr-br.teks.sorot{position:relative;isolation:isolate}
 .qr-15 .qr-br.teks.sorot:before{content:"";position:absolute;z-index:-1;left:var(--sr-ki,0);right:var(--sr-ka,0);top:5%;bottom:5%;border-radius:9px;background:var(--qr-sorot-bg)}
 .mr-at{display:flex;flex-direction:column;gap:12px}
