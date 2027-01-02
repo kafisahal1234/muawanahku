@@ -6,6 +6,7 @@ const UJI = {
   hitungan: [
     { nama: "Pindah kelas", cmd: ["node", "test/pindah_santri.mjs"], harus: /BEDA 0\b/ },
     { nama: "Halaqah Malam di Mutaba'ah", cmd: ["node", "test/halaqah_malam.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
+    { nama: "Pilihan waktu sholat tiap orang", cmd: ["node", "test/sholat_atur.mjs"], harus: /ATUR SHOLAT SALAH 0\b/ },
     { nama: "Surat izin, absen, dan bobot", cmd: ["node", "test/surat_izin.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Satu santri, angka yang sama di semua layar", cmd: ["node", "test/satu_angka.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /SALAH 0\b/ },
     { nama: "Jadwal mengajar: jam bebas, bentrok, jadwal lama tetap", cmd: ["node", "test/jadwal.mjs"], env: { TZ: "Asia/Jakarta" }, harus: /JADWAL SALAH 0\b/ },
@@ -58,6 +59,7 @@ const UJI = {
     { nama: "Izin wali: formulir, WhatsApp Kesantrian, persetujuan", cmd: ["python3", "test/izin_wali_layar.py"], env: PY, harus: /IZIN SALAH 0\b/, ulang: 1, server: true },
     { nama: "Kelonggaran mencatat santri kembali", cmd: ["python3", "test/longgar_kembali_layar.py"], env: PY, harus: /LONGGAR SALAH 0\b/, ulang: 1, server: true },
     { nama: "Suara adzan pilihan Admin", cmd: ["python3", "test/adzan_layar.py"], env: PY, harus: /ADZAN SALAH 0\b/, ulang: 1, server: true },
+    { nama: "Pengaturan dan notifikasi waktu sholat", cmd: ["python3", "test/sholat_atur_layar.py"], env: PY, harus: /ATUR LAYAR SALAH 0\b/, ulang: 1, server: true },
     { nama: "Menu diringkas: tanpa menu dobel", cmd: ["python3", "test/ringkas_menu.py"], env: PY, harus: /RINGKAS SALAH 0\b/, ulang: 1, server: true },
     { nama: "Judul kitab, folder Lainnya, kembali, suara kuis, unduh sendiri", cmd: ["python3", "test/baca_layar.py"], env: PY, harus: /BACA SALAH 0\b/, ulang: 1, server: true },
     { nama: "Pembaruan aplikasi di Akun dan Pengaturan tamu", cmd: ["python3", "test/pembaruan_layar.py"], env: PY, harus: /PEMBARUAN SALAH 0\b/, ulang: 1, server: true },

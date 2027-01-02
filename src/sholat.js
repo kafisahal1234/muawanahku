@@ -7,6 +7,14 @@
 export const LOKASI_PONDOK = { id: "pondok", nama: "Pondok · Metro, Lampung", pendek: "Metro, Lampung", lat: -5.1131, lng: 105.3067, zona: 7, tinggi: 50 };
 export const URUTAN = ["Imsak", "Subuh", "Terbit", "Dhuha", "Zuhur", "Ashar", "Maghrib", "Isya"];
 export const WAJIB = ["Subuh", "Zuhur", "Ashar", "Maghrib", "Isya"];
+// Sudut matahari untuk Subuh dan Isya yang bisa dipilih di Pengaturan waktu sholat (v30.2). Yang pertama bawaannya; yang lain hanya sudutnya, ihtiyath tetap sama.
+// Sumber: Munas Tarjih XXXI Muhammadiyah (Subuh 18), praytimes.org/docs/methods (Liga Muslim Dunia, Mesir). Sama dengan flutter_app/lib/waktu.dart.
+export const METODE = [
+  ["kemenag", "Kemenag RI", 20, 18, "Jadwal resmi Indonesia"],
+  ["tarjih", "Subuh 18°", 18, 18, "Sudut Subuh menurut putusan Tarjih Muhammadiyah"],
+  ["mwl", "Liga Muslim Dunia", 18, 17, "Umum dipakai di Eropa dan Timur Jauh"],
+  ["mesir", "Mesir", 19.5, 17.5, "Otoritas Survei Mesir"],
+];
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 
 // posisi matahari pada hari Julian jd → deklinasi (rad) & persamaan waktu (menit)
@@ -40,16 +48,18 @@ export function hitungWaktu(y, m, d, lok) {
     return t;
   };
   const zuhur = jam(null, false, 12);
+  const [, , sSubuh, sIsya] = METODE.find(x => x[0] === (lok.hit || {}).metode) || METODE[0];
   const { dek } = matahari(jd0 + (zuhur - lok.zona) / 24);
   const hAsar = deg(Math.atan(1 / (1 + Math.tan(Math.abs(rad(lok.lat) - dek))))); // tinggi matahari saat Asar (positif)
-  return { Subuh: jam(-20, true, 4.5), Terbit: jam(-0.8333, true, 6), Dhuha: jam(4.5, true, 6.5), Zuhur: zuhur, Ashar: jam(hAsar, false, 15), Maghrib: jam(-0.8333 - 0.0347 * Math.sqrt(Math.max(0, lok.tinggi == null ? 30 : lok.tinggi)), false, 18), Isya: jam(-18, false, 19) };
+  return { Subuh: jam(-sSubuh, true, 4.5), Terbit: jam(-0.8333, true, 6), Dhuha: jam(4.5, true, 6.5), Zuhur: zuhur, Ashar: jam(hAsar, false, 15), Maghrib: jam(-0.8333 - 0.0347 * Math.sqrt(Math.max(0, lok.tinggi == null ? 30 : lok.tinggi)), false, 18), Isya: jam(-sIsya, false, 19) };
 }
 const keMenit = (j, naik) => (naik ? Math.ceil : Math.floor)(j * 60 - 1e-6);
-// Jadwal dalam menit sejak 00.00 waktu daerah
+// Jadwal dalam menit sejak 00.00 waktu daerah. lok.hit = { metode, koreksi: { Subuh: menit, … } } bila orangnya mengatur sendiri; tanpa itu jadwal Kemenag.
 export function jadwalMenit(ymd, lok = LOKASI_PONDOK) {
   const [y, m, d] = ymd.split("-").map(Number), w = hitungWaktu(y, m, d, lok), o = {};
   ["Subuh", "Dhuha", "Ashar", "Maghrib", "Isya"].forEach(k => (o[k] = keMenit(w[k] + 2 / 60, true)));
   o.Zuhur = keMenit(w.Zuhur + 3 / 60, true);
+  const kor = (lok.hit || {}).koreksi; if (kor) WAJIB.forEach(k => (o[k] += kor[k] || 0));
   o.Terbit = keMenit(w.Terbit - 2 / 60, false); o.Imsak = o.Subuh - 10;
   return o;
 }

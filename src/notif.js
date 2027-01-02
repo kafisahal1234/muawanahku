@@ -8,6 +8,7 @@ import { S, put, tulisLangsung, hapusLangsung, toast, sebelumKeluar } from "./st
 import { firebaseApp, V, imp } from "./cloud.js";
 import * as L from "./logic.js";
 import { me } from "./common.js";
+import { untukServer } from "./sholat_atur.js";
 
 const LS = "mk_push", LS_TUTUP = "mk_push_ajak_tutup";
 const baca = () => { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; } };
@@ -17,8 +18,8 @@ export const vapid = () => String(L.setelan().vapid || "").trim();
 
 export function kategori() {
   if (wali()) return [["harian", "Kabar setoran & harian ananda", "Langsung saat ananda setor hafalan baru; murojaah, manzil, dan kehadiran dirangkum setiap malam; ringkasan bulanan tiap tanggal 1"], ["izin", "Izin & kepulangan", "Saat ananda izin keluar dan saat sudah kembali ke pondok"],
-    ["tasmi", "Kabar Pondok", "Foto ananda yang ditandai ustadz, tasmi' lulus, selesai juz, foto kegiatan & story baru, Barakallah dan komentar untuk kabar ananda, balasan komentar Anda"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "15 menit sebelumnya dan saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
-  const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "15 menit sebelumnya dan saat masuk waktu Subuh, Zuhur, Ashar, Maghrib, dan Isya (jadwal Kemenag, Metro)"]];
+    ["tasmi", "Kabar Pondok", "Foto ananda yang ditandai ustadz, tasmi' lulus, selesai juz, foto kegiatan & story baru, Barakallah dan komentar untuk kabar ananda, balasan komentar Anda"], ["info", "Info pondok", "Pengumuman, libur, dan catatan penting dari pondok"], ["sholat", "Waktu sholat", "15 menit sebelumnya dan saat masuk waktu (jadwal Kemenag, Metro). Tiap waktu diatur di Jadwal Sholat"]];
+  const m = me() || { roles: [] }, r = m.roles || [], out = [["sholat", "Waktu sholat", "15 menit sebelumnya dan saat masuk waktu (jadwal Kemenag, Metro). Tiap waktu diatur di Jadwal Sholat"]];
   const hq = L.HALAQAH.some(h => h.guru === m.id), asr = L.ASRAMA.some(a => a.musyrif === m.id), mp = (m.ajar || []).length || L.jadwalAll().some(j => j.guru === m.id);
   if (hq) out.push(["hq", "Halaqah", "Absen saat sesi mulai, pengingat bila belum diabsen, santri yang belum setor ziyadah"]);
   if (mp) out.push(["kbm", "KBM mapel", "Absen kelas 15 menit setelah jam masuk, jurnal setelah jam selesai"]);
@@ -55,7 +56,7 @@ async function ambilToken() {
 }
 async function daftarkanAkun(token) {
   const u = nav.user, id = (await sha(token)) + "_" + String(u.id).replace(/[^\w-]/g, "");
-  await tulisLangsung("pushToken", id, { token, jenis: u.kind === "wali" ? "wali" : "staff", uid: u.id, perangkat: perangkat(), ts: Date.now() });
+  await tulisLangsung("pushToken", id, { token, jenis: u.kind === "wali" ? "wali" : "staff", uid: u.id, perangkat: perangkat(), sholat: untukServer(), ts: Date.now() });
   const x = dataHP() || { akun: {} };
   tulis({ token, akun: { ...(x.token === token ? x.akun : {}), [u.id]: { id, nama: namaAkun(u) } }, segar: Date.now() });
 }
@@ -103,6 +104,9 @@ export function otomatisPush() {
   })();
   return _otomatis;
 }
+// Pilihan waktu sholat berubah: ditulis ke alamat notifikasi HP ini, ditunggu sebentar supaya beberapa ketukan beruntun cukup sekali tulis.
+let _tundaSholat = 0;
+export function kirimAturSholat() { clearTimeout(_tundaSholat); _tundaSholat = setTimeout(() => { const x = dataHP(); if (x && x.token && nav.user && x.akun[nav.user.id] && firebaseApp()) daftarkanAkun(x.token).catch(e => console.warn("atur sholat", e)); }, 1500); }
 export const segarkanPush = otomatisPush;
 
 // ---------- buka layar dari notifikasi ----------
