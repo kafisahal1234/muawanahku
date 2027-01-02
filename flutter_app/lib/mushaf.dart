@@ -462,8 +462,8 @@ class HalamanMushaf extends StatelessWidget {
     ];
   }
 
-  static List<InlineSpan> _potong(_Butir b, WarnaQuran w, Color? sorot, double ukuran) {
-    final potong = AturQuran.tajwid && sorot == null ? _geserWaqaf(Quran.tajwid(b.s, b.a)[b.i], b) : <Potong>[(t: b.teks, k: '')];
+  static List<InlineSpan> _potong(_Butir b, WarnaQuran w, double ukuran) {
+    final potong = AturQuran.tajwid ? _geserWaqaf(Quran.tajwid(b.s, b.a)[b.i], b) : <Potong>[(t: b.teks, k: '')];
     if (b.tarik == 0) return rentangAyat(potong, w.tajwid, ukuran);
     final hasil = <Potong>[];
     var pos = 0;
@@ -475,7 +475,33 @@ class HalamanMushaf extends StatelessWidget {
     return rentangAyat(hasil, w.tajwid, ukuran);
   }
 
-  Widget _barisTeks(_Baris b, double tinggi, StatusMurottal m) => SizedBox(
+  // latar ayat yang sedang dibaca: satu bidang per baris, dari kata pertama sampai nomor ayatnya; huruf dan warna tajwidnya tetap
+  static (double kanan, double lebar)? _bidang(_Baris b, double lebar, StatusMurottal m) {
+    final n = b.butir.length, isi = b.butir.fold(0.0, (x, c) => x + b.lebar(c));
+    final sela = b.tengah ? b.ukuran * b.sela : n > 1 ? (lebar - isi) / (n - 1) : 0.0;
+    var x = b.tengah ? (lebar - isi - sela * (n - 1)) / 2 : 0.0;
+    double? awal;
+    var akhir = 0.0;
+    for (final c in b.butir) {
+      if (_disorot(m, c)) {
+        awal ??= x;
+        akhir = x + b.lebar(c);
+      }
+      x += b.lebar(c) + sela;
+    }
+    return awal == null ? null : (awal - 4, akhir - awal + 8);
+  }
+
+  Widget _barisTeks(_Baris b, double tinggi, double lebar, StatusMurottal m) {
+    final s = _bidang(b, lebar, m), baris = _isiBaris(b, tinggi);
+    if (s == null) return baris;
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned(right: s.$1, width: s.$2, top: tinggi * .05, bottom: tinggi * .05, child: DecoratedBox(decoration: BoxDecoration(color: w.sorotDasar, borderRadius: BorderRadius.circular(9)))),
+      baris,
+    ]);
+  }
+
+  Widget _isiBaris(_Baris b, double tinggi) => SizedBox(
         height: tinggi,
         child: Row(
           textDirection: TextDirection.rtl,
@@ -496,13 +522,13 @@ class HalamanMushaf extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => ketuk((x.s, x.a)),
                       child: Transform.scale(scaleY: _tinggiHuruf, child: Text.rich(
-                        TextSpan(children: _potong(x, w, _disorot(m, x) ? w.sorot : null, b.ukuran)),
+                        TextSpan(children: _potong(x, w, b.ukuran)),
                         textDirection: TextDirection.rtl,
                         textScaler: TextScaler.noScaling,
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.visible,
-                        style: _huruf.copyWith(fontSize: b.ukuran, fontFeatures: x.luas ? _fiturLebar : null, color: _disorot(m, x) ? w.sorot : w.tinta, shadows: _tebal(_disorot(m, x) ? w.sorot : w.tinta)),
+                        style: _huruf.copyWith(fontSize: b.ukuran, fontFeatures: x.luas ? _fiturLebar : null, color: w.tinta, shadows: _tebal(w.tinta)),
                       )),
                     ),
                   ),
@@ -530,7 +556,7 @@ class HalamanMushaf extends StatelessWidget {
                     switch (b) {
                       final BarisKepala x => SizedBox(height: t.tinggi, child: Center(child: KepalaSurah(x.s, tinggi: t.tinggi * .86, ukuran: math.min(t.ukuran * .9, t.tinggi * .5)))),
                       BarisBasmalah() => SizedBox(height: t.tinggi, child: Center(child: Text(basmalah, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: _huruf.copyWith(fontSize: t.ukuran * 1.04, color: w.tinta)))),
-                      final _Baris x => _barisTeks(x, t.tinggi, m),
+                      final _Baris x => _barisTeks(x, t.tinggi, lebar, m),
                       _ => const SizedBox.shrink(),
                     },
                   const SizedBox(height: 4),
