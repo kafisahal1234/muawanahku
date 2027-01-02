@@ -393,6 +393,7 @@ void main() {
     await bagian('absen-cepat', () async {
       final dhuha0 = find.text('Absen halaqah Dhuha');
       await tunggu(t, dhuha0);
+      final gulir = Scrollable.of(t.element(dhuha0)).position, semula = gulir.pixels;
       await Scrollable.ensureVisible(t.element(dhuha0), alignment: .5);
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(dhuha0);
@@ -409,6 +410,8 @@ void main() {
       expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'surat', 'guru', 'ts'});
       expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));
       await gambar(t, '2h-sesudah-simpan');
+      gulir.jumpTo(semula); // bagian berikutnya mengandalkan letak gulir semula (nama di kepala Beranda masih terpasang)
+      await t.pump(const Duration(milliseconds: 300));
     });
 
     // Infaq: isi nominal dan nama, kirim konfirmasi (diterima aturan database).
