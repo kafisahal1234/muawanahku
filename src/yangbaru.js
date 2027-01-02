@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v30.4", tgl: "2 Jan 2027", penting: false,
+    staf: ["Halaman baca Al-Qur'an sekarang berlatar putih supaya huruf dan harakatnya lebih jelas. Mode gelap tidak berubah."],
+    wali: ["Halaman baca Al-Qur'an sekarang berlatar putih supaya huruf dan harakatnya lebih jelas. Mode gelap tidak berubah."] },
   { v: "v30.3", tgl: "2 Jan 2027", penting: false,
     staf: ["Beranda: kotak tugas hijau yang melayang dan menutupi layar sudah dihapus.", "Tugas hari ini hanya menampilkan yang belum selesai. Bila semuanya beres, bagian itu hilang sendiri. Ketuk tugasnya untuk langsung mengisi, misalnya absen halaqah."],
     wali: [] },

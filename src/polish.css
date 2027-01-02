@@ -1620,7 +1620,7 @@ html[data-tema=gelap] .pintas-b{color:#D3E2D9}
 .pita-cd{font-size:15px;font-weight:800;color:#B7791F;font-variant-numeric:tabular-nums}
 html[data-tema=gelap] .pita-sh{background:#17251E;border-color:#2A4034}html[data-tema=gelap] .pita-ic{background:#22392D;color:#8FDDB3}html[data-tema=gelap] .pita-cd{color:#F2C14E}
 /* ===== v5.27: Al-Qur'an lebih nyaman dibaca ===== */
-:root{--qr-kertas:#FFFDF6;--qr-tinta:#1C1A14}
+:root{--qr-kertas:#fff;--qr-tinta:#1C1A14}
 .qr-baca{background:var(--qr-kertas)}
 .qr-baca .qr-top{background:var(--qr-kertas)}
 .qr-hal-isi{padding:12px 12px 28px;justify-content:flex-start}
@@ -1633,7 +1633,7 @@ html[data-tema=gelap] .pita-sh{background:#17251E;border-color:#2A4034}html[data
 .qr-aa{border-width:1.4px;font-size:.58em}
 .qr-ayatlist{padding:14px 16px 60px}
 .qr-ayat{padding:16px 0 20px;border-color:#EDE6D3}
-.qr-ayat-h{background:#F3EEDD;border-radius:14px}
+.qr-ayat-h{border-radius:14px}
 .qr-ar{font-size:calc(var(--qr-uk) * 1.05);line-height:2.25;color:var(--qr-tinta);margin:18px 2px 12px}
 .qr-tr{font-size:16px;line-height:1.7;color:#3A3A32}.qr-tr b{color:#8A6D3F;font-weight:800;margin-right:2px}
 html[data-tema=gelap]{--qr-kertas:#161616;--qr-tinta:#EDEDED}
