@@ -46,7 +46,6 @@ void main() {
           BagianMenu(tampil: const [Menu('Kesantrian', 'shield', 'coral'), Menu('Asrama Saya', 'home', 'coral')], angka: (_) => 30, ketuk: (_) {}, atur: () {}),
           BagianTugas(tugas: _tugas, kini: kini, semua: true, lihat: () {}, ketuk: (_) {}, keadaan: () {}),
           KartuLaporan(laporan: [Laporan('pekanan', 'Pekan 4 Jan – 10 Jan', '2027-01-09'), Laporan('bulanan', 'Desember 2026', '2026-12-29')], buka: () {}),
-          BilahTugas(tugas: _tugas, kini: kini, ketuk: (_) {}),
           TabBawah(tab: const ['Beranda', 'Cari', 'Kabar', 'Riwayat', 'Akun'], aktif: 'Beranda', pilih: (_) {}),
         ]),
       );
@@ -63,15 +62,16 @@ void main() {
     });
   }
 
-  testWidgets('bilah tugas hanya tampil bila ada yang perlu dikerjakan', (t) async {
-    for (final (l, ada) in [
-      ([Tugas('Cek kesehatan', '0 dari 10', '99.99', info: true, tujuan: 'x')], 0),
-      ([Tugas('Absen', '', '05.15', ok: true, tujuan: 'x')], 0),
-      ([Tugas('Absen', '', '05.15', tujuan: 'x')], 1),
-    ]) {
-      await pasang(t, 360, 1, BilahTugas(tugas: l, kini: kini, ketuk: (_) {}));
-      expect(find.byKey(const Key('bilah-tugas')), findsNWidgets(ada));
-    }
+  testWidgets('tugas: hanya yang belum selesai, ditekan membuka tugasnya', (t) async {
+    final l = [Tugas('Absen halaqah Shubuh', '', '05.15', ok: true, tujuan: 'a'), Tugas('Absen halaqah Dhuha', '', '08.45', tujuan: 'b'), Tugas('Cek kesehatan', '0 dari 10', '97.00', info: true, tujuan: 'c')];
+    String? buka;
+    await pasang(t, 360, 1, BagianTugas(tugas: tugasSisa(l), kini: kini, semua: false, lihat: () {}, ketuk: (x) => buka = x.tujuan));
+    expect(find.text('Absen halaqah Shubuh'), findsNothing);
+    expect(find.text('Cek kesehatan'), findsOneWidget);
+    expect(find.text('1 belum selesai'), findsOneWidget);
+    await t.tap(find.text('Absen halaqah Dhuha'));
+    expect(buka, 'b');
+    expect(tugasSisa([l.first]), isEmpty);
   });
 
   for (final huruf in const [1.0, 1.3]) {
