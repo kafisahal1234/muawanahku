@@ -9861,3 +9861,7 @@ html[data-tema=gelap] .qr-penuh{color:#A9B5AE}
 .qr-mode-hal.penuh>.qr-top,.qr-mode-hal.penuh .mr-bar{display:none}
 .qr-mode-hal.penuh{padding-top:env(safe-area-inset-top)}
 .qr-aa small{font-size:.78em;letter-spacing:0}.qr-ar .qr-aa{width:1.7em;height:1.7em}
+
+/* v30.5: doa dan dzikir berhuruf Amiri (pilihan pemilik 2 Jan 2027). Ayat Al-Qur'an, juga yang ada di dalam wirid, tetap LPMQ: teks Kemenag memakai tanda ruku' yang tidak ada di Amiri. */
+.dz-ar,.dz-ar[lang=ar] *,.hi-ar.doa,.tk-ar.doa{font-family:"Amiri","LPMQ",serif;letter-spacing:0}
+.dz-ayat .dz-ar{font-family:"LPMQ","Amiri",serif}

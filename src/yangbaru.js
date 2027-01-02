@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v30.5", tgl: "2 Jan 2027", penting: false,
+    staf: ["Tulisan Arab doa, dzikir, dan kalam diganti menjadi huruf Amiri bergaya cetakan klasik. Ayat Al-Qur'an tetap memakai huruf Kemenag."],
+    wali: ["Tulisan Arab doa, dzikir, dan kalam diganti menjadi huruf Amiri bergaya cetakan klasik. Ayat Al-Qur'an tetap memakai huruf Kemenag."] },
   { v: "v30.4", tgl: "2 Jan 2027", penting: false,
     staf: ["Halaman baca Al-Qur'an sekarang berlatar putih supaya huruf dan harakatnya lebih jelas. Mode gelap tidak berubah."],
     wali: ["Halaman baca Al-Qur'an sekarang berlatar putih supaya huruf dan harakatnya lebih jelas. Mode gelap tidak berubah."] },

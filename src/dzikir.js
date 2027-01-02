@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { html, nav, useApp, Icon, Sheet, Kerangka, useSinyal } from "./ui.js";
 import { toast } from "./store.js";
-import { pasangHuruf } from "./quran.js";
+import { pasangHurufKitab, useHurufKitab } from "./huruf_kitab.js"; // doa dan dzikir berhuruf Amiri, ayat tetap LPMQ
 import { PENGINGAT } from "./pengingat.js";
 import { cariBacaan, cuplik } from "./dzikir_cari.js";
 import { ArtikelDiDoa } from "./artikel.js";
@@ -276,11 +276,12 @@ function perKalimat(t) {
   if (b.length) out.push(b.join(" "));
   return out;
 }
-const Arab = ({ t, kelas = "" }) => { const l = perKalimat(t); return html`<p class=${"dz-ar " + kelas + (l.length > 1 ? " pecah" : "")}>${l.length > 1 ? l.map(x => html`<span>${x} </span>`) : t}</p>`; };
+// lang="ar": halaman berbahasa Indonesia membuat Amiri memakai koma Jawi yang terbalik
+const Arab = ({ t, kelas = "" }) => { const l = perKalimat(t); return html`<p lang="ar" class=${"dz-ar " + kelas + (l.length > 1 ? " pecah" : "")}>${l.length > 1 ? l.map(x => html`<span>${x} </span>`) : t}</p>`; };
 
 function Bacaan({ it, i, atur, hit, onHitung, asmaul, fokus }) {
   const n = hit || 0, ulang = it.ulang || 1, beres = n >= ulang;
-  if (asmaul && !fokus) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
+  if (asmaul && !fokus) return html`<div class="dz-ah"><span class="dz-ah-no">${i + 1}</span><span class="dz-ah-t"><b>${it.latin}</b>${atur.arti ? html`<small>${it.arti}</small>` : null}</span><span lang="ar" class="dz-ar dz-ah-ar">${it.arab}</span></div>`;
   return html`<article class=${"dz-item" + (beres ? " beres" : "") + (it.hadits ? " hadits" : "") + (fokus ? " tunggal" : "")}>
     ${fokus ? null : html`<div class="dz-item-h"><span class="dz-no">${it.no || i + 1}</span><b>${it.judul}</b>${ulang > 1 ? html`<span class="dz-x">${ulang}×</span>` : null}</div>`}
     ${it.ayat ? html`<div class="dz-ayat">${it.ayat.map(a => html`<div key=${a.no}><p class="dz-ar">${a.arab} <span class="dz-aa qr-aa">${angkaArab(a.no)}</span></p>${atur.arti ? html`<p class="dz-ti">${a.arti}</p>` : null}</div>`)}</div>`
@@ -347,16 +348,16 @@ function Fokus({ x, set, urut, awal, atur, k, s, kanan, lembar }) {
 }
 
 export function DzikirBaca({ k, s, i: iTunggal }) {
-  useApp(); pasangHuruf();
+  useApp(); pasangHurufKitab(); const huruf = useHurufKitab("doa");
   const x = useSimpan(), { d, err } = useDzikir(), [atur, setAtur] = useState(bacaAtur), [buka, setBuka] = useState(false);
   const set = d && cariSet(d, k, s);
   const ubahAtur = p => { const n = Object.assign({}, atur, p); setAtur(n); try { localStorage.setItem(ATUR, JSON.stringify(n)); } catch (e) { } };
-  if (!set) return html`<div class="qr dz"><${Kepala} judul="Dzikir" /><${Tunggu} err=${err} /></div>`;
+  if (!set || huruf === "tunggu") return html`<div class="qr dz"><${Kepala} judul="Dzikir" /><${Tunggu} err=${err} /></div>`;
   const asmaul = k === "asmaul-husna", hit = x.hit[set.kunci] || {}, isi = set.isi;
   const tombolAtur = html`<button type="button" class="qr-ib" aria-label="Pengaturan tampilan" onClick=${() => setBuka(true)}><${Icon} n="settings" s=${22} /></button>`;
   const lembarAtur = html`<${Sheet} open=${buka} title="Tampilan" onClose=${() => setBuka(false)}>
       <label class="dz-atur"><span>Ukuran huruf Arab <b>${atur.uk}</b></span><input type="range" min="20" max="44" step="1" value=${atur.uk} onInput=${e => ubahAtur({ uk: Number(e.target.value) })} /></label>
-      <p class="dz-ar" style=${`font-size:${atur.uk}px;margin:4px 0 14px`}>سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ</p>
+      <p lang="ar" class="dz-ar" style=${`font-size:${atur.uk}px;margin:4px 0 14px`}>سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ</p>
       <label class="dz-sw"><span>Tampilkan latin</span><input type="checkbox" checked=${atur.latin} onChange=${e => ubahAtur({ latin: e.target.checked })} /></label>
       <label class="dz-sw"><span>Tampilkan arti</span><input type="checkbox" checked=${atur.arti} onChange=${e => ubahAtur({ arti: e.target.checked })} /></label>
       <label class="dz-sw"><span>Lanjut otomatis setelah hitungan penuh</span><input type="checkbox" checked=${atur.lanjut} onChange=${e => ubahAtur({ lanjut: e.target.checked })} /></label>

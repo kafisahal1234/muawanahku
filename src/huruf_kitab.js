@@ -5,7 +5,7 @@ import { useState, useEffect } from "preact/hooks";
 import { pasangHuruf } from "./quran.js";
 
 const V = "1"; // naikkan bila berkas di aset_huruf/ diganti (sama dengan HURUFV di build.py)
-const KEL = { naskh: ["Noto Naskh Arabic", "naskh"], amiri: ["Amiri", "amiri"], lpmq: ["LPMQ", ""] };
+const KEL = { naskh: ["Noto Naskh Arabic", "naskh"], amiri: ["Amiri", "amiri"], lpmq: ["LPMQ", ""], doa: ["Amiri", "amiri"] }; // doa: doa dan dzikir, cukup tebal biasa
 export function pasangHurufKitab() {
   pasangHuruf();
   if (document.getElementById("mq-huruf-kitab")) return;
@@ -17,7 +17,7 @@ const _siap = {}, _janji = {};
 export function siapkanHurufKitab(id = "naskh") {
   pasangHurufKitab();
   if (_janji[id]) return _janji[id];
-  const nama = (KEL[id] || KEL.naskh)[0], bobot = id === "lpmq" ? [400] : [400, 700];
+  const nama = (KEL[id] || KEL.naskh)[0], bobot = id === "lpmq" || id === "doa" ? [400] : [400, 700];
   if (!document.fonts || !document.fonts.load) { _siap[id] = true; return Promise.resolve(true); }
   _janji[id] = Promise.all(bobot.map(w => document.fonts.load(`${w} 18px "${nama}"`, "بسم الله"))).then(r => { _siap[id] = r.every(x => x.length > 0); if (!_siap[id]) delete _janji[id]; return _siap[id]; }, () => { delete _janji[id]; return false; });
   return _janji[id];
