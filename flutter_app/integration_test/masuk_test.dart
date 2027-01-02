@@ -49,6 +49,10 @@ import 'package:muawanahqu/tema.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
+/// Pintu masuk tanpa layar dicari Android di berkas utama. Di APK yang dibagikan itu lib/main.dart; di uji ini berkas ini, jadi diteruskan.
+@pragma('vm:entry-point')
+Future<void> lokasiLatar() => app.lokasiLatar();
+
 void main() {
   final ikat = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
