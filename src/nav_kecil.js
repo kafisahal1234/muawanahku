@@ -2,7 +2,7 @@
 // Bilah kotak yang menempel di tepi bawah (Games Islami, pembaca kitab, dzikir) tetap diam (permintaan pemilik 1 Jan 2027).
 // Navigasi mengambang yang baru: tambahkan di NAVIGASI dan gayanya di polish.css (hanya `transform`).
 const NAVIGASI = ".bnav,.tja-nav:not(.atas),.tjbk-nav"; // tab utama; Fiqih & Tajwid; subbab Tajwid
-const TUMPANG = ".bb-dok,.qr-lanjut"; // menumpang di atas navigasi, ikut turun supaya jaraknya tetap
+const TUMPANG = ".qr-lanjut"; // menumpang di atas navigasi, ikut turun supaya jaraknya tetap
 const MULAI = 10, DIAM = 200; // px gulir sebelum mengecil; ms tanpa gulir = berhenti
 const tenang = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 export function pasangNavKecil() {

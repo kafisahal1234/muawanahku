@@ -7514,7 +7514,6 @@ export const KAMUS2 = {
 "Selamat datang": ["Welcome", "مرحبًا"],
 "NIS atau kata sandi salah.": ["Wrong student ID or password.", "رقم الطالب أو كلمة المرور خاطئة."],
 "Tugas hari ini": ["Today's tasks", "مهام اليوم"],
-"Tugas hari ini beres": ["All of today's tasks done", "اكتملت مهام اليوم"],
 "Setoran ziyadah": ["New memorization", "التسميع الجديد"],
 "Mutaba'ah santri": ["Student daily log", "متابعة الطلاب"],
 "Ceklis musyrif": ["Supervisor checklist", "قائمة المشرف"],
@@ -8261,7 +8260,7 @@ export const KAMUS2 = {
 // Beranda bergaya aplikasi HP
 "Sekarang": ["Now", "الآن"],
 "Buka": ["Open", "فتح"],
-"Semua tugas beres": ["All tasks done", "اكتملت كل المهام"],
+"belum selesai": ["not done yet", "لم يكتمل بعد"],
 "Ketuk hanya santri yang tidak hadir": ["Tap only the students who are absent", "اضغط على الطلاب الغائبين فقط"],
 "Cari surah, doa, kitab, atau pertanyaan": ["Search surahs, prayers, books, or questions", "ابحث عن سورة أو دعاء أو كتاب أو سؤال"],
 "Masuk Wali / Ustadz": ["Parent / teacher sign in", "دخول ولي الأمر / الأستاذ"],

@@ -1,13 +1,13 @@
 // Beranda bergaya aplikasi HP (permintaan pemilik 27 Des 2026: "yang web menyesuaikan Flutter").
-// Isinya: daftar tugas bergaris waktu, bilah tugas di atas tab bawah, lembar absen cepat, dan kotak sholat ringkas yang menempel saat digulir.
+// Isinya: daftar tugas bergaris waktu, lembar absen cepat, dan kotak sholat ringkas yang menempel saat digulir.
 // Tidak ada data atau aturan baru di sini: tugas dari daftarTugas (s_home.js), simpan absen dari simpanAbsenHalaqah (s_tahfidz.js).
-// Bilah dipasang di luar .scr (portal ke body) supaya tidak ikut bergeser saat pindah layar (lihat catatan v8.70 di transisi.js).
+// Kotak sholat ringkas dipasang di luar .scr (portal ke body) supaya tidak ikut bergeser saat pindah layar (lihat catatan v8.70 di transisi.js).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { createPortal } from "preact/compat";
 import { html, nav, useApp, Icon, Sheet } from "./ui.js";
 import { get, toast } from "./store.js";
 import * as L from "./logic.js";
-import { me, layarLebar } from "./common.js";
+import { me } from "./common.js";
 import { bacaLokasi, statusSholat, Mundur } from "./s_sholat.js";
 import { simpanAbsenHalaqah } from "./s_tahfidz.js";
 
@@ -17,40 +17,27 @@ const kiniMenit = () => { const w = L.sekarangWib(); return w.getHours() * 60 + 
 // jam "lewat" dan "Sekarang" ikut berjalan walau layar tidak disentuh
 function useMenit() { const [, setT] = useState(0); useEffect(() => { const i = setInterval(() => setT(Date.now()), 30000); return () => clearInterval(i); }, []); return kiniMenit(); }
 // tugas wajib berjam paling awal yang belum selesai
-export const tugasBerikut = l => l.filter(x => !x.ok && !x.info && berjam(x)).sort((a, b) => keMenit(a.jam) - keMenit(b.jam))[0] || null;
+const tugasBerikut = l => l.filter(x => !x.ok && !x.info && berjam(x)).sort((a, b) => keMenit(a.jam) - keMenit(b.jam))[0] || null;
 
 // ---------- Tugas hari ini ----------
-export function DaftarTugas({ l, onTugas, bawah }) {
-  const kini = useMenit(), [buka, setBuka] = useState(false);
+// Hanya yang belum selesai; semuanya beres = bagiannya hilang (pimpinan tetap punya baris Keadaan pondok). Tanpa bilah melayang di atas tab bawah.
+export const tugasSisa = l => l.filter(x => !x.ok);
+export function DaftarTugas({ l: semua, onTugas, bawah }) {
+  const kini = useMenit(), [buka, setBuka] = useState(false), l = tugasSisa(semua);
   if (!l.length) return bawah ? html`<section class="tg-kartu" aria-label="Tugas hari ini">${bawah}</section>` : null;
-  const wajib = l.filter(x => !x.info), n = wajib.filter(x => x.ok).length, semua = wajib.length && n === wajib.length, jadi = tugasBerikut(l);
-  // ringkas: 4 baris pertama yang belum selesai; lengkap: menurut jam, lalu yang tanpa jam di bawah garis
-  const tampil = buka ? l : [...l.filter(x => !x.ok), ...l.filter(x => x.ok)].slice(0, 4), waktu = tampil.filter(berjam), tanpa = tampil.filter(x => !berjam(x));
-  const baris = x => html`<li><button type="button" class=${"tg-row" + (x.ok ? " ok" : "") + (x.info ? " info" : "") + (x === jadi ? " kini" : "")} onClick=${() => onTugas(x)}>
-      <span class="tg-w">${berjam(x) ? html`<span class=${"tg-jam" + (!x.ok && !x.info && keMenit(x.jam) <= kini ? " lewat" : "")}>${x.jam}</span>` : null}</span>
-      <span class="tg-cek" aria-hidden="true">${x.info ? html`<${Icon} n="star" s=${13} w=${2.4} />` : x.ok ? html`<${Icon} n="check" s=${14} w=${3.2} />` : null}</span>
-      <span class="tg-t"><b>${x.t}</b><small>${x.s}</small></span><${Icon} n="right" s=${18} /><span class="sr-only">${x.info ? "" : x.ok ? "Selesai" : "Belum"}</span></button></li>`;
-  return html`<section class=${"tg-kartu" + (semua ? " beres" : "")} aria-label="Tugas hari ini">
-    <div class="tg-kepala"><b>${semua ? "Tugas hari ini beres" : "Tugas hari ini"}</b><span>${n} dari ${wajib.length} selesai</span></div>
-    <div class="tg-bilah" aria-hidden="true">${wajib.map((_, i) => html`<i class=${i < n ? "ok" : ""}></i>`)}</div>
-    ${layarLebar() ? html`<${IsiBilah} l=${l} onTugas=${onTugas} />` : null}
+  const n = l.filter(x => !x.info).length, jadi = tugasBerikut(l);
+  // ringkas: 4 baris pertama; menurut jam, lalu yang tanpa jam di bawah garis
+  const tampil = buka ? l : l.slice(0, 4), waktu = tampil.filter(berjam), tanpa = tampil.filter(x => !berjam(x));
+  const baris = x => html`<li><button type="button" class=${"tg-row" + (x.info ? " info" : "") + (x === jadi ? " kini" : "")} onClick=${() => onTugas(x)}>
+      <span class="tg-w">${berjam(x) ? html`<span class=${"tg-jam" + (!x.info && keMenit(x.jam) <= kini ? " lewat" : "")}>${x.jam}</span>` : null}</span>
+      <span class="tg-cek" aria-hidden="true">${x.info ? html`<${Icon} n="star" s=${13} w=${2.4} />` : null}</span>
+      <span class="tg-t"><b>${x.t}</b><small>${x.s}</small></span><${Icon} n="right" s=${18} /><span class="sr-only">${x.info ? "" : "Belum"}</span></button></li>`;
+  return html`<section class="tg-kartu" aria-label="Tugas hari ini">
+    <div class="tg-kepala"><b>Tugas hari ini</b>${n ? html`<span>${n} belum selesai</span>` : null}</div>
     ${waktu.length ? html`<ul class="tg-list tg-waktu">${waktu.map(baris)}</ul>` : null}
     ${tanpa.length ? html`<ul class="tg-list tg-tanpa">${tanpa.map(baris)}</ul>` : null}
     ${l.length > 4 ? html`<button type="button" class="tg-lagi" aria-expanded=${buka} onClick=${() => setBuka(!buka)}>${buka ? "Ringkas" : `Lihat semua (${l.length})`}<${Icon} n=${buka ? "up" : "down"} s=${16} w=${2.4} /></button>` : null}
     ${bawah || null}</section>`;
-}
-
-// ---------- bilah tugas: satu ketukan ke pekerjaan yang sekarang ----------
-function IsiBilah({ l, onTugas }) {
-  const kini = useMenit(), t = tugasBerikut(l), beres = !l.some(x => !x.info && !x.ok);
-  if (!t && !beres) return null;
-  return html`<div class="bb-bilah">${t ? html`<span class="bb-bilah-t"><small><span>${keMenit(t.jam) <= kini ? "Sekarang" : "Berikutnya"}</span> · ${t.jam}</small><b>${t.t}</b></span>
-      <button type="button" class="bb-aksi" aria-label=${`${t.absen ? "Isi" : "Buka"} ${t.t}`} onClick=${() => onTugas(t)}>${t.absen ? "Absen" : "Buka"}</button>`
-    : html`<span class="bb-bilah-ic" aria-hidden="true"><${Icon} n="check" s=${18} w=${3} /></span><span class="bb-bilah-t"><b>Semua tugas beres</b></span>`}</div>`;
-}
-export const adaBilah = l => l.some(x => !x.info) && (!!tugasBerikut(l) || !l.some(x => !x.info && !x.ok));
-export function BilahTugas({ l, onTugas }) {
-  return adaBilah(l) ? createPortal(html`<div class="bb-dok" role="region" aria-label="Tugas berikutnya"><${IsiBilah} l=${l} onTugas=${onTugas} /></div>`, document.body) : null;
 }
 
 // ---------- lembar absen halaqah ----------
