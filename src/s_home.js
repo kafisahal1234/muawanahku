@@ -142,7 +142,7 @@ export function tilesFor(st) {
       add("obrolan", "Tamu & Ulasan", "blue", () => nav.go("adminGabung", { jenis: "tamu" })); add("flag", "Koreksi Kitab", "gold", () => nav.go("koreksiKitab"));
       add("shield", "Akun Admin", "slate", () => nav.go("akunAdmin")); if (!L.akunSistem(st)) add("eye", "Pantauan & Riwayat", "indigo", () => nav.go("pantau"));
     }
-    add("hati", "Infaq", "coral", () => nav.go("infaqAdmin")); // langsung ke data pemberi, bukan halaman membayar
+    add("infaqI", "Infaq", "coral", () => nav.go("infaqAdmin")); // langsung ke data pemberi, bukan halaman membayar
   }
   if (L.akunSistem(st)) return t;
   const umum = !L.hanyaPengurus(st);
@@ -200,7 +200,7 @@ export function tilesFor(st) {
   add("artikelI", "Artikel Islami", "teal", () => nav.go("artikel")); // v7.5 (ikon v8.9)
   add("videoI", "Video Islami", "teal", () => nav.go("video")); // v8.6 (ikon v8.9)
   add("bintang", "Games Islami", "gold", () => nav.go("kuis")); // v7.8
-  if (infaqTampil()) add("hati", "Infaq", "coral", () => nav.go("infaq"));
+  if (infaqTampil()) add("infaqI", "Infaq", "coral", () => nav.go("infaq"));
   }
   if (r.includes("guru_mapel") && (st.ajar || []).length) add("award", "Rapor", "gold", () => nav.go("raporList")); // v5.88: rapor santri kelas yang diajar
   if (r.includes("guru_mapel")) [...new Set(st.ajar.map(([m]) => m))].forEach(m => add("layers", "Mapel " + L.mapelById(m).nama.replace("Pendidikan ", "").replace("Bahasa ", "B. "), MAPEL_COLOR[m], () => nav.go("mapel", { mapel: m })));
@@ -639,7 +639,7 @@ function PitaSholat() {
     <span class="pita-cd">${String(j).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(dt).padStart(2, "0")}</span><${Icon} n="right" s=${18} c="#9AB0A5" /></button>`;
 }
 // v9.37: menu Kuis Islami ditambahkan; urutan bawaan di bawah, tiap wali bisa mengaturnya sendiri (Lainnya → Atur)
-export const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["bintang", "Games Islami", "gold", () => nav.go("kuis")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["maktabahI", "Kitab", "teal", () => nav.go("fiqih")], ...(infaqTampil() ? [["hati", "Infaq", "coral", () => nav.go("infaq")]] : []), ["kamusI", "Kamus Bahasa", "coral", () => nav.go("kamusBahasa")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
+export const PINTAS_WALI = () => [["quranI", "Al-Qur'an", "teal", () => nav.go("quran")], ["pintu", "Izin", "orange", () => nav.go("waliIzin")], ["bintang", "Games Islami", "gold", () => nav.go("kuis")], ["doaI", "Dzikir & Doa", "teal", () => nav.go("dzikir")], ["tajwidI", "Tajwid", "teal", () => nav.go("tajwid")], ["maktabahI", "Kitab", "teal", () => nav.go("fiqih")], ...(infaqTampil() ? [["infaqI", "Infaq", "coral", () => nav.go("infaq")]] : []), ["kamusI", "Kamus Bahasa", "coral", () => nav.go("kamusBahasa")], ["jamI", "Jadwal Sholat", "teal", () => nav.go("sholat")], ["tafsirI", "Tafsir", "teal", () => nav.go("tafsir")], ["artikelI", "Artikel", "teal", () => nav.go("artikel")], ["videoI", "Video", "teal", () => nav.go("video")]];
 export function WaliBeranda() {
   useApp();
   const s = L.santriById(nav.user.id);
