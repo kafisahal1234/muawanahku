@@ -37,7 +37,8 @@ void main() {
     };
     Toko.i.isiUji(d);
     final s = d['staffEdit']!['yudistira']!, r = [for (final x in s['roles'] as List) '$x'];
-    final p = Data.aktif = Pengguna(id: 'yudistira', wali: false, nama: 'Ust. Contoh', keterangan: '', menu: menuStaf(r, false, mapel: const []), tab: tabStaf(r, true));
+    final ajar = L.ajarAkun(s);
+    final p = Data.aktif = Pengguna(id: 'yudistira', wali: false, nama: 'Ust. Contoh', keterangan: '', menu: menuStaf(r, true, mapel: [for (final (m, _) in ajar) m]), tab: tabStaf(r, true), ajar: ajar);
     await t.pumpWidget(MaterialApp(theme: temaAplikasi(false), home: LayarUtama(p: p, keluar: () async {})));
 
     Future<void> jalan([int n = 6]) async {

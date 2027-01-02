@@ -66,7 +66,7 @@ List<KeadaanHari> keadaanHariIni(List<String> pd) {
   if (kosong > 0) tambah(true, 'Absen halaqah belum diisi', kosong, _sebut(belum.entries.map((e) => '${e.key} (${e.value.join(', ')})')), const LayarKinerja());
   if (hd.pct != null) tambah(false, 'Kehadiran halaqah', '${hd.pct}%', '${hd.h + hd.t} dari ${hd.tot} absen tercatat hadir, ${wajib - kosong} dari $wajib absen terisi', null, AsalNilai('halaqah', L.periodeRange('harian', tgl), list: [...l.values], hari: true));
   // kelas yang sudah mulai
-  final jd = [for (final j in L.jadwalPada(tgl)) if (pd.contains(pondokKelas('${j['kelas']}')) && _menit(jamBawaan[j['jam']]?.$2) <= kini) j], kb = [for (final j in jd) if (statusJam(j, tgl) != 'Lengkap') j];
+  final jd = [for (final j in L.jadwalPada(tgl)) if (pd.contains(pondokKelas('${j['kelas']}')) && _menit('${j['mulai']}') <= kini) j], kb = [for (final j in jd) if (statusJam(j, tgl) != 'Lengkap') j];
   if (kb.isNotEmpty) {
     tambah(true, 'Kelas belum lengkap', kb.length, _sebut(kb.map((j) => '${mapelNama('${j['mapel']}')} ${j['kelas']} (${statusJam(j, tgl).toLowerCase()})'), 2), LayarKurikulum(pantauSaja: !L.peranSaya.contains('wadir_kurikulum')));
   } else if (jd.isNotEmpty) {

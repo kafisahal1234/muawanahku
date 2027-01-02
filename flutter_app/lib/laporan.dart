@@ -37,7 +37,7 @@ typedef BukaLaporan = (String, Object?);
 typedef BagianLaporan = ({String judul, String lingkup, String kelompok, BukaLaporan buka, Ev Function() hitung});
 
 List<(String, String)> pasanganMapel([String? pondok]) {
-  final l = {for (final j in L.jadwalSemua) ('${j['mapel']}', '${j['kelas']}')}.where((x) => pondok == null || pondokKelas(x.$2) == pondok).toList();
+  final l = {for (final j in L.jadwalAll) ('${j['mapel']}', '${j['kelas']}')}.where((x) => pondok == null || pondokKelas(x.$2) == pondok).toList();
   return l..sort((a, b) => '${a.$2}${a.$1}'.compareTo('${b.$2}${b.$1}'));
 }
 
@@ -93,7 +93,7 @@ List<BagianLaporan> susunLaporan(String jenis, Rentang rg) {
   }
   if (mp == null && r.contains('wadir_kurikulum')) {
     ev('kbm', 'KBM & nilai seluruh kelas', 'Semua mapel dan kelas', ('kbm', null), (x) => evMapel(pasanganMapel(), x, nilai: nilai));
-    ev('kinerja', 'Kinerja guru mapel', 'Absen & jurnal per pertemuan', ('ustadz', null), (x) => evKinerja([for (final g in L.daftarStaf) if (L.ajar(g).isNotEmpty || L.jadwalSemua.any((j) => j['guru'] == g['id'])) g], x));
+    ev('kinerja', 'Kinerja guru mapel', 'Absen & jurnal per pertemuan', ('ustadz', null), (x) => evKinerja([for (final g in L.daftarStaf) if (L.ajar(g).isNotEmpty || L.jadwalAll.any((j) => j['guru'] == g['id'])) g], x));
   }
   if (mp == null && r.contains('wadir_kesantrian')) {
     final p = a.pondok, ss = p == null ? L.daftarSantri : _santriPondok(p), as = [for (final b in L.daftarAsrama) if (p == null || b['pondok'] == p) b], lk = p == null ? '' : ' Pondok $p';

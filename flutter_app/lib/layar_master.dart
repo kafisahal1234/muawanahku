@@ -450,7 +450,7 @@ class _LayarAkunEditState extends State<LayarAkunEdit> {
     if (f != null) return;
     f = {'nama': '', 'pendek': '', 'username': '', 'pondok': '29', ..._lama};
     peran = baru ? {widget.peran} : L.peran(_lama).toSet();
-    ajar = L.ajar(_lama).toSet();
+    ajar = L.ajarAkun(_lama).toSet(); // yang dari jadwal tidak ikut tersimpan di akun
     asrama = '${L.asramaDari(id)?['id'] ?? ''}';
     if ('${f!['hp'] ?? ''}'.startsWith('62')) f!['hp'] = '0${'${f!['hp']}'.substring(2)}';
   }

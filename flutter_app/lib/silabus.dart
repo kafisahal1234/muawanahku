@@ -53,7 +53,7 @@ List<Pasangan> pasangan() {
     if (mapelBawaan.containsKey(mp)) m.putIfAbsent('$mp|$k', () => (mapel: mp, kelas: k, guru: g));
   }
 
-  for (final j in L.jadwalSemua) {
+  for (final j in L.jadwalAll) {
     tambah('${j['mapel']}', '${j['kelas']}', '${j['guru']}');
   }
   for (final s in L.daftarStaf) {
@@ -66,7 +66,7 @@ List<Pasangan> pasangan() {
   return m.values.toList()..sort((a, b) => ik(a.kelas) != ik(b.kelas) ? ik(a.kelas) - ik(b.kelas) : (a.kelas != b.kelas ? a.kelas.compareTo(b.kelas) : im.indexOf(a.mapel) - im.indexOf(b.mapel)));
 }
 
-Dok? guruPasangan(String mapel, String kelas, [String? guru]) => L.pengampu(mapel, kelas) ?? L.staf(guru ?? L.jadwalSemua.where((j) => j['mapel'] == mapel && j['kelas'] == kelas).firstOrNull?['guru']);
+Dok? guruPasangan(String mapel, String kelas, [String? guru]) => L.pengampu(mapel, kelas) ?? L.staf(guru ?? L.jadwalAll.where((j) => j['mapel'] == mapel && j['kelas'] == kelas).firstOrNull?['guru']);
 
 /// Silabus yang menunggu diperiksa akun ini.
 int jumlahPeriksa() => pasangan().where((p) => bolehSetujui(p.kelas) && statusSilabus(L.get('silabus', silabusId(p.mapel, p.kelas))) == 'diajukan').length;
@@ -81,7 +81,7 @@ typedef Pekan = ({int n, String dari, String sampai, List<String> temu, List<Str
 List<Pekan> pekanSilabus(String mapel, String kelas, String smt) => L.ingat('slb-pk|$mapel|$kelas|$smt', () {
       final sm = semesterInfo(smt), out = <Pekan>[];
       if (sm.mulai.isEmpty || sm.selesai.isEmpty) return out;
-      final p = pondokKelas(kelas), adaJadwal = L.jadwalSemua.any((j) => j['mapel'] == mapel && j['kelas'] == kelas);
+      final p = pondokKelas(kelas), adaJadwal = L.jadwalAll.any((j) => j['mapel'] == mapel && j['kelas'] == kelas);
       var n = 1;
       for (var a = sm.mulai; a.compareTo(sm.selesai) <= 0; a = L.addDays(a, 7), n++) {
         final akhir = L.addDays(a, 6), b = akhir.compareTo(sm.selesai) > 0 ? sm.selesai : akhir;
@@ -303,7 +303,7 @@ List<Dok> kemajuanHilang(List<Dok> lama, List<Dok> baru, Set<String> pernah) {
 /// Lama satu pertemuan (menit) mapel dan kelas itu di jadwal; null bila tidak ada jadwal atau lamanya berbeda-beda.
 int? lamaPertemuan(String mapel, String kelas) {
   int? mnt(String? t) => t == null || t.length < 5 ? null : int.parse(t.substring(0, 2)) * 60 + int.parse(t.substring(3, 5));
-  final l = {for (final j in L.jadwalSemua) if (j['mapel'] == mapel && j['kelas'] == kelas) if ((mnt(jamBawaan[j['jam']]?.$2), mnt(jamSelesai[j['jam']])) case (final a?, final b?)) b - a};
+  final l = {for (final j in L.jadwalAll) if (j['mapel'] == mapel && j['kelas'] == kelas) if ((mnt('${j['mulai']}'), mnt('${j['selesai']}')) case (final a?, final b?)) b - a};
   return l.length == 1 && l.first > 0 ? l.first : null;
 }
 

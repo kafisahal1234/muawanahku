@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import 'absen.dart';
 import 'alat_layar.dart' show Catatan, DenganToko, hiasIsian;
 import 'bagian.dart';
-import 'beranda.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'jadwal_inti.dart';
 import 'layar_izin_guru.dart';
 import 'layar_nilai.dart';
 import 'laporan_mapel.dart';
@@ -22,7 +22,6 @@ import 'waktu.dart';
 import 'layar_antrean.dart';
 
 String _tglTeks(String t) => tglRingkas(DateTime.parse('${t}T00:00:00Z'));
-String _jamNama(Object? id) => jamBawaan[id]?.$1 ?? 'di luar jadwal';
 
 /// Pemuat bersama untuk layar-layar mapel.
 mixin _Muat<T extends StatefulWidget> on State<T> {
@@ -116,7 +115,7 @@ class _LayarMapelState extends State<LayarMapel> with _Muat {
           _Baris(
             key: Key('jadwal-${j['id']}'),
             judul: 'Kelas ${j['kelas']}',
-            ket: '${_jamNama(j['jam'])}, ${L.teksJam(j['jam'])}',
+            ket: '${j['mulai']} sampai ${j['selesai']}',
             pil: d(j) == null ? const Pil('Isi absen', nada: 'blue') : ('${d(j)!['materi'] ?? ''}'.isEmpty ? const Pil('Isi jurnal', nada: 'gold') : const Pil('Selesai')),
             ketuk: () => buka(d(j) != null && '${d(j)!['materi'] ?? ''}'.isEmpty
                 ? LayarJurnal(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)
@@ -331,13 +330,14 @@ class _LayarJurnalPilihState extends State<LayarJurnalPilih> with _Muat {
     final kosong = [for (final d in semua) if ('${d['materi'] ?? ''}'.isEmpty) d];
     final isi = [for (final d in semua) if ('${d['materi'] ?? ''}'.isNotEmpty) d];
     final belumAbsen = [for (final j in m.slot(tgl)) if (m.absen['${j['id']}_$tgl'] == null) j];
+    final susunan = susunJadwal(m.jadwal);
     Widget baris(Dok d) {
-      final jam = jadwalHari('${d['tanggal']}', m.jadwal, m.kalender).where((j) => j['id'] == d['jadwal']).firstOrNull?['jam'];
+      final jam = teksJam(susunan.where((j) => j['id'] == d['jadwal']).firstOrNull);
       final materi = '${d['materi'] ?? ''}';
       return _Baris(
         key: Key('jurnal-${d['jadwal']}_${d['tanggal']}'),
         judul: 'Kelas ${d['kelas']}',
-        ket: '${_tglTeks('${d['tanggal']}')} · ${_jamNama(jam)}${materi.isEmpty ? '' : ' · $materi'}',
+        ket: '${_tglTeks('${d['tanggal']}')} · ${jam.isEmpty ? 'di luar jadwal' : jam}${materi.isEmpty ? '' : ' · $materi'}',
         pil: materi.isEmpty ? const Pil('Isi jurnal', nada: 'gold') : const Pil('Terisi'),
         ketuk: () => buka(LayarJurnal(mapel: m.id, jid: '${d['jadwal']}', kelas: '${d['kelas']}', tanggal: '${d['tanggal']}')),
       );
@@ -354,7 +354,7 @@ class _LayarJurnalPilihState extends State<LayarJurnalPilih> with _Muat {
           for (final j in belumAbsen)
             _Baris(
               judul: 'Kelas ${j['kelas']}',
-              ket: '${_jamNama(j['jam'])} ${jamBawaan[j['jam']]?.$2 ?? ''}',
+              ket: teksJam(j),
               pil: const Pil('Isi absen', nada: 'blue'),
               ketuk: () => buka(LayarAbsenKelas(mapel: m.id, jid: '${j['id']}', kelas: '${j['kelas']}', tanggal: tgl)),
             ),

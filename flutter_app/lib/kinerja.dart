@@ -63,7 +63,7 @@ Map<String, (int?, int?)> _bidang(Dok g, Rentang rg) {
     );
   }
   if (mudir || _punya(g, 'wadir_kurikulum')) {
-    final ms = [for (final k in {for (final j in L.jadwalSemua) '${j['kelas']}'}) if (pk.contains(pondokKelas(k))) L.kinerjaMapel(null, rg, kelas: k)];
+    final ms = [for (final k in {for (final j in L.jadwalAll) '${j['kelas']}'}) if (pk.contains(pondokKelas(k))) L.kinerjaMapel(null, rg, kelas: k)];
     final sesi = ms.fold(0, (n, m) => n + m.sesi);
     out['kurikulum'] = (persen(ms.fold(0, (n, m) => n + m.absen), sesi), persen(ms.fold(0, (n, m) => n + m.jurnal), sesi));
   }

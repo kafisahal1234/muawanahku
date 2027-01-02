@@ -230,3 +230,10 @@ Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali
 - `lib/mushaf.dart`: tanpa ekor nun panjang, tepi halaman 6, tanda nomor ayat dan kepala surah digambar baru (`BingkaiAyat`, `KepalaSurah`), tombol layar penuh di samping nomor halaman (tombol kembali menutupnya dulu).
 - `harakat` dan `judulArab` di `lib/quran_meta.dart` = `NAMA_AR` dan `JUDUL_AR` di `src/quran_nama.js` web; ubah bersamaan. Belum diperiksa ustadz.
 - Diukur `test/letak_mushaf.dart` + `uji/tabrakan.py`: tidak ada kata bertumpuk di 604 halaman layar HP biasa; layar kecil hanya dua sentuhan 4 sampai 6 titik.
+
+## Jadwal mengajar dengan jam bebas (sama dengan web v29.7, 2 Jan 2027)
+- `lib/jadwal_inti.dart` = `src/jadwal_inti.js`, `lib/jadwal_simpan.dart` = `src/jadwal.js`. Jam dibaca dari `mulai` dan `selesai` tiap pelajaran; `jamBawaan` hanya untuk jadwal bawaan tanpa jam, `paruhKbm` (pagi/siang) untuk "Libur sebagian".
+- `L.jadwalAll` = yang berlaku sekarang, `L.jadwalSemua` = termasuk yang sudah diganti (untuk membaca catatan lama), `L.jadwalPada(tgl)` = menurut tanggalnya.
+- Guru di jadwal otomatis menjadi pengampu: `L.ajar` dan `Pengguna.pakaiJadwal` (dipanggil saat Beranda dimuat). `L.ajarAkun` = yang tertulis di akunnya, dipakai saat Admin mengubah akun.
+- Impor juga mengenali "Jam 3" menurut daftar jam di tab Jam. Absen guru berbasis lokasi belum ada di HP.
+- Uji: `test/jadwal_test.dart`; gambar: `test/gambar_layar.dart --name 'jadwal-(tabel|jam|kotak)'`.

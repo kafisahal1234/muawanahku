@@ -8,6 +8,8 @@ import 'data.dart';
 import 'data_web.dart';
 import 'evaluasi.dart';
 import 'gaya.dart';
+import 'jadwal_inti.dart';
+import 'jadwal_simpan.dart';
 import 'kesantrian.dart' show aksesBap, bukaWa, waNomor;
 import 'layar_impor.dart';
 import 'layar_kalender.dart';
@@ -25,7 +27,6 @@ import 'teks_utuh.dart';
 const kolKurikulum = ['staffEdit', 'jadwal', 'kalender', 'absenKelas', 'izinGuru', 'halaqahEdit'];
 const kelasSemua = ['7', '8', '9A', '9B'];
 String _mapel(Object? m) => mapelBawaan[m] ?? '$m';
-String _jam(Object? j) => jamBawaan[j]?.$1 ?? '$j';
 
 /// Keadaan satu pertemuan pada tanggal itu (slotStatus).
 (String, String) statusSlot(Dok j, String t) {
@@ -33,12 +34,6 @@ String _jam(Object? j) => jamBawaan[j]?.$1 ?? '$j';
   if (d == null) return L.all('izinGuru').any((i) => i['guru'] == j['guru'] && i['tanggal'] == t) ? ('Izin', 'muted') : ('Belum absen', 'red');
   return ada(d['materi']) ? ('Lengkap', 'green') : ('Jurnal belum', 'gold');
 }
-
-/// Jadwal lain yang memakai kelas atau guru yang sama pada hari dan jam yang sama.
-List<Dok> bentrok(Dok slot, [Object? kecuali]) => [
-      for (final j in L.jadwalSemua)
-        if (j['id'] != kecuali && j['hari'] == slot['hari'] && j['jam'] == slot['jam'] && (j['kelas'] == slot['kelas'] || j['guru'] == slot['guru'])) j
-    ];
 
 /// Pilihan yang dijelaskan satu baris (MenuEvaluasi): dipakai akun pemantau.
 class MenuPantau extends StatelessWidget {
@@ -67,7 +62,7 @@ class LayarKurikulum extends StatelessWidget {
         },
         kol: kolKurikulum,
         isi: (context) {
-          final t = L.today(), slot = [...L.jadwalPada(t)]..sort((a, b) => '${a['jam']}${a['kelas']}'.compareTo('${b['jam']}${b['kelas']}'));
+          final t = L.today(), slot = [...L.jadwalPada(t)]..sort(urutJadwal);
           final sudah = slot.where((j) => L.get('absenKelas', '${j['id']}_$t') != null).length, kosong = slot.where((j) => !ada(L.get('absenKelas', '${j['id']}_$t')?['materi'])).length;
           final izin = L.all('izinGuru').where((i) => i['tanggal'] == t).length;
           void ke(Widget w) => buka<void>(context, w);
@@ -101,7 +96,7 @@ class LayarKurikulum extends StatelessWidget {
               judul: 'Keterlaksanaan hari ini',
               anak: slot.isEmpty
                   ? const [Keadaan('Hari ini tidak ada jadwal pelajaran.', ikon: Icons.event_available_outlined)]
-                  : [for (final j in slot) () { final (s, nada) = statusSlot(j, t); return BarisDaftar(judul: '${L.pendek(j['guru'])} · ${_mapel(j['mapel'])}', ket: 'Kelas ${j['kelas']} · ${_jam(j['jam'])}', kanan: Pil(s, nada: nada)); }()],
+                  : [for (final j in slot) () { final (s, nada) = statusSlot(j, t); return BarisDaftar(judul: '${L.pendek(j['guru'])} · ${_mapel(j['mapel'])}', ket: 'Kelas ${j['kelas']} · ${teksJam(j)}', kanan: Pil(s, nada: nada)); }()],
             ),
           ];
         },
@@ -119,68 +114,117 @@ class LayarJadwal extends StatefulWidget {
 }
 
 class _LayarJadwalState extends State<LayarJadwal> {
-  static const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
-  late String tab = widget.tab;
-  late String hari = _hari[const [0, 0, 1, 2, 3, 4, 0][L.hariDari(L.today())]];
+  late String tab = widget.tab, hari = hariKbm[const [0, 0, 1, 2, 3, 4, 0][L.hariDari(L.today())]], hariJam = '';
+  bool get ubah => !widget.lihatSaja && bolehAturJadwal;
 
   @override
   Widget build(BuildContext context) => LayarData(
         judul: 'Jadwal & Pengampu',
-        bantuan: 'jadwal',
+        bantuan: tab == 'jam' ? 'jamPelajaran' : 'jadwal',
         sub: () => tab == 'jam' ? 'Diatur Wadir Kurikulum' : 'Semester ${L.labelSemester()}',
         kol: const ['jadwal', 'staffEdit', 'kalender'],
         bawah: () => DeretPilih<String>(diKepala: true, isi: const [('jadwal', 'Jadwal mengajar'), ('pengampu', 'Guru pengampu'), ('jam', 'Jam')], nilai: tab, pilih: (v) => setState(() => tab = v)),
-        isi: (context) => switch (tab) { 'pengampu' => _pengampu(), 'jam' => _jamPelajaran(), _ => _jadwal(context) },
+        isi: (context) => switch (tab) { 'pengampu' => _pengampu(), 'jam' => _jamPelajaran(context), _ => _jadwal(context) },
       );
 
-  List<Widget> _jamPelajaran() => [
-        const Kartu(judul: 'Hari aktif', anak: [BarisNilai('KBM mapel', 'Senin – Jumat'), BarisNilai('Halaqah tahfidz', 'Senin – Sabtu'), BarisNilai('Sabtu', 'Halaqah Shubuh saja'), BarisNilai('Ahad', 'Libur')]),
-        Kartu(judul: 'Jam pelajaran', anak: [for (final j in jamBawaan.entries) BarisDaftar(judul: j.value.$1, ket: L.teksJam(j.key), ikon: Icons.schedule)]),
-        const Catatan('Hari libur dan semester diatur di menu Kalender.'),
-      ];
+  /// Satu-satunya tempat mengatur jam: jam umum, dan jam khusus untuk hari yang berbeda.
+  List<Widget> _jamPelajaran(BuildContext context) {
+    final h = hariJam, khusus = jamKhusus(h), dj = jamHari(h), luar = h.isNotEmpty && !khusus ? const <Dok>[] : jamBelumMasuk(h), beda = hariKbm.where(jamKhusus);
+    return [
+      DeretPilih<String>(geser: true, isi: [('', 'Umum'), for (final x in hariKbm) (x, x.substring(0, 3))], nilai: h, pilih: (v) => setState(() => hariJam = v)),
+      const SizedBox(height: 12),
+      Kartu(judul: h.isEmpty ? 'Jam umum' : 'Jam $h', kanan: h.isEmpty ? null : Text(khusus ? 'Jam khusus' : 'Sama dengan jam umum', style: const TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [
+        if (dj.isEmpty) const Keadaan('Belum ada jam pelajaran.', ikon: Icons.schedule),
+        for (final x in dj) BarisDaftar(judul: '${x['nama']}', ikon: Icons.schedule, kanan: Text(teksJam(x), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+        if (h.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(beda.isEmpty ? 'Dipakai semua hari. Bila ada hari yang jamnya berbeda, pilih harinya di atas.' : 'Hari dengan jam khusus: ${beda.join(', ')}.', style: const TextStyle(fontSize: 13, height: 1.4, color: Warna.redup))),
+        if (ubah) ...[
+          const SizedBox(height: 12),
+          TombolUtama(key: const Key('atur-jam'), teks: h.isEmpty || khusus ? 'Atur jam' : 'Buat jam khusus $h', ikon: Icons.edit_outlined, ketuk: () => lembarDaftarJam(context, h)),
+          if (khusus) ...[const SizedBox(height: 8), TombolUtama(teks: 'Pakai jam umum', ikon: Icons.undo, garis: true, ketuk: () => _umum(context, h))],
+        ],
+      ]),
+      if (luar.isNotEmpty)
+        Kartu(judul: 'Belum masuk daftar', anak: [
+          Text('Ada pelajaran pada pukul ${luar.map(teksJam).join(', ')}.', style: const TextStyle(fontSize: 14, height: 1.4)),
+          if (ubah) ...[const SizedBox(height: 10), TombolUtama(teks: 'Masukkan ke daftar jam', ikon: Icons.add, garis: true, ketuk: () => simpan(context, () => masukkanJam(h, luar), 'Jam dimasukkan ke daftar'))],
+        ]),
+      if (h.isEmpty) ...const [
+        Kartu(judul: 'Hari aktif', anak: [BarisNilai('KBM mapel', 'Senin – Jumat'), BarisNilai('Halaqah tahfidz', 'Senin – Sabtu'), BarisNilai('Sabtu', 'Halaqah Shubuh saja'), BarisNilai('Ahad', 'Libur')]),
+        Catatan('Hari libur dan semester diatur di menu Kalender.'),
+      ],
+    ];
+  }
+
+  Future<void> _umum(BuildContext context, String h) async {
+    final r = rencanaUmum(h);
+    if (r.tabrakan.isNotEmpty) return pesan(context, 'Belum bisa, karena akan bentrok dengan ${teksBentrok(r.tabrakan)}.');
+    if (!await tanya(context, '$h memakai jam umum?', 'Jam khusus $h dihapus${r.pindah.isEmpty ? '' : ' dan ${r.pindah.length} pelajarannya mengikuti jam umum'}.', 'Pakai jam umum') || !context.mounted) return;
+    await simpan(context, () => kembaliUmum(h, r), '$h memakai jam umum');
+  }
 
   List<Widget> _pengampu() => [
+        const Catatan('Mengikuti guru yang ditulis di tab Jadwal mengajar.'),
         for (final m in mapelBawaan.entries)
           Kartu(judul: m.value, anak: [
-            for (final k in kelasSemua) BarisDaftar(judul: 'Kelas $k', ket: '${L.pengampu(m.key, k)?['nama'] ?? 'Belum ada pengampu'}', ikon: Icons.person_outline),
+            for (final k in kelasSemua)
+              () {
+                final dj = {for (final j in L.jadwalAll) if (j['mapel'] == m.key && j['kelas'] == k) '${L.staf(j['guru'])?['nama'] ?? L.pendek(j['guru'])}'};
+                return BarisDaftar(judul: 'Kelas $k', ket: dj.isNotEmpty ? dj.join(' dan ') : '${L.pengampu(m.key, k)?['nama'] ?? 'Belum ada pengampu'}', ikon: Icons.person_outline);
+              }(),
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final a in L.aspek(m.key)) Pil(a, nada: 'blue')]),
           ]),
       ];
 
   List<Widget> _jadwal(BuildContext context) {
-    final js = [for (final j in L.jadwalSemua) if (j['hari'] == hari) j], salah = L.jadwalSemua.where((j) => bentrok(j, j['id']).isNotEmpty).length, ubah = !widget.lihatSaja;
+    final semua = L.jadwalAll, js = [for (final j in semua) if (j['hari'] == hari) j], salah = semua.where((j) => bentrok(j, j['id']).isNotEmpty).length, brs = barisHari(hari);
     return [
-      DeretPilih<String>(isi: [for (final h in _hari) (h, h.substring(0, 3))], nilai: hari, pilih: (v) => setState(() => hari = v)),
+      DeretPilih<String>(isi: [for (final h in hariKbm) (h, h.substring(0, 3))], nilai: hari, pilih: (v) => setState(() => hari = v)),
       const SizedBox(height: 12),
-      if (salah > 0) Perhatian('Ada $salah jadwal bentrok. Periksa yang bertanda merah.'),
-      Kartu(judul: hari, kanan: ubah ? const Text('Ketuk kotak untuk mengubah', style: TextStyle(fontSize: 12.5, color: Warna.redup)) : null, anak: [
+      if (salah > 0) Perhatian('Ada $salah pelajaran yang bentrok, kotaknya bergaris merah.'),
+      Kartu(judul: hari, kanan: ubah ? const Text('Ketuk kotak untuk mengisi', style: TextStyle(fontSize: 12.5, color: Warna.redup)) : null, anak: [
+        if (brs.isEmpty) const Keadaan('Belum ada jam pelajaran. Tambahkan di tab Jam.', ikon: Icons.schedule),
         // satu tabel: baris = jam, kolom = kelas, seperti jadwal di kertas
-        MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.25,
-          child: Column(children: [
-            Row(children: [const SizedBox(width: 50), for (final k in kelasSemua) Expanded(child: Text(k, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.redup)))]),
-            for (final jm in jamBawaan.keys)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SizedBox(
-                      width: 50,
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(_jam(jm), style: const TextStyle(fontSize: 12, color: Warna.redup)),
-                        Text(L.teksJam(jm).split(RegExp('[–-]')).first.trim(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                      ]),
-                    ),
-                    for (final k in kelasSemua) Expanded(child: _kotakJadwal(context, jm, k, js.where((j) => j['jam'] == jm && j['kelas'] == k).firstOrNull, ubah)),
-                  ]),
+        if (brs.isNotEmpty)
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.25,
+            child: Column(children: [
+              Row(children: [const SizedBox(width: 50), for (final k in kelasSemua) Expanded(child: Text(k, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Warna.redup)))]),
+              for (final jm in brs)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: IntrinsicHeight(
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SizedBox(
+                        width: 50,
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          if ('${jm['nama']}'.isNotEmpty) Text('${jm['nama']}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                          for (final x in ['${jm['mulai']}', '${jm['selesai']}']) Text(x, style: const TextStyle(fontSize: 12, height: 1.3, color: Warna.redup)),
+                        ]),
+                      ),
+                      for (final k in kelasSemua) Expanded(child: _kotakJadwal(context, jm, k, js.where((j) => teksJam(j) == teksJam(jm) && j['kelas'] == k).firstOrNull)),
+                    ]),
+                  ),
                 ),
-              ),
-          ]),
-        ),
+            ]),
+          ),
       ]),
       if (ubah) TombolUtama(key: const Key('impor-jadwal'), teks: 'Impor jadwal dari berkas', ikon: Icons.upload_file_outlined, garis: true, ketuk: () => buka<void>(context, const LayarImporJadwal())),
+      if (ubah && semua.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: TextButton(key: const Key('kosongkan-jadwal'), onPressed: () => _kosongkan(context, semua), child: const Text('Kosongkan semua untuk menyusun jadwal baru', textAlign: TextAlign.center))),
     ];
+  }
+
+  bool sibuk = false;
+  Future<void> _kosongkan(BuildContext context, List<Dok> semua) async {
+    if (sibuk || !await tanya(context, 'Kosongkan semua jadwal?', '${semua.length} pelajaran dari Senin sampai Jumat dikosongkan, lalu Anda mengisi jadwal baru. Absen, jurnal, dan nilai yang sudah tersimpan tidak berubah.', 'Kosongkan') || !context.mounted) return;
+    sibuk = true;
+    pesan(context, 'Mengosongkan jadwal…');
+    await simpan(context, () async {
+      for (final j in semua) {
+        await hapusJadwal(j);
+      }
+    }, '${semua.length} pelajaran dikosongkan');
+    sibuk = false;
   }
 
   static const _warnaMapel = [
@@ -188,7 +232,7 @@ class _LayarJadwalState extends State<LayarJadwal> {
     (Wl(0xFFEFE6FB), Wt(0xFF5B32C5)), (Wl(0xFFFCE9DC), Wt(0xFF8A3D0B)), (Wl(0xFFDDF1F3), Wt(0xFF0B5C66)),
   ];
 
-  Widget _kotakJadwal(BuildContext context, String jm, String k, Dok? c, bool ubah) {
+  Widget _kotakJadwal(BuildContext context, Dok jm, String k, Dok? c) {
     final b = c != null && bentrok(c, c['id']).isNotEmpty, urut = c == null ? 0 : max(0, mapelBawaan.keys.toList().indexOf('${c['mapel']}'));
     final (latar, teks) = b ? (const Wl(0xFFFCE4E0), const Wt(0xFF8F2018)) : _warnaMapel[urut % _warnaMapel.length];
     return Padding(
@@ -197,11 +241,11 @@ class _LayarJadwalState extends State<LayarJadwal> {
         color: c == null ? Colors.transparent : latar,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: b ? Warna.lewat : c == null ? Warna.garisTipis : Colors.transparent)),
         child: InkWell(
-          key: Key('slot-$jm-$k'),
+          key: Key('slot-${teksJam(jm)}-$k'),
           borderRadius: BorderRadius.circular(10),
-          onTap: ubah ? () => _ubahSlot(context, jm, k, c) : null,
+          onTap: ubah ? () => lembarPelajaran(context, hari: hari, kelas: k, jam: jm, cur: c) : null,
           child: Semantics(
-            label: 'Kelas $k ${_jam(jm)}${b ? ', bentrok' : ''}',
+            label: 'Kelas $k ${'${jm['nama']}'.isEmpty ? teksJam(jm) : jm['nama']}${b ? ', bentrok' : ''}',
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 58),
               child: Padding(
@@ -219,26 +263,6 @@ class _LayarJadwalState extends State<LayarJadwal> {
         ),
       ),
     );
-  }
-
-  Future<void> _ubahSlot(BuildContext layar, String jm, String k, Dok? c0) {
-    var mapel = '${c0?['mapel'] ?? ''}', guru = '${c0?['guru'] ?? ''}';
-    final id = '${c0?['id'] ?? '${hari.substring(0, 3).toLowerCase()}-$jm-$k'}';
-    return lembar<void>(layar, '$hari · ${_jam(jm)} · Kelas $k', (c, set) {
-      final g = guru.isNotEmpty ? guru : (mapel.isEmpty ? '' : '${L.pengampu(mapel, k)?['id'] ?? ''}');
-      final slot = {'hari': hari, 'jam': jm, 'kelas': k, 'mapel': mapel, 'guru': g}, bt = mapel.isEmpty || g.isEmpty ? const <Dok>[] : bentrok(slot, id);
-      Future<void> tulis(Map<String, dynamic> isi, String kabar) async {
-        if (await simpan(layar, () => Simpan.tulis('jadwal', id, isi, ket: 'Jadwal $hari ${_jam(jm)} kelas $k', catatBaru: true), kabar) && c.mounted) Navigator.pop(c);
-      }
-
-      return [
-        IsianPilihan(label: 'Mata pelajaran', nilai: mapel, isi: [for (final m in mapelBawaan.entries) (m.key, m.value, '')], pilih: (v) => set(() { mapel = v; guru = ''; })),
-        IsianPilihan(label: 'Guru', petunjuk: 'Otomatis pengampu kelas ini, bisa diganti', nilai: g, isi: [for (final s in L.daftarStaf) if (L.peran(s).contains('guru_mapel')) ('${s['id']}', '${s['nama']}', '')], pilih: (v) => set(() => guru = v)),
-        if (bt.isNotEmpty) Perhatian('Bentrok: ${bt.map((b) => '${L.pendek(b['guru'])} mengajar ${_mapel(b['mapel'])} di kelas ${b['kelas']}').join('; ')} pada jam yang sama.'),
-        TombolUtama(teks: 'Simpan', ketuk: mapel.isEmpty || g.isEmpty || bt.isNotEmpty ? null : () => tulis(slot, 'Jadwal diperbarui')),
-        if (c0 != null) ...[const SizedBox(height: 8), TombolUtama(teks: 'Kosongkan', garis: true, merah: true, ikon: Icons.close, ketuk: () => tulis({...slot, 'hapus': true}, 'Jadwal dikosongkan'))],
-      ];
-    });
   }
 }
 
@@ -402,7 +426,7 @@ class LayarRekapNilai extends StatelessWidget {
         sub: () => 'Persen tuntas KKM per mapel · KKM ${L.kkmNilai}',
         kol: const [..._kolPapan, 'tindakLanjut'],
         isi: (_) {
-          final pasang = {for (final j in L.jadwalSemua) ('${j['mapel']}', '${j['kelas']}')}.toList();
+          final pasang = {for (final j in L.jadwalAll) ('${j['mapel']}', '${j['kelas']}')}.toList();
           return [
             EvaluasiRekap(kunci: 'nilai', jenis: 'semester', rg: L.rgSemester, buat: (rg) => evMapel(pasang, rg, nilai: true)),
             for (final k in kelasSemua)
