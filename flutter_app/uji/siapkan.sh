@@ -43,8 +43,11 @@ s=s.replace('</application>','''    <service android:name="com.ryanheise.audiose
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
         </receiver>
         <service android:name=".AdzanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+        <service android:name=".LokasiLatarKerja" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
     </application>''')
 s=s.replace('<application','<application android:allowBackup="false" android:fullBackupContent="false"',1) # data pondok di HP tidak ikut cadangan Google
+import os
+if os.environ.get('TOKO')!='ya': s=s.replace('<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>','<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>') # lokasi di latar belakang: di Play Store perlu pernyataan khusus, jadi tidak ikut
 assert s.count('allowBackup')==1 and s.count('.MainActivity')==1 and s.count('AdzanService')==1 and s.count('SCHEDULE_EXACT_ALARM"')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY

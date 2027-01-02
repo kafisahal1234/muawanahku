@@ -90,6 +90,19 @@ double _deg(double r) => r * 180 / pi;
   return (dek, eqt);
 }
 
+/// Sudut matahari untuk Subuh dan Isya yang bisa dipilih, sama dengan METODE di src/sholat.js: kunci, nama, sudut Subuh, sudut Isya, keterangan.
+const metodeSholat = [
+  ('kemenag', 'Kemenag RI', 20.0, 18.0, 'Jadwal resmi Indonesia'),
+  ('tarjih', 'Subuh 18°', 18.0, 18.0, 'Sudut Subuh menurut putusan Tarjih Muhammadiyah'),
+  ('mwl', 'Liga Muslim Dunia', 18.0, 17.0, 'Umum dipakai di Eropa dan Timur Jauh'),
+  ('mesir', 'Mesir', 19.5, 17.5, 'Otoritas Survei Mesir'),
+];
+
+/// Cara menghitung pilihan orangnya (lib/atur_sholat.dart). Kemenag tanpa koreksi bila Pengaturan otomatis menyala.
+typedef HitunganSholat = ({String metode, Map<String, int> koreksi});
+const HitunganSholat hitunganKemenag = (metode: 'kemenag', koreksi: {});
+HitunganSholat hitunganSholat = hitunganKemenag;
+
 const urutanSholat = ['Imsak', 'Subuh', 'Terbit', 'Dhuha', 'Zuhur', 'Ashar', 'Maghrib', 'Isya'];
 
 /// Menit sejak 00.00 waktu daerah, urut seperti [wajib].
@@ -99,8 +112,8 @@ List<int> jadwalSholat(DateTime tgl, [LokasiSholat? lok]) {
 }
 
 /// Menit sejak 00.00 waktu daerah untuk semua [urutanSholat].
-Map<String, int> jadwalLengkap(DateTime tgl, [LokasiSholat? lok]) {
-  final l = lok ?? lokasiSholat, zona = l.zona.toDouble(), lat = l.lat, lng = l.lng;
+Map<String, int> jadwalLengkap(DateTime tgl, [LokasiSholat? lok, HitunganSholat? cara]) {
+  final hit = cara ?? hitunganSholat, sudut = metodeSholat.firstWhere((m) => m.$1 == hit.metode, orElse: () => metodeSholat.first), l = lok ?? lokasiSholat, zona = l.zona.toDouble(), lat = l.lat, lng = l.lng;
   final jd0 = DateTime.utc(tgl.year, tgl.month, tgl.day).millisecondsSinceEpoch / 864e5 + 2440587.5;
   double jam(double? h0, bool pagi, double perkiraan) {
     var t = perkiraan;
@@ -123,16 +136,16 @@ Map<String, int> jadwalLengkap(DateTime tgl, [LokasiSholat? lok]) {
   final asar = _deg(atan(1 / (1 + tan((_rad(lat) - dek).abs()))));
   int naik(double j) => (j * 60 - 1e-6).ceil();
   const aman = 2 / 60;
-  final subuh = naik(jam(-20, true, 4.5) + aman);
+  final subuh = naik(jam(-sudut.$3, true, 4.5) + aman) + (hit.koreksi['Subuh'] ?? 0);
   return {
     'Imsak': subuh - 10,
     'Subuh': subuh,
     'Terbit': ((jam(-0.8333, true, 6) - aman) * 60 - 1e-6).floor(),
     'Dhuha': naik(jam(4.5, true, 6.5) + aman),
-    'Zuhur': naik(zuhur + 3 / 60),
-    'Ashar': naik(jam(asar, false, 15) + aman),
-    'Maghrib': naik(jam(-0.8333 - 0.0347 * sqrt(l.tinggi), false, 18) + aman),
-    'Isya': naik(jam(-18, false, 19) + aman),
+    'Zuhur': naik(zuhur + 3 / 60) + (hit.koreksi['Zuhur'] ?? 0),
+    'Ashar': naik(jam(asar, false, 15) + aman) + (hit.koreksi['Ashar'] ?? 0),
+    'Maghrib': naik(jam(-0.8333 - 0.0347 * sqrt(l.tinggi), false, 18) + aman) + (hit.koreksi['Maghrib'] ?? 0),
+    'Isya': naik(jam(-sudut.$4, false, 19) + aman) + (hit.koreksi['Isya'] ?? 0),
   };
 }
 

@@ -2798,5 +2798,113 @@
 "Server sedang bermasalah. Coba lagi sebentar.": [
 "The server has a problem. Try again shortly.",
 "الخادم يواجه مشكلة. حاول بعد قليل."
+],
+"Pengaturan waktu sholat": [
+"Prayer time settings",
+"إعدادات مواقيت الصلاة"
+],
+"Notifikasi waktu sholat": [
+"Prayer time notifications",
+"إشعارات أوقات الصلاة"
+],
+"Pilih lokasi": [
+"Choose location",
+"اختر الموقع"
+],
+"Ikuti lokasi HP": [
+"Follow phone location",
+"اتبع موقع الهاتف"
+],
+"Perhitungan": [
+"Calculation",
+"الحساب"
+],
+"Pengaturan otomatis": [
+"Automatic",
+"تلقائي"
+],
+"Kemenag RI, jadwal resmi Indonesia": [
+"Ministry of Religious Affairs, Indonesia's official times",
+"وزارة الشؤون الدينية، المواقيت الرسمية في إندونيسيا"
+],
+"Koreksi menit": [
+"Minute adjustment",
+"تعديل الدقائق"
+],
+"Pemberitahuan": [
+"Notifications",
+"الإشعارات"
+],
+"Menyalakan atau mematikan semuanya": [
+"Turns everything on or off",
+"تشغيل الكل أو إيقافه"
+],
+"15 menit sebelumnya": [
+"15 minutes before",
+"قبل الوقت بخمس عشرة دقيقة"
+],
+"Untuk lima waktu yang tidak dimatikan": [
+"For the five prayers that are not off",
+"للصلوات الخمس غير الموقوفة"
+],
+"Tiap waktu": [
+"Each time",
+"كل وقت"
+],
+"Notifikasi biasa": [
+"Regular notification",
+"إشعار عادي"
+],
+"Tidak ada pemberitahuan": [
+"No notification",
+"بلا إشعار"
+],
+"Tulisan dengan nada pendek": [
+"Text with a short tone",
+"نص مع نغمة قصيرة"
+],
+"Adzan tidak berbunyi atau terlambat?": [
+"Adhan silent or late?",
+"الأذان لا يعمل أو يتأخر؟"
+],
+"Perbarui di latar belakang": [
+"Update in the background",
+"التحديث في الخلفية"
+],
+"Diperbarui sendiri setiap aplikasi dibuka": [
+"Updated each time the app opens",
+"يُحدَّث عند كل فتح للتطبيق"
+],
+"Izin notifikasi": [
+"Notification permission",
+"إذن الإشعارات"
+],
+"Izin alarm": [
+"Alarm permission",
+"إذن المنبّه"
+],
+"Penghemat baterai": [
+"Battery saver",
+"موفّر البطارية"
+],
+"Suara HP": [
+"Phone sound",
+"صوت الهاتف"
+],
+"Buka pengaturan baterai": [
+"Open battery settings",
+"فتح إعدادات البطارية"
+],
+"Dengar adzan": [
+"Listen to adhan",
+"استمع إلى الأذان"
+],
+"Hentikan adzan": [
+"Stop adhan",
+"إيقاف الأذان"
+],
+"Suara adzan": [
+"Adhan sound",
+"صوت الأذان"
 ]
 }

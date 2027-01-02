@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'adzan.dart';
+import 'layar_atur_sholat.dart';
 import 'pembaruan.dart';
 import 'geser.dart';
 import 'adegan.dart' show GambarSitus;
@@ -623,40 +624,14 @@ class _LayarUtamaTamuState extends State<LayarUtamaTamu> with WidgetsBindingObse
           ]),
           bagian('Ibadah', [
             b('bookopen', "Al-Qur'an", () => buka<void>(context, const LayarAturQuran())),
-            b('pin', 'Lokasi waktu sholat', () async {
-              await buka<void>(context, const LayarSholat());
+            b('pin', 'Pengaturan waktu sholat', () async {
+              await buka<void>(context, const LayarAturSholat());
               if (mounted) setState(() {});
             }, lokasiSholat.pendek.split(',').first),
-            if (Adzan.ada)
-              b('bell', 'Suara adzan', () async {
-                await buka<void>(context, const LayarAdzan());
-                if (mounted) setState(() {});
-              }),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 55),
-              child: MergeSemantics(
-                child: Row(children: [
-                  ikonGarisSvg('bell', 22, WarnaTamu.teks),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Pengingat waktu sholat', style: teks), Text(ketPengingat(), style: kecil.copyWith(fontSize: 13, height: 1.35))]),
-                    ),
-                  ),
-                  Switch(
-                    key: const Key('pengingat-tamu'),
-                    value: pengingatSholat,
-                    activeTrackColor: WarnaTamu.tombol,
-                    activeThumbColor: Colors.white,
-                    inactiveThumbColor: Colors.white,
-                    inactiveTrackColor: const Color(0xFF8A9A9C),
-                    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-                    onChanged: (v) => aturPengingatSholat(v).then((_) => mounted ? setState(() {}) : null),
-                  ),
-                ]),
-              ),
-            ),
+            b('bell', 'Notifikasi waktu sholat', () async {
+              await buka<void>(context, const LayarNotifSholat());
+              if (mounted) setState(() {});
+            }, null, ketPengingat()),
           ]),
           bagian('Tentang aplikasi', kanan: 'Versi $versiHp', [
             if (BarisPembaruan.ada) BarisPembaruan(bangun: (ket, ketuk) => b('repeat', 'Pembaruan aplikasi', ketuk, null, ket)),

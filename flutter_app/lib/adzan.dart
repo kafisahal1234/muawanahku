@@ -1,5 +1,5 @@
 // Pengingat 15 menit sebelum sholat (Kafi 1 Jan 2027), waktu sholat, dan suara adzan, juga ketika aplikasi ditutup (Android). Keputusan pemilik 31 Des 2026: suaranya kosong sampai Admin memilih,
-// lalu berlaku untuk semua akun dan tamu, tanpa pilihan per orang. Yang tidak ingin mendengar mematikan "Pengingat masuk waktu".
+// lalu berlaku untuk semua akun dan tamu. Sejak 2 Jan 2027 tiap orang memilih mati, notifikasi biasa, atau adzan untuk tiap waktu (atur_sholat.dart, layar_atur_sholat.dart).
 // Rekamannya dua berkas di penyimpanan pondok, adzan/subuh dan adzan/biasa (sama dengan src/adzan.js di web); diunduh sendiri lalu diputar dari HP.
 // Jadwalnya dihitung di sini dengan waktu.dart, lalu diserahkan ke Android untuk 60 hari (uji/adzan/Adzan.kt); diperpanjang tiap aplikasi dibuka.
 // Senyap, getar, dan Jangan Ganggu dihormati, dan selalu ada tombol Hentikan di notifikasinya. iPhone belum.
@@ -9,11 +9,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-import 'alat_layar.dart';
-import 'bagian.dart';
+import 'atur_sholat.dart';
 import 'berkas.dart';
-import 'data.dart' show ada;
-import 'gaya.dart';
 import 'hp.dart';
 import 'material.dart';
 import 'push.dart';
@@ -55,7 +52,13 @@ abstract final class Adzan {
 
   /// Server tidak perlu mengirim waktu sholat ke HP ini: sudah ditangani sendiri, atau pengingatnya dimatikan.
   static bool get tanpaKiriman => nyala || !pengingatSholat;
-  static bool untuk(String k) => nyala && punya(jenisUntuk(k));
+  static bool untuk(String k) => nyala && aturSholat.waktu[k] == suaraAdzan && punya(jenisUntuk(k));
+
+  /// Pilihan yang hanya bisa dipenuhi alarm Android.
+  static bool get diHp => _hp;
+
+  /// Lokasi diperbarui saat aplikasi ditutup: hanya Android, dan tidak di versi Play Store (izinnya perlu pernyataan khusus di Google Play).
+  static bool get bisaLatar => _hp && !const bool.fromEnvironment('TOKO_HP');
 
   static Future<File> berkas(String jenis) async => File('${(await Berkas.folder('adzan')).path}/$jenis');
 
@@ -63,11 +66,19 @@ abstract final class Adzan {
   static Future<void> siap({bool tamu = true}) async {
     _tamu = tamu;
     if (!_hp) return;
+    await Hp.tulis('mq:adzan-akun', tamu ? null : '1');
     final sebelum = nyala;
     _tepat = (await keadaan()).tepat;
     await pasang();
+    await pasangLatar();
     await segarkan();
     if (nyala != sebelum) unawaited(Push.segarkan());
+  }
+
+  /// Mesin kecil tanpa layar (lokasiLatar di main.dart): keadaan terakhir dibaca dari simpanan supaya jadwalnya sama dengan saat aplikasi terbuka.
+  static Future<void> siapLatar() async {
+    _tamu = Hp.teks('mq:adzan-akun') != '1';
+    _tepat = (await keadaan()).tepat;
   }
 
   /// Kembali ke aplikasi, mis. sesudah mengizinkan alarm di pengaturan HP.
@@ -118,20 +129,25 @@ abstract final class Adzan {
     if (nyala != sebelum) unawaited(Push.segarkan()); // supaya pengirim tahu HP ini sudah memberi tahu waktu sholat sendiri
   }
 
+  /// Nomor tiap waktu untuk Adzan.kt: 0 sampai 4 = [wajib], sesudahnya yang hanya diberitahukan bila diminta.
+  static const nomor = [...wajib, 'Imsak', 'Terbit', 'Dhuha'];
+
   /// "milidetik:ke:jenis:jam" untuk [hari] hari sejak [sejak], dipisah koma. Jenis 1 = masuk waktu dengan adzan, 0 = masuk waktu tanpa adzan
-  /// (rekamannya belum ada), 2 = pengingat [jelang] menit sebelumnya.
+  /// (rekamannya belum ada, atau yang dipilih notifikasi biasa), 2 = pengingat [jelang] menit sebelumnya.
   static String jadwal(DateTime sejak, {LokasiSholat? lokasi, Set<String>? bersuara, int hari = Adzan.hari}) {
-    final l = lokasi ?? lokasiSholat, pilih = bersuara ?? {for (final k in wajib) if (punya(jenisUntuk(k))) k}, awal = sejak.toUtc().add(Duration(hours: l.zona)), mulai = sejak.millisecondsSinceEpoch, out = <String>[];
+    final l = lokasi ?? lokasiSholat, a = aturSholat, pilih = bersuara ?? {for (final k in wajib) if (a.waktu[k] == suaraAdzan && punya(jenisUntuk(k))) k};
+    final awal = sejak.toUtc().add(Duration(hours: l.zona)), mulai = sejak.millisecondsSinceEpoch, out = <(int, String)>[];
     for (var h = 0; h < hari; h++) {
-      final d = DateTime.utc(awal.year, awal.month, awal.day + h), j = jadwalSholat(d, l);
-      for (final (i, k) in wajib.indexed) {
-        final w = d.millisecondsSinceEpoch + (j[i] - l.zona * 60) * 60000;
-        final jam = '${jamTeks(j[i])} ${namaZona(l.zona)}', awalan = w - jelang * 60000;
-        if (awalan > mulai) out.add('$awalan:$i:2:$jam');
-        if (w > mulai) out.add('$w:$i:${pilih.contains(k) ? 1 : 0}:$jam');
+      final d = DateTime.utc(awal.year, awal.month, awal.day + h), j = jadwalLengkap(d, l);
+      for (final (i, k) in nomor.indexed) {
+        if (a.waktu[k] == mati) continue;
+        final w = d.millisecondsSinceEpoch + (j[k]! - l.zona * 60) * 60000, jam = '${jamTeks(j[k]!)} ${namaZona(l.zona)}', awalan = w - jelang * 60000;
+        if (a.jelang && i < wajib.length && awalan > mulai) out.add((awalan, '$i:2:$jam'));
+        if (w > mulai) out.add((w, '$i:${pilih.contains(k) ? 1 : 0}:$jam'));
       }
     }
-    return out.join(',');
+    out.sort((x, y) => x.$1.compareTo(y.$1));
+    return out.map((x) => '${x.$1}:${x.$2}').join(',');
   }
 
   static Future<T?> _minta<T>(String nama, [Map<String, Object?>? isi]) async {
@@ -149,13 +165,18 @@ abstract final class Adzan {
 
   static Future<KeadaanAdzan> keadaan() async {
     final x = await _minta<Map<Object?, Object?>>('keadaan') ?? const {};
-    return (notif: x['notif'] != false, tepat: x['tepat'] != false, suara: x['suara'] != false, berbunyi: x['berbunyi'] == true);
+    return (notif: x['notif'] != false, tepat: x['tepat'] != false, suara: x['suara'] != false, berbunyi: x['berbunyi'] == true, hemat: x['hemat'] == true, latar: x['latar'] == true);
   }
 
   static Future<bool> coba(int ke) async => await _minta<bool>('coba', {'ke': ke}) ?? false;
   static Future<void> henti() => _minta<void>('henti');
   static Future<void> izinNotif({bool tanya = true}) => _minta<void>('izinNotif', {'tanya': tanya});
   static Future<void> izinTepat() => _minta<void>('izinTepat');
+  static Future<void> izinBaterai() => _minta<void>('izinBaterai');
+  static Future<void> izinLatar({bool tanya = true}) => _minta<void>('izinLatar', {'tanya': tanya});
+
+  /// Menjadwalkan atau membatalkan pembaruan lokasi saat aplikasi ditutup (uji/adzan/LokasiLatar.kt).
+  static Future<void> pasangLatar() => _minta<void>('latar', {'nyala': bisaLatar && aturSholat.ikut && aturSholat.latar});
 
   /// Tamu tidak pernah ditanyai izin notifikasi oleh push, jadi ditanyakan di sini, sekali saja.
   static Future<void> tanyaTamu() async {
@@ -165,7 +186,7 @@ abstract final class Adzan {
   }
 }
 
-/// "Pengingat masuk waktu" (mq:adzan), awalnya menyala. Satu-satunya saklar: mematikannya ikut mematikan adzan.
+/// "Pengingat waktu sholat" (mq:adzan), awalnya menyala. Saklar utama: mematikannya mematikan semua waktu.
 bool get pengingatSholat => Hp.teks('mq:adzan') != '0';
 Future<void> aturPengingatSholat(bool v) async {
   await Hp.tulis('mq:adzan', v ? '1' : '0');
@@ -174,89 +195,19 @@ Future<void> aturPengingatSholat(bool v) async {
   unawaited(Push.segarkan()); // supaya server berhenti atau mulai lagi mengirim waktu sholat ke HP ini
 }
 
-/// Keterangan di bawah saklar pengingat, sesuai yang benar-benar terjadi di HP ini.
-String ketPengingat() => !pengingatSholat ? 'Mati, tidak ada pemberitahuan waktu sholat' : !Adzan._hp ? '15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka' : Adzan.ada ? '15 menit sebelumnya, lalu adzan saat masuk waktu' : '15 menit sebelumnya dan saat masuk waktu';
-
-typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi});
-
-/// Mendengarkan adzan pilihan Admin dan memastikan HP mengizinkannya berbunyi. Tidak ada pilihan per orang.
-class LayarAdzan extends StatefulWidget {
-  const LayarAdzan({super.key});
-  @override
-  State<LayarAdzan> createState() => _LayarAdzanState();
+/// Menyimpan pilihan di Pengaturan atau Notifikasi waktu sholat, lalu jadwal di HP ini dipasang ulang.
+Future<void> ubahAturSholat(Map<String, Object?> d) async {
+  await tulisAturSholat(d);
+  await Adzan.pasang();
+  await Adzan.pasangLatar();
+  if (d.containsKey('waktu') || d.containsKey('jelang')) unawaited(Push.segarkan());
 }
 
-class _LayarAdzanState extends State<LayarAdzan> with WidgetsBindingObserver {
-  KeadaanAdzan s = (notif: true, tepat: true, suara: true, berbunyi: false);
-  bool pernahTanya = false;
-  Timer? _t;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _cek();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _t?.cancel();
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _cek();
-  }
-
-  Future<void> _cek() async {
-    final x = await Adzan.keadaan();
-    if (!mounted) return;
-    setState(() => s = x);
-    _t?.cancel();
-    if (x.berbunyi) _t = Timer(const Duration(seconds: 2), _cek); // tombolnya kembali sendiri begitu adzan selesai
-  }
-
-  Future<void> _izin() async {
-    await Adzan.izinNotif(tanya: !pernahTanya);
-    pernahTanya = true;
-  }
-
-  Future<void> _coba(int ke) async {
-    if (s.berbunyi) {
-      await Adzan.henti();
-    } else if (!await Adzan.coba(ke) && mounted) {
-      pesan(context, s.notif ? 'HP sedang senyap, getar, atau Jangan Ganggu, jadi adzan tidak berbunyi.' : 'Izinkan notifikasi dulu supaya adzan bisa berbunyi.');
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    await _cek();
-  }
-
-  @override
-  Widget build(BuildContext context) => LayarData(
-        judul: 'Suara adzan',
-        sub: () => lokasiSholat.pendek,
-        kol: const [],
-        isi: (context) => [
-          if (!s.notif) Perhatian('Notifikasi belum diizinkan, jadi adzan belum bisa berbunyi.', aksi: 'Izinkan notifikasi', ketuk: _izin),
-          if (s.notif && !s.tepat) Perhatian('Izin alarm belum ada, jadi adzan belum bisa berbunyi tepat waktu saat aplikasi ditutup.', aksi: 'Izinkan alarm', ketuk: Adzan.izinTepat),
-          if (!pengingatSholat) const Perhatian('Pengingat masuk waktu sedang mati, jadi adzan tidak berbunyi. Nyalakan di Jadwal Sholat.'),
-          Kartu(judul: 'Rekaman dari pondok', anak: [
-            for (final (jenis, judul, ket) in jenisAdzan)
-              if (Adzan.rekaman[jenis] case final Map r) BarisNilai(judul, ada(r['nama']) ? '${r['nama']}' : ket) else BarisNilai(judul, 'Belum ada, hanya pemberitahuan'),
-          ]),
-          if (s.berbunyi)
-            TombolUtama(key: const Key('adzan-henti'), teks: 'Hentikan adzan', ikon: Icons.stop, garis: true, ketuk: () => _coba(1))
-          else
-            for (final (jenis, judul, _) in jenisAdzan)
-              if (Adzan.punya(jenis))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: TombolUtama(key: Key('adzan-coba-$jenis'), teks: 'Dengar ${judul.replaceFirst('A', 'a')}', ikon: Icons.play_arrow, garis: true, ketuk: () => _coba(jenis == 'subuh' ? 0 : 1)),
-                ),
-          const SizedBox(height: 8),
-          const Catatan('Dipilih Admin untuk semua akun. Kerasnya mengikuti nada dering HP. Adzan tidak berbunyi saat HP senyap, getar, Jangan Ganggu, atau sedang menelepon. Untuk menghentikannya, tekan Hentikan adzan di notifikasi.'),
-        ],
-      );
+/// Ringkasan pilihan pemberitahuan, kalimatnya sama dengan ketNotif di src/s_sholat.js.
+String ketPengingat() {
+  final a = aturSholat, n = [for (final k in urutanSholat) if (a.waktu[k] != mati) k];
+  if (!pengingatSholat || n.isEmpty) return 'Mati';
+  return (n.length == urutanSholat.length ? 'Semua waktu' : n.length == wajib.length && wajib.every(n.contains) ? 'Lima waktu' : n.join(', ')) + (a.jelang && wajib.any(n.contains) ? ', juga 15 menit sebelumnya' : '');
 }
+
+typedef KeadaanAdzan = ({bool notif, bool tepat, bool suara, bool berbunyi, bool hemat, bool latar});

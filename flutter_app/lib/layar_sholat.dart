@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import 'adzan.dart';
+import 'atur_sholat.dart';
 export 'adzan.dart' show pengingatSholat, aturPengingatSholat;
 import 'alat_layar.dart';
 import 'bagian.dart';
@@ -12,13 +13,14 @@ import 'hp.dart';
 import 'lokasi_sholat.dart';
 export 'lokasi_sholat.dart' show pasangLokasi;
 import 'kartu_sholat.dart' show sisaTeks;
+import 'layar_atur_sholat.dart';
 import 'lukisan.dart' show jalurRingkas;
 import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
 import 'wilayah.dart';
 
-const _ikon = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nights_stay_outlined, 'Terbit': Icons.wb_sunny_outlined, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.wb_sunny_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.nights_stay_outlined, 'Isya': Icons.nights_stay_outlined};
+const ikonSholat = {'Imsak': Icons.nights_stay_outlined, 'Subuh': Icons.nights_stay_outlined, 'Terbit': Icons.wb_sunny_outlined, 'Dhuha': Icons.wb_sunny_outlined, 'Zuhur': Icons.wb_sunny_outlined, 'Ashar': Icons.wb_sunny_outlined, 'Maghrib': Icons.nights_stay_outlined, 'Isya': Icons.nights_stay_outlined};
 
 String _teksJam(num m) => jamTeks(m.toInt()).replaceAll('.', ':');
 
@@ -38,6 +40,71 @@ class _Siluet extends CustomPainter {
 
   @override
   bool shouldRepaint(_Siluet o) => false;
+}
+
+/// Memakai lokasi HP; hasilnya kalimat galat, atau kosong bila berhasil.
+Future<String> _lokasiHp() async {
+  try {
+    await pakaiLokasiHp();
+    return '';
+  } on GagalLokasi catch (e) {
+    return e.pesan;
+  } catch (e) {
+    debugPrint('lokasi: ${e.runtimeType}');
+    return 'Lokasi belum ditemukan. Nyalakan GPS lalu coba lagi, atau cari kecamatan.';
+  }
+}
+
+/// Lembar memilih lokasi: lokasi HP, cari kecamatan, atau daftar kota.
+Future<void> pilihLokasiSholat(BuildContext context) async {
+  var cari = '', mencari = false, data = const <dynamic>[];
+  try {
+    data = await Wilayah.muat();
+  } catch (e) {
+    debugPrint('wilayah: $e');
+  }
+  if (!context.mounted) return;
+  await lembar<void>(context, 'Lokasi jadwal sholat', (c, set) {
+    final mencariNama = cari.trim().length >= 3, hasil = mencariNama ? Wilayah.cari(data, cari) : daftarLokasi;
+    Future<void> gps() async {
+      set(() => mencari = true);
+      final t = await _lokasiHp();
+      mencari = false;
+      if (c.mounted) t.isEmpty ? Navigator.pop(c) : set(() {});
+      if (context.mounted) pesan(context, t.isEmpty ? 'Jadwal memakai lokasi ${lokasiSholat.nama}' : t);
+    }
+
+    return [
+      const Text('Jadwal dihitung di HP ini. Lokasi tidak dikirim ke server.', style: TextStyle(fontSize: 13.5, color: Warna.redup)),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        key: const Key('pakai-gps'),
+        onPressed: mencari ? null : gps,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+        icon: const Icon(Icons.my_location, size: 19),
+        label: Text(mencari ? 'Mencari lokasi…' : 'Pakai lokasi HP'),
+      ),
+      const SizedBox(height: 10),
+      TextField(
+        key: const Key('cari-wilayah'),
+        onChanged: (v) => set(() => cari = v),
+        textInputAction: TextInputAction.search,
+        decoration: const InputDecoration(hintText: 'Cari kecamatan atau kota', prefixIcon: Icon(Icons.search)),
+      ),
+      const SizedBox(height: 6),
+      if (hasil.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Text('Tidak ditemukan. Periksa ejaannya.')),
+      for (final l in hasil)
+        ListTile(
+          key: Key('kota-${l.id}'),
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(l.id == 'pondok' ? Icons.home_outlined : Icons.location_on_outlined, color: Warna.hijau),
+          title: Text(l.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(namaZona(l.zona)),
+          trailing: lokasiSholat.id == l.id ? const Icon(Icons.check, color: Warna.selesai) : null,
+          onTap: () => simpanLokasi(l).then((_) => c.mounted ? Navigator.pop(c) : null),
+        ),
+    ];
+  });
 }
 
 class LayarSholat extends StatefulWidget {
@@ -80,78 +147,20 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
     if (mounted) setState(() => _izin = x.notif && x.tepat ? null : x);
   }
 
-  Future<void> _pakaiGps([StateSetter? set, BuildContext? lembar]) async {
-    void segar() {
-      if (mounted) setState(() {});
-      if (lembar != null && lembar.mounted) set!(() {});
-    }
-
-    mencari = true;
-    segar();
-    var galat = '';
-    try {
-      await pakaiLokasiHp();
-    } on GagalLokasi catch (e) {
-      galat = e.pesan;
-    } catch (e) {
-      debugPrint('lokasi: ${e.runtimeType}');
-      galat = 'Lokasi belum ditemukan. Nyalakan GPS lalu coba lagi, atau cari kecamatan.';
-    }
-    mencari = false;
+  Future<void> _pakaiGps() async {
+    setState(() => mencari = true);
+    final t = await _lokasiHp();
     if (!mounted) return;
-    segar();
-    if (galat.isEmpty && lembar != null && lembar.mounted) Navigator.pop(lembar);
-    pesan(context, galat.isEmpty ? 'Jadwal memakai lokasi ${lokasiSholat.nama}' : galat);
+    setState(() => mencari = false);
+    pesan(context, t.isEmpty ? 'Jadwal memakai lokasi ${lokasiSholat.nama}' : t);
   }
 
-  Future<void> _pilih(LokasiSholat l, BuildContext lembar) async {
-    await simpanLokasi(l);
-    if (lembar.mounted) Navigator.pop(lembar);
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _pilihLokasi() async {
-    var cari = '', data = const <dynamic>[];
-    try {
-      data = await Wilayah.muat();
-    } catch (e) {
-      debugPrint('wilayah: $e');
-    }
-    if (!mounted) return;
-    await lembar<void>(context, 'Lokasi jadwal sholat', (c, set) {
-      final mencariNama = cari.trim().length >= 3, hasil = mencariNama ? Wilayah.cari(data, cari) : daftarLokasi;
-      return [
-        const Text('Jadwal dihitung di HP ini. Lokasi tidak dikirim ke server.', style: TextStyle(fontSize: 13.5, color: Warna.redup)),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const Key('pakai-gps'),
-          onPressed: mencari ? null : () => _pakaiGps(set, c),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-          icon: const Icon(Icons.my_location, size: 19),
-          label: Text(mencari ? 'Mencari lokasi…' : 'Pakai lokasi HP'),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          key: const Key('cari-wilayah'),
-          onChanged: (v) => set(() => cari = v),
-          textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(hintText: 'Cari kecamatan atau kota', prefixIcon: Icon(Icons.search)),
-        ),
-        const SizedBox(height: 6),
-        if (hasil.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Text('Tidak ditemukan. Periksa ejaannya.')),
-        for (final l in hasil)
-          ListTile(
-            key: Key('kota-${l.id}'),
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(l.id == 'pondok' ? Icons.home_outlined : Icons.location_on_outlined, color: Warna.hijau),
-            title: Text(l.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(namaZona(l.zona)),
-            trailing: lokasiSholat.id == l.id ? const Icon(Icons.check, color: Warna.selesai) : null,
-            onTap: () => _pilih(l, c),
-          ),
-      ];
-    });
-  }
+  Future<void> _pilihLokasi() => pilihLokasiSholat(context).then((_) => mounted ? setState(() {}) : null);
+  void _buka(Widget l) => buka<void>(context, l).then((_) {
+        if (!mounted) return;
+        setState(() {});
+        _cekIzin();
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +195,7 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
                   IconButton(key: const Key('kembali'), tooltip: 'Kembali', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.chevron_left, size: 28, color: Colors.white)),
                   const SizedBox(width: 2),
                   const Expanded(child: Text('Jadwal Sholat', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))),
-                  IconButton(tooltip: 'Ganti lokasi', onPressed: _pilihLokasi, icon: const Icon(Icons.settings_outlined, size: 22, color: Colors.white)),
+                  IconButton(key: const Key('atur-sholat'), tooltip: 'Pengaturan waktu sholat', onPressed: () => _buka(const LayarAturSholat()), icon: const Icon(Icons.settings_outlined, size: 22, color: Colors.white)),
                 ]),
               ),
               TextButton(
@@ -268,7 +277,7 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(color: on ? const Color(0x29FFFFFF) : (gelap ? const Color(0xFF263129) : const Color(0xFFEEF4F0)), borderRadius: BorderRadius.circular(10)),
-                            child: Icon(_ikon[k], size: 20, color: on ? const Color(0xFFF6DA92) : (gelap ? const Color(0xFF7FD3A8) : const Color(0xFF0B5D3B))),
+                            child: Icon(ikonSholat[k], size: 20, color: on ? const Color(0xFFF6DA92) : (gelap ? const Color(0xFF7FD3A8) : const Color(0xFF0B5D3B))),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -291,14 +300,13 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
             clipBehavior: Clip.antiAlias,
             child: Material(
               type: MaterialType.transparency,
-              child: SwitchListTile(
-                key: const Key('pengingat-sholat'),
-                title: const Text('Pengingat masuk waktu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              child: ListTile(
+                key: const Key('notif-sholat'),
+                leading: Icon(pengingatSholat ? Icons.notifications_outlined : Icons.notifications_off_outlined, color: tombol),
+                title: const Text('Notifikasi waktu sholat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 subtitle: Text(ketPengingat(), style: TextStyle(fontSize: 12.5, color: redup)),
-                value: pengingatSholat,
-                onChanged: (v) => aturPengingatSholat(v).then((_) {
-                  if (mounted) setState(() {});
-                }),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () => _buka(const LayarNotifSholat()),
               ),
             ),
           ),
@@ -307,32 +315,14 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: !x.notif
                   ? Perhatian('Notifikasi belum diizinkan, jadi pengingat sholat belum muncul di HP ini.', aksi: 'Izinkan notifikasi', ketuk: () => Adzan.izinNotif(tanya: false))
-                  : Perhatian('Izinkan alarm supaya pengingat muncul tepat 15 menit sebelumnya, menurut lokasi yang dipilih, walau aplikasi ditutup.', aksi: 'Izinkan alarm', ketuk: Adzan.izinTepat),
-            ),
-          if (Adzan.ada)
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              decoration: kotak(16),
-              clipBehavior: Clip.antiAlias,
-              child: Material(
-                type: MaterialType.transparency,
-                child: ListTile(
-                  key: const Key('suara-adzan'),
-                  title: const Text('Suara adzan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                  subtitle: Text('Dengarkan dan periksa izinnya', style: TextStyle(fontSize: 12.5, color: redup)),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () => buka<void>(context, const LayarAdzan()).then((_) {
-                    if (mounted) setState(() {});
-                  }),
-                ),
-              ),
+                  : Perhatian('Izinkan alarm supaya pemberitahuan muncul tepat waktu, menurut lokasi yang dipilih, walau aplikasi ditutup.', aksi: 'Izinkan alarm', ketuk: Adzan.izinTepat),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.check, size: 16, color: tombol)),
               const SizedBox(width: 8),
-              Expanded(child: Text('Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.', style: TextStyle(fontSize: 12.5, height: 1.5, color: redup))),
+              Expanded(child: Text('${caraHitung()} Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.', style: TextStyle(fontSize: 12.5, height: 1.5, color: redup))),
             ]),
           ),
         ]),
@@ -367,12 +357,18 @@ class _PengingatSholatState extends State<PengingatSholat> {
 
   void _cek() {
     if (!mounted || !pengingatSholat) return;
+    final a = aturSholat;
     final n = jamLokasi(Data.sekarangJalan()), menit = n.hour * 60 + n.minute, j = jadwalLengkap(n);
-    for (final k in wajib) {
+    for (final k in urutanSholat) {
+      if (a.waktu[k] == mati) continue;
       final awal = j[k]! - Adzan.jelang;
       // kalau menyala, notifikasi HP sendiri yang muncul
-      if (!Adzan.nyala && menit >= awal && menit < awal + 2 && _sudah.add('${ymd(n)}$k-')) pesan(context, '${j[k]! - menit} menit lagi masuk waktu $k, pukul ${jamTeks(j[k]!)} ${namaZona(lokasiSholat.zona)}');
+      if (a.jelang && wajib.contains(k) && !Adzan.nyala && menit >= awal && menit < awal + 2 && _sudah.add('${ymd(n)}$k-')) pesan(context, '${j[k]! - menit} menit lagi masuk waktu $k, pukul ${jamTeks(j[k]!)} ${namaZona(lokasiSholat.zona)}');
       if (menit < j[k]! || menit >= j[k]! + 2 || !_sudah.add('${ymd(n)}$k')) continue;
+      if (!wajib.contains(k)) { // Imsak, Terbit, Dhuha: cukup tulisan kecil
+        if (!Adzan.nyala) pesan(context, 'Telah masuk waktu $k, pukul ${jamTeks(j[k]!)} ${namaZona(lokasiSholat.zona)}');
+        continue;
+      }
       final adzan = Adzan.untuk(k);
       if (!Adzan.nyala) { // kalau menyala, HP sudah berbunyi sendiri, jadi cukup tampilannya
         HapticFeedback.heavyImpact();

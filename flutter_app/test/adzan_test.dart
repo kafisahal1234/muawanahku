@@ -5,9 +5,12 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muawanahqu/adzan.dart';
+import 'package:muawanahqu/atur_sholat.dart';
 import 'package:muawanahqu/data.dart';
 import 'package:muawanahqu/hp.dart';
 import 'package:muawanahqu/layar_atur_adzan.dart';
+import 'package:muawanahqu/layar_atur_sholat.dart';
+import 'package:muawanahqu/lokasi_sholat.dart';
 import 'package:muawanahqu/material.dart';
 import 'package:muawanahqu/pilih_berkas.dart';
 import 'package:muawanahqu/unggah.dart';
@@ -29,6 +32,8 @@ void main() {
     await Hp.siap();
     await Hp.tulis('mq:adzan-pondok', null);
     await Hp.tulis('mq:adzan', null);
+    await Hp.tulis('mq:sholat-atur', null);
+    pasangAturSholat();
     Data.aktif = null;
     Adzan.uji = true;
     awan.clear();
@@ -104,7 +109,7 @@ void main() {
     final j = '${jadwalAkhir()}'.split(',');
     expect(j.length, greaterThan(580));
     expect(j.every((x) => x.split(':')[2] != '1'), isTrue);
-    expect((panggil.last.arguments as Map)['tempat'], 'Metro, Lampung dan sekitarnya');
+    expect((panggil.lastWhere((m) => m.method == 'atur').arguments as Map)['tempat'], 'Metro, Lampung dan sekitarnya');
     await aturPengingatSholat(false);
     expect((Adzan.nyala, jadwalAkhir()), (false, ''));
     await aturPengingatSholat(true);
@@ -134,7 +139,7 @@ void main() {
     expect((Adzan.ada, Adzan.nyala, jadwalAkhir()), (false, false, ''));
     await Adzan.siap(); // akun keluar, HP menjadi tamu lagi
     expect(Adzan.nyala, isTrue);
-    expect(ketPengingat(), '15 menit sebelumnya dan saat masuk waktu');
+    expect(ketPengingat(), 'Lima waktu, juga 15 menit sebelumnya');
   });
 
   test('tanpa internet rekaman lama tetap dipakai', () async {
@@ -152,29 +157,103 @@ void main() {
     expect(panggil.where((m) => m.method == 'izinNotif').length, 1);
   });
 
-  testWidgets('layar adzan: tanpa pilihan per orang, izin yang kurang, dengarkan, hentikan', (t) async {
+  test('pilihan per waktu: yang mati hilang dari jadwal, Imsak hanya bila diminta, sama dengan web', () async {
+    final sejak = DateTime.utc(2027, 1, 3, 17); // 00.00 WIB 4 Januari
+    List<List<String>> jadwal() => [for (final x in Adzan.jadwal(sejak, lokasi: lokasiPondok, hari: 1).split(',')) x.split(':')];
+    expect(jadwal().map((x) => '${x[1]}${x[2]}'), ['02', '00', '12', '10', '22', '20', '32', '30', '42', '40']);
+    await Hp.tulis('mq:adzan-pondok', {'biasa': {'versi': '1', 'nama': 'Contoh', 'ukuran': 1}});
+    await ubahAturSholat({'jelang': false, 'waktu': {'Imsak': 1, 'Zuhur': 0, 'Ashar': 1}});
+    expect(jadwal().map((x) => '${x[1]}${x[2]}'), ['50', '00', '20', '31', '41']); // Imsak ikut, Zuhur mati, Ashar tanpa adzan
+    expect((Adzan.untuk('Ashar'), Adzan.untuk('Maghrib')), (false, true));
+    expect(sholatUntukServer(true), {'lepas': ['jelang', 'Zuhur'], 'tambah': ['Imsak']});
+    expect(sholatUntukServer(false)['lepas'], ['jelang', ...wajib]);
+    expect(ketPengingat(), 'Imsak, Subuh, Ashar, Maghrib, Isya');
+    // isi rusak kembali ke bawaan; Imsak tidak bisa beradzan
+    final a = rapikanAtur({'waktu': {'Imsak': 2, 'Subuh': 9}, 'metode': 'lain', 'koreksi': {'Isya': 99}});
+    expect((a.waktu['Imsak'], a.waktu['Subuh'], a.metode, a.koreksi['Isya']), (mati, suaraAdzan, 'kemenag', 10));
+  });
+
+  test('cara menghitung dan koreksi dipakai semua jadwal; otomatis mengembalikan Kemenag', () async {
+    final d = DateTime.utc(2027, 1, 4), asli = jadwalLengkap(d, lokasiPondok);
+    await ubahAturSholat({'otomatis': false, 'metode': 'tarjih', 'koreksi': {'Ashar': -2}});
+    final j = jadwalLengkap(d, lokasiPondok);
+    expect(j['Subuh']! - asli['Subuh']!, inInclusiveRange(7, 10));
+    expect((j['Ashar']! - asli['Ashar']!, j['Imsak'], j['Terbit'], j['Isya']), (-2, j['Subuh']! - 10, asli['Terbit'], asli['Isya']));
+    expect(jadwalLengkap(d, lokasiPondok, hitunganKemenag), asli);
+    await ubahAturSholat({'otomatis': true});
+    expect(jadwalLengkap(d, lokasiPondok), asli);
+  });
+
+  test('lokasi hanya ikut HP bila dinyalakan; latar belakang dipasang hanya bila diminta', () async {
+    const gps = {'id': 'gps', 'nama': 'Contoh', 'pendek': 'Contoh', 'lat': -5.1, 'lng': 105.3, 'zona': 7, 'tinggi': 50, 'ts': 0, 'v': 3};
+    var dibaca = 0;
+    posisiUji = () async {
+      dibaca++;
+      return (lat: -5.1, lng: 105.3);
+    };
+    addTearDown(() => posisiUji = null);
+    await Hp.tulis('muawanahqu:lokasi-sholat:v2', gps);
+    Object? latar() => (panggil.lastWhere((m) => m.method == 'latar').arguments as Map)['nyala'];
+    await ubahAturSholat({'ikut': false, 'latar': true});
+    await segarkanLokasi();
+    expect((dibaca, latar()), (0, false));
+    await ubahAturSholat({'ikut': true});
+    await segarkanLokasi();
+    expect((dibaca, latar()), (1, true));
+    await Hp.tulis('muawanahqu:lokasi-sholat:v2', null);
+    lokasiSholat = lokasiPondok;
+  });
+
+  testWidgets('Notifikasi waktu sholat: pilih per waktu, izin yang kurang, dengarkan, hentikan', (t) async {
     await Hp.tulis('mq:adzan-pondok', {'biasa': {'versi': '1', 'nama': 'Ustadz Contoh', 'ukuran': 100}});
-    keadaan = {'notif': false, 'tepat': false, 'suara': true, 'berbunyi': false};
-    await tampil(t, const LayarAdzan(), ukuran: const Size(360, 1300));
+    keadaan = {'notif': false, 'tepat': false, 'suara': true, 'berbunyi': false, 'hemat': true};
+    await tampil(t, const LayarNotifSholat(), ukuran: const Size(360, 2000));
     await t.pumpAndSettle();
-    expect(find.byType(Switch), findsNothing);
-    expect(find.text('Ustadz Contoh'), findsOneWidget);
-    expect(find.byKey(const Key('adzan-coba-subuh')), findsNothing);
-    await t.tap(find.text('Izinkan notifikasi'));
+    for (final x in ['Izinkan notifikasi', 'Izinkan alarm', 'Buka pengaturan baterai']) {
+      await t.tap(find.text(x));
+    }
     await t.pumpAndSettle();
-    expect(panggil.any((m) => m.method == 'izinNotif'), isTrue);
-    keadaan = {'notif': true, 'tepat': false, 'suara': true, 'berbunyi': true};
-    await t.tap(find.byKey(const Key('adzan-coba-biasa')));
+    expect(panggil.map((m) => m.method), containsAll(['izinNotif', 'izinTepat', 'izinBaterai']));
+    await t.tap(find.byKey(const Key('waktu-Imsak')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('mode-2')), findsNothing);
+    await t.tap(find.byKey(const Key('mode-1')));
+    await t.pumpAndSettle();
+    expect(aturSholat.waktu['Imsak'], notifBiasa);
+    await t.tapAt(const Offset(180, 20));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('waktu-Zuhur')));
+    await t.pumpAndSettle();
+    keadaan = {'notif': true, 'tepat': true, 'suara': true, 'berbunyi': true};
+    await t.tap(find.text('Dengar adzan'));
     await t.pump(const Duration(milliseconds: 500));
     await t.pump();
-    expect(find.textContaining('Izin alarm belum ada'), findsOneWidget);
-    expect(find.text('Hentikan adzan'), findsOneWidget);
+    expect((panggil.lastWhere((m) => m.method == 'coba').arguments as Map)['ke'], 1);
     keadaan['berbunyi'] = false;
-    await t.tap(find.byKey(const Key('adzan-henti')));
+    await t.tap(find.text('Hentikan adzan'));
     await t.pump(const Duration(milliseconds: 500));
     await t.pumpAndSettle(const Duration(seconds: 1));
     expect(panggil.any((m) => m.method == 'henti'), isTrue);
     expect(find.text('Dengar adzan'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Pengaturan waktu sholat: metode dan koreksi, tulisan besar tidak rusak', (t) async {
+    await tampil(t, const LayarAturSholat(), ukuran: const Size(360, 2400), huruf: 1.5);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('metode-tarjih')), findsNothing);
+    await t.tap(find.byKey(const Key('otomatis')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('metode-mwl')));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('koreksi-Isya1')), 300);
+    await t.ensureVisible(find.byKey(const Key('koreksi-Isya1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('koreksi-Isya1')));
+    await t.pumpAndSettle();
+    expect((hitunganSholat.metode, hitunganSholat.koreksi['Isya'], find.text('+1').evaluate().length), ('mwl', 1, 1));
+    expect(caraHitung(), contains('Liga Muslim Dunia, Subuh −18°, Isya −17°'));
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('Admin memilih dan mengosongkan rekaman; akun lain tidak bisa', (t) async {

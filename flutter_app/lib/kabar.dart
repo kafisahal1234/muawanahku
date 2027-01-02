@@ -79,7 +79,7 @@ abstract final class KabarData {
   static String _https(Object? v) => '${v ?? ''}'.trim().startsWith('https://') ? '${v ?? ''}'.trim() : '';
 
   static ({bool kahfi, bool pagi, bool petang, Map<String, int> jam, int menit}) _ingat() {
-    final w = DateTime.fromMillisecondsSinceEpoch(L.kini(), isUtc: true).add(const Duration(hours: 7)), jam = jadwalLengkap(w, lokasiPondok), m = w.hour * 60 + w.minute, h = L.hariDari(L.today());
+    final w = DateTime.fromMillisecondsSinceEpoch(L.kini(), isUtc: true).add(const Duration(hours: 7)), jam = jadwalLengkap(w, lokasiPondok, hitunganKemenag), m = w.hour * 60 + w.minute, h = L.hariDari(L.today());
     return (kahfi: h == 5 || (h == 4 && m >= 18 * 60), pagi: m >= jam['Subuh']! - 10 && m < 9 * 60, petang: m >= jam['Ashar']! - 10 && m < jam['Maghrib']!, jam: jam, menit: m);
   }
 

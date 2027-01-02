@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'adzan.dart';
+import 'atur_sholat.dart';
 import 'hp.dart';
 import 'waktu.dart';
 import 'wilayah.dart';
@@ -26,6 +27,7 @@ bool get pernahPilihLokasi => Hp.peta(_kunci)['lat'] is num;
 /// Memasang lokasi pilihan yang tersimpan di HP (dipanggil saat aplikasi dibuka).
 Future<void> pasangLokasi() async {
   await Hp.siap();
+  pasangAturSholat();
   final d = Hp.peta(_kunci);
   if (d['lat'] is! num || d['lng'] is! num || !const [7, 8, 9].contains(d['zona'])) return;
   lokasiSholat = (id: '${d['id']}', nama: '${d['nama']}', pendek: '${d['pendek'] ?? d['nama']}', lat: (d['lat']! as num).toDouble(), lng: (d['lng']! as num).toDouble(), zona: (d['zona']! as num).toInt(), tinggi: (d['tinggi'] as num? ?? 30).toDouble());
@@ -46,7 +48,8 @@ Future<LokasiSholat> _jadi(double lat, double lng) async {
 }
 
 /// Membaca posisi HP lalu memakainya. [tanya] = boleh memunculkan pertanyaan izin.
-Future<void> pakaiLokasiHp({bool tanya = true}) async {
+/// [hemat] = cukup dari jaringan, untuk pembaruan di latar belakang.
+Future<void> pakaiLokasiHp({bool tanya = true, bool hemat = false}) async {
   double bulat(double x) => double.parse(x.toStringAsFixed(4));
   final uji = posisiUji;
   if (uji != null) {
@@ -59,7 +62,7 @@ Future<void> pakaiLokasiHp({bool tanya = true}) async {
   if (izin == LocationPermission.denied || izin == LocationPermission.deniedForever) throw const GagalLokasi('Izin lokasi ditolak. Izinkan di pengaturan HP, atau cari kecamatan.');
   Position? p;
   try {
-    p = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)));
+    p = await Geolocator.getCurrentPosition(locationSettings: LocationSettings(accuracy: hemat ? LocationAccuracy.medium : LocationAccuracy.high, timeLimit: const Duration(seconds: 15)));
   } catch (_) {
     // di dalam gedung satelitnya sering tidak tertangkap: cukup yang terakhir diketahui HP, paling lama satu jam lalu
     p = await Geolocator.getLastKnownPosition();
@@ -72,14 +75,15 @@ Future<void> pakaiLokasiHp({bool tanya = true}) async {
 bool _jalan = false;
 
 /// Yang memakai lokasi HP: diperbarui sendiri saat aplikasi dibuka, paling cepat tiap 30 menit, tanpa pernah menanyakan izin.
-Future<void> segarkanLokasi() async {
+/// Yang dipilih sendiri, atau yang mematikan "Ikuti lokasi HP", tidak pernah diubah.
+Future<void> segarkanLokasi({bool hemat = false}) async {
   final d = Hp.peta(_kunci);
   if (d['id'] != 'gps' || _jalan) return;
   _jalan = true;
   try {
     final ts = (d['ts'] as num? ?? 0).toInt();
     if (d['v'] != 3) await simpanLokasi(await _jadi(lokasiSholat.lat, lokasiSholat.lng), ts: ts); // simpanan lama: nama kecamatannya dulu dari titik tengah kecamatan
-    if (DateTime.now().millisecondsSinceEpoch - ts > 30 * 60000) await pakaiLokasiHp(tanya: false);
+    if (aturSholat.ikut && DateTime.now().millisecondsSinceEpoch - ts > 30 * 60000) await pakaiLokasiHp(tanya: false, hemat: hemat);
   } catch (e) {
     debugPrint('lokasi: ${e.runtimeType}');
   } finally {
