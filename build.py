@@ -80,6 +80,8 @@ try:
     if _m.returncode == 0 and len(_m.stdout) > 1000: css = _m.stdout
     else: print("css minify gagal:", _m.stderr[:300])
 except Exception as _e: print("css minify gagal:", _e)
+# v29.8: letter-spacing (diwarisi dari body) mematikan ligatur huruf LPMQ: lam alif tidak bersilang, tanda mad melayang. Setiap aturan berhuruf LPMQ atau huruf kitab pilihan diberi 0.
+css = re.sub(r"\{([^{}]*(?:LPMQ|var\(--mk-huruf)[^{}]*)\}", lambda m: m.group(0) if "letter-spacing" in m.group(1) else "{" + m.group(1).rstrip(";") + ";letter-spacing:0}", css)
 _css = css.encode(); CSSH = hashlib.sha1(_css).hexdigest()[:10]
 open(f"dist/app.{CSSH}.css", "wb").write(_css)
 os.remove("dist/app.js")

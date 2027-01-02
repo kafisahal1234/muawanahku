@@ -10,9 +10,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v29.8", tgl: "2 Jan 2027", penting: false,
+  { v: "v29.9", tgl: "2 Jan 2027", penting: false,
     staf: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."],
     wali: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."] },
+  { v: "v29.8", tgl: "2 Jan 2027", penting: false,
+    staf: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."],
+    wali: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."] },
   { v: "v29.7", tgl: "2 Jan 2027", penting: false,
     staf: ["Jadwal mengajar kembali berupa tabel: semua kelas terlihat sekaligus, ketuk kotaknya untuk memilih pelajaran dan guru.", "Semua jam diatur di tab Jam, termasuk jam khusus untuk hari yang jamnya berbeda."],
     wali: [] },
