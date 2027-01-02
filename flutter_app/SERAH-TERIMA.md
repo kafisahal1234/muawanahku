@@ -225,3 +225,8 @@ Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali
 - Setoran guru: dilanjutkan dari HP hanya bila mengunduh sepekan setoran satu pondok lebih sedikit daripada seluruh setoran santrinya (`_kueriBaru`), karena menyaring santri dan tanggal sekaligus perlu indeks yang belum ada di database.
 - `mk_log` tidak pernah didengar di HP, hanya dimuat saat layarnya dibuka.
 - Uji: `test/arsip_test.dart` (database tiruan) dan bagian "catatan lama dari HP" di `integration_test/masuk_test.dart`.
+
+## Mushaf dirapikan (sama dengan web v30.1, 2 Jan 2027)
+- `lib/mushaf.dart`: tanpa ekor nun panjang, tepi halaman 6, tanda nomor ayat dan kepala surah digambar baru (`BingkaiAyat`, `KepalaSurah`), tombol layar penuh di samping nomor halaman (tombol kembali menutupnya dulu).
+- `harakat` dan `judulArab` di `lib/quran_meta.dart` = `NAMA_AR` dan `JUDUL_AR` di `src/quran_nama.js` web; ubah bersamaan. Belum diperiksa ustadz.
+- Diukur `test/letak_mushaf.dart` + `uji/tabrakan.py`: tidak ada kata bertumpuk di 604 halaman layar HP biasa; layar kecil hanya dua sentuhan 4 sampai 6 titik.

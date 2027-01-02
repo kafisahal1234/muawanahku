@@ -170,6 +170,7 @@ class LayarQuranHalaman extends StatefulWidget implements GeserSendiri {
 class _LayarQuranHalamanState extends State<LayarQuranHalaman> {
   PageController? _geser;
   int hal = 0;
+  bool penuh = false; // layar penuh: kepala layar dan pemutar disembunyikan
 
   @override
   void initState() {
@@ -219,8 +220,14 @@ class _LayarQuranHalamanState extends State<LayarQuranHalaman> {
   }
 
   @override
-  Widget build(BuildContext context) => KerangkaQuran(
-        kepala: (context, w) => KepalaBaca(
+  Widget build(BuildContext context) => PopScope(
+        // tombol kembali menutup layar penuh dulu
+        canPop: !penuh,
+        onPopInvokedWithResult: (sudah, _) {
+          if (!sudah && penuh) setState(() => penuh = false);
+        },
+        child: KerangkaQuran(
+        kepala: (context, w) => penuh ? const SizedBox(width: double.infinity) : KepalaBaca(
           w: w,
           kecil: hal == 0 ? 'Juz ${juzDari(widget.s, widget.a)}' : 'Halaman $hal, Juz ${juzDari(_awal.$1, _awal.$2)}',
           besar: namaSurah(_awal.$1),
@@ -234,7 +241,7 @@ class _LayarQuranHalamanState extends State<LayarQuranHalaman> {
           labelLain: 'Tampilan per ayat',
           lain: _perAyat,
         ),
-        bawah: (context, w) => BarMurottal(mulai: _awal, w: w),
+        bawah: (context, w) => penuh ? SizedBox(height: MediaQuery.paddingOf(context).bottom) : BarMurottal(mulai: _awal, w: w),
         isi: (context, w) {
           _mulai();
           // dari kanan ke kiri seperti mushaf: halaman berikutnya ada di sebelah kiri
@@ -248,12 +255,12 @@ class _LayarQuranHalamanState extends State<LayarQuranHalaman> {
               void ketuk(Ayat x) => aksiAyat(context, x, lihatTerjemah: () => _perAyat(x));
               return Semantics(
                 label: 'Halaman ${i + 1}',
-                child: AturQuran.khusus ? HalamanKhusus(i + 1, w: w, ketuk: ketuk) : HalamanMushaf(i + 1, w: w, ketuk: ketuk),
+                child: AturQuran.khusus ? HalamanKhusus(i + 1, w: w, ketuk: ketuk) : HalamanMushaf(i + 1, w: w, ketuk: ketuk, penuh: penuh, gantiPenuh: () => setState(() => penuh = !penuh)),
               );
             },
           );
         },
-      );
+      ));
 }
 
 // ---------- per ayat ----------
@@ -404,7 +411,7 @@ class _LayarQuranAyatState extends State<LayarQuranAyat> {
           final atas = Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Column(children: [
-              KepalaSurah(s),
+              KepalaSurah(s, gelap: w.gelap),
               const SizedBox(height: 8),
               Text('${x.nama} · ${x.arti}', style: TextStyle(fontWeight: FontWeight.w600, color: w.redup)),
               if (adaBasmalah(s)) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(basmalah, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Naskh'], fontSize: AturQuran.ukuran, height: 1.8, color: w.tinta))),

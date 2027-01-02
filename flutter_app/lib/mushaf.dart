@@ -14,7 +14,7 @@ const _huruf = TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: ['Naskh'], heig
 /// Huruf ditinggikan sedikit supaya seimbang dengan lebarnya (sama dengan web).
 const _tinggiHuruf = 1.12;
 
-/// Bentuk lebar bawaan hurufnya: ekor nun dan sin yang memanjang, serta kaf panjang.
+/// Bentuk lebar bawaan hurufnya; dipakai untuk kaf panjang saja.
 const _fiturLebar = [FontFeature('ss01')];
 
 /// Jarak antarkata paling rapat, terhadap ukuran huruf.
@@ -75,46 +75,44 @@ class AkhirAyat extends StatelessWidget {
   final double ukuran;
   final WarnaQuran w;
 
-  static double lebar(double ukuran) => ukuran * 1.5;
+  static double lebar(double ukuran) => ukuran * 1.72;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         width: lebar(ukuran),
-        height: ukuran * 1.5,
+        height: lebar(ukuran),
         child: CustomPaint(
-          painter: BingkaiAyat(w.gelap ? const Color(0xFFCBA878) : const Color(0xFF9A7443)),
+          painter: BingkaiAyat(w.gelap ? const Color(0xFFCDB27E) : const Color(0xFF8A5A2B)),
           child: Center(child: Text(angkaArab(n), textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', height: 1, fontWeight: FontWeight.w700, fontSize: ukuran * (n > 99 ? .5 : .6), color: w.gelap ? const Color(0xFFE2C79A) : const Color(0xFF6E5636)))),
         ),
       );
 }
 
-/// Bingkai nomor ayat: dua lingkaran berisi garis miring seperti tali, dengan simpul kecil di atas dan bawah. Digambar sendiri supaya tajam.
+/// Bingkai nomor ayat: dua lingkaran di dalam tepi bergelombang, dengan simpul kecil di atas dan bawah (sama dengan web).
 class BingkaiAyat extends CustomPainter {
   const BingkaiAyat(this.warna);
   final Color warna;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero), r = size.shortestSide * .43, d = r * .84;
+    final c = size.center(Offset.zero), r = size.shortestSide * .415;
     final garis = Paint()
       ..color = warna
       ..style = PaintingStyle.stroke
       ..isAntiAlias = true;
-    canvas
-      ..drawCircle(c, r, garis..strokeWidth = r * .05)
-      ..drawCircle(c, d, garis);
-    final tali = Path();
-    for (var i = 0; i < 40; i++) {
-      final a = i * math.pi / 20;
-      tali
-        ..moveTo(c.dx + math.cos(a) * d, c.dy + math.sin(a) * d)
-        ..lineTo(c.dx + math.cos(a + .16) * r, c.dy + math.sin(a + .16) * r);
+    final tepi = Path()..moveTo(c.dx + r, c.dy);
+    for (var i = 1; i <= 16; i++) {
+      final a = i * math.pi / 8;
+      tepi.arcToPoint(c + Offset(math.cos(a), math.sin(a)) * r, radius: Radius.circular(r * .205));
     }
-    canvas.drawPath(tali, garis);
+    canvas
+      ..drawPath(tepi, garis..strokeWidth = r * .06)
+      ..drawCircle(c, r * .928, garis..strokeWidth = r * .042)
+      ..drawCircle(c, r * .82, garis..strokeWidth = r * .066);
     final isi = Paint()..color = warna;
     for (final y in const [-1.0, 1.0]) {
-      final o = c + Offset(0, y * r * 1.02);
-      canvas.drawPath(Path()..addPolygon([o + Offset(0, r * .17), o + Offset(r * .26, 0), o - Offset(0, r * .17), o - Offset(r * .26, 0)], true), isi);
+      final o = c + Offset(0, y * r * 1.09);
+      canvas.drawPath(Path()..addPolygon([o + Offset(0, r * .12), o + Offset(r * .115, 0), o - Offset(0, r * .12), o - Offset(r * .115, 0)], true), isi);
     }
   }
 
@@ -122,32 +120,117 @@ class BingkaiAyat extends CustomPainter {
   bool shouldRepaint(BingkaiAyat lama) => lama.warna != warna;
 }
 
-/// Kepala surah: jenis, nama Arab, jumlah ayat.
+/// Kepala surah: pita hijau bermotif bintang dengan papan nama berujung lancip (gambar sendiri, sama dengan web).
 class KepalaSurah extends StatelessWidget {
-  const KepalaSurah(this.s, {super.key, this.tinggi, this.ukuran = 22});
+  const KepalaSurah(this.s, {super.key, this.tinggi, this.ukuran = 22, this.gelap = false});
   final int s;
   final double? tinggi;
   final double ukuran;
+  final bool gelap;
 
   @override
   Widget build(BuildContext context) {
-    final x = daftarSurah[s - 1];
-    Widget tepi(String t, TextAlign a) => Expanded(child: Text(t, textAlign: a, maxLines: 1, textScaler: TextScaler.noScaling, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)));
-    return Container(
-      height: tinggi,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: tinggi == null ? 8 : 0),
-      decoration: BoxDecoration(color: const Color(0xFF1E4A3C), borderRadius: BorderRadius.circular(6), border: Border.all(color: const Color(0xFF6FA791), width: 1.4)),
-      child: Row(children: [
-        tepi(x.jenis, TextAlign.left),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 18, vertical: tinggi == null ? 6 : 2),
-          decoration: BoxDecoration(color: const Color(0xFF14251E), borderRadius: BorderRadius.circular(30), border: Border.all(color: const Color(0xFFD9C39A), width: 1.4)),
-          child: Text('\u0633\u064f\u0648\u0631\u064e\u0629\u064f ${x.arab}', textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: _huruf.copyWith(fontSize: ukuran, height: 1.35, color: const Color(0xFFF3E6C8))),
+    final x = daftarSurah[s - 1], dasar = gelap ? const Color(0xFF123A2B) : const Color(0xFF17573F);
+    Widget tepi(String t) => Expanded(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(color: dasar, borderRadius: BorderRadius.circular(20)),
+                child: Text(t, maxLines: 1, textScaler: TextScaler.noScaling, style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w600)),
+              ),
+            ),
+          ),
+        );
+    return SizedBox(
+      height: tinggi ?? 52,
+      child: CustomPaint(
+        painter: _PitaSurah(gelap),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9),
+          child: Row(children: [
+            tepi(x.jenis),
+            CustomPaint(
+              painter: _PapanSurah(gelap),
+              child: Container(
+                height: double.infinity,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Text(judulArab[s - 1], textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, maxLines: 1, style: _huruf.copyWith(fontSize: ukuran, height: 1.35, letterSpacing: 0, color: gelap ? const Color(0xFFF0DFB6) : const Color(0xFF153F2F))),
+              ),
+            ),
+            tepi('${x.ayat} Ayat'),
+          ]),
         ),
-        tepi('${x.ayat} Ayat', TextAlign.right),
-      ]),
+      ),
     );
   }
+}
+
+const _emasPita = Color(0xFFD9B876), _emasPitaGelap = Color(0xFFB8985A);
+
+class _PitaSurah extends CustomPainter {
+  const _PitaSurah(this.gelap);
+  final bool gelap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final emas = gelap ? _emasPitaGelap : _emasPita, luar = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8));
+    final garis = Paint()
+      ..color = const Color(0xFFE8CE93).withValues(alpha: .34)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .9;
+    canvas
+      ..save()
+      ..clipRRect(luar)
+      ..drawRRect(luar, Paint()..color = gelap ? const Color(0xFF123A2B) : const Color(0xFF17573F));
+    // bintang delapan sudut (dua persegi) yang bersambung
+    const u = 26.0;
+    final m = size.center(Offset.zero), kolom = (size.width / u / 2).ceil(), baris = (size.height / u / 2).ceil();
+    for (var i = -kolom; i <= kolom; i++) {
+      for (var j = -baris; j <= baris; j++) {
+        final c = m + Offset(i * u, j * u);
+        canvas
+          ..drawRect(Rect.fromCenter(center: c, width: 11, height: 11), garis)
+          ..drawPath(Path()..addPolygon([c + const Offset(0, -7.8), c + const Offset(7.8, 0), c + const Offset(0, 7.8), c + const Offset(-7.8, 0)], true), garis)
+          ..drawCircle(c, 2.2, garis)
+          ..drawLine(c + const Offset(7.8, 0), c + const Offset(u - 7.8, 0), garis)
+          ..drawLine(c + const Offset(0, 7.8), c + const Offset(0, u - 7.8), garis);
+      }
+    }
+    final tepi = Paint()
+      ..color = emas
+      ..style = PaintingStyle.stroke;
+    canvas
+      ..restore()
+      ..drawRRect(luar.deflate(.75), tepi..strokeWidth = 1.5)
+      ..drawRRect(luar.deflate(4), tepi..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_PitaSurah lama) => lama.gelap != gelap;
+}
+
+class _PapanSurah extends CustomPainter {
+  const _PapanSurah(this.gelap);
+  final bool gelap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Path bentuk(double n) {
+      final w = size.width - n, h = size.height;
+      return Path()
+        ..addPolygon([Offset(n + 16, 0), Offset(w - 16, 0), Offset(w - 10, h * .28), Offset(w, h / 2), Offset(w - 10, h * .72), Offset(w - 16, h), Offset(n + 16, h), Offset(n + 10, h * .72), Offset(n, h / 2), Offset(n + 10, h * .28)], true);
+    }
+
+    canvas
+      ..drawPath(bentuk(0), Paint()..color = gelap ? _emasPitaGelap : _emasPita)
+      ..drawPath(bentuk(2), Paint()..color = gelap ? const Color(0xFF1D1A12) : const Color(0xFFFFFBF0));
+  }
+
+  @override
+  bool shouldRepaint(_PapanSurah lama) => lama.gelap != gelap;
 }
 
 /// Teks satu ayat dengan atau tanpa warna tajwid, mengalir biasa (tampilan per ayat).
@@ -336,7 +419,7 @@ _Tata _hitung(int p, double lebar, double tinggi) => _tata['$p|${lebar.round()}|
         b.ukuran = math.min(fs, 20 * w / math.max(b.alami, 1));
         if (!b.tengah && b.butir.length > 1) _ratakan(b, w);
       }
-      return _Tata(fs, tengah ? tb : math.min(tb, fs * 2.75), isi);
+      return _Tata(fs, tengah ? tb : math.min(tb, fs * 3.1), isi);
     }();
 
 /// Untuk uji: ukuran huruf, tinggi baris, dan baris terlebar halaman [p] pada ruang yang tersedia.
@@ -352,8 +435,7 @@ final _waqafAwal = RegExp('^[\u06d6-\u06dc\u08d6]+');
 
 /// Kata berekor (ن س ص ع ح ج ي م) yang diikuti kata berawalan huruf rendah (و ر ز) atau tanda waqaf.
 final _berekor = RegExp('[\u0646\u0633\u0634\u0635\u0636\u0639\u063a\u062d\u062e\u062c\u064a\u0649\u0645][\u064b-\u0670\u06d5-\u06ed\u08d6 ]*\$'), _rendah = RegExp('^[\u06d6-\u06ed]*[\u0648\u0631\u0632]');
-// sesudah ya, ekornya digambar melewati tempatnya sendiri, jadi tidak dipakai
-final _ekor = RegExp('(?<!\u064a[\u064b-\u0652]*)[\u0646\u0633\u0634\u0635\u0636][\u064b-\u0652]*\$'), _kaf = RegExp('\u0643[\u064b-\u065f\u0670]*[\u0620-\u064a]');
+final _kaf = RegExp('\u0643[\u064b-\u065f\u0670]*[\u0620-\u064a]');
 
 /// Mengisi ruang longgar satu baris dengan memanjangkan huruf: bentuk lebar bawaan hurufnya dulu, lalu kasyidah. Sisanya jarak antarkata.
 void _ratakan(_Baris b, double w) {
@@ -371,12 +453,8 @@ void _ratakan(_Baris b, double w) {
     return true;
   }
 
-  // ekor panjang paling banyak satu, diutamakan sebelum nomor ayat
+  // ekor nun yang panjang tidak dipakai lagi: terlihat seperti garis kosong (sama dengan web v30.1)
   final kata = [for (final x in b.butir) if (x.i >= 0) x];
-  final ekor = [for (final (n, x) in b.butir.indexed) if (x.i >= 0 && _ekor.hasMatch(x.teks)) (x: x, utama: n + 1 < b.butir.length && b.butir[n + 1].i < 0)];
-  for (final e in ekor.where((e) => e.utama).followedBy(longgar > 60 ? ekor.where((e) => !e.utama) : const [])) {
-    if (pakai(e.x)) break;
-  }
   var kaf = 0;
   for (final x in kata) {
     if (kaf < 2 && !x.luas && !_berekor.hasMatch(x.teks) && _kaf.hasMatch(x.teks) && pakai(x)) kaf++;
@@ -443,8 +521,12 @@ List<Map<String, Object>> letakKata(int p, double lebar, double tinggi) {
 }
 
 class HalamanMushaf extends StatelessWidget {
-  const HalamanMushaf(this.p, {super.key, required this.w, required this.ketuk});
+  const HalamanMushaf(this.p, {super.key, required this.w, required this.ketuk, this.penuh = false, this.gantiPenuh});
   final int p;
+
+  /// Layar penuh: kepala layar dan pemutar disembunyikan; tombolnya di samping nomor halaman.
+  final bool penuh;
+  final VoidCallback? gantiPenuh;
   final WarnaQuran w;
   final void Function(Ayat) ketuk;
 
@@ -543,7 +625,7 @@ class HalamanMushaf extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, k) {
-          final tinggi = k.maxHeight - 34, lebar = math.min(k.maxWidth - 24, math.max(480.0, math.min(tinggi * .6, 900.0)));
+          final tinggi = k.maxHeight - 28, lebar = math.min(k.maxWidth - 12, math.max(480.0, math.min(tinggi * .6, 900.0)));
           if (lebar < 100 || tinggi < 150) return const SizedBox.shrink();
           final t = _hitung(p, lebar, tinggi);
           return Center(
@@ -554,13 +636,26 @@ class HalamanMushaf extends StatelessWidget {
                 builder: (context, m, _) => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (final b in t.baris)
                     switch (b) {
-                      final BarisKepala x => SizedBox(height: t.tinggi, child: Center(child: KepalaSurah(x.s, tinggi: t.tinggi * .86, ukuran: math.min(t.ukuran * .9, t.tinggi * .5)))),
+                      final BarisKepala x => SizedBox(height: t.tinggi, child: Center(child: KepalaSurah(x.s, gelap: w.gelap, tinggi: math.min(t.tinggi * .92, 64), ukuran: math.min(t.ukuran * .9, t.tinggi * .5)))),
                       BarisBasmalah() => SizedBox(height: t.tinggi, child: Center(child: Text(basmalah, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: _huruf.copyWith(fontSize: t.ukuran * 1.04, color: w.tinta)))),
                       final _Baris x => _barisTeks(x, t.tinggi, lebar, m),
                       _ => const SizedBox.shrink(),
                     },
-                  const SizedBox(height: 4),
-                  Text('$p', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 12.5, color: w.redup)),
+                  SizedBox(
+                    height: 26,
+                    child: Stack(alignment: Alignment.center, children: [
+                      Text('$p', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 12.5, color: w.redup)),
+                      if (gantiPenuh case final f?)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Semantics(
+                            button: true,
+                            label: penuh ? 'Keluar dari layar penuh' : 'Layar penuh',
+                            child: InkResponse(key: Key('layar-penuh-$p'), onTap: f, radius: 24, child: SizedBox(width: 48, height: 26, child: Icon(penuh ? Icons.fullscreen_exit : Icons.fullscreen, size: 22, color: w.redup))),
+                          ),
+                        ),
+                    ]),
+                  ),
                 ]),
               ),
             ),
@@ -581,7 +676,7 @@ class HalamanKhusus extends StatelessWidget {
         for (final (s, a) in Quran.isiHalaman(p)) ...[
           if (a == 1) ...[
             const SizedBox(height: 6),
-            KepalaSurah(s),
+            KepalaSurah(s, gelap: w.gelap),
             if (adaBasmalah(s)) Padding(padding: const EdgeInsets.only(top: 12), child: Text(basmalah, textAlign: TextAlign.center, textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: _huruf.copyWith(fontSize: AturQuran.ukuran, height: 1.6, color: w.tinta))),
           ],
           InkWell(
