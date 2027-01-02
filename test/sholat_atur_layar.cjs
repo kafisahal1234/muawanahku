@@ -1,4 +1,4 @@
-// Pengaturan waktu sholat dan Notifikasi waktu sholat (v29.9), tamu dan ustadz. Harus "ATUR LAYAR SALAH 0". Server dist :8765. Gambar: test/out/sholat_atur/
+// Pengaturan waktu sholat dan Notifikasi waktu sholat (v29.10), tamu dan ustadz. Harus "ATUR LAYAR SALAH 0". Server dist :8765. Gambar: test/out/sholat_atur/
 const { chromium } = require("playwright"), fs = require("fs"); let salah = 0; const cek = (ok, t, x) => { if (!ok) { salah++; console.log("SALAH", t, x || ""); } };
 fs.mkdirSync("test/out/sholat_atur", { recursive: true });
 const SEED = fs.readFileSync("test/contoh/seed.json", "utf8");
