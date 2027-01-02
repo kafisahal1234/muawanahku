@@ -326,6 +326,13 @@ Future<void> bukaBacaan(BuildContext context, int s, [int a = 1]) async {
   if (context.mounted) await buka(context, m == 'ayat' ? LayarQuranAyat(s: s, a: a) : LayarQuranHalaman(s: s, a: a));
 }
 
+/// Beberapa kata awal juz, tanpa tanda awal hizb (sama dengan AwalAyat di src/quran.js).
+String awalAyat(int s, int a) {
+  final k = Quran.teks(s, a).replaceAll('\u06de', '').trim().split(RegExp(r'\s+'));
+  final huruf = k.take(3).join(' ').replaceAll(RegExp('[\u064b-\u065f\u0670\u06d6-\u06ed]'), '').length;
+  return k.take(huruf > 15 ? 2 : 3).join(' ');
+}
+
 class NomorBintang extends StatelessWidget {
   const NomorBintang(this.n, {super.key, this.besar = 42, required this.w});
   final int n;
@@ -586,7 +593,7 @@ class _LayarQuranState extends State<LayarQuran> {
                           final j = juz[i];
                           final (s, a) = awalJuz[j - 1];
                           final (s2, a2) = akhirJuz(j);
-                          return _baris(w, n: j, judul: 'Juz $j', sub: '${namaSurah(s)} $a - ${namaSurah(s2)} $a2', ukuran: 19, arab: Quran.siap ? Quran.teks(s, a).split(' ').take(2).join(' ') : '', ketuk: () => bukaBacaan(context, s, a));
+                          return _baris(w, n: j, judul: 'Juz $j', sub: '${namaSurah(s)} $a - ${namaSurah(s2)} $a2', ukuran: 19, arab: Quran.siap ? awalAyat(s, a) : '', ketuk: () => bukaBacaan(context, s, a));
                         },
                       ),
                 _ => ListView(padding: EdgeInsets.only(bottom: bawah), children: [
