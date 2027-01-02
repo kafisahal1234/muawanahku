@@ -41,7 +41,7 @@ with sync_playwright() as p:
                 g.screenshot(path=str(O / f"cetak_{t}_isi.png")); baris.last.click(); g.wait_for_timeout(1200)
                 cek(t + " daftar isi ke fasal terakhir", g.locator(".mk-hal .mk-nohal", has_text=f"- {angka(ht)} -").count() == 1)
                 g.screenshot(path=str(O / f"cetak_{t}_akhir.png"))
-        # v29.2 judul asli dengan sebutan lain (`kenal`), dan tetap ketemu dengan semua namanya
+        # v29.3 judul asli dengan sebutan lain (`kenal`), dan tetap ketemu dengan semua namanya
         g.evaluate("__nav.go('maktabahKitab', {k:'abisyuja'})"); g.wait_for_timeout(900)
         cek(nama + " judul asli", g.locator(".mk-info h1").inner_text() == "Al-Ghayah wat Taqrib", g.locator(".mk-info h1").inner_text())
         cek(nama + " keterangan Abi Syuja'", g.locator(".mk-info-kiri > .mk-kenal").inner_text() == "Matan Abi Syuja'")
