@@ -391,7 +391,11 @@ void main() {
 
     // Absen cepat dari daftar tugas: satu alpa, simpan, baca dokumennya.
     await bagian('absen-cepat', () async {
-      await t.tap(find.byKey(const Key('bilah-aksi')));
+      final dhuha0 = find.text('Absen halaqah Dhuha');
+      await tunggu(t, dhuha0);
+      await Scrollable.ensureVisible(t.element(dhuha0), alignment: .5);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(dhuha0);
       await tunggu(t, find.byKey(const Key('lembar-simpan')));
       // tunggu lembar selesai naik, supaya ketukan tidak meleset
       for (var i = 0; i < 10; i++) {
@@ -959,7 +963,7 @@ void main() {
       await gambar(t, '25b-tamu-pondok');
       await t.tap(find.byKey(const Key('tab-Pengaturan')));
       await tunggu(t, find.text('Umum'));
-      expect(find.text('15 menit sebelumnya dan saat masuk waktu'), Platform.isAndroid ? findsOneWidget : findsNothing, reason: 'tamu diberi tahu waktu sholat sendiri');
+      expect(find.text('Lima waktu, juga 15 menit sebelumnya'), findsOneWidget, reason: 'tamu diberi tahu waktu sholat sendiri');
       await gambar(t, '25c-tamu-pengaturan');
       await t.tap(find.byKey(const Key('tab-Pondok')));
       await tunggu(t, find.byKey(const Key('tamu-masuk')));
