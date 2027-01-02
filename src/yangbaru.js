@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.3", tgl: "2 Jan 2027", penting: false,
+    staf: ["Waktu sholat: nama kecamatan dari lokasi HP sekarang lebih tepat, dan tulisannya ringkas satu baris."],
+    wali: ["Waktu sholat: nama kecamatan dari lokasi HP sekarang lebih tepat, dan tulisannya ringkas satu baris."] },
   { v: "v29.2", tgl: "2 Jan 2027", penting: true,
     staf: ["Jadwal mengajar: jam pelajaran tidak lagi paten. Setiap pelajaran punya jam mulai dan selesai sendiri, dan satu kelas boleh punya lebih dari dua pelajaran sehari.", "Wadir Kurikulum mengaturnya di Kurikulum, Jadwal & Pengampu: pilih hari, ketuk Tambah pelajaran, lalu tulis kelas, pelajaran, guru, dan jamnya.", "Guru yang ditulis di jadwal otomatis mendapat menu mapel dan kelas itu. Catatan dan nilai yang sudah lewat tidak berubah."],
     wali: [] },
