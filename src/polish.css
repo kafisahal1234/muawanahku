@@ -9796,3 +9796,6 @@ html[data-tema=gelap] .jd-tambah{border-color:#3F5A4B;color:#8FE0B5}
 html[data-tema=gelap] .jd-galat{color:#FFB4A8}
 .jd-kisi+.card{margin-top:12px}
 html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54441F)}
+/* v29.3 nama tempat ringkas dan selalu satu baris: yang panjang dipotong "…", tidak menggeser isi kotak */
+.ks{grid-template-columns:minmax(0,1fr)}.ks3-kiri{min-width:0;flex:1}.ks3-cd{flex:none}.ks3-kiri small{display:flex;gap:4px;min-width:0;white-space:nowrap}.ks3-kiri small i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.shj-lok{max-width:100%}.shj-lok em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shj-lok svg,.shj-lok span{flex:none}
