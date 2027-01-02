@@ -447,6 +447,10 @@ List<String> perKalimat(String t) {
   return hasil;
 }
 
+/// Huruf doa, dzikir, dan kalam: Amiri (pilihan Ustadz Kafi, 2 Januari 2027). Ayat tetap LPMQ karena tanda ruku' tidak ada di Amiri.
+/// Bahasa Arab harus disebut: pada HP berbahasa Indonesia Amiri memakai koma Jawi yang terbalik.
+const gayaDoa = TextStyle(fontFamily: 'Amiri', fontFamilyFallback: ['Naskh'], locale: Locale('ar'));
+
 class TeksArab extends StatelessWidget {
   const TeksArab(this.t, {super.key, required this.ukuran, required this.w, this.tengah = true});
   final String t;
@@ -456,7 +460,7 @@ class TeksArab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final x in perKalimat(t)) Text(x, textDirection: TextDirection.rtl, textAlign: tengah ? TextAlign.center : TextAlign.right, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: ukuran, height: 1.95, color: w.tinta)),
+        for (final x in perKalimat(t)) Text(x, textDirection: TextDirection.rtl, textAlign: tengah ? TextAlign.center : TextAlign.right, textScaler: TextScaler.noScaling, style: gayaDoa.copyWith(fontSize: ukuran, height: 1.95, color: w.tinta)),
       ]);
 }
 
@@ -635,7 +639,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
   void _atur() => lembar<void>(context, 'Tampilan', (c, set) {
         Widget saklar(String t, String k) => SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t, style: const TextStyle(fontSize: 15)), value: AturDzikir.pilihan(k), onChanged: (v) => AturDzikir.atur({k: v}).then((_) => set(() {})));
         return [
-          GeserUkuran(judul: 'Ukuran huruf Arab', nilai: AturDzikir.ukuran, dari: 20, sampai: 44, langkah: 1, ubah: (v) => AturDzikir.atur({'uk': v.round()}).then((_) => set(() {})), contoh: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ', arab: true),
+          GeserUkuran(judul: 'Ukuran huruf Arab', nilai: AturDzikir.ukuran, dari: 20, sampai: 44, langkah: 1, ubah: (v) => AturDzikir.atur({'uk': v.round()}).then((_) => set(() {})), contoh: 'سُبْحَانَ اللّٰهِ وَبِحَمْدِهٖ', arab: true, gaya: gayaDoa),
           saklar('Tampilkan latin', 'latin'),
           saklar('Tampilkan arti', 'arti'),
           saklar('Lanjut otomatis setelah hitungan penuh', 'lanjut'),
@@ -812,7 +816,7 @@ class _LayarBacaDzikirState extends State<LayarBacaDzikir> {
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(teksDari(it['latin']), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: w.tinta)), if (AturDzikir.pilihan('arti')) Text(teksDari(it['arti']), style: TextStyle(fontSize: 13.5, color: w.redup))])),
               const SizedBox(width: 8),
-              Text(teksDari(it['arab']), textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'Naskh', fontSize: AturDzikir.ukuran * .9, height: 1.6, color: w.tinta)),
+              Text(teksDari(it['arab']), textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling, style: gayaDoa.copyWith(fontSize: AturDzikir.ukuran * .9, height: 1.6, color: w.tinta)),
             ]),
           );
         }
