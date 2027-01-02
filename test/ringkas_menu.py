@@ -42,10 +42,10 @@ async def main():
             cek(await pg.locator("text=Pantauan").count() > 0 or w == 390, "Pantauan hilang dari panel"); await pg.evaluate("__nav.setTab('pantauan')"); await pg.wait_for_timeout(900); await pg.screenshot(path=str(OUT / f"ringkas_syamsul_{w}_{t}_pantauan.png"), full_page=True)
             j = await pg.evaluate("[...document.querySelectorAll('.rp-ht b')].map(x=>x.textContent)"); print("pantauan mudir:", j); cek("Pelanggaran" not in j and "Sedang di luar pondok" in j, f"pantauan mudir {j}")
             await ke(pg, "laporan"); await pg.locator(".lm-b:has-text('Rapat evaluasi')").click(); await pg.wait_for_timeout(1200); cek("Rapat Evaluasi" in await pg.locator(".sub-h").first.inner_text(), "Rapat Evaluasi tidak terbuka"); await c.close()
-            c, pg = await periksa(b, "yudistira", [("kesantrian", "{}", ["Izin dan pelanggaran", "Surat Izin", "Form BAP", "Riwayat dan koreksi"]), ("asramaSaya", "{}", ["Mutaba'ah", "Biodata santri"]), ("laporan", "{}", ["Rapat evaluasi bulanan"])], [("izinPelanggaran", ",pondok:'29'", 2)], w, h, t); await c.close()
-        c, pg = await periksa(b, "hidayat", [("pengelolaan", "{}", ["Peringkat & Tasmi'", "Ujian Iqro'", "Data awal hafalan", "Koreksi input tahfidz"])], [("peringkatTasmi", "", 2)]); await c.close()
+            c, pg = await periksa(b, "yudistira", [("kesantrian", "{}", ["Izin & Pelanggaran", "Surat Izin", "Form BAP", "Riwayat & Koreksi"]), ("asramaSaya", "{}", ["Mutaba'ah", "Biodata Santri"]), ("laporan", "{}", ["Rapat evaluasi bulanan"])], [("izinPelanggaran", ",pondok:'29'", 2)], w, h, t); await c.close()
+        c, pg = await periksa(b, "hidayat", [("pengelolaan", "{}", ["Peringkat & Tasmi'", "Ujian Iqro'", "Data Awal Hafalan", "Koreksi Input Tahfidz"])], [("peringkatTasmi", "", 2)]); await c.close()
         # Wadir Kurikulum tetap bisa mengubah jadwal dari halaman gabungan
-        c, pg = await periksa(b, "kaafi", [("kurikulum", "{}", ["Jadwal & Pengampu", "Silabus", "Kalender"])], [("jadwalPengampu", ",ro:false", 3)])
+        c, pg = await periksa(b, "kaafi", [("kurikulum", "{}", ["Jadwal & Pengampu", "Silabus", "Kalender", "Koreksi Input Mapel"])], [("jadwalPengampu", ",ro:false", 3)])
         await pg.locator(".gb-seg button").first.click(); await pg.wait_for_timeout(400); await pg.locator(".jd-r").first.click(); await pg.wait_for_timeout(400); cek(await pg.locator(".sheet select").count() > 0, "Wadir Kurikulum tidak bisa mengubah jadwal"); await c.close()
         # guru: koreksi lewat tab Riwayat
         c, pg = await periksa(b, "rangga", [("tahfidz", "{}", ["Ziyadah", "Tasmi'"]), ("asramaSaya", "{}", ["Mutaba'ah"])], [])

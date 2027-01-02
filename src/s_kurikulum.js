@@ -3,7 +3,7 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, MenuEvaluasi, MenuBaris } from "./common.js";
+import { me, MenuEvaluasi } from "./common.js";
 import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
 import { LembarPelajaran, LembarJam, LembarDaftarJam, jamDipakai, hapusJadwal, bolehAturJadwal } from "./jadwal.js";
 import { Panel } from "./s_rekapmodul.js";
@@ -40,8 +40,11 @@ export function Kurikulum({ ro }) {
       <${Tile} icon="calendar" label="Jadwal & Pengampu" color="orange" onClick=${() => nav.go("gabung", { jenis: "jadwalPengampu", ro: false })} />
       <${Tile} icon="checksq" label="Papan Kelengkapan" color="indigo" onClick=${() => nav.go("papanKelengkapan")} />
       <${Tile} icon="file" label="Silabus" color="blue" badge=${periksa || null} onClick=${() => nav.go("silabus")} />
-      <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} /></div></${Card}>
-      <${MenuBaris} items=${[["Rekap nilai", "rekapNilai"], ["Ranking prestasi", "rankingPrestasi"], ["Kalender", "kalender", null, 0, "Hari libur dan tanggal semester"], ["Koreksi input mapel", "riwayatModul", { modul: "mapel" }]]} />`}
+      <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} />
+      <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
+      <${Tile} icon="star" label="Ranking Prestasi" color="emerald" onClick=${() => nav.go("rankingPrestasi")} />
+      <${Tile} icon="cal2" label="Kalender" color="pink" onClick=${() => nav.go("kalender")} />
+      <${Tile} icon="clock" label="Koreksi Input Mapel" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "mapel" })} /></div></${Card}>`}
     <${Card} title="Keterlaksanaan hari ini" right=${html`<small>${hari}</small>`}>${slots.length ? html`<div class="list">${slots.map(j => { const [t, tone] = slotStatus(j, tgl), g = L.staffById(j.guru);
       return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.teksJam(j)}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
 }
@@ -74,7 +77,7 @@ export function Jadwal({ ro, gabung: g }) {
     <div class="jd-kisi">${L.KELAS.map(k => { const l = js.filter(j => j.kelas === k.id); return html`<${Card} key=${k.id} title=${"Kelas " + k.id} right=${html`<small>${hari}</small>`}>
       ${l.length ? l.map(baris) : html`<p class="jd-kosong">Belum ada pelajaran hari ${hari}.</p>`}
       ${bisa ? html`<button type="button" class="jd-tambah" onClick=${() => setEdit({ hari, kelas: k.id })}><${Icon} n="plus" s=${17} />Tambah pelajaran</button>` : null}</${Card}>`; })}</div>
-    ${bisa ? html`<${MenuBaris} items=${[["Impor jadwal dari dokumen", "imporJadwal", null, 0, "Excel, Word, PDF, atau foto"]]} />
+    ${bisa ? html`<div class="mt12"><${Btn} kind="ghost" icon="upload" onClick=${() => nav.go("imporJadwal")}>Impor jadwal dari dokumen</${Btn}></div>
       ${semua.length ? html`<button type="button" class="link jd-baru" disabled=${sibuk} onClick=${() => setTanya(true)}>${sibuk ? "Mengosongkan…" : "Kosongkan semua untuk menyusun jadwal baru"}</button>` : null}` : null}
     ${edit ? html`<${LembarPelajaran} e=${edit} onClose=${() => setEdit(null)} />` : null}
     <${Confirm} open=${tanya} danger title="Kosongkan semua jadwal?" text=${`${semua.length} pelajaran dari Senin sampai Jumat dikosongkan, lalu Anda mengisi jadwal baru. Absen, jurnal, dan nilai yang sudah tersimpan tidak berubah.`} yes="Kosongkan" onYes=${kosongkan} onNo=${() => setTanya(false)} /></div>`;
