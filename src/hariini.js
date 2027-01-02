@@ -8,7 +8,7 @@ import { toast } from "./store.js";
 import * as L from "./logic.js";
 import { SURAH } from "./quran_meta.js";
 import { paket, muatPaket } from "./paket.js";
-import { pasangHuruf } from "./quran.js";
+import { pasangHurufKitab } from "./huruf_kitab.js";
 
 // ---------- pilihan harian (deterministik: sama di semua HP) ----------
 export const hariKe = (t = L.today()) => { const [y, m, d] = t.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
@@ -52,7 +52,7 @@ function IsiDoa({ x }) {
   const [k, s, i, judul, ar, lt, arti, sumber] = x, teks = `${judul}\n\n${ar}\n\n${lt}\n\nArtinya: "${arti}"\n(${sumber})\n\nDibagikan dari MuawanahQu`;
   return html`<div class="hi-isi">
     <p class="hi-judul">${judul}</p>
-    <p class="hi-ar" dir="rtl">${ar}</p>
+    <p class="hi-ar doa" dir="rtl" lang="ar">${ar}</p>
     <p class="hi-tr">${arti}</p>
     <p class="hi-sumber">${sumber}</p>
     <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("dzikirBaca", { k, s: s || undefined, i })}><${Icon} n="bookopen" s=${17} />Buka bacaannya</button>
@@ -61,7 +61,7 @@ function IsiDoa({ x }) {
 function IsiKalam({ x }) {
   const [k, n, i, ar, arti, kitab, pg] = x, teks = `${ar}\n\n"${arti}"\n(${kitab}, ${pg})\n\nDibagikan dari MuawanahQu`;
   return html`<div class="hi-isi">
-    <p class="hi-ar" dir="rtl">${ar}</p>
+    <p class="hi-ar doa" dir="rtl" lang="ar">${ar}</p>
     <p class="hi-tr">${arti}</p>
     <p class="hi-sumber">${kitab} · ${pg}. Terjemah disusun dengan bantuan AI.</p>
     <div class="hi-aksi"><button type="button" class="hi-b utama" onClick=${() => nav.go("maktabahBaca", { k, n, b: i, tr: 1, pas: { ar, tr: arti } })}><${Icon} n="bookopen" s=${17} />Baca di kitabnya</button>
@@ -87,7 +87,7 @@ function pasTinggi(r, i, gerak, halus) {
   if (r.getBoundingClientRect().top + h < 180) window.scrollBy({ top: r.closest(".hi").getBoundingClientRect().top - 80, behavior: "smooth" });
 }
 export function KartuHariIni({ geser } = {}) {
-  useApp(); pasangHuruf();
+  useApp(); pasangHurufKitab();
   const { H, err } = useHarian(), [tab, setTab] = useState("ayat"), rak = useRef(null), gerak = useRef(null), kini = useRef(0), siap = !!H, i = TAB.findIndex(x => x[0] === tab);
   kini.current = i;
   useLayoutEffect(() => { if (!siap) return; [...rak.current.firstElementChild.children].forEach((x, j) => { x.inert = j !== i; }); pasTinggi(rak.current, i, gerak, !!rak.current.style.height); }, [siap, tab]);
