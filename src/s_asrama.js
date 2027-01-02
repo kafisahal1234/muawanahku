@@ -4,7 +4,7 @@ import { all, get, put, del, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
 import { logUbah } from "./s_koreksi.js";
-import { AbsenSelesai, MenuBaris } from "./common.js";
+import { AbsenSelesai } from "./common.js";
 import { me } from "./common.js";
 import * as KH from "./s_khidmah.js";
 
@@ -175,6 +175,7 @@ export function AsramaSaya() {
         <${Tile} icon="checksq" label="Mutaba'ah" color="teal" onClick=${() => nav.go("mutabaah")} />
         <${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" badge=${(() => { const k = KH.hasilKhidmah(m.id, tgl); return L.hariAktif(tgl, "mutabaah", a.pondok) && k.pct < 100 ? k.units.length - k.selesai.size : null; })() || null} onClick=${() => nav.go("khidmah")} />
         ${!m.roles.includes("wadir_kesantrian") ? html`<${Tile} icon="door" label="Izin & Catatan" color="coral" badge=${izin || null} onClick=${() => nav.go("izinCatatan")} />` : null}
-        <${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat", { aid: a.id })} /></div></${Card}>
-      <${MenuBaris} items=${[["Biodata santri", "biodataAsrama"], ["Ringkasan ke wali", "kirimRingkas", null, 0, "Kirim kabar bulanan lewat WhatsApp"]]} /></div>`;
+        <${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat", { aid: a.id })} />
+        <${Tile} icon="user" label="Biodata Santri" color="blue" onClick=${() => nav.go("biodataAsrama")} />
+        <${Tile} icon="grafik" label="Ringkasan ke Wali" color="green" onClick=${() => nav.go("kirimRingkas")} /></div></${Card}></div>`;
 }

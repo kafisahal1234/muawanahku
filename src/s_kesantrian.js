@@ -5,7 +5,7 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, bolehBap, SantriPicker, compressImage, MenuEvaluasi, MenuBaris } from "./common.js";
+import { me, bolehBap, SantriPicker, compressImage, MenuEvaluasi } from "./common.js";
 import { useDownloads, unduh } from "./s_system.js";
 import { AiBtn, useAIRun } from "./s_ai.js";
 import { tanyaAI, SISTEM_DASAR } from "./ai.js";
@@ -48,8 +48,12 @@ export function Kesantrian({ pondok }) {
       ${!ro ? html`<${Tile} icon="file" label="Surat Izin" color="coral" onClick=${() => nav.go("suratIzin")} />
       <${Tile} icon="door" label="Catat Kembali" color="emerald" badge=${iz.length || null} onClick=${() => nav.go("catatKembali")} />
       <${Tile} icon="chat" label="Pengajuan Wali" color="teal" badge=${aju || null} onClick=${() => nav.go("izinAjuan")} />
-      <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}</div></${Card}>
-      <${MenuBaris} items=${[bolehLihatSehat(me()) ? ["Cek kesehatan", "cekSehat"] : null, ["Izin dan pelanggaran", "gabung", { jenis: "izinPelanggaran", pondok: p }, 0, "Daftar surat izin, BAP, dan poin"], ["Histori santri", "histori", { pondok: p }], ["Riwayat dan koreksi", "riwayatModul", { modul: "kesantrian" }], me().roles.includes("mudir") ? ["Ceklis musyrif", "rekapKhidmah", { pondok: p || "all" }] : null]} />`}
+      <${Tile} icon="clipboard" label="Form BAP" color="orange" onClick=${() => nav.go("formBap")} />` : null}
+      ${bolehLihatSehat(me()) ? html`<${Tile} icon="sehat" label="Cek Kesehatan" color="teal" onClick=${() => nav.go("cekSehat")} />` : null}
+      <${Tile} icon="door" label="Izin & Pelanggaran" color="pink" onClick=${() => nav.go("gabung", { jenis: "izinPelanggaran", pondok: p })} />
+      <${Tile} icon="user" label="Histori Santri" color="blue" onClick=${() => nav.go("histori", { pondok: p })} />
+      <${Tile} icon="edit" label="Riwayat & Koreksi" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "kesantrian" })} />
+      ${me().roles.includes("mudir") ? html`<${Tile} icon="clipboard" label="Ceklis Musyrif" color="emerald" onClick=${() => nav.go("rekapKhidmah", { pondok: p || "all" })} />` : null}</div></${Card}>`}
     <${Card} title="Santri sedang izin" right=${html`<${Pill} t=${iz.length + " santri"} tone="gold" />`}>${iz.length ? html`<div class="list">${iz.map(i => { const s = L.santriAman(i.santri);
       return html`<${Row} name=${s.nama} sub=${`Kelas ${s.kelas} · ${i.jenis} · kembali ${L.fmtDT(i.kembali)}`} right=${html`<${Pill} t=${L.terlambat(i) ? "Terlambat" : L.belumDicatat(i) ? "Belum dicatat kembali" : i.jenis === "Keluar" ? "Keluar" : i.jenis === "Skorsing" ? "Skorsing" : "Di rumah"} tone=${L.terlambat(i) || i.jenis === "Skorsing" ? "red" : "gold"} />`} onClick=${() => nav.go("izinView", { id: i.id })} />`; })}</div>`
       : html`<${Empty} t="Tidak ada santri yang sedang izin." icon="check" />`}</${Card}></div>`;

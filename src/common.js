@@ -109,8 +109,6 @@ export function FotoLihat({ src, nama, size = 48, cls = "" }) {
 }
 
 // Daftar menu evaluasi untuk Mudir: tiap baris = ikon, nama, keterangan isi, angka singkat (opsional).
-// menu kerja yang tidak dipakai tiap hari: baris sederhana di bawah 4 kotak utama. items: [judul, layar, parameter, angka, keterangan]
-export const MenuBaris = ({ items, judul = "Lainnya" }) => html`<section class="card lm-menu"><div class="card-h"><h3>${judul}</h3></div>${items.filter(Boolean).map(([t, l, p, n, s]) => html`<button type="button" class="lm-b" key=${t} onClick=${() => nav.go(l, p || {})}><span><b>${t}</b>${s ? html`<small>${s}</small>` : null}</span>${n ? html`<em class="lm-n">${n}</em>` : null}<${Icon} n="right" s=${18} /></button>`)}</section>`;
 export function MenuEvaluasi({ judul = "Evaluasi", ket, items }) {
   return html`<section class="ev"><div class="ev-h"><h3>${judul}</h3>${ket ? html`<small>${ket}</small>` : null}</div>
     <div class="ev-list">${items.filter(Boolean).map(m => html`<button class="ev-row" style=${`--ev:${WARNA[m.w][1]};--ev2:${WARNA[m.w][2]}`} onClick=${m.go}>
