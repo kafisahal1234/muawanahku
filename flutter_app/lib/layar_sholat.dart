@@ -195,7 +195,7 @@ class _LayarSholatState extends State<LayarSholat> with WidgetsBindingObserver {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.location_on_outlined, size: 16, color: Colors.white),
                   const SizedBox(width: 5),
-                  Flexible(child: Text(lokasiSholat.nama, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white))),
+                  Flexible(child: Text(lokasiSholat.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white))),
                   const SizedBox(width: 9),
                   const Text('Ganti', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFFFFD977))),
                 ]),

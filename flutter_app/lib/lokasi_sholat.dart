@@ -33,7 +33,7 @@ Future<void> pasangLokasi() async {
 
 Future<void> simpanLokasi(LokasiSholat l, {int? ts}) async {
   lokasiSholat = l;
-  await Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi, 'ts': ts ?? DateTime.now().millisecondsSinceEpoch, 'v': 2});
+  await Hp.tulis(_kunci, {'id': l.id, 'nama': l.nama, 'pendek': l.pendek, 'lat': l.lat, 'lng': l.lng, 'zona': l.zona, 'tinggi': l.tinggi, 'ts': ts ?? DateTime.now().millisecondsSinceEpoch, 'v': 3});
   lokasiBerganti.value++;
   await Adzan.pasang();
 }
@@ -78,7 +78,7 @@ Future<void> segarkanLokasi() async {
   _jalan = true;
   try {
     final ts = (d['ts'] as num? ?? 0).toInt();
-    if (d['v'] != 2) await simpanLokasi(await _jadi(lokasiSholat.lat, lokasiSholat.lng), ts: ts); // simpanan lama: zona waktunya dulu ditebak dari garis bujur
+    if (d['v'] != 3) await simpanLokasi(await _jadi(lokasiSholat.lat, lokasiSholat.lng), ts: ts); // simpanan lama: nama kecamatannya dulu dari titik tengah kecamatan
     if (DateTime.now().millisecondsSinceEpoch - ts > 30 * 60000) await pakaiLokasiHp(tanya: false);
   } catch (e) {
     debugPrint('lokasi: ${e.runtimeType}');

@@ -28,6 +28,7 @@ void main() {
       final h = Wilayah.terdekat(d, lat, lng)!;
       expect((h.nama.endsWith(kota), h.zona), (true, zona), reason: h.nama);
     }
+    expect(Wilayah.terdekat(d, -5.0781, 105.1683)!.nama, 'Bekri, Kab. Lampung Tengah'); // tepi kecamatan: dari desa terdekat
     expect(Wilayah.terdekat(d, 21.42, 39.82), isNull);
     expect(Wilayah.cari(d, 'metro pusat').first.nama, 'Metro Pusat, Kota Metro');
     expect(Wilayah.cari(d, 'me'), isEmpty);

@@ -16,16 +16,19 @@ abstract final class Wilayah {
     return (id: 'w${k[1]},${k[2]}', nama: nama, pendek: nama, lat: (k[1] as num) / 1000, lng: (k[2] as num) / 1000, zona: (kab[1] as num).toInt(), tinggi: (k[3] as num).toDouble());
   }
 
-  /// Kecamatan terdekat; null = lebih dari 150 km dari kecamatan mana pun (di luar Indonesia).
+  /// Kecamatan dari desa terdekat, sama dengan src/wilayah.js; null = lebih dari 150 km dari kecamatan mana pun (di luar Indonesia).
   static LokasiSholat? terdekat(List<dynamic> data, double lat, double lng) {
     var m = 150.0 * 150;
     LokasiSholat? h;
     for (final kab in data) {
       for (final k in (kab as List)[2] as List) {
-        final a = ((k as List)[1] as num) / 1000, b = (k[2] as num) / 1000, x = (lng - b) * cos((lat + a) * pi / 360), y = lat - a, d = (x * x + y * y) * 12392;
-        if (d >= m) continue;
-        m = d;
-        h = _jadi(kab, k);
+        final titik = (k as List).length > 4 && (k[4] as List).isNotEmpty ? k[4] as List : const [0, 0];
+        for (var i = 0; i < titik.length; i += 2) {
+          final a = (k[1] as num) / 1000 + (titik[i] as num) / 500, b = (k[2] as num) / 1000 + (titik[i + 1] as num) / 500, x = (lng - b) * cos((lat + a) * pi / 360), y = lat - a, d = (x * x + y * y) * 12392;
+          if (d >= m) continue;
+          m = d;
+          h = _jadi(kab, k);
+        }
       }
     }
     return h;
