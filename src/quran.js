@@ -102,7 +102,7 @@ function kelompok(s, a) {
   for (const x of _data.a[s - 1][a - 1].split(/\s+/)) { if (!x) continue; if (HURUF.test(x) && !(g.length && !HURUF.test(g[g.length - 1]))) g.push(x); else if (g.length) g[g.length - 1] += " " + x; else g.push(x); }
   _klp.set(k, g); return g;
 }
-// v29.9 kepala surah: pita hijau bermotif bintang dengan papan nama berujung lancip (gambar sendiri, di polish.css)
+// v29.10 kepala surah: pita hijau bermotif bintang dengan papan nama berujung lancip (gambar sendiri, di polish.css)
 const Kepala = ({ s }) => html`<div class="qr-banner" dir="ltr"><span>${SURAH[s - 1][4]}</span><b><i>${JUDUL_AR[s - 1]}</i></b><span>${SURAH[s - 1][3]} Ayat</span></div>`;
 const AkhirAyat = ({ n }) => html`<span class="qr-aa">${n > 99 ? html`<small>${angkaArab(n)}</small>` : angkaArab(n)}</span>`;
 const BASMALAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ";
@@ -212,6 +212,7 @@ const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (b
 export function QuranAtur() {
   useApp(); useTemaQuran(); pasangHuruf(); useSegar();
   const d = baca(), uk = d.ukuran || 28, [qori, setQori] = useState(false);
+  UN.useUnduh(); const suara = QORI.reduce((n, q) => n + UN.hitung(q.id).b, 0);
   const set = o => { tulis(o); window.dispatchEvent(new Event("mq-quran")); if (o.ukuran) { document.documentElement.style.setProperty("--qr-uk", o.ukuran + "px"); dispatchEvent(new Event("mq-quran-uk")); } };
   const Tog = ({ on, onClick, label }) => html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} class=${"qr-tog" + (on ? " on" : "")} onClick=${onClick}><i></i></button>`;
   return html`<div class="qr">
@@ -225,8 +226,8 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Tampilan saat membuka surah</span><select value=${d.mode || ""} onChange=${e => set({ mode: e.target.value || null })}><option value="">Selalu tanya</option><option value="halaman">Per Halaman</option><option value="ayat">Baris Per Ayat</option></select></div>
       <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
       <h4>Murottal (suara qori)</h4>
-      <div class="qr-atur-r"><span>Suara qori<small>${qoriKini().nama}</small></span><button type="button" class="qr-b2 kecil" onClick=${() => setQori(true)}>Ganti</button></div>
-      <button type="button" class="qr-atur-r qr-atur-tap" onClick=${() => nav.go("quranUnduh")}><span>Unduh suara (offline)<small>Dengar murottal tanpa internet, lanjut antar-surah walau HP terkunci</small></span><${Icon} n="right" s=${18} /></button>
+      <button type="button" class="qr-atur-r qr-atur-tap qr-atur-v" onClick=${() => setQori(true)}><span>Pilih Qori</span><em>${qoriKini().nama}</em><${Icon} n="right" s=${18} /></button>
+      <button type="button" class="qr-atur-r qr-atur-tap qr-atur-v" onClick=${() => nav.go("quranUnduh")}><span>Kelola Audio<small>Unduh atau hapus suara di HP ini</small></span><em>${suara ? UN.mb(suara) : "Belum ada"}</em><${Icon} n="right" s=${18} /></button>
       <div class="qr-atur-r"><span>Pemutar di bawah layar baca<small>Tombol Putar surah saat membaca</small></span><${Tog} label="Pemutar murottal" on=${d.pemutar !== false} onClick=${() => set({ pemutar: d.pemutar === false })} /></div>
       <h4>Tampilan Per Halaman</h4>
       <div class="qr-atur-r kolom"><${PilihUkuran} perHal=${true} /></div>
@@ -450,7 +451,7 @@ function panjangkanHuruf(bs) {
     const fs = parseFloat(getComputedStyle(b).fontSize), anak = [...b.children], isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0);
     const longgar = b.clientWidth - isi - (anak.length - 1) * fs * .4; if (longgar < fs * .35) return null;
     const kata = anak.map((k, i) => ({ k, t: k.textContent, w: k.getBoundingClientRect().width, utama: !!anak[i + 1] && !anak[i + 1].classList.contains("qr-k") })).filter(x => x.k.classList.contains("qr-k"));
-    // v29.9: hanya kaf panjang (paling banyak dua sebaris). Ekor nun yang panjang tidak dipakai lagi: terlihat seperti garis kosong.
+    // v29.10: hanya kaf panjang (paling banyak dua sebaris). Ekor nun yang panjang tidak dipakai lagi: terlihat seperti garis kosong.
     return { fs, sisa: longgar, pilih: [...kata.filter(x => !EKOR.test(x.t.replace(/[\u06D6-\u06DC\s]+/g, "")) && KAF_PJG.test(x.t)).slice(0, 2)] };
   });
   calon.forEach(c => c && c.pilih.forEach(x => x.k.classList.add("luas")));
@@ -502,6 +503,16 @@ function susunKata(tw) { // tw: tiap kata = [[teks, warna], ...] → {seg, wq}
   });
 }
 const _susun = new Map(), susunAyat = (s, a, tj) => { const k = s + ":" + a + (tj ? "t" : ""); let r = _susun.get(k); if (!r) { const g = kelompok(s, a); r = susunKata(tj ? tajwidAyat(s, a, g) : g.map(w => [[w, null]])); if (_susun.size > 1200) _susun.clear(); _susun.set(k, r); } return r; };
+// v29.9 latar di belakang ayat yang sedang dibaca: satu bidang per baris, dari kata pertama sampai nomor ayatnya
+function sorotHalaman(el) {
+  const m = statusMurottal(), k = m.s && (m.main || m.muat) && !m.basmalah ? m.s + ":" + m.a : "";
+  const rc = [...el.querySelectorAll(".qr-br.teks")].map(b => {
+    const ks = k ? b.querySelectorAll(`.qr-k[data-sa="${k}"]`) : []; if (!ks.length) return [b];
+    const akhir = ks[ks.length - 1], n = akhir.nextElementSibling, B = b.getBoundingClientRect(), u = n && !n.classList.contains("qr-k") ? n : akhir;
+    return [b, Math.max(-5, u.getBoundingClientRect().left - B.left - 4), Math.max(-5, B.right - ks[0].getBoundingClientRect().right - 4)];
+  });
+  rc.forEach(([b, kiri, kanan]) => { b.classList.toggle("sorot", kiri != null); if (kiri != null) { b.style.setProperty("--sr-ki", kiri.toFixed(1) + "px"); b.style.setProperty("--sr-ka", kanan.toFixed(1) + "px"); } });
+}
 function Halaman15({ p, onAyat, aktif, penuh, onPenuh }) {
   const ref = useRef(null), jalankan = useRef(null), B = _data.baris[p], tengah = p <= 2, tj = !!baca().tajwid;
   useEffect(() => {
@@ -541,6 +552,12 @@ function Halaman15({ p, onAyat, aktif, penuh, onPenuh }) {
     return () => { batal = true; if (idle) (window.cancelIdleCallback || clearTimeout)(idle); ro && ro.disconnect(); };
   }, [p, tj]);
   useEffect(() => { if (aktif && jalankan.current) jalankan.current(); }, [aktif]);
+  useEffect(() => {
+    const el = ref.current; if (!el || !aktif) return; const f = () => { if (el.isConnected) sorotHalaman(el); }; let r = requestAnimationFrame(f);
+    const ubah = () => { cancelAnimationFrame(r); r = requestAnimationFrame(f); }; addEventListener("mq-murottal", f);
+    const ro = window.ResizeObserver ? new ResizeObserver(ubah) : null; ro && ro.observe(el); document.fonts && document.fonts.ready && document.fonts.ready.then(ubah);
+    return () => { cancelAnimationFrame(r); removeEventListener("mq-murottal", f); ro && ro.disconnect(); };
+  }, [aktif, p, tj]);
   return html`<div class=${"qr-hal-isi qr-15" + (tengah ? " tengah" : "")} dir="rtl" ref=${ref}>
     <div class="qr-15-isi">${B.map((l, i) => l[0] === "s" ? html`<div class="qr-br kepala" key=${i}><${Kepala} s=${l[1]} /></div>`
       : l[0] === "b" ? html`<div class="qr-br basmalah" key=${i}>${BASMALAH}</div>`
@@ -585,7 +602,7 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   const x0 = siap ? _data.hal[hal][0] : [s, a];
   // pindah halaman saat murottal diam & ayatnya tidak di halaman ini → bar mengikuti halaman yang dibuka
   useEffect(() => { const m = statusMurottal(); if (siap && m.s && !m.main && !m.muat && halDari(m.s, m.a) !== hal) berhenti(); }, [hal, siap]);
-  // v29.9 layar penuh: kepala layar dan pemutar disembunyikan, halaman mengisi seluruh layar
+  // v29.10 layar penuh: kepala layar dan pemutar disembunyikan, halaman mengisi seluruh layar
   useEffect(() => { if (!penuh) return; const f = e => e.key === "Escape" && setPenuh(false); addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [penuh]);
   return html`<div class=${"qr qr-baca qr-mode-hal" + (penuh ? " penuh" : "")}>
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
