@@ -9820,3 +9820,29 @@ html[data-tema=gelap] .jd-grid .c-bing{background:linear-gradient(145deg,#423519
 .jd-grid .cell.empty{border:1.5px dashed #CFDCD4!important;background:#F7FAF8!important;color:#6E8579}
 html[data-tema=gelap] .jd-grid .cell.empty{border-color:#3F5A4B!important;background:transparent!important;color:#9BAEA3}
 .jd-grid .hd:first-child{text-align:left}
+
+/* v29.8 Pengaturan Murottal dan latar ayat yang sedang dibaca */
+.qr-15 .qr-br.teks.sorot{position:relative;isolation:isolate}
+.qr-15 .qr-br.teks.sorot:before{content:"";position:absolute;z-index:-1;left:var(--sr-ki,0);right:var(--sr-ka,0);top:5%;bottom:5%;border-radius:9px;background:var(--qr-sorot-bg)}
+.mr-at{display:flex;flex-direction:column;gap:12px}
+.mr-at-k{border:1px solid var(--line,#E7E1D2);border-radius:16px;overflow:hidden;background:var(--card,#fff)}
+.mr-at-k>*+*{border-top:1px solid var(--line,#E7E1D2)!important}
+.mr-at-s{padding:13px 14px 14px;display:flex;flex-direction:column;gap:10px}.mr-at-s>b{font-size:15px;font-weight:600}
+.mr-at-s .seg{margin:0;display:flex;width:100%}.mr-at-s .seg button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
+.mr-at-b{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 12px 0 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mr-at-b span{flex:none;font-size:15px;font-weight:600}.mr-at-b em{flex:1;min-width:0;text-align:right;font-style:normal;font-size:14.5px;color:var(--muted,#6B6658);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-at-b svg{flex:none;opacity:.55}
+.mr-at-balik{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px 0 6px;border:0;border-radius:12px;background:none;color:#1F7A55;font:inherit;font-size:14.5px;font-weight:650;cursor:pointer}
+.mr-pa{display:grid;grid-template-columns:1.7fr 1fr;gap:10px;height:min(52vh,420px)}
+.mr-pa-k{position:relative;overflow-y:auto;border:1px solid var(--line,#E7E1D2);border-radius:16px;padding:6px}
+.mr-pa-k button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.mr-pa-k small{flex:none;width:26px;font-size:12px;color:var(--muted,#6B6658)}
+.mr-pa-k.ayat button{justify-content:center}
+.mr-pa-k button.on{background:#DDEFE5;color:#175C40;font-weight:700}
+html[data-tema=gelap] .mr-at-k,html[data-tema=gelap] .mr-pa-k{background:#1C1C1E;border-color:#333}
+html[data-tema=gelap] .mr-at-k>*+*{border-top-color:#333!important}
+html[data-tema=gelap] .mr-at-balik{color:#7FE0B4}
+html[data-tema=gelap] .mr-pa-k button.on{background:#2A3A32;color:#9BEBC8}
+html[data-tema=gelap]{--qr-sorot-bg:rgba(242,196,107,.16)}
+.qr-atur-v em{flex:1;min-width:0;text-align:right;font-style:normal;font-weight:500;font-size:14.5px;color:#6B7A72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qr-atur-v>span{flex:none;max-width:62%}
+html[data-tema=gelap] .qr-atur-v em,html[data-tema=gelap] .mr-at-b em,html[data-tema=gelap] .mr-pa-k small{color:#B5B5B5}

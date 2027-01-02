@@ -209,6 +209,7 @@ const setUkuran = () => document.documentElement.style.setProperty("--qr-uk", (b
 export function QuranAtur() {
   useApp(); useTemaQuran(); pasangHuruf(); useSegar();
   const d = baca(), uk = d.ukuran || 28, [qori, setQori] = useState(false);
+  UN.useUnduh(); const suara = QORI.reduce((n, q) => n + UN.hitung(q.id).b, 0);
   const set = o => { tulis(o); window.dispatchEvent(new Event("mq-quran")); if (o.ukuran) { document.documentElement.style.setProperty("--qr-uk", o.ukuran + "px"); dispatchEvent(new Event("mq-quran-uk")); } };
   const Tog = ({ on, onClick, label }) => html`<button type="button" role="switch" aria-checked=${on} aria-label=${label} class=${"qr-tog" + (on ? " on" : "")} onClick=${onClick}><i></i></button>`;
   return html`<div class="qr">
@@ -222,8 +223,8 @@ export function QuranAtur() {
       <div class="qr-atur-r"><span>Tampilan saat membuka surah</span><select value=${d.mode || ""} onChange=${e => set({ mode: e.target.value || null })}><option value="">Selalu tanya</option><option value="halaman">Per Halaman</option><option value="ayat">Baris Per Ayat</option></select></div>
       <div class="qr-atur-r"><span>Terjemah Kemenag di tampilan per ayat</span><${Tog} label="Terjemah" on=${d.terjemah !== false} onClick=${() => set({ terjemah: d.terjemah === false })} /></div>
       <h4>Murottal (suara qori)</h4>
-      <div class="qr-atur-r"><span>Suara qori<small>${qoriKini().nama}</small></span><button type="button" class="qr-b2 kecil" onClick=${() => setQori(true)}>Ganti</button></div>
-      <button type="button" class="qr-atur-r qr-atur-tap" onClick=${() => nav.go("quranUnduh")}><span>Unduh suara (offline)<small>Dengar murottal tanpa internet, lanjut antar-surah walau HP terkunci</small></span><${Icon} n="right" s=${18} /></button>
+      <button type="button" class="qr-atur-r qr-atur-tap qr-atur-v" onClick=${() => setQori(true)}><span>Pilih Qori</span><em>${qoriKini().nama}</em><${Icon} n="right" s=${18} /></button>
+      <button type="button" class="qr-atur-r qr-atur-tap qr-atur-v" onClick=${() => nav.go("quranUnduh")}><span>Kelola Audio<small>Unduh atau hapus suara di HP ini</small></span><em>${suara ? UN.mb(suara) : "Belum ada"}</em><${Icon} n="right" s=${18} /></button>
       <div class="qr-atur-r"><span>Pemutar di bawah layar baca<small>Tombol Putar surah saat membaca</small></span><${Tog} label="Pemutar murottal" on=${d.pemutar !== false} onClick=${() => set({ pemutar: d.pemutar === false })} /></div>
       <h4>Tampilan Per Halaman</h4>
       <div class="qr-atur-r kolom"><${PilihUkuran} perHal=${true} /></div>
@@ -500,6 +501,16 @@ function susunKata(tw) { // tw: tiap kata = [[teks, warna], ...] → {seg, wq}
   });
 }
 const _susun = new Map(), susunAyat = (s, a, tj) => { const k = s + ":" + a + (tj ? "t" : ""); let r = _susun.get(k); if (!r) { const g = kelompok(s, a); r = susunKata(tj ? tajwidAyat(s, a, g) : g.map(w => [[w, null]])); if (_susun.size > 1200) _susun.clear(); _susun.set(k, r); } return r; };
+// v29.8 latar di belakang ayat yang sedang dibaca: satu bidang per baris, dari kata pertama sampai nomor ayatnya
+function sorotHalaman(el) {
+  const m = statusMurottal(), k = m.s && (m.main || m.muat) && !m.basmalah ? m.s + ":" + m.a : "";
+  const rc = [...el.querySelectorAll(".qr-br.teks")].map(b => {
+    const ks = k ? b.querySelectorAll(`.qr-k[data-sa="${k}"]`) : []; if (!ks.length) return [b];
+    const akhir = ks[ks.length - 1], n = akhir.nextElementSibling, B = b.getBoundingClientRect(), u = n && !n.classList.contains("qr-k") ? n : akhir;
+    return [b, Math.max(-5, u.getBoundingClientRect().left - B.left - 4), Math.max(-5, B.right - ks[0].getBoundingClientRect().right - 4)];
+  });
+  rc.forEach(([b, kiri, kanan]) => { b.classList.toggle("sorot", kiri != null); if (kiri != null) { b.style.setProperty("--sr-ki", kiri.toFixed(1) + "px"); b.style.setProperty("--sr-ka", kanan.toFixed(1) + "px"); } });
+}
 function Halaman15({ p, onAyat, aktif }) {
   const ref = useRef(null), jalankan = useRef(null), B = _data.baris[p], tengah = p <= 2, tj = !!baca().tajwid;
   useEffect(() => {
@@ -539,6 +550,12 @@ function Halaman15({ p, onAyat, aktif }) {
     return () => { batal = true; if (idle) (window.cancelIdleCallback || clearTimeout)(idle); ro && ro.disconnect(); };
   }, [p, tj]);
   useEffect(() => { if (aktif && jalankan.current) jalankan.current(); }, [aktif]);
+  useEffect(() => {
+    const el = ref.current; if (!el || !aktif) return; const f = () => { if (el.isConnected) sorotHalaman(el); }; let r = requestAnimationFrame(f);
+    const ubah = () => { cancelAnimationFrame(r); r = requestAnimationFrame(f); }; addEventListener("mq-murottal", f);
+    const ro = window.ResizeObserver ? new ResizeObserver(ubah) : null; ro && ro.observe(el); document.fonts && document.fonts.ready && document.fonts.ready.then(ubah);
+    return () => { cancelAnimationFrame(r); removeEventListener("mq-murottal", f); ro && ro.disconnect(); };
+  }, [aktif, p, tj]);
   return html`<div class=${"qr-hal-isi qr-15" + (tengah ? " tengah" : "")} dir="rtl" ref=${ref}>
     <div class="qr-15-isi">${B.map((l, i) => l[0] === "s" ? html`<div class="qr-br kepala" key=${i}><div class="qr-banner" dir="ltr"><span>${SURAH[l[1] - 1][4]}</span><b>${"سُورَةُ " + SURAH[l[1] - 1][1]}</b><span>${SURAH[l[1] - 1][3]} Ayat</span></div></div>`
       : l[0] === "b" ? html`<div class="qr-br basmalah" key=${i}>${BASMALAH}</div>`

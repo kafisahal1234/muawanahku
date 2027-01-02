@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.8", tgl: "2 Jan 2027", penting: true,
+    staf: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."],
+    wali: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."] },
   { v: "v29.7", tgl: "2 Jan 2027", penting: false,
     staf: ["Jadwal mengajar kembali berupa tabel: semua kelas terlihat sekaligus, ketuk kotaknya untuk memilih pelajaran dan guru.", "Semua jam diatur di tab Jam, termasuk jam khusus untuk hari yang jamnya berbeda."],
     wali: [] },

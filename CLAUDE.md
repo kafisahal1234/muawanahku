@@ -56,6 +56,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Lupa kata sandi, email pemulihan | `cd test/aturan && npm run sandi` (gagal 0) |
 | Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
 | Mushaf | `mushaf_rapi`, `mushaf_tabrak` (604 halaman), `quran_layar`; warna dan Panduan Tajwid: `tajwid_warna.mjs` |
+| Murottal: ulang, jeda, pilih ayat, sorotan | `murottal_ulang.mjs`, `murottal_atur_layar` (MUROTTAL SALAH 0) |
 | Bagian bawah layar, lembar, bilah tetap | `bawah_layar` (BAWAH SALAH 0) |
 | Navigasi mengambang mengecil saat digulir | `nav_kecil`, `nav_kecil menu` (NAV SALAH 0) |
 | Tab yang digeser, kembali dari tepi kiri | `geser_layar` (GESER SALAH 0) |
