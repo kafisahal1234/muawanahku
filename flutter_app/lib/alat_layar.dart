@@ -401,19 +401,6 @@ class BarisDaftar extends StatelessWidget implements BarisBergaris {
       );
 }
 
-/// Menu yang jarang dipakai setiap hari: baris polos di bawah kotak menu utama (MenuBaris di src/common.js).
-class MenuBaris extends StatelessWidget {
-  const MenuBaris(this.isi, {super.key});
-  final List<({String judul, String ket, int angka, VoidCallback ketuk})> isi;
-
-  @override
-  Widget build(BuildContext context) => Kartu(anak: [
-        for (final x in isi) BarisDaftar(key: Key('menu-${x.judul}'), polos: true, judul: x.judul, ket: x.ket, kanan: x.angka > 0 ? Pil('${x.angka}', nada: 'red') : null, ketuk: x.ketuk),
-      ]);
-}
-
-({String judul, String ket, int angka, VoidCallback ketuk}) barisMenu(String judul, VoidCallback ketuk, {String ket = '', int angka = 0}) => (judul: judul, ket: ket, angka: angka, ketuk: ketuk);
-
 /// Nomor peringkat dalam bulatan; tiga teratas emas.
 class NomorUrut extends StatelessWidget {
   const NomorUrut(this.no, {super.key});

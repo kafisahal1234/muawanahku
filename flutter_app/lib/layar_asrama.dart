@@ -70,11 +70,9 @@ class _LayarAsramaState extends State<LayarAsrama> {
           Ubin(label: 'Ceklis Musyrif', ikon: 'clipboard', warna: 'emerald', angka: k == null ? 0 : k.total - k.selesai.length, ketuk: () => _buka(const LayarCeklis())),
           if (!wadir) Ubin(label: 'Izin & Catatan', ikon: 'door', warna: 'coral', angka: izin, ketuk: () => _buka(LayarIzinCatatan(asrama: a))),
           Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => _buka(LayarCekSehat(asrama: a.id))),
+          Ubin(label: 'Biodata Santri', ikon: 'user', warna: 'blue', ketuk: () => _buka(const LayarBiodataAsrama())),
+          Ubin(label: 'Ringkasan ke Wali', ikon: 'grafik', warna: 'green', ketuk: () => _buka(const LayarKirimRingkas())),
         ]),
-      ]),
-      MenuBaris([
-        barisMenu('Biodata santri', () => _buka(const LayarBiodataAsrama())),
-        barisMenu('Ringkasan ke wali', () => _buka(const LayarKirimRingkas()), ket: 'Kirim kabar bulanan lewat WhatsApp'),
       ]),
       if (luar.isNotEmpty)
         Kartu(judul: 'Sedang di luar pondok (${luar.length})', anak: [

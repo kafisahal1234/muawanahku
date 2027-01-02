@@ -90,13 +90,11 @@ class LayarKurikulum extends StatelessWidget {
                   Ubin(label: 'Papan Kelengkapan', ikon: 'checksq', warna: 'indigo', ketuk: () => ke(const LayarPapan())),
                   Ubin(label: 'Silabus', ikon: 'file', warna: 'blue', ketuk: () => ke(const LayarSilabus())),
                   Ubin(label: 'Izin Guru', ikon: 'briefcase', warna: 'slate', angka: izin, ketuk: () => ke(const LayarRekapIzinGuru())),
+                  Ubin(label: 'Rekap Nilai', ikon: 'award', warna: 'gold', ketuk: () => ke(const LayarRekapNilai())),
+                  Ubin(label: 'Ranking Prestasi', ikon: 'star', warna: 'emerald', ketuk: () => ke(const LayarRanking())),
+                  Ubin(label: 'Kalender', ikon: 'cal2', warna: 'pink', ketuk: () => ke(const LayarKalender())),
+                  Ubin(label: 'Koreksi Input Mapel', ikon: 'clock', warna: 'coral', ketuk: () => ke(const LayarRiwayatModul(modul: 'mapel'))),
                 ]),
-              ]),
-              MenuBaris([
-                barisMenu('Rekap nilai', () => ke(const LayarRekapNilai())),
-                barisMenu('Ranking prestasi', () => ke(const LayarRanking())),
-                barisMenu('Kalender', () => ke(const LayarKalender()), ket: 'Hari libur dan tanggal semester'),
-                barisMenu('Koreksi input mapel', () => ke(const LayarRiwayatModul(modul: 'mapel'))),
               ]),
             ],
             Kartu(

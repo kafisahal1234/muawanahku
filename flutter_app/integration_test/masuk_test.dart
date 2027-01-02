@@ -514,11 +514,11 @@ void main() {
       }
       await geser(mapel.first, -150);
       await t.tap(mapel.first);
-      await tunggu(t, find.byKey(const Key('mapel-luar')));
+      await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
       await gambar(t, '12-mapel');
-      await t.ensureVisible(find.byKey(const Key('mapel-luar')));
+      await t.ensureVisible(find.byKey(const Key('menu-Absen Kelas')));
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.byKey(const Key('mapel-luar')));
+      await t.tap(find.byKey(const Key('menu-Absen Kelas')));
       await tunggu(t, find.byKey(const Key('kelas-8')));
       await t.tap(find.byKey(const Key('kelas-8')));
       await tunggu(t, find.byKey(const Key('kelas-simpan')));
@@ -547,12 +547,12 @@ void main() {
       await kembali(t);
       await tunggu(t, find.byKey(const Key('kelas-8')));
       await kembali(t);
-      await tunggu(t, find.byKey(const Key('mapel-luar')));
+      await tunggu(t, find.byKey(const Key('menu-Absen Kelas')));
 
       // Izin guru: ajukan, ubah, hapus; ubah dan hapus tercatat di mk_log.
-      await t.scrollUntilVisible(find.byKey(const Key('menu-Izin tidak mengajar')), 250, scrollable: find.byType(Scrollable).last);
+      await t.scrollUntilVisible(find.byKey(const Key('menu-Izin Guru')), 250, scrollable: find.byType(Scrollable).last);
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.byKey(const Key('menu-Izin tidak mengajar')));
+      await t.tap(find.byKey(const Key('menu-Izin Guru')));
       await tunggu(t, find.text('Belum ada izin.'));
       final daftarIzin = find.descendant(of: find.byKey(const Key('izin-daftar')), matching: find.byType(Scrollable)).first;
       Future<void> simpanIzin(String alasan) async {
@@ -593,7 +593,7 @@ void main() {
       final catatan = await FirebaseFirestore.instance.collection('mk_log').where('col', isEqualTo: 'izinGuru').get();
       expect([for (final d in catatan.docs) d['aksi']]..sort(), ['hapus', 'ubah']);
       await kembali(t);
-      await tunggu(t, find.byKey(const Key('menu-Izin tidak mengajar')));
+      await tunggu(t, find.byKey(const Key('menu-Izin Guru')));
       await kembali(t);
       await tunggu(t, find.byKey(const Key('nama')));
       // folder "Lainnya" tetap terbuka sesudah kembali dari menunya

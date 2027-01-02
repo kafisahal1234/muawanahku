@@ -75,13 +75,11 @@ class LayarPengelolaan extends StatelessWidget {
                   Ubin(label: "Ujian Iqro'", ikon: 'award', warna: 'gold', angka: siapUjianIqra(), ketuk: () => ke(const LayarUjianIqra())),
                   Ubin(label: "Peringkat & Tasmi'", ikon: 'star', warna: 'gold', ketuk: () => ke(const LayarPeringkat())),
                   Ubin(label: 'Di bawah KKM', ikon: 'alert', warna: 'coral', angka: gagal, ketuk: () => ke(const LayarBawahKkm())),
+                  Ubin(label: 'Santri Tahsin', ikon: 'iqro', warna: 'emerald', ketuk: () => ke(const LayarRekapTahsin())),
+                  Ubin(label: 'Target Hafalan', ikon: 'target', warna: 'blue', ketuk: () => ke(const LayarTargetHafalan())),
+                  Ubin(label: 'Data Awal Hafalan', ikon: 'edit', warna: 'green', ketuk: () => ke(const LayarDataAwal())),
+                  Ubin(label: 'Koreksi Input Tahfidz', ikon: 'clock', warna: 'slate', ketuk: () => ke(const LayarRiwayatModul(modul: 'tahfidz'))),
                 ]),
-              ]),
-              MenuBaris([
-                barisMenu("Santri Tahsin (Iqro')", () => ke(const LayarRekapTahsin())),
-                barisMenu('Target hafalan', () => ke(const LayarTargetHafalan())),
-                barisMenu('Data awal hafalan', () => ke(const LayarDataAwal())),
-                barisMenu('Koreksi input tahfidz', () => ke(const LayarRiwayatModul(modul: 'tahfidz'))),
               ]),
             ],
             Kartu(judul: 'Capaian per halaqah', kanan: const Text('vs target semester', style: TextStyle(fontSize: 12.5, color: Warna.redup)), anak: [

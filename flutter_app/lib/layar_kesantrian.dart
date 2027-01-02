@@ -72,7 +72,7 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
           final catat = wadir;
           return [
             Kartu(anak: [DeretAngka([('Izin aktif', '${iz.length}', 'santri', null), ('Belum kembali', '$lambat', 'terlambat', lambat > 0 ? 'red' : null), ('BAP bulan ini', Toko.i.tiada('bap') || Toko.i.tiada('rekapPimpinan') ? '–' : '$bap', Toko.i.tiada('bap') || Toko.i.tiada('rekapPimpinan') ? 'perlu internet' : null, 'gold')])]),
-            if (catat || a.peran.contains('mudir')) Kartu(judul: 'Menu Kesantrian', anak: [
+            Kartu(judul: 'Menu Kesantrian', anak: [
               DeretUbin(anak: [
                 if (catat) ...[
                   Ubin(label: 'Surat Izin', ikon: 'file', warna: 'coral', ketuk: () => ke(const LayarSuratIzin())),
@@ -80,14 +80,12 @@ class _LayarKesantrianState extends State<LayarKesantrian> {
                 ],
                 if (catat || a.peran.contains('mudir')) Ubin(label: 'Pengajuan Wali', ikon: 'chat', warna: 'teal', angka: aju, ketuk: () => ke(const LayarPengajuanIzin())),
                 if (catat) Ubin(label: 'Form BAP', ikon: 'clipboard', warna: 'orange', ketuk: () => ke(const LayarFormBap())),
+                if (bolehLihatSehat || rekapSehatSaja) Ubin(label: 'Cek Kesehatan', ikon: 'sehat', warna: 'teal', ketuk: () => ke(const LayarCekSehat())),
+                Ubin(label: 'Izin & Pelanggaran', ikon: 'door', warna: 'pink', ketuk: () => ke(LayarIzinPelanggaran(pondok: p))),
+                if (aksesBap) Ubin(label: 'Histori Santri', ikon: 'user', warna: 'blue', ketuk: () => ke(LayarHistori(pondok: p))),
+                if (catat) Ubin(label: 'Riwayat & Koreksi', ikon: 'edit', warna: 'slate', ketuk: () => ke(const LayarRiwayatModul(modul: 'kesantrian'))),
+                if (a.peran.contains('mudir')) Ubin(label: 'Ceklis Musyrif', ikon: 'clipboard', warna: 'emerald', ketuk: () => ke(LayarRekapCeklis(pondok: p))),
               ]),
-            ]),
-            MenuBaris([
-              if (bolehLihatSehat || rekapSehatSaja) barisMenu('Cek kesehatan', () => ke(const LayarCekSehat())),
-              barisMenu('Izin dan pelanggaran', () => ke(LayarIzinPelanggaran(pondok: p)), ket: 'Daftar surat izin, pelanggaran, dan poin'),
-              if (aksesBap) barisMenu('Histori santri', () => ke(LayarHistori(pondok: p))),
-              if (catat) barisMenu('Riwayat dan koreksi', () => ke(const LayarRiwayatModul(modul: 'kesantrian'))),
-              if (a.peran.contains('mudir')) barisMenu('Ceklis musyrif', () => ke(LayarRekapCeklis(pondok: p))),
             ]),
             Kartu(judul: 'Santri sedang izin', kanan: Pil('${iz.length} santri', nada: 'gold'), anak: [
               if (iz.isEmpty) const Keadaan('Tidak ada santri yang sedang izin.', ikon: Icons.check),

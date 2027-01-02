@@ -180,13 +180,11 @@ class _LayarTahfidzState extends State<LayarTahfidz> {
             Kartu(judul: 'Menu Tahfidz', anak: [
               DeretUbin(anak: [
                 for (final m in _menu) _ubin(m),
+                if (data?.santri.any((s) => s.iqra) ?? false) Ubin(label: "Tahsin (Iqro')", ikon: 'iqro', warna: 'emerald', ketuk: () => _buka(LayarTahsin(halaqah: widget.halaqah))),
+                Ubin(label: "Tasmi'", ikon: 'mic', warna: 'orange', angka: _tanda("Tasmi'"), ketuk: () => _buka(DaftarSetor(jenis: 'tasmi', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah))),
+                Ubin(label: 'Nilai Mid/Smt', ikon: 'award', warna: 'gold', ketuk: () => _buka(LayarUjianTahfidz(halaqah: h?.id ?? ''))),
+                Ubin(label: 'Izin Guru', ikon: 'briefcase', warna: 'slate', ketuk: () => _buka(const LayarIzinGuru())),
               ]),
-            ]),
-            MenuBaris([
-              if (data?.santri.where((s) => s.iqra).length case final n? when n > 0) barisMenu("Tahsin (Iqro')", () => _buka(LayarTahsin(halaqah: widget.halaqah)), ket: "$n santri masih Iqro'"),
-              barisMenu("Tasmi'", () => _buka(DaftarSetor(jenis: 'tasmi', idGuru: widget.idGuru, namaGuru: widget.namaGuru, halaqah: widget.halaqah)), ket: 'Ujian hafalan per juz', angka: _tanda("Tasmi'")),
-              barisMenu('Nilai tengah dan akhir semester', () => _buka(LayarUjianTahfidz(halaqah: h?.id ?? ''))),
-              barisMenu('Izin tidak mengajar', () => _buka(const LayarIzinGuru())),
             ]),
             if (!memuat && data != null) _belum(data!) ?? const SizedBox(),
           ]),
