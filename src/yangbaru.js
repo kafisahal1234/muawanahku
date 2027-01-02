@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.10", tgl: "2 Jan 2027", penting: false,
+    staf: ["Beranda di HP: kotak hijau \"Semua tugas beres\" tidak lagi menutupi layar. Kotak itu sekarang hanya tampil bila ada tugas yang perlu dikerjakan."],
+    wali: [] },
   { v: "v29.9", tgl: "2 Jan 2027", penting: true,
     staf: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."],
     wali: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."] },

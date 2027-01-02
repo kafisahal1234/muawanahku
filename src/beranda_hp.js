@@ -48,7 +48,8 @@ function IsiBilah({ l, onTugas }) {
       <button type="button" class="bb-aksi" aria-label=${`${t.absen ? "Isi" : "Buka"} ${t.t}`} onClick=${() => onTugas(t)}>${t.absen ? "Absen" : "Buka"}</button>`
     : html`<span class="bb-bilah-ic" aria-hidden="true"><${Icon} n="check" s=${18} w=${3} /></span><span class="bb-bilah-t"><b>Semua tugas beres</b></span>`}</div>`;
 }
-export const adaBilah = l => l.some(x => !x.info) && (!!tugasBerikut(l) || !l.some(x => !x.info && !x.ok));
+// Tidak ada tugas berjam yang menunggu = tidak ada bilah di HP (keluhan pemilik 2 Jan 2027: kotak "Semua tugas beres" menutupi Beranda); sama dengan aplikasi HP.
+export const adaBilah = l => !!tugasBerikut(l);
 export function BilahTugas({ l, onTugas }) {
   return adaBilah(l) ? createPortal(html`<div class="bb-dok" role="region" aria-label="Tugas berikutnya"><${IsiBilah} l=${l} onTugas=${onTugas} /></div>`, document.body) : null;
 }
