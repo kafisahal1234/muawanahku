@@ -82,7 +82,12 @@ latar_tertutup() {
   adb shell input keyevent HOME; sleep 2; adb shell am kill $P; sleep 2
   adb shell pidof $P >/dev/null && echo "LATAR: proses masih hidup" || echo "LATAR: proses sudah mati"
   adb shell "run-as $P sh -c 'echo \"<map/>\" > shared_prefs/adzan.xml'"
-  adb shell cmd jobscheduler run -f $P 77; sleep 25
-  adb shell "run-as $P cat shared_prefs/adzan.xml" | grep -q ":2:" && echo "LATAR: JADWAL DIPASANG LAGI" || echo "LATAR: TIDAK DIPASANG"
+  adb logcat -c || true; adb shell cmd jobscheduler run -f $P 77
+  # mesin uji (bukan rilis) lambat menyala, dan GPS ditunggu paling lama 15 detik
+  for I in $(seq 1 30); do
+    sleep 3
+    if adb shell "run-as $P cat shared_prefs/adzan.xml" | grep -q ":2:"; then echo "LATAR: JADWAL DIPASANG LAGI sesudah $((I * 3)) detik"; return; fi
+  done
+  echo "LATAR: TIDAK DIPASANG"; adb logcat -d -t 400 | grep -i -E "flutter|dart|AndroidRuntime|JobService|muawanahqu" | tail -40
 }
 ( latar_tertutup ) || echo "LATAR: langkahnya gagal"
