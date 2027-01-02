@@ -2,6 +2,7 @@ import { useMasukSidik, AjakSidik, TombolSidik, LembarSidik, tandaiTerbuka, stat
 import * as RK from "./s_rekap.js";
 import { pimpinanHarian } from "./hari_ini.js";
 import * as RB from "./ringkas_bulan.js";
+import { tugasAbsen } from "./absen_guru_inti.js";
 import { tugasPengganti, bolehAturPengganti } from "./pengganti.js";
 import { santriAlpa, lingkupAlpa, PrestasiWali } from "./catatan_santri.js";
 import { CekSehatWali } from "./cek_sehat.js"; // v19.8
@@ -136,7 +137,7 @@ export function tilesFor(st) {
   const a = L.asramaOf(st.id), hq = L.halaqahOf(st.id);
   if (L.bolehKonten(st)) { // Akun Server: konten dan pantauan aplikasi. Admin menemukannya di Data Master selama Akun Server belum aktif
     if (r.includes("server")) {
-      add("image", "Poster", "purple", () => nav.go("berandaAtur")); add("bell", "Suara Adzan", "green", () => nav.go("aturAdzan"));
+      add("image", "Poster", "purple", () => nav.go("berandaAtur")); add("bell", "Suara Adzan", "green", () => nav.go("aturAdzan")); add("pin", "Absen Guru", "orange", () => nav.go("absenGuruAtur"));
       add("artikelI", "Artikel Islami", "teal", () => nav.go("artikel")); add("videoI", "Video Islami", "teal", () => nav.go("video"));
       add("obrolan", "Tamu & Ulasan", "blue", () => nav.go("adminGabung", { jenis: "tamu" })); add("flag", "Koreksi Kitab", "gold", () => nav.go("koreksiKitab"));
       add("shield", "Akun Admin", "slate", () => nav.go("akunAdmin")); if (!L.akunSistem(st)) add("eye", "Pantauan & Riwayat", "indigo", () => nav.go("pantau"));
@@ -290,6 +291,7 @@ export function daftarTugas(st) {
   }
   if (r.includes("guru_mapel")) L.jadwalHari(tgl).filter(j => j.guru === st.id).forEach(j => { const stt = slotStatus(j, tgl)[0];
     out.push({ t: `${L.mapelById(j.mapel).nama} ${j.kelas}`, s: stt === "Lengkap" ? "Absen & jurnal terisi" : stt, jam: j.mulai, ok: stt === "Lengkap", go: () => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel: j.mapel }) }); });
+  if (r.includes("guru_mapel")) tugasAbsen(st, tgl).forEach(x => out.push({ ...x, go: () => nav.go("absenGuru") }));
   tugasPengganti(st, tgl, jamH).forEach(x => out.push(x)); // v9.4
   const a = L.asramaOf(st.id);
   if (a && !L.liburMutabaah(tgl, a.pondok)) { const l = L.santriAsrama(a.id), belum = l.filter(x => !get("mutabaah", L.mutKey(x.id, tgl)) && !L.alasanTidakDinilai(x.id, tgl)).length;

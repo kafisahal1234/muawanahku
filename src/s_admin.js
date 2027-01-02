@@ -17,7 +17,7 @@ const ringkasAjar = ajar => { const g = {}; ajar.forEach(([m, k]) => { const n =
 // Menu yang mirip digabung jadi halaman bertab (s_gabung_admin.js); tidak ada fitur yang dihapus.
 // Baris: [ikon, warna, judul, keterangan, jenis gabungan (atau null), isi: [[layar, nama, kata cari]]]
 // layar konten dan pantauan aplikasi: pindah ke Akun Server begitu akun itu aktif
-export const KONTEN = new Set(["berandaAtur", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauPengguna", "laporanGalat", "pantauBiaya", "logUbah", "laporanIsi"]);
+export const KONTEN = new Set(["absenGuruAtur", "berandaAtur", "aturAdzan", "artikel", "video", "koreksiKitab", "daftarTamu", "ulasanAdmin", "infaqAdmin", "pantauPengguna", "laporanGalat", "pantauBiaya", "logUbah", "laporanIsi"]);
 const MENU_DATA = [
   ["Santri & akun", [
     ["users", "green", "Santri", "Tambah, ubah, dan kode akses wali", null, [["santriAdmin", "Santri", "data santri wali kode kelas pindah keluarkan"]]],
@@ -32,6 +32,7 @@ const MENU_DATA = [
   ["Tamu & aplikasi", [
     ["image", "purple", "Poster", "Poster di halaman tamu", null, [["berandaAtur", "Poster", "banner slide psb beranda tamu"]]],
     ["bell", "green", "Suara Adzan", "Rekaman untuk semua akun", null, [["aturAdzan", "Suara Adzan", "adzan muadzin rekaman sholat subuh"]]],
+    ["pin", "gold", "Absen Guru", "Lokasi dan waktu absen guru mapel", null, [["absenGuruAtur", "Absen Guru", "lokasi gps jarak terlambat titik pondok"]]],
     ["file", "teal", "Artikel Islami", "Tambah atau hapus tautan artikel", null, [["artikel", "Artikel Islami", "tautan bacaan"]]],
     ["play", "blue", "Video Islami", "Tambah atau sembunyikan video", null, [["video", "Video Islami", "tautan kajian"]]],
     ["flag", "gold", "Koreksi Kitab", "Laporan salah ketik dari pembaca", null, [["koreksiKitab", "Koreksi Kitab", "salah ketik harakat"]]],

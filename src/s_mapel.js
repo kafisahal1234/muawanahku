@@ -33,7 +33,7 @@ export function Mapel({ mapel }) {
         return html`<div class="lm-k" key=${k}><b>Kelas ${k}</b><small>${L.santriKelas(k).length} santri</small>
           <div><button type="button" aria-label=${`Nilai kelas ${k}`} onClick=${() => buka("nilaiMapel", k)}>Nilai</button><button type="button" aria-label=${`Silabus kelas ${k}, ${kata}`} class=${nada === "merah" ? "merah" : ""} onClick=${() => buka("silabusEdit", k)}>Silabus</button><button type="button" aria-label=${`Laporan kelas ${k}`} onClick=${() => buka("laporanMapel", k)}>Laporan</button></div>
           ${nada === "merah" ? html`<small class="merah">Silabus: ${kata.toLowerCase()}</small>` : null}</div>`; })}</${Card}>
-      <${Card}>${[["Jurnal yang sudah diisi", "jurnalPilih"], ["Semua silabus", "silabus", revisi ? `${revisi} perlu diperbaiki` : ""], ["Izin tidak mengajar", "izinGuru"]].map(([t, l, s]) => html`<button type="button" class="lm-b" key=${l} onClick=${() => nav.go(l, { mapel })}><span><b>${t}</b>${s ? html`<small>${s}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`)}</${Card}>
+      <${Card}>${[["Absen guru saya", "absenGuru"], ["Jurnal yang sudah diisi", "jurnalPilih"], ["Semua silabus", "silabus", revisi ? `${revisi} perlu diperbaiki` : ""], ["Izin tidak mengajar", "izinGuru"]].map(([t, l, s]) => html`<button type="button" class="lm-b" key=${l} onClick=${() => nav.go(l, { mapel })}><span><b>${t}</b>${s ? html`<small>${s}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`)}</${Card}>
     </div>`;
 }
 

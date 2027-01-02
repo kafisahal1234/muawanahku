@@ -9799,3 +9799,14 @@ html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54
 /* v29.3 nama tempat ringkas dan selalu satu baris: yang panjang dipotong "…", tidak menggeser isi kotak */
 .ks{grid-template-columns:minmax(0,1fr)}.ks3-kiri{min-width:0;flex:1}.ks3-cd{flex:none}.ks3-kiri small{display:flex;gap:4px;min-width:0;white-space:nowrap}.ks3-kiri small i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .shj-lok{max-width:100%}.shj-lok em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shj-lok svg,.shj-lok span{flex:none}
+/* Absen guru berbasis lokasi (src/absen_guru.js) */
+.ag-kini{padding:12px 0;border-top:1px solid var(--line)}.ag-kini:first-of-type{border-top:0;padding-top:0}
+.ag-kini-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ag-kini-h>span:first-child{flex:1;min-width:0}.ag-kini-h b{display:block;font-size:15.5px}.ag-kini-h small{display:block;font-size:13.5px;color:#52645B}
+.ag-pesan{margin:8px 0 0;padding:10px 12px;border-radius:11px;background:#FFF3D6;color:#6B4A00;font-size:14px;line-height:1.5}
+.ag-angka{grid-template-columns:repeat(4,1fr)}
+.ag-tgl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.ag-tgl b{font-size:16px;text-align:center}.ag-tgl button{width:44px;height:44px;display:grid;place-items:center;color:#0B6B43}.ag-tgl button:disabled{opacity:.3}
+.ag-pct{flex:none;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.ag-rinci{padding-left:12px;border-left:3px solid var(--line);margin-bottom:8px}
+.ag-saklar{margin:0}.ag-pil{margin:12px 0 14px}.ag-peta{display:inline-flex;align-items:center;min-height:44px}
+.lm .card>.lm-b>.pill,.lm .card .lm-r>.pill{flex:none}
+html[data-tema=gelap] .ag-kini-h small{color:#A9BDB3}html[data-tema=gelap] .ag-pesan{background:#3D3115;color:#F6D98A}html[data-tema=gelap] .ag-tgl button{color:#6FD3A2}
+html[data-tema=gelap] .ag-saklar input.sw:checked{background:#1FA566}

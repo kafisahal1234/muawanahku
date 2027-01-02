@@ -9,7 +9,7 @@ const BATAS = 70, TAHAN = 58, MAKS = 120;
 // supaya ketikan atau centang yang belum disimpan tidak terganggu.
 const TAB_BACA = new Set(["home", "kabarTab", "kabar", "jadwal", "riwayat", "hafalan", "ananda"]);
 const LAYAR_BACA = new Set(("tahfidz setorList manzilList tasmiList ujianList progres tahsinList rekapTahsin asramaSaya khidmahRiwayat rekapKhidmah hafalanBulan " +
-  "mapel laporanMapel absenKelasPilih jurnalPilih nilaiPilih rekapKelasPilih rekapKelas silabus papanKelengkapan papanRinci kurikulum kinerjaGuru rekapKehadiran rekapNilai rankingPrestasi rekapIzinGuru " +
+  "mapel absenGuru absenGuruRekap laporanMapel absenKelasPilih jurnalPilih nilaiPilih rekapKelasPilih rekapKelas silabus papanKelengkapan papanRinci kurikulum kinerjaGuru rekapKehadiran rekapNilai rankingPrestasi rekapIzinGuru " +
   "kesantrian izinView bapView histori rekapIzin rekapPelanggaran rekapMotd pengelolaan kinerjaTahfidz rekapHalaqah peringkat rekapTasmi bawahKkm hariIni kinerja kinerjaAll alpaBeruntun pantauan " +
   "yyTahfidz yyKurikulum yyKesantrian yySdm santri raporList rekap waliRekap rekapDetail rekapTahfidz rekapMapel rekapAsrama rekapKesantrian laporan laporanBaca laporanBagian " +
   "kabar kabarSemua kabarProfil kabarAktivitas kabarPost kabarTamu kotakNotif izinAjuan dokumen artikel jadwalSaya riwayatSaya").split(" "));

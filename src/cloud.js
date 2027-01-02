@@ -204,7 +204,7 @@ export async function connectFirestore(cfg) {
       // v5.92 tombol simpan terasa ringan: tanpa sinyal langsung lanjut (tulisan sudah tersimpan di HP & dikirim otomatis saat online);
       // bersinyal tunggu konfirmasi server maks. 0,7 dtk (dulu 2,5 dtk). Penolakan server yang datang belakangan tetap diberitahukan.
       // set(obj, {merge: true}) = hanya kolom yang dikirim yang berubah (peta digabung per kunci, HAPUS → deleteField)
-      doc: id => ({ set: (obj, o) => tulisCepat(o && o.merge ? fs.setDoc(fs.doc(d, name, id), encG(obj), { merge: true }) : fs.setDoc(fs.doc(d, name, id), enc(obj)), name), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
+      doc: id => ({ set: (obj, o) => tulisCepat(o && o.merge ? fs.setDoc(fs.doc(d, name, id), encG(obj), { merge: true }) : fs.setDoc(fs.doc(d, name, id), enc(obj)), name), setPasti: obj => fs.setDoc(fs.doc(d, name, id), enc(obj)), delete: () => tulisCepat(fs.deleteDoc(fs.doc(d, name, id)), name),
         // satu dokumen (v5.93: akun sendiri, biodata ananda) — bentuk hasil sama dengan kueri: {docs, metadata}
         onSnapshot: (cb, err) => fs.onSnapshot(fs.doc(d, name, id), { includeMetadataChanges: true }, x => cb({ docs: x.exists() ? [{ id: x.id, data: () => dec(x.data()) }] : [], metadata: { fromCache: x.metadata.fromCache } }), err) }),
       onSnapshot: (cb, err) => { const baca = pembaca(); return fs.onSnapshot(fs.collection(d, name), { includeMetadataChanges: true }, snap => cb(baca(snap)), err); },
