@@ -202,7 +202,7 @@ class _KerangkaQuranState extends State<KerangkaQuran> {
           final w0 = WarnaQuran.dari(context, (widget.tema ?? () => AturQuran.tema)()), gelap = w0.gelap, belajar = widget.gaya == 'belajar';
           final w = switch (widget.gaya) { 'belajar' => gelap ? WarnaQuran.belajarMalam : WarnaQuran.belajar, 'dzikir' => gelap ? WarnaQuran.dzikirMalam : WarnaQuran.dzikir, _ => w0 };
           final tema = Theme.of(context);
-          // daftar dan pengaturan Al-Qur'an berlatar putih; hanya halaman baca yang berlatar kertas (sama dengan web)
+          // daftar dan pengaturan Al-Qur'an berlatar putih; halaman baca memakai warna `kertas` (putih saat terang, permintaan pemilik 2 Jan 2027)
           final polos = widget.kepala == null && widget.pemuat == null;
           return Theme(
             data: tema.copyWith(
