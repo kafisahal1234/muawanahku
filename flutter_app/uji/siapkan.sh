@@ -51,6 +51,10 @@ if os.environ.get('TOKO')!='ya': s=s.replace('<uses-permission android:name="and
 assert s.count('allowBackup')==1 and s.count('.MainActivity')==1 and s.count('AdzanService')==1 and s.count('SCHEDULE_EXACT_ALARM"')==1 and s.count('MediaButtonReceiver')==1
 open(p,'w').write(s)
 PY
+# Gambar tombol kendali murottal dipanggil lewat namanya, jadi pembuatan APK rilis mengira tidak dipakai lalu membuangnya. Tanpa
+# gambar itu Android 13 ke atas menolak seluruh kendalinya: tidak ada pemutar di panel notifikasi.
+mkdir -p $R/raw
+printf '<?xml version="1.0" encoding="utf-8"?>\n<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/audio_service_*,@drawable/ic_notif" />\n' > $R/raw/keep.xml
 # Waktu sholat dan suara adzan (lib/adzan.dart): alarm dan pemutarnya. Rekamannya tidak ikut di aplikasi, dipilih Admin lalu diunduh tiap HP.
 cp uji/adzan/*.kt uji/video/*.kt android/app/src/main/kotlin/com/muawanahqu/muawanahqu/
 # iPhone: pustaka Firebase butuh iOS 15.

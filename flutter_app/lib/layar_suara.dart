@@ -1,8 +1,7 @@
-// Tampilan murottal: bar pemutar di layar baca, pemutar kecil di luar Al-Qur'an, pilihan qori, dan simpan suara di HP.
+// Tampilan murottal: bar pemutar di layar baca, pilihan qori, dan simpan suara di HP.
 
 import 'alat_layar.dart';
 import 'bagian.dart';
-import 'layar_baca_quran.dart';
 import 'layar_quran.dart';
 import 'material.dart';
 import 'murottal.dart';
@@ -326,40 +325,6 @@ class _Utama extends StatelessWidget {
   Widget build(BuildContext context) => m.muat
       ? const SizedBox(width: 48, height: 48, child: Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2.6)))
       : IconButton.filled(tooltip: m.main ? 'Jeda' : 'Lanjutkan', onPressed: m.main ? Murottal.jeda : Murottal.lanjutkan, icon: Icon(m.main ? Icons.pause : Icons.play_arrow_rounded));
-}
-
-/// Pemutar kecil di atas menu bawah saat murottal masih berbunyi di luar layar Al-Qur'an.
-class MurottalKecil extends StatelessWidget {
-  const MurottalKecil({super.key});
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([Murottal.kini, Murottal.layar]),
-        builder: (context, _) {
-          final m = Murottal.kini.value;
-          if (m.s == 0 || Murottal.layar.value > 0) return const SizedBox.shrink();
-          return Material(
-            color: const Color(0xFFF7F3E8),
-            child: InkWell(
-              onTap: () => buka(context, AturQuran.mode == 'ayat' ? LayarQuranAyat(s: m.s, a: m.a) : LayarQuranHalaman(s: m.s, a: m.a)),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
-                child: Row(children: [
-                  _Utama(m: m),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${namaSurah(m.s)} · ${m.basmalah ? 'Basmalah' : 'ayat ${m.a}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                      Text('${qoriKini.nama}${m.lokal ? ' · dari HP' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
-                    ]),
-                  ),
-                  IconButton(tooltip: 'Hentikan murottal', onPressed: Murottal.berhenti, icon: const Icon(Icons.close, size: 20)),
-                ]),
-              ),
-            ),
-          );
-        },
-      );
 }
 
 // ---------- simpan suara di HP ----------
