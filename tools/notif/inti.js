@@ -3,7 +3,7 @@
 import { S, segarkanTampilan, all, get } from "../../src/store.js";
 import * as L from "../../src/logic.js";
 import { daftarTerbit } from "../../src/terbit.js";
-import { jadwalMenit, LOKASI_PONDOK, WAJIB, fmtMenit } from "../../src/sholat.js";
+import { jadwalMenit, LOKASI_PONDOK, WAJIB, URUTAN, fmtMenit } from "../../src/sholat.js";
 import * as KJ from "../../src/kinerja_data.js";
 
 export function isiData(cols) { Object.entries(cols).forEach(([c, v]) => (S.data[c] = v || {})); S.mode = "db"; segarkanTampilan(); }
@@ -46,7 +46,7 @@ export const perluSetoran = now => { const n = sekarang(now), zy = menit(L.setel
 export const JELANG = 15;
 export function acaraJelang(now) {
   const T = L.today(), j = jadwalMenit(T, LOKASI_PONDOK), n = sekarang(now);
-  return WAJIB.filter(k => n >= j[k] - JELANG && n < j[k] - 4).map(k => ({ kunci: `sholat15:${T}:${k}`, tag: `sholat:${T}:${k}`, detik: (j[k] - n) * 60, kat: "sholat", penerima: [{ semua: "staff" }, { semua: "wali" }],
+  return WAJIB.filter(k => n >= j[k] - JELANG && n < j[k] - 4).map(k => ({ kunci: `sholat15:${T}:${k}`, tag: `sholat:${T}:${k}`, waktu: k, jelang: true, detik: (j[k] - n) * 60, kat: "sholat", penerima: [{ semua: "staff" }, { semua: "wali" }],
     judul: `${j[k] - n} menit lagi masuk waktu ${k}`, isi: `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari bersiap untuk sholat.`, buka: { s: "sholat" } }));
 }
 // Putaran hanya tiap 5 menit, jadi fungsi server menunggu sampai tepat 15 menit sebelumnya. null = tidak ada dalam 4,5 menit ke depan (ditangani putaran berikutnya).
@@ -128,7 +128,9 @@ export function acara(now = new Date()) {
   out.push(...acaraJelang(now));
   // 6b) Masuk waktu sholat (v5.23, jadwal Kemenag lokasi pondok): ke semua akun, dikirim di putaran 5 menit pertama sejak masuk waktu
   { const T2 = L.today(), j = jadwalMenit(T2, LOKASI_PONDOK), n = sekarang(now);
-    WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }); }); }
+    WAJIB.forEach(k => { if (n >= j[k] && n < j[k] + 15) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya. Mari tunaikan sholat tepat waktu.`, { s: "sholat" }, { waktu: k }); });
+    // v30.2 Imsak, Terbit, dan Dhuha hanya untuk HP yang memintanya (mk_pushToken.sholat.tambah, disaring di mesin.mjs)
+    URUTAN.filter(k => !WAJIB.includes(k)).forEach(k => { if (n >= j[k] && n < j[k] + 10) tambah(`sholat:${T2}:${k}`, "sholat", [{ semua: "staff" }, { semua: "wali" }], `Waktu ${k} telah tiba`, `${k} ${fmtMenit(j[k]).replace(":", ".")} WIB · Metro dan sekitarnya.`, { s: "sholat" }, { waktu: k, diminta: true }); }); }
   // 7) Kabar harian untuk wali (20.45–21.45)
   if (dalam(n, menit("20.45"), menit("21.45")) && (L.hariAktif(T, "halaqah") || L.hariAktif(T, "kbm"))) L.santriList().forEach(s => {
     const ps = L.pondokOfSantri(s); if (!L.hariAktif(T, "halaqah", ps) && !L.hariAktif(T, "kbm", ps)) return;

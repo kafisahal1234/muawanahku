@@ -9793,6 +9793,24 @@ html[data-tema=gelap] .jd-grid .c-bing{background:linear-gradient(145deg,#423519
 html[data-tema=gelap] .jd-grid .cell.empty{border-color:#3F5A4B!important;background:transparent!important;color:#9BAEA3}
 .jd-grid .hd:first-child{text-align:left}
 
+/* v30.2 Pengaturan dan Notifikasi waktu sholat (src/s_sholat_atur.js) */
+button.shj-adzan{width:calc(100% - 32px);font:inherit;text-align:left;cursor:pointer}
+.sa h2{margin:18px 4px 8px;font-size:14.5px;font-weight:700;color:var(--mut)}.sa>h2:first-child{margin-top:4px}
+.sa>p{margin:8px 4px 0;font-size:13.5px;line-height:1.5;color:#52645B}
+.sa>section{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;overflow:hidden}.sa>section+section{margin-top:10px}
+.sa-br{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sa-br:first-child{border-top:0}.sa-br>svg{flex:none;color:#4F665A}.sa-br>svg:last-child{color:#8CA096}
+.sa-br>span{flex:1;min-width:0;line-height:1.35}.sa-br b{display:block;font-size:15.5px;font-weight:600}.sa-br small{display:block;font-size:13px;color:#52645B;overflow-wrap:anywhere}
+.sa-br>i{display:flex;color:#0B7A4B}.sa-br>i.mati{color:#7C8F85}.sa-br input.sw:disabled{opacity:.45}
+.sa .redup{opacity:.55}.sa-pl.on>svg,.sa-pl.on>svg:last-child{color:#0B7A4B}.sa-pl.on b{color:#0B5D3B}
+.sa-kor{cursor:default}.sa-kor button{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:none;color:#0B6B43;font-size:22px;line-height:1}.sa-kor button:disabled{opacity:.35}
+.sa-kor em{width:30px;text-align:center;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.sa-bantu>div{padding:12px 14px;border-top:1px solid var(--line)}.sa-bantu>div:first-child{border-top:0}.sa-bantu b{display:block;font-size:15px;font-weight:600}.sa-bantu small{display:block;margin-top:2px;font-size:13.5px;line-height:1.5;color:#52645B}.sa-bantu .link{min-height:44px;padding:0;font-size:14.5px}
+.sa-lbr{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sa-br:focus-visible{outline:2px solid #0B7A4B;outline-offset:-3px;border-radius:14px}
+html[data-tema=gelap] :is(.sa>p,.sa-br small,.sa-bantu small){color:#A9BDB3}html[data-tema=gelap] .sa-br>svg{color:#A9BDB3}
+html[data-tema=gelap] :is(.sa-br>i,.sa-pl.on>svg,.sa-pl.on>svg:last-child,.sa-pl.on b,.sa-kor button){color:#6FD3A2}html[data-tema=gelap] .sa .sa-br>i.mati{color:#82958B}
+html[data-tema=gelap] .sa-br input.sw:checked{background:#1FA566}
 /* v29.9 Pengaturan Murottal dan latar ayat yang sedang dibaca */
 .qr-15 .qr-br.teks.sorot{position:relative;isolation:isolate}
 .qr-15 .qr-br.teks.sorot:before{content:"";position:absolute;z-index:-1;left:var(--sr-ki,0);right:var(--sr-ka,0);top:5%;bottom:5%;border-radius:9px;background:var(--qr-sorot-bg)}
@@ -9818,7 +9836,7 @@ html[data-tema=gelap] .mr-pa-k button.on{background:#2A3A32;color:#9BEBC8}
 html[data-tema=gelap]{--qr-sorot-bg:rgba(242,196,107,.16)}
 .qr-atur-v em{flex:1;min-width:0;text-align:right;font-style:normal;font-weight:500;font-size:14.5px;color:#6B7A72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qr-atur-v>span{flex:none;max-width:62%}
 html[data-tema=gelap] .qr-atur-v em,html[data-tema=gelap] .mr-at-b em,html[data-tema=gelap] .mr-pa-k small{color:#B5B5B5}
-/* v30.2 semua tugas beres: bagian Tugas hari ini hilang, pimpinan tinggal satu baris Keadaan pondok */
+/* v30.3 semua tugas beres: bagian Tugas hari ini hilang, pimpinan tinggal satu baris Keadaan pondok */
 .bb-isi .tg-hari:only-child{border-top:0;margin-top:0}
 .bb-isi .tg-kartu:has(>.tg-hari:only-child){padding-top:4px;padding-bottom:4px}
 

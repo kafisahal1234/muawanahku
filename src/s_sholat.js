@@ -1,13 +1,15 @@
 // Jadwal Sholat: kepala Beranda (semua akun) + layar lengkap gaya NU Online.
 // Hitungan di src/sholat.js (standar Kemenag RI). Lokasi disimpan di HP saja (tidak dikirim ke server).
 import { dariToko, TAUTAN_ADZAN } from "./dalam_android.js";
-import { useAdzan, muatAdzan, putarAdzan, hentikanAdzan, DengarAdzan } from "./adzan.js";
+import { muatAdzan, putarAdzan, hentikanAdzan } from "./adzan.js";
+import { aturSholat, hitungan, adzanAktif, setAdzan, MATI, ADZAN } from "./sholat_atur.js";
+export { adzanAktif, setAdzan };
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { html, Btn, Icon, nav, Sheet } from "./ui.js";
 import { toast, segarkanTampilan } from "./store.js";
 import { muatWilayah, terdekat, cariWilayah } from "./wilayah.js";
 import * as L from "./logic.js";
-import { LOKASI_PONDOK, URUTAN, WAJIB, jadwalMenit, fmtMenit, zonaNama } from "./sholat.js";
+import { LOKASI_PONDOK, URUTAN, WAJIB, METODE, jadwalMenit, fmtMenit, zonaNama } from "./sholat.js";
 
 const SIMPANAN = "muawanahqu:lokasi-sholat:v2";
 export const KOTA = [
@@ -22,12 +24,14 @@ export const KOTA = [
   { id: "makassar", nama: "Makassar", lat: -5.1477, lng: 119.4327, zona: 8, tinggi: 5 },
   { id: "jayapura", nama: "Jayapura", lat: -2.5337, lng: 140.7181, zona: 9, tinggi: 10 },
 ];
+// hit = cara menghitung pilihan orangnya (src/sholat_atur.js), ikut ke semua jadwal; tidak ikut tersimpan
 export function bacaLokasi() {
-  try { const d = JSON.parse(localStorage.getItem(SIMPANAN) || "null"); if (d && Number.isFinite(d.lat) && Number.isFinite(d.lng) && [7, 8, 9].includes(d.zona)) return d; } catch (e) { }
-  return LOKASI_PONDOK;
+  const hit = hitungan();
+  try { const d = JSON.parse(localStorage.getItem(SIMPANAN) || "null"); if (d && Number.isFinite(d.lat) && Number.isFinite(d.lng) && [7, 8, 9].includes(d.zona)) return { ...d, hit }; } catch (e) { }
+  return { ...LOKASI_PONDOK, hit };
 }
 const pernahPilih = () => { try { return !!localStorage.getItem(SIMPANAN); } catch (e) { return true; } };
-export const simpanLokasi = l => { try { localStorage.setItem(SIMPANAN, JSON.stringify(l)); } catch (e) { } };
+export const simpanLokasi = l => { try { localStorage.setItem(SIMPANAN, JSON.stringify({ ...l, hit: undefined })); } catch (e) { } };
 export const namaPendek = l => l.pendek || l.nama;
 
 // jam dinding di zona lokasi (WIB/WITA/WIT) dari jam server
@@ -60,7 +64,7 @@ export function SholatHeader() {
 }
 
 // ---------- layar Jadwal Sholat ----------
-const IKON = { Imsak: "moon", Subuh: "moon", Terbit: "sun", Dhuha: "sun", Zuhur: "sun", Ashar: "sun", Maghrib: "moon", Isya: "moon" };
+export const IKON = { Imsak: "moon", Subuh: "moon", Terbit: "sun", Dhuha: "sun", Zuhur: "sun", Ashar: "sun", Maghrib: "moon", Isya: "moon" };
 const posisi = teliti => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: teliti, timeout: teliti ? 12000 : 15000, maximumAge: 5 * 60e3 }));
 const zonaHp = () => { const z = -new Date().getTimezoneOffset() / 60; return [7, 8, 9].includes(z) ? z : 7; };
 // Nama tempat, zona waktu, dan ketinggian diambil dari kecamatan yang desanya terdekat. Tanpa internet: zona mengikuti jam HP.
@@ -76,7 +80,7 @@ async function lokasiHp() {
 // Yang memakai lokasi HP: diperbarui sendiri saat aplikasi dibuka, paling cepat tiap 30 menit, tanpa pernah memunculkan pertanyaan izin.
 let menyegarkan = false;
 async function segarkanLokasi() {
-  const l = bacaLokasi(); if (l.id !== "gps" || menyegarkan || document.hidden) return; menyegarkan = true;
+  const l = bacaLokasi(); if (l.id !== "gps" || !aturSholat().ikut || menyegarkan || document.hidden) return; menyegarkan = true;
   const pakai = b => { if (bacaLokasi().id === "gps") { simpanLokasi(b); segarkanTampilan(); } };
   try {
     if (l.v !== 3) pakai(await jadiLokasi(l.lat, l.lng, l.ts || 0)); // simpanan lama: nama kecamatannya dulu dari titik tengah kecamatan
@@ -115,23 +119,19 @@ function AjakLokasi({ onPilih }) {
   return html`<div class="shj-ajak"><p><b>Jadwal masih untuk Metro, Lampung.</b> Pakai lokasi HP supaya waktunya sesuai tempat Anda.</p>
     <div class="btn-row"><${Btn} icon="pin" disabled=${cari} onClick=${gps}>${cari ? "Mencari…" : "Pakai lokasi HP"}</${Btn}><${Btn} kind="ghost" onClick=${() => onPilih(LOKASI_PONDOK)}>Tetap Metro</${Btn}></div></div>`;
 }
-function TogAdzan() {
-  const [on, setOn] = useState(adzanAktif()), ada = useAdzan(), suara = !!(ada.biasa || ada.subuh);
-  return html`<label class="shj-adz"><span><b>Pengingat masuk waktu</b><small>${suara ? "15 menit sebelumnya dan saat masuk waktu. Adzan berbunyi saat aplikasi terbuka." : "15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka."}</small></span>
-    <input type="checkbox" role="switch" checked=${on} onChange=${e => { setOn(e.target.checked); setAdzan(e.target.checked); if (!e.target.checked) hentikanAdzan(); }} /></label>
-    ${on ? html`<${DengarAdzan} />` : null}`;
-}
+// Ringkasan pilihan di baris Notifikasi waktu sholat
+export const ketNotif = () => { const a = aturSholat(), n = URUTAN.filter(k => a.waktu[k] !== MATI); return !adzanAktif() || !n.length ? "Mati" : (n.length === URUTAN.length ? "Semua waktu" : n.length === WAJIB.length && WAJIB.every(k => n.includes(k)) ? "Lima waktu" : n.join(", ")) + (a.jelang && WAJIB.some(k => n.includes(k)) ? ", juga 15 menit sebelumnya" : ""); };
 export function JadwalSholat() {
-  const [lok, setLok] = useState(bacaLokasi), [geser, setGeser] = useState(0), [pilih, setPilih] = useState(false), [, setT] = useState(0);
+  const lok = bacaLokasi(), [geser, setGeser] = useState(0), [pilih, setPilih] = useState(false), [, setT] = useState(0);
   useEffect(() => { const t = setInterval(() => setT(Date.now()), 30000); return () => clearInterval(t); }, []);
   const s = statusSholat(lok), tgl = L.addDays(s.ymd, geser), hariIni = geser === 0;
-  const j = useMemo(() => jadwalMenit(tgl, lok), [tgl, lok]);
-  const ganti = l => { simpanLokasi(l); setLok(l); };
+  const j = useMemo(() => jadwalMenit(tgl, lok), [tgl, JSON.stringify(lok)]);
+  const ganti = l => { simpanLokasi(l); setT(Date.now()); }, hit = lok.hit && METODE.find(m => m[0] === lok.hit.metode);
   const h = L.fmtHijriah(tgl);
   return html`<div class="shj">
     <header class="shj-top">
       <div class="shj-bar"><button type="button" class="shj-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Jadwal Sholat</b>
-        <button type="button" class="shj-ib" aria-label="Ganti lokasi" onClick=${() => setPilih(true)}><${Icon} n="settings" s=${22} /></button></div>
+        <button type="button" class="shj-ib" aria-label="Pengaturan waktu sholat" onClick=${() => nav.go("sholatAtur")}><${Icon} n="settings" s=${22} /></button></div>
       <button type="button" class="shj-lok" onClick=${() => setPilih(true)}><${Icon} n="pin" s=${16} /><em>${lok.nama}</em><span>Ganti</span></button>
       <div class="shj-nx">${s.nx} ${s.jamNx} <small>${s.zona}</small></div>
       <div class="shj-cd"><${Mundur} lok=${lok} /></div>
@@ -141,8 +141,8 @@ export function JadwalSholat() {
       <button type="button" aria-label="Hari berikutnya" onClick=${() => setGeser(geser + 1)}><${Icon} n="right" s=${22} /></button></div>
     ${pernahPilih() ? null : html`<${AjakLokasi} onPilih=${ganti} />`}
     <ul class="shj-list">${URUTAN.map(k => html`<li class=${hariIni && s.kini === k ? "on" : ""}><span class="shj-ic"><${Icon} n=${IKON[k]} s=${20} /></span><b>${k}</b>${hariIni && s.kini === k ? html`<em>sedang berlangsung</em>` : hariIni && s.nx === k && !s.besok ? html`<em class="nx">berikutnya</em>` : null}<time>${fmtMenit(j[k])}</time></li>`)}</ul>
-    ${dariToko() ? html`<a class="shj-adzan" href=${TAUTAN_ADZAN}><${Icon} n="bell" s=${20} /><span><b>Atur adzan</b><small>Berbunyi walau aplikasi ditutup</small></span><${Icon} n="right" s=${18} /></a>` : html`<${TogAdzan} />`}
-    <p class="shj-cat"><${Icon} n="check" s=${16} /> Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag. Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.</p>
+    ${dariToko() ? html`<a class="shj-adzan" href=${TAUTAN_ADZAN}><${Icon} n="bell" s=${20} /><span><b>Atur adzan</b><small>Berbunyi walau aplikasi ditutup</small></span><${Icon} n="right" s=${18} /></a>` : html`<button type="button" class="shj-adzan" onClick=${() => nav.go("sholatNotif")}><${Icon} n=${adzanAktif() ? "bell" : "bellOff"} s=${20} /><span><b>Notifikasi waktu sholat</b><small>${ketNotif()}</small></span><${Icon} n="right" s=${18} /></button>`}
+    <p class="shj-cat"><${Icon} n="check" s=${16} /> ${hit ? `Dihitung dengan pengaturan Anda sendiri: ${hit[1]}, Subuh −${hit[2]}°, Isya −${hit[3]}°.`.replaceAll(".5°", ",5°") : "Dihitung dengan standar Kemenag RI (Bimas Islam): Subuh −20°, Isya −18°, ihtiyath 2 menit. Hasilnya sama dengan jadwal resmi Kemenag."} Bila berbeda dengan masjid setempat, ikuti pengumuman masjid.</p>
     <${LokasiSheet} open=${pilih} onClose=${() => setPilih(false)} lokasi=${lok} onPilih=${ganti} />
   </div>`;
 }
@@ -173,30 +173,30 @@ export function KartuSholat({ diam } = {}) {
 
 // ---------- Saat aplikasi terbuka dan masuk waktu sholat: tampilan "Waktu … telah tiba" + bunyi (v5.23) ----------
 // Bunyi = adzan bila Admin sudah memilih rekamannya (src/adzan.js, berlaku untuk semua akun), selain itu nada pengingat lembut (WebAudio).
-export const adzanAktif = () => { try { return localStorage.getItem("mq:adzan") !== "0"; } catch (e) { return true; } };
-export const setAdzan = v => { try { localStorage.setItem("mq:adzan", v ? "1" : "0"); } catch (e) { } };
 function nada() {
   try { const C = new (window.AudioContext || window.webkitAudioContext)(), t = C.currentTime;
     [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.05]].forEach(([f, d]) => { const o = C.createOscillator(), g = C.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .05); g.gain.exponentialRampToValueAtTime(.001, t + d + 1.6); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1.7); });
   } catch (e) { }
 }
 // true = adzan yang berbunyi (tombolnya menjadi "Hentikan adzan")
-function bunyikan(k) { const adzan = putarAdzan(k, null, nada); if (!adzan) nada(); return adzan; }
+function bunyikan(k) { const adzan = aturSholat().waktu[k] === ADZAN && putarAdzan(k, null, nada); if (!adzan) nada(); return adzan; }
 const JELANG = 15;
 export function PengingatSholat() {
   const [tiba, setTiba] = useState(null), [segera, setSegera] = useState(null);
   useEffect(() => {
     muatAdzan(); segarkanLokasi(); document.addEventListener("visibilitychange", segarkanLokasi); const sudah = new Set();
+    let tutupSendiri = 0;
+    const pita = (judul, ket) => { setSegera({ judul, ket }); clearTimeout(tutupSendiri); tutupSendiri = setTimeout(() => setSegera(null), 20000); };
     const cek = () => {
       const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok);
-      const k = WAJIB.find(x => n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
-      if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); const adzan = bunyikan(k); setTiba({ k, adzan, jam: `${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)}` }); }
+      const a = aturSholat(), k = URUTAN.find(x => a.waktu[x] !== MATI && n.menit >= j[x] && n.menit < j[x] + 2), kunci = k && n.ymd + k;
+      if (k && !sudah.has(kunci) && adzanAktif() && !dariToko()) { sudah.add(kunci); const jam = `${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)}`;
+        if (WAJIB.includes(k)) setTiba({ k, adzan: bunyikan(k), jam }); else { nada(); pita(`Telah masuk waktu ${k}`, `${jam} · ${namaPendek(lok).split(",")[0]}`); } } // Imsak, Terbit, Dhuha: cukup pita, tidak menutup layar
     };
     // v27.7 pengingat 15 menit sebelumnya, menurut lokasi yang dipilih di HP ini: pita kecil di atas selama 20 detik, tanpa menutup layar
-    let tutupSendiri = 0;
     const jelang = () => {
-      const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok), k = WAJIB.find(x => n.menit >= j[x] - JELANG && n.menit < j[x] - JELANG + 2), kunci = k && n.ymd + k + "-";
-      if (k && !sudah.has(kunci) && adzanAktif()) { sudah.add(kunci); setSegera({ judul: `${j[k] - n.menit} menit lagi masuk waktu ${k}`, ket: `${k} ${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)} · ${namaPendek(lok).split(",")[0]}` }); clearTimeout(tutupSendiri); tutupSendiri = setTimeout(() => setSegera(null), 20000); }
+      const lok = bacaLokasi(), n = dinding(lok.zona), j = jadwalMenit(n.ymd, lok), a = aturSholat(), k = a.jelang && WAJIB.find(x => a.waktu[x] !== MATI && n.menit >= j[x] - JELANG && n.menit < j[x] - JELANG + 2), kunci = k && n.ymd + k + "-";
+      if (k && !sudah.has(kunci) && adzanAktif()) { sudah.add(kunci); pita(`${j[k] - n.menit} menit lagi masuk waktu ${k}`, `${k} ${fmtMenit(j[k]).replace(":", ".")} ${zonaNama(lok.zona)} · ${namaPendek(lok).split(",")[0]}`); }
     };
     const semua = () => { jelang(); cek(); };
     semua(); const t = setInterval(semua, 15000); return () => { clearInterval(t); clearTimeout(tutupSendiri); document.removeEventListener("visibilitychange", segarkanLokasi); };

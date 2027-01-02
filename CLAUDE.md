@@ -52,6 +52,7 @@ cd test/aturan && npm install && npm test                 # firestore.rules di e
 | Silabus, jurnal, unggah berkas silabus, garis besar untuk wali | `silabus.mjs`, `silabus_baca.mjs`, `silabus_layar`, `silabus_unggah_layar` |
 | Jadwal mengajar, jam pelajaran | `jadwal.mjs`, `jadwal_layar` |
 | Absen guru berbasis lokasi | `absen_guru.mjs`, `absen_guru_layar`, `test/aturan` |
+| Jadwal Sholat, notifikasi waktu sholat, adzan | `sholat_atur.mjs`, `sholat_atur_layar`, `sholat_lokasi.cjs`, `adzan_layar`, `notif_acara.mjs` |
 | Kamus Bahasa | `kamus_layar` |
 | Lupa kata sandi, email pemulihan | `cd test/aturan && npm run sandi` (gagal 0) |
 | Pendaftaran santri baru (situs `src/daftar/`, layar Admin) | `daftar_layar` (DAFTAR SALAH 0) |
