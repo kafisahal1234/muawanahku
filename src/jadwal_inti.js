@@ -40,7 +40,7 @@ export const berlakuPada = (j, tgl) => (!j.dari || j.dari <= tgl) && (!j.sampai 
 export function jadwalNamaHari(h) { const x = susun(); let r = x.hari.get(h); if (!r) { r = x.semua.filter(j => j.hari === h); x.hari.set(h, r); } return r; }
 
 // Daftar Jam 1, Jam 2, dan seterusnya, disusun Wadir Kurikulum di tab Jam. Belum pernah disusun = dua jam bawaan.
-//   mk_kalender/setelan.jamKbm [{ mulai, selesai }] = jam umum (v29.4); jamKbmHari { Jumat: [{ mulai, selesai }] } = hari yang jamnya berbeda (v29.6)
+//   mk_kalender/setelan.jamKbm [{ mulai, selesai }] = jam umum (v29.4); jamKbmHari { Jumat: [{ mulai, selesai }] } = hari yang jamnya berbeda (v29.7)
 // Menjadi baris tabel jadwal. Absen, pengingat, dan rekap tetap membaca jam yang tersimpan di pelajarannya.
 const setel = () => (S.data.kalender || {}).setelan || {};
 export const hariJamKhusus = h => Array.isArray((setel().jamKbmHari || {})[h]);

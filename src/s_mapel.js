@@ -32,6 +32,7 @@ export function Mapel({ mapel }) {
         <${Tile} icon="file" label="Silabus" color="indigo" badge=${jumlahRevisi(st, mapel) || null} onClick=${() => nav.go("silabus", { mapel })} />
         <${Tile} icon="edit" label="Input Nilai" color="orange" onClick=${() => nav.go("nilaiPilih", { mapel })} />
         <${Tile} icon="chart" label="Laporan" color="teal" onClick=${() => nav.go("laporanMapel", kelas.length === 1 ? { mapel, kelas: kelas[0] } : {})} />
+        <${Tile} icon="pin" label="Absen Guru" color="teal" onClick=${() => nav.go("absenGuru")} />
         <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} /></div></${Card}>
       <${DaftarIsi} judul="Belum selesai" rows=${belum} />
     </div>`;

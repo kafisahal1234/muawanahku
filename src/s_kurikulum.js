@@ -35,11 +35,13 @@ export function Kurikulum({ ro }) {
       { ic: "star", w: "emerald", t: "Ranking Prestasi", d: "Peringkat santri gabungan tahfidz, nilai mapel, mutaba'ah, dan kehadiran. Umum dan per kelas.", go: () => nav.go("rankingPrestasi") },
       { ic: "calendar", w: "orange", t: "Jadwal & Pengampu", d: "Jadwal mengajar tiap hari, guru pengampu tiap mapel, dan jam pelajaran.", go: () => nav.go("gabung", { jenis: "jadwalPengampu" }) },
       { ic: "briefcase", w: "slate", t: "Izin Guru", d: "Guru yang izin tidak mengajar beserta alasannya.", n: izin, nl: "hari ini", tone: izin ? "gold" : "", go: () => nav.go("rekapIzinGuru") },
+      { ic: "pin", w: "teal", t: "Absen Guru", d: "Guru mapel yang hadir, terlambat, izin, dan tidak hadir tiap jam pelajaran.", go: () => nav.go("absenGuruRekap") },
       { ic: "cal2", w: "pink", t: "Kalender", d: "Hari libur, jadwal khusus, dan tanggal semester.", go: () => nav.go("kalender") }]} />`
     : html`<${Card} title="Menu Kurikulum"><div class="tiles">
       <${Tile} icon="calendar" label="Jadwal & Pengampu" color="orange" onClick=${() => nav.go("gabung", { jenis: "jadwalPengampu", ro: false })} />
       <${Tile} icon="checksq" label="Papan Kelengkapan" color="indigo" onClick=${() => nav.go("papanKelengkapan")} />
       <${Tile} icon="file" label="Silabus" color="blue" badge=${periksa || null} onClick=${() => nav.go("silabus")} />
+      <${Tile} icon="pin" label="Absen Guru" color="teal" onClick=${() => nav.go("absenGuruRekap")} />
       <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} />
       <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
       <${Tile} icon="star" label="Ranking Prestasi" color="emerald" onClick=${() => nav.go("rankingPrestasi")} />
@@ -49,7 +51,7 @@ export function Kurikulum({ ro }) {
       return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.teksJam(j)}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
 }
 
-// v29.6 (permintaan pemilik 2 Jan 2027): satu-satunya tempat mengatur jam; jam umum, dan jam khusus untuk hari yang berbeda
+// v29.7 (permintaan pemilik 2 Jan 2027): satu-satunya tempat mengatur jam; jam umum, dan jam khusus untuk hari yang berbeda
 export function JamPelajaran({ ro, gabung: g } = {}) {
   useApp();
   const [hari, setHari] = useState(""), [atur, setAtur] = useState(false), [tanya, setTanya] = useState(null), bisa = !ro && bolehAturJadwal(), khusus = hari && L.hariJamKhusus(hari), dj = L.daftarJam(hari), luar = hari && !khusus ? [] : jamBelumMasuk(hari), beda = DATA.hari.filter(L.hariJamKhusus);

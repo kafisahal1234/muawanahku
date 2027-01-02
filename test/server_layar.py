@@ -39,10 +39,10 @@ async def main():
         ak = await pg.evaluate("JSON.parse(localStorage.getItem('muawanahku_demo_v1')).akun.mqserver"); cek(ak.get("kuat") is True and ak.get("tk") == "server", f"tanda akun server {list(ak)}")
         # 3. Server masuk
         await masuk(pg, "mqserver", SANDI); m = await menu(pg); print("server:", sorted(m), await pg.evaluate(TAB)); await foto("beranda")
-        cek(m == {"Poster", "Suara Adzan", "Artikel Islami", "Video Islami", "Tamu & Ulasan", "Koreksi Kitab", "Akun Admin", "Infaq"}, f"menu server {sorted(m)}"); cek((await pg.evaluate(TAB))[1] == "Pantauan", "tab Pantauan server")
+        cek(m == {"Poster", "Suara Adzan", "Absen Guru", "Artikel Islami", "Video Islami", "Tamu & Ulasan", "Koreksi Kitab", "Akun Admin", "Infaq"}, f"menu server {sorted(m)}"); cek((await pg.evaluate(TAB))[1] == "Pantauan", "tab Pantauan server")
         d = await pg.evaluate("JSON.parse(localStorage.getItem('muawanahku_demo_v1'))"); cek(bool((d.get("server") or {}).get("aktif")), "Akun Server tidak aktif"); cek(all((d["akun"].get(x["username"]) or {}).get("tk") for x in d["staffEdit"].values() if "admin" in x.get("roles", []) and x["username"] in d["akun"]), "akun Admin belum ditandai")
         await pg.locator(".bnav button").nth(1).click(); await pg.wait_for_timeout(800); await foto("pantauan"); cek("Biaya" in await pg.evaluate(TX), "Pantauan server kosong"); await pg.locator(".bnav button").first.click(); await pg.wait_for_timeout(500)
-        for l, kata in [("aturAdzan", "Pilih rekaman"), ("berandaAtur", "Poster"), ("infaqAdmin", "nfaq"), ("daftarTamu", "amu"), ("ulasanAdmin", "lasan"), ("koreksiKitab", ""), ("artikel", ""), ("video", ""), ("logUbah", ""), ("laporanIsi", ""), ("ubahSandi", "sandi")]:
+        for l, kata in [("aturAdzan", "Pilih rekaman"), ("absenGuruAtur", "Pondok 29"), ("berandaAtur", "Poster"), ("infaqAdmin", "nfaq"), ("daftarTamu", "amu"), ("ulasanAdmin", "lasan"), ("koreksiKitab", ""), ("artikel", ""), ("video", ""), ("logUbah", ""), ("laporanIsi", ""), ("ubahSandi", "sandi")]:
             await ke(pg, l); t = await pg.evaluate(TX); cek(kata in t and "hanya untuk" not in t.lower() and "mengalami kesalahan" not in t, f"server {l}: {t[:80]!r}")
         await ke(pg, "akunAdmin"); await foto("akun_admin"); cek("server dan admin" in (await pg.evaluate(TX)).lower(), "daftar akun server")
         await pg.evaluate("__nav.home()"); await tema("beranda")

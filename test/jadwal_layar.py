@@ -1,4 +1,4 @@
-# Jadwal mengajar (v29.6): tabel jam x kelas, jam umum dan jam khusus per hari, bentrok, kosongkan; guru dan Mudir melihatnya.
+# Jadwal mengajar (v29.7): tabel jam x kelas, jam umum dan jam khusus per hari, bentrok, kosongkan; guru dan Mudir melihatnya.
 # Jalankan: PYTHONPATH=test/pwseed python3 test/jadwal_layar.py [lebar] [terang|gelap]  (server dist :8765) → test/out/jadwal_*.png. Harus "JADWAL LAYAR SALAH 0".
 import asyncio, datetime, os, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.async_api import async_playwright
