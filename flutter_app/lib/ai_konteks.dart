@@ -2,6 +2,7 @@
 // mengambilnya sendiri lewat ai_alat.dart, jadi permintaannya kecil dan data yang tidak ditanyakan tidak keluar dari HP.
 import 'data.dart';
 import 'evaluasi.dart';
+import 'jadwal_inti.dart';
 import 'layar_dzikir.dart' show pengingatKitab;
 
 String get _panduan => '''
@@ -10,7 +11,7 @@ Panduan aplikasi MuawanahQu di HP (pakai nama menu persis seperti ini bila menun
 - Tahsin (Iqro' KH. As'ad Humam, jilid 1–6 ±32 halaman, lalu Al-Qur'an): santri yang masih Iqro' dicatat bacaannya (halaman, Lancar/Kurang lancar/Ulang) dan ujian kenaikan jilid di menu Tahsin, bukan di Ziyadah hafalan. Rekap Tahsin bisa diunduh PDF.
 - Wadir Tahfidz → Pengelolaan Tahfidz: Data Awal Hafalan, Target Hafalan, Kelola Halaqah, Rekap Tahfidz, Perolehan Bulanan, Rekap Tahsin, Peringkat & Tasmi', Koreksi Input Tahfidz.
 - Wadir Kurikulum → Kurikulum: Jadwal & Pengampu (tab Jadwal mengajar, Guru pengampu, Jam), Rekap KBM (kinerja guru: pertemuan terlaksana & jurnal, kehadiran kelas, unduh PDF), Rekap Nilai, Izin Guru, Kalender, Koreksi Input Mapel.
-- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru. KBM Senin–Jumat, Jam 1 10.15–11.45, Jam 2 13.00–14.30. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.kkmNilai} (berlaku juga untuk nilai setoran & ujian tahfidz).
+- Guru mapel → Beranda → Mapel <nama>: Absen Kelas, Jurnal Mengajar (menu terpisah; jurnal diisi setelah absen pertemuan itu), Input Nilai (Projek bisa banyak, UTS, UAS, Aspek; PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata aspek + 15% hadir), Rekap Kelas, Izin Guru. KBM Senin–Jumat, jam tiap pelajaran mengikuti Jadwal mengajar. PAS = 30% projek + 30% UTS + 40% UAS; nilai akhir = 50% PAS + 35% rata-rata aspek + 15% kehadiran; KKM ${L.kkmNilai} (berlaku juga untuk nilai setoran & ujian tahfidz).
 - Wali asrama (musyrif): Mutaba'ah dan Ceklis Musyrif di Beranda, serta menu Asrama Saya (Mutaba'ah, Ceklis Musyrif, Izin & Catatan, Rekap Asrama, Perolehan Hafalan).
 - Wadir Kesantrian → Kesantrian: Surat Izin, Catat Kembali, Form BAP (surat pemberitahuan/SP/skorsing dibuat otomatis), Rekap Kesantrian, Izin & Pelanggaran, Histori Santri, Riwayat & Koreksi.
 - Mudir: Tahfidz, Kurikulum (di dalamnya Kalender), Kesantrian (lihat semua; di dalamnya Rekap Ceklis Musyrif, hanya Mudir), Rapor. Admin: Data Master (santri, guru & akun, asrama, kelas, halaqah, Impor Data dengan AI, Poster Tamu, Laporan Galat), Kalender, Pengumuman.
@@ -30,7 +31,7 @@ const _aturanAlat =
 
 String _data() {
   final a = Data.aktif!, t = L.today(), hq = [for (final h in L.daftarHalaqah) if (h['guru'] == a.id) h['nama']], as = [for (final h in L.daftarAsrama) if (h['musyrif'] == a.id) h['nama']];
-  final jad = [for (final j in L.jadwalSemua) if (j['guru'] == a.id) '${j['hari']} ${L.teksJam(j['jam'])} ${mapelNama('${j['mapel']}')} kelas ${j['kelas']}'];
+  final jad = [for (final j in L.jadwalAll) if (j['guru'] == a.id) '${j['hari']} ${teksJam(j)} ${mapelNama('${j['mapel']}')} kelas ${j['kelas']}'];
   String isi(List<Object?> l) => l.isEmpty ? '-' : l.join('; ');
   return 'Hari ini: ${L.fmtTgl(t)}${L.hariAktif(t, 'kbm') ? '' : ' (bukan hari KBM)'}. Target hafalan: ${L.targetSemester} juz hafalan baru per semester. 15 baris = 1 halaman, 20 halaman = 1 juz.\n'
       'Akun: ${a.nama}. Asrama binaan: ${isi(as)}. Halaqah: ${isi(hq)}. Jadwal mengajar: ${isi(jad)}.';

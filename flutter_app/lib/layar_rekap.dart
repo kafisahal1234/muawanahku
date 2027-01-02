@@ -33,7 +33,7 @@ int _jml<T>(Iterable<T> xs, num Function(T) f) => xs.fold<num>(0, (n, x) => n + 
   final hq = L.halaqahDari(a.id), asr = L.asramaDari(a.id);
   final p = {...?mp, if (r.contains('wadir_kesantrian') && a.pondok != null) a.pondok!};
   List<Dok> dulukan(Iterable<Dok> l, Dok? saya) => [if (saya != null) saya, for (final x in l) if (x['id'] != saya?['id']) x];
-  final semuaPasang = {for (final j in L.jadwalSemua) ('${j['mapel']}', '${j['kelas']}')}.toList()..sort((x, y) => '${x.$1}${x.$2}'.compareTo('${y.$1}${y.$2}'));
+  final semuaPasang = {for (final j in L.jadwalAll) ('${j['mapel']}', '${j['kelas']}')}.toList()..sort((x, y) => '${x.$1}${x.$2}'.compareTo('${y.$1}${y.$2}'));
   final ajar = r.contains('guru_mapel') ? a.ajar : const <(String, String)>[];
   return (
     halaqah: r.contains('wadir_tahfidz')
@@ -253,7 +253,7 @@ typedef _Santri = ({Dok s, Hadir kh, int? pj, Nilai na, bool lengkap});
 typedef _Kelas = ({String mp, String k, String guru, ({int sesi, int absen, int jurnal, int? pct, int? pctJ}) kj, List<_Santri> d, int nProjek, int? kh, int naAda, int naBawah, int? naRata});
 
 _Kelas _dataKelas(String mp, String k, Rentang rg) {
-  final g = '${L.jadwalSemua.where((j) => j['mapel'] == mp && j['kelas'] == k).firstOrNull?['guru'] ?? L.pengampu(mp, k)?['id'] ?? ''}';
+  final g = '${L.jadwalAll.where((j) => j['mapel'] == mp && j['kelas'] == k).firstOrNull?['guru'] ?? L.pengampu(mp, k)?['id'] ?? ''}';
   final pj = L.projekDalam(mp, k, rg);
   final d = <_Santri>[
     for (final s in L.santriKelas(k))

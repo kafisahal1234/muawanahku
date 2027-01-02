@@ -18,6 +18,7 @@ import 'beranda.dart';
 import 'catat.dart';
 import 'harian.dart';
 import 'hp.dart';
+import 'jadwal_inti.dart';
 import 'pendaftaran.dart';
 import 'peran.dart';
 import 'koreksi.dart';
@@ -48,15 +49,31 @@ part 'arsip_hp.dart';
 part 'toko.dart';
 
 class Pengguna {
-  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok, this.ajar = const []});
-  final List<(String, String)> ajar; // (mapel, kelas) yang diampu
+  Pengguna({this.id = '', required this.wali, required this.nama, required this.keterangan, required this.menu, required this.tab, this.peran = const [], this.pondok, this.mudirPondok, this.ajar = const []}) : ajarAkun = ajar;
+  final List<(String, String)> ajarAkun; // yang tertulis di akunnya
+  List<(String, String)> ajar; // (mapel, kelas) yang diampu, termasuk dari jadwal
   final List<String> peran;
   final String? pondok, mudirPondok;
   final String id; // id staf (mk_staffEdit)
   final bool wali;
   final String nama, keterangan;
-  final List<Menu> menu;
+  List<Menu> menu;
   final List<String> tab;
+
+  /// Yang mengajar di jadwal otomatis menjadi pengampu, sehingga menu Mapel, nilai, dan silabusnya terbuka (L.STAFF di web).
+  void pakaiJadwal(Map<String, Dok> jadwal) {
+    if (wali) return;
+    final baru = {...ajarAkun, ...ajarDariJadwal(susunJadwal(jadwal).where(jadwalKini), id)}.toList();
+    if (listEquals(baru, ajar)) return;
+    ajar = baru;
+    menu = _menuAkun(peran, ajar, tab);
+  }
+
+  /// Menu yang sudah ada di tab bawah tidak diulang di Beranda.
+  static List<Menu> _menuAkun(List<String> peran, List<(String, String)> ajar, List<String> tab) => [
+        for (final m in menuStaf(peran, ajar.isNotEmpty || peran.contains('guru_tahfidz'), mapel: [for (final (m, _) in ajar) m]))
+          if (!const ['Tim', 'Kalender', 'Data Master'].any((x) => m.label == x && tab.contains(x))) m
+      ];
 
   /// Akun Server, atau Admin selama Akun Server belum aktif.
   bool get konten => !wali && bolehKonten(peran);
@@ -427,7 +444,10 @@ class Data {
     if (d['hapus'] == true || d['nonaktif'] == true) throw GagalMasuk('Username atau kata sandi salah.');
     final peran = (d['roles'] as List? ?? const []).whereType<String>().toList();
     final mengajar = (d['ajar'] as List? ?? const []).isNotEmpty || peran.contains('guru_tahfidz');
-    final mapel = [for (final a in (d['ajar'] as List? ?? const [])) if (a is List && a.isNotEmpty) '${a[0]}' else if (a is Map && a['_arr'] is List) '${(a['_arr'] as List)[0]}'];
+    final ajar = [
+      for (final a in (d['ajar'] as List? ?? const []))
+        if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
+    ];
     final tab = tabStaf(peran, mengajar);
     _dokAkun = {'jenis': 'staff', 'id': id, 'u': u, 'server': serverAktif, 'dok': Simpanan.saring('staffEdit', {id: d})[id]};
     return Pengguna(
@@ -435,16 +455,12 @@ class Data {
         wali: false,
         nama: (d['pendek'] ?? d['nama'] ?? u) as String,
         keterangan: peran.map((r) => namaPeran[r]).whereType<String>().join(' · '),
-        // menu yang sudah ada di tab bawah tidak diulang di Beranda
-        menu: [for (final m in menuStaf(peran, mengajar, mapel: mapel)) if (!(m.label == 'Tim' && tab.contains('Tim')) && !(m.label == 'Kalender' && tab.contains('Kalender')) && !(m.label == 'Data Master' && tab.contains('Data Master'))) m],
+        menu: Pengguna._menuAkun(peran, ajar, tab),
         tab: tab,
         peran: peran,
         pondok: d['pondok'] as String?,
         mudirPondok: d['mudirPondok'] as String?,
-        ajar: [
-          for (final a in (d['ajar'] as List? ?? const []))
-            if (a is List && a.length > 1) ('${a[0]}', '${a[1]}') else if (a is Map && a['_arr'] is List) ('${(a['_arr'] as List)[0]}', '${(a['_arr'] as List)[1]}')
-        ],
+        ajar: ajar,
       );
   }
 
@@ -753,6 +769,7 @@ class Data {
       baca('mutLibur'),
     ]);
     pasangKoreksiHijri(dasar[3]['setelan']?['hijriAwal']);
+    p.pakaiJadwal(dasar[6]);
     b
       ..halaqah = gabungMaster(halaqahBawaan, dasar[0])
       ..asrama = gabungMaster(asramaBawaan, dasar[1])
@@ -907,6 +924,17 @@ class Data {
 
   /// Satu-satunya jalan menulis ke database: berhasil utuh di server atau galat. `set()` dan `commit()` biasa tidak dipakai karena
   /// kirimannya tetap menunggu di memori sesudah layar berkata "belum tersimpan", lalu terkirim diam-diam menjadi catatan dobel.
+  /// Apakah catatan itu sudah ada di server; yang tidak boleh dibaca akun ini dianggap belum ada.
+  static Future<bool> adaDiServer(String kol, String id) async {
+    if (Toko.i._uji) return L.get(kol, id) != null;
+    try {
+      return (await _tunggu(_db.collection('mk_$kol').doc(id).get(const GetOptions(source: Source.server)))).exists;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
   static Future<void> tulis(void Function(Transaction t) isi) =>
       _tunggu(_db.runTransaction<void>((t) async => isi(t), timeout: const Duration(seconds: 14)));
 }

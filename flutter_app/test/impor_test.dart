@@ -67,7 +67,7 @@ void main() {
     })));
     expect(d.tabel, [['Hari', 'Jam', 'Kelas', 'Mapel'], ['Senin', '0.427083333333333', '7', 'Fiqih'], ['', '', '8', 'Bahasa Inggris']]);
     final j = jadwalDariTabel(d.tabel, kelas: ['7', '8'], guru: const [], pengampu: (m, k) => 'g$k');
-    expect([for (final r in j) '${r.hari} ${r.jam} ${r.kelas} ${r.mapel} ${r.guru}'], ['Senin j1 7 fiqih g7', 'Senin j1 8 bing g8']);
+    expect([for (final r in j) '${r.hari} ${r.mulai} ${r.selesai} ${r.kelas} ${r.mapel} ${r.guru}'], ['Senin 10.15 11.45 7 fiqih g7', 'Senin 10.15 11.45 8 bing g8']);
   });
 
   test('Word dan CSV terbaca; yang belum didukung ditolak dengan pesan jelas', () {
@@ -84,7 +84,7 @@ void main() {
   });
 
   test('jam, mapel, dan hari dikenali', () {
-    expect([for (final x in ['1', 'Jam ke-2', '10.15', '13:00 - 14:30', '08.00', '']) keJam(x)], ['j1', 'j2', 'j1', 'j2', '', '']);
+    expect([for (final x in ['1', 'Jam ke-2', '10.15', '7.30 - 9:00', '0.3125', '08.00', '']) keJam(x)], [('10.15', '11.45'), ('13.00', '14.30'), ('10.15', '11.45'), ('07.30', '09.00'), ('07.30', ''), ('08.00', ''), ('', '')]);
     expect([for (final x in ['Fiqih', 'English', 'TIK', 'Pend. Karakter', 'Kitab', 'Halaqah']) keMapel(x)], ['fiqih', 'bing', 'it', 'karakter', '', '']);
     expect([for (final x in ["Jum'at", 'SENIN', 'Ahad', '-']) keHari(x)], ['Jumat', 'Senin', '', '']);
   });
@@ -135,7 +135,7 @@ void main() {
       expect(find.text('Lengkapi'), findsOneWidget);
       await t.tap(find.text('Simpan 1 jadwal'));
       await t.pumpAndSettle();
-      final d = L.jadwalSemua.where((x) => x['hari'] == 'Senin' && x['jam'] == 'j1' && x['kelas'] == '7').single;
+      final d = L.jadwalAll.where((x) => x['hari'] == 'Senin' && x['mulai'] == '10.15' && x['kelas'] == '7').single;
       expect([d['mapel'], d['guru']], ['fiqih', g['id']]);
     });
 

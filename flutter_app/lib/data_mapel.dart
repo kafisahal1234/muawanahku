@@ -16,7 +16,7 @@ class Mapel {
 
   /// Jadwal saya pada [tgl] untuk mapel ini.
   List<Dok> slot(String tgl) => [for (final j in jadwalHari(tgl, jadwal, kalender)) if (j['guru'] == Data.aktif!.id && j['mapel'] == id) j]
-    ..sort((a, b) => '${a['jam']}'.compareTo('${b['jam']}'));
+    ..sort(urutJadwal);
 
   /// Libur KBM untuk kelas itu; null = ada pelajaran.
   String? libur(String tgl, String k) {
@@ -80,7 +80,7 @@ class DataMapel {
 
   /// Jam mulai pertemuan itu; pertemuan di luar jadwal: jam kini (hari ini) atau jam pelajaran pertama.
   static String jamJadwal(Mapel m, String jid, String tgl) =>
-      jamBawaan[gabungMaster(jadwalBawaan, m.jadwal).where((j) => j['id'] == jid).firstOrNull?['jam']]?.$2 ?? (tgl.compareTo(ymd(Data.sekarang())) >= 0 ? _jamKini : '10.15');
+      susunJadwal(m.jadwal).where((j) => j['id'] == jid).firstOrNull?['mulai'] ?? (tgl.compareTo(ymd(Data.sekarang())) >= 0 ? _jamKini : '10.15');
   static String get _jamKini => '${Data.sekarang().hour}'.padLeft(2, '0') + '.${'${Data.sekarang().minute}'.padLeft(2, '0')}';
 
   /// Simpan absen kelas lewat antrean. [lama] null = absen baru, tidak menimpa isian orang lain; diisi = koreksi.

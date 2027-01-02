@@ -6,7 +6,6 @@ import 'asal_nilai.dart';
 import 'aturan_nilai.dart';
 import 'bagian.dart';
 import 'data.dart';
-import 'data_web.dart';
 import 'evaluasi.dart';
 import 'gaya.dart';
 import 'layar_absen.dart';
@@ -47,7 +46,7 @@ List<IsianKurang> kurangPertemuan(String guru, Rentang rg, {String? mapel, bool 
     for (final j in L.jadwalPada(t)) {
       if (j['guru'] != guru || (mapel != null && j['mapel'] != mapel)) continue;
       final d = L.get('absenKelas', '${j['id']}_$t'), absen = d == null;
-      if (absen ? izin.contains(t) || (t == kini && _menit(jamBawaan[j['jam']]?.$2 ?? '') > jam) : ada(d['materi'])) continue;
+      if (absen ? izin.contains(t) || (t == kini && _menit('${j['mulai']}') > jam) : ada(d['materi'])) continue;
       final mp = '${j['mapel']}', jid = '${j['id']}', k = '${j['kelas']}';
       out.add((
         kunci: '${absen ? 'absen' : 'jurnal'}-${jid}_$t',

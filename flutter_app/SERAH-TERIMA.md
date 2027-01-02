@@ -233,3 +233,9 @@ Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali
 
 ## Huruf Amiri untuk doa dan dzikir (sama dengan web v30.5, 2 Jan 2027)
 Pilihan Ustadz Kafi. `gayaDoa` di `lib/layar_dzikir.dart` dipakai layar Dzikir & Doa (juga kalam, hadits, Asmaul Husna) serta tab Doa dan Kalam di Beranda. Ayat tetap LPMQ. `locale: Locale('ar')` jangan dihapus: tanpa itu koma Arab Amiri terbalik di HP berbahasa Indonesia.
+## Jadwal mengajar dengan jam bebas (sama dengan web v29.7, 2 Jan 2027)
+- `lib/jadwal_inti.dart` = `src/jadwal_inti.js`, `lib/jadwal_simpan.dart` = `src/jadwal.js`. Jam dibaca dari `mulai` dan `selesai` tiap pelajaran; `jamBawaan` hanya untuk jadwal bawaan tanpa jam, `paruhKbm` (pagi/siang) untuk "Libur sebagian".
+- `L.jadwalAll` = yang berlaku sekarang, `L.jadwalSemua` = termasuk yang sudah diganti (untuk membaca catatan lama), `L.jadwalPada(tgl)` = menurut tanggalnya.
+- Guru di jadwal otomatis menjadi pengampu: `L.ajar` dan `Pengguna.pakaiJadwal` (dipanggil saat Beranda dimuat). `L.ajarAkun` = yang tertulis di akunnya, dipakai saat Admin mengubah akun.
+- Impor juga mengenali "Jam 3" menurut daftar jam di tab Jam. Absen guru berbasis lokasi belum ada di HP.
+- Uji: `test/jadwal_test.dart`; gambar: `test/gambar_layar.dart --name 'jadwal-(tabel|jam|kotak)'`.

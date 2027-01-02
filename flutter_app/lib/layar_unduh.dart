@@ -64,7 +64,7 @@ List<DataUnduh> daftarUnduh(LingkupUnduh k) => [
                   for (final s in L.daftarStaf)
                     [
                       s['nama'], L.peran(s).map((r) => L.namaPeran[r] ?? r).join(', '), L.asramaDari('${s['id']}')?['nama'], L.halaqahDari('${s['id']}')?['nama'], //
-                      {for (final j in L.jadwalSemua) if (j['guru'] == s['id']) '${_nmMapel('${j['mapel']}')} ${j['kelas']}'}.join(', '),
+                      {for (final j in L.jadwalAll) if (j['guru'] == s['id']) '${_nmMapel('${j['mapel']}')} ${j['kelas']}'}.join(', '),
                     ]
                 ])
               ],
