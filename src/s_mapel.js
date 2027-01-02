@@ -18,14 +18,14 @@ const kelasAjar = (st, mapel) => st.ajar.filter(([m]) => m === mapel).map(([, k]
 export function Mapel({ mapel }) {
   useApp();
   const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni(), revisi = jumlahRevisi(st, mapel);
-  const slots = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel).sort((a, b) => a.jam.localeCompare(b.jam)), lk = L.liburKbm(tgl); // v6.74: libur = tanpa jadwal
+  const slots = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel).sort(L.urutJadwal), lk = L.liburKbm(tgl); // v6.74: libur = tanpa jadwal
   const belum = barisPertemuan(st.id, { dari: L.addDays(tgl, -HARI_JURNAL), sampai: L.addDays(tgl, -1) }, mapel);
   const buka = (layar, k) => nav.go(layar, { mapel, kelas: k });
   return html`<${SubHeader} title=${m.nama} sub=${`${st.pendek}, ${kelas.length} kelas`} />
     <div class="wrap lm">
       <${Card} title=${`Hari ini, ${hari}`}>
-        ${slots.length ? slots.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), jm = L.jamById(j.jam), selesai = d && d.materi;
-          return html`<button type="button" class="lm-r bisa" key=${j.id} onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span><b>Kelas ${j.kelas}</b><small>${jm.nama}, ${jm.mulai} sampai ${jm.selesai}, ${L.santriKelas(j.kelas).length} santri</small></span><i class=${"lm-isi" + (selesai ? " ok" : "")}>${selesai ? "Selesai" : d ? "Isi jurnal" : "Isi absen"}</i></button>`; })
+        ${slots.length ? slots.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), selesai = d && d.materi;
+          return html`<button type="button" class="lm-r bisa" key=${j.id} onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span><b>Kelas ${j.kelas}</b><small>${j.mulai} sampai ${j.selesai}, ${L.santriKelas(j.kelas).length} santri</small></span><i class=${"lm-isi" + (selesai ? " ok" : "")}>${selesai ? "Selesai" : d ? "Isi jurnal" : "Isi absen"}</i></button>`; })
         : html`<p class="lm-ket">${lk ? `${lk.nama || "Libur"}. Tidak ada pelajaran hari ini.` : `Tidak ada jadwal ${m.nama} hari ini.`}</p>`}
         ${lk ? null : html`<button type="button" class="lm-semua" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</button>`}</${Card}>
       <${DaftarIsi} judul="Belum selesai" rows=${belum} />
@@ -72,7 +72,7 @@ export function AbsenKelas({ jid, kelas, mapel, tgl: t0, ubah }) {
 const HARI_JURNAL = 14;
 const pertemuanSaya = (st, mapel) => { const batas = L.ymd(new Date(Date.now() - HARI_JURNAL * 864e5)); return all("absenKelas").filter(d => d.guru === st.id && d.mapel === mapel && d.tanggal >= batas).sort((a, b) => (b.tanggal + b.jadwal).localeCompare(a.tanggal + a.jadwal)); };
 export const jurnalKosong = (st, mapel) => pertemuanSaya(st, mapel).filter(d => !d.materi);
-const labelPertemuan = d => { const j = L.jadwalAll().find(x => x.id === d.jadwal), jm = j ? L.jamById(j.jam) : null; return `${L.fmtTgl(d.tanggal)}${jm ? " · " + jm.nama : " · di luar jadwal"}`; };
+const labelPertemuan = d => { const j = L.jadwalById(d.jadwal); return `${L.fmtTgl(d.tanggal)}${j ? " · " + L.teksJam(j) : " · di luar jadwal"}`; };
 
 export function JurnalPilih({ mapel }) {
   useApp();
@@ -82,7 +82,7 @@ export function JurnalPilih({ mapel }) {
     right=${html`<${Pill} t=${d.materi ? "Terisi" : "Isi jurnal"} tone=${d.materi ? "green" : "gold"} />`} onClick=${() => nav.go("jurnalKelas", { jid: d.jadwal, kelas: d.kelas, mapel, tgl: d.tanggal })} />`;
   return html`<${SubHeader} title="Jurnal Mengajar" sub=${`${m.nama} · ${HARI_JURNAL} hari terakhir`} /><div class="wrap">
     <${Card} title=${`Belum diisi (${kosong.length})`}>${kosong.length ? html`<div class="list">${kosong.map(baris)}</div>` : html`<${Empty} t="Semua jurnal sudah diisi." icon="check" />`}</${Card}>
-    ${belumAbsen.length ? html`<${Card} title="Jadwal hari ini — absen dulu"><p class="small" style="margin:-4px 0 6px">Jurnal diisi setelah absen kelas pada pertemuan tersebut.</p><div class="list">${belumAbsen.map(j => { const jm = L.jamById(j.jam); return html`<${Row} name=${`Kelas ${j.kelas}`} sub=${`${hari} · ${jm.nama} ${jm.mulai}–${jm.selesai}`} icon=${html`<${Icon} n="checksq" s=${18} />`} right=${html`<${Pill} t="Isi absen" tone="blue" />`} onClick=${() => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel })} />`; })}</div></${Card}>` : null}
+    ${belumAbsen.length ? html`<${Card} title="Jadwal hari ini — absen dulu"><p class="small" style="margin:-4px 0 6px">Jurnal diisi setelah absen kelas pada pertemuan tersebut.</p><div class="list">${belumAbsen.map(j => { return html`<${Row} name=${`Kelas ${j.kelas}`} sub=${`${hari} · ${L.teksJam(j)}`} icon=${html`<${Icon} n="checksq" s=${18} />`} right=${html`<${Pill} t="Isi absen" tone="blue" />`} onClick=${() => nav.go("absenKelas", { jid: j.id, kelas: j.kelas, mapel })} />`; })}</div></${Card}>` : null}
     ${isi.length ? html`<${Card} title=${`Sudah diisi (${isi.length})`}><div class="list">${isi.map(baris)}</div></${Card}>` : null}
   </div>`;
 }

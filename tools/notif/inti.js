@@ -94,10 +94,10 @@ export function acara(now = new Date()) {
   // v25.8 yang belum lengkap sesudah mengajar dirangkum SEKALI per ustadz, saat pelajaran terakhirnya selesai (dulu satu per kelas)
   const akhirAjar = new Map();
   if (L.hariAktif(T, "kbm")) L.jadwalHari(T).forEach(j => {
-    const jm = L.jamById(j.jam); const pt = j.guru && petugas(j.guru, T); if (!jm || !pt) return;
-    const mulai = menit(jm.mulai), selesai = menit(jm.selesai), tunda = Number(st.kbmTunda) || 15, ab = get("absenKelas", L.absenKelasKey(j.id, T)), ke = [{ jenis: "staff", uid: pt }];
+    const pt = j.guru && petugas(j.guru, T); if (!pt) return;
+    const mulai = menit(j.mulai), selesai = menit(j.selesai), tunda = Number(st.kbmTunda) || 15, ab = get("absenKelas", L.absenKelasKey(j.id, T)), ke = [{ jenis: "staff", uid: pt }];
     const p = { jid: j.id, kelas: j.kelas, mapel: j.mapel }, nama = `${pendekMapel(j.mapel)} · Kelas ${j.kelas}`;
-    if (!ab && dalam(n, mulai + tunda, mulai + tunda + 35)) tambah(`kb:${j.id}:${T}`, "kbm", ke, `${nama} belum diabsen`, `${jm.nama} sudah berjalan ${tunda} menit (${jm.mulai}). Yuk absen kelas sekarang.`, { s: "absenKelas", p });
+    if (!ab && dalam(n, mulai + tunda, mulai + tunda + 35)) tambah(`kb:${j.id}:${T}`, "kbm", ke, `${nama} belum diabsen`, `Pelajaran sudah berjalan ${tunda} menit (mulai ${j.mulai}). Yuk absen kelas sekarang.`, { s: "absenKelas", p });
     if (selesai != null) { const o = akhirAjar.get(pt) || { akhir: 0, sisa: [] }; o.akhir = Math.max(o.akhir, selesai); if (!ab || !ab.materi) o.sisa.push({ nama, p, ab }); akhirAjar.set(pt, o); }
   });
   akhirAjar.forEach((o, uid) => { if (!o.sisa.length || !dalam(n, o.akhir, o.akhir + 50)) return; const x = o.sisa[0], ke = [{ jenis: "staff", uid }];

@@ -162,7 +162,7 @@ const ALAT = {
   jadwal(a) {
     if (wali()) a = { hari: a.hari, kelas: anak().kelas };
     let l = L.jadwalAll(); if (a.hari) l = l.filter(j => norm(j.hari) === norm(a.hari)); if (a.kelas) l = l.filter(j => norm(j.kelas) === norm(a.kelas)); if (a.guru) { const g = cariStaf(a.guru).map(x => x.id); l = l.filter(j => g.includes(j.guru)); }
-    return { jumlah: l.length, jadwal: l.slice(0, 120).map(j => ({ hari: j.hari, jam: (L.jamById(j.jam) || {}).nama, mapel: (L.mapelById(j.mapel) || {}).nama, kelas: j.kelas, guru: L.staffAman(j.guru).nama })) };
+    return { jumlah: l.length, jadwal: l.slice(0, 120).map(j => ({ hari: j.hari, jam: L.teksJam(j), mapel: (L.mapelById(j.mapel) || {}).nama, kelas: j.kelas, guru: L.staffAman(j.guru).nama })) };
   },
   nilai(a) {
     if (wali()) { const s = L.santriById(nav.user.id); return { nilai: DATA.mapel.map(mp => ({ mapel: mp.nama, ...(L.nilaiAkhir(s.id, mp.id) || {}) })) }; }
@@ -277,7 +277,7 @@ Object.assign(ALAT, {
     return { pondok: { "29": "kelas 7–8", "21": "kelas 9A–9B" },
       halaqah: L.HALAQAH.map(h => ({ nama: h.nama, guru: L.staffAman(h.guru).nama, pondok: h.pondok, jumlah_santri: L.santriHalaqah(h.id).length })),
       asrama: L.ASRAMA.map(x => ({ nama: x.nama, wali_asrama: L.staffAman(x.musyrif).nama, pondok: x.pondok, jumlah_santri: L.santriList().filter(s => s.asrama === x.id).length })),
-      kelas: DATA.kelas.map(k => k.nama), mapel: DATA.mapel.map(m => ({ nama: m.nama, aspek: m.aspek })), jam_kbm: L.JAM.map(j => `${j.nama} ${j.mulai}–${j.selesai}`),
+      kelas: DATA.kelas.map(k => k.nama), mapel: DATA.mapel.map(m => ({ nama: m.nama, aspek: m.aspek })), jam_kbm: [...new Set(L.jadwalAll().map(L.teksJam))].sort(),
       jam_halaqah: st.jamHalaqah, jam_isi_mutabaah: st.jamMutabaah, hari_halaqah: DATA.hariHalaqah, kkm: L.KKM, target_hafalan_semester_juz: L.targetSemester(),
       butir_ibadah_mutabaah: DATA.ibadah, butir_adab_mutabaah: DATA.adab, daftar_pelanggaran: DATA.pelanggaran.map(p => ({ nama: p.nama, tingkat: p.tingkat, poin: p.poin })) };
   },

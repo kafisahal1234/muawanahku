@@ -36,7 +36,7 @@ cek(L.hariAktif(T, "halaqah", "29") && L.hariAktif(T, "kbm", "29"), "hari uji ha
 // jurnal: satu rangkuman sesudah pelajaran terakhir
 { const h = new Date(T + "T00:00:00").getDay(), hari = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][h]; I.isiData(dasar());
   const contoh = L.jadwalAll()[0] || {}, daftarJam = L.JAM ? L.JAM.filter(j => j.mulai) : []; cek(daftarJam.length > 1, "daftar jam pelajaran terbaca");
-  const j = (id, jm, kelas) => ({ ...contoh, id, jam: jm.id, kelas, mapel: contoh.mapel || "it", guru: "ga", hari }), [a, b] = daftarJam, jadwal = () => ({ uji1: j("uji1", a, "7"), uji2: j("uji2", b, "8") });
+  const j = (id, jm, kelas) => ({ ...contoh, id, jam: jm.id, mulai: jm.mulai, selesai: jm.selesai, kelas, mapel: contoh.mapel || "it", guru: "ga", hari }), [a, b] = daftarJam, jadwal = () => ({ uji1: j("uji1", a, "7"), uji2: j("uji2", b, "8") });
   const jam2 = x => x.replace(".", ":").padStart(5, "0"), l1 = pada(jam2(a.selesai), { jadwal }), l2 = pada(jam2(b.selesai), { jadwal }), r = l => l.filter(e => /^kjr?:/.test(e.kunci) && ke(e) === "ga");
   const milikGa = (I.isiData({ ...dasar(), jadwal: jadwal() }), L.jadwalHari(T).filter(x => x.guru === "ga").length); cek(milikGa === 2, "dua kelas untuk guru uji", milikGa);
   cek(!r(l1).length, "sesudah pelajaran pertama belum diingatkan", r(l1)); cek(r(l2).length === 1 && /^2 kelas/.test(r(l2)[0].judul), "sesudah pelajaran terakhir satu rangkuman", r(l2)); }

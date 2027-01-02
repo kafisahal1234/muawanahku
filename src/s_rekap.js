@@ -285,7 +285,7 @@ function EditLibur({ e, onClose }) {
   return html`<${Sheet} open=${true} title=${e.baru ? "Tambah libur" : "Ubah libur"} onClose=${onClose}>
     <${Field} label="Berlaku untuk"><${Seg} small items=${[["", "Semua pondok"], ...L.PONDOK.map(p => [p.id, p.nama])]} value=${f.pondok || ""} onChange=${v => setF({ ...f, pondok: v })} /></${Field}>
     <${Field} label="Jenis libur"><${Seg} small items=${[["atur", "Sebagian"], ["kbm", "KBM saja"], ["pondok", "Semua libur"]]} value=${f.jenis} onChange=${v => setF({ ...f, jenis: v })} /></${Field}>
-    <p class="small lbr-ket">${atur ? "Pilih kegiatan yang libur, misalnya saat UAS: Halaqah Dhuha libur, KBM jam 1 diganti ujian." : f.jenis === "kbm" ? "Semua jam KBM mapel libur; halaqah & asrama tetap berjalan." : "Semua kegiatan libur (santri pulang): halaqah, KBM, mutaba'ah."}</p>
+    <p class="small lbr-ket">${atur ? "Pilih kegiatan yang libur, misalnya saat UAS: Halaqah Dhuha libur, KBM pagi diganti ujian." : f.jenis === "kbm" ? "Semua jam KBM mapel libur; halaqah & asrama tetap berjalan." : "Semua kegiatan libur (santri pulang): halaqah, KBM, mutaba'ah."}</p>
     <${Field} label="Nama / keterangan"><input class="in" value=${f.nama} placeholder=${atur ? "Misal: UAS Ganjil" : "Misal: Libur akhir semester ganjil"} onInput=${x => setF({ ...f, nama: x.target.value })} /></${Field}>
     <div class="lbr-cepat"><button type="button" onClick=${hariIni}>Hari ini</button><button type="button" onClick=${besok}>Besok</button><button type="button" onClick=${pekan}>Senin–Jumat ${L.today() > L.addDays(L.weekStart(L.today()), 4) ? "depan" : "ini"}</button></div>
     <div class="btn-row"><${Field} label="Mulai"><input class="in" type="date" value=${f.mulai} onInput=${x => setF({ ...f, mulai: x.target.value })} /></${Field}>
@@ -293,7 +293,7 @@ function EditLibur({ e, onClose }) {
     ${atur ? html`
       <${Field} label="Berlaku pada hari" hint="Kosongkan = setiap hari dalam rentang tanggal"><${Pil} items=${HARI_PIL} nilai=${f.hari} onUbah=${v => setF({ ...f, hari: v })} /></${Field}>
       <${Field} label="Halaqah yang libur"><${Pil} items=${L.SESI.map(s => [s, s, (L.setelan().jamHalaqah || {})[s]])} nilai=${f.halaqah} onUbah=${v => setF({ ...f, halaqah: v })} /></${Field}>
-      <${Field} label="KBM mapel yang libur"><${Pil} items=${L.JAM.map(j => [j.id, j.nama, `${j.mulai}–${j.selesai}`])} nilai=${f.jam} onUbah=${v => setF({ ...f, jam: v })} /></${Field}>
+      <${Field} label="KBM mapel yang libur"><${Pil} items=${L.JAM.map(j => [j.id, "KBM " + j.nama, j.ket])} nilai=${f.jam} onUbah=${v => setF({ ...f, jam: v })} /></${Field}>
       <label class="nt-row lbr-mut"><span><b>Mutaba'ah & ceklis musyrif libur</b><small>Tidak diisi dan tidak dihitung di rekap</small></span><input type="checkbox" class="sw" checked=${!!f.mutabaah} onChange=${x => setF({ ...f, mutabaah: x.target.checked })} /></label>
       <div class="lbr-ringkas"><${Icon} n="calendar" s=${16} /><span>${L.teksLiburSebagian(f)}${hariKena ? ` · ${hariKena} hari` : ""}</span></div>` : null}
     <p class="small">${!(f.mulai && f.selesai >= f.mulai) ? "Tanggal selesai harus sama atau setelah tanggal mulai." : atur ? "Kegiatan yang libur tidak muncul di absen, tidak dihitung di rekap, dan tidak dikirim pengingat." : `${hariKena} hari tidak dihitung di rekap ${f.jenis === "kbm" ? "KBM" : "halaqah, mutaba'ah, dan KBM"}.`}</p>

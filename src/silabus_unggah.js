@@ -15,7 +15,7 @@ const JENIS = html`<ul class="slu-jenis"><li><b>Word (.docx)</b><span>Paling bai
 const PilihBerkas = ({ onPilih, children, cls = "btn primary full pilih-berkas" }) => html`<label class=${cls}><input class="sr-only" type="file" accept=${TERIMA_SILABUS} onChange=${e => { const f = e.target.files[0]; e.target.value = ""; if (f) onPilih(f); }} />${children}</label>`;
 const Tanya = ({ id, judul, ket, children, perlu }) => html`<div class=${"slu-tanya" + (perlu ? " perlu" : "")} id=${id}><b>${judul}</b>${ket ? html`<p>${ket}</p>` : null}${children}</div>`;
 // lama satu pertemuan mapel ini di jadwal (menit); 0 = tidak ada di jadwal atau berbeda-beda
-const menitJadwal = (mapel, kelas) => { const m = t => { const [a, b] = String(t || "").split(/[.:]/).map(Number); return a * 60 + (b || 0); }, l = [...new Set(L.jadwalAll().filter(j => j.mapel === mapel && j.kelas === kelas).map(j => L.jamById(j.jam)).filter(Boolean).map(j => m(j.selesai) - m(j.mulai)))]; return l.length === 1 && l[0] > 0 ? l[0] : 0; };
+const menitJadwal = (mapel, kelas) => { const m = t => { const [a, b] = String(t || "").split(/[.:]/).map(Number); return a * 60 + (b || 0); }, l = [...new Set(L.jadwalAll().filter(j => j.mapel === mapel && j.kelas === kelas).map(j => m(j.selesai) - m(j.mulai)))]; return l.length === 1 && l[0] > 0 ? l[0] : 0; };
 const potong = (t, n) => (t.length > n ? t.slice(0, n - 1).trim() + "…" : t);
 
 export function SilabusUnggah({ mapel, kelas, smt }) {

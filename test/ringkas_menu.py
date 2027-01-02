@@ -46,7 +46,7 @@ async def main():
         c, pg = await periksa(b, "hidayat", [("pengelolaan", "{}", ["Peringkat & Tasmi'", "Ujian Iqro'", "Data awal hafalan", "Koreksi input tahfidz"])], [("peringkatTasmi", "", 2)]); await c.close()
         # Wadir Kurikulum tetap bisa mengubah jadwal dari halaman gabungan
         c, pg = await periksa(b, "kaafi", [("kurikulum", "{}", ["Jadwal & Pengampu", "Silabus", "Kalender"])], [("jadwalPengampu", ",ro:false", 3)])
-        await pg.locator(".gb-seg button").first.click(); await pg.wait_for_timeout(400); await pg.locator(".grid-j .cell").first.click(); await pg.wait_for_timeout(400); cek(await pg.locator(".sheet select").count() > 0, "Wadir Kurikulum tidak bisa mengubah jadwal"); await c.close()
+        await pg.locator(".gb-seg button").first.click(); await pg.wait_for_timeout(400); await pg.locator(".jd-r").first.click(); await pg.wait_for_timeout(400); cek(await pg.locator(".sheet select").count() > 0, "Wadir Kurikulum tidak bisa mengubah jadwal"); await c.close()
         # guru: koreksi lewat tab Riwayat
         c, pg = await periksa(b, "rangga", [("tahfidz", "{}", ["Ziyadah", "Tasmi'"]), ("asramaSaya", "{}", ["Mutaba'ah"])], [])
         await ke(pg, "tahfidz"); cek("Riwayat & Koreksi" not in await isi(pg), "guru: Riwayat dobel"); await pg.evaluate("__nav.setTab('riwayat')"); await pg.wait_for_timeout(700); cek("Riwayat" in await pg.locator(".sub-h").first.inner_text(), "tab Riwayat guru hilang")
