@@ -63,11 +63,11 @@ export function SholatHeader() {
 const IKON = { Imsak: "moon", Subuh: "moon", Terbit: "sun", Dhuha: "sun", Zuhur: "sun", Ashar: "sun", Maghrib: "moon", Isya: "moon" };
 const posisi = teliti => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: teliti, timeout: teliti ? 12000 : 15000, maximumAge: 5 * 60e3 }));
 const zonaHp = () => { const z = -new Date().getTimezoneOffset() / 60; return [7, 8, 9].includes(z) ? z : 7; };
-// Nama tempat, zona waktu, dan ketinggian diambil dari kecamatan terdekat. Tanpa internet: zona mengikuti jam HP.
+// Nama tempat, zona waktu, dan ketinggian diambil dari kecamatan yang desanya terdekat. Tanpa internet: zona mengikuti jam HP.
 async function jadiLokasi(lat, lng, ts) {
   let w = null; try { w = terdekat(await muatWilayah(), lat, lng); } catch (e) { return { id: "gps", nama: "Lokasi HP saat ini", pendek: "Lokasi saya", lat, lng, zona: zonaHp(), tinggi: 30, ts }; }
   if (!w) throw new Error("luar");
-  return { ...w, id: "gps", lat, lng, ts, v: 2 };
+  return { ...w, id: "gps", lat, lng, ts, v: 3 };
 }
 async function lokasiHp() {
   const p = await posisi(true).catch(e => { if (e && e.code === 1) throw e; return posisi(false); });
@@ -79,7 +79,7 @@ async function segarkanLokasi() {
   const l = bacaLokasi(); if (l.id !== "gps" || menyegarkan || document.hidden) return; menyegarkan = true;
   const pakai = b => { if (bacaLokasi().id === "gps") { simpanLokasi(b); segarkanTampilan(); } };
   try {
-    if (l.v !== 2) pakai(await jadiLokasi(l.lat, l.lng, l.ts || 0)); // simpanan lama: zona waktunya dulu ditebak dari garis bujur
+    if (l.v !== 3) pakai(await jadiLokasi(l.lat, l.lng, l.ts || 0)); // simpanan lama: nama kecamatannya dulu dari titik tengah kecamatan
     if (Date.now() - (l.ts || 0) > 30 * 60e3 && navigator.permissions && (await navigator.permissions.query({ name: "geolocation" })).state === "granted") pakai(await lokasiHp());
   } catch (e) { }
   menyegarkan = false;
@@ -132,7 +132,7 @@ export function JadwalSholat() {
     <header class="shj-top">
       <div class="shj-bar"><button type="button" class="shj-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button><b>Jadwal Sholat</b>
         <button type="button" class="shj-ib" aria-label="Ganti lokasi" onClick=${() => setPilih(true)}><${Icon} n="settings" s=${22} /></button></div>
-      <button type="button" class="shj-lok" onClick=${() => setPilih(true)}><${Icon} n="pin" s=${16} />${lok.nama}<span>Ganti</span></button>
+      <button type="button" class="shj-lok" onClick=${() => setPilih(true)}><${Icon} n="pin" s=${16} /><em>${lok.nama}</em><span>Ganti</span></button>
       <div class="shj-nx">${s.nx} ${s.jamNx} <small>${s.zona}</small></div>
       <div class="shj-cd"><${Mundur} lok=${lok} /></div>
     </header>
@@ -164,7 +164,7 @@ export function KartuSholat({ diam } = {}) {
   const T = L.today(), hj = L.fmtHijriah(T);
   const isi = html`<span class="ks-tgl"><b>${L.fmtMasehi(T)}</b>${hj ? html`<em>${hj}</em>` : null}</span>
     <span class="ks-garis"></span>
-    <span class="ks3-utama"><span class="ks3-kiri"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""} · ${namaPendek(lok).split(",")[0]}</small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
+    <span class="ks3-utama"><span class="ks3-kiri"><small>Menuju ${s.nx}${s.besok ? " · besok" : ""}<i>· ${namaPendek(lok).split(",")[0]}</i></small><b>${s.jamNx.replace(":", ".")}<em>${s.zona}</em></b></span>
       <span class="ks3-cd"><small>lagi</small><b><${Mundur} lok=${lok} /></b></span></span>
     <${Jejak} lok=${lok} />`;
   return diam ? html`<div class="ks ks3" role="group" aria-label=${`Sholat berikutnya ${s.nx} pukul ${s.jamNx}`}>${isi}</div>`
