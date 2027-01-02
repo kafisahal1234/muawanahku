@@ -10,7 +10,7 @@ import { entriRiwayat } from "./s_koreksi.js";
 
 // koleksi yang dijaga. Bernilai 1 = penambahan data baru ikut dicatat (data induk); 0 = hanya perubahan & penghapusan (input harian sudah menyimpan pencatatnya)
 const JAGA = { santriEdit: 1, staffEdit: 1, akun: 1, asramaEdit: 1, halaqahEdit: 1, dataAwal: 1, tahsinAwal: 1, target: 1, jadwal: 1, kalender: 1, alumni: 1, pengumuman: 1, dokumen: 1, slide: 1, profil: 0, ttd: 0,
-  setoran: 0, tahsin: 0, absenHalaqah: 0, absenKelas: 0, nilaiMapel: 0, nilaiTahfidz: 0, raporCatatan: 0, mutabaah: 0, motd: 0, mutLibur: 0, izin: 0, bap: 0, izinGuru: 0, kesehatan: 0, prestasi: 0 };
+  setoran: 0, tahsin: 0, absenHalaqah: 0, absenKelas: 0, nilaiMapel: 0, nilaiTahfidz: 0, raporCatatan: 0, mutabaah: 0, motd: 0, mutLibur: 0, izin: 0, bap: 0, izinGuru: 0, absenGuru: 0, absenGuruAtur: 1, kesehatan: 0, prestasi: 0 };
 const ISIAN = new Set(["absenKelas", "absenHalaqah", "mutabaah", "motd", "raporCatatan"]); // melengkapi kolom kosong di sini = mengisi, bukan mengubah
 // tidak pernah ikut tercatat: sidik sandi, kode akses, gambar, dan penanda teknis
 const BUANG = /^(ts|id|ubah|diubah|diubahMusyrif|hash|sandiHash|kode|img|w|h|cara|hitam|foto|fotoBadan|fotoMasker|fotoBaru|posterGagal|file|poster|lampiran|sampul|token|vapid|v2|oleh|menungguReset|menyusul|butir|projek|tambahan)$/;
@@ -45,6 +45,8 @@ function judul(col, id, r) {
   if (col === "tahsinAwal") return `Posisi tahsin ${s || ""}`;
   if (col === "target") return "Target hafalan semester";
   if (col === "jadwal") return `Jadwal mengajar ${r.kelas ? "kelas " + r.kelas : ""}`.trim();
+  if (col === "absenGuru") return `Absen guru ${(L.staffById(r.guru) || {}).pendek || ""}`.trim();
+  if (col === "absenGuruAtur") return "Pengaturan absen guru";
   if (col === "kalender") return id === "setelan" ? "Setelan kalender" : `Libur: ${r.nama || ""}`;
   if (col === "alumni") return `Alumni ${r.nama || ""}`;
   if (col === "pengumuman") return `Pengumuman: ${r.judul || ""}`;

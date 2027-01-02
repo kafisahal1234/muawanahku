@@ -3,14 +3,14 @@
 // alamatnya dicantumkan di Google Play Console & App Store Connect. Ubah teks di sini saja.
 // Data atau layanan luar baru di aplikasi = tambahkan kalimatnya di sini pada rilis yang sama (v9.31).
 // v20.2+: teksnya sengaja umum dan singkat (permintaan pengguna 26 Des 2026). Tambahkan hanya bila ada JENIS data atau layanan luar yang belum tercakup, satu kalimat saja.
-export const PRIVASI_TGL = "31 Desember 2026";
+export const PRIVASI_TGL = "2 Januari 2027";
 export const PRIVASI_HTML = `
 <p>MuawanahQu adalah aplikasi internal Pondok Tahfidz Modern Kampung Qur'an Al Muawanah (Metro, Lampung) untuk mencatat kegiatan belajar santri. Kebijakan ini berlaku untuk situs login.muawanahqu.com serta aplikasinya di Android dan iPhone.</p>
 <h4>Data yang disimpan</h4><ul>
 <li><b>Akun</b>: nama, username, peran, serta kontak dan foto bila diisi. Bila Anda menautkan akun Google, nama dan email Google Anda ikut disimpan.</li>
 <li><b>Santri</b>: biodata, kontak wali, dan catatan pendidikan, pembinaan, dan kesehatan selama di pondok.</li>
 <li><b>Pendaftar santri baru</b>: isian formulir, berkas, dan bukti transfer, hanya untuk keperluan pendaftaran dan hanya dibuka Admin.</li>
-<li><b>Isian Anda</b>: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq.</li>
+<li><b>Isian Anda</b>: misalnya kabar, komentar, saran, tanda tangan, dan konfirmasi infaq. Saat guru absen mengajar, yang disimpan jam, nama pondok, dan jaraknya dari titik pondok, bukan titik lokasi HP.</li>
 <li><b>Pemakaian aplikasi</b>: jenis HP, waktu dan menu yang dibuka, serta catatan bila terjadi kesalahan.</li>
 <li><b>Tamu</b>: menu umum bisa dibuka tanpa akun. Nama dan email hanya disimpan bila diisi sendiri atau masuk dengan akun Google.</li></ul>
 <h4>Penggunaan data</h4>

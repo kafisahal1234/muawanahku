@@ -3,9 +3,9 @@ import { FIREBASE_CONFIG, connectFirestore, bacaSesi, tulisSesi, hapusSesi, suda
 import { KOL_ARSIP, bacaArsip, simpanArsip, buangArsip, hapusArsip } from "./arsip_hp.js";
 export { HAPUS };
 export const COLS = ["setoran", "absenHalaqah", "motd", "mutabaah", "izin", "bap", "absenKelas", "nilaiMapel", "nilaiTahfidz",
-  "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "cekSehat", "tindakLanjut", "rapat", "silabus", "rekapPimpinan", "server"];
+  "kesehatan", "sakit", "prestasi", "jadwal", "izinGuru", "pengumuman", "dataAwal", "santriEdit", "target", "akun", "hapusAkun", "raporCatatan", "kalender", "log", "staffEdit", "asramaEdit", "halaqahEdit", "profil", "ttd", "tahsin", "tahsinAwal", "mutLibur", "khidmah", "umpanAI", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "sorotan", "story", "storyLihat", "komenSuka", "slide", "simakRumah", "santriRingkas", "hafalanTitik", "dokumen", "kinerjaApresiasi", "rencana", "saran", "survei", "surveiJawab", "alumniKabar", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "cekSehat", "tindakLanjut", "rapat", "silabus", "rekapPimpinan", "server", "absenGuru", "absenGuruAtur"];
 // fitur pelengkap: bila server menolak (rules belum di-Publish), fitur itu saja yang kosong — akun tidak dikeluarkan
-const PELENGKAP = ["server", "rekapPimpinan", "silabus", "tindakLanjut", "rapat", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "cekSehat", "kesehatan", "sakit", "bap", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
+const PELENGKAP = ["server", "absenGuruAtur", "rekapPimpinan", "silabus", "tindakLanjut", "rapat", "arsip", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "cekSehat", "kesehatan", "sakit", "bap", "prestasi", "saran", "survei", "surveiJawab", "alumniKabar", "rencana", "kinerjaNilai", "kinerjaApresiasi", "dokumen", "santriRingkas", "hafalanTitik", "ttd", "simakRumah", "slide", "kabarReaksi", "kabarKomen", "kabarAksi", "album", "albumFoto", "izinAju", "sorotan", "alumni", "story", "storyLihat", "komenSuka"];
 const LSKEY = "muawanahku_demo_v1"; // nama lama sengaja dipertahankan (aplikasi kini MuawanahQu) agar data lokal & antrean tidak hilang
 export const S = { ready: false, mode: "local", note: "", data: {}, ver: 0, readonly: false };
 COLS.forEach(c => (S.data[c] = {}));
@@ -136,12 +136,12 @@ function mulaiDb(got, cloud) {
 // koleksi yang hanya boleh dibaca staf (sidik kata sandi, permintaan hapus akun)
 const KHUSUS_STAF = ["akun", "hapusAkun", "umpanAI", "izinAju", "alumni", "simakRumah", "tindakLanjut", "rapat"]; // v19.8 tindak lanjut & rapat evaluasi: hanya staf // izinAju: wali memakai kueri tersaring (dengarAju)
 // v8.97: didengar terpisah lewat dengarKhusus (kueri tersaring), hanya oleh akun yang berhak
-const TERSARING = ["infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
+const TERSARING = ["absenGuru", "infaq", "infaqTampil", "infaqBukti", "infaqPakai", "pendaftar", "pendaftarBerkas", "saran", "surveiJawab", "arsip"]; // tidak diunduh saat dibuka; dibaca lewat dengarKhusus
 let unsubs = [];
 const unsubKol = {}; // pendengar per koleksi (bisa dipasang ulang satu per satu)
 // v5.91 hemat kuota: akun wali hanya mengunduh catatan milik ananda (bukan seluruh pondok); catatan kerja staf tidak diunduh sama sekali.
 // Data di database tidak berubah/terhapus — hanya kueri pembacaannya yang disaring. Koleksi lain (master, Kabar, setoran untuk Kabar & peringkat) tetap penuh.
-const TANPA_WALI = ["server", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus", "hafalanTitik"]; // v28.7 hafalanTitik: setoran ananda selalu diunduh utuh, titik awal tidak perlu
+const TANPA_WALI = ["server", "absenGuruAtur", "rekapPimpinan", "sakit", "nilaiMapel", "rencana", "log", "khidmah", "ttd", "kinerjaNilai", "kinerjaApresiasi", "silabus", "hafalanTitik"]; // v28.7 hafalanTitik: setoran ananda selalu diunduh utuh, titik awal tidak perlu
 // v5.93: santriRingkas = data ringkas santri untuk akun wali (staf membaca mk_santriEdit lengkap, tidak perlu ringkasan)
 const KHUSUS_WALI = ["santriRingkas"]; // ttd = gambar tanda tangan pimpinan: wali tidak memerlukannya (rapor & surat dibuat staf)
 const SARING_WALI = { setoran: "kabar", cekSehat: "santri", kesehatan: "santri", prestasi: "santri", mutabaah: "santri", izin: "santri", bap: "santri", raporCatatan: "santri", nilaiTahfidz: "santri", tahsin: "santri", absenHalaqah: "status", absenKelas: "status", motd: "status" };
@@ -258,6 +258,23 @@ export function dengarKhusus(col, saring = null) {
   const y = khusus[col] = { k, galat: 0, un: null };
   y.un = (saring ? kol.where(saring[0], "==", saring[1]) : kol).onSnapshot(snap => { if (snap.berubah === false) return; const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S.data[col] = o; y.siap = true; emitNanti(); },
     err => { console.warn("mk_" + col + " belum bisa dibaca:", err && (err.code || err.message)); y.un = null; y.galat = Date.now(); });
+}
+// seperti dengarKhusus, tetapi beberapa saringan sekaligus untuk satu koleksi; hasilnya digabung. Mengembalikan: sudah terbaca?
+export function dengarGabung(col, saring) {
+  if (S.mode !== "db" || !db || !S.cloud) return true; const kol = db.collection("mk_" + col), k = col + "|" + saring.join("="), x = khusus[k]; if (typeof kol.where !== "function") return true;
+  if (x && (x.un || Date.now() - x.galat < 30000)) return !!x.siap;
+  const y = khusus[k] = { galat: 0, un: null, isi: {}, siap: false };
+  y.un = kol.where(saring[0], "==", saring[1]).onSnapshot(snap => { if (snap.berubah === false || khusus[k] !== y) return; y.isi = {}; snap.docs.forEach(d => { y.isi[d.id] = d.data(); }); y.siap = true;
+    S.data[col] = Object.assign({}, ...Object.entries(khusus).filter(([q]) => q.startsWith(col + "|")).map(([, z]) => z.isi)); emitNanti(); },
+    err => { console.warn("mk_" + col + " belum bisa dibaca:", err && (err.code || err.message)); y.un = null; y.galat = Date.now(); });
+  return false;
+}
+// Tulisan yang harus dipastikan diterima server saat itu juga (absen guru): "ok", "tolak", atau "lama" (belum ada jawaban dalam 12 detik)
+export async function putPasti(col, id, obj) {
+  if (S.mode !== "db" || !db || !S.cloud) { if (ONLINE()) return "lama"; return (await put(col, id, obj)) ? "ok" : "tolak"; }
+  if (navigator.onLine === false) return "lama";
+  try { const r = await Promise.race([db.collection("mk_" + col).doc(id).setPasti(obj).then(() => "ok"), new Promise(r => setTimeout(() => r("lama"), 12000))]); if (r === "ok") { S.data[col] = { ...S.data[col], [id]: obj }; emit(); } return r; }
+  catch (e) { return e && e.code === "unavailable" ? "lama" : "tolak"; }
 }
 // sudah terbaca? (mode lokal selalu siap) · galat = ditolak server
 export const khususSiap = (col, saring) => S.mode !== "db" || !S.cloud || !!(khusus[col] && khusus[col].k === (saring ? saring.join("=") : "*") && khusus[col].siap);

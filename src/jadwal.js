@@ -10,7 +10,7 @@ export const bolehAturJadwal = () => ((me() || {}).roles || []).includes("wadir_
 const bersih = j => ({ hari: j.hari, kelas: j.kelas, mapel: j.mapel, guru: j.guru, mulai: j.mulai, selesai: j.selesai, jam: L.paruhHari(j.mulai), ...(j.dari ? { dari: j.dari } : {}) });
 // tanggal terakhir jadwal ini benar-benar berjalan (sesudah perubahan, hari ini ikut bila sudah diabsen); "" = belum pernah
 function terakhirJalan(j) {
-  const t = L.today(), awal = [j.dari || "", L.setelan().mulaiPakai || "", L.addDays(t, -200)].sort().pop(), sudah = !!get("absenKelas", L.absenKelasKey(j.id, t));
+  const t = L.today(), awal = [j.dari || "", L.setelan().mulaiPakai || "", L.addDays(t, -200)].sort().pop(), sudah = !!get("absenKelas", L.absenKelasKey(j.id, t)) || !!get("absenGuru", `${t}_${j.id}`);
   for (let x = sudah ? t : L.addDays(t, -1); x >= awal; x = L.addDays(x, -1)) if (L.jadwalHari(x).some(y => y.id === j.id)) return x;
   return "";
 }

@@ -139,10 +139,11 @@ import { AdminGabung } from "./s_gabung_admin.js";
 import { LaporanStaf } from "./laporan_staf.js";
 import { LaporanMapel, guruMapelSaja, pasanganSaya } from "./laporan_mapel.js";
 import { AturAdzan } from "./adzan.js";
+import { AbsenGuru, AbsenGuruRekap, AbsenGuruAtur } from "./absen_guru.js";
 import { terapkanTema, terapkanBahasa, terapkanUkuran, bahasa } from "./i18n.js";
 
 const SCREENS = {
-  sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin, pendaftarAdmin: PendaftarAdmin, aturAdzan: AturAdzan,
+  sidikJari: SidikJari, akunGoogle: AkunGoogle, infaq: Infaq, infaqIsi: InfaqIsi, infaqKabar: InfaqKabar, infaqPakai: InfaqPakai, infaqAdmin: InfaqAdmin, pendaftarAdmin: PendaftarAdmin, aturAdzan: AturAdzan, absenGuru: AbsenGuru, absenGuruRekap: AbsenGuruRekap, absenGuruAtur: AbsenGuruAtur,
   pemakaianAkun: PemakaianAkun, pantauanAplikasi: PantauanAplikasi, pantau: PantauDaftar, pantauPengguna: PantauPengguna, pantauKelompok: PantauKelompok, pantauMenu: PantauMenu, pantauBiaya: PantauBiaya, pantauHafalan: PH.PantauHafalan, rencanaIsi: PH.RencanaIsi, piagam: Piagam,
   tahfidz: T.Tahfidz, absenHalaqah: T.AbsenHalaqah, setorList: T.SetorList, ziyadah: T.Ziyadah, murojaah: T.Murojaah, manzilList: T.ManzilList, manzil: T.Manzil,
   tasmiList: T.TasmiList, tasmi: T.Tasmi, ujianList: T.UjianList, ujian: T.Ujian, progres: T.Progres, izinGuru: T.IzinGuru,
@@ -173,7 +174,7 @@ Object.assign(SCREENS, {
 ["laporan", "laporanBaca", "laporanBagian"].forEach(k => { const C = SCREENS[k]; SCREENS[k] = p => (nav.user && nav.user.kind === "staff" ? (guruMapelSaja(me()) ? html`<${LaporanMapel} ...${p} />` : html`<${LaporanStaf} ...${p} />`) : html`<${C} ...${p} />`); });
 { const C = SCREENS.rekapMapel; SCREENS.rekapMapel = p => (p.modul === "mapel" && pasanganSaya(me()).length ? html`<${LaporanMapel} />` : html`<${C} ...${p} />`); }
 // layar konten dan pantauan aplikasi: Akun Server, atau Admin selama Akun Server belum aktif
-["berandaAtur", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "pantau", "pantauPengguna", "pantauKelompok", "pantauMenu", "pantauBiaya", "laporanGalat"].forEach(k => { const C = SCREENS[k];
+["absenGuruAtur", "berandaAtur", "daftarTamu", "ulasanAdmin", "pantauanAplikasi", "pantau", "pantauPengguna", "pantauKelompok", "pantauMenu", "pantauBiaya", "laporanGalat"].forEach(k => { const C = SCREENS[k];
   SCREENS[k] = p => (L.bolehKonten(me()) ? html`<${C} ...${p} />` : html`<${SubHeader} title="Khusus Akun Server" /><div class="wrap"><div class="card"><${Empty} t="Halaman ini diatur Akun Server." icon="lock" /></div></div>`); });
 const PantauServer = () => html`<${PantauDaftar} />`;
 const STAFF_TABS = { kabarTab: KB.KabarTab, home: HM.Beranda, jadwal: HM.JadwalSaya, cari: HM.CariSantri, riwayat: HM.RiwayatSaya, akun: HM.Akun,
