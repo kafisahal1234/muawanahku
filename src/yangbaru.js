@@ -10,9 +10,12 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
-  { v: "v29.10", tgl: "2 Jan 2027", penting: true,
+  { v: "v30.1", tgl: "2 Jan 2027", penting: true,
     staf: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."],
     wali: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."] },
+  { v: "v29.10", tgl: "2 Jan 2027", penting: false,
+    staf: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."],
+    wali: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."] },
   { v: "v29.9", tgl: "2 Jan 2027", penting: true,
     staf: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."],
     wali: ["Al-Qur'an, murottal: tombol pengaturan di bilah pemutar. Tiap ayat bisa diulang 2, 3, 5 kali, atau terus, dengan jeda untuk menirukan.", "Yang diputar bisa dipilih: lanjut terus, satu surah, atau dari ayat tertentu sampai ayat tertentu, dan bagian itu bisa diulang. Cocok untuk menghafal.", "Ayat yang sedang dibaca diberi latar warna di mushaf."] },

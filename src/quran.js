@@ -102,7 +102,7 @@ function kelompok(s, a) {
   for (const x of _data.a[s - 1][a - 1].split(/\s+/)) { if (!x) continue; if (HURUF.test(x) && !(g.length && !HURUF.test(g[g.length - 1]))) g.push(x); else if (g.length) g[g.length - 1] += " " + x; else g.push(x); }
   _klp.set(k, g); return g;
 }
-// v29.10 kepala surah: pita hijau bermotif bintang dengan papan nama berujung lancip (gambar sendiri, di polish.css)
+// v30.1 kepala surah: pita hijau bermotif bintang dengan papan nama berujung lancip (gambar sendiri, di polish.css)
 const Kepala = ({ s }) => html`<div class="qr-banner" dir="ltr"><span>${SURAH[s - 1][4]}</span><b><i>${JUDUL_AR[s - 1]}</i></b><span>${SURAH[s - 1][3]} Ayat</span></div>`;
 const AkhirAyat = ({ n }) => html`<span class="qr-aa">${n > 99 ? html`<small>${angkaArab(n)}</small>` : angkaArab(n)}</span>`;
 const BASMALAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ";
@@ -451,7 +451,7 @@ function panjangkanHuruf(bs) {
     const fs = parseFloat(getComputedStyle(b).fontSize), anak = [...b.children], isi = anak.reduce((x, c) => x + c.getBoundingClientRect().width, 0);
     const longgar = b.clientWidth - isi - (anak.length - 1) * fs * .4; if (longgar < fs * .35) return null;
     const kata = anak.map((k, i) => ({ k, t: k.textContent, w: k.getBoundingClientRect().width, utama: !!anak[i + 1] && !anak[i + 1].classList.contains("qr-k") })).filter(x => x.k.classList.contains("qr-k"));
-    // v29.10: hanya kaf panjang (paling banyak dua sebaris). Ekor nun yang panjang tidak dipakai lagi: terlihat seperti garis kosong.
+    // v30.1: hanya kaf panjang (paling banyak dua sebaris). Ekor nun yang panjang tidak dipakai lagi: terlihat seperti garis kosong.
     return { fs, sisa: longgar, pilih: [...kata.filter(x => !EKOR.test(x.t.replace(/[\u06D6-\u06DC\s]+/g, "")) && KAF_PJG.test(x.t)).slice(0, 2)] };
   });
   calon.forEach(c => c && c.pilih.forEach(x => x.k.classList.add("luas")));
@@ -602,7 +602,7 @@ export function QuranHalaman({ s = 1, a = 1, p: pAwal }) {
   const x0 = siap ? _data.hal[hal][0] : [s, a];
   // pindah halaman saat murottal diam & ayatnya tidak di halaman ini → bar mengikuti halaman yang dibuka
   useEffect(() => { const m = statusMurottal(); if (siap && m.s && !m.main && !m.muat && halDari(m.s, m.a) !== hal) berhenti(); }, [hal, siap]);
-  // v29.10 layar penuh: kepala layar dan pemutar disembunyikan, halaman mengisi seluruh layar
+  // v30.1 layar penuh: kepala layar dan pemutar disembunyikan, halaman mengisi seluruh layar
   useEffect(() => { if (!penuh) return; const f = e => e.key === "Escape" && setPenuh(false); addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [penuh]);
   return html`<div class=${"qr qr-baca qr-mode-hal" + (penuh ? " penuh" : "")}>
     <header class="qr-top qr-top-b"><button type="button" class="qr-ib" aria-label="Kembali" onClick=${() => nav.back()}><${Icon} n="left" s=${24} /></button>
