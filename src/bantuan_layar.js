@@ -77,7 +77,7 @@ export const BANTUAN_LAYAR = {
   kontakUstadz: ["Hubungi ustadz", ["Pilih ustadz sesuai keperluan, lalu ketuk untuk membuka WhatsApp.", "Urusan sehari-hari ananda: wali asrama. Perizinan: Wadir Kesantrian. Kendala masuk aplikasi: Admin."]],
   rekapTahsin: ["Rekap tahsin", ["Perkembangan santri yang masih belajar membaca, jilid dan halaman terakhirnya."]],
   kurikulum: ["Kurikulum", ["Papan Kelengkapan menunjukkan absen, jurnal, dan nilai yang belum diisi guru.", "Rekap KBM ada di menu Laporan."]],
-  jamPelajaran: ["Jam pelajaran", ["Jam yang sedang dipakai di jadwal. Ketuk satu jam untuk menggantinya sekaligus di semua pelajaran yang memakainya.", "Pengingat absen guru mengikuti jam ini."]],
+  jamPelajaran: ["Jam pelajaran", ["Ketuk Atur jam untuk menulis Jam 1, Jam 2, Jam 3, dan seterusnya. Pelajaran yang memakai jam yang diganti ikut berubah.", "Guru yang mengajar di luar jam itu ditulis jamnya sendiri di tab Jadwal mengajar.", "Pengingat absen guru mengikuti jam ini."]],
   jadwal: ["Jadwal mengajar", ["Pilih hari di atas, lalu ketuk Tambah pelajaran di kelasnya. Tulis jam mulai dan selesai sesuai keadaan, tidak harus sama dengan pelajaran lain.", "Ketuk pelajaran untuk mengubah atau menghapusnya. Absen dan pengingat guru langsung mengikuti, catatan yang sudah lewat tidak berubah."]],
   pengampu: ["Mapel & pengampu", ["Guru yang mengajar tiap mapel di tiap kelas."]],
   kinerjaGuru: ["Kinerja guru mapel", ["Persentase absen kelas dan jurnal yang sudah diisi tiap guru.", "Hari libur dan izin guru tidak dihitung."]],
