@@ -6,6 +6,7 @@ import 'bagian.dart';
 import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
+import 'jadwal_inti.dart';
 import 'material.dart';
 import 'tema.dart';
 import 'waktu.dart';
@@ -23,7 +24,7 @@ String teksLiburSebagian(Dok l) {
   final h = _teks(l['halaqah']), j = _teks(l['jam']);
   final b = [
     if (h.isNotEmpty) h.length == 3 ? 'semua halaqah' : 'halaqah ${h.join(' & ')}',
-    if (j.isNotEmpty) j.length >= jamBawaan.length ? 'KBM mapel' : 'KBM ${j.map((x) => jamBawaan[x]?.$1 ?? x).join(' & ')}',
+    if (j.isNotEmpty) j.length >= jamBawaan.length ? 'KBM mapel' : 'KBM ${j.map((x) => paruhKbm[x]?.$1 ?? x).join(' & ')}',
     if (l['mutabaah'] == true) "mutaba'ah & ceklis musyrif",
   ];
   return b.isEmpty ? 'Belum dipilih' : 'Libur ${b.join(', ')}';
@@ -261,7 +262,7 @@ Future<void> lembarLibur(BuildContext layar, Dok? e) {
         judulIsian('Halaqah yang libur'),
         PilihBanyak<String>(isi: [for (final s in _sesi) (s, s)], nilai: f['halaqah'] as List<String>, ubah: (v) => u('halaqah', v)),
         judulIsian('KBM mapel yang libur'),
-        PilihBanyak<String>(isi: [for (final j in jamBawaan.entries) (j.key, '${j.value.$1} · ${L.teksJam(j.key)}')], nilai: f['jam'] as List<String>, ubah: (v) => u('jam', v)),
+        PilihBanyak<String>(isi: [for (final j in paruhKbm.entries) (j.key, 'KBM ${j.value.$1} · ${j.value.$2}')], nilai: f['jam'] as List<String>, ubah: (v) => u('jam', v)),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text("Mutaba'ah & ceklis musyrif libur", style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)), subtitle: const Text('Tidak diisi dan tidak dihitung di rekap'), value: f['mutabaah'] == true, onChanged: (v) => u('mutabaah', v)),
         Text('${teksLiburSebagian(f)}${kena > 0 ? ' · $kena hari' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, color: Warna.hijau)),
         const SizedBox(height: 8),

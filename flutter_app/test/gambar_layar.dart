@@ -500,6 +500,23 @@ void main() {
         await t.pump(const Duration(milliseconds: 400));
       });
     });
+    // jadwal dengan jam sendiri: tabel, tab Jam, lembar jam, dan lembar pelajaran (v29.7)
+    for (final (n, tab, ketuk) in const [('tabel', 'jadwal', null), ('jam', 'jam', null), ('jam-atur', 'jam', Key('atur-jam')), ('kotak', 'jadwal', Key('slot-07.30–09.00-7'))]) {
+      testWidgets('jadwal-$n$g', (t) async {
+        Data.aktif = _staf(d, 'kaafi');
+        final l = L.jadwalAll.where((x) => x['hari'] == 'Senin').toList();
+        await Simpan.tulis('kalender', 'setelan', {'jamKbm': [for (final (a, b) in const [('07.30', '09.00'), ('09.15', '10.45'), ('11.00', '12.00'), ('13.00', '14.30')]) {'mulai': a, 'selesai': b}]}, gabung: true);
+        for (final x in l.where((x) => x['jam'] == 'j1')) {
+          await Simpan.tulis('jadwal', '${x['id']}', {for (final k in const ['hari', 'kelas', 'mapel', 'guru', 'jam']) k: x[k], 'mulai': '07.30', 'selesai': '09.00'});
+        }
+        await potret(t, 'jadwal-$n$g', LayarJadwal(tab: tab), gelap: gelap, siapkan: () async {
+          if (tab == 'jadwal') await t.tap(find.text('Sen'));
+          await t.pump(const Duration(milliseconds: 400));
+          if (ketuk != null) await t.tap(find.byKey(ketuk));
+          await t.pump(const Duration(milliseconds: 600));
+        });
+      });
+    }
     testWidgets('lencana$g', (t) => t.runAsync(() async {
           final s = L.daftarSantri.first;
           for (final (i, x) in lencanaSantri(s).indexed) {

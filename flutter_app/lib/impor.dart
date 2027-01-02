@@ -9,6 +9,7 @@ import 'package:xml/xml.dart';
 
 import 'data.dart';
 import 'data_web.dart';
+import 'jadwal_inti.dart';
 import 'tahfidz.dart' show juzBaris;
 
 typedef Tabel = List<List<String>>;
@@ -17,7 +18,7 @@ typedef HafalanAwal = ({List<int> selesai, int aktif, int baris, int? awalSemHal
 typedef PosisiIqro = ({int jilid, int hal});
 typedef TahsinAwal = ({int jilid, int hal, PosisiIqro? awalSem, List<int> lulus});
 typedef BarisHafalan = ({String nama, String halaqah, String asrama, HafalanAwal? awal, TahsinAwal? tahsin, List<String> catatan});
-typedef BarisJadwal = ({String hari, String jam, String kelas, String mapel, String guru, String asal});
+typedef BarisJadwal = ({String hari, String mulai, String selesai, String kelas, String mapel, String guru, String asal});
 
 /// Pesan yang layak dibaca orang, bukan galat sistem.
 class GagalBaca implements Exception {
@@ -434,24 +435,20 @@ List<BarisHafalan> hafalanDariTabel(Tabel t) {
 }
 
 // ---------------- jadwal mengajar ----------------
-const hariKbm = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
-
 String keHari(String v) {
   final t = v.trim().toLowerCase();
   return t.length < 3 ? '' : hariKbm.where((h) => h.toLowerCase().startsWith(t.replaceAll("'", '').substring(0, 3))).firstOrNull ?? '';
 }
 
-String keJam(String v) {
+/// "10.15-11.45" dibaca apa adanya; "Jam 1" atau "ke-2" memakai daftar jam hari itu; yang hanya jam mulai dilengkapi dari daftar bila ada.
+(String, String) keJam(String v, [List<Dok>? daftar]) {
+  final d = daftar ?? daftarJam(null);
+  String pecahan(double x) => rapikanJam('${(x * 1440).round() ~/ 60}.${'${(x * 1440).round() % 60}'.padLeft(2, '0')}'); // jam di Excel tersimpan sebagai pecahan hari
   final x = double.tryParse(v.trim());
-  if (x != null && x > 0 && x < 1) { // jam di Excel tersimpan sebagai pecahan hari
-    final m = (x * 1440).round();
-    return keJam('${m ~/ 60}.${'${m % 60}'.padLeft(2, '0')}');
-  }
-  final t = v.toLowerCase().replaceAll(RegExp(r'\s'), '');
-  if (jamBawaan.containsKey(t)) return t;
-  if (RegExp(r'10[.:]15').hasMatch(t)) return 'j1';
-  if (RegExp(r'13[.:]00').hasMatch(t)) return 'j2';
-  return switch (RegExp(r'^(?:jam)?(?:ke-?)?(\d+)(?![\d.:])').firstMatch(t)?[1]) { '1' => 'j1', '2' => 'j2', _ => '' };
+  final a = x != null && x > 0 && x < 1 ? [pecahan(x)] : [for (final m in RegExp(r'\d{1,2}\s*[.:]\s*\d{2}').allMatches(v)) rapikanJam(m[0]!.replaceAll(RegExp(r'\s'), ''))];
+  if (a.isNotEmpty) return (a[0], a.length > 1 ? a[1] : '${d.where((j) => j['mulai'] == a[0]).firstOrNull?['selesai'] ?? ''}');
+  final n = int.tryParse(RegExp(r'^(?:j|jam)?\s*(?:ke-?)?\s*(\d{1,2})$', caseSensitive: false).firstMatch(v.trim())?[1] ?? '') ?? 0;
+  return n < 1 || n > d.length ? ('', '') : ('${d[n - 1]['mulai']}', '${d[n - 1]['selesai']}');
 }
 
 String keKelas(String v, List<String> kelas) {
@@ -486,7 +483,7 @@ String keGuru(String v, Iterable<Dok> guru) {
   return c.sc >= .5 ? '${c.best!['id']}' : '';
 }
 
-List<BarisJadwal> jadwalDariTabel(Tabel t, {required List<String> kelas, required Iterable<Dok> guru, required String Function(String mapel, String kelas) pengampu}) {
+List<BarisJadwal> jadwalDariTabel(Tabel t, {required List<String> kelas, required Iterable<Dok> guru, required String Function(String mapel, String kelas) pengampu, List<Dok> Function(String hari)? jamHari}) {
   final hi = t.take(10).toList().indexWhere((r) => r.any((c) => _re('hari').hasMatch(c)));
   if (hi < 0) throw const GagalBaca('Kolom Hari tidak ditemukan. Pakai tabel dengan judul kolom: Hari, Jam, Kelas, Mapel, Guru.');
   int kol(String p) => t[hi].indexWhere((h) => RegExp(p).hasMatch(h.toLowerCase()));
@@ -502,7 +499,9 @@ List<BarisJadwal> jadwalDariTabel(Tabel t, {required List<String> kelas, require
     final k = keKelas(s(ck), kelas), m = keMapel(s(cm));
     var g = keGuru(s(cg), guru);
     if (g.isEmpty && m.isNotEmpty && k.isNotEmpty) g = pengampu(m, k);
-    hasil.add((hari: keHari(hariTadi), jam: keJam(jamTadi), kelas: k, mapel: m, guru: g, asal: [hariTadi, jamTadi, s(ck), s(cm), s(cg)].where((x) => x.isNotEmpty).join(' · ')));
+    final hari = keHari(hariTadi);
+    final (mulai, selesai) = keJam(jamTadi, jamHari?.call(hari));
+    hasil.add((hari: hari, mulai: mulai, selesai: selesai, kelas: k, mapel: m, guru: g, asal: [hariTadi, jamTadi, s(ck), s(cm), s(cg)].where((x) => x.isNotEmpty).join(' · ')));
   }
   return hasil;
 }

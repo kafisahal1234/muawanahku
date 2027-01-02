@@ -67,7 +67,7 @@ abstract final class Luring {
       return;
     }
     await Hp.tulis(_profil, {...Data._dokAkun!, 'w': DateTime.now().millisecondsSinceEpoch});
-    if (p.nama != lama.nama || server != serverAktif || '${p.peran}${p.ajar}${p.pondok}' != '${lama.peran}${lama.ajar}${lama.pondok}') {
+    if (p.nama != lama.nama || server != serverAktif || '${p.peran}${p.ajarAkun}${p.pondok}' != '${lama.peran}${lama.ajarAkun}${lama.pondok}') {
       await Simpanan.buangTerkunci();
       akunBerubah?.call(p);
       BekalData.mulai(ulang: true);

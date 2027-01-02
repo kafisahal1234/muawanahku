@@ -506,7 +506,7 @@ Ev _evMapel(List<(String, String)> pasang, Rentang rg, bool nilai) {
   final per = [
     for (final (m, k) in pasang)
       () {
-        final g = (L.jadwalSemua.where((j) => j['mapel'] == m && j['kelas'] == k).firstOrNull?['guru'] ?? L.pengampu(m, k)?['id']) as String?;
+        final g = (L.jadwalAll.where((j) => j['mapel'] == m && j['kelas'] == k).firstOrNull?['guru'] ?? L.pengampu(m, k)?['id']) as String?;
         return (m: m, k: k, g: g, kj: L.kinerjaMapel(g, rg, kelas: k), ss: L.santriKelas(k));
       }()
   ];
@@ -647,7 +647,7 @@ typedef TugasStaf = ({String t, int? v, String ket, String bidang});
     final k = L.kinerjaHalaqah(h['id'], rg);
     if (k.sesi > 0) tugas.add((t: 'Absen ${h['nama']}', v: k.pct, ket: '${k.isi}/${k.sesi} sesi', bidang: 'wadir_tahfidz'));
   }
-  if (L.ajar(g).isNotEmpty || L.jadwalSemua.any((j) => j['guru'] == id)) {
+  if (L.ajar(g).isNotEmpty || L.jadwalAll.any((j) => j['guru'] == id)) {
     final k = L.kinerjaMapel(id, rg);
     if (k.sesi > 0) {
       tugas

@@ -18,7 +18,7 @@ import 'tema.dart';
 import 'alat_layar.dart' show buka;
 import 'layar_baca_kitab.dart' show bukaKitab;
 import 'layar_baca_quran.dart' show LayarQuranAyat;
-import 'layar_dzikir.dart' show LayarBacaDzikir;
+import 'layar_dzikir.dart' show LayarBacaDzikir, gayaDoa;
 import 'rujukan.dart';
 
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Ahad'];
@@ -141,10 +141,10 @@ class _KartuHariIniState extends State<KartuHariIni> {
     }
 
     final tamu = Nuansa.tamu(context), tinta = tamu ? WarnaTamu.tinta : const Wt(0xFF0E1A13), aksen = tamu ? WarnaTamu.tinta : Warna.hijau, dasarTombol = tamu ? WarnaTamu.kartu : Warna.hijauMuda;
-    // Teks Arab diambil utuh dari data. Ayat memakai huruf LPMQ (Kemenag).
-    Widget arab(String s, String huruf) => Padding(
+    // Teks Arab diambil utuh dari data. Ayat memakai huruf LPMQ (Kemenag), doa dan kalam Amiri.
+    Widget arab(String s, TextStyle huruf) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(s, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: TextStyle(fontFamily: huruf, fontSize: 23, height: 2, color: tinta)),
+          child: Text(s, textDirection: TextDirection.rtl, textAlign: TextAlign.right, style: huruf.copyWith(fontSize: 23, height: 2, color: tinta)),
         );
     Widget isi(String s) => Text(s, style: TextStyle(fontSize: tamu ? 14.5 : 14, height: tamu ? 1.6 : 1.55, color: tinta));
     Widget sumber(String s) => Padding(padding: const EdgeInsets.only(top: 8), child: Text(s, style: TextStyle(fontSize: 12.5, height: 1.4, color: tamu ? WarnaTamu.redup : const Wt(0xFF3E4C44))));
@@ -180,7 +180,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
       final (s, a, b) = ((x[0] as num).toInt(), (x[1] as num).toInt(), (x[2] as num).toInt());
       final label = 'QS. ${namaSurah[s - 1]}: $a${b > a ? '–$b' : ''}';
       return [
-        arab('${x[3]}', 'LPMQ'),
+        arab('${x[3]}', const TextStyle(fontFamily: 'LPMQ')),
         isi('${x[4]}'),
         sumber('$label · Terjemah Kemenag'),
         tombol('Baca di Al-Qur\'an', () => buka<void>(context, LayarQuranAyat(s: s, a: a)), 'Bagikan ayat', '${x[3]}\n\n"${x[4]}"\n($label)\n\n$dari'),
@@ -190,7 +190,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
       final x = pilih('bacaan', 29);
       return [
         Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('${x[3]}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-        arab('${x[4]}', 'Naskh'),
+        arab('${x[4]}', gayaDoa),
         isi('${x[6]}'),
         sumber('${x[7]}'),
         tombol('Buka bacaannya', () => buka<void>(context, LayarBacaDzikir(k: '${x[0]}', s: '${x[1] ?? ''}', i: (x[2] as num).toInt())), 'Bagikan doa', '${x[3]}\n\n${x[4]}\n\n${x[5]}\n\nArtinya: "${x[6]}"\n(${x[7]})\n\n$dari'),
@@ -198,7 +198,7 @@ class _KartuHariIniState extends State<KartuHariIni> {
     }
     final x = pilih('kalam', 47);
     return [
-      arab('${x[3]}', 'Naskh'),
+      arab('${x[3]}', gayaDoa),
       isi('${x[4]}'),
       sumber('${x[5]} · ${x[6]}. Terjemah disusun dengan bantuan AI.'),
       tombol('Baca di kitabnya', () => bukaKitab(context, '${x[0]}', n: (x[1] as num).toInt(), blok: (x[2] as num?)?.toInt(), terbuka: [(x[1] as num).toInt()], kutip: Kutipan(ar: '${x[3]}', tr: '${x[4]}')), 'Bagikan kalam', '${x[3]}\n\n"${x[4]}"\n(${x[5]}, ${x[6]})\n\n$dari'),

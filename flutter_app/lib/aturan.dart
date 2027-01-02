@@ -118,7 +118,9 @@ abstract final class L {
   static Dok? staf(Object? id) => get('staffEdit', '$id');
   static String pendek(Object? id) => _s(staf(id)?['pendek'] ?? staf(id)?['nama'] ?? '(akun tidak ditemukan)');
   static List<String> peran(Dok? s) => [for (final r in (s?['roles'] as List?) ?? const []) '$r'];
-  static List<(String, String)> ajar(Dok? s) => [for (final a in (s?['ajar'] as List?) ?? const []) if (a is List && a.length > 1) ('${a[0]}', '${a[1]}')];
+  /// Yang diampu: yang tertulis di akunnya dan yang diajar menurut jadwal (bila jadwalnya sudah dimuat).
+  static List<(String, String)> ajar(Dok? s) => {...ajarAkun(s), if (s?['id'] != null && _t.sudahSiap('jadwal')) ...ajarDariJadwal(jadwalAll, s!['id'])}.toList();
+  static List<(String, String)> ajarAkun(Dok? s) => [for (final a in (s?['ajar'] as List?) ?? const []) if (a is List && a.length > 1) ('${a[0]}', '${a[1]}')];
   static Dok get saya => {...?staf(Data.aktif?.id), 'id': Data.aktif?.id, 'roles': Data.aktif?.peran ?? const []};
   static List<String> get peranSaya => Data.aktif?.peran ?? const [];
 
@@ -318,10 +320,11 @@ abstract final class L {
   static Rentang get rgSemester => periodeRange('semester');
 
   // ---------------- jadwal & absen ----------------
-  static List<Dok> get jadwalSemua => _ingat('jadwal', () => [
-        for (final j in gabungMaster(jadwalBawaan, _t['jadwal']))
-          if (jamBawaan.containsKey(j['jam']) && const ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'].contains(j['hari'])) j
-      ]);
+  /// Termasuk jadwal lama yang sudah diganti, untuk membaca catatan yang sudah lewat.
+  static List<Dok> get jadwalSemua => _ingat('jadwal', () => susunJadwal(_t['jadwal']));
+  /// Jadwal yang dipakai sekarang.
+  static List<Dok> get jadwalAll => _ingat('jadwalKini', () => jadwalSemua.where(jadwalKini).toList());
+  static Dok? jadwalId(Object? id) => _jadwalId['$id'];
   static List<Dok> jadwalPada(String t) => _ingat('jh|$t', () {
         if (liburKbm(t) != null) return const <Dok>[];
         final h = namaHari[hariDari(t)], lj = _sebagian(t, null, 'jam');
@@ -332,18 +335,24 @@ abstract final class L {
           return !(umum && !hariAktif(t, 'kbm', p)) && !_sebagian(t, p, 'jam').contains(j['jam']);
         }
 
-        return [for (final j in jadwalSemua) if (j['hari'] == h && boleh(j)) j];
+        return [for (final j in jadwalSemua) if (j['hari'] == h && berlakuPada(j, t) && boleh(j)) j];
       });
-  static List<String> mapelKelas(String k) => {for (final j in jadwalSemua) if (j['kelas'] == k && mapelBawaan.containsKey(j['mapel'])) '${j['mapel']}'}.toList();
-  static Dok? pengampu(String mapel, String kelas) => daftarStaf.where((s) => ajar(s).contains((mapel, kelas))).firstOrNull;
-  static String teksJam(Object? id) => jamBawaan[id] == null ? '' : '${jamBawaan[id]!.$2}–${jamSelesai[id]}';
+  static List<String> mapelKelas(String k) => _ingat('mk|$k', () {
+        final sm = semesterKini();
+        bool semesterIni(Dok j) => _s(j['dari']).compareTo(sm.selesai) <= 0 && (_s(j['sampai']).isEmpty || _s(j['sampai']).compareTo(sm.mulai) >= 0);
+        return {for (final j in jadwalSemua) if (j['kelas'] == k && semesterIni(j) && mapelBawaan.containsKey(j['mapel'])) '${j['mapel']}'}.toList();
+      });
+  /// Guru di jadwal dulu, baru yang tertulis di akunnya.
+  static Dok? pengampu(String mapel, String kelas) =>
+      jadwalAll.where((j) => j['mapel'] == mapel && j['kelas'] == kelas).map((j) => daftarStaf.where((s) => s['id'] == j['guru']).firstOrNull).nonNulls.firstOrNull ??
+      daftarStaf.where((s) => ajarAkun(s).contains((mapel, kelas))).firstOrNull;
 
   // ---------------- surat izin & status absen (lib/kehadiran.dart) ----------------
   static SuratIzin get surat => _ingat('surat', () => SuratIzin(_t['izin']));
   static String jamSesi(String se) => jamSesiDi(kalender, se);
   static String get jamKini => fmtJam(kini());
   /// Jam mulai pelajaran sebuah jadwal; jadwal yang sudah tidak ada: jam kini (hari ini) atau jam pelajaran pertama.
-  static String jamJadwal(Object? jid, String t) => jamBawaan[_jadwalId['$jid']?['jam']]?.$2 ?? (t.compareTo(today()) >= 0 ? jamKini : '10.15');
+  static String jamJadwal(Object? jid, String t) => _jadwalId['$jid']?['mulai'] ?? (t.compareTo(today()) >= 0 ? jamKini : '10.15');
   static Map<String, Dok> get _jadwalId => _ingat('jid', () => {for (final j in jadwalSemua) '${j['id']}': j});
   /// Santri sedang di luar pondok menurut surat izin saat ini.
   static Dok? suratKini(Object? sid) => surat.pada(sid, today(), jamKini);
@@ -369,7 +378,7 @@ abstract final class L {
 
   /// H, T, S, I, A, atau null = belum diabsen. Surat izin menang atas isian ustadz.
   static String? statusHalaqah(Dok s, String t, String se) => surat.status(absenSesi(s, t, se), s['id'], t, jamSesi(se));
-  static String? statusKelas(Object? sid, Dok j, String t) => surat.status(get('absenKelas', '${j['id']}_$t'), sid, t, jamBawaan[j['jam']]?.$2 ?? '12.00');
+  static String? statusKelas(Object? sid, Dok j, String t) => surat.status(get('absenKelas', '${j['id']}_$t'), sid, t, '${j['mulai'] ?? '12.00'}');
 
   /// Pertemuan kelas yang memuat santri itu: (jadwal, tanggal, dokumen).
   static Map<String, List<(String, String, Dok)>> get _absenKelasSantri => _ingat('ikl', () {
@@ -432,7 +441,7 @@ abstract final class L {
       for (final (jid, t, d) in _absenKelasSantri['$sid'] ?? const <(String, String, Dok)>[]) {
         final j = _jadwalId[jid];
         if (j == null || j['kelas'] == s['kelas'] || (mapel != null && j['mapel'] != mapel) || !dalam(t, r) || !hariAktif(t, 'kbm')) continue;
-        hitung(surat.status(d, sid, t, jamBawaan[j['jam']]?.$2 ?? '12.00'), t);
+        hitung(surat.status(d, sid, t, '${j['mulai']}'), t);
       }
       return c;
     });

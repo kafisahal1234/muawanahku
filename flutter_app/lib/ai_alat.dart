@@ -11,6 +11,7 @@ import 'akun_wali.dart' show lahirSantri;
 import 'data.dart';
 import 'data_web.dart';
 import 'evaluasi.dart';
+import 'jadwal_inti.dart';
 import 'kesantrian.dart' show aksesBap, namaPelanggaran, namaTindakan;
 import 'laporan.dart';
 import 'layar_akun.dart' show umurDari;
@@ -183,7 +184,7 @@ final _alat = <String, Dok Function(Dok)>{
       case 'kesantrian':
         f = (x) => evKesantrian(ss, x, rinciBap: _pimpinan && aksesBap);
       case 'kbm':
-        var l = {for (final j in L.jadwalSemua) if (mapelBawaan.containsKey(j['mapel'])) ('${j['mapel']}', '${j['kelas']}')}.toList();
+        var l = {for (final j in L.jadwalAll) if (mapelBawaan.containsKey(j['mapel'])) ('${j['mapel']}', '${j['kelas']}')}.toList();
         if (!_pimpinan) l = [for (final x in l) if (Data.aktif!.ajar.contains(x)) x];
         if (_isi(a['kelas'])) l = [for (final x in l) if (_norm(x.$2) == _norm(a['kelas'])) x];
         if (pondok != null) l = [for (final x in l) if (pondokKelas(x.$2) == pondok) x];
@@ -251,8 +252,8 @@ final _alat = <String, Dok Function(Dok)>{
   },
   'jadwal': (a) {
     final guru = _isi(a['guru']) ? {for (final g in _cariStaf(a['guru'])) g['id']} : null;
-    final l = [for (final j in L.jadwalSemua) if ((!_isi(a['hari']) || _norm(j['hari']) == _norm(a['hari'])) && (!_isi(a['kelas']) || _norm(j['kelas']) == _norm(a['kelas'])) && (guru == null || guru.contains(j['guru']))) j];
-    return {'jumlah': l.length, 'jadwal': [for (final j in l.take(120)) {'hari': j['hari'], 'jam': L.teksJam(j['jam']), 'mapel': mapelNama('${j['mapel']}'), 'kelas': j['kelas'], if (!yayasanSaja) 'guru': L.staf(j['guru'])?['nama']}]};
+    final l = [for (final j in L.jadwalAll) if ((!_isi(a['hari']) || _norm(j['hari']) == _norm(a['hari'])) && (!_isi(a['kelas']) || _norm(j['kelas']) == _norm(a['kelas'])) && (guru == null || guru.contains(j['guru']))) j];
+    return {'jumlah': l.length, 'jadwal': [for (final j in l.take(120)) {'hari': j['hari'], 'jam': teksJam(j), 'mapel': mapelNama('${j['mapel']}'), 'kelas': j['kelas'], if (!yayasanSaja) 'guru': L.staf(j['guru'])?['nama']}]};
   },
   'nilai': (a) {
     final ajar = _pimpinan || _peran.contains('admin') ? null : Data.aktif!.ajar;
@@ -425,7 +426,7 @@ final _alat = <String, Dok Function(Dok)>{
         'pondok': {'29': 'kelas 7 dan 8', '21': 'kelas 9A dan 9B'}, //
         'halaqah': [for (final h in L.daftarHalaqah) {'nama': h['nama'], if (!yayasanSaja) 'guru': L.staf(h['guru'])?['nama'], 'pondok': L.pondokHalaqahDok(h), 'jumlah_santri': L.santriHalaqahId(h['id']).length}],
         'asrama': [for (final h in L.daftarAsrama) {'nama': h['nama'], if (!yayasanSaja) 'wali_asrama': L.staf(h['musyrif'])?['nama'], 'pondok': h['pondok'], 'jumlah_santri': L.santriAsrama(h['id']).length}],
-        'mapel': [for (final m in mapelBawaan.keys) {'nama': mapelNama(m), 'aspek': L.aspek(m)}], 'jam_kbm': [for (final j in jamBawaan.keys) L.teksJam(j)],
+        'mapel': [for (final m in mapelBawaan.keys) {'nama': mapelNama(m), 'aspek': L.aspek(m)}], 'jam_kbm': {for (final j in L.jadwalAll) teksJam(j)}.toList()..sort(),
         'kkm': L.kkmNilai, 'target_hafalan_semester_juz': L.targetSemester, 'butir_ibadah_mutabaah': butirIbadah, 'butir_adab_mutabaah': butirAdab,
         'daftar_pelanggaran': [for (final (_, n, t, p) in pelanggaranBawaan) {'nama': n, 'tingkat': t, 'poin': p}],
       },

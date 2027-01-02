@@ -8,6 +8,8 @@ import 'data.dart';
 import 'data_web.dart';
 import 'gaya.dart';
 import 'impor.dart';
+import 'jadwal_inti.dart';
+import 'jadwal_simpan.dart';
 import 'layar_kurikulum.dart' show kelasSemua;
 import 'layar_pengelolaan.dart' show kolTahfidz;
 import 'material.dart';
@@ -184,11 +186,11 @@ class _LayarImporAwalState extends State<LayarImporAwal> {
 
 // ================= JADWAL MENGAJAR =================
 class _Slot {
-  _Slot(BarisJadwal r) : hari = r.hari, jam = r.jam, kelas = r.kelas, mapel = r.mapel, guru = r.guru, asal = r.asal;
-  String hari, jam, kelas, mapel, guru;
+  _Slot(BarisJadwal r) : hari = r.hari, mulai = r.mulai, selesai = r.selesai, kelas = r.kelas, mapel = r.mapel, guru = r.guru, asal = r.asal;
+  String hari, mulai, selesai, kelas, mapel, guru;
   final String asal;
-  bool get siap => ![hari, jam, kelas, mapel, guru].contains('');
-  String get tempat => '$hari|$jam|$kelas';
+  bool get siap => ![hari, mulai, selesai, kelas, mapel, guru].contains('') && selesai.compareTo(mulai) > 0;
+  Dok get isi => {'hari': hari, 'kelas': kelas, 'mapel': mapel, 'guru': guru, 'mulai': mulai, 'selesai': selesai};
 }
 
 class LayarImporJadwal extends StatefulWidget {
@@ -206,7 +208,7 @@ class _LayarImporJadwalState extends State<LayarImporJadwal> {
   static List<Dok> get _guru => [for (final s in L.daftarStaf) if (L.peran(s).contains('guru_mapel')) s];
 
   void _baca(String nama, IsiDokumen d) {
-    final l = jadwalDariTabel(d.tabel, kelas: kelasSemua, guru: _guru, pengampu: (m, k) => '${L.pengampu(m, k)?['id'] ?? ''}');
+    final l = jadwalDariTabel(d.tabel, kelas: kelasSemua, guru: _guru, pengampu: (m, k) => '${L.pengampu(m, k)?['id'] ?? ''}', jamHari: jamHari);
     if (l.isEmpty) throw const GagalBaca('Tidak ada jadwal yang terbaca.');
     setState(() {
       dok = nama;
@@ -215,19 +217,27 @@ class _LayarImporJadwalState extends State<LayarImporJadwal> {
   }
 
   /// Guru yang sama di dua kelas, atau satu kelas dua mapel, pada jam yang sama di dokumen ini.
-  bool _bentrok(_Slot r) => r.siap && rows!.any((x) => !identical(x, r) && x.siap && x.hari == r.hari && x.jam == r.jam && (x.guru == r.guru || x.kelas == r.kelas));
+  bool _bentrok(_Slot r) => r.siap && rows!.any((x) => !identical(x, r) && x.siap && tabrak(x.isi, r.isi));
 
   Future<void> _simpan(List<_Slot> siap) async {
-    if (siap.any((r) => siap.any((x) => !identical(x, r) && x.tempat == r.tempat))) return pesan(context, 'Ada kelas yang mendapat dua mapel pada jam yang sama. Perbaiki dulu yang bertanda bentrok.');
-    final kunci = {for (final r in siap) r.tempat}, lama = {for (final j in L.jadwalSemua) '${j['hari']}|${j['jam']}|${j['kelas']}': j}, buang = [if (kosongkan) for (final e in lama.entries) if (!kunci.contains(e.key)) e.value];
+    if (siap.any((r) => siap.any((x) => !identical(x, r) && x.kelas == r.kelas && tabrak(x.isi, r.isi)))) return pesan(context, 'Ada kelas yang mendapat dua mapel pada jam yang sama. Perbaiki dulu yang bertanda bentrok.');
+    final lama = L.jadwalAll, pakai = <Object?>{};
     final ok = await simpan(context, () async {
+      // pelajaran lama di kelas dan jam yang sama diganti oleh isi dokumen
       for (final r in siap) {
-        await Simpan.tulis('jadwal', '${lama[r.tempat]?['id'] ?? '${r.hari.substring(0, 3).toLowerCase()}-${r.jam}-${r.kelas}'}', {'hari': r.hari, 'jam': r.jam, 'kelas': r.kelas, 'mapel': r.mapel, 'guru': r.guru});
+        final x = r.isi, kena = [for (final j in lama) if (!pakai.contains(j['id']) && j['kelas'] == x['kelas'] && tabrak(j, x)) j];
+        pakai.addAll(kena.map((j) => j['id']));
+        for (final j in kena.skip(1)) {
+          await hapusJadwal(j);
+        }
+        await simpanJadwal(kena.firstOrNull, x);
       }
-      for (final j in buang) {
-        await Simpan.tulis('jadwal', '${j['id']}', {for (final k in const ['hari', 'jam', 'kelas', 'mapel', 'guru']) k: j[k], 'hapus': true});
+      if (kosongkan) {
+        for (final j in lama) {
+          if (!pakai.contains(j['id'])) await hapusJadwal(j);
+        }
       }
-      await Simpan.catat('ubah', 'jadwal', 'impor', 'Impor jadwal mengajar dari $dok: ${siap.length} jadwal');
+      await Simpan.catat('ubah', 'jadwal', 'impor', 'Impor jadwal mengajar dari $dok: ${siap.length} pelajaran');
     }, '${siap.length} jadwal disimpan');
     if (ok && mounted) Navigator.pop(context);
   }
@@ -244,7 +254,7 @@ class _LayarImporJadwalState extends State<LayarImporJadwal> {
       isi: (context) => l == null
           ? [
               const Petunjuk('Pilih berkas jadwal, periksa hasil bacaannya, lalu simpan. Guru yang tidak tertulis diisi dari guru pengampu kelas itu.'),
-              _PilihDokumen(baca: _baca, contoh: 'Hari;Jam;Kelas;Mapel;Guru\nSenin;1;7;Fiqih;\nSenin;2;8;IT;', kolom: 'Pakai tabel dengan judul kolom: Hari, Jam, Kelas, Mapel, Guru. Satu baris untuk satu pelajaran. PDF dan foto belum bisa dibaca di aplikasi ini.'),
+              _PilihDokumen(baca: _baca, contoh: 'Hari;Jam;Kelas;Mapel;Guru\nSenin;07.30-09.00;7;Fiqih;\nSenin;Jam 2;8;IT;', kolom: 'Pakai tabel dengan judul kolom: Hari, Jam, Kelas, Mapel, Guru. Satu baris untuk satu pelajaran. Jam boleh ditulis 07.30-09.00 atau Jam 1. PDF dan foto belum bisa dibaca di aplikasi ini.'),
             ]
           : [
               Kartu(judul: 'Hasil bacaan', kanan: TextButton(onPressed: () => setState(() => rows = null), child: const Text('Ulangi')), anak: [
@@ -263,7 +273,7 @@ class _LayarImporJadwalState extends State<LayarImporJadwal> {
     return BarisDaftar(
       key: Key('slot-$i'),
       polos: true,
-      judul: '${jamBawaan[r.jam]?.$1 ?? 'Jam ?'} · Kelas ${r.kelas.isEmpty ? '?' : r.kelas}',
+      judul: '${r.mulai.isEmpty || r.selesai.isEmpty ? (r.mulai.isEmpty ? 'Jam ?' : r.mulai) : teksJam(r.isi)} · Kelas ${r.kelas.isEmpty ? '?' : r.kelas}',
       ket: '${mapelBawaan[r.mapel] ?? 'Mapel belum dikenali'} · ${r.guru.isEmpty ? 'guru belum dikenali' : L.pendek(r.guru)}${r.siap ? '' : '\nDokumen: ${r.asal}'}',
       kanan: Pil(b ? 'Bentrok' : r.siap ? 'Siap' : 'Lengkapi', nada: b ? 'red' : r.siap ? 'green' : 'gold'),
       ketuk: () => _ubah(r),
@@ -280,7 +290,13 @@ class _LayarImporJadwalState extends State<LayarImporJadwal> {
           Text('Di dokumen: ${r.asal}', style: const TextStyle(fontSize: 13, color: Warna.redup)),
           const SizedBox(height: 12),
           IsianPilihan(label: 'Hari', nilai: r.hari, isi: [for (final h in hariKbm) (h, h, '')], pilih: (v) => u(() => r.hari = v)),
-          IsianPilihan(label: 'Jam', nilai: r.jam, isi: [for (final j in jamBawaan.entries) (j.key, j.value.$1, L.teksJam(j.key))], pilih: (v) => u(() => r.jam = v)),
+          Row(children: [
+            Expanded(child: IsianJam(label: 'Jam mulai', contoh: 'Mulai', nilai: r.mulai, ubah: (v) => u(() => r.mulai = v))),
+            const SizedBox(width: 8),
+            Expanded(child: IsianJam(label: 'Jam selesai', contoh: 'Selesai', nilai: r.selesai, awal: r.mulai.isEmpty ? '07.30' : r.mulai, ubah: (v) => u(() => r.selesai = v))),
+          ]),
+          if (r.mulai.isNotEmpty && r.selesai.isNotEmpty && r.selesai.compareTo(r.mulai) <= 0) const Padding(padding: EdgeInsets.only(top: 6), child: Text('Jam selesai harus sesudah jam mulai', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Warna.lewat))),
+          const SizedBox(height: 14),
           IsianPilihan(label: 'Kelas', nilai: r.kelas, isi: [for (final k in kelasSemua) (k, 'Kelas $k', '')], pilih: (v) => u(() => r.kelas = v)),
           IsianPilihan(label: 'Mata pelajaran', nilai: r.mapel, isi: [for (final m in mapelBawaan.entries) (m.key, m.value, '')], pilih: (v) => u(() => r.mapel = v)),
           IsianPilihan(label: 'Guru', nilai: r.guru, isi: [for (final s in _guru) ('${s['id']}', '${s['nama']}', '')], pilih: (v) => u(() => r.guru = v)),

@@ -1,5 +1,6 @@
 // Isi Beranda staf: angka merah di menu dan kartu "Tugas hari ini", mengikuti tilesFor() dan daftarTugas() di src/s_home.js.
 import 'absen.dart';
+import 'jadwal_inti.dart';
 import 'kehadiran.dart';
 import 'data_web.dart';
 import 'mutabaah.dart' show suratPenuhPada;
@@ -77,8 +78,8 @@ List<Dok> jadwalHari(String tgl, Map<String, Dok> edit, Map<String, Dok> kalende
   if (lb.any((l) => const ['pondok', 'nasional', 'cuti', 'kbm'].contains(l.$1))) return const [];
   final jamLibur = {for (final l in lb) if (l.$1 == 'atur') ...((l.$2['jam'] as List?) ?? const [])};
   return [
-    for (final j in gabungMaster(jadwalBawaan, edit))
-      if (j['hari'] == nama[_hari(tgl)] && jamBawaan.containsKey(j['jam']) && !jamLibur.contains(j['jam'])) j
+    for (final j in susunJadwal(edit))
+      if (j['hari'] == nama[_hari(tgl)] && berlakuPada(j, tgl) && !jamLibur.contains(j['jam'])) j
   ];
 }
 
@@ -232,7 +233,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   if (r.contains('guru_mapel')) {
     for (final j in jadwal.where((j) => j['guru'] == b.id)) {
       final k = keadaan(j);
-      out.add(Tugas(namaKelas(j), k == 'Lengkap' ? 'Absen & jurnal terisi' : k, jamBawaan[j['jam']]!.$2, ok: k == 'Lengkap', tujuan: 'kelas:${j['id']}:${j['kelas']}:${j['mapel']}'));
+      out.add(Tugas(namaKelas(j), k == 'Lengkap' ? 'Absen & jurnal terisi' : k, '${j['mulai']}', ok: k == 'Lengkap', tujuan: 'kelas:${j['id']}:${j['kelas']}:${j['mapel']}'));
     }
   }
 
@@ -254,7 +255,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
     for (final j in jadwal.where((j) => j['guru'] == i['guru'])) {
       final d = b.absenKelas['${j['id']}_$tgl'];
       final ok = '${d?['materi'] ?? ''}'.isNotEmpty;
-      out.add(Tugas(namaKelas(j), '$ket · ${ok ? 'absen & jurnal terisi' : d != null ? 'jurnal belum' : 'belum absen'}', jamBawaan[j['jam']]!.$2, ok: ok, tujuan: '${d != null && !ok ? 'gantijurnal' : 'gantikelas'}:${j['id']}:${j['kelas']}:${j['mapel']}'));
+      out.add(Tugas(namaKelas(j), '$ket · ${ok ? 'absen & jurnal terisi' : d != null ? 'jurnal belum' : 'belum absen'}', '${j['mulai']}', ok: ok, tujuan: '${d != null && !ok ? 'gantijurnal' : 'gantikelas'}:${j['id']}:${j['kelas']}:${j['mapel']}'));
     }
   }
 
@@ -350,7 +351,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
   if (r.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian'].contains) && r.any(const ['mudir', 'wadir_tahfidz', 'wadir_kurikulum', 'wadir_kesantrian', 'musyrif'].contains)) {
     final pd = {...mp, if (r.contains('wadir_kesantrian') && (b.pondok ?? '').isNotEmpty) b.pondok};
     final mulai = '${b.kalender['setelan']?['mulaiPakai'] ?? setelanBawaan['mulaiPakai']}';
-    final alpa = <(Dok, int)>[], jadwalId = {for (final j in gabungMaster(jadwalBawaan, b.jadwal)) '${j['id']}': j};
+    final alpa = <(Dok, int)>[], jadwalId = {for (final j in susunJadwal(b.jadwal)) '${j['id']}': j};
     for (final s in santri) {
       if (!(r.contains('wadir_tahfidz') || r.contains('wadir_kurikulum') || pd.contains(pondokSantri(s)) || (asr != null && s['asrama'] == asr['id']))) continue;
       var n = 0;
@@ -360,7 +361,7 @@ IsiBeranda susunBeranda(BahanBeranda b) {
         final v = [
           for (final se in sesiAktif(_utc(t), pondokSantri(s), b.kalender).sesi) b.surat.status(b.absenHalaqah['${hid}_${t}_$se'], s['id'], t, jamSetel(se)),
           for (final d in b.absenKelas.values)
-            if (d['tanggal'] == t) b.surat.status(d, s['id'], t, jamBawaan[jadwalId['${d['jadwal']}']?['jam']]?.$2 ?? '10.15'),
+            if (d['tanggal'] == t) b.surat.status(d, s['id'], t, '${jadwalId['${d['jadwal']}']?['mulai'] ?? '10.15'}'),
         ].whereType<String>().toList();
         if (v.isEmpty) continue;
         if (v.every((x) => x == 'A')) {
