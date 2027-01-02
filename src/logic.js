@@ -3,7 +3,7 @@ import { LIBUR_NASIONAL, SETELAN_DEFAULT } from "./libur.js";
 import { S, all, get, put, subscribe, segarkanTampilan, ONLINE, masukSesi, keluarSesi, perbaruiSesi, dengarUlang, mintaLama, dengarAkunPenuh } from "./store.js";
 import { fbSiap, fbMasuk, salahSandi, santriDariKode } from "./cloud.js";
 import { jadwalAll, jadwalSemua, jadwalById, jadwalNamaHari, berlakuPada, JAM, jamById } from "./jadwal_inti.js";
-export { JAM, jamById, jadwalAll, jadwalSemua, jadwalById, bentrok, tabrak, rapikanJam, paruhHari, teksJam, urutJadwal, urutJam, daftarJam, namaJam } from "./jadwal_inti.js";
+export { JAM, jamById, jadwalAll, jadwalSemua, jadwalById, bentrok, tabrak, rapikanJam, paruhHari, teksJam, urutJadwal, urutJam, daftarJam, barisJam, hariJamKhusus } from "./jadwal_inti.js";
 import { kini, wib, ymdWib, sekarangWib, hijriah, fmtHijriah, fmtMasehi } from "./waktu.js";
 export { kini, wib, sekarangWib, hijriah, fmtHijriah, fmtMasehi };
 

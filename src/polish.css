@@ -9779,23 +9779,12 @@ html .app:not(.tamu) .hc .ks.ks3{padding-bottom:14px}
 .lupa-bawah .link:disabled{opacity:.55}
 
 /* v29.2 Jadwal mengajar: satu kartu per kelas, tiap pelajaran dengan jamnya sendiri */
-.jd-kisi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
-.jd-kisi>.card{margin:0;min-width:0}
 .jd-ket{margin:0 4px 10px}
-.jd-r{display:flex;align-items:stretch;gap:10px;width:100%;min-height:54px;margin-bottom:8px;text-align:left;color:var(--ink);background:none;border:0;padding:0}
-.jd-w{flex:none;width:48px;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums}
-.jd-w b{font-size:15px}.jd-w small{font-size:12.5px;color:var(--mut)}
-.jd-t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 12px;border-radius:12px}
-.jd-t b{font-size:14.5px;line-height:1.3}.jd-t small{font-size:13px;line-height:1.3;opacity:.9}
-.jd-r.bentrok .jd-t{outline:2px solid #D9432F;outline-offset:-2px}
-.jd-kosong{margin:0 0 10px;font-size:14px;color:var(--mut)}
 .jd-tambah{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border:1.5px dashed #BFD3C7;border-radius:12px;background:none;color:var(--g);font:inherit;font-size:14px;font-weight:700}
 html[data-tema=gelap] .jd-tambah{border-color:#3F5A4B;color:#8FE0B5}
 .jd-baru{display:block;margin:14px auto 0;min-height:44px}
 .jd-galat{margin:-4px 2px 12px;font-size:13px;font-weight:600;color:#B3261E}
 html[data-tema=gelap] .jd-galat{color:#FFB4A8}
-.jd-kisi+.card{margin-top:12px}
-html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54441F)}
 /* v29.3 nama tempat ringkas dan selalu satu baris: yang panjang dipotong "…", tidak menggeser isi kotak */
 .ks{grid-template-columns:minmax(0,1fr)}.ks3-kiri{min-width:0;flex:1}.ks3-cd{flex:none}.ks3-kiri small{display:flex;gap:4px;min-width:0;white-space:nowrap}.ks3-kiri small i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .shj-lok{max-width:100%}.shj-lok em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shj-lok svg,.shj-lok span{flex:none}
@@ -9818,3 +9807,16 @@ html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54
 .lm .card>.lm-b>.pill,.lm .card .lm-r>.pill{flex:none}
 html[data-tema=gelap] .ag-kini-h small{color:#A9BDB3}html[data-tema=gelap] .ag-pesan{background:#3D3115;color:#F6D98A}html[data-tema=gelap] .ag-tgl button{color:#6FD3A2}
 html[data-tema=gelap] .ag-saklar input.sw:checked{background:#1FA566}
+
+/* v29.7 tabel jadwal: kolom jam di kiri, kelas ke samping */
+.jd-grid{grid-template-columns:48px repeat(4,minmax(0,1fr));gap:5px;font-size:12px}
+.jd-grid .cell{min-height:66px;min-width:0;overflow-wrap:anywhere;font-family:inherit;font-size:12px}
+.jd-grid .cell.empty{font-size:20px;font-weight:500}
+.jd-grid .cell.bentrok{outline:2px solid #D9432F;outline-offset:-2px}
+.jd-kj{display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums;line-height:1.35}
+.jd-kj b{font-size:12.5px}.jd-kj small{font-size:12px;color:var(--mut)}
+@media (min-width:700px){.jd-grid{grid-template-columns:72px repeat(4,minmax(0,1fr));gap:8px}.jd-grid .cell{font-size:14px;min-height:72px}.jd-grid .cell small{font-size:13px}.jd-kj b{font-size:14px}.jd-kj small{font-size:13px}}
+html[data-tema=gelap] .jd-grid .c-bing{background:linear-gradient(145deg,#423519,#54441F)}
+.jd-grid .cell.empty{border:1.5px dashed #CFDCD4!important;background:#F7FAF8!important;color:#6E8579}
+html[data-tema=gelap] .jd-grid .cell.empty{border-color:#3F5A4B!important;background:transparent!important;color:#9BAEA3}
+.jd-grid .hd:first-child{text-align:left}

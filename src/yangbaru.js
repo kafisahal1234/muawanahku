@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.7", tgl: "2 Jan 2027", penting: false,
+    staf: ["Jadwal mengajar kembali berupa tabel: semua kelas terlihat sekaligus, ketuk kotaknya untuk memilih pelajaran dan guru.", "Semua jam diatur di tab Jam, termasuk jam khusus untuk hari yang jamnya berbeda."],
+    wali: [] },
   { v: "v29.6", tgl: "2 Jan 2027", penting: false,
     staf: ["Absen guru mapel lewat lokasi HP sudah disiapkan, tetapi belum dinyalakan. Nanti guru menekan Absen sekarang di Pondok 29 atau Pondok 21, sekali untuk tiap jam pelajaran sesuai jadwal.", "Akun Server mengatur titik lokasi, jarak, waktu, dan saklarnya di menu Absen Guru.", "Wadir Kurikulum mencatatkan guru yang tidak bisa absen, izin, atau digantikan di Kurikulum, Absen Guru. Rekapnya juga dilihat Mudir."],
     wali: [] },
