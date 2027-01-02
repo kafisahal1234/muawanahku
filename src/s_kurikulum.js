@@ -3,7 +3,7 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { S, all, get, put, toast, uid } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, MenuEvaluasi, MenuBaris } from "./common.js";
+import { me, MenuEvaluasi } from "./common.js";
 import { bolehAturPengganti, LembarPengganti } from "./pengganti.js";
 import { LembarPelajaran, LembarJam, LembarDaftarJam, jamDipakai, hapusJadwal, bolehAturJadwal } from "./jadwal.js";
 import { Panel } from "./s_rekapmodul.js";
@@ -77,7 +77,7 @@ export function Jadwal({ ro, gabung: g }) {
     <div class="jd-kisi">${L.KELAS.map(k => { const l = js.filter(j => j.kelas === k.id); return html`<${Card} key=${k.id} title=${"Kelas " + k.id} right=${html`<small>${hari}</small>`}>
       ${l.length ? l.map(baris) : html`<p class="jd-kosong">Belum ada pelajaran hari ${hari}.</p>`}
       ${bisa ? html`<button type="button" class="jd-tambah" onClick=${() => setEdit({ hari, kelas: k.id })}><${Icon} n="plus" s=${17} />Tambah pelajaran</button>` : null}</${Card}>`; })}</div>
-    ${bisa ? html`<${MenuBaris} items=${[["Impor jadwal dari dokumen", "imporJadwal", null, 0, "Excel, Word, PDF, atau foto"]]} />
+    ${bisa ? html`<div class="mt12"><${Btn} kind="ghost" icon="upload" onClick=${() => nav.go("imporJadwal")}>Impor jadwal dari dokumen</${Btn}></div>
       ${semua.length ? html`<button type="button" class="link jd-baru" disabled=${sibuk} onClick=${() => setTanya(true)}>${sibuk ? "Mengosongkan…" : "Kosongkan semua untuk menyusun jadwal baru"}</button>` : null}` : null}
     ${edit ? html`<${LembarPelajaran} e=${edit} onClose=${() => setEdit(null)} />` : null}
     <${Confirm} open=${tanya} danger title="Kosongkan semua jadwal?" text=${`${semua.length} pelajaran dari Senin sampai Jumat dikosongkan, lalu Anda mengisi jadwal baru. Absen, jurnal, dan nilai yang sudah tersimpan tidak berubah.`} yes="Kosongkan" onYes=${kosongkan} onNo=${() => setTanya(false)} /></div>`;
