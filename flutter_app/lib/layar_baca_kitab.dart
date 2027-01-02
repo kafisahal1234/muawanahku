@@ -714,6 +714,7 @@ class _BagianDepanState extends State<BagianDepan> {
       kotak([
         Text(m.lengkapArab.isNotEmpty ? m.lengkapArab : m.ar, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 25, height: 1.7, fontWeight: FontWeight.w700, color: w.tinta)),
         Text(m.lengkapLatin.isNotEmpty ? m.lengkapLatin : m.judul, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w600, color: w.tinta)),
+        if (m.kenal.isNotEmpty) Text('Dikenal sebagai ${m.kenal}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.5, color: w.redup)),
         if (p != null) ...[
           const SizedBox(height: 14),
           const Text('تأليف', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'LPMQ', fontFamilyFallback: const ['Amiri', 'Naskh'], fontSize: 15, color: WarnaQuran.emas)),

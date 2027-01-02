@@ -19,7 +19,7 @@ export const RINCI2 = {
   "b-bongkar-kubur": { poin: [["Rinciannya", ["Belum dimandikan: digali selama jenazahnya belum berubah.", "Belum menghadap kiblat, telentang, atau membelakangi kiblat: digali lalu dihadapkan, selama belum berubah.", "Ada harta yang ikut terkubur.", "Perempuan dikubur bersama janin yang mungkin masih hidup."]],
     ["Alasannya", ["Jenazah tetap dihormati seperti ketika hidup. Kuburnya hanya dibuka bila ada kewajiban atau hak yang belum ditunaikan."]]],
     src: [["fq", 56, "Bila dikuburkan membelakangi kiblat atau telentang"]] },
-  "b-keguguran": { contoh: ["Lahir, menangis sebentar, lalu meninggal: dimandikan, dikafani, disholatkan, dan dikuburkan.", "Lahir tanpa tanda hidup: tidak dimandikan dan tidak disholatkan menurut matan Abi Syuja'. Tanyakan kepada ustadz untuk usia kandungan tertentu, karena kitab yang lebih besar merincinya."] },
+  "b-keguguran": { contoh: ["Lahir, menangis sebentar, lalu meninggal: dimandikan, dikafani, disholatkan, dan dikuburkan.", "Lahir tanpa tanda hidup: tidak dimandikan dan tidak disholatkan menurut Al-Ghayah wat Taqrib. Tanyakan kepada ustadz untuk usia kandungan tertentu, karena kitab yang lebih besar merincinya."] },
   "b-utang-mayit": { poin: [["Alasannya", ["Utang adalah hak orang lain, jadi tidak gugur karena meninggal.", "Nabi ﷺ pernah menahan diri menyalatkan seseorang yang masih berutang dua dinar, sampai Abu Qatadah menanggungnya."]],
     ["Yang dilakukan keluarga", ["Tanyakan dan catat semua utang mayit.", "Lunasi dari harta peninggalannya sebelum harta dibagi.", "Bila tidak cukup, keluarga atau siapa pun boleh membantu melunasi."], 1]],
     contoh: ["Ayah meninggal dan masih punya cicilan motor: lunasi dulu dari peninggalannya, baru sisanya dibagi kepada ahli waris."],

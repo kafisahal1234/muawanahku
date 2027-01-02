@@ -18,6 +18,8 @@ class Kitab {
   Kitab(Map m)
       : k = _t(m['k']),
         judul = _t(m['judul']),
+        kenal = _t(m['kenal']),
+        kenalArab = _t(m['kenalAr']),
         ar = _t(m['ar']),
         lengkapLatin = _t(m['jl']),
         lengkapArab = _t(m['jlAr']),
@@ -37,6 +39,8 @@ class Kitab {
         byte = (m['byte'] as num?)?.toInt() ?? 0,
         warna = Color(int.parse('FF${_t(m['w']).substring(1)}', radix: 16)),
         tautan = [for (final x in m['link'] as List? ?? const []) (_t((x as List)[0]), _t(x[1]))];
+  /// Sebutan lain yang lebih dikenal, tampil di bawah judul aslinya (`kenal` di src/maktabah_data.js).
+  final String kenal, kenalArab;
   final String k, judul, ar, lengkapLatin, lengkapArab, hubungan, fan, status, src, pengarang, jenis, mazhab, isi, sumber, terjemah, cetakan;
   final int n, nCetak, byte;
   final Color warna;

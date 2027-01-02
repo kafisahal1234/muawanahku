@@ -394,7 +394,7 @@ class _LayarFiqihState extends State<LayarFiqih> {
 
   Widget _beranda(BuildContext context, WarnaQuran w) {
     final n = q.trim(), kunci = normLatin(n);
-    final kitab = n.length < 3 ? const <Kitab>[] : [for (final m in Maktabah.kitab) if (normLatin('${m.judul} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)}').contains(kunci)) m].take(4).toList();
+    final kitab = n.length < 3 ? const <Kitab>[] : [for (final m in Maktabah.kitab) if (normLatin('${m.judul} ${m.kenal} ${m.lengkapLatin} ${Maktabah.namaPengarang(m.pengarang)}').contains(kunci)) m].take(4).toList();
     final ist = n.length < 3 ? const <MapEntry<String, (String, String)>>[] : [for (final e in Fiqih.istilah.entries) if (normLatin(e.value.$1).contains(kunci)) e].take(6).toList();
     final lalu = Fiqih.pertanyaan.firstOrNull;
     return ListView(key: const PageStorageKey('fq-beranda'), padding: EdgeInsets.fromLTRB(12, 24, 12, _bawah(context)), children: [

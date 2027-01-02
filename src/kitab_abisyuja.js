@@ -3,8 +3,8 @@
 // dirapikan salah ketik (dicek kata demi kata: tools/kitab/abisyuja/cek.py). Harakat & terjemah disusun dengan bantuan AI, perlu dicek kembali.
 export const ABISYUJA = {
 "id": "abisyuja",
-"judul": "Matan Abi Syuja'",
-"ar": "مَتْنُ أَبِيْ شُجَاعٍ",
+"judul": "Al-Ghayah wat Taqrib",
+"ar": "الْغَايَةُ وَالتَّقْرِيْبُ",
 "satuan": "Fasal",
 "satuanJamak": "fasal",
 "bagian": [

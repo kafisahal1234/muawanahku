@@ -165,7 +165,7 @@ export const BANK_SHOLAT = [
     src: [["as", 28, "Sholat gerhana hukumnya sunnah muakkad"]] },
   { id: "b-rawatib", bab: S, sub: "Sholat sunnah", t: "Berapa rakaat sholat sunnah rawatib?",
     alias: "sholat sunnah sebelum subuh|qabliyah|ba'diyah|dhuha|sholat qabliyah|sholat ba'diyah|qabliyah subuh|qabliyah jumat",
-    ringkas: "Matan Abi Syuja' menyebut tujuh belas rakaat yang mengiringi sholat fardhu, termasuk witir. Di luar itu ada tiga sunnah yang sangat dianjurkan: sholat malam, Dhuha, dan Tarawih.",
+    ringkas: "Al-Ghayah wat Taqrib menyebut tujuh belas rakaat yang mengiringi sholat fardhu, termasuk witir. Di luar itu ada tiga sunnah yang sangat dianjurkan: sholat malam, Dhuha, dan Tarawih.",
     poin: [["Rinciannya", ["Sebelum Shubuh: 2.", "Sebelum Zhuhur: 4, sesudahnya: 2.", "Sebelum Ashar: 4.", "Sesudah Maghrib: 2.", "Sesudah Isya: 3, satu di antaranya witir."]]],
     src: [["as", 16, "Sunnah yang mengiringi sholat fardhu ada tujuh belas rakaat"]] },
   { id: "b-emas-laki", bab: S, sub: "Syarat", t: "Bolehkah laki-laki memakai cincin emas atau baju sutra?",

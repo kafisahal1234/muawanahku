@@ -40,5 +40,5 @@ export function Sampul({ m, besar }) {
   const ar = hapusHarakat(m.ar);
   return html`<span class=${"mk-sampul" + (besar ? " besar" : "") + (m.status === "segera" ? " segera" : "")} style=${`--w:${warnaKitab(m)};--hias:${hiasan(m.fan)}`} aria-hidden="true">
     <span class=${"sp-ar " + ukuran(ar)} dir="rtl" lang="ar">${ar}</span>
-    <span class="sp-kaki"><b class="sp-lat">${m.judul}</b><span class="sp-pg">${((PENGARANG[m.pg] || {}).nama || "").replace(/-/g, "\u2011")}</span><span class="sp-fan">${fanById(m.fan).j}</span></span></span>`;
+    <span class="sp-kaki"><b class="sp-lat">${m.judul}</b>${m.kenal ? html`<span class="sp-kenal">${m.kenal}</span>` : null}<span class="sp-pg">${((PENGARANG[m.pg] || {}).nama || "").replace(/-/g, "\u2011")}</span><span class="sp-fan">${fanById(m.fan).j}</span></span></span>`;
 }
