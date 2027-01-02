@@ -244,8 +244,9 @@ abstract final class Murottal {
   static Uri? _gambar;
   static Future<void> _siapkanGambar() async {
     try {
-      final f = File('${(await getApplicationSupportDirectory()).path}/murottal-logo.png');
-      if (!f.existsSync()) await f.writeAsBytes((await rootBundle.load('assets/logo.png')).buffer.asUint8List(), flush: true);
+      final f = File('${(await getApplicationSupportDirectory()).path}/murottal-gambar.png');
+      // di Android tulisan surah menimpa gambar ini, jadi latarnya hijau dengan logo samar; iPhone menampilkannya terpisah
+      if (!f.existsSync()) await f.writeAsBytes((await rootBundle.load(Platform.isIOS ? 'assets/logo.png' : 'assets/murottal.png')).buffer.asUint8List(), flush: true);
       _gambar = f.uri;
       _media();
     } catch (e) {

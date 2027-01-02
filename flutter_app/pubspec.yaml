@@ -55,6 +55,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/murottal.png
     - assets/gedung.webp
     - assets/harian.json
     - assets/wilayah.json
