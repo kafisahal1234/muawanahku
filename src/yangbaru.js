@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.8", tgl: "2 Jan 2027", penting: false,
+    staf: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."],
+    wali: ["Ikon menu Infaq diganti menjadi tangan menengadah dengan hati."] },
   { v: "v29.7", tgl: "2 Jan 2027", penting: false,
     staf: ["Jadwal mengajar kembali berupa tabel: semua kelas terlihat sekaligus, ketuk kotaknya untuk memilih pelajaran dan guru.", "Semua jam diatur di tab Jam, termasuk jam khusus untuk hari yang jamnya berbeda."],
     wali: [] },
