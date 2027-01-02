@@ -1,0 +1,216 @@
+name: Aplikasi Flutter (Android & iPhone)
+
+# Membuat dan menguji flutter_app/ dengan database tiruan berisi data fiktif. Tidak menyentuh situs, database pondok,
+# maupun pembungkus di android/ dan ios/.
+on:
+  pull_request:
+    paths: ["flutter_app/**", ".github/workflows/flutter.yml", "firestore.rules"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Pesan simpan berisi "[cek]": hanya memeriksa kode dan uji hitungan (beberapa menit), tanpa APK, emulator, atau rilis uji.
+  # "[cepat]": APK dan link uji tanpa emulator, untuk perubahan kecil bila pemilik memintanya; tertulis di catatan rilisnya.
+  jenis:
+    runs-on: ubuntu-latest
+    outputs: { penuh: "${{ steps.x.outputs.penuh }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", fetch-depth: 1 }
+      - id: x
+        run: if git log -1 --format=%s | grep -qF "[cek]"; then echo "penuh=tidak" >> "$GITHUB_OUTPUT"; elif git log -1 --format=%s | grep -qF "[cepat]"; then echo "penuh=cepat" >> "$GITHUB_OUTPUT"; else echo "penuh=ya" >> "$GITHUB_OUTPUT"; fi
+
+  # Berjalan bersamaan dengan uji Android, supaya link baru tidak menunggu dua kali.
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && bash uji/siapkan.sh && flutter analyze --no-fatal-infos
+      - if: always()
+        run: cd flutter_app && timeout 480 flutter test --reporter expanded --timeout 60s
+      - name: Sidik kunci tetap (SHA, bukan rahasia) untuk Firebase
+        if: always()
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}" }
+        run: |
+          if [ -z "$KUNCI" ]; then echo "Rahasia KUNCI_ANDROID belum diisi."; exit 0; fi
+          B="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$B"' EXIT; echo "$KUNCI" | base64 -d > "$B"
+          keytool -list -v -keystore "$B" -storepass:env KUNCI_SANDI -alias unggah 2>/dev/null | grep -oE "SHA(1|256): [0-9A-F:]+" || { echo "Kunci tidak bisa dibuka."; exit 1; }
+
+  android:
+    needs: jenis
+    if: needs.jenis.outputs.penuh != 'tidak'
+    outputs: { penuh: "${{ needs.jenis.outputs.penuh }}" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && bash uji/siapkan.sh
+      - name: Buat APK coba
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}" }
+        run: |
+          # kunci hanya ada di langkah ini dan dihapus lagi sesudahnya; tanpa rahasia (mis. PR dari luar) memakai kunci coba
+          if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
+          unset KUNCI
+          cd flutter_app && flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/simbol --build-name "1.0.$GITHUB_RUN_NUMBER" --build-number "$GITHUB_RUN_NUMBER" --dart-define=NOMOR_HP="$GITHUB_RUN_NUMBER" && ls -l build/app/outputs/flutter-apk/*.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -E "SHA-(1|256)"
+          # gambar tombol kendali murottal harus ikut di APK rilis, kalau tidak pemutar di panel notifikasi tidak pernah muncul
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2" dump resources build/app/outputs/flutter-apk/app-arm64-v8a-release.apk > "$RUNNER_TEMP/isi.txt"
+          for G in audio_service_play_arrow audio_service_pause audio_service_skip_next audio_service_skip_previous audio_service_stop ic_notif; do grep -q "drawable/$G" "$RUNNER_TEMP/isi.txt" || { echo "GAGAL: gambar $G tidak ada di APK"; exit 1; }; done
+      - uses: actions/upload-artifact@v4
+        with: { name: muawanahqu-flutter-apk, path: "flutter_app/build/app/outputs/flutter-apk/app-*-release.apk", retention-days: 14 }
+      # untuk membaca letak kesalahan aplikasi yang dilaporkan HP (kodenya disamarkan)
+      - uses: actions/upload-artifact@v4
+        with: { name: "simbol-${{ github.sha }}", path: flutter_app/build/simbol, retention-days: 90 }
+      - name: Pasang emulator Firebase
+        if: needs.jenis.outputs.penuh == 'ya'
+        run: cd test/aturan && npm ci --no-audit --no-fund
+      - name: Nyalakan percepatan emulator
+        if: needs.jenis.outputs.penuh == 'ya'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: needs.jenis.outputs.penuh == 'ya'
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: cp firestore.rules flutter_app/uji/ && cd flutter_app/uji && ../../test/aturan/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-mq "cd ../.. && bash flutter_app/uji/jalan.sh"
+      - name: Gambar hasil uji (ukuran kecil, tertulis di catatan)
+        if: always() && needs.jenis.outputs.penuh == 'ya'
+        run: &gambar |
+          python3 -m pip install -q pillow || python3 -m pip install -q --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("hasil-asli/*.png")):
+              g = Image.open(f).convert("RGB"); g.thumbnail((412, 915)); b = io.BytesIO(); g.save(b, "JPEG", quality=70)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("GAMBAR", f.split("/")[-1][:-4], t[i:i + 4000])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && needs.jenis.outputs.penuh == 'ya'
+        with: { name: gambar-android, path: hasil-asli, retention-days: 7 }
+
+  # Berkas untuk Play Store: bertanda tangan, nama tanpa "Coba", nomor versi naik sendiri. Tidak pernah diunggah ke toko dari sini.
+  berkas-toko:
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: cd flutter_app && TOKO=ya bash uji/siapkan.sh
+      - name: Buat berkas toko
+        env: { KUNCI: "${{ secrets.KUNCI_ANDROID }}", KUNCI_SANDI: "${{ secrets.KUNCI_ANDROID_SANDI }}", VERSI: "1.0.0", NOMOR: "${{ github.run_number }}" }
+        run: |
+          if [ -n "$KUNCI" ]; then export KUNCI_BERKAS="$RUNNER_TEMP/kunci.jks"; trap 'rm -f "$KUNCI_BERKAS"' EXIT; echo "$KUNCI" | base64 -d > "$KUNCI_BERKAS"; else unset KUNCI_SANDI; fi
+          unset KUNCI
+          cd flutter_app && flutter build appbundle --release --obfuscate --split-debug-info=build/simbol --build-name "$VERSI" --build-number "$NOMOR" --dart-define=NOMOR_HP="$NOMOR" --dart-define=TOKO_HP=true
+          cp build/app/outputs/bundle/release/app-release.aab "../muawanahqu-toko-$VERSI-$NOMOR.aab" && ls -l ../*.aab
+          keytool -printcert -jarfile "../muawanahqu-toko-$VERSI-$NOMOR.aab" | grep -E "SHA1|SHA256"
+      - uses: actions/upload-artifact@v4
+        with: { name: muawanahqu-toko, path: "muawanahqu-toko-*.aab", retention-days: 30 }
+
+  iphone:
+    # Membuktikan aplikasi bisa dibuat dan terbuka di simulator iPhone (tanpa akun Apple, tanpa tanda tangan).
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Siapkan dan buat untuk simulator
+        run: cd flutter_app && bash uji/siapkan.sh && flutter build ios --simulator --debug
+      - name: Buka di simulator
+        run: |
+          D=$(xcrun simctl list devices available | grep -m1 -E "^ +iPhone" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b
+          xcrun simctl install "$D" flutter_app/build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$D" com.muawanahqu.app.asli
+          sleep 30
+          mkdir -p hasil-asli && xcrun simctl io "$D" screenshot hasil-asli/iphone-masuk.png
+          xcrun simctl spawn "$D" launchctl list | grep -q com.muawanahqu.app.asli || { echo "GAGAL: aplikasi tertutup sendiri"; exit 1; }
+      - name: Gambar (tertulis di catatan)
+        if: always()
+        run: *gambar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gambar-iphone, path: hasil-asli, retention-days: 7 }
+
+  web:
+    # Gambar layar web sebagai acuan tampilan (data contoh, tanpa database pondok)
+    needs: jenis
+    if: needs.jenis.outputs.penuh == 'ya'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci --no-audit --no-fund
+      - run: python3 -m pip install --quiet pillow playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 build.py
+      - run: python3 test/flutter_acuan.py
+        env: { PYTHONPATH: test/pwseed }
+
+  # Satu tautan tetap untuk APK uji: prarilis "flutter-uji" diperbarui hanya bila uji Android (kecuali "[cepat]"; termasuk simpan,
+  # koreksi, hapus, dan aturan database) lulus. Bukan rilis "latest" dan tidak menyentuh rilis atau alur lain.
+  rilis-uji:
+    needs: [android, cek]
+    if: github.event_name == 'pull_request' && github.head_ref == 'claude/android-asli' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency: { group: rilis-flutter-uji, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: muawanahqu-flutter-apk, path: apk }
+      - name: Perbarui tautan tetap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          NOMOR: ${{ github.event.pull_request.number }}
+          PENUH: ${{ needs.android.outputs.penuh }}
+        run: |
+          set -eu
+          # uji lama yang selesai belakangan tidak boleh menimpa versi yang lebih baru
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NOMOR" --jq .head.sha)" != "$SHA" ]; then echo "Sudah ada versi yang lebih baru."; exit 0; fi
+          mv apk/app-x86_64-release.apk apk/muawanahqu-uji-appetize-x86_64.apk
+          mv apk/app-arm64-v8a-release.apk apk/muawanahqu-uji-hp-arm64.apk
+          mv apk/app-armeabi-v7a-release.apk apk/muawanahqu-uji-hp-lama-armv7.apk
+          if [ "$PENUH" = ya ]; then HASIL="Lulus uji pada"; else HASIL="Lulus pemeriksaan kode, tanpa uji penuh di Android tiruan, pada"; fi
+          { echo "$HASIL $(TZ=Asia/Jakarta date '+%d-%m-%Y %H.%M') WIB, versi ${SHA:0:7}."; echo; cat flutter_app/uji/catatan_rilis.md; } > catatan.md
+          if gh release view flutter-uji >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/flutter-uji" -f sha="$SHA" -F force=true >/dev/null
+            node flutter_app/uji/isi.mjs isi-hp >/dev/null
+            bash flutter_app/uji/unggah_rilis.sh isi-hp/*.json.gz isi-hp/*.bin apk/*.apk
+            # paling akhir, supaya kabar "Versi baru siap" di HP baru muncul sesudah APK-nya ada (lib/pembaruan.dart)
+            echo "{\"nomor\":$GITHUB_RUN_NUMBER}" > versi.json && bash flutter_app/uji/unggah_rilis.sh versi.json
+            gh release edit flutter-uji --prerelease --latest=false --notes-file catatan.md
+          else
+            gh release create flutter-uji apk/*.apk --target "$SHA" --prerelease --latest=false --title "MuawanahQu Flutter (APK uji)" --notes-file catatan.md
+          fi
