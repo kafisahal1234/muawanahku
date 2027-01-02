@@ -40,8 +40,11 @@ export function Kurikulum({ ro }) {
       <${Tile} icon="calendar" label="Jadwal & Pengampu" color="orange" onClick=${() => nav.go("gabung", { jenis: "jadwalPengampu", ro: false })} />
       <${Tile} icon="checksq" label="Papan Kelengkapan" color="indigo" onClick=${() => nav.go("papanKelengkapan")} />
       <${Tile} icon="file" label="Silabus" color="blue" badge=${periksa || null} onClick=${() => nav.go("silabus")} />
-      <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} /></div></${Card}>
-      <${MenuBaris} items=${[["Rekap nilai", "rekapNilai"], ["Ranking prestasi", "rankingPrestasi"], ["Kalender", "kalender", null, 0, "Hari libur dan tanggal semester"], ["Koreksi input mapel", "riwayatModul", { modul: "mapel" }]]} />`}
+      <${Tile} icon="briefcase" label="Izin Guru" color="slate" badge=${izin || null} onClick=${() => nav.go("rekapIzinGuru")} />
+      <${Tile} icon="award" label="Rekap Nilai" color="gold" onClick=${() => nav.go("rekapNilai")} />
+      <${Tile} icon="star" label="Ranking Prestasi" color="emerald" onClick=${() => nav.go("rankingPrestasi")} />
+      <${Tile} icon="cal2" label="Kalender" color="pink" onClick=${() => nav.go("kalender")} />
+      <${Tile} icon="clock" label="Koreksi Input Mapel" color="coral" onClick=${() => nav.go("riwayatModul", { modul: "mapel" })} /></div></${Card}>`}
     <${Card} title="Keterlaksanaan hari ini" right=${html`<small>${hari}</small>`}>${slots.length ? html`<div class="list">${slots.map(j => { const [t, tone] = slotStatus(j, tgl), g = L.staffById(j.guru);
       return html`<${Row} name=${`${g.pendek} · ${L.mapelById(j.mapel).nama}`} sub=${`Kelas ${j.kelas} · ${L.teksJam(j)}`} right=${html`<${Pill} t=${t} tone=${tone} />`} />`; })}</div>` : html`<${Empty} t="Hari ini tidak ada jadwal pelajaran." icon="calendar" />`}</${Card}></div>`;
 }
