@@ -1,4 +1,4 @@
-// Menu, Tugas hari ini, Laporan, bilah tugas, dan tab bawah Beranda (rancangan HP).
+// Menu, Tugas hari ini, Laporan, dan tab bawah Beranda (rancangan HP).
 import 'dart:math' show max;
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -133,7 +133,7 @@ int menitJam(String j) {
 
 bool berjam(Tugas t) => menitJam(t.jam) < 24 * 60;
 
-/// Tugas wajib berjam paling awal yang belum selesai (untuk bilah tugas).
+/// Tugas wajib berjam paling awal yang belum selesai (ditandai di daftar).
 Tugas? tugasBerikut(List<Tugas> l) {
   Tugas? hasil;
   for (final t in l) {
@@ -159,8 +159,6 @@ class BayanganTugas extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(height: s.scale(17) * 1.4, child: Align(alignment: Alignment.centerLeft, child: balok(130, 14))),
-          const SizedBox(height: 10),
-          balok(double.infinity, 5),
           const SizedBox(height: 6),
           for (var i = 0; i < baris; i++)
             SizedBox(
@@ -179,9 +177,12 @@ class BayanganTugas extends StatelessWidget {
   }
 }
 
+/// Yang masih perlu dikerjakan. Hanya ini yang tampil; semuanya beres = bagian "Tugas hari ini" hilang (2 Jan 2027, sama dengan web).
+List<Tugas> tugasSisa(List<Tugas> l) => [for (final t in l) if (!t.ok) t];
+
 class BagianTugas extends StatelessWidget {
   const BagianTugas({super.key, required this.tugas, required this.kini, required this.semua, required this.lihat, required this.ketuk, this.keadaan});
-  final List<Tugas> tugas;
+  final List<Tugas> tugas; // hanya yang belum selesai (tugasSisa)
   final DateTime kini;
   final bool semua;
   final VoidCallback lihat;
@@ -190,19 +191,17 @@ class BagianTugas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wajib = [for (final t in tugas) if (!t.info) t];
-    final n = wajib.where((t) => t.ok).length;
-    final beres = wajib.isNotEmpty && n == wajib.length;
+    final n = tugas.where((t) => !t.info).length;
     final kiniMenit = kini.hour * 60 + kini.minute;
     final sekarang = tugasBerikut(tugas);
-    final ringkas = [...tugas.where((t) => !t.ok), ...tugas.where((t) => t.ok)].take(4).toList();
+    final ringkas = tugas.take(4).toList();
     final jam = semua ? tugas.where(berjam).toList() : ringkas.where(berjam).toList();
     final tanpaJam = semua ? tugas.where((t) => !berjam(t)).toList() : ringkas.where((t) => !berjam(t)).toList();
     // tidak ada tugas berjam: kolom jam dihilangkan supaya baris tidak menjorok
     final lebarJam = jam.isEmpty ? 0.0 : MediaQuery.textScalerOf(context).scale(48);
 
     Widget baris(Tugas t, {bool sambungAtas = false, bool sambungBawah = false}) {
-      final lewat = !t.ok && !t.info && menitJam(t.jam) <= kiniMenit;
+      final lewat = !t.info && menitJam(t.jam) <= kiniMenit;
       final kiniIni = identical(t, sekarang);
       final Widget tanda = Container(
         width: 22,
@@ -210,16 +209,14 @@ class BagianTugas extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: t.ok ? WarnaDasar.selesai : (kiniIni || t.info ? const Wl(0xFFFFF4DA) : Warna.kartu),
-          border: t.ok ? null : Border.all(color: kiniIni || t.info ? Warna.emas : (lewat ? Warna.lewat : Warna.rel), width: 2),
+          color: kiniIni || t.info ? const Wl(0xFFFFF4DA) : Warna.kartu,
+          border: Border.all(color: kiniIni || t.info ? Warna.emas : (lewat ? Warna.lewat : Warna.rel), width: 2),
         ),
-        child: t.ok
-            ? const Icon(Icons.check, size: 15, color: Colors.white)
-            : t.info
-                ? const Icon(Icons.star, size: 13, color: Wt(0xFF8F5F00))
-                : kiniIni
-                    ? const Icon(Icons.circle, size: 9, color: Wt(0xFF8F5F00))
-                    : null,
+        child: t.info
+            ? const Icon(Icons.star, size: 13, color: Wt(0xFF8F5F00))
+            : kiniIni
+                ? const Icon(Icons.circle, size: 9, color: Wt(0xFF8F5F00))
+                : null,
       );
       Widget rel(bool ada) => Expanded(child: Center(child: SizedBox(width: 2, child: ada ? const ColoredBox(color: Warna.rel, child: SizedBox.expand()) : null)));
       return Semantics(
@@ -249,7 +246,7 @@ class BagianTugas extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t.t, style: TextStyle(fontSize: 15, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w600, color: t.ok ? Warna.redup : Warna.tinta)),
+                      Text(t.t, style: const TextStyle(fontSize: 15, height: 1.3, letterSpacing: 0, fontWeight: FontWeight.w600, color: Warna.tinta)),
                       const SizedBox(height: 1),
                       Text(t.s, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Warna.redup)),
                     ]),
@@ -268,23 +265,9 @@ class BagianTugas extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 16, 16, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.only(left: 4), child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, children: [
-          Text(beres ? 'Tugas hari ini beres' : 'Tugas hari ini', style: gayaJudulBagian),
-          Text('$n dari ${wajib.length} selesai', style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup)),
+          const Text('Tugas hari ini', style: gayaJudulBagian),
+          if (n > 0) Text('$n belum selesai', style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: Warna.redup)),
         ])),
-        const SizedBox(height: 10),
-        ExcludeSemantics(
-          child: Padding(padding: const EdgeInsets.only(left: 4), child: Row(children: [
-            for (var i = 0; i < wajib.length; i++)
-              Expanded(
-                child: AnimatedContainer(
-                  duration: gerak(context, 300),
-                  height: 5,
-                  margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
-                  decoration: BoxDecoration(color: i < n ? WarnaDasar.selesai : Warna.garisTipis, borderRadius: BorderRadius.circular(3)),
-                ),
-              ),
-          ])),
-        ),
         const SizedBox(height: 6),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < jam.length; i++) baris(jam[i], sambungAtas: i > 0, sambungBawah: i < jam.length - 1),
@@ -389,51 +372,6 @@ class KartuLaporan extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// Bilah tetap di atas tab: tugas yang sekarang perlu dikerjakan. Tidak ada yang perlu dikerjakan = tidak ada bilah;
-/// kabar bahwa semuanya beres sudah tertulis di judul "Tugas hari ini" (Kafi, 1 Jan 2027).
-class BilahTugas extends StatelessWidget {
-  const BilahTugas({super.key, required this.tugas, required this.kini, required this.ketuk});
-  final List<Tugas> tugas;
-  final DateTime kini;
-  final void Function(Tugas) ketuk;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = tugasBerikut(tugas);
-    if (t == null) return const SizedBox.shrink();
-    final sudah = menitJam(t.jam) <= kini.hour * 60 + kini.minute;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-      child: Container(
-        key: const Key('bilah-tugas'),
-        constraints: const BoxConstraints(minHeight: 62),
-        padding: const EdgeInsets.fromLTRB(16, 8, 9, 8),
-        decoration: BoxDecoration(color: Tema.gelap ? const Color(0xFF0E4A31) : WarnaDasar.dok, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x40FFFFFF)), boxShadow: const [BoxShadow(color: Color(0x80062819), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -10)]),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text('${sudah ? 'Sekarang' : 'Berikutnya'} · ${t.jam}', style: const TextStyle(color: Warna.teksEmas, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                    Text(t.t, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
-                  ]),
-          ),
-          const SizedBox(width: 10),
-            FilledButton(
-              key: const Key('bilah-aksi'),
-              onPressed: () => ketuk(t),
-              style: FilledButton.styleFrom(
-                backgroundColor: Warna.emas,
-                foregroundColor: const Color(0xFF3E2703),
-                minimumSize: const Size(84, 48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-              ),
-              child: Text(t.tujuan.startsWith('absen:') ? 'Absen' : 'Buka', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            ),
-        ]),
-      ),
-    );
-  }
 }
 
 class TabBawah extends StatelessWidget {
