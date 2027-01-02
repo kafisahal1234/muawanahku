@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 
 import 'berkas.dart';
 import 'hp.dart';
+import 'murottal_ulang.dart';
 import 'quran.dart';
 import 'quran_meta.dart';
 
@@ -172,7 +173,7 @@ abstract final class SuaraHp {
 
 // ---------- pemutar ----------
 
-typedef StatusMurottal = ({int s, int a, bool basmalah, bool main, bool muat, bool lokal, bool tutup});
+typedef StatusMurottal = ({int s, int a, bool basmalah, bool main, bool muat, bool lokal, bool tutup, int ke, bool jeda});
 
 class _Kendali extends BaseAudioHandler {
   @override
@@ -188,7 +189,7 @@ class _Kendali extends BaseAudioHandler {
 }
 
 abstract final class Murottal {
-  static const _kosong = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: false);
+  static const _kosong = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: false, ke: 1, jeda: false);
   static final kini = ValueNotifier<StatusMurottal>(_kosong);
 
   /// Kalimat galat terakhir, ditampilkan layar yang sedang terbuka.
@@ -199,9 +200,13 @@ abstract final class Murottal {
 
   static AudioPlayer? _p;
   static _Kendali? _k;
-  static List<(int a, bool basmalah, bool lokal)> _isi = const [];
-  static int _surah = 0, _minta = 0;
-  static String _qori = '';
+  static List<ButirPutar> _isi = const [];
+  static List<bool> _lokal = const [];
+  static int _surah = 0, _minta = 0, _putaran = 1;
+  static String _qori = '', _sidik = '';
+  static bool _ulang = false;
+  static Timer? _jeda;
+  static int _jedaDi = -1;
 
   static Future<AudioPlayer> _pemutar() async {
     if (_p != null) return _p!;
@@ -220,7 +225,7 @@ abstract final class Murottal {
       if (_surah == 0) return;
       final muat = x.processingState == ProcessingState.loading || x.processingState == ProcessingState.buffering;
       _kabar(main: x.playing && x.processingState != ProcessingState.completed, muat: x.playing && muat);
-      if (x.processingState == ProcessingState.completed && x.playing) _surahBerikut();
+      if (x.processingState == ProcessingState.completed && x.playing) _berikut();
     });
     p.errorStream.listen((e) {
       debugPrint('murottal: $e');
@@ -236,15 +241,45 @@ abstract final class Murottal {
 
   static void _ikuti(int? i) {
     if (i == null || _surah == 0 || i >= _isi.length) return;
-    final k = kini.value;
-    final (a, bas, lokal) = _isi[i];
-    kini.value = (s: _surah, a: a, basmalah: bas, main: k.main, muat: k.muat, lokal: lokal, tutup: k.tutup);
+    final k = kini.value, x = _isi[i];
+    kini.value = (s: _surah, a: x.a, basmalah: x.basmalah, main: k.main, muat: k.muat, lokal: _lokal[i], tutup: k.tutup, ke: x.ke, jeda: x.sunyi);
+    _sunyikan(i);
     _media();
+  }
+
+  static LoopMode get _putarDasar => !_ulang ? LoopMode.off : _isi.length == 1 ? LoopMode.one : LoopMode.all;
+
+  // Jeda setelah ayat: ayat yang sama berjalan tanpa suara, jadi pemutar tetap hidup saat HP terkunci. "Sepanjang ayat" habis
+  // dengan sendirinya; jeda berdetik mengulang ayat itu sampai waktunya lewat.
+  static void _sunyikan(int i) {
+    if (i == _jedaDi) return; // kabar berulang dari jeda yang sama: waktunya tidak dihitung dari awal
+    _jeda?.cancel();
+    _jeda = null;
+    final x = _isi[i];
+    _jedaDi = x.sunyi ? i : -1;
+    final p = _p!;
+    unawaited(p.setVolume(x.sunyi ? 0 : 1));
+    final detik = x.sunyi ? int.tryParse(AturanMurottal.kini.jeda) ?? 0 : 0;
+    final mode = detik > 0 ? LoopMode.one : _putarDasar;
+    if (p.loopMode != mode) unawaited(p.setLoopMode(mode));
+    if (detik > 0) _jeda = Timer(Duration(seconds: detik), _akhiriJeda);
+  }
+
+  static Future<void> _akhiriJeda() async {
+    _jeda?.cancel();
+    _jeda = null;
+    final p = _p, i = p?.currentIndex;
+    if (p == null || i == null || i >= _isi.length || !_isi[i].sunyi) return;
+    if (i + 1 < _isi.length || _ulang) {
+      await p.seek(Duration.zero, index: (i + 1) % _isi.length);
+    } else {
+      _berikut();
+    }
   }
 
   static void _kabar({bool? main, bool? muat}) {
     final k = kini.value;
-    kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: main ?? k.main, muat: muat ?? k.muat, lokal: k.lokal, tutup: k.tutup);
+    kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: main ?? k.main, muat: muat ?? k.muat, lokal: k.lokal, tutup: k.tutup, ke: k.ke, jeda: k.jeda);
     _media();
   }
 
@@ -263,38 +298,51 @@ abstract final class Murottal {
   }
 
   /// Putar mulai surah [s] ayat [a]. Ayat 1 didahului basmalah.
-  static Future<void> putar(int s, [int a = 1]) async {
-    final no = ++_minta, q = qoriKini;
+  static Future<void> putar(int s, [int a = 1]) {
+    final k = kini.value;
+    return _putar(s, a, k.s == s || AturanMurottal.kini.didalam(s, a) ? _putaran : 1, a == 1 && adaBasmalah(s));
+  }
+
+  static Future<void> _putar(int s, int a, int putaran, bool basmalah) async {
+    final no = ++_minta, q = qoriKini, st = AturanMurottal.kini;
     galat.value = '';
+    _jeda?.cancel();
+    _putaran = putaran;
     final p = await _pemutar();
-    if (_surah == s && _qori == q.id && _isi.isNotEmpty) {
-      final i = _isi.indexWhere((x) => x.$1 == a && (a > 1 || x.$2 || !adaBasmalah(s)));
-      kini.value = (s: s, a: a, basmalah: _isi[i].$2, main: true, muat: false, lokal: _isi[i].$3, tutup: false);
-      await p.seek(Duration.zero, index: i);
-      unawaited(p.play());
-      return;
+    if (no != _minta) return;
+    if (_surah == s && _qori == q.id && _sidik == st.sidik && !_ulang && _isi.isNotEmpty) {
+      final i = AturanMurottal.cari(_isi, a, basmalah: basmalah);
+      if (i >= 0) {
+        final x = _isi[i];
+        kini.value = (s: s, a: a, basmalah: x.basmalah, main: true, muat: false, lokal: _lokal[i], tutup: false, ke: 1, jeda: false);
+        await p.seek(Duration.zero, index: i);
+        _sunyikan(i);
+        unawaited(p.play());
+        return;
+      }
     }
-    kini.value = (s: s, a: a, basmalah: a == 1 && adaBasmalah(s), main: true, muat: true, lokal: false, tutup: false);
+    kini.value = (s: s, a: a, basmalah: basmalah, main: true, muat: true, lokal: false, tutup: false, ke: 1, jeda: false);
     await SuaraHp.siapkan();
     if (no != _minta) return;
-    AudioSource sumber(int s2, int a2) {
-      final f = SuaraHp.berkas(q.id, nomorAyat(s2, a2));
-      return f != null ? AudioSource.file(f) : AudioSource.uri(_sumber(q, s2, a2).first);
+    int nomor(ButirPutar x) => x.basmalah ? 1 : nomorAyat(s, x.a);
+    AudioSource sumber(ButirPutar x) {
+      final f = SuaraHp.berkas(q.id, nomor(x));
+      return f != null ? AudioSource.file(f) : AudioSource.uri(_sumber(q, x.basmalah ? 1 : s, x.a).first);
     }
 
-    bool lokal(int s2, int a2) => SuaraHp.berkas(q.id, nomorAyat(s2, a2)) != null;
-    final isi = [
-      if (adaBasmalah(s)) (1, true, lokal(1, 1)),
-      for (var x = 1; x <= jumlahAyat(s); x++) (x, false, lokal(s, x)),
-    ];
-    final awal = a == 1 ? 0 : isi.indexWhere((x) => x.$1 == a && !x.$2);
+    final d = st.susun(s, a, putaran, basmalah: basmalah);
     _surah = 0; // kabar dari daftar lama diabaikan selama berganti
     try {
-      final daftar = [for (final x in isi) x.$2 ? sumber(1, 1) : sumber(s, x.$1)];
-      _isi = isi;
+      _isi = d.isi;
+      _jedaDi = -1;
+      _lokal = [for (final x in d.isi) SuaraHp.berkas(q.id, nomor(x)) != null];
+      _ulang = d.ulang;
       _qori = q.id;
+      _sidik = st.sidik;
       _surah = s;
-      await p.setAudioSources(daftar, initialIndex: awal);
+      await p.setVolume(1);
+      await p.setLoopMode(_putarDasar);
+      await p.setAudioSources([for (final x in d.isi) sumber(x)], initialIndex: d.awal);
       if (no != _minta) return;
       unawaited(p.play());
       unawaited(Hp.tulis('mq:murottal-pos', {'s': s, 'a': a, 'q': q.id}));
@@ -309,15 +357,37 @@ abstract final class Murottal {
     }
   }
 
-  static void _surahBerikut() {
-    if (_surah < 114) {
-      putar(_surah + 1);
+  // daftar putar habis: lanjut, ulangi bagiannya, atau selesai
+  static void _berikut() {
+    if (_isi.isEmpty) return;
+    final x = _isi.last, s = _surah;
+    if (x.basmalah) {
+      _putar(s, 1, _putaran, false);
+      return;
+    }
+    final n = AturanMurottal.kini.sesudah(s, x.a, _putaran);
+    if (n == null) {
+      berhenti();
+    } else {
+      _putar(n.s, n.a, n.putaran, n.a == 1 && adaBasmalah(n.s));
+    }
+  }
+
+  /// Dipanggil setelah Pengaturan Murottal ditutup: yang sedang berbunyi mengikuti pengaturan baru.
+  static void terapkanAturan() {
+    final k = kini.value, st = AturanMurottal.kini;
+    if (k.s == 0 || _sidik == st.sidik) return;
+    _putaran = 1;
+    final (s, a) = st.lingkup == 'pilih' && !st.didalam(k.s, k.a) ? st.dari! : (k.s, k.a);
+    if (k.main || k.muat) {
+      _putar(s, a, 1, false);
     } else {
       berhenti();
     }
   }
 
   static void jeda() {
+    _jeda?.cancel();
     _p?.pause();
     _kabar(main: false, muat: false);
   }
@@ -329,6 +399,7 @@ abstract final class Murottal {
       putar(k.s, k.a);
     } else {
       _p?.play();
+      if (k.jeda) _akhiriJeda(); // dijeda saat jeda setelah ayat: langsung ke bacaan berikutnya
     }
   }
 
@@ -341,16 +412,18 @@ abstract final class Murottal {
 
   static void berhenti({bool tutup = false}) {
     _minta++;
+    _jeda?.cancel();
+    _putaran = 1;
     _surah = 0;
     _isi = const [];
     _p?.stop();
-    kini.value = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: tutup);
+    kini.value = (s: 0, a: 0, basmalah: false, main: false, muat: false, lokal: false, tutup: tutup, ke: 1, jeda: false);
     _media();
   }
 
   static void bukaBar() {
     final k = kini.value;
-    if (k.tutup) kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: k.main, muat: k.muat, lokal: k.lokal, tutup: false);
+    if (k.tutup) kini.value = (s: k.s, a: k.a, basmalah: k.basmalah, main: k.main, muat: k.muat, lokal: k.lokal, tutup: false, ke: k.ke, jeda: k.jeda);
   }
 
   static Future<void> gantiQori(String id) async {
