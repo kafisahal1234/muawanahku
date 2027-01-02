@@ -155,7 +155,7 @@ class _LayarUtamaState extends State<LayarUtama> {
           isi = x;
           galatBeranda = '';
         });
-        Hp.tulis('mq:tugasLalu', '${x.tugas.length}');
+        Hp.tulis('mq:tugasLalu', '${tugasSisa(x.tugas).length}');
       }
     } catch (e) {
       debugPrint('beranda: $e');
@@ -435,7 +435,6 @@ class _LayarUtamaState extends State<LayarUtama> {
           if (beranda && p.umum) KabarInfaq(buka: _infaq),
         ]))),
         bottomNavigationBar: mengetik ? null : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (beranda && !p.wali && isi != null && isi!.tugas.isNotEmpty) NavKecil(child: BilahTugas(tugas: isi!.tugas, kini: Data.sekarang(), ketuk: _tugas)),
           const MurottalKecil(),
           NavKecil(child: TabBawah(tab: p.tab, aktif: tab, pilih: _pilihTab, titik: kabarBaru && tab != 'Kabar' ? 'Kabar' : '')),
         ]),
@@ -508,13 +507,13 @@ class _LayarUtamaState extends State<LayarUtama> {
                         padding: const EdgeInsets.all(16),
                         child: Column(children: [Text(galatBeranda, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton.tonal(onPressed: _muatBeranda, child: const Text('Coba lagi'))]),
                       )
-                : isi!.tugas.isEmpty
+                : tugasSisa(isi!.tugas).isEmpty
                     ? pimpinan
                         ? Column(key: const ValueKey('keadaan'), children: [BarisKeadaan(buka: () => _buka('Hari Ini')), pemisahBagian])
                         : const SizedBox(key: ValueKey('kosong'), width: double.infinity)
                     : Column(key: const ValueKey('isi'), children: [
                         BagianTugas(
-            tugas: isi!.tugas,
+            tugas: tugasSisa(isi!.tugas),
             kini: Data.sekarang(),
             semua: tugasSemua,
             lihat: () => setState(() => tugasSemua = !tugasSemua),

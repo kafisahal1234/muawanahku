@@ -35,7 +35,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
     add('shield', 'Akun Admin', 'slate');
     if (!akunSistem(r)) add('eye', 'Pantauan Aplikasi', 'indigo');
   }
-  if (bolehKonten(r)) add('hati', 'Infaq', 'coral'); // langsung ke data pemberi, bukan halaman membayar
+  if (bolehKonten(r)) add('infaqI', 'Infaq', 'coral'); // langsung ke data pemberi, bukan halaman membayar
   if (akunSistem(r)) return t.values.toList();
   final umum = !hanyaPengurus(r, mengajar: mengajar);
   if (umum) {
@@ -88,7 +88,7 @@ List<Menu> menuStaf(List<String> r, bool mengajar, {List<String> mapel = const [
     add('videoI', 'Video Islami', 'teal');
     add('bintang', 'Games Islami', 'gold');
     // Sama dengan web (permintaan Kafi 30 Des 2026). Versi toko tanpa infaq mematikannya lewat [infaqDiAplikasi].
-    if (infaqDiAplikasi) add('hati', 'Infaq', 'coral');
+    if (infaqDiAplikasi) add('infaqI', 'Infaq', 'coral');
   }
   if (r.contains('guru_mapel') && mengajar) add('award', 'Rapor', 'gold');
   if (r.contains('guru_mapel')) {
@@ -113,7 +113,7 @@ List<Menu> menuWali() => [
 
 const _menuWali = [
       Menu('Al-Qur\'an', 'quranI', 'teal'), Menu('Izin', 'pintu', 'orange'), Menu('Games Islami', 'bintang', 'gold'),
-      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid', 'tajwidI', 'teal'), Menu('Kitab', 'maktabahI', 'teal'), Menu('Infaq', 'hati', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
+      Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid', 'tajwidI', 'teal'), Menu('Kitab', 'maktabahI', 'teal'), Menu('Infaq', 'infaqI', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'),
       Menu('Jadwal Sholat', 'jamI', 'teal'), Menu('Tafsir', 'tafsirI', 'teal'), Menu('Artikel', 'artikelI', 'teal'), Menu('Video', 'videoI', 'teal'),
     ];
 

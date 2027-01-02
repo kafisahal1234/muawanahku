@@ -224,7 +224,7 @@ void main() {
     // Angka merah dan "Tugas hari ini" sama dengan web untuk akun ini (Senin 11 Jan 2027).
     await bagian('beranda', () async {
       await tunggu(t, find.byKey(const Key('tugas')));
-      expect(find.text('1 dari 7 selesai'), findsOneWidget);
+      expect(find.text('6 belum selesai'), findsOneWidget);
       expect(angka('Tahfidz', '8'), findsOneWidget);
       expect(find.byKey(const Key('angka-Asrama Saya')), findsOneWidget);
       expect(angka('Laporan', '4'), findsOneWidget);
@@ -244,7 +244,7 @@ void main() {
       await geser(find.byKey(const Key('tugas-semua')), -150);
       await t.tap(find.byKey(const Key('tugas-semua')));
       await t.pump(const Duration(milliseconds: 300));
-      await geser(find.text('Izin santri'), -150);
+      await geser(find.text('Ceklis musyrif'), -150);
       await gambar(t, '2b-beranda-tugas');
       await geser(find.byKey(const Key('hari-ini')), -200);
       expect(find.byKey(const Key('hari-ini-geser')), findsOneWidget); // ayat, hadits, dan dzikir digeser seperti di web
@@ -384,11 +384,11 @@ void main() {
       await tunggu(t, find.text('Menu Tahfidz'));
       await kembali(t);
       // Kembali ke Beranda: angka dan tugas dibaca ulang (absen Shubuh sudah diisi; dari 9 santri satu sudah setor, satu sedang pulang).
-      await tunggu(t, find.text('2 dari 7 selesai'));
+      await tunggu(t, find.text('5 belum selesai'));
       expect(angka('Tahfidz', '7'), findsOneWidget);
     });
 
-    // Absen cepat dari bilah tugas: satu alpa, simpan, baca dokumennya.
+    // Absen cepat dari daftar tugas: satu alpa, simpan, baca dokumennya.
     await bagian('absen-cepat', () async {
       await t.tap(find.byKey(const Key('bilah-aksi')));
       await tunggu(t, find.byKey(const Key('lembar-simpan')));
@@ -399,7 +399,7 @@ void main() {
       await t.tap(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('lembar-') && (w.key! as ValueKey<String>).value.endsWith('-A')).first);
       await gambar(t, '2g-lembar-absen');
       await t.tap(find.byKey(const Key('lembar-simpan')));
-      await tunggu(t, find.text('3 dari 7 selesai'));
+      await tunggu(t, find.text('4 belum selesai'));
       final dhuha = (await FirebaseFirestore.instance.collection('mk_absenHalaqah').doc('h1_2027-01-11_Dhuha').get()).data()!;
       expect(dhuha.keys.toSet(), {'halaqah', 'tanggal', 'sesi', 'status', 'surat', 'guru', 'ts'});
       expect((dhuha['status'] as Map).values.where((v) => v == 'A'), hasLength(1));

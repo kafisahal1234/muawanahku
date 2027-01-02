@@ -13,7 +13,7 @@ const idTamu = 'tamu';
 /// Urutan menu Beranda tamu di web (v23.4): 7 pertama tampil, sisanya di Lainnya.
 const menuTamu = [
   Menu("Al-Qur'an", 'quranI', 'teal'), Menu('Dzikir & Doa', 'doaI', 'teal'), Menu('Tajwid', 'tajwidI', 'teal'),
-  Menu('Kitab', 'maktabahI', 'teal'), Menu('Games Islami', 'bintang', 'gold'), Menu('Infaq', 'hati', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'), Menu('Jadwal Sholat', 'jamI', 'teal'),
+  Menu('Kitab', 'maktabahI', 'teal'), Menu('Games Islami', 'bintang', 'gold'), Menu('Infaq', 'infaqI', 'coral'), Menu('Kamus Bahasa', 'kamusI', 'coral'), Menu('Jadwal Sholat', 'jamI', 'teal'),
   Menu('Tafsir', 'tafsirI', 'teal'), Menu('Video', 'videoI', 'teal'), Menu('Artikel', 'artikelI', 'teal'),
 ];
 
