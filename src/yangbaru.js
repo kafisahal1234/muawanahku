@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.9", tgl: "2 Jan 2027", penting: true,
+    staf: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."],
+    wali: ["Al-Qur'an lebih nyaman dibaca: halaman mushaf lebih lebar dan tinggi, dan tombol di pojok kanan bawah halaman membuatnya satu layar penuh.", "Bingkai awal surah dan tanda nomor ayat digambar baru.", "Nama surah dan awal juz di daftar berharakat lengkap."] },
   { v: "v29.8", tgl: "2 Jan 2027", penting: false,
     staf: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."],
     wali: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."] },
