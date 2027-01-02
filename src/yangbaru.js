@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.4", tgl: "2 Jan 2027", penting: false,
+    staf: ["Jam pelajaran disusun sendiri oleh Wadir Kurikulum: Jam 1, Jam 2, Jam 3, dan seterusnya, di Kurikulum, Jadwal & Pengampu, tab Jam. Saat mengisi jadwal tinggal memilih jamnya, atau menulis jam lain."],
+    wali: [] },
   { v: "v29.3", tgl: "2 Jan 2027", penting: false,
     staf: ["Waktu sholat: nama kecamatan dari lokasi HP sekarang lebih tepat, dan tulisannya ringkas satu baris."],
     wali: ["Waktu sholat: nama kecamatan dari lokasi HP sekarang lebih tepat, dan tulisannya ringkas satu baris."] },
