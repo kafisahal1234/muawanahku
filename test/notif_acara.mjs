@@ -78,6 +78,12 @@ cek(L.hariAktif(T, "halaqah", "29") && L.hariAktif(T, "kbm", "29"), "hari uji ha
   I.isiData(dasar()); const semua = [{ semua: "wali" }], e = (kunci, kat, lain) => ({ kunci, kat, penerima: semua, judul: "J", isi: "I", ...lain });
   await M.kirimEv({ db, fcm, I, cols: { santriEdit: {} }, now: new Date(`${T}T10:00:00+07:00`), log() { }, ev: [e("x", "info"), e("diam", "kabar", { diam: true }), e("kec", "kabar", { kecuali: ["w_s1"] }), e("sholat:1", "sholat")] });
   cek(kirim.sort().join() === "kec>B,sholat:1>A,x>A,x>B", "kiriman ke HP", kirim); cek(kotak.w_s1 && kotak.w_s1.includes("diam") && !kotak.w_s1.includes("kec") && kotak.w_s2.includes("kec"), "isi kotak", kotak); }
+// v29.9 pilihan waktu sholat per HP: yang dimatikan tidak dikirim, Imsak dan kawan-kawan hanya untuk yang meminta, satu HP dua akun memakai tulisan terakhir
+{ const kirim = [], t = (token, uid, ts, sholat) => ({ id: uid + token, data: () => ({ token, jenis: "wali", uid, ts, sholat }) }), tok = [t("A", "s1", 1), t("B", "s2", 1, { lepas: ["jelang", "Zuhur"], tambah: ["Dhuha"] }), t("C", "s1", 1), t("C", "s2", 2, { lepas: ["Zuhur"], tambah: [] })];
+  const db = { collection: c => ({ doc: id => ({ c, id }), get: async () => (c === "mk_pushToken" ? tok : []), where: () => ({ limit: () => ({ get: async () => ({ empty: true, forEach() { } }) }) }) }), getAll: async (...r) => r.map(() => ({ exists: false })), batch: () => ({ set() { }, delete() { }, commit: async () => { } }) }, fcm = { sendEach: async l => { kirim.push(...l.map(x => `${x.data.tag}>${x.token}`)); return { responses: l.map(() => ({ success: true })) }; } };
+  const e = (kunci, lain) => ({ kunci, kat: "sholat", penerima: [{ semua: "wali" }], judul: "J", isi: "I", ...lain });
+  await M.kirimEv({ db, fcm, I, cols: { santriEdit: {} }, now: new Date(`${T}T10:00:00+07:00`), log() { }, ev: [e("zj", { waktu: "Zuhur", jelang: true }), e("z", { waktu: "Zuhur" }), e("aj", { waktu: "Ashar", jelang: true }), e("a", { waktu: "Ashar" }), e("d", { waktu: "Dhuha", diminta: true })] });
+  cek(kirim.sort().join() === "a>A,a>B,a>C,aj>A,aj>C,d>B,z>A,zj>A", "pilihan waktu sholat", kirim); }
 Date.now = asli;
 console.log("ACARA NOTIFIKASI SALAH", salah);
 process.exit(salah ? 1 : 0);

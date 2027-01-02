@@ -1,5 +1,5 @@
 // Suara adzan pondok (keputusan pemilik 31 Des 2026): kosong sampai Admin memilih rekamannya, lalu berlaku untuk semua akun dan tamu.
-// Tidak ada pilihan per orang; yang tidak ingin mendengar cukup mematikan "Pengingat masuk waktu".
+// Rekamannya satu untuk semua; tiap orang hanya memilih mati, notifikasi biasa, atau adzan untuk tiap waktu (src/sholat_atur.js, v29.9).
 // Rekamannya dua berkas di Cloud Storage dengan alamat tetap: adzan/subuh dan adzan/biasa (storage.rules: dibaca siapa saja, diganti Akun Server saja).
 // Tanpa dokumen database: ada tidaknya dibaca dari keterangan berkasnya, sekali tiap aplikasi dibuka. Aplikasi HP memakai berkas yang sama (flutter_app/lib/adzan.dart).
 import { useState, useEffect, useRef } from "preact/hooks";
@@ -71,7 +71,7 @@ export function AturAdzan() {
       : html`<p class="mt8">Belum ada rekaman. Saat masuk waktu hanya ada pengingat biasa.</p><${Btn} icon="upload" onClick=${() => buka(j)}>Pilih rekaman</${Btn}>`}</${Card}>`)}
     <${DengarAdzan} />
     <${Card}><p class="small">Rekaman ini tersebar ke semua orang yang memakai aplikasi, jadi pilih yang memang boleh disebarkan. Paling aman rekaman ustadz pondok sendiri.</p>
-      <p class="small mt8">Di aplikasi HP adzan berbunyi walau aplikasinya ditutup. Di web, selama aplikasinya terbuka. Yang tidak ingin mendengar bisa mematikan Pengingat masuk waktu di Jadwal Sholat.</p></${Card}></div>
+      <p class="small mt8">Di aplikasi HP adzan berbunyi walau aplikasinya ditutup. Di web, selama aplikasinya terbuka. Yang tidak ingin mendengar bisa mengaturnya di Jadwal Sholat, Notifikasi waktu sholat.</p></${Card}></div>
     <${Sheet} open=${!!pilih} onClose=${tutup} title=${pilih ? (JENIS_ADZAN.find(x => x[0] === pilih.j) || [])[1] : ""}>${pilih ? html`<audio controls src=${pilih.url} style="width:100%"></audio>
       <p class="small muted mt8">${pilih.f.name} · ${mb(pilih.f.size)}</p>
       <${Field} label="Nama muadzin"><input class="in" maxlength="60" value=${nama} onInput=${e => setNama(e.target.value)} placeholder="Misalnya Ustadz pondok" /></${Field}>

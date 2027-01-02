@@ -62,7 +62,7 @@ async def main():
             c, pg = await buka(b, u); await pg.evaluate("__nav.setTab('akun')"); await pg.wait_for_timeout(700); cek("Notifikasi" not in await isi(pg), f"{u}: Notifikasi masih di Akun")
             await ke(pg, "kotakNotif"); await pg.locator("[aria-label='Pengaturan notifikasi']").click(); await pg.wait_for_timeout(700)
             cek("Pengaturan notifikasi" in await pg.locator(".sub-h").first.inner_text(), f"{u}: gerigi tidak membuka pengaturan"); await pg.screenshot(path=str(OUT / f"ringkas_{u}_notif.png"), full_page=True)
-            await ke(pg, "sholat"); cek(await pg.locator(".shj-adz").count() == 1, f"{u}: pilihan adzan"); await pg.screenshot(path=str(OUT / f"ringkas_{u}_sholat.png"), full_page=True); await c.close()
+            await ke(pg, "sholat"); cek(await pg.locator(".shj-adzan").count() == 1, f"{u}: pilihan adzan"); await pg.screenshot(path=str(OUT / f"ringkas_{u}_sholat.png"), full_page=True); await c.close()
         await b.close()
     print("RINGKAS SALAH", len(SALAH), SALAH)
 asyncio.run(main())

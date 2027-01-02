@@ -20,7 +20,7 @@ import { MASALAH } from "./fiqih_peta.js";
 import { BarisSoal } from "./tanya_bagian.js";
 import * as KB from "./kabar.js";
 import * as SE from "./story_edit.js";
-import { bacaLokasi, statusSholat, Mundur, KartuSholat, simpanLokasi, namaPendek, LokasiSheet, adzanAktif, setAdzan } from "./s_sholat.js";
+import { bacaLokasi, statusSholat, Mundur, KartuSholat, simpanLokasi, namaPendek, LokasiSheet, adzanAktif } from "./s_sholat.js";
 import { IKON_IG, IKON_TIKTOK } from "./ikon_sosmed.js";
 import { dengarTerbaru, bacaDoc, tulisDoc, tulisPublik, hapusDoc, diStorage, sukaTamu, sudahSukaTamu } from "./cloud.js";
 import { VERSI } from "./s_system.js";
@@ -300,7 +300,7 @@ const BarisAtur = ({ ic, t, ket, nilai, onClick, href }) => { const isi = html`<
 const TEMA = [["terang", "Terang"], ["gelap", "Gelap"], ["sistem", "Ikuti HP"]];
 export function PengaturanTamu() {
   useApp(); const [lembar, setLembar] = useState(""), [, ulang] = useState(0), segar = () => ulang(x => x + 1), tutup = () => setLembar("");
-  const lok = bacaLokasi(), adzan = adzanAktif(), nama = (l, k) => (l.find(x => x[0] === k) || l[0])[1];
+  const lok = bacaLokasi(), nama = (l, k) => (l.find(x => x[0] === k) || l[0])[1];
   const pilihan = (l, kini, atur) => html`<div class="tmu-pl" role="radiogroup">${l.map(([k, t]) => html`<button type="button" role="radio" aria-checked=${kini === k} onClick=${() => { atur(k); segar(); }}><span>${t}</span>${kini === k ? html`<${Icon} n="check" s=${20} w=${2.6} />` : null}</button>`)}</div>`;
   return html`<div class="tm tmu tmu-tab"><${KepalaTab} t="Pengaturan" />
     <div class="wrap tm-isi tmu-at">
@@ -314,7 +314,7 @@ export function PengaturanTamu() {
         <${BarisAtur} ic="bookopen" t="Al-Qur'an" onClick=${() => nav.go("quranAtur")} />
         <${BarisAtur} ic="pin" t="Lokasi waktu sholat" nilai=${namaPendek(lok).split(",")[0]} onClick=${() => setLembar("lokasi")} />
         ${dariToko() ? html`<${BarisAtur} ic="bell" t="Atur adzan" href=${TAUTAN_ADZAN} />`
-      : html`<label class="tmu-br tmu-sk"><${Icon} n="bell" s=${22} w=${1.9} /><span>Pengingat waktu sholat<small>15 menit sebelumnya dan saat masuk waktu, selama aplikasi terbuka</small></span><input type="checkbox" role="switch" checked=${adzan} onChange=${e => { setAdzan(e.target.checked); segar(); }} /></label>`}</section>
+      : html`<${BarisAtur} ic="bell" t="Notifikasi waktu sholat" nilai=${adzanAktif() ? "" : "Mati"} onClick=${() => nav.go("sholatNotif")} />`}</section>
       <section><header><h2>Tentang aplikasi</h2><small>Versi ${VERSI.replace(/^v/, "")}</small></header>
         ${perluPasang() && !dariToko() ? html`<${BarisAtur} ic="download" t="Pasang aplikasi" onClick=${() => nav.go("pasangAplikasi")} />` : null}
         <${BarisPembaruan} bangun=${(ket, f) => html`<${BarisAtur} ic="repeat" t="Pembaruan aplikasi" ket=${ket} onClick=${f} />`} />
@@ -348,7 +348,7 @@ export function SisiTamu() {
 }
 export const TAMU_TABS = { home: TamuBeranda, quran: Quran, kabarTab: KabarTamuTab, info: InfoPondok, akun: PengaturanTamu };
 // layar yang boleh dibuka tamu (selain itu kembali ke Beranda tamu). Tidak termasuk: foto kitab/PDF (bacaPdf, iqra) dan semua menu akun.
-export const LAYAR_TAMU = new Set(["infaq", "infaqIsi", "infaqKabar", "masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giSeru", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
+export const LAYAR_TAMU = new Set(["infaq", "infaqIsi", "infaqKabar", "masuk", "semuaMenu", "cariSemua", "kuisTema", "kuisMain", "kuisGame", "kuisSambung", "kuisBalita", "kuisKeluarga", "kuisPraktik", "kuisJalan", "kuisPeta", "kuisLangkah", "kuisCerita", "kuisPilah", "giMain", "giSeru", "giFilm", "giKarya", "kuisRuang", "kuisRak", "kuisPermainan", "kuisMateri", "pasangAplikasi", "ulasan", "kabarTamu", "quran", "quranHalaman", "quranAyat", "quranSimpan", "quranCari", "tafsir", "tafsirAyat", "quranAtur", "quranUnduh", "quranTajwid", "dzikir", "dzikirKoleksi", "dzikirBaca", "tasbih", "sholat", "sholatAtur", "sholatNotif", "privasi", "tentang", "artikel", "artikelBaca", "artikelWeb", "video", "videoTonton", "kuis",
   "kamusBahasa", "tajwid", "tajwidBab", "tajwidMateri", "tajwidUji", "tajwidMain", "tajwidPeta", "bukuTopik", "bukuLatihan", "fiqih", "fiqihBab", "fiqihMasalah", "tanyaKitab", "kitabDaftar", "kitabFasal", "belajarKitab", "belajarKuis", "maktabah", "maktabahKitab", "maktabahBaca", "maktabahPengarang"]);
 // tautan yang dibagikan (#buka=…) dibuka tanpa akun: Kabar → posting itu, layar umum → layarnya
 export function bukaTautanTamu(o) {

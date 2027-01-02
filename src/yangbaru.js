@@ -10,6 +10,9 @@ import { html, nav, useApp, Icon, SubHeader, Sheet, Btn, Empty } from "./ui.js";
 import { VERSI } from "./s_system.js";
 
 export const RIWAYAT = [
+  { v: "v29.9", tgl: "2 Jan 2027", penting: false,
+    staf: ["Jadwal Sholat punya pengaturan sendiri (tombol gerigi): koordinat dan ketinggian lokasi, ikut lokasi HP, cara menghitung, dan koreksi menit. Bawaannya tetap jadwal resmi Kemenag.", "Notifikasi waktu sholat bisa diatur tiap waktu: Imsak, Subuh, Terbit, Dhuha, Zuhur, Ashar, Maghrib, dan Isya. Pilih mati, notifikasi biasa, atau suara adzan, dan ada bantuan bila adzan tidak berbunyi."],
+    wali: ["Jadwal Sholat punya pengaturan sendiri (tombol gerigi): koordinat dan ketinggian lokasi, ikut lokasi HP, cara menghitung, dan koreksi menit. Bawaannya tetap jadwal resmi Kemenag.", "Notifikasi waktu sholat bisa diatur tiap waktu: Imsak, Subuh, Terbit, Dhuha, Zuhur, Ashar, Maghrib, dan Isya. Pilih mati, notifikasi biasa, atau suara adzan, dan ada bantuan bila adzan tidak berbunyi."] },
   { v: "v29.8", tgl: "2 Jan 2027", penting: false,
     staf: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."],
     wali: ["Tulisan Arab lebih sempurna: lam alif di Al-Qur'an, doa, dan dzikir sekarang bersilang, tanda mad tidak lagi melayang, dan harakat Allahumma di lima ayat tampil."] },
