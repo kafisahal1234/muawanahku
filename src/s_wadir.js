@@ -3,7 +3,7 @@ import { html, nav, useApp, Icon, Tile, Card, SubHeader, Stat, Row, Pill, Btn, E
 import { S, all, get, put, toast } from "./store.js";
 import { DATA } from "./data.js";
 import * as L from "./logic.js";
-import { me, MenuEvaluasi, MenuBaris } from "./common.js";
+import { me, MenuEvaluasi } from "./common.js";
 import { siapUjianSemua } from "./s_tahsin.js";
 import { AwalSheet } from "./s_ai.js";
 import { usePeriode } from "./s_rekap.js";
@@ -40,8 +40,11 @@ export function Pengelolaan({ ro }) {
       <${Tile} icon="users" label="Kelola Halaqah" color="teal" onClick=${() => nav.go("halaqahAdmin")} />
       <${Tile} icon="award" label="Ujian Iqro'" color="gold" badge=${siapUjianSemua().length || null} onClick=${() => nav.go("ujianIqra")} />
       <${Tile} icon="star" label="Peringkat & Tasmi'" color="orange" onClick=${() => nav.go("gabung", { jenis: "peringkatTasmi" })} />
-      <${Tile} icon="alert" label="Di bawah KKM" color="coral" badge=${gagal || null} onClick=${() => nav.go("bawahKkm")} /></div></${Card}>
-      <${MenuBaris} items=${[["Santri Tahsin (Iqro')", "rekapTahsin"], ["Target hafalan", "targetHafalan"], ["Data awal hafalan", "dataAwal"], ["Koreksi input tahfidz", "riwayatModul", { modul: "tahfidz" }]]} />`}
+      <${Tile} icon="alert" label="Di bawah KKM" color="coral" badge=${gagal || null} onClick=${() => nav.go("bawahKkm")} />
+      <${Tile} icon="iqro" label="Santri Tahsin" color="emerald" onClick=${() => nav.go("rekapTahsin")} />
+      <${Tile} icon="target" label="Target Hafalan" color="blue" onClick=${() => nav.go("targetHafalan")} />
+      <${Tile} icon="edit" label="Data Awal Hafalan" color="green" onClick=${() => nav.go("dataAwal")} />
+      <${Tile} icon="clock" label="Koreksi Input Tahfidz" color="slate" onClick=${() => nav.go("riwayatModul", { modul: "tahfidz" })} /></div></${Card}>`}
     <${Card} title="Capaian per halaqah" right=${html`<small>vs target semester</small>`}><div class="list">${HQ.map(a => { const st = halaqahStat(a), g = L.staffById(a.guru) || { pendek: "—" };
       return html`<button class="row" onClick=${() => nav.go("progres", { hid: a.id })}><span class="av">${L.initials(g.pendek.replace(/^Ust\.\s*/, ""))}</span><span class="row-t"><b>${a.nama}</b>
         <small>${st.n} santri · capaian target semester ${st.cap}% · rata total ${koma(st.avg, 1)} juz${st.hadir != null ? " · hadir " + st.hadir + "%" : ""}</small><span style="display:block;margin-top:6px"><${Bar} v=${st.cap} tone=${st.cap >= 75 ? "green" : st.cap >= 50 ? "gold" : "red"} /></span></span><b style="font-size:13px;color:var(--g-teks)">${st.cap}%</b></button>`; })}</div></${Card}></div>`;

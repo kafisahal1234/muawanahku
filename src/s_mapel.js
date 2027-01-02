@@ -8,32 +8,33 @@ import { logUbah } from "./s_koreksi.js";
 import { me } from "./common.js";
 import { ImporNilai } from "./s_ai.js";
 import { silabusDari, ProgresMini, PilihButir, labelCapai, susunMateri, ringkasCapai, bolehUbahSilabus, jumlahRevisi } from "./silabus.js";
-import { samaMateri, progresSilabus, kataProgres } from "./silabus_hitung.js";
+import { samaMateri } from "./silabus_hitung.js";
 import { temaDari } from "./tema_pekan.js";
 import { barisPertemuan, DaftarIsi } from "./laporan_mapel.js";
 
 const kelasAjar = (st, mapel) => st.ajar.filter(([m]) => m === mapel).map(([, k]) => k);
 
-// Menu Mapel (disetujui pemilik 1 Jan 2027, menggantikan enam kotak menu): yang harus dikerjakan dulu, lalu kelasnya.
+// Menu Mapel: pelajaran hari ini, menu berikon (permintaan pemilik 2 Jan 2027: tanpa ikon membingungkan), lalu yang belum selesai.
 export function Mapel({ mapel }) {
   useApp();
-  const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni(), revisi = jumlahRevisi(st, mapel);
+  const st = me(), m = L.mapelById(mapel), kelas = kelasAjar(st, mapel), tgl = L.today(), hari = L.hariIni();
   const slots = L.jadwalHari(tgl).filter(j => j.guru === st.id && j.mapel === mapel).sort(L.urutJadwal), lk = L.liburKbm(tgl); // v6.74: libur = tanpa jadwal
   const belum = barisPertemuan(st.id, { dari: L.addDays(tgl, -HARI_JURNAL), sampai: L.addDays(tgl, -1) }, mapel);
-  const buka = (layar, k) => nav.go(layar, { mapel, kelas: k });
   return html`<${SubHeader} title=${m.nama} sub=${`${st.pendek}, ${kelas.length} kelas`} />
     <div class="wrap lm">
       <${Card} title=${`Hari ini, ${hari}`}>
         ${slots.length ? slots.map(j => { const d = get("absenKelas", L.absenKelasKey(j.id, tgl)), selesai = d && d.materi;
           return html`<button type="button" class="lm-r bisa" key=${j.id} onClick=${() => nav.go(d && !d.materi ? "jurnalKelas" : "absenKelas", { jid: j.id, kelas: j.kelas, mapel })}><span><b>Kelas ${j.kelas}</b><small>${j.mulai} sampai ${j.selesai}, ${L.santriKelas(j.kelas).length} santri</small></span><i class=${"lm-isi" + (selesai ? " ok" : "")}>${selesai ? "Selesai" : d ? "Isi jurnal" : "Isi absen"}</i></button>`; })
-        : html`<p class="lm-ket">${lk ? `${lk.nama || "Libur"}. Tidak ada pelajaran hari ini.` : `Tidak ada jadwal ${m.nama} hari ini.`}</p>`}
-        ${lk ? null : html`<button type="button" class="lm-semua" onClick=${() => nav.go("absenKelasPilih", { mapel })}>Absen di luar jadwal</button>`}</${Card}>
+        : html`<p class="lm-ket">${lk ? `${lk.nama || "Libur"}. Tidak ada pelajaran hari ini.` : `Tidak ada jadwal ${m.nama} hari ini.`}</p>`}</${Card}>
+      <${Card} title="Menu"><div class="tiles">
+        <${Tile} icon="checksq" label="Absen Kelas" color="blue" onClick=${() => nav.go("absenKelasPilih", { mapel })} />
+        <${Tile} icon="bookopen" label="Jurnal Mengajar" color="green" badge=${jurnalKosong(st, mapel).length || null} onClick=${() => nav.go("jurnalPilih", { mapel })} />
+        <${Tile} icon="file" label="Silabus" color="indigo" badge=${jumlahRevisi(st, mapel) || null} onClick=${() => nav.go("silabus", { mapel })} />
+        <${Tile} icon="edit" label="Input Nilai" color="orange" onClick=${() => nav.go("nilaiPilih", { mapel })} />
+        <${Tile} icon="chart" label="Laporan" color="teal" onClick=${() => nav.go("laporanMapel", kelas.length === 1 ? { mapel, kelas: kelas[0] } : {})} />
+        <${Tile} icon="pin" label="Absen Guru" color="teal" onClick=${() => nav.go("absenGuru")} />
+        <${Tile} icon="briefcase" label="Izin Guru" color="slate" onClick=${() => nav.go("izinGuru")} /></div></${Card}>
       <${DaftarIsi} judul="Belum selesai" rows=${belum} />
-      <${Card} title="Kelas saya">${kelas.map(k => { const p = progresSilabus(mapel, k), [kata, nada] = kataProgres(p);
-        return html`<div class="lm-k" key=${k}><b>Kelas ${k}</b><small>${L.santriKelas(k).length} santri</small>
-          <div><button type="button" aria-label=${`Nilai kelas ${k}`} onClick=${() => buka("nilaiMapel", k)}>Nilai</button><button type="button" aria-label=${`Silabus kelas ${k}, ${kata}`} class=${nada === "merah" ? "merah" : ""} onClick=${() => buka("silabusEdit", k)}>Silabus</button><button type="button" aria-label=${`Laporan kelas ${k}`} onClick=${() => buka("laporanMapel", k)}>Laporan</button></div>
-          ${nada === "merah" ? html`<small class="merah">Silabus: ${kata.toLowerCase()}</small>` : null}</div>`; })}</${Card}>
-      <${Card}>${[["Absen guru saya", "absenGuru"], ["Jurnal yang sudah diisi", "jurnalPilih"], ["Semua silabus", "silabus", revisi ? `${revisi} perlu diperbaiki` : ""], ["Izin tidak mengajar", "izinGuru"]].map(([t, l, s]) => html`<button type="button" class="lm-b" key=${l} onClick=${() => nav.go(l, { mapel })}><span><b>${t}</b>${s ? html`<small>${s}</small>` : null}</span><${Icon} n="right" s=${18} /></button>`)}</${Card}>
     </div>`;
 }
 
