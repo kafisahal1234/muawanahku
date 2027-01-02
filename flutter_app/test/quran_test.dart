@@ -151,6 +151,26 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('layar penuh menyembunyikan kepala layar, tombol kembali menutupnya dulu', (t) async {
+    await tampil(t, const LayarQuranHalaman(s: 2, a: 62));
+    expect(find.byType(KepalaBaca), findsOneWidget);
+    await t.tap(find.byKey(const Key('layar-penuh-10')));
+    await jalan(t);
+    expect(find.byType(KepalaBaca), findsNothing);
+    expect(find.byKey(const Key('layar-penuh-10')), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await jalan(t);
+    expect(find.byType(KepalaBaca), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  test('nama surah dan awal juz berharakat', () {
+    expect(judulArab.length, 114);
+    for (final x in daftarSurah) {
+      expect(RegExp('[\u064b-\u0653\u0670\u0649]\$').hasMatch(x.harakat), isTrue, reason: x.nama);
+    }
+  });
+
   for (final huruf in [1.0, 1.5]) {
     testWidgets('pengaturan murottal: ulang, jeda, pilih ayat, sorotan, huruf $huruf', (t) async {
       await AturQuran.tulis({for (final k in ['murAyat', 'murJeda', 'murLingkup', 'murBagian', 'murDari', 'murSampai']) k: null});
