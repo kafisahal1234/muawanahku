@@ -744,7 +744,8 @@ class PilihUkuran extends StatelessWidget {
 }
 
 class GeserUkuran extends StatelessWidget {
-  const GeserUkuran({super.key, required this.judul, required this.nilai, required this.dari, required this.sampai, required this.langkah, required this.ubah, required this.contoh, this.arab = false});
+  const GeserUkuran({super.key, required this.judul, required this.nilai, required this.dari, required this.sampai, required this.langkah, required this.ubah, required this.contoh, this.arab = false, this.gaya = const TextStyle(fontFamily: 'LPMQ')});
+  final TextStyle gaya; // huruf contoh Arab
   final String judul, contoh;
   final double nilai, dari, sampai, langkah;
   final ValueChanged<double> ubah;
@@ -758,7 +759,7 @@ class GeserUkuran extends StatelessWidget {
           Expanded(child: TanpaGeserKembali(child: Slider(value: nilai.clamp(dari, sampai), min: dari, max: sampai, divisions: ((sampai - dari) / langkah).round(), onChanged: ubah))),
           IconButton(tooltip: 'Perbesar', onPressed: nilai >= sampai ? null : () => ubah((nilai + langkah).clamp(dari, sampai)), icon: const Icon(Icons.add)),
         ]),
-        Text(contoh, textAlign: TextAlign.center, textDirection: arab ? TextDirection.rtl : TextDirection.ltr, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: arab ? 'LPMQ' : null, fontSize: nilai, height: arab ? 1.8 : 1.5)),
+        Text(contoh, textAlign: TextAlign.center, textDirection: arab ? TextDirection.rtl : TextDirection.ltr, textScaler: TextScaler.noScaling, style: (arab ? gaya : const TextStyle()).copyWith(fontSize: nilai, height: arab ? 1.8 : 1.5)),
         const SizedBox(height: 8),
       ]);
 }

@@ -230,3 +230,6 @@ Staf: yudistira, syamsul, hidayat, kaafi, khanza, sandi = username + "123". Wali
 - `lib/mushaf.dart`: tanpa ekor nun panjang, tepi halaman 6, tanda nomor ayat dan kepala surah digambar baru (`BingkaiAyat`, `KepalaSurah`), tombol layar penuh di samping nomor halaman (tombol kembali menutupnya dulu).
 - `harakat` dan `judulArab` di `lib/quran_meta.dart` = `NAMA_AR` dan `JUDUL_AR` di `src/quran_nama.js` web; ubah bersamaan. Belum diperiksa ustadz.
 - Diukur `test/letak_mushaf.dart` + `uji/tabrakan.py`: tidak ada kata bertumpuk di 604 halaman layar HP biasa; layar kecil hanya dua sentuhan 4 sampai 6 titik.
+
+## Huruf Amiri untuk doa dan dzikir (sama dengan web v30.5, 2 Jan 2027)
+Pilihan Ustadz Kafi. `gayaDoa` di `lib/layar_dzikir.dart` dipakai layar Dzikir & Doa (juga kalam, hadits, Asmaul Husna) serta tab Doa dan Kalam di Beranda. Ayat tetap LPMQ. `locale: Locale('ar')` jangan dihapus: tanpa itu koma Arab Amiri terbalik di HP berbahasa Indonesia.
