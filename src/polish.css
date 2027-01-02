@@ -9799,3 +9799,11 @@ html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54
 /* v29.3 nama tempat ringkas dan selalu satu baris: yang panjang dipotong "…", tidak menggeser isi kotak */
 .ks{grid-template-columns:minmax(0,1fr)}.ks3-kiri{min-width:0;flex:1}.ks3-cd{flex:none}.ks3-kiri small{display:flex;gap:4px;min-width:0;white-space:nowrap}.ks3-kiri small i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .shj-lok{max-width:100%}.shj-lok em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shj-lok svg,.shj-lok span{flex:none}
+
+/* v29.4 menyusun Jam 1, Jam 2, dan seterusnya */
+.jd-jam{display:grid;gap:10px;margin-bottom:12px}
+.jd-jb{display:grid;grid-template-columns:52px minmax(0,1fr) auto minmax(0,1fr) 44px;align-items:center;gap:8px}
+.jd-jb b{font-size:15px}.jd-jb span{font-size:13px;color:var(--mut)}
+.jd-jb .in{text-align:center;padding-left:6px;padding-right:6px;font-variant-numeric:tabular-nums}
+.jd-jb button{display:grid;place-items:center;height:44px;border:0;background:none;color:var(--mut)}
+.jd-jt{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
