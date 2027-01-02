@@ -17,7 +17,8 @@ export function rapikanJam(v) {
 }
 export const paruhHari = mulai => (mulai < "12.00" ? "j1" : "j2");
 export const teksJam = j => (j && j.mulai ? `${j.mulai}–${j.selesai}` : "");
-export const urutJadwal = (a, b) => a.mulai.localeCompare(b.mulai) || a.selesai.localeCompare(b.selesai) || String(a.kelas).localeCompare(String(b.kelas));
+export const urutJam = (a, b) => a.mulai.localeCompare(b.mulai) || a.selesai.localeCompare(b.selesai);
+export const urutJadwal = (a, b) => urutJam(a, b) || String(a.kelas).localeCompare(String(b.kelas));
 
 let _j = { ov: undefined, semua: null, kini: null, hari: new Map(), id: new Map() };
 function susun() {
@@ -37,6 +38,14 @@ export const jadwalSemua = () => susun().semua;
 export const jadwalById = id => susun().id.get(id) || null;
 export const berlakuPada = (j, tgl) => (!j.dari || j.dari <= tgl) && (!j.sampai || j.sampai >= tgl);
 export function jadwalNamaHari(h) { const x = susun(); let r = x.hari.get(h); if (!r) { r = x.semua.filter(j => j.hari === h); x.hari.set(h, r); } return r; }
+
+// Daftar Jam 1, Jam 2, dan seterusnya (v29.4), disusun Wadir Kurikulum: mk_kalender/setelan.jamKbm [{ mulai, selesai }]. Belum pernah disusun = dua jam bawaan.
+// Hanya untuk memudahkan mengisi; yang dipakai absen, pengingat, dan rekap tetap jam di tiap pelajaran, yang boleh di luar daftar ini.
+export function daftarJam() {
+  const s = ((S.data.kalender || {}).setelan || {}).jamKbm, l = (Array.isArray(s) ? s : DATA.jam).filter(j => j && j.mulai && j.selesai);
+  return l.map(j => ({ mulai: j.mulai, selesai: j.selesai, k: teksJam(j) })).sort(urutJam).map((j, i) => ({ ...j, nama: `Jam ${i + 1}` }));
+}
+export const namaJam = (j, d = daftarJam()) => (d.find(x => x.k === teksJam(j)) || {}).nama || "";
 
 // dua pelajaran bertabrakan: hari sama, jamnya bersinggungan, dan kelas atau gurunya sama
 export const tabrak = (a, b) => a.hari === b.hari && a.mulai < b.selesai && b.mulai < a.selesai && (a.kelas === b.kelas || a.guru === b.guru);

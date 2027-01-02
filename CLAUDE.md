@@ -165,7 +165,7 @@ Layar baru: daftarkan di `SCREENS`, `BANTUAN_LAYAR` (`bantuan_layar.js`), `HALAM
 **Pondok dan kegiatan**
 - Pondok 29 = kelas 7–8, Pondok 21 = kelas 9A–9B; 29 ditampilkan dulu. Pakai "Ahad", bukan "Minggu".
 - KBM Senin–Jumat; halaqah Senin–Sabtu (Sabtu hanya Shubuh); mutaba'ah Senin–Jumat; puasa sunnah hanya Senin dan Kamis.
-- Jam pelajaran tidak paten (permintaan pemilik 2 Jan 2027): tiap pelajaran menyimpan `mulai` dan `selesai` sendiri (`src/jadwal_inti.js`). Jadwal yang sudah berjalan tidak ditimpa atau dihapus, tetapi diakhiri (`sampai`), lewat `simpanJadwal`/`hapusJadwal`.
+- Jam pelajaran tidak paten (permintaan pemilik 2 Jan 2027): tiap pelajaran menyimpan `mulai` dan `selesai` sendiri (`src/jadwal_inti.js`); daftar Jam 1, Jam 2, dan seterusnya disusun Wadir Kurikulum (`L.daftarJam()`) dan hanya membantu pengisian. Jadwal yang sudah berjalan tidak ditimpa atau dihapus, tetapi diakhiri (`sampai`), lewat `simpanJadwal`/`hapusJadwal`.
 - Absen guru mapel memakai lokasi saja, tanpa foto (permintaan pemilik 2 Jan 2027; `src/absen_guru_inti.js`): satu kali tiap jam pelajaran menurut jadwal, bebas di Pondok 29 atau Pondok 21. Titik, jarak, waktu, dan saklar diatur **Akun Server**; yang tidak bisa absen dicatatkan Wadir Kurikulum; rekapnya untuk Wadir Kurikulum dan Mudir. Titik HP guru tidak disimpan. Batas waktunya diperiksa juga di `firestore.rules`, ubah bersamaan.
 - Libur hanya dari Kalender, bisa per pondok; hari libur keluar dari pembagi. **"Semua libur" menutup semua isian harian, termasuk ziyadah.**
 - Tahfidz: 15 baris = 1 halaman, 20 halaman = 1 juz, target 2 juz per semester, urutan juz 30, 29, 1, 2, dan seterusnya. Tasmi' boleh dilewati lalu disusul.
