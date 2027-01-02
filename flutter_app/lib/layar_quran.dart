@@ -769,6 +769,11 @@ class LayarAturQuran extends StatelessWidget {
           const tebal = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
           Widget judul(String t) => Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 4), child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: WarnaQuran.emas)));
           Widget saklar(String t, String? ket, bool nilai, void Function(bool) ubah, [Key? k]) => SwitchListTile(key: k, title: Text(t, style: tebal), subtitle: ket == null ? null : Text(ket, style: redup), value: nilai, onChanged: ubah);
+          Widget nilai(String t, String v, VoidCallback ke) => ListTile(
+                title: Text(t, style: tebal),
+                trailing: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 190), child: Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: redup)), const Icon(Icons.chevron_right)])),
+                onTap: ke,
+              );
           Widget tuju(String t, String ket, Widget layar) => ListTile(title: Text(t, style: tebal), subtitle: Text(ket, style: redup), trailing: const Icon(Icons.chevron_right), onTap: () => buka(context, layar));
           Widget pilih(String t, String? ket, String? nilai, List<(String?, String)> isi, void Function(String?) ubah) => ListTile(
                 title: Text(t, style: tebal),
@@ -796,8 +801,14 @@ class LayarAturQuran extends StatelessWidget {
             pilih('Saat membuka surah', null, AturQuran.mode, const [(null, 'Selalu tanya'), ('halaman', 'Per halaman'), ('ayat', 'Baris per ayat')], (v) => AturQuran.tulis({'mode': v})),
             saklar('Terjemah Kemenag', 'Di tampilan per ayat', AturQuran.terjemah, (v) => AturQuran.tulis({'terjemah': v})),
             judul('Murottal (suara qori)'),
-            ListTile(title: const Text('Suara qori', style: tebal), subtitle: Text(qoriKini.nama, style: redup), trailing: const Text('Ganti', style: TextStyle(fontWeight: FontWeight.w600, color: WarnaQuran.tombol)), onTap: () => pilihQori(context)),
-            tuju('Simpan suara di HP', 'Dengar murottal tanpa internet, lanjut antar-surah walau HP terkunci', const LayarSuaraHp()),
+            nilai('Pilih Qori', qoriKini.nama, () => pilihQori(context)),
+            ListenableBuilder(
+              listenable: SuaraHp.berubah,
+              builder: (context, _) {
+                final b = daftarQori.fold(0, (n, q) => n + SuaraHp.hitung(q.id).byte);
+                return nilai('Kelola Audio', b > 0 ? mb(b) : 'Belum ada', () => buka(context, const LayarSuaraHp()));
+              },
+            ),
             saklar('Pemutar di bawah layar baca', 'Tombol putar surah saat membaca', AturQuran.pemutar, (v) => AturQuran.tulis({'pemutar': v})),
             judul('Tampilan per halaman'),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: PilihUkuran(halaman: true)),

@@ -151,6 +151,45 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  for (final huruf in [1.0, 1.5]) {
+    testWidgets('pengaturan murottal: ulang, jeda, pilih ayat, sorotan, huruf $huruf', (t) async {
+      await AturQuran.tulis({for (final k in ['murAyat', 'murJeda', 'murLingkup', 'murBagian', 'murDari', 'murSampai']) k: null});
+      await tampil(t, const LayarQuranHalaman(s: 108, a: 2), huruf: huruf);
+      await t.tap(find.byKey(const Key('atur-murottal')));
+      await jalan(t);
+      await t.tap(find.text('3x').first);
+      await jalan(t);
+      await t.ensureVisible(find.text('Pilih ayat'));
+      await t.tap(find.text('Pilih ayat'));
+      await jalan(t);
+      expect((AturQuran.baca('murAyat'), '${AturQuran.baca('murDari')}', '${AturQuran.baca('murSampai')}'), (3, '[108, 2]', '[108, 3]'));
+      await t.ensureVisible(find.byKey(const Key('atur-dari')));
+      await t.tap(find.byKey(const Key('atur-dari')));
+      await jalan(t);
+      await t.tap(find.byKey(const Key('pa-1')));
+      await jalan(t);
+      await t.ensureVisible(find.byKey(const Key('atur-jeda')));
+      await t.tap(find.byKey(const Key('atur-jeda')));
+      await jalan(t);
+      await t.tap(find.byKey(const Key('jeda-ayat')));
+      await jalan(t);
+      expect(('${AturQuran.baca('murDari')}', AturQuran.baca('murJeda')), ('[108, 1]', 'ayat'));
+      expect(t.takeException(), isNull);
+      if (const bool.fromEnvironment('GAMBAR')) await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/atur-$huruf.png'));
+      await t.ensureVisible(find.byTooltip('Tutup').last);
+      await t.tap(find.byTooltip('Tutup').last);
+      await jalan(t);
+      expect(find.text('Putar ayat 1–3'), findsOneWidget);
+      Murottal.kini.value = (s: 108, a: 2, basmalah: false, main: true, muat: false, lokal: false, tutup: false, ke: 2, jeda: false);
+      await jalan(t);
+      expect(find.text('Ulang 2/3'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      if (const bool.fromEnvironment('GAMBAR')) await expectLater(find.byType(MaterialApp), matchesGoldenFile('/tmp/sorot-$huruf.png'));
+      Murottal.berhenti();
+      await jalan(t);
+    });
+  }
+
   testWidgets('cari terjemah dan tafsir menemukan ayat', (t) async {
     await tampil(t, const LayarCariQuran(arab: false));
     await t.enterText(find.byKey(const Key('kata-quran')), 'ayat kursi');
