@@ -9799,3 +9799,10 @@ html[data-tema=gelap] .jd-t.c-bing{background:linear-gradient(145deg,#423519,#54
 /* v29.3 nama tempat ringkas dan selalu satu baris: yang panjang dipotong "…", tidak menggeser isi kotak */
 .ks{grid-template-columns:minmax(0,1fr)}.ks3-kiri{min-width:0;flex:1}.ks3-cd{flex:none}.ks3-kiri small{display:flex;gap:4px;min-width:0;white-space:nowrap}.ks3-kiri small i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .shj-lok{max-width:100%}.shj-lok em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shj-lok svg,.shj-lok span{flex:none}
+
+
+/* v29.4 sebutan lain kitab (`kenal` di maktabah_data.js) di bawah judul aslinya */
+.sp-kaki>.sp-kenal{display:none}
+@container (min-width:140px){.sp-kaki>.sp-kenal{display:block;margin-top:-.8cqw;font-size:5.4cqw;line-height:1.3;color:#FFF6DF}}
+.mk-info>.mk-info-kiri>.mk-kenal,.mk-dp-judul>.mk-kenal{margin:3px 0 0;text-align:center;font-size:14.5px;line-height:1.4;color:#4A5A52}
+html[data-tema=gelap] .mk-info>.mk-info-kiri>.mk-kenal,html[data-tema=gelap] .mk-dp-judul>.mk-kenal{color:#B9C7BF}

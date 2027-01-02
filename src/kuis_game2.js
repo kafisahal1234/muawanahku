@@ -64,8 +64,8 @@ const SF = n => ["kitabFasal", { k: "safinah", n }], AS = n => ["maktabahBaca", 
 // [tingkat mulai, pertanyaan, yang benar, yang lain, sumber, buka]
 const KEBUN = [
   [1, "Petik yang termasuk rukun Islam", ISLAM, IMAN, "Safinatun Najah, fasal rukun Islam dan rukun iman", SF(1)], [1, "Petik yang termasuk rukun iman", IMAN, ISLAM, "Safinatun Najah, fasal rukun iman dan rukun Islam", SF(2)],
-  [2, "Petik fardhu wudhu", F_WUDHU, S_WUDHU, "Matan Abi Syuja', fardhu dan sunnah wudhu", SF(6)], [2, "Petik sunnah wudhu", S_WUDHU, F_WUDHU, "Matan Abi Syuja', fardhu dan sunnah wudhu", AS(5)],
-  [3, "Petik rukun sholat", R_SHOLAT, S_SHOLAT, "Matan Abi Syuja', rukun dan sunnah sholat", SF(24)], [3, "Petik sunnah sholat", S_SHOLAT, R_SHOLAT, "Matan Abi Syuja', rukun dan sunnah sholat", AS(18)],
+  [2, "Petik fardhu wudhu", F_WUDHU, S_WUDHU, "Al-Ghayah wat Taqrib, fardhu dan sunnah wudhu", SF(6)], [2, "Petik sunnah wudhu", S_WUDHU, F_WUDHU, "Al-Ghayah wat Taqrib, fardhu dan sunnah wudhu", AS(5)],
+  [3, "Petik rukun sholat", R_SHOLAT, S_SHOLAT, "Al-Ghayah wat Taqrib, rukun dan sunnah sholat", SF(24)], [3, "Petik sunnah sholat", S_SHOLAT, R_SHOLAT, "Al-Ghayah wat Taqrib, rukun dan sunnah sholat", AS(18)],
 ];
 const HURUF = [[1, "Petik huruf qalqalah", "قطبجد", "sifat"], [2, "Petik huruf tenggorokan (halq)", "ءهعحغخ", "makhraj"], [2, "Petik huruf dua bibir", "فبمو", "makhraj"], [3, "Petik huruf tebal (isti'la)", "خصضغطقظ", "sifat"], [4, "Petik huruf idgham bighunnah", "ينمو", "nun"], [4, "Petik huruf hams (napas mengalir)", "فحثهشخصسكت", "sifat"], [5, "Petik huruf ikhfa' haqiqi", "تثجدذزسشصضطظفقك", "nun"], [5, "Petik huruf syamsiyah", "طثصرتضذندسظزشل", "alif-lam"]];
 export function buatPanen(H, tk, r) {

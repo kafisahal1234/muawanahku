@@ -92,6 +92,7 @@ Berlaku untuk semua kitab, supaya judul tidak terbaca sebagai isi.
 Tanpa bingkai dan tanpa pita (contoh pemilik 30 Des 2026). Coret, stabilo, dan ukuran huruf di bilah bawah, tidak mengambang di atas tulisan.
 
 - Digambar `JudulHal` di `src/maktabah.js`; penandanya (`awalBab`, `jns`) dihitung `halamanDari` di `src/maktabah_isi.js`. Kitab baru ikut sendiri asalkan `bab` dan `judul` tiap halaman diisi benar. Jangan membuat gaya judul lain.
+- Judul kitab memakai nama aslinya; sebutan lain yang lebih dikenal ditulis di `kenal` dan `kenalAr` (`src/maktabah_data.js`), tampil di bawah judul dan ikut dicari.
 - Judul Arab dan Indonesia selalu tampil. Judul Kitab, Bab, atau Fasal yang tertulis di awal paragraf dibedakan tampilannya oleh `src/judul_dalam.js` tanpa mengubah teksnya (daftar `BUKAN` = yang bukan judul; judul yang batasnya keliru ditulis di `src/judul_tepat.js`).
 - Setiap kitab sebaiknya punya pembukaan dan penutup, **tetapi hanya dari naskah asli pengarang atau pensyarahnya**. Yang belum ikut tersalin ditambahkan di `src/ujung_kitab.js` (`UJUNG`, wajib ber-`sumber`); penutup yang menyambung di halaman terakhir ditandai lewat `LETAK_TUTUP`.
 - Memang tidak ada di naskah sumber kita, jangan dikarang: penutup Nihayatuz Zain dan Nashaihul 'Ibad, muqaddimah Al-Amtsilah At-Tashrifiyah; Al-Ajurumiyah dan Al-Hikam langsung ke isi; Al-Jaziri hanya juz 1 sampai 4.
