@@ -2910,27 +2910,19 @@ html[data-tema=gelap] .ab9-av{background:#163528;color:#7EE2B0}html[data-tema=ge
 .tg-kartu{margin:12px 0 4px;padding:14px 14px 6px;border-radius:20px;background:#fff;border:1px solid #E1EAE4;box-shadow:0 10px 24px -20px rgba(7,64,42,.6)}
 .tg-kepala{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
 .tg-kepala b{font-size:16px;font-weight:800;color:#0B3B26}.tg-kepala span{font-size:13px;font-weight:600;color:#5B6F64}
-.tg-bilah{display:flex;gap:4px;margin:0 2px 6px}.tg-bilah i{flex:1;height:5px;border-radius:3px;background:#E3ECE7;position:relative;overflow:hidden}
-.tg-bilah i.ok:after{content:"";position:absolute;inset:0;background:#16A063;transform-origin:left;animation:tgIsi .5s ease-out both}
-@keyframes tgIsi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tg-list{list-style:none;margin:0;padding:0}
 .tg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 2px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .tg-list li+li .tg-row{border-top:1px solid #EEF3F0}
 .tg-cek{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #B9CCC1;display:grid;place-items:center;color:#fff;transition:background .2s,border-color .2s}
-.tg-row.ok .tg-cek{background:#16A063;border-color:#16A063}
 .tg-row.info .tg-cek{border-color:#E2B04A;background:#FFF4DA;color:#B07A0A}
 .tg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tg-t b{font-size:15px;line-height:1.3;color:#10291D}.tg-t small{font-size:12.5px;color:#5B6F64}
-.tg-row.ok .tg-t b{color:#6B7F74;font-weight:600}
 .tg-jam{flex:none;font-size:12.5px;font-weight:700;color:#5B6F64;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:8px;background:#F1F5F2}
 .tg-jam.lewat{color:#B3261E;background:#FDECEA}
-.tg-row.ok .tg-jam{opacity:.6}
-.tg-kartu.beres{border-color:#BFE3CF;background:linear-gradient(180deg,#F1FAF5,#fff 60%)}
 html[data-tema=gelap] .tg-kartu{background:#1A221E;border-color:#26332C;box-shadow:none}
 html[data-tema=gelap] .tg-kepala b,html[data-tema=gelap] .tg-t b{color:#E4F1EA}html[data-tema=gelap] .tg-kepala span,html[data-tema=gelap] .tg-t small{color:#9DB8A9}
-html[data-tema=gelap] .tg-bilah i{background:#26332C}html[data-tema=gelap] .tg-list li+li .tg-row{border-color:#26332C}html[data-tema=gelap] .tg-cek{border-color:#4A5E53}
-html[data-tema=gelap] .tg-row.ok .tg-t b{color:#8FA89A}html[data-tema=gelap] .tg-jam{background:#22302A;color:#9DB8A9}html[data-tema=gelap] .tg-jam.lewat{background:#3A1E1B;color:#F2A49B}
-html[data-tema=gelap] .tg-kartu.beres{border-color:#245038;background:linear-gradient(180deg,#14281D,#1A221E 60%)}
-@media (prefers-reduced-motion:reduce){.kr-i,.kr-i:after,.tg-bilah i.ok:after{animation:none!important}.kr-i{opacity:1}}
+html[data-tema=gelap] .tg-list li+li .tg-row{border-color:#26332C}html[data-tema=gelap] .tg-cek{border-color:#4A5E53}
+html[data-tema=gelap] .tg-jam{background:#22302A;color:#9DB8A9}html[data-tema=gelap] .tg-jam.lewat{background:#3A1E1B;color:#F2A49B}
+@media (prefers-reduced-motion:reduce){.kr-i,.kr-i:after{animation:none!important}.kr-i{opacity:1}}
 .ab9-isi{flex-wrap:nowrap}.ab9.o5 .ab9-isi{flex-wrap:wrap}
 .ab9-nm{flex:1 1 0}.ab9 .ab9-av{width:34px;height:34px;font-size:12px}
 .ab9 .stpick button{width:42px}
@@ -8913,16 +8905,13 @@ html[data-tema=gelap] .bb-pin .ht-geser .ht-btn{background:#072C1D}
 
 /* tugas hari ini: garis waktu */
 .bb-isi .tg-kepala span{color:var(--bb-redup)}
-.bb-isi .tg-kepala,.bb-isi .tg-bilah{padding-inline:0;margin-inline:0}
-.bb-isi .tg-bilah i{background:var(--bb-garis)}.bb-isi .tg-bilah i.ok:after{background:#0E8F52}
-.bb-isi .tg-kartu.beres{background:var(--bb-dasar)}
+.bb-isi .tg-kepala{padding-inline:0;margin-inline:0}
 .bb-isi .tg-row{gap:0;min-height:56px;padding:0;position:relative}
 .bb-isi .tg-list li+li .tg-row{border-top:0}
 .bb-isi .tg-w{flex:none;width:50px;margin-left:-4px;display:grid;place-items:center}
 .bb-isi .tg-jam{padding:3px 5px;border-radius:8px;background:none;font-size:13px;color:var(--bb-redup)}
 .bb-isi .tg-jam.lewat{background:var(--bb-lewat-l);color:var(--bb-lewat)}
 .bb-isi .tg-cek{position:relative;z-index:1;box-sizing:border-box;width:22px;height:22px;margin:0 13px 0 1px;border-color:var(--bb-rel);background:var(--bb-kosong)}
-.bb-isi .tg-row.ok .tg-cek{background:#0E8F52;border-color:#0E8F52}
 .bb-isi .tg-row.info .tg-cek,.bb-isi .tg-row.kini .tg-cek{border-color:#E2A93B;background:#FFF4DA;color:#8F5F00}
 .bb-isi .tg-row.kini .tg-cek:before{content:"";width:8px;height:8px;border-radius:50%;background:#8F5F00}
 .bb-isi .tg-waktu li:not(:last-child) .tg-row:before,.bb-isi .tg-waktu li:not(:first-child) .tg-row:after{content:"";position:absolute;left:57px;width:2px;background:var(--bb-rel)}
@@ -8932,23 +8921,10 @@ html[data-tema=gelap] .bb-pin .ht-geser .ht-btn{background:#072C1D}
 .bb-isi .ar-utama-t small .ar-baru{display:inline-block!important;width:auto;margin:0 0 0 6px;font-size:10.5px;line-height:1.5}
 .bb-isi .tg-waktu+.tg-tanpa{margin-top:4px;padding-top:4px;border-top:1px solid var(--bb-garis)}
 .bb-isi .tg-t{padding:8px 0;gap:1px}.bb-isi .tg-t b{font-weight:600;color:var(--bb-tinta)}
-.bb-isi .tg-t small{color:var(--bb-redup)}.bb-isi .tg-row.ok .tg-t b{color:var(--bb-redup)}
+.bb-isi .tg-t small{color:var(--bb-redup)}
 .bb-isi .tg-row>svg{flex:none;margin-left:8px;color:var(--bb-redup)}
 .bb-isi .tg-lagi{border-top:0;font-size:14px}.bb-isi .tg-hari{border-top-color:var(--bb-garis);font-size:14px}
 
-/* bilah tugas */
-.bb-bilah{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 9px 8px 16px;border-radius:18px;background:var(--bb-dok);color:#fff}
-.bb-bilah-t{flex:1;min-width:0}
-.bb-bilah-t small{display:block;font-size:12.5px;font-weight:600;color:#F7D78C;font-variant-numeric:tabular-nums}
-.bb-bilah-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:700;line-height:1.3}
-.bb-bilah-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0E8F52}
-.bb-aksi{flex:none;min-width:84px;min-height:44px;padding:0 18px;border:0;border-radius:13px;background:#E2A93B;color:#3E2703;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .12s ease}
-.bb-aksi:active{transform:scale(.96)}
-.bb-aksi:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.tg-kartu .bb-bilah{margin:12px 0 8px}
-.bb-dok{position:fixed;z-index:29;left:12px;right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 70px);animation:bbNaik .28s cubic-bezier(.2,.8,.2,1) both}
-.bb-dok .bb-bilah{max-width:456px;margin:0 auto;box-shadow:0 8px 22px -10px rgba(6,40,26,.5)}
-@keyframes bbNaik{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
 /* kotak sholat ringkas menempel di atas saat digulir (sama dengan Beranda umum) */
 .bb-tanda{position:absolute;top:140px;left:0;width:1px;height:1px;pointer-events:none}
@@ -9015,9 +8991,6 @@ html[data-tema=gelap] .bb-ab-n .s-H{color:#7FD3A6}html[data-tema=gelap] .bb-ab-n
 .bb-grup{display:flex;flex-direction:column;gap:10px;padding:12px}
 .bb-isi .bb-grup>*{margin:0!important}
 .bb-isi>.tm-kj{padding:16px 16px 14px}
-.app:not(.sub):has(.bb-isi.dok){padding-bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 156px)!important}
-body:has(.bb-dok) .inf-kapsul{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 142px)}
-body:has(.bb-dok) :is(.toast,.loadpill){bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 144px)}
 /* tab bawah staf dan wali mengambang, sama dengan tamu (permintaan pemilik 29 Des 2026) */
 html .bnav.bnav-wa:not(.tm-nav){padding:5px 4px!important;gap:0!important;border:1px solid var(--bb-garis)!important;background:var(--bb-dasar)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 10px 28px -10px rgba(6,40,26,.42)!important}
 html .bnav.bnav-wa:not(.tm-nav) button{gap:1px!important;border-radius:14px!important;color:var(--bb-redup)!important;font-size:12px!important}
@@ -9036,9 +9009,8 @@ html .bnav.bnav-wa:not(.tm-nav) .fab .fab-titik{top:2px!important;right:auto!imp
 .bb-isi :is(.home-menu,.tg-kartu,.hi,.tm-kj){border-color:var(--bb-garis)!important;box-shadow:var(--e1)!important}
 .bb-isi .tg-kartu{padding:16px 18px 6px;border-radius:20px}.bb-isi .hi{border-radius:20px}
 .bb-isi .tg-row:hover{background:var(--bb-latar);border-radius:12px}
-.bb-aksi:hover{background:#EDB74C}
 }
-@media (prefers-reduced-motion:reduce){.bb-dok{animation:none}.tmb.bb-tmb,.tmb.bb-tmb.on,.bb-aksi,.bb-ab-s button{transition:none}}
+@media (prefers-reduced-motion:reduce){.tmb.bb-tmb,.tmb.bb-tmb.on,.bb-ab-s button{transition:none}}
 
 /* v22.5 Silabus: pita semester, peta kelas, dan garis waktu pekan */
 .slb-pita{position:relative;margin:0 0 12px;padding:18px 18px 16px;border-radius:20px;background:#08482E;color:#fff}
@@ -9646,9 +9618,9 @@ html[data-tema=gelap] .ck-op button,html[data-tema=gelap] .ck-chip button{border
 /* v25.10 tab bawah mengecil selama digulir, kembali saat berhenti (nav_kecil.js) */
 html .bnav.bnav-wa{transform-origin:50% 100%!important;transition:transform .26s cubic-bezier(.2,.8,.2,1)!important}
 html .bnav.bnav-wa.nav-kecil{transform:translateX(-50%) scale(.82)!important}
-.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.bb-dok.nav-kecil .bb-bilah,.app.tamu:not(.sub) .qr-lanjut.nav-kecil{transform:translateY(12px) scale(.82)}
-@media (prefers-reduced-motion:reduce){html .bnav.bnav-wa,.bb-dok .bb-bilah,.app.tamu:not(.sub) .qr-lanjut{transition:none!important}}
+.app.tamu:not(.sub) .qr-lanjut{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.app.tamu:not(.sub) .qr-lanjut.nav-kecil{transform:translateY(12px) scale(.82)}
+@media (prefers-reduced-motion:reduce){html .bnav.bnav-wa,.app.tamu:not(.sub) .qr-lanjut{transition:none!important}}
 /* v26.1 navigasi mengambang di dalam menu ikut mengecil (HP dan tablet); bilah kotak yang menempel tidak */
 @media (max-width:1023.98px),(pointer:coarse){
 .tja-nav:not(.atas),.tjbk-nav{transform-origin:50% 100%;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
@@ -9846,3 +9818,6 @@ html[data-tema=gelap] .mr-pa-k button.on{background:#2A3A32;color:#9BEBC8}
 html[data-tema=gelap]{--qr-sorot-bg:rgba(242,196,107,.16)}
 .qr-atur-v em{flex:1;min-width:0;text-align:right;font-style:normal;font-weight:500;font-size:14.5px;color:#6B7A72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qr-atur-v>span{flex:none;max-width:62%}
 html[data-tema=gelap] .qr-atur-v em,html[data-tema=gelap] .mr-at-b em,html[data-tema=gelap] .mr-pa-k small{color:#B5B5B5}
+/* v30.1 semua tugas beres: bagian Tugas hari ini hilang, pimpinan tinggal satu baris Keadaan pondok */
+.bb-isi .tg-hari:only-child{border-top:0;margin-top:0}
+.bb-isi .tg-kartu:has(>.tg-hari:only-child){padding-top:4px;padding-bottom:4px}

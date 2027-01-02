@@ -45,22 +45,24 @@ async def satu(b, ak, w, h, tema):
             u = await pg.evaluate("(()=>{const r=document.querySelector('.hi-rak'),K=[...r.firstElementChild.children],k=K.map(x=>x.getBoundingClientRect());return [k.filter(b=>b.right>0&&b.left<innerWidth).length,Math.round(r.offsetHeight-K[%d].offsetHeight),K.map(x=>x.offsetHeight),K.every(x=>x.scrollHeight<=x.clientHeight+1&&x.scrollWidth<=x.clientWidth+1),scrollY]})()" % i); print("HARIINI", n, nm, u)
             cek(u[0] == 1 and u[1] == 0 and u[3] and abs(u[4] - y) < 2, f"{n} Hari ini {nm} {u} gulir {y}"); await foto("_hari_" + nm) if w == 390 or w == 320 else None
         await pg.locator(".hi-tab button").nth(0).click(); await pg.wait_for_timeout(1100); await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(300)
-        kecil = await pg.evaluate("[...document.querySelectorAll('.bb-isi button,.bb-dok button,.bnav button')].filter(x=>x.offsetParent&&!x.disabled).map(x=>[x.className,Math.round(x.getBoundingClientRect().width),Math.round(x.getBoundingClientRect().height)]).filter(x=>x[2]<40||x[1]<40)"); print("KECIL", n, kecil)
+        kecil = await pg.evaluate("[...document.querySelectorAll('.bb-isi button,.bnav button')].filter(x=>x.offsetParent&&!x.disabled).map(x=>[x.className,Math.round(x.getBoundingClientRect().width),Math.round(x.getBoundingClientRect().height)]).filter(x=>x[2]<40||x[1]<40)"); print("KECIL", n, kecil)
         rak = await pg.evaluate("[...document.querySelectorAll('.bb-isi .tm-kj,.bb-isi .tm-kj *')].filter(x=>x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX)).length"); cek(rak == 0, f"{n} kajian masih digeser ke samping")
     if BARU and ak == "yudistira" and w in (390, 1366):
-        l = pg.locator(".tg-lagi"); await l.click(); await pg.wait_for_timeout(200); cek(await pg.locator(".tg-row").count() == 8, f"{n} Lihat semua bukan 8"); await pg.locator(".tg-kartu").screenshot(path=str(O / f"{n}_tugas.jpg"), type="jpeg", quality=80); await l.click()
-        await pg.locator(".bb-aksi").first.click(); await pg.wait_for_timeout(500); cek(await pg.locator(".bb-ab li").count() == 9, f"{n} santri di lembar absen"); await pg.locator(".bb-ab li").nth(4).locator("button").nth(4).click(); await foto("_absen")
+        l = pg.locator(".tg-lagi"); await l.click(); await pg.wait_for_timeout(200); cek(await pg.locator(".tg-row").count() == 7, f"{n} Lihat semua bukan 7"); await pg.locator(".tg-kartu").screenshot(path=str(O / f"{n}_tugas.jpg"), type="jpeg", quality=80); await l.click()
+        cek(await pg.locator(".tg-row .sr-only", has_text="Selesai").count() == 0 and "6 belum selesai" in await pg.locator(".tg-kepala").inner_text(), f"{n} tugas selesai masih tampil"); await pg.locator(".tg-row", has_text="Absen halaqah Shubuh").click(); await pg.wait_for_timeout(500); cek(await pg.locator(".bb-ab li").count() == 9, f"{n} santri di lembar absen"); await pg.locator(".bb-ab li").nth(4).locator("button").nth(4).click(); await foto("_absen")
         await pg.locator(".bb-ab-kaki button").click(); await pg.wait_for_timeout(700); cek(await pg.locator(".bb-ab").count() == 0, f"{n} lembar tidak menutup")
         d = await pg.evaluate("Object.entries(JSON.parse(localStorage.getItem('muawanahku_demo_v1')).absenHalaqah||{})"); print("TERSIMPAN", d); cek(len(d) == 1 and list(d[0][1]["status"].values()).count("A") == 1 and len(d[0][1]["status"]) == 9, f"{n} isi absen salah")
-        cek("Dhuha" in await pg.locator(".bb-bilah").first.inner_text(), f"{n} bilah tidak pindah"); await foto("_sesudah")
-        await pg.locator(".ubin .tile").nth(1).click(); await pg.wait_for_timeout(700); cek(await pg.locator(".bb-dok,.bb-tmb").count() == 0, f"{n} bilah tertinggal di layar lain"); await pg.go_back(); await pg.wait_for_timeout(700)
+        cek("Shubuh" not in await pg.locator(".tg-kartu").inner_text() and "Dhuha" in await pg.locator(".tg-row.kini").inner_text(), f"{n} absen yang selesai masih di daftar"); await foto("_sesudah")
+        await pg.locator(".ubin .tile").nth(1).click(); await pg.wait_for_timeout(700); cek(await pg.locator(".bb-tmb").count() == 0, f"{n} bilah tertinggal di layar lain"); await pg.go_back(); await pg.wait_for_timeout(700)
         if w == 390:
             for t in range(1, 5): await pg.locator(".bnav button").nth(t).click(); await pg.wait_for_timeout(700); await foto(f"_tab{t}")
     await c.close(); print("selesai", PRE + n)
-async def tanpa_bilah(b):  # v29.10: Ahad sore, semua tugas Mudir beres: tidak boleh ada bilah yang menutupi Beranda
-    H.JAM = ("Sun, 10 Jan 2027 08:18:00 GMT", "2027-01-10T15:18:00+07:00"); c, pg = await buka(b, "syamsul", 390, 844, "terang"); await pg.wait_for_selector(".tg-kartu .tg-row", timeout=15000)
-    await pg.screenshot(path=str(O / "syamsul_ahad.jpg"), type="jpeg", quality=80); print("BILAH", await pg.locator(".bb-dok").count(), (await pg.locator(".tg-kartu").inner_text())[:200].replace("\n", " | "))
-    cek(await pg.locator(".bb-dok,.bb-isi.dok").count() == 0, "bilah tugas tampil padahal semua tugas beres"); cek("Tugas hari ini beres" in await pg.locator(".tg-kartu").inner_text(), "judul beres tidak tampil"); cek(await pg.locator(".tg-kartu").count() == 1, "kartu tugas Mudir hilang"); await c.close()
+async def beres(b):  # v30.1: Ahad sore, semua tugas Mudir beres: bagian Tugas hari ini hilang, tanpa kotak melayang; baris Keadaan pondok tetap ada
+    H.JAM = ("Sun, 10 Jan 2027 08:18:00 GMT", "2027-01-10T15:18:00+07:00")
+    for w, h in ((390, 844), (1366, 768)):
+        c, pg = await buka(b, "syamsul", w, h, "terang"); await pg.wait_for_function("window.__mqS&&__mqS.ready", timeout=20000); await pg.wait_for_timeout(500)
+        await pg.screenshot(path=str(O / f"syamsul_ahad_{w}.jpg"), type="jpeg", quality=80); t = (await pg.locator(".tg-kartu").inner_text()).strip(); print("BERES", w, t.replace("\n", " | "))
+        cek(t == "Keadaan pondok hari ini", f"{w} tugas yang beres masih tampil"); cek(await pg.evaluate("![...document.querySelectorAll('body *')].some(x=>x.children.length==0&&/tugas beres/i.test(x.textContent))"), f"{w} kotak tugas beres masih ada"); await c.close()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--host-resolver-rules=MAP *.googleapis.com 127.0.0.1, MAP www.gstatic.com 127.0.0.1, MAP *.firebaseapp.com 127.0.0.1, EXCLUDE fonts.googleapis.com"])
@@ -68,7 +70,7 @@ async def main():
         if BARU: U += [("yudistira", 390, 844, "gelap"), ("yudistira", 360, 640, "terang"), ("yudistira", 320, 640, "terang"), ("yudistira", 430, 932, "terang"), ("wali", 390, 844, "gelap"), ("admin123", 390, 844, "gelap"), ("yudistira", 1366, 768, "gelap"), ("syamsul", 1920, 945, "terang"), ("admin123", 1366, 768, "terang"), ("tamu", 1366, 768, "terang"), ("yudistira", 820, 1180, "terang")]
         if "WAKIL" in os.environ: U = U[:4]  # perwakilan: satu ustadz, wali, tamu, Mudir
         for i in range(0, len(U), 4): await asyncio.gather(*[satu(b, *x) for x in U[i:i + 4]])
-        if BARU: await tanpa_bilah(b)
+        if BARU: await beres(b)
         await b.close()
     if "GAMBAR" in os.environ:  # gambar ikut ditulis di log (baris GAMBAR), untuk dilihat tanpa mengunduh artefak
         from PIL import Image

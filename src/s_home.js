@@ -58,7 +58,7 @@ import { infaqTampil, KartuInfaq } from "./infaq.js";
 import { akunSembunyi } from "./lapor_isi.js";
 import { KajianBeranda } from "./video.js";
 import { KartuHariIni } from "./hariini.js";
-import { DaftarTugas, BilahTugas, LembarAbsen, KotakTempel, adaBilah, keMenit } from "./beranda_hp.js";
+import { DaftarTugas, LembarAbsen, KotakTempel, tugasSisa, keMenit } from "./beranda_hp.js";
 import { CariHasil } from "./cari.js";
 import { KartuTema } from "./tema_pekan.js";
 import { KartuSurvei, bolehSaran, jumlahSaranBaru } from "./saran.js";
@@ -307,9 +307,14 @@ export function daftarTugas(st) {
   tugasKinerja(st).forEach(x => out.push(x));
   return out.sort((x, y) => keMenit(x.jam) - keMenit(y.jam));
 }
+// Selama data dimuat, tempatnya setinggi tugas yang terakhir tampil di perangkat ini, supaya kartu di bawahnya tidak meloncat.
+const KUNCI_SISA = "mq:tugas-sisa", sisaLalu = () => { try { const v = localStorage.getItem(KUNCI_SISA); return v === null ? 3 : Math.min(4, +v || 0); } catch (e) { return 3; } };
 function KartuTugas({ st, l, onTugas }) {
-  if (!l) return html`<section class="tg-kartu"><div class="tg-kepala"><b>Tugas hari ini</b></div><${Kerangka} n=${3} /></section>`;
-  return html`<${DaftarTugas} l=${l} onTugas=${onTugas} bawah=${pimpinanHarian(st) ? html`<button type="button" class="tg-hari" onClick=${() => nav.go("hariIni")}><span>Keadaan pondok hari ini</span><${Icon} n="right" s=${18} /></button>` : null} />`;
+  const lalu = useRef(sisaLalu()).current, n = l ? tugasSisa(l).length : -1;
+  useEffect(() => { if (n >= 0) try { localStorage.setItem(KUNCI_SISA, String(n)); } catch (e) { } }, [n]);
+  const bawah = pimpinanHarian(st) ? html`<button type="button" class="tg-hari" onClick=${() => nav.go("hariIni")}><span>Keadaan pondok hari ini</span><${Icon} n="right" s=${18} /></button>` : null;
+  if (!l && lalu) return html`<section class="tg-kartu"><div class="tg-kepala"><b>Tugas hari ini</b></div><${Kerangka} n=${lalu} /></section>`;
+  return html`<${DaftarTugas} l=${l || []} onTugas=${onTugas} bawah=${bawah} />`;
 }
 
 // Tanggal Masehi + Hijriah hari ini — dihitung aplikasi sendiri (waktu.js) dari jam server WIB,
@@ -416,7 +421,7 @@ export function Beranda() {
   // v6.31: di bawah kartu sholat langsung Menu; kartu lain (tugas, laporan, libur, …) di bawah menu
   return html`<${HomeTop} nama=${st.pendek || st.nama} bell=${(mulaiKotak(), kotakBelum() || newPeng())} foto=${fotoUser(nav.user)} tglDiKartu=${true}>
       <${KartuSholat} /></${HomeTop}>
-    <div class=${"wrap bb-isi" + (!pc && l && adaBilah(l) ? " dok" : "")}>
+    <div class="wrap bb-isi">
     <${KartuMenu} m=${m} />${umum ? html`<${KartuInfaq} />` : null}
     ${pc ? html`<div class="bd-kol"><div><${KartuTugas} st=${st} l=${l} onTugas=${onTugas} /></div><div><${KartuLaporan} /><${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div><div><${KartuHariIni} /></div></div>` : html`
     <${KartuTugas} st=${st} l=${l} onTugas=${onTugas} />
@@ -426,7 +431,7 @@ export function Beranda() {
     <${KartuPasang} /><${AjakNotif} />${st.roles.includes("server") ? null : html`<${AjakSidik} />`}</div>`}
     ${umum ? html`<${Tunda} tinggi=${420}><${KajianBeranda} /></${Tunda}>` : null}
     </div>
-    ${pc ? null : html`<${KotakTempel} />${l ? html`<${BilahTugas} l=${l} onTugas=${onTugas} />` : null}`}
+    ${pc ? null : html`<${KotakTempel} />`}
     ${absen ? html`<${LembarAbsen} key=${absen} sesi=${absen} onClose=${() => setAbsen(null)} />` : null}`;
 }
 // Layar Semua Menu + Atur: pilih menu Beranda (HP 7, PC 15) dan geser urutannya (seret pegangan ⋮⋮ atau tombol naik/turun).
